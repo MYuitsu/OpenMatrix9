@@ -255,6 +255,7 @@ fn the_seat_cut_opens_the_stone_and_undo_restores_it() {
         .and_then(HeadPayload::from_extension)
         .expect("seat cut payload");
     assert_eq!(payload.seat_count, 4);
+    assert_eq!(payload.seat_params.as_ref().unwrap().depth_mm, 0.25);
     assert!(payload.seat_cut_removed_mm3 > 0.0);
     controller.undo().expect("undo");
     let restored = gem_volume(&controller, gem);

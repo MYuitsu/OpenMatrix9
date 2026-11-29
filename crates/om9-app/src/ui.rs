@@ -37,6 +37,7 @@ pub use clipboard::smoke_geometry_clipboard;
 mod command;
 mod f6_panel;
 mod gem;
+mod gem_curve_gpu;
 mod gem_cluster;
 mod gem_cutters;
 mod gem_edits;
@@ -698,6 +699,7 @@ pub struct MatrixApp {
     /// GPU viewport surface, created on first use from eframe's render state.
     /// One GPU target per viewport, so all four render their own camera instead of sharing pixels.
     gpu_viewports: std::collections::BTreeMap<ViewId, crate::gpu_viewport::GpuViewport>,
+    object_preview_gpu: gem_curve_gpu::ObjectPreviewGpu,
     pub(crate) gpu_state: Option<eframe::egui_wgpu::RenderState>,
     /// One document scene shared by the four viewports; geometry is uploaded once, not once per view.
     shared_scene: crate::gpu_viewport::SharedResourcePool,
@@ -745,6 +747,13 @@ pub struct MatrixApp {
     command_history_open: bool,
     /// The builder style browser window (`OM9-L3-03-12-002`).
     builder_style_window: bool,
+    matrix_style_picker_requested: bool,
+    save_style_picker_requested: bool,
+    object_browser_open: bool,
+    object_browser_path: String,
+    object_browser_items: Vec<crate::object_library::LibraryItem>,
+    object_browser_preview: Option<crate::object_library::LibraryPreview>,
+    object_browser_selected: Option<crate::object_library::LibraryItem>,
     /// The name typed into the style browser's save field (`OM9-L3-03-12-004`).
     builder_style_name: String,
     grip_cache: std::cell::RefCell<Option<GripCache>>,
@@ -1078,6 +1087,7 @@ impl MatrixApp {
             object_info_cache: Default::default(),
             object_info_async: Default::default(),
             gpu_viewports: std::collections::BTreeMap::new(),
+            object_preview_gpu: Default::default(),
             gpu_state: None,
             shared_scene: Default::default(),
             interaction_log: crate::interaction_log::InteractionLog::from_env(),
@@ -1180,6 +1190,13 @@ impl MatrixApp {
             history_window: false,
             command_history_open: false,
             builder_style_window: false,
+            matrix_style_picker_requested: false,
+            save_style_picker_requested: false,
+            object_browser_open: false,
+            object_browser_path: String::new(),
+            object_browser_items: Vec::new(),
+            object_browser_preview: None,
+            object_browser_selected: None,
             builder_style_name: String::new(),
             grip_cache: std::cell::RefCell::new(None),
             gpu_drawn_views: std::collections::BTreeSet::new(),
@@ -2721,6 +2738,12 @@ impl MatrixApp {
     fn submit_draft(&mut self) {
         use crate::command_options::CommandOptionInterface;
         let draft = self.transcript.draft().to_owned();
+        if self.object_browser_open && (draft.trim().is_empty() || ["Apply", "Enter"].iter().any(|value| draft.trim().eq_ignore_ascii_case(value))) {
+            let result = self.apply_object_browser_selection();
+            if result.is_ok() { self.transcript.set_draft(""); }
+            self.feedback(result);
+            return;
+        }
         if ["F6","gvObjectActionsView","OM9-F6-001"].iter().any(|s|draft.trim().trim_start_matches('_').eq_ignore_ascii_case(s))
             && let Some(ctx) = self.current_ui_context.clone() {
             self.open_context_actions(&ctx);
@@ -4348,6 +4371,16 @@ impl MatrixApp {
                 ui.ctx().request_repaint_after(std::time::Duration::from_millis(16));
             }
         }
+        #[cfg(feature = "occt-brep")]
+        if self.controller.finger_cut_active() {
+            if let Some(result) = self.controller.poll_finger_cut_preview() {
+                self.feedback(result);
+                ui.ctx().request_repaint();
+            }
+            if self.controller.finger_cut_running() {
+                ui.ctx().request_repaint_after(std::time::Duration::from_millis(50));
+            }
+        }
         if self.controller.join_history_worker_pending() {
             if ui.input_mut(|input| input.consume_key(Modifiers::NONE, Key::Escape)) {
                 self.controller.cancel_join_history_worker();
@@ -4654,10 +4687,25 @@ impl MatrixApp {
                 (Key::S, "S"), (Key::Q, "Q"), (Key::E, "E")]
             {
                 if ui.input_mut(|input| input.consume_key(Modifiers::NONE, key)) {
+                    ui.input_mut(|input| input.events.retain(|event| {
+                        !matches!(event, egui::Event::Text(text) if text.eq_ignore_ascii_case(option))
+                    }));
                     let result = self.controller.submit(option);
                     self.feedback(result);
+                    self.release_command_editor_focus(ui.ctx());
                 }
             }
+        }
+        if !self.viewport_menu_owns_frame && !self.focus_cmd && !ui.ctx().egui_wants_keyboard_input()
+            && self.controller.gem_placement_session().is_some_and(|session|
+                session.tool == crate::session::gem_placement::GemPlacementTool::Follow)
+            && ui.input_mut(|input| input.consume_key(Modifiers::NONE, Key::Z)) {
+            ui.input_mut(|input| input.events.retain(|event| {
+                !matches!(event, egui::Event::Text(text) if text.eq_ignore_ascii_case("z"))
+            }));
+            let result = self.controller.submit("Z");
+            self.feedback(result);
+            self.release_command_editor_focus(ui.ctx());
         }
         let point_input = self.picking_points();
         let idle = !self.controller.is_running() && self.controller.addon_session().is_none();
@@ -5832,7 +5880,8 @@ impl MatrixApp {
                 let targets = crate::gpu_viewport::window_target_diagnostics(
                     &self.shared_scene, self.gpu_viewports.values(),
                 )?.unique_bytes;
-                targets.checked_add(crate::gpu_viewport::window_known_buffer_bytes(&self.shared_scene, self.gpu_viewports.values())?)
+                targets.checked_add(crate::gpu_viewport::window_known_buffer_bytes(&self.shared_scene, self.gpu_viewports.values())?)?
+                    .checked_add(self.object_preview_gpu.known_bytes()?)
             });
             let close = false;
             let port = self
@@ -6095,6 +6144,13 @@ impl MatrixApp {
                 }
             }
         }
+        if self.controller.gem_splop_manual() && published_scene_current {
+            if let Some(pos) = response.hover_pos().filter(|_| !self.viewport_menu_owns_frame) {
+                self.controller.gem_splop_hover(view.camera.visible_ray([pos.x.into(), pos.y.into()], viewport).ok());
+            } else if self.controller.workspace.active == id {
+                self.controller.gem_splop_hover(None);
+            }
+        }
         if self.controller.gem_surface_manual() && published_scene_current {
             if let Some(pos) = response.hover_pos().filter(|_| !self.viewport_menu_owns_frame) {
                 let ray = view.camera.visible_ray([pos.x.into(), pos.y.into()], viewport).ok();
@@ -6105,13 +6161,25 @@ impl MatrixApp {
             }
         }
         self.gem_preview_ui(ui, &view, viewport, rect);
-        self.gem_placement_preview_ui(ui, &view, viewport, rect);
+        let gpu_object_preview = if gpu_drew && published_scene_content_current && !self.object_browser_open {
+            if let Some(state) = self.gpu_state.as_ref() {
+                let inventory = crate::gpu_viewport::window_target_diagnostics(&self.shared_scene, self.gpu_viewports.values())
+                    .and_then(|targets| targets.unique_bytes.checked_add(crate::gpu_viewport::window_known_buffer_bytes(
+                        &self.shared_scene, self.gpu_viewports.values())?));
+                self.object_preview_gpu.paint(ui, rect, crate::gpu_viewport::scene_camera(&view.camera),
+                    &self.controller, state, ui.ctx().cumulative_frame_nr(), inventory)
+            } else { false }
+        } else { false };
+        self.gem_placement_preview_ui(ui, &view, viewport, rect, gpu_object_preview);
         if published_scene_current {
+            self.gem_positioner_handles_ui(ui, id, &view, viewport, rect);
             self.gem_curve_handles_ui(ui, id, &view, viewport, rect);
         }
         self.gem_cluster_preview_ui(ui, &view, viewport, rect);
         self.gem_pave_preview_ui(ui, &view, viewport, rect);
+        if published_scene_current { self.gem_springs_handles_ui(ui, &view, viewport, rect); }
         self.gem_cutters_preview_ui(ui, &view, viewport, rect);
+        self.gem_edits_preview_ui(ui, &view, viewport, rect);
         self.row_cutters_preview_ui(ui, &view, viewport, rect);
         self.gem_map_overlay_ui(ui, &view, viewport, rect);
         // Annotation text is derived from the typed record, never parsed from line geometry.
@@ -6863,11 +6931,12 @@ impl MatrixApp {
                     }
                 }
                 if let Some(result) = self.gem_viewport_click(ui, &view, viewport, pos) {
-                    if result.is_ok() {
+                    let picked = result.is_ok();
+                    if picked {
                         self.append_running_prompt();
-                        self.release_after_viewport_point(ui.ctx());
                     }
                     self.feedback(result);
+                    if picked { self.release_after_viewport_point(ui.ctx()); }
                     return;
                 }
                 if !ctrl_or_command(ui).1 && self.select_control_grip_at(
@@ -10189,11 +10258,20 @@ impl eframe::App for MatrixApp {
         self.service_stl_export(ctx);
     }
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
+        if let Some(state) = &self.gpu_state {
+            self.object_preview_gpu.begin_frame(ui.ctx().cumulative_frame_nr(), &state.queue);
+        }
         if let Some(log) = self.interaction_log.as_mut() {
             log.record(serde_json::json!({"event":"native_previous_cpu","cpu_ms":frame.info().cpu_usage.map(|s|s*1000.)}));
         }
         self.attach_clipboard_shortcuts(frame, ui.ctx());
         self.show(ui);
+        if !self.controller.gem_placement_session().is_some_and(|session| session.tool == crate::session::gem_placement::GemPlacementTool::OnCurve) {
+            self.object_browser_open = false;
+            self.object_browser_preview = None;
+            self.object_browser_selected = None;
+            self.object_browser_items.clear();
+        }
         // Delete removes the selected objects when no text editor owns the keyboard.
         if !self.controller.is_running()
             && (!self.controller.selected().is_empty() || !self.controller.subselection().is_empty())
@@ -10215,6 +10293,11 @@ impl eframe::App for MatrixApp {
         self.service_stl_picker(ui.ctx(), frame);
         self.service_view_capture_picker(ui.ctx(), frame);
         self.service_addon_picker(ui.ctx(), frame);
+        self.service_matrix_style_picker(ui.ctx(), frame);
+        let current = if self.object_browser_open { None } else {
+            crate::session::gem_curve_gpu::object_curve_wire_key(&self.controller).ok().flatten()
+        };
+        self.object_preview_gpu.invalidate_unless(current);
         if !self.light_motion_baseline
             && self.controller.viewport_detail() == crate::display::ViewportDetail::Light
             && self.navigation.views.keys().any(|id| self.navigation.moving(*id)) {

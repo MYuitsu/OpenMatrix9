@@ -687,6 +687,217 @@ fn surface_worker_receipt_rejects_stale_cursor_camera_and_document() {
 }
 
 #[test]
+fn brep_face_ray_frame_returns_oriented_source_face_and_rejects_bad_witness() {
+    let limits = Limits::default();
+    let sphere = om9_kernel::brep::sphere_brep(5., 0.5, &limits).unwrap();
+    let face = sphere.topology().faces[0];
+    let ray = ([1., 0.5, 20.], [0., 0., -1.]);
+    let frame = om9_kernel::measurement::try_brep_face_ray_frame(
+        &sphere, face, Transform::identity(), ray.0, ray.1, 0.001, None, &limits,
+    ).unwrap().unwrap();
+    let z = (25_f64 - 1. - 0.25).sqrt();
+    assert!((frame.point[2] - z).abs() < 1e-7);
+    for i in 0..3 { assert!((frame.normal[i] - frame.point[i] / 5.).abs() < 1e-7); }
+    let dot: f64 = frame.normal.iter().zip(frame.u_tangent).map(|(a,b)| a*b).sum();
+    assert!(dot.abs() < 1e-10);
+    assert!(om9_kernel::measurement::try_brep_face_ray_frame(
+        &sphere, face, Transform::identity(), ray.0, [0.,0.,1.], 0.001, None, &limits,
+    ).unwrap().is_none());
+    let bad = ([[100.,100.,100.], [101.,100.,100.], [100.,101.,100.]], 0.1);
+    assert!(om9_kernel::measurement::try_brep_face_ray_frame(
+        &sphere, face, Transform::identity(), ray.0, ray.1, 0.001, Some(bad), &limits,
+    ).is_err());
+}
+
+#[test]
+fn brep_face_ray_frame_keeps_source_uv_under_affine_placement() {
+    let limits = Limits::default();
+    let sphere = om9_kernel::brep::sphere_brep(5., 0.5, &limits).unwrap();
+    let face = sphere.topology().faces[0];
+    let origin = [1., 0.5, 20.];
+    let direction = [0., 0., -1.];
+    let reference = om9_kernel::measurement::try_brep_face_ray_frame(
+        &sphere, face, Transform::identity(), origin, direction, 0.001, None, &limits,
+    ).unwrap().unwrap();
+    for placement in [
+        Transform([[2., 0.5, 0., 4.], [0., 1.5, 0.2, -3.], [0., 0., 0.75, 2.], [0., 0., 0., 1.]]),
+        Transform([[-1., 0., 0., 2.], [0., 1., 0., 3.], [0., 0., 1., 4.], [0., 0., 0., 1.]]),
+    ] {
+        let world_origin = placement.point(origin).unwrap();
+        let world_direction = std::array::from_fn(|i| (0..3).map(|j| placement.0[i][j] * direction[j]).sum());
+        let actual = om9_kernel::measurement::try_brep_face_ray_frame(
+            &sphere, face, placement, world_origin, world_direction, 0.001, None, &limits,
+        ).unwrap().unwrap();
+        assert!((actual.uv[0] - reference.uv[0]).abs() < 1e-10);
+        assert!((actual.uv[1] - reference.uv[1]).abs() < 1e-10);
+        let expected = placement.point(reference.point).unwrap();
+        for i in 0..3 { assert!((actual.point[i] - expected[i]).abs() < 1e-8); }
+        let inverse = om9_core::top11::inverse_affine(placement).unwrap();
+        let expected_normal: [f64; 3] = std::array::from_fn(|i| (0..3).map(|j| inverse.0[j][i] * reference.normal[j]).sum());
+        let length = expected_normal.iter().map(|v| v*v).sum::<f64>().sqrt();
+        for i in 0..3 { assert!((actual.normal[i] - expected_normal[i]/length).abs() < 1e-8); }
+    }
+}
+
+#[test]
+fn brep_face_ray_frame_distinguishes_box_faces() {
+    let limits = Limits::default();
+    let body = om9_kernel::creation::primitive(
+        om9_kernel::creation::Primitive::Box { x_mm: 10., y_mm: 10., z_mm: 10. }, 0.1, &limits,
+    ).unwrap();
+    let mut frames = Vec::new();
+    for &face in &body.topology().faces {
+        if let Some(frame) = om9_kernel::measurement::try_brep_face_ray_frame(
+            &body, face, Transform::identity(), [5., 5., 20.], [0., 0., -1.], 0.001, None, &limits,
+        ).unwrap() { frames.push(frame); }
+    }
+    frames.sort_by(|a, b| a.point[2].total_cmp(&b.point[2]));
+    assert_eq!(frames.len(), 2);
+    assert!((frames[0].point[2] - 0.).abs() < 1e-8);
+    assert!((frames[1].point[2] - 10.).abs() < 1e-8);
+    assert!(frames[0].normal[2] < -0.999999 && frames[1].normal[2] > 0.999999);
+}
+
+#[test]
+fn cut_sampled_bezel_with_analytic_finger_cylinder() {
+    use om9_core::{gem::GemSpec, settings::{bezel::{self, BezelParams}, head::GemGirdle}};
+    use om9_kernel::{brep, gem::cut_setting_with_finger_cylinder};
+    let limits = Limits::default();
+    let spec = GemSpec::round(4., 2.6).unwrap();
+    let girdle = GemGirdle::from_spec(&spec, &Transform::identity()).unwrap();
+    let mesh = bezel::build(&girdle, &BezelParams { boolean: false, ..Default::default() }).unwrap().mesh;
+    let source = brep::from_mesh(&mesh, 0.05, &limits).unwrap();
+    let result = cut_setting_with_finger_cylinder(&mesh, Transform::translation([0.,0.,8.5]), 8., 0.05, &limits).unwrap();
+    let initial_volume = brep::source_volume(&source, &limits).unwrap();
+    let remaining_volume = brep::source_volume(&result, &limits).unwrap();
+    assert!(remaining_volume > 0. && remaining_volume < initial_volume);
+}
+
+#[test]
+fn finger_cylinder_retry_does_not_publish_a_remote_cutter() {
+    use om9_core::{gem::GemSpec, settings::{bezel::{self, BezelParams}, head::GemGirdle}};
+    use om9_kernel::gem::cut_setting_with_finger_cylinder;
+    let limits = Limits::default();
+    let spec = GemSpec::round(4., 2.6).unwrap();
+    let girdle = GemGirdle::from_spec(&spec, &Transform::identity()).unwrap();
+    let mesh = bezel::build(&girdle, &BezelParams { boolean: false, ..Default::default() }).unwrap().mesh;
+    let before = mesh.clone();
+    let result = cut_setting_with_finger_cylinder(&mesh, Transform::translation([0., 110., 8.5]), 8., 0.05, &limits);
+    assert!(result.is_err(), "a distant 200 mm finger cylinder is not a usable bezel");
+    assert_eq!(mesh, before);
+}
+
+#[test]
+fn brep_face_ray_frame_respects_curved_trim_hole() {
+    use om9_core::{geometry::NurbsSurface, rhino_semantics::TrimmedSurface, surface_kernel};
+    let limits = Limits::default();
+    let surface = NurbsSurface {
+        degree: [2, 2], size: [3, 3],
+        poles: (0..3).flat_map(|u| (0..3).map(move |v| [4. * u as f64 - 4., 4. * v as f64 - 4., if u == 1 && v == 1 { 2. } else { 0. }])).collect(),
+        weights: vec![1.; 9], knots: [vec![0.,0.,0.,1.,1.,1.], vec![0.,0.,0.,1.,1.,1.]],
+        domain: [[0.,1.], [0.,1.]], periodic: [false,false], reversed: false,
+    };
+    let trim = TrimmedSurface { underlying: surface.clone(), outer: vec![[0.,0.], [1.,0.], [1.,1.], [0.,1.]],
+        inners: vec![vec![[0.4,0.4], [0.4,0.6], [0.6,0.6], [0.6,0.4]]], reversed: false };
+    let source = om9_kernel::measurement::trimmed_surface_to_face_source_admitted(&trim, &limits, |_, _| Ok(())).unwrap();
+    let face = om9_kernel::brep::read_brep(&source, 0.05, &limits).unwrap();
+    let id = face.topology().faces[0];
+    let point = surface_kernel::evaluate(&surface, 0.25, 0.3, &limits).unwrap();
+    let normal = surface_kernel::normal(&surface, 0.25, 0.3, &limits).unwrap();
+    let hit = om9_kernel::measurement::try_brep_face_ray_frame(&face, id, Transform::identity(),
+        [point[0], point[1], point[2] + 10.], [0.,0.,-1.], 1e-5, None, &limits).unwrap().unwrap();
+    assert!((hit.uv[0]-0.25).abs() < 1e-7 && (hit.uv[1]-0.3).abs() < 1e-7);
+    for i in 0..3 { assert!((hit.point[i]-point[i]).abs() < 1e-7 && (hit.normal[i]-normal[i]).abs() < 1e-7); }
+    let restored = om9_kernel::measurement::try_brep_face_uv_frame(&face, id, Transform::identity(),
+        hit.uv, 1e-5, &limits).unwrap().unwrap();
+    for i in 0..3 { assert!((restored.point[i]-hit.point[i]).abs() < 1e-8 && (restored.normal[i]-hit.normal[i]).abs() < 1e-8); }
+    assert!(om9_kernel::measurement::try_brep_face_uv_frame(&face, id, Transform::identity(),
+        [0.5,0.5], 1e-5, &limits).unwrap().is_none());
+    let grid = om9_kernel::measurement::brep_face_uv_grid(&face, id, Transform::identity(), 3, [0.5, 0.5], &limits).unwrap();
+    assert_eq!(grid.len(), 8);
+    assert!(grid.iter().all(|frame| (frame.uv[0] - 0.5).abs() > 1e-8 || (frame.uv[1] - 0.5).abs() > 1e-8));
+    for frame in &grid {
+        let expected = surface_kernel::evaluate(&surface, frame.uv[0], frame.uv[1], &limits).unwrap();
+        for i in 0..3 { assert!((frame.point[i] - expected[i]).abs() < 1e-7); }
+    }
+    assert!(om9_kernel::measurement::brep_face_uv_grid(&face, id, Transform::identity(), 1, [0.5, 0.5], &limits).unwrap().is_empty());
+    assert!(om9_kernel::measurement::try_brep_face_uv_frame(&face, id, Transform::identity(),
+        [1.5,0.5], 1e-5, &limits).unwrap().is_none());
+    assert!(om9_kernel::measurement::try_brep_face_uv_frame(&face, uuid::Uuid::nil(), Transform::identity(),
+        hit.uv, 1e-5, &limits).is_err());
+    let placement = Transform([[-1.,0.2,0.,2.], [0.,2.,0.,-1.], [0.,0.,0.5,3.], [0.,0.,0.,1.]]);
+    let placed = om9_kernel::measurement::try_brep_face_uv_frame(&face, id, placement, hit.uv, 1e-5, &limits).unwrap().unwrap();
+    let expected = placement.point(hit.point).unwrap();
+    for i in 0..3 { assert!((placed.point[i] - expected[i]).abs() < 1e-8); }
+    let hole = surface_kernel::evaluate(&surface, 0.5, 0.5, &limits).unwrap();
+    assert!(om9_kernel::measurement::try_brep_face_ray_frame(&face, id, Transform::identity(),
+        [hole[0], hole[1], hole[2]+10.], [0.,0.,-1.], 1e-5, None, &limits).unwrap().is_none());
+    let (mut controller, source_id) = controller_with_brep_fixture(Document::with_template_tolerance("trimmed gem face"), "trim", face, limits);
+    let camera = Camera::orthographic([point[0], point[1], 20.], [point[0], point[1], 0.], [0.,1.,0.], 10.).unwrap();
+    let viewport = Viewport { origin: [0.,0.], size: [600.,600.] };
+    let screen = camera.project(point, viewport).unwrap().unwrap().screen;
+    let ray = camera.visible_ray(screen, viewport).unwrap();
+    let candidates = om9_scene::osnap::candidates(controller.scene().unwrap(), &camera, viewport, screen, Default::default(), None).unwrap();
+    let picked = candidates.iter().find(|candidate| candidate.kind == om9_scene::osnap::SnapKind::Surface && candidate.root == Some(source_id)).unwrap();
+    let source = picked.surface_source.as_ref().unwrap();
+    controller.submit("_gvOrientGems").unwrap();
+    controller.gem_placement_pick_brep_face(source_id, source.face.unwrap(), source.face_witness.unwrap(), ray).unwrap();
+    controller.submit("VerticalOffset=0.4").unwrap();
+    controller.submit("Flip=On").unwrap();
+    controller.submit("Grid=3").unwrap();
+    let preview: Vec<_> = controller.gem_placement_session().unwrap().preview_stations().cloned().collect();
+    assert_eq!(preview.len(), 8);
+    for station in &preview {
+        let uv = station.uv.unwrap();
+        let surface_point = surface_kernel::evaluate(&surface, uv[0], uv[1], &limits).unwrap();
+        let normal = surface_kernel::normal(&surface, uv[0], uv[1], &limits).unwrap();
+        for axis in 0..3 {
+            assert!((station.axis[axis] + normal[axis]).abs() < 1e-7);
+            assert!((station.point[axis] - surface_point[axis] - 0.4 * normal[axis]).abs() < 1e-7);
+        }
+    }
+    controller.submit("").unwrap();
+    assert_eq!(controller.document().entities.len(), 9);
+    for station in &preview {
+        assert!(controller.document().entities.values().filter(|entity| entity.id != source_id).any(|entity| {
+            let point = entity.placement.point([0.; 3]).unwrap();
+            point.iter().zip(station.point).all(|(a, b)| (*a - b).abs() < 1e-7)
+        }));
+    }
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities.len(), 1);
+    controller.submit("_gvOrientGems").unwrap();
+    controller.gem_placement_pick_brep_face(source_id, source.face.unwrap(), source.face_witness.unwrap(), ray).unwrap();
+    controller.submit("Grid=3").unwrap();
+    controller.select_objects(&[source_id]).unwrap();
+    controller.numeric_move([0., 0., 2.]).unwrap();
+    let changed = controller.document().clone();
+    assert!(controller.submit("").is_err());
+    assert_eq!(controller.document(), &changed);
+    assert!(controller.gem_placement_cancel());
+    controller.undo().unwrap();
+    controller.select_objects(&[]).unwrap();
+    controller.submit("_gvOrientGems").unwrap();
+    controller.gem_placement_pick_brep_face(source_id, source.face.unwrap(), source.face_witness.unwrap(), ray).unwrap();
+    assert!(controller.gem_surface_click(om9_scene::camera::Ray { origin: [hole[0],hole[1],hole[2]+10.], direction: [0.,0.,-1.] }, None).is_err());
+    controller.submit("Snap=On").unwrap();
+    assert!(controller.gem_surface_click(ray, Some(hole)).is_err());
+    let snapped = surface_kernel::evaluate(&surface, 0.7, 0.3, &limits).unwrap();
+    controller.gem_surface_click(ray, Some(snapped)).unwrap();
+    let snapped_station = controller.gem_placement_session().unwrap().preview_stations().next().unwrap();
+    for i in 0..3 { assert!((snapped_station.point[i] - snapped[i]).abs() < 1e-6); }
+    controller.submit("Undo").unwrap();
+    controller.submit("Snap=Off").unwrap();
+    controller.gem_surface_click(ray, None).unwrap();
+    let preview = controller.gem_placement_session().unwrap().preview_stations().next().unwrap();
+    for i in 0..3 { assert!((preview.point[i]-point[i]).abs() < 1e-6 && (preview.axis[i]-normal[i]).abs() < 1e-6); }
+    controller.submit("").unwrap();
+    assert_eq!(controller.document().entities.len(), 2);
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities.len(), 1);
+}
+
+#[test]
 fn face_refinement_chooses_the_first_forward_sphere_intersection() {
     let limits = Limits::default();
     let sphere = om9_kernel::brep::sphere_brep(5., 0.5, &limits).unwrap();
@@ -729,6 +940,12 @@ fn a_single_box_exposes_each_intersected_face_for_canonical_depth_comparison() {
     let face_ids: Vec<_> = surfaces.iter().map(|candidate| candidate.surface_source.as_ref().unwrap().face.unwrap()).collect();
     let ray = camera.visible_ray(cursor, viewport).unwrap();
     let batch = om9_kernel::measurement::brep_face_ray_hits(brep, &face_ids, Transform::identity(), ray.origin, ray.direction, 0.001, &limits).unwrap();
+    for (candidate, expected) in surfaces.iter().zip(&single) {
+        let selection = candidate.surface_source.as_ref().unwrap();
+        let frame = om9_kernel::measurement::try_brep_face_ray_frame(brep, selection.face.unwrap(),
+            Transform::identity(), ray.origin, ray.direction, 0.001, selection.face_witness, &limits).unwrap().unwrap();
+        assert!(frame.point.iter().zip(expected).all(|(a, b)| (a - b).abs() < 1e-7));
+    }
     let fixed = om9_kernel::measurement::brep_face_ray_hits_fixed(brep, &face_ids, Transform::identity(), ray.origin, ray.direction, 0.001, &limits).unwrap();
     assert_eq!(fixed.as_slice(), batch.as_slice());
     for (a, b) in batch.iter().zip(&single) {

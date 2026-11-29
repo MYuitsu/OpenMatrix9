@@ -48,7 +48,10 @@ New-Item -ItemType Directory -Force $OutDir | Out-Null
 $exe = Join-Path $OutDir "om9-exchange-native.exe"
 $source = Join-Path $root "native/native_exchange.cpp"
 $profileDefine = if ($ProfileMemory) { '/DOM9_NATIVE_MEMORY_PROFILE ' } else { '' }
-$command = 'call "' + $VcVars + '" >nul && cl /nologo /MD /std:c++20 /EHsc /utf-8 /O2 /DNDEBUG ' + $profileDefine +
+$prefix = if ($env:VSCMD_ARG_TGT_ARCH -eq 'x64' -and (Get-Command cl.exe -ErrorAction SilentlyContinue)) {
+    ''
+} else { 'call "' + $VcVars + '" >nul && ' }
+$command = $prefix + 'cl /nologo /MD /std:c++20 /EHsc /utf-8 /O2 /DNDEBUG ' + $profileDefine +
     '/DNOMINMAX /DON_CMAKE_BUILD ' +
     '/I "' + $JsonDir + '" /I "' + $OpenNurbsInclude + '" "' + $source + '" ' +
     '/Fe:"' + $exe + '" /link /SUBSYSTEM:WINDOWS /ENTRY:wmainCRTStartup ' +

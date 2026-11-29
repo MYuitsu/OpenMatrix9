@@ -52,6 +52,7 @@ pub enum DialogKind {
     Save,
     SaveStl,
     SaveViewImage,
+    SaveConvertedStyle,
 }
 impl DialogKind {
     fn title(self) -> &'static str {
@@ -60,6 +61,7 @@ impl DialogKind {
             Self::Save => "Save OpenMatrix9 document",
             Self::SaveStl => "Export STL",
             Self::SaveViewImage => "Save Viewport Image",
+            Self::SaveConvertedStyle => "Save OM9 style",
         }
     }
 }

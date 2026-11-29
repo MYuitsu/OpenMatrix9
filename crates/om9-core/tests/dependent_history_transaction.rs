@@ -22,6 +22,66 @@ fn line(a: f64, b: f64) -> Geometry {
 }
 
 #[test]
+fn dependent_geometry_and_placement_are_committed_and_undone_with_the_source() {
+    use om9_core::{associative::{RebuildRequest, RebuiltOutput}, producers::{FeatureProducer, ProducerRegistry}, Result};
+    struct PlacementProducer { surface: om9_core::identity::ObjectId }
+    impl FeatureProducer for PlacementProducer {
+        fn produce(&self, request: &RebuildRequest) -> Result<Vec<RebuiltOutput>> {
+            let placement = Transform::translation([0., 3., 0.]);
+            Ok(vec![RebuiltOutput { object: request.outputs[0], geometry: line(-1., 2.),
+                gem_record: None, placement: Some(placement), pave_frame: Some(om9_core::gem_pave::PaveGemFrame {
+                    surface: self.surface, local: placement, recorded: placement }) }])
+        }
+        fn produce_with_limits(&self, request: &RebuildRequest, _: &Limits, _: &Cancellation) -> Result<Vec<RebuiltOutput>> {
+            self.produce(request)
+        }
+    }
+    let limits = Limits::default();
+    let mut document = Document::with_template_tolerance("dependent placement");
+    let source = Entity::new("source", line(0., 1.), None);
+    let mut output = Entity::new("output", line(0., 2.), None);
+    let (source_id, output_id, document_id) = (source.id, output.id, document.id);
+    output.extensions.insert(om9_core::model::GEM_PAVE_FRAME_SLOT.into(), om9_core::gem_pave::PaveGemFrame {
+        surface: source_id, local: Transform::identity(), recorded: Transform::identity() }.to_extension().unwrap());
+    document.entities.insert(source_id, source);
+    document.entities.insert(output_id, output);
+    let recipe = Recipe::new(document_id, "JoinHistory", vec![SourceBinding {
+        role: "curve".into(), source: document.stamp(source_id).unwrap(), selection: Selection::Whole,
+    }], vec![output_id], ReplayEnvironment { command_version: 1, solver: "test".into(), solver_version: "1".into(),
+        schema_version: 1, length_unit: Unit::Millimeter, frame: Transform::identity(), tolerance: Tolerance::om9_template() });
+    document.history.recipes.insert(recipe.id, recipe);
+    let before = document.clone();
+    let mut registry = ProducerRegistry::new();
+    registry.register("JoinHistory", PlacementProducer { surface: source_id }).unwrap();
+    let mut coordinator = TransactionCoordinator::new(World::new(vec![document], &limits).unwrap(), limits).unwrap();
+    let combined = Mutation::GeometryPlacement { source: before.stamp(output_id).unwrap(), geometry: line(-1., 2.),
+        placement: Transform::translation([0., 3., 0.]) };
+    let placement = Mutation::Placement { source: before.stamp(output_id).unwrap(), placement: Transform::identity() };
+    assert!(coordinator.prepare(TransactionRequest::new("conflicting combined edit", vec![combined.clone(), placement.clone()])).is_err());
+    assert!(coordinator.prepare(TransactionRequest::new("conflicting combined edit", vec![placement, combined])).is_err());
+    let request = TransactionRequest::new("move source", vec![Mutation::Geometry { source: before.stamp(source_id).unwrap(), geometry: line(-1., 1.) }]);
+    let draft = coordinator.prepare_join_history_edit(request, Default::default()).unwrap();
+    let reservation = coordinator.reserve_external_memory_with_held(om9_core::budget::memory::MemoryClass::CpuCache,
+        draft.draft_minimum_bytes(&limits).unwrap(), None, Default::default()).unwrap();
+    let peer = coordinator.memory_admission_peer().unwrap();
+    let (request, _input, _draft, _) = draft.assemble_registered_with_admission(&registry, &limits, &Cancellation::default(), reservation,
+        |guard, required| { let extra = required.saturating_sub(guard.bytes());
+            if extra == 0 { Ok(()) } else { peer.grow_external_memory_with_held(guard, extra, None, Default::default()) } }).unwrap();
+    let prepared = coordinator.prepare(request).unwrap();
+    coordinator.commit(prepared).unwrap();
+    let after = (*coordinator.world().documents[&document_id]).clone();
+    assert_eq!(after.entities[&output_id].placement, Transform::translation([0., 3., 0.]));
+    assert_eq!(after.entities[&output_id].geometry, line(-1., 2.));
+    assert_eq!(after.entities[&output_id].geometry_revision, before.entities[&output_id].geometry_revision + 1);
+    let frame = om9_core::gem_pave::PaveGemFrame::from_extension(&after.entities[&output_id].extensions[om9_core::model::GEM_PAVE_FRAME_SLOT]).unwrap();
+    assert_eq!(frame.recorded, after.entities[&output_id].placement);
+    coordinator.undo().unwrap();
+    assert_eq!(&*coordinator.world().documents[&document_id], &before);
+    coordinator.redo().unwrap();
+    assert_eq!(&*coordinator.world().documents[&document_id], &after);
+}
+
+#[test]
 fn staged_parent_edit_and_two_dependents_commit_and_undo_together() {
     let limits = Limits::default();
     let mut doc = Document::with_template_tolerance("dependent transaction");

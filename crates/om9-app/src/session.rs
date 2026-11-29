@@ -4861,6 +4861,9 @@ pub mod gem_cluster;
 pub mod channel_cutters;
 pub mod gem_cutters;
 pub mod gem_edits;
+#[cfg(feature = "occt-brep")]
+mod gem_style_worker;
+pub mod gem_curve_gpu;
 pub mod gem_pave;
 pub mod gem_placement;
 pub mod gumball_numeric;
@@ -5414,12 +5417,20 @@ pub struct Controller {
     /// Open gem-on-curve/surface placement tool (`OM9-L2-04-10`). Its preview owns nothing in
     /// the document; Apply commits one transaction.
     gem_placement: Option<self::gem_placement::GemPlacementSession>,
+    gem_guide_overlay_owner: Option<(om9_core::identity::DocumentId, om9_core::identity::SessionId)>,
+    gem_guide_overlays: std::collections::BTreeMap<om9_core::identity::ObjectId, self::gem_placement::GemGuideFlags>,
+    /// Count builder parameters remembered only for this application session.
+    gem_count_settings: Option<self::gem_placement::GemCountSettings>,
+    /// List builder parameters and stones remembered for this controller session.
+    gem_list_settings: Option<self::gem_placement::GemListSettings>,
     /// Open halo/cluster/baguette builder (`OM9-L2-04-11`). Its preview owns nothing in the
     /// document; Apply commits one transaction.
     gem_cluster: Option<self::gem_cluster::GemClusterSession>,
     /// Open gem edit/report tool (`OM9-L2-04-13`). A mutating tool previews every stone and
     /// commits ONE transaction on Apply; the report tools never touch the document.
     gem_edits: Option<self::gem_edits::GemEditsSession>,
+    #[cfg(feature = "occt-brep")]
+    finger_cut: Option<self::gem_style_worker::FingerCutState>,
     /// Open pavé/azure/prong/sphere/springs builder (`OM9-L2-04-12`). Its preview owns
     /// nothing in the document; Apply commits one transaction.
     gem_pave: Option<self::gem_pave::GemPaveSession>,
@@ -5953,8 +5964,14 @@ impl Controller {
             gem_session: None,
             gem_editor: None,
             gem_placement: None,
+            gem_guide_overlay_owner: None,
+            gem_guide_overlays: std::collections::BTreeMap::new(),
+            gem_count_settings: None,
+            gem_list_settings: None,
             gem_cluster: None,
             gem_edits: None,
+            #[cfg(feature = "occt-brep")]
+            finger_cut: None,
             gem_pave: None,
             gem_cutters: None,
             row_cutters: None,
@@ -7783,7 +7800,13 @@ impl Controller {
         if context_presets::ContextPreset::parse(text).is_some() {
             return self.dispatch_effect(text,InvocationOrigin::Cmd);
         }
+        if let Some(result) = self.dispatch_shared_gem_edits(text) {
+            return result.map(|_| DispatchOutcome::Command);
+        }
         if let Some(result) = self.dispatch_shared_gem(text) {
+            return result.map(|_| DispatchOutcome::Command);
+        }
+        if let Some(result) = self.dispatch_shared_pave(text) {
             return result.map(|_| DispatchOutcome::Command);
         }
         // An installed, enabled add-on takes the command name over from OM9's own command
@@ -9831,11 +9854,12 @@ impl Controller {
 
     /// Revision of the transient transform, for viewport caches.
     pub fn preview_revision(&self) -> u64 {
+        let springs = self.gem_springs_visibility_id().map_or(0, |id| id.as_u128() as u64);
         #[cfg(feature = "occt-brep")]
         if let Some((_, _, id)) = self.boolean_mesh_preview() {
-            return self.preview_revision.wrapping_add(id.as_u128() as u64);
+            return self.preview_revision.wrapping_add(id.as_u128() as u64).wrapping_add(springs);
         }
-        self.preview_revision
+        self.preview_revision.wrapping_add(springs)
     }
 }
 

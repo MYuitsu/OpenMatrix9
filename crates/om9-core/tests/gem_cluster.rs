@@ -286,7 +286,7 @@ fn orient_to_gem_reuses_the_exact_gem_basis() {
     let object = Transform::translation([0.0, 0.0, 0.0]);
     let options = OrientOptions {
         offset_mm: [0.0, 0.0, 1.5],
-        ..OrientOptions::default()
+        scale_to_gem: false,
     };
     let placed = orient_to_gem(&gem, &object, &options).expect("orient");
     let basis = gem.basis();

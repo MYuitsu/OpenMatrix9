@@ -60,7 +60,7 @@ fn texture_resources(document: &Document, limits: &Limits) -> Result<std::collec
 fn validate_extensions(entity: &Entity, limits: &Limits) -> Result<()> {
     use om9_core::model::{
         EXTRUSION_EXTENSION_SLOT, FOUR_RAIL_PROFILE_EXTENSION_SLOT, GEM_EXTENSION_SLOT,
-        MESH_UV_EXTENSION_SLOT, TRIM_SURFACE_EXTENSION_SLOT,
+        GEM_PAVE_EXTENSION_SLOT, GEM_PAVE_FRAME_SLOT, GEM_PAVE_PRONG_SLOT, MESH_UV_EXTENSION_SLOT, TRIM_SURFACE_EXTENSION_SLOT,
     };
     use om9_core::rhino_semantics::{Extrusion, MeshUv, TrimmedSurface};
     for (slot, extension) in &entity.extensions {
@@ -69,6 +69,24 @@ fn validate_extensions(entity: &Entity, limits: &Limits) -> Result<()> {
                 let gem = om9_core::gem::GemRecord::from_json(&extension.payload)?;
                 if extension.version != gem.version || gem.gem_id.0 != entity.id {
                     return Err(Error::Invalid("clipboard gem identity"));
+                }
+            }
+            GEM_PAVE_EXTENSION_SLOT => {
+                let feature = om9_core::gem_pave::PaveFeature::from_extension(extension)?;
+                if feature.surface != entity.id || !matches!(entity.geometry, Geometry::Surface(_)) {
+                    return Err(Error::Invalid("clipboard Pavé owner"));
+                }
+            }
+            GEM_PAVE_FRAME_SLOT => {
+                om9_core::gem_pave::PaveGemFrame::from_extension(extension)?;
+                if !entity.extensions.contains_key(GEM_EXTENSION_SLOT) {
+                    return Err(Error::Invalid("clipboard Pavé frame gem"));
+                }
+            }
+            GEM_PAVE_PRONG_SLOT => {
+                om9_core::gem_pave::PaveProngSource::from_extension(extension)?;
+                if !matches!(entity.geometry, Geometry::Mesh(_)) {
+                    return Err(Error::Invalid("clipboard Pavé prong geometry"));
                 }
             }
             MESH_UV_EXTENSION_SLOT if extension.version == 1 => {
@@ -102,6 +120,55 @@ fn validate_extensions(entity: &Entity, limits: &Limits) -> Result<()> {
                 return Err(Error::Unsupported(
                     "clipboard object has dependent metadata",
                 ));
+            }
+        }
+    }
+    Ok(())
+}
+
+fn validate_pave_dependencies(document: &Document) -> Result<()> {
+    use om9_core::model::{GEM_EXTENSION_SLOT, GEM_PAVE_EXTENSION_SLOT, GEM_PAVE_FRAME_SLOT, GEM_PAVE_PRONG_SLOT};
+    if document.definitions.values().flat_map(|definition| &definition.members)
+        .any(|member| member.extensions.contains_key(GEM_PAVE_EXTENSION_SLOT)
+            || member.extensions.contains_key(GEM_PAVE_FRAME_SLOT)
+            || member.extensions.contains_key(GEM_PAVE_PRONG_SLOT)) {
+        return Err(Error::Unsupported("clipboard Pavé inside a definition"));
+    }
+    for entity in document.entities.values() {
+        if let Some(extension) = entity.extensions.get(GEM_PAVE_EXTENSION_SLOT) {
+            let feature = om9_core::gem_pave::PaveFeature::from_extension(extension)?;
+            if feature.surface != entity.id || !matches!(entity.geometry, Geometry::Surface(_)) {
+                return Err(Error::Invalid("clipboard Pavé owner"));
+            }
+            for gem in &feature.gems {
+                let child = document.entities.get(&gem.object()).ok_or(Error::Missing("clipboard Pavé gem"))?;
+                if !child.extensions.contains_key(GEM_EXTENSION_SLOT) {
+                    return Err(Error::Invalid("clipboard Pavé gem"));
+                }
+            }
+            for id in feature.attractor_source.iter().chain(&feature.edge_sources) {
+                if !matches!(document.entities.get(id).map(|entity| &entity.geometry), Some(Geometry::Curve(_))) {
+                    return Err(Error::Missing("clipboard Pavé curve"));
+                }
+            }
+        }
+        if let Some(extension) = entity.extensions.get(GEM_PAVE_FRAME_SLOT) {
+            let frame = om9_core::gem_pave::PaveGemFrame::from_extension(extension)?;
+            if frame.recorded != entity.placement { return Err(Error::Stale("clipboard Pavé frame")); }
+            let owner = document.entities.get(&frame.surface).ok_or(Error::Missing("clipboard Pavé surface"))?;
+            let feature = om9_core::gem_pave::PaveFeature::from_extension(owner.extensions.get(GEM_PAVE_EXTENSION_SLOT)
+                .ok_or(Error::Missing("clipboard Pavé recipe"))?)?;
+            if feature.surface != owner.id || !feature.gems.iter().any(|gem| gem.object() == entity.id) {
+                return Err(Error::Invalid("clipboard Pavé frame owner"));
+            }
+        }
+        if let Some(extension) = entity.extensions.get(GEM_PAVE_PRONG_SLOT) {
+            let source = om9_core::gem_pave::PaveProngSource::from_extension(extension)?;
+            for gem in &source.site.gems {
+                if !document.entities.contains_key(&gem.object()) { return Err(Error::Missing("clipboard Pavé prong gem")); }
+            }
+            if source.surface.is_some_and(|id| !document.entities.contains_key(&id)) {
+                return Err(Error::Missing("clipboard Pavé prong surface"));
             }
         }
     }
@@ -152,15 +219,46 @@ pub(crate) fn jobbag_selection_closure(document: &Document, roots: &[ObjectId], 
                 selected.extend(feature.outputs.iter().copied());
             }
         }
+        // A legacy Pavé child may not have its own frame extension. Recover
+        // ownership from the feature on the surface before closing inputs.
+        if selected.iter().any(|id| document.entities.get(id)
+            .is_some_and(|entity| entity.extensions.contains_key(om9_core::model::GEM_EXTENSION_SLOT))) {
+            let mut owners = Vec::new();
+            for owner in document.entities.values() {
+                if let Some(extension) = owner.extensions.get(om9_core::model::GEM_PAVE_EXTENSION_SLOT) {
+                    let feature = om9_core::gem_pave::PaveFeature::from_extension(extension)
+                        .map_err(|_| Error::Invalid("cannot verify Job Bag Pavé ownership"))?;
+                    if feature.gems.iter().any(|gem| selected.contains(&gem.object())) {
+                        owners.push(owner.id);
+                    }
+                }
+            }
+            selected.extend(owners);
+        }
         let mut definitions = BTreeSet::new();
         let mut pending_definitions = Vec::new();
         let mut rails = Vec::new();
+        let mut pave_dependencies = Vec::new();
         for id in &selected {
             let entity = document.entities.get(id).ok_or(Error::Missing("jobbag dependency object"))?;
             if let Some(profile) = om9_core::rhino_semantics::four_rail_profile_of(entity, limits)? {
                 rails.extend(profile.rails);
             }
             if let Geometry::Instance(id) = entity.geometry { pending_definitions.push(id); }
+            if let Some(extension) = entity.extensions.get(om9_core::model::GEM_PAVE_EXTENSION_SLOT) {
+                let feature = om9_core::gem_pave::PaveFeature::from_extension(extension)?;
+                pave_dependencies.extend(feature.gems.into_iter().map(|gem| gem.object()));
+                pave_dependencies.extend(feature.attractor_source);
+                pave_dependencies.extend(feature.edge_sources);
+            }
+            if let Some(extension) = entity.extensions.get(om9_core::model::GEM_PAVE_FRAME_SLOT) {
+                pave_dependencies.push(om9_core::gem_pave::PaveGemFrame::from_extension(extension)?.surface);
+            }
+            if let Some(extension) = entity.extensions.get(om9_core::model::GEM_PAVE_PRONG_SLOT) {
+                let source = om9_core::gem_pave::PaveProngSource::from_extension(extension)?;
+                pave_dependencies.extend(source.site.gems.into_iter().map(|gem| gem.object()));
+                pave_dependencies.extend(source.surface);
+            }
         }
         while let Some(id) = pending_definitions.pop() {
             if !definitions.insert(id) { continue; }
@@ -173,6 +271,7 @@ pub(crate) fn jobbag_selection_closure(document: &Document, roots: &[ObjectId], 
             }
         }
         selected.extend(rails);
+        selected.extend(pave_dependencies);
         let hosts = jobbag_hosts(document, &selected, limits)?;
         for host in &hosts {
             if let om9_core::retained::HostRef::Definition(id) = host {
@@ -478,6 +577,7 @@ impl Controller {
             }
         }
         validate_rail_dependencies(capture.document(), self.coordinator.limits())?;
+        validate_pave_dependencies(capture.document())?;
         exchange_dependencies(capture.document())?;
         texture_resources(capture.document(), self.coordinator.limits())?;
         Ok(capture)
@@ -758,6 +858,7 @@ impl Controller {
             validate_extensions(entity, coordinator.limits())?;
         }
         validate_rail_dependencies(&source, coordinator.limits())?;
+        validate_pave_dependencies(&source)?;
         let (needed_patterns, needed_materials) = exchange_dependencies(&source)?;
         let mut pattern_ids = std::collections::BTreeMap::new();
         let mut material_ids = std::collections::BTreeMap::new();
@@ -936,6 +1037,35 @@ impl Controller {
                 gem.gem_id = om9_core::gem::GemId(entity.id);
                 *extension = gem.as_extension()?;
             }
+            if let Some(extension) = entity.extensions.get_mut(om9_core::model::GEM_PAVE_EXTENSION_SLOT) {
+                let mut feature = om9_core::gem_pave::PaveFeature::from_extension(extension)?;
+                feature.surface = *object_ids.get(&feature.surface).ok_or(Error::Missing("clipboard Pavé surface"))?;
+                for gem in &mut feature.gems {
+                    *gem = om9_core::gem::GemId(*object_ids.get(&gem.object()).ok_or(Error::Missing("clipboard Pavé gem"))?);
+                }
+                if let Some(id) = &mut feature.attractor_source {
+                    *id = *object_ids.get(id).ok_or(Error::Missing("clipboard Pavé attractor"))?;
+                }
+                for id in &mut feature.edge_sources {
+                    *id = *object_ids.get(id).ok_or(Error::Missing("clipboard Pavé edge"))?;
+                }
+                *extension = feature.to_extension()?;
+            }
+            if let Some(extension) = entity.extensions.get_mut(om9_core::model::GEM_PAVE_FRAME_SLOT) {
+                let mut frame = om9_core::gem_pave::PaveGemFrame::from_extension(extension)?;
+                frame.surface = *object_ids.get(&frame.surface).ok_or(Error::Missing("clipboard Pavé surface"))?;
+                *extension = frame.to_extension()?;
+            }
+            if let Some(extension) = entity.extensions.get_mut(om9_core::model::GEM_PAVE_PRONG_SLOT) {
+                let mut source = om9_core::gem_pave::PaveProngSource::from_extension(extension)?;
+                for gem in &mut source.site.gems {
+                    *gem = om9_core::gem::GemId(*object_ids.get(&gem.object()).ok_or(Error::Missing("clipboard Pavé prong gem"))?);
+                }
+                if let Some(surface) = &mut source.surface {
+                    *surface = *object_ids.get(surface).ok_or(Error::Missing("clipboard Pavé prong surface"))?;
+                }
+                *extension = source.to_extension()?;
+            }
             if let Some(extension) = entity
                 .extensions
                 .get_mut(om9_core::model::FOUR_RAIL_PROFILE_EXTENSION_SLOT)
@@ -1022,6 +1152,17 @@ impl Controller {
                             .ok_or(Error::Missing("clipboard history member"))?;
                     }
                 }
+            }
+            if recipe.command == om9_core::gem_placement::GEM_CONTROL_HISTORY_COMMAND {
+                let Some(om9_core::request::Value::Text(text)) = recipe.parameters.get_mut("control") else {
+                    return Err(Error::Invalid("clipboard gem control recipe"));
+                };
+                let mut control: om9_core::gem_placement::GemControlRecipe = serde_json::from_str(text)
+                    .map_err(|_| Error::Invalid("clipboard gem control recipe"))?;
+                for guide in [&mut control.culet, &mut control.north].into_iter().flatten() {
+                    guide.object = *object_ids.get(&guide.object).ok_or(Error::Missing("clipboard gem control guide"))?;
+                }
+                *text = serde_json::to_string(&control).map_err(|_| Error::Invalid("clipboard gem control recipe"))?;
             }
             let mut published = Vec::new();
             for output in &mut recipe.outputs {

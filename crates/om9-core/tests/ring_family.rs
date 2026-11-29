@@ -389,6 +389,7 @@ fn the_ring_family_is_registered_as_builder_modes_and_as_style_targets() {
         parameters: BTreeMap::new(),
         inputs: Vec::new(),
         outputs: vec![ObjectId::new()],
+        output_snapshot: None,
     };
     let params = RingParams::from_request(RingBuilderKind::Raised, &request).unwrap();
     let solid = ring_builder::build(&params).unwrap();

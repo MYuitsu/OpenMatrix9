@@ -4,6 +4,17 @@ use om9_app::{f6::ContextKind, ui::MatrixApp};
 use om9_core::model::Document;
 
 #[test]
+fn pave_surface_f6_route_preserves_the_picker_macro() {
+    let app = MatrixApp::new(Document::new("pave f6")).unwrap();
+    for script in ["_gvPaveDialog Surface", "_gvPaveDialog _Surface"] {
+        let action = app.resolve_f6_action(script, "Pave Dialog");
+        assert!(action.availability.enabled());
+        assert_eq!(action.id, script);
+    }
+    assert!(!app.resolve_f6_action("_gvPaveDialog _Unknown", "Pave Dialog").availability.enabled());
+}
+
+#[test]
 fn every_factory_row_has_a_group_and_a_dispatch_decision() {
     use om9_app::f6::catalog::CATALOG;
     use std::collections::{BTreeMap, BTreeSet};

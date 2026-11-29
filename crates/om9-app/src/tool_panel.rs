@@ -25,6 +25,13 @@ pub enum ToolPanel {
     CommandHistory,
     GemMap,
     GemReport,
+    GemHistory,
+    GemLinks,
+    GemMatch,
+    GemStyle,
+    GemUpdate,
+    GemControl,
+    ObjectBrowser,
     Health,
     History,
     Styles,
@@ -45,6 +52,7 @@ impl ToolPanel {
         match self {
             Self::Gem(GemTool::Loader) => Some([320., 525.]),
             Self::Placement(_) => Some([370., 475.]),
+            Self::ObjectBrowser => Some([460., 450.]),
             _ => None,
         }
     }
@@ -56,7 +64,16 @@ impl ToolPanel {
         ToolPanel::Gem(GemTool::Baguette),
         ToolPanel::Gem(GemTool::Positioner),
         ToolPanel::Placement(GemPlacementTool::OnCurve),
+        ToolPanel::Placement(GemPlacementTool::OnCurveAdvanced),
+        ToolPanel::Placement(GemPlacementTool::OnCurveMulti),
         ToolPanel::Placement(GemPlacementTool::OnSurface),
+        ToolPanel::Placement(GemPlacementTool::CountOnCurve),
+        ToolPanel::Placement(GemPlacementTool::ListOnCurve),
+        ToolPanel::Placement(GemPlacementTool::Profile),
+        ToolPanel::Placement(GemPlacementTool::Guides),
+        ToolPanel::Placement(GemPlacementTool::Follow),
+        ToolPanel::Placement(GemPlacementTool::Flow),
+        ToolPanel::Placement(GemPlacementTool::Splop),
         ToolPanel::Cluster(ClusterTool::Halo),
         ToolPanel::Cluster(ClusterTool::Cluster),
         ToolPanel::Cluster(ClusterTool::Channel),
@@ -91,6 +108,13 @@ impl ToolPanel {
         ToolPanel::CommandHistory,
         ToolPanel::GemMap,
         ToolPanel::GemReport,
+        ToolPanel::GemHistory,
+        ToolPanel::GemLinks,
+        ToolPanel::GemMatch,
+        ToolPanel::GemStyle,
+        ToolPanel::GemUpdate,
+        ToolPanel::GemControl,
+        ToolPanel::ObjectBrowser,
         ToolPanel::Health,
         ToolPanel::History,
         ToolPanel::Styles,
@@ -116,6 +140,7 @@ impl ToolPanel {
                 Some([rect.width,rect.height])
             }
             Self::ProjectDetails => Some([740., 580.]),
+            Self::ObjectBrowser => Some([460., 450.]),
             Self::RailShapes => Some([520., 440.]),
             Self::SessionOptions => Some([350., 320.]),
             Self::StlOptions => Some([360., 215.]),
@@ -125,6 +150,12 @@ impl ToolPanel {
             Self::Properties
             | Self::GemMap
             | Self::GemReport
+            | Self::GemHistory
+            | Self::GemLinks
+            | Self::GemMatch
+            | Self::GemStyle
+            | Self::GemUpdate
+            | Self::GemControl
             | Self::Profiles
             | Self::Styles
             | Self::Gumball => Some([360., 320.]),
@@ -148,6 +179,13 @@ impl ToolPanel {
             Self::Properties => "om9-gem-properties",
             Self::GemMap => "om9-gem-map",
             Self::GemReport => "om9-gem-report",
+            Self::GemHistory => "om9-gem-attribute-history",
+            Self::GemLinks => "om9-gem-placement-links",
+            Self::GemMatch => "om9-gem-match",
+            Self::GemStyle => "om9-gem-style",
+            Self::GemUpdate => "om9-gem-update",
+            Self::GemControl => "om9-gem-control",
+            Self::ObjectBrowser => "om9-object-browser",
             Self::Health => "om9-object-health-report",
             Self::History => "om9-history-report",
             Self::Styles => "om9-builder-styles",
@@ -179,6 +217,13 @@ impl ToolPanel {
             Self::Properties => "Gem Properties",
             Self::GemMap => "Gem Map",
             Self::GemReport => "Gem Reporter",
+            Self::GemHistory => "Gem Attribute History",
+            Self::GemLinks => "Gem Placement Links",
+            Self::GemMatch => "Match Attributes",
+            Self::GemStyle => "Gem Styles",
+            Self::GemUpdate => "Gem Update",
+            Self::GemControl => "Gem Control",
+            Self::ObjectBrowser => "Object Browser",
             Self::Health => "Object Health Report",
             Self::History => "History",
             Self::Styles => "Builder Styles",

@@ -48,6 +48,8 @@ unsafe extern "C" {
         sink: unsafe extern "C" fn(*mut std::ffi::c_void, *const u8, usize) -> c_int,
         context: *mut std::ffi::c_void, message: *mut c_char, capacity: c_int,
     ) -> c_int;
+    fn om9_occt_curve_source_bounds(parts: *const Part, count: usize, max_nodes: usize,
+        output: *mut f64, message: *mut c_char, capacity: c_int) -> c_int;
     fn om9_occt_measure_distance(
         a: *const Part,
         ac: usize,
@@ -111,6 +113,32 @@ unsafe extern "C" {
         target: *const Part, face_index: c_int, origin: *const f64, direction: *const f64,
         reference: *const f64, tolerance: f64, triangle: *const f64, deflection: f64, max_nodes: usize,
         output: *mut f64, message: *mut c_char, capacity: c_int,
+    ) -> c_int;
+    fn om9_occt_brep_face_ray_frame(
+        target: *const Part, face_index: c_int, origin: *const f64, direction: *const f64,
+        tolerance: f64, triangle: *const f64, deflection: f64, max_nodes: usize,
+        output: *mut f64, message: *mut c_char, capacity: c_int,
+    ) -> c_int;
+    fn om9_occt_brep_face_point_frame(
+        target: *const Part, face_index: c_int, point: *const f64, tolerance: f64,
+        triangle: *const f64, deflection: f64, max_nodes: usize,
+        output: *mut f64, message: *mut c_char, capacity: c_int,
+    ) -> c_int;
+    fn om9_occt_brep_face_uv_frame(
+        target: *const Part, face_index: c_int, uv: *const f64, tolerance: f64, max_nodes: usize,
+        output: *mut f64, message: *mut c_char, capacity: c_int,
+    ) -> c_int;
+    fn om9_occt_brep_face_uv_grid(
+        target: *const Part, face_index: c_int, grid: usize, single_uv: *const f64, max_nodes: usize,
+        output: *mut f64, count: *mut usize, message: *mut c_char, capacity: c_int,
+    ) -> c_int;
+    fn om9_occt_brep_face_uv_derivatives(
+        target: *const Part, face_index: c_int, uvs: *const f64, count: usize, max_nodes: usize,
+        output: *mut f64, message: *mut c_char, capacity: c_int,
+    ) -> c_int;
+    fn om9_occt_brep_face_uv_triangles(
+        target: *const Part, face_index: c_int, triangles: *const f64, count: usize,
+        max_nodes: usize, message: *mut c_char, capacity: c_int,
     ) -> c_int;
     fn om9_occt_brep_face_ray_hits(
         target: *const Part, face_indices: *const c_int, count: usize,
@@ -200,6 +228,38 @@ pub fn surface_to_face_source_admitted(surface: &om9_core::geometry::NurbsSurfac
     if status != 0 { return Err(error(status, &message)); }
     if context.bytes.is_empty() { return Err(KernelError::InvalidInput("surface face source missing".into())); }
     String::from_utf8(context.bytes).map_err(|_| KernelError::InvalidInput("surface face source encoding".into()))
+}
+
+/// Bounds evaluated by OCCT from the curve source after its world placement.
+/// Periodic/seamed NURBS are refused until their source parameterization is certified.
+pub fn curve_source_bounds_supported(curve: &Curve) -> bool {
+    match curve {
+        Curve::Nurbs(n) => !n.periodic && n.seam.is_none(),
+        Curve::Polycurve { segments, .. } => segments.iter().all(curve_source_bounds_supported),
+        _ => true,
+    }
+}
+
+pub fn curve_source_bounds(curve: &Curve, transform: Transform, limits: &Limits) -> Result<[f64; 6], KernelError> {
+    admit(curve.validate(limits))?;
+    admit(transform.validate())?;
+    if !curve_source_bounds_supported(curve) { return Err(KernelError::InvalidInput("periodic or seamed curve bounds unsupported".into())); }
+    let mut parts = Vec::new(); let mut owned = Vec::new();
+    curve_parts(curve, transform, &mut parts, &mut owned, limits)?;
+    if parts.is_empty() || parts.len() as u64 > limits.max_nodes || parts.len() as u64 > limits.max_outputs {
+        return Err(KernelError::InvalidInput("curve bounds part budget".into()));
+    }
+    let bytes = parts.len().checked_mul(std::mem::size_of::<Part>()).ok_or_else(|| KernelError::InvalidInput("curve bounds allocation".into()))?;
+    if bytes as u64 > limits.max_bytes { return Err(KernelError::InvalidInput("curve bounds memory budget".into())); }
+    let mut output = [0.; 6]; let mut message = [0 as c_char; 512];
+    // SAFETY: parts borrow the live curve and owned buffers for this synchronous call.
+    let status = unsafe { om9_occt_curve_source_bounds(parts.as_ptr(), parts.len(),
+        usize::try_from(limits.max_nodes).unwrap_or(usize::MAX), output.as_mut_ptr(), message.as_mut_ptr(), message.len() as c_int) };
+    if status != 0 { return Err(error(status, &message)); }
+    if output.iter().any(|value| !value.is_finite()) || (0..3).any(|axis| output[axis] > output[axis+3]) {
+        return Err(KernelError::Failure("invalid curve bounds output".into()));
+    }
+    Ok(output)
 }
 
 /// Construct a temporary OCCT face from validated UV polygon trims. Native
@@ -629,6 +689,253 @@ pub fn try_brep_face_ray_hit(
 }
 
 pub type FaceWitness = ([Point3; 3], f64);
+
+/// Frame on a validated source face. Point and directions are world-space;
+/// UV is evaluated on the unplaced source face in this source snapshot.
+#[derive(Debug, Clone, Copy)]
+pub struct BrepFaceRayFrame {
+    pub point: Point3,
+    pub uv: [f64; 2],
+    pub u_tangent: Point3,
+    pub normal: Point3,
+}
+
+/// Exact first derivatives at a classified UV on a selected source face.
+#[derive(Debug, Clone, Copy)]
+pub struct BrepFaceUvDerivatives {
+    pub point: Point3,
+    pub du: Point3,
+    pub dv: Point3,
+    pub normal: Point3,
+}
+
+/// Check UV triangles against the exact selected face boundary, including holes.
+/// Contact with a true trim boundary returns false. Full periodic charts may cross a seam; degenerate edges require valid pcurves.
+pub fn brep_face_uv_triangles_inside(brep: &dyn BrepSourceAccess, face: uuid::Uuid,
+    triangles: &[[[f64; 2]; 3]], limits: &Limits) -> Result<bool, KernelError> {
+    admit(brep.validate(limits))?;
+    if triangles.is_empty() || triangles.len() as u64 > limits.max_nodes
+        || triangles.len() as u64 > limits.max_outputs || triangles.iter().flatten().flatten().any(|v| !v.is_finite()) {
+        return Err(KernelError::InvalidInput("invalid BRep UV triangle batch".into()));
+    }
+    let face_index = brep.topology().faces.iter().position(|id| *id == face)
+        .ok_or_else(|| KernelError::InvalidInput("BRep face ID is not in source snapshot".into()))?;
+    let face_index = c_int::try_from(face_index).map_err(|_| KernelError::InvalidInput("BRep face index out of range".into()))?;
+    let mut part = Part::new(Transform::identity());
+    part.source = brep.source().as_ptr();
+    part.source_len = brep.source().len();
+    let mut message = [0 as c_char; 512];
+    // SAFETY: the contiguous UV input and immutable source remain valid for the call.
+    let status = unsafe { om9_occt_brep_face_uv_triangles(&part, face_index, triangles.as_ptr().cast(), triangles.len(),
+        usize::try_from(limits.max_nodes).unwrap_or(usize::MAX), message.as_mut_ptr(), message.len() as c_int) };
+    match status { 0 => Ok(true), 3 => Ok(false), _ => Err(error(status, &message)) }
+}
+
+/// Evaluate a bounded batch using one reconstruction of the named B-rep.
+/// A UV outside the trimmed face returns `None` for the whole batch.
+pub fn try_brep_face_uv_derivatives(brep: &dyn BrepSourceAccess, face: uuid::Uuid,
+    placement: Transform, uvs: &[[f64; 2]], limits: &Limits) -> Result<Option<Vec<BrepFaceUvDerivatives>>, KernelError> {
+    admit(brep.validate(limits))?;
+    admit(placement.validate())?;
+    if uvs.is_empty() || uvs.len() as u64 > limits.max_nodes || uvs.len() as u64 > limits.max_outputs
+        || uvs.iter().flatten().any(|value| !value.is_finite()) {
+        return Err(KernelError::InvalidInput("invalid BRep UV derivative batch".into()));
+    }
+    let bytes = uvs.len().checked_mul(std::mem::size_of::<[f64; 12]>() + std::mem::size_of::<BrepFaceUvDerivatives>())
+        .ok_or_else(|| KernelError::InvalidInput("BRep UV derivative batch overflow".into()))?;
+    if bytes as u64 > limits.max_bytes { return Err(KernelError::InvalidInput("BRep UV derivative batch budget".into())); }
+    let face_index = brep.topology().faces.iter().position(|id| *id == face)
+        .ok_or_else(|| KernelError::InvalidInput("BRep face ID is not in source snapshot".into()))?;
+    let face_index = c_int::try_from(face_index).map_err(|_| KernelError::InvalidInput("BRep face index out of range".into()))?;
+    let inverse = om9_core::top11::inverse_affine(placement).map_err(|error| KernelError::InvalidInput(error.to_string()))?;
+    let mut part = Part::new(Transform::identity());
+    part.source = brep.source().as_ptr();
+    part.source_len = brep.source().len();
+    let mut raw = Vec::<[f64; 12]>::new();
+    raw.try_reserve_exact(uvs.len()).map_err(|_| KernelError::Failure("BRep UV derivative allocation".into()))?;
+    raw.resize(uvs.len(), [0.; 12]);
+    let mut message = [0 as c_char; 512];
+    // SAFETY: validated immutable inputs and allocated fixed-width output remain live during the call.
+    let status = unsafe { om9_occt_brep_face_uv_derivatives(&part, face_index, uvs.as_ptr().cast(), uvs.len(),
+        usize::try_from(limits.max_nodes).unwrap_or(usize::MAX), raw.as_mut_ptr().cast(), message.as_mut_ptr(), message.len() as c_int) };
+    if status == 3 { return Ok(None); }
+    if status != 0 { return Err(error(status, &message)); }
+    let mut result = Vec::new();
+    result.try_reserve_exact(uvs.len()).map_err(|_| KernelError::Failure("BRep UV derivative allocation".into()))?;
+    for values in raw {
+        if values.iter().any(|value| !value.is_finite()) { return Err(KernelError::Failure("invalid BRep UV derivative output".into())); }
+        let vector = |v: Point3| std::array::from_fn(|i| (0..3).map(|j| placement.0[i][j] * v[j]).sum());
+        let mut normal: Point3 = std::array::from_fn(|i| (0..3).map(|j| inverse.0[j][i] * values[9+j]).sum());
+        let length = normal[0].hypot(normal[1]).hypot(normal[2]);
+        if !length.is_finite() || length <= 0. { return Err(KernelError::Failure("invalid transformed BRep normal".into())); }
+        normal.iter_mut().for_each(|value| *value /= length);
+        let point = placement.point([values[0], values[1], values[2]]).map_err(|error| KernelError::InvalidInput(error.to_string()))?;
+        let du: Point3 = vector([values[3], values[4], values[5]]);
+        let dv: Point3 = vector([values[6], values[7], values[8]]);
+        if du.iter().chain(dv.iter()).any(|value| !value.is_finite()) { return Err(KernelError::Failure("invalid transformed BRep derivative".into())); }
+        result.push(BrepFaceUvDerivatives { point, du, dv, normal });
+    }
+    Ok(Some(result))
+}
+
+fn world_brep_face_frame(output: [f64; 11], placement: Transform, inverse: Transform) -> Result<BrepFaceRayFrame, KernelError> {
+    if !output.iter().all(|v| v.is_finite()) { return Err(KernelError::Failure("invalid BRep face frame output".into())); }
+    let point = placement.point([output[0], output[1], output[2]]).map_err(|error| KernelError::InvalidInput(error.to_string()))?;
+    let normalize = |v: Point3| -> Result<Point3, KernelError> {
+        let length = v[0].hypot(v[1]).hypot(v[2]);
+        if !length.is_finite() || length == 0. { return Err(KernelError::Failure("invalid transformed BRep face frame".into())); }
+        Ok(v.map(|x| x / length))
+    };
+    let tangent = normalize(std::array::from_fn(|i| (0..3).map(|j| placement.0[i][j] * output[5+j]).sum()))?;
+    let normal = normalize(std::array::from_fn(|i| (0..3).map(|j| inverse.0[j][i] * output[8+j]).sum()))?;
+    Ok(BrepFaceRayFrame { point, uv: [output[3], output[4]], u_tangent: tangent, normal })
+}
+
+/// Sample an interior UV grid on the selected trimmed face in one native call.
+pub fn brep_face_uv_grid(brep: &dyn BrepSourceAccess, face: uuid::Uuid, placement: Transform,
+    grid: usize, single_uv: [f64; 2], limits: &Limits) -> Result<Vec<BrepFaceRayFrame>, KernelError> {
+    admit(brep.validate(limits))?;
+    admit(placement.validate())?;
+    let capacity = grid.checked_mul(grid).ok_or_else(|| KernelError::InvalidInput("BRep UV grid overflow".into()))?;
+    if !(1..=10).contains(&grid) || capacity as u64 > limits.max_outputs || capacity as u64 > limits.max_nodes
+        || (capacity * std::mem::size_of::<[f64; 11]>()) as u64 > limits.max_bytes
+        || single_uv.iter().any(|v| !v.is_finite()) {
+        return Err(KernelError::InvalidInput("invalid BRep UV grid".into()));
+    }
+    let face_index = brep.topology().faces.iter().position(|id| *id == face)
+        .ok_or_else(|| KernelError::InvalidInput("BRep face ID is not in source snapshot".into()))?;
+    let face_index = c_int::try_from(face_index).map_err(|_| KernelError::InvalidInput("BRep face index out of range".into()))?;
+    let inverse = om9_core::top11::inverse_affine(placement).map_err(|error| KernelError::InvalidInput(error.to_string()))?;
+    let mut part = Part::new(Transform::identity());
+    part.source = brep.source().as_ptr(); part.source_len = brep.source().len();
+    let mut raw = [[0.; 11]; 100];
+    let mut count = 0;
+    let mut message = [0 as c_char; 512];
+    // SAFETY: native code receives fixed buffers large enough for grid² <= 100 results.
+    let status = unsafe { om9_occt_brep_face_uv_grid(&part, face_index, grid, single_uv.as_ptr(),
+        usize::try_from(limits.max_nodes).unwrap_or(usize::MAX), raw.as_mut_ptr().cast(), &mut count,
+        message.as_mut_ptr(), message.len() as c_int) };
+    if status != 0 { return Err(error(status, &message)); }
+    if count > capacity { return Err(KernelError::Failure("invalid BRep UV grid count".into())); }
+    raw[..count].iter().map(|value| world_brep_face_frame(*value, placement, inverse)).collect()
+}
+
+fn source_face_tolerance(placement: Transform, tolerance: f64) -> Result<f64, KernelError> {
+    let row_norm = (0..3).map(|i| (0..3).map(|j| placement.0[i][j].abs()).sum::<f64>()).fold(0., f64::max);
+    let col_norm = (0..3).map(|j| (0..3).map(|i| placement.0[i][j].abs()).sum::<f64>()).fold(0., f64::max);
+    let local = tolerance / (row_norm.sqrt() * col_norm.sqrt());
+    if !local.is_finite() || local <= 0. { return Err(KernelError::InvalidInput("invalid BRep face tolerance under placement".into())); }
+    Ok(local)
+}
+
+/// Intersect the named trimmed source face with a forward ray. If supplied,
+/// the display witness must resolve to that same face; a miss returns `None`.
+/// Callers must revalidate the document stamp and viewport pick separately.
+pub fn try_brep_face_ray_frame(
+    brep: &dyn BrepSourceAccess, face: uuid::Uuid, placement: Transform,
+    origin: Point3, direction: Point3, tolerance: f64, witness: Option<FaceWitness>, limits: &Limits,
+) -> Result<Option<BrepFaceRayFrame>, KernelError> {
+    admit(brep.validate(limits))?;
+    admit(placement.validate())?;
+    if !origin.iter().chain(direction.iter()).all(|v| v.is_finite()) || !tolerance.is_finite() || tolerance <= 0. {
+        return Err(KernelError::InvalidInput("invalid BRep face frame input".into()));
+    }
+    if let Some((triangle, deflection)) = &witness {
+        if !deflection.is_finite() || *deflection <= 0. || !(deflection + tolerance).is_finite()
+            || triangle.iter().flatten().any(|v| !v.is_finite()) {
+            return Err(KernelError::InvalidInput("invalid BRep face frame witness".into()));
+        }
+    }
+    let face_index = brep.topology().faces.iter().position(|id| *id == face)
+        .ok_or_else(|| KernelError::InvalidInput("BRep face ID is not in source snapshot".into()))?;
+    let face_index = c_int::try_from(face_index).map_err(|_| KernelError::InvalidInput("BRep face index out of range".into()))?;
+    let inverse = om9_core::top11::inverse_affine(placement).map_err(|error| KernelError::InvalidInput(error.to_string()))?;
+    let local_origin = inverse.point(origin).map_err(|error| KernelError::InvalidInput(error.to_string()))?;
+    let local_direction: Point3 = std::array::from_fn(|i| (0..3).map(|j| inverse.0[i][j] * direction[j]).sum());
+    if !local_direction.iter().all(|value| value.is_finite()) {
+        return Err(KernelError::InvalidInput("invalid local BRep face ray".into()));
+    }
+    // An upper bound on the forward transform's operator norm keeps the
+    // source-space tolerance conservative for non-uniform scale and shear.
+    let local_tolerance = source_face_tolerance(placement, tolerance)?;
+    if witness.as_ref().is_some_and(|(_, deflection)| !(deflection + local_tolerance).is_finite()) {
+        return Err(KernelError::InvalidInput("invalid BRep face frame witness tolerance".into()));
+    }
+    let mut part = Part::new(Transform::identity());
+    part.source = brep.source().as_ptr();
+    part.source_len = brep.source().len();
+    let mut output = [0.; 11];
+    let mut message = [0 as c_char; 512];
+    // SAFETY: the immutable source, optional witness and fixed-size output outlive the synchronous call.
+    let status = unsafe { om9_occt_brep_face_ray_frame(&part, face_index, local_origin.as_ptr(), local_direction.as_ptr(), local_tolerance,
+        witness.as_ref().map_or(std::ptr::null(), |(t, _)| t.as_ptr().cast()), witness.as_ref().map_or(0., |(_, d)| *d),
+        usize::try_from(limits.max_nodes).unwrap_or(usize::MAX), output.as_mut_ptr(), message.as_mut_ptr(), message.len() as c_int) };
+    if status == 3 { return Ok(None); }
+    if status != 0 { return Err(error(status, &message)); }
+    Ok(Some(world_brep_face_frame(output, placement, inverse)?))
+}
+
+/// Find a unique interior frame on the selected trimmed source face within a
+/// conservative world tolerance. Boundary or ambiguous solutions return None.
+pub fn try_brep_face_point_frame(
+    brep: &dyn BrepSourceAccess, face: uuid::Uuid, placement: Transform,
+    point: Point3, tolerance: f64, witness: FaceWitness, limits: &Limits,
+) -> Result<Option<BrepFaceRayFrame>, KernelError> {
+    admit(brep.validate(limits))?;
+    admit(placement.validate())?;
+    if !point.iter().all(|v| v.is_finite()) || !tolerance.is_finite() || tolerance <= 0.
+        || !witness.1.is_finite() || witness.1 <= 0. || witness.0.iter().flatten().any(|v| !v.is_finite()) {
+        return Err(KernelError::InvalidInput("invalid BRep point frame input".into()));
+    }
+    let inverse = om9_core::top11::inverse_affine(placement).map_err(|error| KernelError::InvalidInput(error.to_string()))?;
+    let local_point = inverse.point(point).map_err(|error| KernelError::InvalidInput(error.to_string()))?;
+    let local_tolerance = source_face_tolerance(placement, tolerance)?;
+    if !(witness.1 + local_tolerance).is_finite() { return Err(KernelError::InvalidInput("invalid BRep point witness tolerance".into())); }
+    let face_index = brep.topology().faces.iter().position(|id| *id == face)
+        .ok_or_else(|| KernelError::InvalidInput("BRep face ID is not in source snapshot".into()))?;
+    let face_index = c_int::try_from(face_index).map_err(|_| KernelError::InvalidInput("BRep face index out of range".into()))?;
+    let mut part = Part::new(Transform::identity());
+    part.source = brep.source().as_ptr();
+    part.source_len = brep.source().len();
+    let mut output = [0.; 11];
+    let mut message = [0 as c_char; 512];
+    // SAFETY: the validated source, witness and fixed buffers remain live for this synchronous call.
+    let status = unsafe { om9_occt_brep_face_point_frame(&part, face_index, local_point.as_ptr(), local_tolerance,
+        witness.0.as_ptr().cast(), witness.1, usize::try_from(limits.max_nodes).unwrap_or(usize::MAX),
+        output.as_mut_ptr(), message.as_mut_ptr(), message.len() as c_int) };
+    if status == 3 { return Ok(None); }
+    if status != 0 { return Err(error(status, &message)); }
+    Ok(Some(world_brep_face_frame(output, placement, inverse)?))
+}
+
+/// Resolve saved source UV on the named trimmed B-rep face. A UV in a hole or
+/// outside the face returns None. Callers must verify the source revision.
+pub fn try_brep_face_uv_frame(
+    brep: &dyn BrepSourceAccess, face: uuid::Uuid, placement: Transform,
+    uv: [f64; 2], tolerance: f64, limits: &Limits,
+) -> Result<Option<BrepFaceRayFrame>, KernelError> {
+    admit(brep.validate(limits))?;
+    admit(placement.validate())?;
+    if !uv.iter().all(|value| value.is_finite()) || !tolerance.is_finite() || tolerance <= 0. {
+        return Err(KernelError::InvalidInput("invalid BRep UV frame input".into()));
+    }
+    let face_index = brep.topology().faces.iter().position(|id| *id == face)
+        .ok_or_else(|| KernelError::InvalidInput("BRep face ID is not in source snapshot".into()))?;
+    let face_index = c_int::try_from(face_index).map_err(|_| KernelError::InvalidInput("BRep face index out of range".into()))?;
+    let inverse = om9_core::top11::inverse_affine(placement).map_err(|error| KernelError::InvalidInput(error.to_string()))?;
+    let local_tolerance = source_face_tolerance(placement, tolerance)?;
+    let mut part = Part::new(Transform::identity());
+    part.source = brep.source().as_ptr();
+    part.source_len = brep.source().len();
+    let mut output = [0.; 11];
+    let mut message = [0 as c_char; 512];
+    // SAFETY: immutable source and fixed buffers are valid for this synchronous call.
+    let status = unsafe { om9_occt_brep_face_uv_frame(&part, face_index, uv.as_ptr(), local_tolerance,
+        usize::try_from(limits.max_nodes).unwrap_or(usize::MAX), output.as_mut_ptr(), message.as_mut_ptr(), message.len() as c_int) };
+    if status == 3 { return Ok(None); }
+    if status != 0 { return Err(error(status, &message)); }
+    Ok(Some(world_brep_face_frame(output, placement, inverse)?))
+}
 
 pub fn try_verified_brep_face_ray_hit(
     brep: &dyn BrepSourceAccess, face: uuid::Uuid, placement: Transform, origin: Point3, direction: Point3,

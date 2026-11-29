@@ -60,6 +60,10 @@ impl MatrixApp {
         match self.dock.apply_panel_op(op) {
             Ok(report) => {
                 self.dock_dirty = true;
+                if let PanelOutcome::Docked { section: SectionId::Tool(tool), side: ColumnSide::Left, .. } = report.outcome {
+                    self.tool_host.dock_reveal = Some((tool, 4));
+                    if let Some(ctx) = &self.current_ui_context { ctx.request_repaint(); }
+                }
                 if matches!(report.outcome, PanelOutcome::Floated { .. })
                     || report
                         .notes

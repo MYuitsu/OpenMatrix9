@@ -7,6 +7,7 @@ mod json_admission;
 mod restore;
 pub mod canonical_brep;
 pub mod snapshot;
+pub use atomic_file::read_bounded as read_bounded_file;
 pub use restore::{ReplayKey, RestoredDocument};
 pub use snapshot::DocumentSnapshot;
 

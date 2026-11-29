@@ -43,7 +43,7 @@ use crate::{
     curve_surface_ops,
     deform,
     gem::{GemId, GemSpec},
-    geometry::{Curve, NurbsSurface, Point3, Transform},
+    geometry::{Curve, Geometry, NurbsSurface, Point3, Transform},
     identity::ObjectId,
     model::Extension,
 };
@@ -55,6 +55,9 @@ pub const PLACEMENT_SCHEMA: &str = "om9.gem_placement.v1";
 pub const PLACEMENT_EXTENSION_SLOT: &str = crate::model::GEM_PLACEMENT_EXTENSION_SLOT;
 /// Hard cap on stations per placement, so a typo cannot exhaust memory.
 pub const MAX_STATIONS: usize = 100_000;
+
+/// History producer for a gem whose orientation is driven by guide objects.
+pub const GEM_CONTROL_HISTORY_COMMAND: &str = "GemControlHistory";
 
 /// One station on a path: arc length, global fraction, point, unit tangent and the gem frame
 /// basis (`x`,`y`,`z`, with `z` the table axis).
@@ -82,6 +85,8 @@ pub struct GemStation {
     pub z_offset_mm: f64,
     /// Spin about the axis that was applied, in degrees.
     pub spin_deg: f64,
+    /// Whether the user flipped this surface station relative to its face normal.
+    pub surface_flipped: bool,
     /// Identity of the placed gem when the station came from the document.
     pub gem: Option<GemId>,
 }
@@ -119,6 +124,14 @@ pub enum Orientation {
     Upright,
     /// Table along an explicit axis, projected perpendicular to the tangent.
     Axis([f64; 3]),
+    /// Culet points towards world F4; flip reverses the table axis.
+    TowardOrigin { flipped: bool },
+    /// Culet points toward the world Y axis.
+    TowardYAxis { flipped: bool },
+    /// Culet points towards a world-space point; flip reverses the axis.
+    TowardPoint { point: Point3, flipped: bool },
+    /// Marker for a source surface normal resolved at each curve station.
+    TowardSurface { flipped: bool },
     /// Table along the target surface normal (surfaces only; refused on a curve).
     SurfaceNormal,
 }
@@ -128,6 +141,10 @@ impl Orientation {
         match self {
             Self::Upright => "upright",
             Self::Axis(_) => "axis",
+            Self::TowardOrigin { .. } => "towardorigin",
+            Self::TowardYAxis { .. } => "towardyaxis",
+            Self::TowardPoint { .. } => "towardpoint",
+            Self::TowardSurface { .. } => "towardsurface",
             Self::SurfaceNormal => "surfacenormal",
         }
     }
@@ -213,6 +230,9 @@ impl CurveParams {
             && (!axis.iter().all(|value| value.is_finite()) || norm(axis) <= 1.0e-12)
         {
             return Err(Error::Invalid("gem placement axis"));
+        }
+        if let Orientation::TowardPoint { point, .. } = self.orientation && !point.iter().all(|v| v.is_finite()) {
+            return Err(Error::Invalid("gem curve target point"));
         }
         Ok(())
     }
@@ -419,6 +439,69 @@ impl SplopParams {
     }
 }
 
+/// Local first-derivative map from a source reference plane onto a NURBS surface.
+/// Coordinates supplied to `point` are measured from the reference center in
+/// the source plane; the third coordinate is height along its normal.
+pub struct SplopSurfaceMorph<'a> {
+    surface: &'a NurbsSurface,
+    limits: Limits,
+    origin_uv: [f64; 2],
+    inverse: [[f64; 2]; 2],
+    normal_sign: f64,
+    scale: f64,
+    offset: f64,
+}
+
+impl<'a> SplopSurfaceMorph<'a> {
+    pub fn new(surface: &'a NurbsSurface, uv: [f64; 2], x: Point3, y: Point3,
+        scale: f64, offset: f64, limits: &Limits) -> Result<Self> {
+        if !scale.is_finite() || scale <= 0. || !offset.is_finite()
+            || uv.iter().chain(x.iter()).chain(y.iter()).any(|v| !v.is_finite()) {
+            return Err(Error::Invalid("splop morph parameters"));
+        }
+        let x = unit(x, "splop morph X axis")?;
+        let y = unit(y, "splop morph Y axis")?;
+        if dot(x, y).abs() > 1e-8 { return Err(Error::Invalid("splop morph frame")); }
+        let derivatives = crate::surface_kernel::derivatives(surface, uv[0], uv[1], limits)?;
+        let normal = crate::surface_kernel::normal(surface, uv[0], uv[1], limits)?;
+        let oriented = unit(cross(x, y), "splop morph axis")?;
+        let alignment = dot(oriented, normal);
+        if alignment.abs() < 1. - 1e-7 { return Err(Error::Invalid("splop morph tangent frame")); }
+        let matrix = [[dot(x, derivatives.du), dot(x, derivatives.dv)],
+                      [dot(y, derivatives.du), dot(y, derivatives.dv)]];
+        let det = matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0];
+        let measure = norm(derivatives.du) * norm(derivatives.dv);
+        if !det.is_finite() || !measure.is_finite() || det.abs() <= 1e-9 * measure {
+            return Err(Error::Invalid("singular splop morph surface"));
+        }
+        Ok(Self { surface, limits: *limits, origin_uv: uv,
+            inverse: [[matrix[1][1] / det, -matrix[0][1] / det],
+                      [-matrix[1][0] / det, matrix[0][0] / det]],
+            normal_sign: alignment.signum(), scale, offset })
+    }
+
+    pub fn point(&self, local: Point3) -> Result<Point3> {
+        Ok(self.point_with_uv(local)?.1)
+    }
+
+    pub fn point_with_uv(&self, local: Point3) -> Result<([f64; 2], Point3)> {
+        if local.iter().any(|value| !value.is_finite()) { return Err(Error::Invalid("splop morph point")); }
+        let uv: [f64; 2] = std::array::from_fn(|axis| {
+            let value = self.origin_uv[axis] + self.scale * (self.inverse[axis][0] * local[0] + self.inverse[axis][1] * local[1]);
+            if self.surface.periodic[axis] {
+                let [min, max] = self.surface.domain[axis];
+                min + (value - min).rem_euclid(max - min)
+            } else { value }
+        });
+        let surface = crate::surface_kernel::evaluate(self.surface, uv[0], uv[1], &self.limits)?;
+        let normal = crate::surface_kernel::normal(self.surface, uv[0], uv[1], &self.limits)?;
+        let height = (local[2] * self.scale + self.offset) * self.normal_sign;
+        let result = add(surface, mul(normal, height));
+        if result.iter().any(|value| !value.is_finite()) { return Err(Error::Invalid("splop morph result")); }
+        Ok((uv, result))
+    }
+}
+
 /// The curve or surface a placed gem is bound to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
@@ -482,13 +565,52 @@ pub struct PlacementLink {
     pub station: f64,
     /// Surface parameters for a surface source.
     pub uv: Option<[f64; 2]>,
+    /// Face identity within a B-rep surface source; absent for standalone surfaces.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub surface_face: Option<uuid::Uuid>,
+    /// Surface orientation parameters; absent on older placement links.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub surface_rotation_deg: Option<f64>,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub surface_flipped: bool,
+    /// The output mesh was morphed and cannot be refreshed as a rigid frame.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub surface_deformed: bool,
     /// Source revision the station was measured at.
     pub source_revision: u64,
     pub state: LinkState,
     /// Spacing used by the run, so a follow can repeat the rule.
     pub spacing_mm: f64,
     pub z_offset_mm: f64,
+    /// Offset along the source tangent, used when the nearest point is an endpoint.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub x_offset_mm: f64,
+    /// Lateral offset in the source curve frame. Older links default to zero.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub y_offset_mm: f64,
+    /// Optional curve-frame settings, absent from older placement links.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub curve_orientation: Option<Orientation>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spin_deg: Option<f64>,
+    /// Local X tilt after curve placement; old links default to zero.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub tilt_deg: f64,
+    /// Point object driving a stored curve orientation, if any.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub orientation_guide: Option<ObjectId>,
+    /// Curve guides are resolved at each station; absent in older point links.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub orientation_guide_is_curve: bool,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub orientation_guide_is_surface: bool,
+    /// Project the station onto its surface guide before applying offsets.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub surface_pull: bool,
 }
+
+fn is_zero(value: &f64) -> bool { *value == 0.0 }
+fn is_false(value: &bool) -> bool { !*value }
 
 impl PlacementLink {
     pub fn new(
@@ -508,10 +630,23 @@ impl PlacementLink {
             arc_length_mm,
             station,
             uv: None,
+            surface_face: None,
+            surface_rotation_deg: None,
+            surface_flipped: false,
+            surface_deformed: false,
             source_revision,
             state: LinkState::Active,
             spacing_mm,
             z_offset_mm,
+            x_offset_mm: 0.0,
+            y_offset_mm: 0.0,
+            curve_orientation: None,
+            spin_deg: None,
+            tilt_deg: 0.0,
+            orientation_guide: None,
+            orientation_guide_is_curve: false,
+            orientation_guide_is_surface: false,
+            surface_pull: false,
         };
         link.validate()?;
         Ok(link)
@@ -521,6 +656,64 @@ impl PlacementLink {
             return Err(Error::Invalid("gem placement uv"));
         }
         self.uv = Some(uv);
+        self.validate()?;
+        Ok(self)
+    }
+    pub fn with_surface_face(mut self, face: uuid::Uuid) -> Result<Self> {
+        self.surface_face = Some(face);
+        self.validate()?;
+        Ok(self)
+    }
+    pub fn with_surface_frame(mut self, rotation_deg: f64, flipped: bool) -> Result<Self> {
+        self.surface_rotation_deg = Some(rotation_deg);
+        self.surface_flipped = flipped;
+        self.validate()?;
+        Ok(self)
+    }
+    pub fn with_y_offset(mut self, offset: f64) -> Result<Self> {
+        self.y_offset_mm = offset;
+        self.validate()?;
+        Ok(self)
+    }
+    pub fn with_x_offset(mut self, offset: f64) -> Result<Self> {
+        self.x_offset_mm = offset;
+        self.validate()?;
+        Ok(self)
+    }
+    pub fn with_curve_frame(mut self, orientation: Orientation, spin_deg: f64) -> Result<Self> {
+        self.curve_orientation = Some(orientation);
+        self.spin_deg = Some(spin_deg);
+        self.validate()?;
+        Ok(self)
+    }
+    pub fn with_tilt(mut self, tilt_deg: f64) -> Result<Self> {
+        self.tilt_deg = tilt_deg;
+        self.validate()?;
+        Ok(self)
+    }
+    pub fn with_orientation_guide(mut self, guide: ObjectId) -> Result<Self> {
+        self.orientation_guide = Some(guide);
+        self.orientation_guide_is_curve = false;
+        self.orientation_guide_is_surface = false;
+        self.validate()?;
+        Ok(self)
+    }
+    pub fn with_curve_orientation_guide(mut self, guide: ObjectId) -> Result<Self> {
+        self.orientation_guide = Some(guide);
+        self.orientation_guide_is_curve = true;
+        self.orientation_guide_is_surface = false;
+        self.validate()?;
+        Ok(self)
+    }
+    pub fn with_surface_orientation_guide(mut self, guide: ObjectId) -> Result<Self> {
+        self.orientation_guide = Some(guide);
+        self.orientation_guide_is_curve = false;
+        self.orientation_guide_is_surface = true;
+        self.validate()?;
+        Ok(self)
+    }
+    pub fn with_surface_pull(mut self, pull: bool) -> Result<Self> {
+        self.surface_pull = pull;
         self.validate()?;
         Ok(self)
     }
@@ -548,11 +741,41 @@ impl PlacementLink {
         {
             return Err(Error::Invalid("gem placement uv"));
         }
+        if self.surface_face.is_some_and(|face| face.is_nil())
+            || (self.surface_face.is_some() && (!matches!(self.source, PlacementSource::Surface { .. }) || self.uv.is_none())) {
+            return Err(Error::Invalid("gem placement surface face"));
+        }
+        if self.surface_rotation_deg.is_some_and(|value| !value.is_finite())
+            || ((self.surface_rotation_deg.is_some() || self.surface_flipped || self.surface_deformed) && !matches!(self.source, PlacementSource::Surface { .. })) {
+            return Err(Error::Invalid("gem placement surface frame"));
+        }
         if !self.spacing_mm.is_finite() || self.spacing_mm <= 0.0 {
             return Err(Error::Invalid("gem placement spacing"));
         }
-        if !self.z_offset_mm.is_finite() {
+        if !self.z_offset_mm.is_finite() || !self.y_offset_mm.is_finite() || !self.x_offset_mm.is_finite() {
             return Err(Error::Invalid("gem placement z offset"));
+        }
+        if self.spin_deg.is_some_and(|spin| !spin.is_finite()) { return Err(Error::Invalid("gem placement spin")); }
+        if !self.tilt_deg.is_finite() { return Err(Error::Invalid("gem placement tilt")); }
+        if self.curve_orientation.is_some() != self.spin_deg.is_some() { return Err(Error::Invalid("gem placement curve frame")); }
+        if let Some(guide) = self.orientation_guide
+            && (guide.is_nil() || if self.orientation_guide_is_surface {
+                !matches!(self.curve_orientation, Some(Orientation::TowardSurface { .. }))
+            } else { !matches!(self.curve_orientation, Some(Orientation::TowardPoint { .. })) }) {
+            return Err(Error::Invalid("gem placement orientation guide"));
+        }
+        if (self.orientation_guide_is_curve || self.orientation_guide_is_surface) && self.orientation_guide.is_none()
+            || self.orientation_guide_is_curve && self.orientation_guide_is_surface {
+            return Err(Error::Invalid("gem placement orientation guide"));
+        }
+        if self.surface_pull && !self.orientation_guide_is_surface {
+            return Err(Error::Invalid("gem placement surface pull"));
+        }
+        if let Some(Orientation::TowardPoint { point, .. }) = self.curve_orientation
+            && !point.iter().all(|v| v.is_finite()) { return Err(Error::Invalid("gem placement orientation point")); }
+        if let Some(Orientation::Axis(axis)) = self.curve_orientation
+            && (!axis.iter().all(|v| v.is_finite()) || norm(axis) <= 1e-12) {
+            return Err(Error::Invalid("gem placement orientation"));
         }
         Ok(())
     }
@@ -656,11 +879,25 @@ fn fallback_perpendicular(direction: Point3) -> Result<Point3> {
 }
 
 /// The table axis of a station on a path.
-fn curve_axis(tangent: Point3, orientation: Orientation) -> Result<Point3> {
+fn curve_axis(point: Point3, tangent: Point3, orientation: Orientation) -> Result<Point3> {
     let hint = match orientation {
         Orientation::Upright => [0.0, 0.0, 1.0],
         Orientation::Axis(axis) => axis,
-        Orientation::SurfaceNormal => {
+        Orientation::TowardOrigin { flipped } => {
+            let hint = if norm(point) > 1.0e-9 { point } else { [0.0, 0.0, 1.0] };
+            if flipped { mul(hint, -1.0) } else { hint }
+        }
+        Orientation::TowardYAxis { flipped } => {
+            let radial = [point[0], 0.0, point[2]];
+            let hint = if norm(radial) > 1.0e-9 { radial } else { [0.0, 0.0, 1.0] };
+            if flipped { mul(hint, -1.0) } else { hint }
+        }
+        Orientation::TowardPoint { point: target, flipped } => {
+            let hint = sub(point, target);
+            let hint = if norm(hint) > 1.0e-9 { hint } else { [0.0, 0.0, 1.0] };
+            if flipped { mul(hint, -1.0) } else { hint }
+        }
+        Orientation::SurfaceNormal | Orientation::TowardSurface { .. } => {
             return Err(Error::Invalid("gem surface orientation on a curve"));
         }
     };
@@ -668,7 +905,13 @@ fn curve_axis(tangent: Point3, orientation: Orientation) -> Result<Point3> {
     if norm(projected) > 1.0e-9 {
         return unit(projected, "gem curve axis");
     }
-    fallback_perpendicular(tangent)
+    let fallback = fallback_perpendicular(tangent)?;
+    let flipped = match orientation {
+        Orientation::TowardOrigin { flipped } | Orientation::TowardYAxis { flipped }
+        | Orientation::TowardPoint { flipped, .. } => flipped,
+        _ => false,
+    };
+    Ok(if flipped { mul(fallback, -1.0) } else { fallback })
 }
 
 /// Build the rigid frame from an orthonormal basis and an origin.
@@ -707,6 +950,186 @@ fn spin_frame(
     Ok((transform, x, y, z))
 }
 
+/// Local axis that follows the direction of a stone line in Gem Follow.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum GemNorthAxis { XPositive, XNegative, YPositive, YNegative }
+
+/// Align a gem's chosen local axis with a supplied line direction, preserving
+/// the centre and table axis. Line ordering is supplied by the caller. Refuse
+/// non-rigid frames and degenerate projected directions instead of guessing.
+pub fn align_gem_north(placement: Transform, line_direction: Point3, choice: GemNorthAxis) -> Result<Transform> {
+    placement.validate()?;
+    let m = placement.0;
+    let old_x = [m[0][0], m[1][0], m[2][0]];
+    let old_y = [m[0][1], m[1][1], m[2][1]];
+    let old_z = [m[0][2], m[1][2], m[2][2]];
+    let length_ok = [old_x, old_y, old_z].iter().all(|v| (dot(*v, *v) - 1.).abs() <= 1e-8);
+    if !length_ok || dot(old_x, old_y).abs() > 1e-8 || dot(old_y, old_z).abs() > 1e-8
+        || dot(old_z, old_x).abs() > 1e-8 || dot(cross(old_x, old_y), old_z) < 1. - 1e-8 {
+        return Err(Error::Invalid("gem follow needs a rigid frame"));
+    }
+    let z = unit(old_z, "gem follow axis")?;
+    let direction = unit(perpendicular(line_direction, z), "gem follow line direction")?;
+    let signed = match choice { GemNorthAxis::XPositive | GemNorthAxis::YPositive => direction,
+        GemNorthAxis::XNegative | GemNorthAxis::YNegative => mul(direction, -1.) };
+    let x = match choice { GemNorthAxis::XPositive | GemNorthAxis::XNegative => signed,
+        GemNorthAxis::YPositive | GemNorthAxis::YNegative => unit(cross(signed, z), "gem follow north")? };
+    let y = unit(cross(z, x), "gem follow cross axis")?;
+    frame_transform([m[0][3], m[1][3], m[2][3]], x, y, z)
+}
+
+/// Orient a rigid gem frame using world-space directions from its girdle centre.
+/// The culet is local -Z. An omitted direction preserves that part of the frame;
+/// an indeterminate or parallel north direction is rejected rather than guessed.
+pub fn control_gem_frame(
+    placement: Transform,
+    culet_direction: Option<Point3>,
+    north_direction: Option<Point3>,
+    north_axis: GemNorthAxis,
+) -> Result<Transform> {
+    let m = placement.0;
+    // Reuse the existing rigid-frame validation without changing the frame.
+    let old_x = [m[0][0], m[1][0], m[2][0]];
+    let old_y = [m[0][1], m[1][1], m[2][1]];
+    let old_z = [m[0][2], m[1][2], m[2][2]];
+    align_gem_north(placement, old_x, GemNorthAxis::XPositive)?;
+    let z = match culet_direction {
+        Some(direction) => mul(unit(direction, "gem control culet direction")?, -1.),
+        None => old_z,
+    };
+    let projected_x = perpendicular(old_x, z);
+    let x = if norm(projected_x) > 1e-12 {
+        unit(projected_x, "gem control x axis")?
+    } else {
+        unit(cross(old_y, z), "gem control x axis")?
+    };
+    let y = unit(cross(z, x), "gem control y axis")?;
+    let frame = frame_transform([m[0][3], m[1][3], m[2][3]], x, y, z)?;
+    match north_direction {
+        Some(direction) => align_gem_north(frame, direction, north_axis),
+        None => Ok(frame),
+    }
+}
+
+/// How a Gem Control guide contributes its direction.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum GemControlDirection {
+    Toward,
+    Tangent,
+}
+
+/// A document object and interpretation used to control a gem direction.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GemControlBinding {
+    pub object: ObjectId,
+    pub mode: GemControlDirection,
+    pub away: bool,
+}
+
+/// The reference frame is fixed at creation so repeated updates do not accumulate rotation.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GemControlRecipe {
+    pub culet: Option<GemControlBinding>,
+    pub north: Option<GemControlBinding>,
+    pub axis: GemNorthAxis,
+    pub reference: Transform,
+}
+
+impl GemControlRecipe {
+    /// Resolve the current guide objects without changing the document.
+    pub fn frame(&self, document: &crate::model::Document, target: ObjectId, limits: &Limits) -> Result<Transform> {
+        let entity = document.entities.get(&target).ok_or(Error::Stale("gem control target"))?;
+        self.frame_with(target, entity.placement,
+            |id| document.entities.get(&id).ok_or(Error::Stale("gem control guide")), limits)
+    }
+
+    /// Resolve against caller-owned snapshots without cloning guide geometry.
+    pub fn frame_with<'a>(&self, target: ObjectId, target_placement: Transform,
+        mut resolve: impl FnMut(ObjectId) -> Result<&'a crate::model::Entity>, limits: &Limits) -> Result<Transform> {
+        if self.culet.is_none() && self.north.is_none() { return Err(Error::Missing("gem control guide")); }
+        let centre = target_placement.point([0.; 3])?;
+        let mut reference = self.reference;
+        for (row, coordinate) in centre.into_iter().enumerate() { reference.0[row][3] = coordinate; }
+        let mut direction = |binding: GemControlBinding| -> Result<Point3> {
+            if binding.object == target { return Err(Error::Invalid("gem cannot control itself")); }
+            let guide = resolve(binding.object)?;
+            let value = gem_control_direction(&guide.geometry, guide.placement, centre, binding.mode, limits)?;
+            Ok(if binding.away { value.map(|v| -v) } else { value })
+        };
+        let culet = self.culet.map(&mut direction).transpose()?;
+        let north = self.north.map(&mut direction).transpose()?;
+        control_gem_frame(reference, culet, north, self.axis)
+    }
+}
+
+/// Resolve a point or placed curve guide in world coordinates at a gem centre.
+/// Tangent requires a curve; coincident points and degenerate tangents are errors.
+pub fn gem_control_direction(
+    geometry: &Geometry,
+    placement: Transform,
+    gem_centre: Point3,
+    mode: GemControlDirection,
+    limits: &Limits,
+) -> Result<Point3> {
+    let direction = match (geometry, mode) {
+        (Geometry::Point(point), GemControlDirection::Toward) => sub(placement.point(*point)?, gem_centre),
+        (Geometry::Curve(curve), mode) => {
+            let (fraction, nearest, _) = curve_surface_ops::closest_point_on_placed_curve(curve, placement, gem_centre, limits)?;
+            match mode {
+                GemControlDirection::Toward => sub(nearest, gem_centre),
+                GemControlDirection::Tangent => {
+                    let tangent = curve_ops::tangent_at(curve, fraction, limits)?;
+                    let matrix = placement.0;
+                    [0, 1, 2].map(|i| (0..3).map(|j| matrix[i][j] * tangent[j]).sum())
+                }
+            }
+        }
+        _ => return Err(Error::Invalid("gem control guide must be a point or curve")),
+    };
+    unit(direction, "gem control guide direction")
+}
+
+/// Order an unambiguous line of stones by nearest neighbour, then orient the
+/// chosen local axis along it. The order/closure heuristic mirrors the current
+/// add-on and is not yet certified against the Matrix solver.
+pub fn follow_gem_north(placements: &[Transform], choice: GemNorthAxis, limits: &Limits) -> Result<Vec<Transform>> {
+    let n = placements.len();
+    if n < 2 { return Err(Error::Invalid("gem follow needs at least two stones")); }
+    if n as u64 > limits.max_outputs || n > 4096 { return Err(Error::Budget("gem follow stones")); }
+    let points = placements.iter().map(|placement| placement.point([0.; 3])).collect::<Result<Vec<_>>>()?;
+    let centroid = mul(points.iter().copied().fold([0.; 3], add), 1. / n as f64);
+    if !centroid.iter().all(|value| value.is_finite()) { return Err(Error::Invalid("gem follow centres")); }
+    let mut indices: Vec<_> = (0..n).collect();
+    let compare_point = |a: usize, b: usize| points[a][0].total_cmp(&points[b][0])
+        .then(points[a][1].total_cmp(&points[b][1])).then(points[a][2].total_cmp(&points[b][2]));
+    indices.sort_by(|&a, &b| norm(sub(points[b], centroid)).total_cmp(&norm(sub(points[a], centroid)))
+        .then_with(|| compare_point(a, b)));
+    let mut order = vec![indices[0]];
+    let mut used = vec![false; n];
+    used[indices[0]] = true;
+    while order.len() < n {
+        let last = *order.last().expect("nonempty order");
+        let next = (0..n).filter(|&i| !used[i]).min_by(|&a, &b|
+            norm(sub(points[last], points[a])).total_cmp(&norm(sub(points[last], points[b])))
+                .then_with(|| compare_point(a, b))).ok_or(Error::Invalid("gem follow ordering"))?;
+        if norm(sub(points[last], points[next])) <= 1e-12 { return Err(Error::Invalid("coincident gem follow centres")); }
+        used[next] = true;
+        order.push(next);
+    }
+    let average = order.windows(2).map(|w| norm(sub(points[w[1]], points[w[0]]))).sum::<f64>() / (n-1) as f64;
+    if !average.is_finite() || average <= 0. { return Err(Error::Invalid("gem follow distances")); }
+    let closed = n >= 3 && norm(sub(points[order[0]], points[order[n-1]])) <= 1.6 * average;
+    let mut result = placements.to_vec();
+    for (position, &index) in order.iter().enumerate() {
+        let previous = if position > 0 { order[position-1] } else if closed { order[n-1] } else { index };
+        let next = if position+1 < n { order[position+1] } else if closed { order[0] } else { index };
+        result[index] = align_gem_north(placements[index], sub(points[next], points[previous]), choice)?;
+    }
+    Ok(result)
+}
+
 /* ------------------------------- curve placement ---------------------------- */
 
 /// Evaluate the requested arc range into ordered stations. A closed curve's seam station is
@@ -736,7 +1159,8 @@ fn path_samples(
     let mut samples = Vec::new();
     let mut travelled = start;
     while travelled <= end + 1.0e-9 {
-        let at_seam = closed && params.skip_seam && (total - travelled).abs() <= tolerance;
+        let at_seam = closed && params.skip_seam && start <= tolerance
+            && (total - travelled).abs() <= tolerance;
         if !at_seam {
             let fraction = curve_ops::parameter_at_length(curve, travelled.min(total), limits)?;
             let point = curve_ops::point_at(curve, fraction, limits)?;
@@ -778,7 +1202,8 @@ fn gaps_of(samples: &[PathSample], total: f64, closed: bool, full_range: bool) -
     gaps
 }
 
-fn check_overlap(samples: &[PathSample], specs: &[GemSpec], allow_overlap: bool) -> Result<()> {
+fn check_overlap(samples: &[PathSample], specs: &[GemSpec], allow_overlap: bool,
+    total: f64, closed: bool) -> Result<()> {
     if allow_overlap {
         return Ok(());
     }
@@ -788,6 +1213,14 @@ fn check_overlap(samples: &[PathSample], specs: &[GemSpec], allow_overlap: bool)
         let needed = 0.5 * (footprint_mm(&specs[index]) + footprint_mm(&specs[index + 1]));
         if gap + 1.0e-9 < needed {
             return Err(Error::Invalid("gem spacing smaller than gem size"));
+        }
+    }
+    if closed && samples.len() > 1 {
+        let seam = total - samples.last().expect("nonempty samples").arc_length_mm
+            + samples[0].arc_length_mm;
+        let needed = 0.5 * (footprint_mm(&specs[0]) + footprint_mm(specs.last().expect("nonempty specs")));
+        if seam + 1.0e-9 < needed {
+            return Err(Error::Invalid("gem spacing smaller than gem size at closed seam"));
         }
     }
     Ok(())
@@ -809,6 +1242,14 @@ fn assemble(
     samples: &[PathSample],
     specs: &[GemSpec],
 ) -> Result<CurvePlacement> {
+    assemble_with_orientation(curve_id, params, total, closed, range, samples, specs, None)
+}
+
+fn assemble_with_orientation(
+    curve_id: Option<ObjectId>, params: &CurveParams, total: f64, closed: bool, range: [f64; 2],
+    samples: &[PathSample], specs: &[GemSpec],
+    frame_at: Option<&dyn Fn(Point3) -> Result<(Point3, Orientation)>>,
+) -> Result<CurvePlacement> {
     if samples.len() != specs.len() {
         return Err(Error::Invalid("gem spec count"));
     }
@@ -819,8 +1260,9 @@ fn assemble(
     for (index, sample) in samples.iter().enumerate() {
         let spec = spec_at(specs, index)?;
         spec.validate()?;
-        let axis = curve_axis(sample.tangent, params.orientation)?;
-        let origin = add(sample.point, mul(axis, params.z_offset_mm));
+        let (base, orientation) = match frame_at { Some(resolve) => resolve(sample.point)?, None => (sample.point, params.orientation) };
+        let axis = curve_axis(sample.point, sample.tangent, orientation)?;
+        let origin = add(base, mul(axis, params.z_offset_mm));
         let (transform, _, _, _) = spin_frame(
             origin,
             sample.tangent,
@@ -839,6 +1281,7 @@ fn assemble(
             spec: spec.clone(),
             z_offset_mm: params.z_offset_mm,
             spin_deg: params.rotation_deg,
+            surface_flipped: false,
             gem: None,
         });
     }
@@ -869,6 +1312,26 @@ pub enum RowFit {
     Fixed,
 }
 
+/// Which local gem height is placed on the source curve.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum GemCurveAnchor {
+    #[default]
+    Girdle,
+    Table,
+    Culet,
+}
+
+impl GemCurveAnchor {
+    /// Shift of the girdle center along the gem axis to put the anchor at zero.
+    pub fn girdle_shift(self, spec: &GemSpec) -> f64 {
+        match self {
+            Self::Girdle => 0.0,
+            Self::Table => -(spec.girdle_mm * 0.5 + spec.crown_height_mm),
+            Self::Culet => spec.girdle_mm * 0.5 + spec.pavilion_depth_mm,
+        }
+    }
+}
+
 /// Gem on Curve layout. Clearance is measured along the path between consecutive
 /// stone footprints. Other placement commands can still use explicit centre steps.
 pub fn fit_gem_row(
@@ -881,7 +1344,7 @@ pub fn fit_gem_row(
     taper_gap: bool,
     limits: &Limits,
 ) -> Result<CurvePlacement> {
-    if !gap.is_finite() || gap < 0.0 {
+    if !gap.is_finite() || (gap < 0.0 && !params.allow_overlap) {
         return Err(Error::Invalid("gem clearance"));
     }
     let total = curve_ops::arc_length(curve, limits)?;
@@ -896,6 +1359,88 @@ pub fn fit_gem_row(
     let last = end_spec.unwrap_or(start_spec);
     start_spec.validate()?;
     last.validate()?;
+    // For horizontal circular rows of equal round gems the physical separation is
+    // the chord, not the arc between stations. Use the circumscribed round girdle
+    // as a conservative footprint; custom profiles and other frames need a
+    // separate geometric solver.
+    if let Curve::Circle { x, y, radius, .. } = curve {
+        if ((cyclic && (total - std::f64::consts::TAU * radius).abs() < total * 1.0e-9)
+                || (!cyclic && total <= std::f64::consts::TAU * radius + total * 1.0e-9))
+            && matches!(params.orientation, Orientation::Upright)
+            && x[2].abs() < 1.0e-12 && y[2].abs() < 1.0e-12
+            && start_spec.shape == crate::gem::GemShape::Round
+            && start_spec.profile.is_none() && start_spec == last
+            && (start_spec.length_mm - start_spec.width_mm).abs() < 1.0e-12
+        {
+            let pitch = start_spec.length_mm + gap;
+            if pitch <= 0.0 { return Err(Error::Invalid("gem clearance")); }
+            let angle = if pitch >= 2.0 * radius { std::f64::consts::PI }
+                else { 2.0 * (pitch / (2.0 * radius)).asin() };
+            let estimated = if cyclic { std::f64::consts::TAU / angle }
+                else { span / (angle * radius) };
+            if !estimated.is_finite() {
+                return Err(Error::Budget("gem row stations"));
+            }
+            let mut count_f = if pitch > 2.0 * radius { 1.0 } else if cyclic {
+                (estimated + estimated * 1.0e-12).floor().max(1.0)
+            } else { (estimated + estimated * 1.0e-12).floor() + 1.0 };
+            let circumference = std::f64::consts::TAU * radius;
+            if !cyclic && span > std::f64::consts::PI * radius && count_f > 1.0 {
+                let remaining = circumference - span;
+                if remaining <= circumference * 1.0e-12 {
+                    return Err(Error::Invalid("gem row endpoints coincide"));
+                }
+                match fit {
+                    RowFit::Spacing => {
+                        let end_distance = 2.0 * radius * (remaining / (2.0 * radius)).sin();
+                        if end_distance + 1.0e-9 < pitch {
+                            return Err(Error::Invalid("gem row endpoints cannot maintain clearance"));
+                        }
+                    }
+                    RowFit::Fixed => {
+                        let max_used = circumference - angle * radius;
+                        count_f = count_f.min((max_used / (angle * radius) + 1.0e-12).floor() + 1.0);
+                    }
+                    RowFit::SizeGems if count_f > 2.0 => {
+                        // The two endpoints are the closest pair across the unused
+                        // arc. Enough intervals are needed to keep that pair apart.
+                        count_f = count_f.max((span / remaining - 1.0e-12).ceil() + 1.0);
+                    }
+                    RowFit::SizeGems => {}
+                }
+            }
+            if count_f > MAX_STATIONS as f64 || count_f > limits.max_outputs as f64 {
+                return Err(Error::Budget("gem row stations"));
+            }
+            let count = count_f as usize;
+            let bytes = std::mem::size_of::<GemStation>() + std::mem::size_of::<GemSpec>()
+                + std::mem::size_of::<PathSample>();
+            if count as u64 > limits.max_bytes / bytes as u64 {
+                return Err(Error::Budget("gem row station storage"));
+            }
+            let spec = if fit == RowFit::SizeGems && count > 1 {
+                let half_angle = if cyclic { std::f64::consts::PI / count as f64 }
+                    else { span / (2.0 * radius * (count - 1) as f64) };
+                let diameter = 2.0 * radius * half_angle.sin() - gap;
+                scale_gem_spec(start_spec, diameter / start_spec.length_mm)?
+            } else { start_spec.clone() };
+            let step = if fit == RowFit::Fixed { angle * radius }
+                else if cyclic { total / count as f64 }
+                else if count > 1 { span / (count - 1) as f64 } else { 0.0 };
+            let first = if cyclic { start } else if count == 1 { (start + end) * 0.5 }
+                else if fit == RowFit::Fixed { start + (span - step * (count - 1) as f64) * 0.5 }
+                else { start };
+            let mut samples = Vec::with_capacity(count);
+            for index in 0..count {
+                let position = (first + index as f64 * step).min(end);
+                let fraction = curve_ops::parameter_at_length(curve, position, limits)?;
+                samples.push(PathSample { fraction, arc_length_mm: position,
+                    point: curve_ops::point_at(curve, fraction, limits)?,
+                    tangent: curve_ops::tangent_at(curve, fraction, limits)? });
+            }
+            return assemble(None, params, total, closed, [start, end], &samples, &vec![spec; count]);
+        }
+    }
     let extent_at = |spec: &GemSpec| -> Result<[f64; 2]> {
         let (sin, cos) = params.rotation_deg.to_radians().sin_cos();
         let outline = crate::gem::girdle_outline(spec)?;
@@ -907,6 +1452,7 @@ pub fn fit_gem_row(
     let first_extent = extent_at(start_spec)?;
     let last_extent = extent_at(last)?;
     let mean = (first_extent[1] - first_extent[0] + last_extent[1] - last_extent[0]) * 0.5;
+    if mean + gap <= 0.0 { return Err(Error::Invalid("gem clearance")); }
     let estimated = if cyclic { span / (mean + gap) } else { span / (mean + gap) + 1.0 };
     if !estimated.is_finite() || estimated > MAX_STATIONS.min(limits.max_outputs as usize) as f64 {
         return Err(Error::Budget("gem row stations"));
@@ -928,6 +1474,9 @@ pub fn fit_gem_row(
         let bodies: f64 = nominal.iter().sum();
         let clearances = nominal.iter().map(|width| if taper_gap { gap * width / mean } else { gap })
             .collect::<Vec<_>>();
+        if nominal.iter().zip(&clearances).any(|(body, clearance)| body + clearance <= 0.0) {
+            return Err(Error::Invalid("gem clearance"));
+        }
         let required: f64 = clearances.iter().sum();
         if bodies + required > span + span * 1.0e-12 && count > 1 {
             count -= 1;
@@ -1011,7 +1560,7 @@ pub fn station_at_arc(
     let fraction = curve_ops::parameter_at_length(curve, arc_length_mm.min(total), limits)?;
     let point = curve_ops::point_at(curve, fraction, limits)?;
     let tangent = curve_ops::tangent_at(curve, fraction, limits)?;
-    let axis = curve_axis(tangent, params.orientation)?;
+    let axis = curve_axis(point, tangent, params.orientation)?;
     let origin = add(point, mul(axis, params.z_offset_mm));
     let (transform, _, _, axis) = spin_frame(origin, tangent, axis, params.rotation_deg)?;
     Ok(GemStation {
@@ -1026,6 +1575,7 @@ pub fn station_at_arc(
         spec: spec.clone(),
         z_offset_mm: params.z_offset_mm,
         spin_deg: params.rotation_deg,
+        surface_flipped: false,
         gem: None,
     })
 }
@@ -1044,7 +1594,7 @@ pub fn place_on_curve(
     spec.validate()?;
     let (samples, total, closed, range) = path_samples(curve, params, limits)?;
     let specs = vec![spec.clone(); samples.len()];
-    check_overlap(&samples, &specs, params.allow_overlap)?;
+    check_overlap(&samples, &specs, params.allow_overlap, total, closed)?;
     assemble(None, params, total, closed, range, &samples, &specs)
 }
 
@@ -1070,8 +1620,309 @@ pub fn place_on_curve_variable(
     } else {
         return Err(Error::Invalid("gem spec count"));
     };
-    check_overlap(&samples, &resolved, params.allow_overlap)?;
+    check_overlap(&samples, &resolved, params.allow_overlap, total, closed)?;
     assemble(None, params, total, closed, range, &samples, &resolved)
+}
+
+/// Place an ordered list using the distance between consecutive gem centres.
+pub fn place_gem_list_on_curve(
+    curve: &Curve,
+    specs: &[GemSpec],
+    params: &CurveParams,
+    gap: f64,
+    reverse: bool,
+    limits: &Limits,
+) -> Result<CurvePlacement> {
+    place_gem_list_on_curve_with_taper(curve, specs, params, gap, reverse, false, limits)
+}
+
+/// Place an explicit sequence and optionally scale clearance with neighboring
+/// stone widths, using the same rule as `fit_gem_row`.
+pub fn place_gem_list_on_curve_with_taper(
+    curve: &Curve,
+    specs: &[GemSpec],
+    params: &CurveParams,
+    gap: f64,
+    reverse: bool,
+    taper_gap: bool,
+    limits: &Limits,
+) -> Result<CurvePlacement> {
+    place_gem_list_on_curve_with_tapered_z(curve, specs, params, gap, reverse, taper_gap, None, limits)
+}
+
+/// Explicit row with an optional end offset along each stone's local Z axis.
+/// Clearance is evaluated using the offset station centers.
+pub fn place_gem_list_on_curve_with_tapered_z(
+    curve: &Curve,
+    specs: &[GemSpec],
+    params: &CurveParams,
+    gap: f64,
+    reverse: bool,
+    taper_gap: bool,
+    end_z_offset: Option<f64>,
+    limits: &Limits,
+) -> Result<CurvePlacement> {
+    place_gem_list_on_curve_with_offsets(curve, specs, params, gap, reverse, taper_gap, end_z_offset, [0.0, 0.0], GemCurveAnchor::Girdle, limits)
+}
+
+/// An explicit row with interpolated lateral offsets in the unspun curve frame.
+pub fn place_gem_list_on_curve_with_offsets(
+    curve: &Curve,
+    specs: &[GemSpec],
+    params: &CurveParams,
+    gap: f64,
+    reverse: bool,
+    taper_gap: bool,
+    end_z_offset: Option<f64>,
+    y_offsets: [f64; 2],
+    anchor: GemCurveAnchor,
+    limits: &Limits,
+) -> Result<CurvePlacement> {
+    place_gem_sequence_impl(curve, specs, params, gap, reverse, taper_gap, end_z_offset, y_offsets, anchor, false, None, limits)
+}
+
+/// Count builder preview: retain the stations that fit when a curve ends.
+/// Other invalid inputs and exhausted search budgets still fail explicitly.
+pub fn place_gem_count_on_curve_with_offsets(
+    curve: &Curve,
+    specs: &[GemSpec],
+    params: &CurveParams,
+    gap: f64,
+    reverse: bool,
+    taper_gap: bool,
+    end_z_offset: Option<f64>,
+    y_offsets: [f64; 2],
+    anchor: GemCurveAnchor,
+    limits: &Limits,
+) -> Result<CurvePlacement> {
+    place_gem_sequence_impl(curve, specs, params, gap, reverse, taper_gap, end_z_offset, y_offsets, anchor, true, None, limits)
+}
+
+/// Count placement with a point-dependent orientation, evaluated during station search.
+pub fn place_gem_count_with_orientation(
+    curve: &Curve, specs: &[GemSpec], params: &CurveParams, gap: f64, reverse: bool,
+    taper_gap: bool, end_z_offset: Option<f64>, y_offsets: [f64; 2], anchor: GemCurveAnchor,
+    orientation_at: &dyn Fn(Point3) -> Result<Orientation>, limits: &Limits,
+) -> Result<CurvePlacement> {
+    let frame = |point| Ok((point, orientation_at(point)?));
+    place_gem_sequence_impl(curve, specs, params, gap, reverse, taper_gap, end_z_offset,
+        y_offsets, anchor, true, Some(&frame), limits)
+}
+
+/// Count placement with point-dependent base position and orientation.
+pub fn place_gem_count_with_target_frame(
+    curve: &Curve, specs: &[GemSpec], params: &CurveParams, gap: f64, reverse: bool,
+    taper_gap: bool, end_z_offset: Option<f64>, y_offsets: [f64; 2], anchor: GemCurveAnchor,
+    frame_at: &dyn Fn(Point3) -> Result<(Point3, Orientation)>, limits: &Limits,
+) -> Result<CurvePlacement> {
+    place_gem_sequence_impl(curve, specs, params, gap, reverse, taper_gap, end_z_offset,
+        y_offsets, anchor, true, Some(frame_at), limits)
+}
+
+fn place_gem_sequence_impl(
+    curve: &Curve,
+    specs: &[GemSpec],
+    params: &CurveParams,
+    gap: f64,
+    reverse: bool,
+    taper_gap: bool,
+    end_z_offset: Option<f64>,
+    y_offsets: [f64; 2],
+    anchor: GemCurveAnchor,
+    partial: bool,
+    frame_at: Option<&dyn Fn(Point3) -> Result<(Point3, Orientation)>>,
+    limits: &Limits,
+) -> Result<CurvePlacement> {
+    if specs.is_empty() {
+        return Err(Error::Missing("gem spec list"));
+    }
+    if specs.len() > MAX_STATIONS || specs.len() as u64 > limits.max_outputs {
+        return Err(Error::Budget("gem list stations"));
+    }
+    // A partial preview must not hide invalid entries beyond the end of the curve.
+    for spec in specs { spec.validate()?; }
+    if !gap.is_finite() || gap < 0.0 {
+        return Err(Error::Invalid("gem clearance"));
+    }
+    if end_z_offset.is_some_and(|z| !z.is_finite()) { return Err(Error::Invalid("gem end Z offset")); }
+    if !y_offsets.iter().all(|v| v.is_finite()) { return Err(Error::Invalid("gem Y offsets")); }
+    params.validate()?;
+    curve.validate(limits)?;
+    let total = curve_ops::arc_length(curve, limits)?;
+    let end = params.end_mm.unwrap_or(total);
+    if total <= 1.0e-9 || end > total + 1.0e-9 || params.start_mm > end {
+        return Err(Error::Invalid("gem list range"));
+    }
+    let closed = curve_ops::is_closed(curve, 1.0e-9 * total.max(1.0), limits)?;
+    let (sin, cos) = params.rotation_deg.to_radians().sin_cos();
+    let mean_width = if taper_gap {
+        let width = |spec: &GemSpec| -> Result<f64> {
+            let outline = crate::gem::girdle_outline(spec)?;
+            let (lo, hi) = outline.iter().map(|p| p[0] * cos - p[1] * sin)
+                .fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), v| (lo.min(v), hi.max(v)));
+            Ok(hi - lo)
+        };
+        let mean = (width(&specs[0])? + width(&specs[specs.len() - 1])?) * 0.5;
+        if !mean.is_finite() || mean <= 1e-12 { return Err(Error::Invalid("gem taper width")); }
+        mean
+    } else { 1.0 };
+    let mut samples = Vec::new();
+    samples.try_reserve_exact(specs.len()).map_err(|_| Error::Budget("gem list stations"))?;
+    let mut travelled = 0.0;
+    let available = if closed { total } else if reverse { params.start_mm } else { end - params.start_mm };
+    let mut previous_extent = [0.0, 0.0];
+    let mut first_extent = [0.0, 0.0];
+    let mut previous_origin = None;
+    let mut first_origin = None;
+    let arc_at = |travel: f64| {
+        let arc = params.start_mm + if reverse { -travel } else { travel };
+        if closed { arc.rem_euclid(total) } else { arc.clamp(0.0, total) }
+    };
+    let z_at = |index: usize| {
+        let t = if specs.len() > 1 { index as f64 / (specs.len() - 1) as f64 } else { 0.0 };
+        params.z_offset_mm + (end_z_offset.unwrap_or(params.z_offset_mm) - params.z_offset_mm) * t
+            + anchor.girdle_shift(&specs[index])
+    };
+    let y_at = |index: usize| {
+        let t = if specs.len() > 1 { index as f64 / (specs.len() - 1) as f64 } else { 0.0 };
+        y_offsets[0] + (y_offsets[1] - y_offsets[0]) * t
+    };
+    let origin_at = |travel: f64, index: usize| -> Result<(f64, Point3, Point3, Point3)> {
+        let arc = arc_at(travel);
+        let fraction = curve_ops::parameter_at_length(curve, arc, limits)?;
+        let point = curve_ops::point_at(curve, fraction, limits)?;
+        let tangent = curve_ops::tangent_at(curve, fraction, limits)?;
+        let (base, orientation) = match frame_at { Some(resolve) => resolve(point)?, None => (point, params.orientation) };
+        let axis = curve_axis(point, tangent, orientation)?;
+        let lateral = unit(cross(axis, tangent), "gem curve lateral axis")?;
+        Ok((fraction, point, tangent, add(add(base, mul(axis, z_at(index))), mul(lateral, y_at(index)))))
+    };
+    for (index, spec) in specs.iter().enumerate() {
+        let outline = crate::gem::girdle_outline(spec)?;
+        let (left, right) = outline.iter().map(|point| point[0] * cos - point[1] * sin)
+            .fold((f64::INFINITY, f64::NEG_INFINITY), |(left, right), value|
+                (left.min(value), right.max(value)));
+        if index == 0 { first_extent = [left, right]; }
+        if let Some(previous) = previous_origin {
+            let body = if reverse { right - previous_extent[0] } else { previous_extent[1] - left };
+            let clearance = if taper_gap { gap * body / mean_width } else { gap };
+            let distance = body + clearance;
+            let mut low = travelled;
+            let step = (distance / 8.0).max(total * 1.0e-10);
+            let mut high = travelled;
+            let mut found = norm(sub(origin_at(high, index)?.3, previous)) >= distance;
+            for _ in 0..4096 {
+                if found { break; }
+                high = (high + step).min(available);
+                if norm(sub(origin_at(high, index)?.3, previous)) >= distance {
+                    found = true;
+                    break;
+                }
+                if high >= available { break; }
+                low = high;
+            }
+            if !found {
+                if high < available { return Err(Error::Budget("gem list curve search")); }
+                if partial { break; }
+                return Err(Error::Invalid("gem list does not fit on curve"));
+            }
+            for _ in 0..32 {
+                let middle = (low + high) * 0.5;
+                if norm(sub(origin_at(middle, index)?.3, previous)) < distance {
+                    low = middle;
+                } else {
+                    high = middle;
+                }
+            }
+            travelled = high;
+        }
+        if closed && index > 0 && travelled >= total - 1.0e-9 {
+            if partial { break; }
+            return Err(Error::Invalid("gem list does not fit on curve"));
+        }
+        let (fraction, point, tangent, origin) = origin_at(travelled, index)?;
+        if partial && closed && index > 0 {
+            let seam_width = if reverse { first_extent[1] - left } else { right - first_extent[0] };
+            let seam_gap = if taper_gap { gap * seam_width / mean_width } else { gap };
+            if norm(sub(origin, first_origin.expect("first station"))) + 1.0e-9 < seam_width + seam_gap {
+                break;
+            }
+        }
+        samples.push(PathSample {
+            fraction,
+            arc_length_mm: arc_at(travelled),
+            point,
+            tangent,
+        });
+        if first_origin.is_none() { first_origin = Some(origin); }
+        previous_origin = Some(origin);
+        previous_extent = [left, right];
+    }
+    let seam_width = if reverse {
+        first_extent[1] - previous_extent[0]
+    } else {
+        previous_extent[1] - first_extent[0]
+    };
+    let seam_gap = if taper_gap { gap * seam_width / mean_width } else { gap };
+    if closed && samples.len() > 1
+        && norm(sub(previous_origin.unwrap(), first_origin.unwrap())) + 1.0e-9 < seam_width + seam_gap {
+        return Err(Error::Invalid("gem list overlaps across the curve seam"));
+    }
+    let mut placement = assemble_with_orientation(None, params, total, closed, [0.0, total], &samples, &specs[..samples.len()], frame_at)?;
+    if end_z_offset.is_some() || y_offsets != [0.0, 0.0] || anchor != GemCurveAnchor::Girdle {
+        for (index, station) in placement.stations.iter_mut().enumerate() {
+            let offset = z_at(index);
+            let delta = offset - params.z_offset_mm;
+            station.point = add(station.point, mul(station.axis, delta));
+            for axis in 0..3 { station.transform.0[axis][3] = station.point[axis]; }
+            station.z_offset_mm = offset;
+            offset_station_y(station, y_at(index))?;
+        }
+    }
+    placement.gaps_mm = samples.windows(2).map(|pair| {
+        let difference = if reverse {
+            pair[0].arc_length_mm - pair[1].arc_length_mm
+        } else {
+            pair[1].arc_length_mm - pair[0].arc_length_mm
+        };
+        if closed { difference.rem_euclid(total) } else { difference }
+    }).collect();
+    if closed && samples.len() > 1 {
+        placement.gaps_mm.push(total - placement.gaps_mm.iter().sum::<f64>());
+    }
+    Ok(placement)
+}
+
+/// Shift an evaluated curve station laterally in its unspun curve frame.
+pub fn offset_station_y(station: &mut GemStation, offset: f64) -> Result<()> {
+    if !offset.is_finite() { return Err(Error::Invalid("gem Y offset")); }
+    let lateral = unit(cross(station.axis, station.tangent), "gem curve lateral axis")?;
+    station.point = add(station.point, mul(lateral, offset));
+    for axis in 0..3 { station.transform.0[axis][3] = station.point[axis]; }
+    Ok(())
+}
+
+/// Tilt around the unspun local X axis before the stored local Z roll.
+pub fn tilt_curve_station(station: &mut GemStation, tilt_deg: f64) -> Result<()> {
+    if !tilt_deg.is_finite() { return Err(Error::Invalid("gem placement tilt")); }
+    if tilt_deg == 0.0 { return Ok(()); }
+    let (sr, cr) = station.spin_deg.to_radians().sin_cos();
+    let (st, ct) = tilt_deg.to_radians().sin_cos();
+    let m = &mut station.transform.0;
+    for row in 0..3 {
+        let x = m[row][0];
+        let y = m[row][1];
+        let z = m[row][2];
+        let x0 = cr * x - sr * y;
+        let y0 = sr * x + cr * y;
+        let y1 = ct * y0 + st * z;
+        m[row][0] = cr * x0 + sr * y1;
+        m[row][1] = -sr * x0 + cr * y1;
+        m[row][2] = -st * y0 + ct * z;
+    }
+    station.axis = [m[0][2], m[1][2], m[2][2]];
+    station.transform.validate()?;
+    Ok(())
 }
 
 /// A tapering ladder of stones from `start` to `end` (`OM9-L3-04-10-002`).
@@ -1249,6 +2100,27 @@ fn surface_frame(
     Ok((derivatives.point, u_axis, v_axis, normal))
 }
 
+/// Build a station from a source-evaluated world-space face frame. UV remains
+/// in source coordinates; offset follows the oriented face normal even when the
+/// stone is flipped. The caller is responsible for source and trim validation.
+pub fn station_on_surface_frame(
+    point: Point3, tangent: Point3, normal: Point3, uv: [f64; 2], spec: &GemSpec,
+    offset_mm: f64, rotation_deg: f64, flipped: bool,
+) -> Result<GemStation> {
+    spec.validate()?;
+    if !point.iter().chain(tangent.iter()).chain(normal.iter()).chain(uv.iter()).all(|v| v.is_finite())
+        || !offset_mm.is_finite() || !rotation_deg.is_finite() {
+        return Err(Error::Invalid("gem surface frame"));
+    }
+    let normal = unit(normal, "gem surface normal")?;
+    let origin = add(point, mul(normal, offset_mm));
+    let axis = if flipped { mul(normal, -1.0) } else { normal };
+    let (transform, _, _, axis) = spin_frame(origin, tangent, axis, rotation_deg)?;
+    Ok(GemStation { index: 0, fraction: 0.0, arc_length_mm: 0.0, point: origin,
+        tangent, axis, uv: Some(uv), transform, spec: spec.clone(), z_offset_mm: offset_mm,
+        spin_deg: rotation_deg, surface_flipped: flipped, gem: None })
+}
+
 /// Place stones at explicit surface parameters (`OM9-L3-04-10-007`).
 ///
 /// A parameter outside the surface domain, or a station where the surface has no normal
@@ -1294,6 +2166,7 @@ pub fn place_on_surface(
             spec: spec.clone(),
             z_offset_mm: params.z_offset_mm,
             spin_deg: params.rotation_deg,
+            surface_flipped: false,
             gem: None,
         });
     }
@@ -1434,13 +2307,13 @@ pub fn flow_station(
     let point = curve_ops::point_at(target, fraction, limits)?;
     let tangent = curve_ops::tangent_at(target, fraction, limits)?;
     let source_tangent = curve_ops::tangent_at(source, station.fraction, limits)?;
-    let axis = unit(
-        rotate_from_to(station.axis, source_tangent, tangent)?,
-        "gem flow axis",
-    )?;
-    let origin = add(point, mul(axis, station.z_offset_mm));
-    let (transform, _, _, axis) =
-        spin_frame(origin, tangent, axis, station.spin_deg)?;
+    let source_point = curve_ops::point_at(source, station.fraction, limits)?;
+    let origin = add(point, rotate_from_to(sub(station.transform.point([0.; 3])?, source_point), source_tangent, tangent)?);
+    let column = |i| [station.transform.0[0][i], station.transform.0[1][i], station.transform.0[2][i]];
+    let x = rotate_from_to(column(0), source_tangent, tangent)?;
+    let y = rotate_from_to(column(1), source_tangent, tangent)?;
+    let axis = rotate_from_to(column(2), source_tangent, tangent)?;
+    let transform = frame_transform(origin, x, y, axis)?;
     let mut flowed = station.clone();
     flowed.index = station.index;
     flowed.fraction = fraction;
@@ -1587,6 +2460,7 @@ pub fn splop_station(
         spec: spec.clone(),
         z_offset_mm: params.z_offset_mm,
         spin_deg: params.rotation_deg,
+        surface_flipped: false,
         gem: None,
     })
 }

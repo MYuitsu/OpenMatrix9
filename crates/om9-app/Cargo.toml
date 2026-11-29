@@ -50,6 +50,7 @@ name = "om9"
 path = "src/main.rs"
 
 [dev-dependencies]
+pollster = "0.4"
 om9-addon-gem-on-curve = { path = "../../addons/gem_on_curve" }
 om9-addon-curves = { path = "../../addons/curves", default-features = false }
 om9-addon-transform = { path = "../../addons/transform", default-features = false }

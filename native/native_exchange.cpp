@@ -979,6 +979,9 @@ J inspect(const std::filesystem::path& path) {
 using Type = ON_ModelComponent::Type;
 using Table = ON_3dmArchiveTableType;
 size_t source_record_count=0;
+// Explicit opt-in diagnostic: expose the opaque RhinoScript payload only for
+// the matching class, attached to the owning object in the source inventory.
+bool matrix_gem_payloads=false;
 struct SourceHash {
 #ifdef _WIN32
   BCRYPT_ALG_HANDLE algorithm=nullptr; BCRYPT_HASH_HANDLE hash=nullptr;
@@ -1088,6 +1091,11 @@ J native_userdata(const ON_Object& value) {
       record["byte_length"]=n; record["payload_sha1"]=hash_bytes(unknown->m_buffer,n);
       record["archive_version"]=unknown->m_3dm_version;
       record["opennurbs_version"]=unknown->m_3dm_opennurbs_version_number;
+      if(matrix_gem_payloads && data->UserDataClassUuid()==ON_UuidFromString("6a71178f-78ee-44ca-b329-6a45abc7fe76")
+          && data->m_application_uuid==ON_UuidFromString("1c7a3523-9a8f-4cec-a8e0-310f580536a7")) {
+        require(n<=1024*1024,"Matrix gem user-data payload budget");
+        record["payload_hex"]=hex_encode(unknown->m_buffer,n);
+      }
     }
     result.push_back(std::move(record));
   }
@@ -1679,7 +1687,7 @@ int main(int argc, char** argv) {
     require(argc>=2,"usage: om9-exchange-native --write packet.json private.3dm | --inspect model.3dm"); const auto mode = std::filesystem::path(argv[1]).string(); J result;
     if(mode=="--write") { require(argc==4,"--write requires packet and unique private output"); operation_record="packet preflight"; auto p=packet(std::filesystem::path(argv[2])); Library library; Writer writer; result=writer.write(p,std::filesystem::path(argv[3])); }
     else if(mode=="--expected-brep-fingerprints") { require(argc==3,"--expected-brep-fingerprints requires held packet"); operation_record="expected BRep packet"; const auto p=packet(std::filesystem::path(argv[2])); Library library; result=expected_brep_fingerprints(p); }
-    else if(mode=="--inventory-source") { require(argc==3,"--inventory-source requires archive"); operation_record="source archive"; Library library; result=inventory_source(std::filesystem::path(argv[2])); }
+    else if(mode=="--inventory-source" || mode=="--inventory-matrix-gem") { require(argc==3,"source inventory requires archive"); operation_record="source archive"; Library library; matrix_gem_payloads=(mode=="--inventory-matrix-gem"); result=inventory_source(std::filesystem::path(argv[2])); }
     else if(mode=="--project-source") { require(argc==4,"--project-source requires held archive and resolution packet"); operation_record="source resolution preflight"; const auto resolution=source_resolution(std::filesystem::path(argv[3])); Library library; result=inventory_source(std::filesystem::path(argv[2]),&resolution); }
     else if(mode=="--prepare-retained-source") { require(argc==3,"--prepare-retained-source requires archive"); operation_record="retained source preparation"; Library library; result=prepare_retained_source(std::filesystem::path(argv[2])); }
     else if(mode=="--write-retained") { require(argc==4,"--write-retained requires strict request and exclusive private output"); operation_record="retained request"; Library library; result=write_retained(std::filesystem::path(argv[2]),std::filesystem::path(argv[3])); }

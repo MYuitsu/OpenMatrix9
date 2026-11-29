@@ -1,0 +1,92 @@
+{
+  "schema": "om9.gem_style_file.v1",
+  "version": 1,
+  "styles": [
+    {
+      "schema": "om9.gem_style.v1",
+      "version": 2,
+      "name": "OM9 Oval Bezel",
+      "edit": {},
+      "setting": {
+        "kind": "bezel",
+        "shape": "oval",
+        "params": {
+          "mode": "bezel",
+          "edge_profile": "Chamfer",
+          "height_mm": 1.25,
+          "top_mm": 0.55,
+          "base_mm": 0.65,
+          "dome_mm": 0.0,
+          "angle_deg": 3.0,
+          "seat_angle_deg": 15.0,
+          "seat_depth_mm": 0.14,
+          "seat_length_mm": 0.12,
+          "placement_mm": 0.0,
+          "scale": 1.0,
+          "chamfer_x_mm": 0.1,
+          "chamfer_z_mm": 0.1,
+          "shear_rails": true,
+          "boolean": false
+        }
+      }
+    },
+    {
+      "schema": "om9.gem_style.v1",
+      "version": 2,
+      "name": "OM9 Oval Scallop",
+      "edit": {},
+      "setting": {
+        "kind": "scallop",
+        "shape": "oval",
+        "params": {
+          "profile": "Round",
+          "count": 6,
+          "angle_deg": 0.0,
+          "offset_mm": 0.05,
+          "depth_mm": 0.5,
+          "section_points": null,
+          "dims": null
+        }
+      }
+    },
+    {
+      "schema": "om9.gem_style.v1",
+      "version": 2,
+      "name": "OM9 Oval Head",
+      "edit": {},
+      "setting": {
+        "kind": "head",
+        "shape": "oval",
+        "params": {
+          "mode": "basket",
+          "prongs": 4,
+          "prong_profile": "Round",
+          "rail_profile": "Round",
+          "rail_count": 2,
+          "height_above_girdle_mm": 1.6,
+          "head_drop_mm": 0.9,
+          "head_angle_x_deg": 12.0,
+          "top_angle_deg": 30.0,
+          "prong_size_mm": 0.9,
+          "prong_nudge": 0.1,
+          "prong_angle_deg": 0.0,
+          "dome": true,
+          "rail_drop_mm": 1.4,
+          "rail_x_offset_mm": 0.0,
+          "rail_size_mm": 0.55,
+          "half_bezel": {
+            "position_deg": 0.0,
+            "span_deg": 90.0,
+            "thickness_mm": 0.6,
+            "height_mm": 1.2,
+            "seat_angle_deg": 15.0
+          },
+          "profile_section": null,
+          "rail_profile_section": null
+        },
+        "level": "overall",
+        "seats": null
+      }
+    }
+  ]
+}

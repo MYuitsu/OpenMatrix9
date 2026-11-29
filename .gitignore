@@ -30,6 +30,9 @@ Thumbs.db
 !/ref/rhino5/
 /ref/rhino5/*
 /private-references/
+
+# Locally converted vendor styles retain their original provenance and rights.
+/Resources/user-converted-styles/
 /Matrix90_Codex_Guide_MD/
 /docs/openmatrix9-reference-locations.json
 # Local index of what the private reference archive holds; describes private inputs.

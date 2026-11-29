@@ -106,6 +106,33 @@ fn assert_near(actual: f32, expected: f32, tolerance: f32) {
     );
 }
 
+#[test]
+fn profile_position_menu_reveals_actions_after_return_to_left_dock() {
+    use om9_app::{session::{gem_placement::{GemPlacementTool, PROFILE}, InvocationOrigin}, tool_panel::ToolPanel};
+    let (mut app, context) = startup(None);
+    app.controller.dispatch(PROFILE, InvocationOrigin::Cmd).unwrap();
+    let section = SectionId::Tool(ToolPanel::Placement(GemPlacementTool::Profile));
+    frame(&mut app, &context, vec![]);
+    assert!(app.dock_menu_section(section, DockSide::Right));
+    for _ in 0..5 { frame(&mut app, &context, vec![]); }
+    let bar = app.section_rect(section.key()).unwrap();
+    click(&mut app, &context, Pos2::new(bar.right() + 9., bar.center().y));
+    let menu_output = frame(&mut app, &context, vec![]);
+    let menu_pos = menu_output.shapes.iter().find_map(|shape| match &shape.shape {
+        egui::Shape::Text(text) if text.galley.job.text == "Dock left" => Some(text.visual_bounding_rect().center()),
+        _ => None,
+    }).expect("position menu opens");
+    click(&mut app, &context, menu_pos);
+    assert_eq!(app.dock.section(section).dock, DockSide::Left);
+    let mut output = frame(&mut app, &context, vec![]);
+    for _ in 0..5 { output = frame(&mut app, &context, vec![]); }
+    assert!(output.shapes.iter().any(|shape| match &shape.shape {
+        egui::Shape::Text(text) if text.galley.job.text == "Cancel" =>
+            shape.clip_rect.contains(text.visual_bounding_rect().center()),
+        _ => false,
+    }), "the docked panel actions should be visible without manual scrolling");
+}
+
 fn startup(path: Option<std::path::PathBuf>) -> (MatrixApp, egui::Context) {
     let mut app = MatrixApp::new(Document::new("shell docking")).unwrap();
     if let Some(path) = path {
@@ -451,6 +478,43 @@ fn ring_rail_toolbar_places_the_confirmed_region_size() {
     assert_eq!(app.controller.document(), &before);
     app.controller.redo().unwrap();
     assert_eq!(app.controller.document(), &after);
+}
+
+#[test]
+fn gem_loader_drag_with_move_and_release_in_one_frame() {
+    use om9_app::session::{gem::{GemTool, LOADER}, InvocationOrigin};
+    use om9_app::tool_panel::ToolPanel;
+    let mut app = MatrixApp::new(Document::with_template_tolerance("quick gem dock drag")).unwrap();
+    let ctx = egui::Context::default();
+    let section = SectionId::Tool(ToolPanel::Gem(GemTool::Loader));
+    app.controller.dispatch(LOADER, InvocationOrigin::Menu).unwrap();
+    for _ in 0..8 { frame(&mut app, &ctx, vec![]); }
+    let start = app.section_rect(section.key()).unwrap().center();
+    let end = canvas_rect(&app).right_center() - Vec2::new(8., 0.);
+    let button = |pos, pressed| Event::PointerButton { pos, pressed, button: egui::PointerButton::Primary, modifiers: Modifiers::NONE };
+    frame(&mut app, &ctx, vec![Event::PointerMoved(start), button(start, true)]);
+    frame(&mut app, &ctx, vec![Event::PointerMoved(end), button(end, false)]);
+    for _ in 0..3 { frame(&mut app, &ctx, vec![]); }
+    assert_eq!(app.dock.section(section).dock, DockSide::Right);
+    let start = app.section_rect(section.key()).unwrap().center();
+    let end = Pos2::new(70., 190.);
+    frame(&mut app, &ctx, vec![Event::PointerMoved(start), button(start, true)]);
+    frame(&mut app, &ctx, vec![Event::PointerMoved(end), button(end, false)]);
+    for _ in 0..3 { frame(&mut app, &ctx, vec![]); }
+    assert_eq!(app.dock.section(section).dock, DockSide::Left);
+    assert!(app.controller.gem_session().is_some());
+    assert!(app.controller.document().entities.is_empty());
+    let start = app.section_rect(section.key()).unwrap().center();
+    let end = canvas_rect(&app).right_center() - Vec2::new(8., 0.);
+    frame(&mut app, &ctx, vec![Event::PointerMoved(start), button(start, true), Event::PointerMoved(end), button(end, false)]);
+    for _ in 0..3 { frame(&mut app, &ctx, vec![]); }
+    assert_eq!(app.dock.section(section).dock, DockSide::Right, "complete gesture in one frame");
+    let start = app.section_rect(section.key()).unwrap().center();
+    let end = Pos2::new(70., 190.);
+    frame(&mut app, &ctx, vec![Event::PointerMoved(start), button(start, true), Event::PointerMoved(end)]);
+    frame(&mut app, &ctx, vec![button(end, false)]);
+    for _ in 0..3 { frame(&mut app, &ctx, vec![]); }
+    assert_eq!(app.dock.section(section).dock, DockSide::Left, "press and movement in one frame");
 }
 
 #[test]

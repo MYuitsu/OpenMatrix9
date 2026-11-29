@@ -1009,6 +1009,7 @@ impl BuilderSession {
             parameters: self.parameters(),
             inputs,
             outputs: vec![self.output],
+            output_snapshot: None,
         })
     }
 

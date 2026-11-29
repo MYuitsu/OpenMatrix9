@@ -11,13 +11,13 @@ use om9_core::{
     budget::Limits,
     gem::{GemId, GemInstance, GemMesh, GemRecord, GemSpec, build_mesh, gem_record_in},
     gem_pave::{
-        AzureParams, AzurePlan, PaveCorrection, PaveFeature, PaveLayout, PaveParams, PavePattern,
+        AzureParams, AzurePlan, PaveCorrection, PaveFeature, PaveGemFrame, PaveLayout, PaveParams, PavePattern,
         PaveStart, PaveStyle, ProngParams, ProngPlan, SphereParams, SpringParams, marker_axes,
-        pave_azures, pave_framework, pave_prongs, pave_sphere, pave_surface, refresh_pave_layout,
-        spring_relax,
+        pave_azures, pave_framework, pave_sphere, pave_surface, refresh_pave_layout,
+        spring_relax_with_locks,
     },
     geometry::{Curve, Geometry, NurbsSurface, Point3, Transform},
-    identity::ObjectId,
+    identity::{ObjectId, SourceStamp},
     model::{Entity, GEM_EXTENSION_SLOT, GEM_PAVE_EXTENSION_SLOT},
     transaction::Mutation,
 };
@@ -65,7 +65,7 @@ impl PaveTool {
     pub fn uses_surface(self) -> bool {
         matches!(
             self,
-            Self::Auto | Self::Manual | Self::Azure | Self::Springs
+            Self::Auto | Self::Manual | Self::Azure | Self::Prong | Self::Springs
         )
     }
     pub fn uses_gems(self) -> bool {
@@ -114,15 +114,38 @@ pub struct GemPaveSession {
     pub tool: PaveTool,
     pub surface: Option<ObjectId>,
     pub surface_geometry: Option<NurbsSurface>,
+    surface_entity: Option<Entity>,
+    surface_trim: Option<om9_core::rhino_semantics::TrimmedSurface>,
+    pub surface_stamp: Option<SourceStamp>,
+    pub surface_pick: bool,
+    pub bottom_surface: Option<ObjectId>,
+    bottom_entity: Option<Entity>,
+    bottom_trim: Option<om9_core::rhino_semantics::TrimmedSurface>,
+    bottom_stamp: Option<SourceStamp>,
+    pub bottom_pick: bool,
     pub gems: Vec<ObjectId>,
+    gem_stamps: Vec<SourceStamp>,
+    gem_definitions: Vec<(om9_core::identity::DefinitionId, u64)>,
+    pub gem_pick: bool,
     pub gem_instances: Vec<GemInstance>,
+    pub spring_locked: std::collections::BTreeSet<ObjectId>,
+    pub spring_added: std::collections::BTreeSet<ObjectId>,
+    pub spring_removed: std::collections::BTreeSet<ObjectId>,
+    spring_removed_pave_owners: std::collections::BTreeMap<ObjectId, Vec<SourceStamp>>,
+    spring_template: Option<GemInstance>,
+    spring_visibility_id: uuid::Uuid,
     pub kind: PaveKind,
     pub layout: Option<PaveLayout>,
     pub azures: Option<AzurePlan>,
+    /// Closed cutter meshes, identical in preview and commit.
+    pub azure_bodies: std::sync::Arc<Vec<om9_core::geometry::Mesh>>,
     pub prongs: Option<ProngPlan>,
+    /// Closed prong bodies in world coordinates, shared by preview and commit.
+    pub prong_bodies: std::sync::Arc<Vec<om9_core::geometry::Mesh>>,
     pub sphere: Option<Vec<GemInstance>>,
     pub springs: Option<Vec<GemInstance>>,
     pub edit: Option<PaveFeature>,
+    pave_refreshed: bool,
     /// Document curve that supplied the attractor, when selected.
     pub attractor_source: Option<ObjectId>,
     /// Document curves that supplied the closed region edges, when selected.
@@ -135,6 +158,101 @@ pub struct GemPaveSession {
     pub style_name: String,
     pub preview: om9_core::gem_pave::PavePreview,
     pub brep: bool,
+    preview_meshes: std::sync::OnceLock<Vec<(std::sync::Arc<GemMesh>, Transform)>>,
+}
+
+const PAVE_FRAME_SLOT: &str = om9_core::model::GEM_PAVE_FRAME_SLOT;
+
+fn surface_domain_center(surface: &NurbsSurface) -> [f64; 2] {
+    surface.domain.map(|domain| domain[0] + (domain[1] - domain[0]) * 0.5)
+}
+
+pub(super) fn relative_to_rigid_frame(base: Transform, pose: Transform) -> Result<Transform> {
+    let mut inverse = Transform::identity();
+    for i in 0..3 {
+        for j in 0..3 { inverse.0[i][j] = base.0[j][i]; }
+        inverse.0[i][3] = -(0..3).map(|j| inverse.0[i][j] * base.0[j][3]).sum::<f64>();
+    }
+    inverse.compose(pose)
+}
+
+fn orient_pave_station(station: &mut om9_core::gem_pave::PaveStation, reversed: bool) {
+    if reversed {
+        station.normal = station.normal.map(|component| -component);
+        for row in &mut station.transform.0[..3] {
+            row[1] = -row[1];
+            row[2] = -row[2];
+        }
+    }
+}
+
+pub(super) use om9_core::gem_pave::pave_footprint_inside;
+use om9_core::gem_pave::{pave_rectangular_seams, pave_segments_touch};
+
+fn pave_trim_center_inside(surface: &NurbsSurface, trim: &om9_core::rhino_semantics::TrimmedSurface,
+    uv: [f64; 2], limits: &Limits) -> Result<bool> {
+    if om9_core::rhino_semantics::classify_trim_uv(trim, uv)? == Some(true) { return Ok(true); }
+    let seams = pave_rectangular_seams(surface, trim, limits);
+    if !(0..2).any(|axis| seams[axis] && (uv[axis] == surface.domain[axis][0] || uv[axis] == surface.domain[axis][1]))
+        || (0..2).any(|axis| !seams[axis] && (uv[axis] <= surface.domain[axis][0] || uv[axis] >= surface.domain[axis][1])) {
+        return Ok(false);
+    }
+    for hole in &trim.inners {
+        for du in if seams[0] { -1..=1 } else { 0..=0 } {
+            for dv in if seams[1] { -1..=1 } else { 0..=0 } {
+                let point = [uv[0]+du as f64*(surface.domain[0][1]-surface.domain[0][0]),
+                             uv[1]+dv as f64*(surface.domain[1][1]-surface.domain[1][0])];
+                if om9_core::rhino_semantics::classify_trim_loop_uv(hole, point)? != Some(false) { return Ok(false); }
+            }
+        }
+    }
+    Ok(true)
+}
+
+#[cfg(test)]
+mod trim_footprint_tests {
+    use super::*;
+
+    #[test]
+    fn affine_girdle_detects_outer_edge_and_holes_even_when_center_is_inside() {
+        let limits = Limits::default();
+        let surface = om9_core::surface_kernel::plane([0.,0.,0.], [1.,0.,0.], [0.,1.,0.], 20., 20., &limits).unwrap();
+        let mut trim = om9_core::rhino_semantics::TrimmedSurface { underlying: surface.clone(),
+            outer: vec![[0.1,0.1], [0.9,0.1], [0.9,0.9], [0.1,0.9]],
+            inners: vec![vec![[0.4,0.4], [0.6,0.4], [0.6,0.6], [0.4,0.6]]], reversed: false };
+        let station = |uv: [f64; 2]| {
+            let point = [uv[0] * 20., uv[1] * 20., 0.];
+            om9_core::gem_pave::PaveStation { index: 0, uv, point, normal: [0.,0.,1.],
+                tangent: [1.,0.,0.], spec: GemSpec::round(2., 1.3).unwrap(),
+                transform: Transform::translation(point), gem: None }
+        };
+        for uv in [[0.12,0.5], [0.355,0.5]] {
+            assert_eq!(om9_core::rhino_semantics::classify_trim_uv(&trim, uv).unwrap(), Some(true));
+            assert!(!pave_footprint_inside(&surface, &trim, &station(uv), &limits).unwrap());
+        }
+        assert!(pave_footprint_inside(&surface, &trim, &station([0.25,0.25]), &limits).unwrap());
+        trim.inners = vec![vec![[0.49,0.49], [0.51,0.49], [0.51,0.51], [0.49,0.51]]];
+        assert_eq!(om9_core::rhino_semantics::classify_trim_uv(&trim, [0.48,0.5]).unwrap(), Some(true));
+        assert!(!pave_footprint_inside(&surface, &trim, &station([0.48,0.5]), &limits).unwrap());
+    }
+
+    #[test]
+    fn affine_girdle_check_follows_a_translated_vertical_reversed_surface() {
+        let limits = Limits::default();
+        let surface = om9_core::surface_kernel::plane([100.,-25.,7.], [0.,1.,0.], [0.,0.,1.], 20., 20., &limits).unwrap();
+        let trim = om9_core::rhino_semantics::TrimmedSurface { underlying: surface.clone(),
+            outer: vec![[0.1,0.1], [0.9,0.1], [0.9,0.9], [0.1,0.9]],
+            inners: vec![vec![[0.4,0.4], [0.6,0.4], [0.6,0.6], [0.4,0.6]]], reversed: true };
+        let station = |uv: [f64; 2]| {
+            let point = [100., -25. + uv[0] * 20., 7. + uv[1] * 20.];
+            om9_core::gem_pave::PaveStation { index: 0, uv, point, normal: [-1.,0.,0.],
+                tangent: [0.,1.,0.], spec: GemSpec::round(2., 1.3).unwrap(),
+                transform: Transform([[0.,0.,-1.,point[0]], [1.,0.,0.,point[1]],
+                    [0.,-1.,0.,point[2]], [0.,0.,0.,1.]]), gem: None }
+        };
+        assert!(!pave_footprint_inside(&surface, &trim, &station([0.355,0.5]), &limits).unwrap());
+        assert!(pave_footprint_inside(&surface, &trim, &station([0.25,0.25]), &limits).unwrap());
+    }
 }
 
 fn selected_surface(
@@ -149,6 +267,10 @@ fn selected_surface(
             .get(id)
             .ok_or(Error::Stale("pave surface selection"))?;
         if let Geometry::Surface(surface) = &entity.geometry {
+            if om9_core::rhino_semantics::trimmed_surface_of(entity, &limits)?
+                .is_some_and(|trim| trim.underlying != *surface) {
+                return Err(Error::Stale("pave trim source"));
+            }
             let baked = if entity.placement == Transform::identity() {
                 surface.clone()
             } else {
@@ -258,6 +380,213 @@ fn instance_for(controller: &Controller, id: ObjectId) -> Result<GemInstance> {
     })
 }
 
+pub(super) fn cutter_instance_for(controller: &Controller, entity: &Entity) -> Result<Option<GemInstance>> {
+    let Some((record, placement)) = super::gem_placement::guide_gem_source(controller, entity)? else { return Ok(None) };
+    let columns: [[f64; 3]; 3] = std::array::from_fn(|column|
+        std::array::from_fn(|row| placement.0[row][column]));
+    let dot = |a: [f64; 3], b: [f64; 3]| (0..3).map(|i| a[i] * b[i]).sum::<f64>();
+    let scales = columns.map(|column| dot(column, column).sqrt());
+    let scale = scales[0];
+    if !scale.is_finite() || scale <= 1e-12
+        || scales.iter().any(|value| !value.is_finite() || (*value - scale).abs() > scale * 1e-7)
+        || (0..3).any(|i| ((i + 1)..3).any(|j| dot(columns[i], columns[j]).abs() > scale * scale * 1e-7)) {
+        return Err(Error::Unsupported("pave cutter needs a rigid or uniformly scaled gem"));
+    }
+    let mut rigid = placement;
+    for row in &mut rigid.0[..3] { for value in &mut row[..3] { *value /= scale; } }
+    Ok(Some(GemInstance { spec: om9_core::gem_placement::scale_gem_spec(&record.spec, scale)?,
+        placement: rigid, label: record.asset }))
+}
+
+#[cfg(feature = "occt-brep")]
+struct PaveSurfaceRay {
+    affine: Option<(Point3, Point3, Point3, [f64; 2], [[f64; 2]; 2])>,
+}
+
+#[cfg(not(feature = "occt-brep"))]
+struct PaveSurfaceRay;
+
+#[cfg(not(feature = "occt-brep"))]
+impl PaveSurfaceRay {
+    fn new(_: &Entity, _: &Limits) -> Result<Self> {
+        Err(Error::Unsupported("pave surface intersection requires OCCT"))
+    }
+}
+
+#[cfg(feature = "occt-brep")]
+impl PaveSurfaceRay {
+    fn new(source: &Entity, limits: &Limits) -> Result<Self> {
+        let Geometry::Surface(local) = &source.geometry else { return Err(Error::Invalid("pave surface")) };
+        let world = if source.placement == Transform::identity() { local.clone() } else {
+            match om9_core::top11::bake_geometry(&source.geometry, source.placement, limits)? {
+                Geometry::Surface(surface) => surface,
+                _ => return Err(Error::Invalid("pave surface")),
+            }
+        };
+        let p = &world.poles;
+        let affine = world.degree == [1, 1] && world.size == [2, 2]
+            && world.weights.iter().all(|w| *w == world.weights[0])
+            && (0..3).all(|i| (p[0][i] + p[3][i] - p[1][i] - p[2][i]).abs() <= 1e-12);
+        if !affine { return Ok(Self { affine: None }); }
+        let uv = surface_domain_center(&world);
+        let d = om9_core::surface_kernel::derivatives(&world, uv[0], uv[1], limits)?;
+        Ok(Self { affine: Some((d.point, d.du, d.dv, uv, world.domain)) })
+    }
+
+    fn hits(&self, source: &Entity, origin: Point3, direction: Point3, limits: &Limits)
+        -> Result<Vec<om9_kernel::measurement::SurfaceRayUvHit>> {
+        let Some((point, du, dv, uv, domain)) = self.affine else {
+            return om9_kernel::measurement::surface_ray_hits_uv(&source.geometry, source.placement,
+                origin, direction, 1e-7, limits).map_err(|_| Error::Invalid("pave surface intersection"));
+        };
+        let dot = |a: Point3, b: Point3| (0..3).map(|i| a[i] * b[i]).sum::<f64>();
+        let normal = [du[1]*dv[2]-du[2]*dv[1], du[2]*dv[0]-du[0]*dv[2], du[0]*dv[1]-du[1]*dv[0]];
+        let divisor = dot(normal, direction);
+        let scale = dot(normal, normal).sqrt() * dot(direction, direction).sqrt();
+        if !scale.is_finite() || scale <= 1e-20 || divisor.abs() <= scale * 1e-12 {
+            return Err(Error::Invalid("pave ray parallel to surface"));
+        }
+        let distance = dot(normal, std::array::from_fn(|i| point[i] - origin[i])) / divisor;
+        if distance < -1e-9 { return Ok(Vec::new()); }
+        let distance = distance.max(0.0);
+        let hit: Point3 = std::array::from_fn(|i| origin[i] + direction[i] * distance);
+        let delta = std::array::from_fn(|i| hit[i] - point[i]);
+        let (uu, uv_dot, vv) = (dot(du,du), dot(du,dv), dot(dv,dv));
+        let determinant = uu*vv - uv_dot*uv_dot;
+        if !determinant.is_finite() || determinant <= 1e-20 { return Err(Error::Invalid("pave surface basis")); }
+        let (u, v) = (dot(delta,du), dot(delta,dv));
+        let parameters = [uv[0] + (u*vv-v*uv_dot)/determinant,
+            uv[1] + (v*uu-u*uv_dot)/determinant];
+        if (0..2).any(|axis| parameters[axis] < domain[axis][0] - 1e-9 || parameters[axis] > domain[axis][1] + 1e-9) {
+            return Ok(Vec::new());
+        }
+        Ok(vec![om9_kernel::measurement::SurfaceRayUvHit { point: hit, uv: parameters, distance }])
+    }
+}
+
+#[cfg(feature = "occt-brep")]
+fn validate_azure_trim_ring(uv: &[[f64; 2]], trim: &om9_core::rhino_semantics::TrimmedSurface) -> Result<()> {
+    if trim.underlying.periodic.iter().any(|p| *p) {
+        for i in 0..uv.len() { for axis in 0..2 {
+            if trim.underlying.periodic[axis]
+                && (uv[i][axis] - uv[(i + 1) % uv.len()][axis]).abs()
+                    > (trim.underlying.domain[axis][1] - trim.underlying.domain[axis][0]) * 0.5 {
+                return Err(Error::Unsupported("azure profile crosses surface seam"));
+            }
+        }}
+    }
+    for boundary in std::iter::once(&trim.outer).chain(trim.inners.iter()) {
+        for i in 0..uv.len() { for j in 0..boundary.len() {
+            if pave_segments_touch(uv[i], uv[(i + 1) % uv.len()], boundary[j], boundary[(j + 1) % boundary.len()]) {
+                return Err(Error::Invalid("azure profile crosses surface trim"));
+            }
+        }}
+    }
+    for hole in &trim.inners {
+        if om9_core::rhino_semantics::classify_trim_loop_uv(uv, hole[0])? != Some(false) {
+            return Err(Error::Invalid("azure profile encloses surface trim hole"));
+        }
+    }
+    Ok(())
+}
+
+#[cfg(feature = "occt-brep")]
+fn project_azure_tops(plan: &mut AzurePlan, gems: &[GemInstance], source: &Entity,
+    trim: Option<&om9_core::rhino_semantics::TrimmedSurface>, limits: &Limits) -> Result<()> {
+    let ray = PaveSurfaceRay::new(source, limits)?;
+    for (azure, gem) in plan.azures.iter_mut().zip(gems) {
+        let axis = gem.basis()[2];
+        let mut uv = Vec::with_capacity(azure.top.len());
+        for point in &mut azure.top {
+            let mut candidates = Vec::new();
+            for sign in [-1.0, 1.0] {
+                let hits = ray.hits(source, *point, axis.map(|value| value * sign), limits)?;
+                candidates.extend(hits.into_iter().filter(|hit| trim.is_none_or(|trim|
+                    om9_core::rhino_semantics::classify_trim_uv(trim, hit.uv).ok() == Some(Some(true)))));
+            }
+            candidates.sort_by(|a, b| a.distance.total_cmp(&b.distance));
+            let hit = candidates.first().ok_or(Error::Invalid("azure top surface misses profile"))?;
+            if candidates.iter().skip(1).any(|other| (other.distance - hit.distance).abs() < 1e-7
+                && (0..3).map(|i| (other.point[i] - hit.point[i]).powi(2)).sum::<f64>() > 1e-12) {
+                return Err(Error::Invalid("ambiguous azure top surface"));
+            }
+            uv.push(hit.uv);
+            *point = hit.point;
+        }
+        if let Some(trim) = trim { validate_azure_trim_ring(&uv, trim)?; }
+    }
+    Ok(())
+}
+
+#[cfg(not(feature = "occt-brep"))]
+fn project_azure_tops(_: &mut AzurePlan, _: &[GemInstance], _: &Entity,
+    _: Option<&om9_core::rhino_semantics::TrimmedSurface>, _: &Limits) -> Result<()> {
+    Err(Error::Unsupported("azure top surface requires OCCT"))
+}
+
+#[cfg(feature = "occt-brep")]
+fn project_azure_bottoms(plan: &mut AzurePlan, gems: &[GemInstance], bottom: &Entity,
+    trim: Option<&om9_core::rhino_semantics::TrimmedSurface>, limits: &Limits) -> Result<()> {
+    let ray = PaveSurfaceRay::new(bottom, limits)?;
+    for (azure, gem) in plan.azures.iter_mut().zip(gems) {
+        let axis = gem.basis()[2];
+        let mut uv = Vec::with_capacity(azure.bottom.len());
+        for point in &mut azure.bottom {
+            let origin = std::array::from_fn(|i| point[i] + axis[i] * azure.depth_mm);
+            let direction = axis.map(|v| -v);
+            let mut hits = ray.hits(bottom, origin, direction, limits)?;
+            if let Some(trim) = trim {
+                hits.retain(|hit| om9_core::rhino_semantics::classify_trim_uv(trim, hit.uv).ok() == Some(Some(true)));
+            }
+            hits.sort_by(|a, b| a.distance.total_cmp(&b.distance));
+            let hit = hits.first().ok_or(Error::Invalid("azure bottom surface misses profile"))?;
+            if hits.get(1).is_some_and(|other| (other.distance - hit.distance).abs() < 1e-7) {
+                return Err(Error::Invalid("ambiguous azure bottom surface"));
+            }
+            uv.push(hit.uv);
+            *point = hit.point;
+        }
+        if let Some(trim) = trim {
+            let is_point = uv.iter().all(|p| (p[0] - uv[0][0]).hypot(p[1] - uv[0][1]) <= 1e-10);
+            if !is_point { validate_azure_trim_ring(&uv, trim)?; }
+        }
+    }
+    Ok(())
+}
+
+#[cfg(not(feature = "occt-brep"))]
+fn project_azure_bottoms(_: &mut AzurePlan, _: &[GemInstance], _: &Entity,
+    _: Option<&om9_core::rhino_semantics::TrimmedSurface>, _: &Limits) -> Result<()> {
+    Err(Error::Unsupported("azure bottom surface requires OCCT"))
+}
+
+#[cfg(feature = "occt-brep")]
+fn prong_surface_height(ray: &PaveSurfaceRay, prong: &om9_core::gem_pave::PaveProng, source: &Entity,
+    trim: Option<&om9_core::rhino_semantics::TrimmedSurface>, limits: &Limits) -> Result<f64> {
+    let mut candidates = Vec::new();
+    for sign in [-1.0, 1.0] {
+        let direction = prong.normal.map(|v| v * sign);
+        let hits = ray.hits(source, prong.position, direction, limits)?;
+        for hit in hits {
+            if trim.is_some_and(|trim| om9_core::rhino_semantics::classify_trim_uv(trim, hit.uv).ok() != Some(Some(true))) { continue; }
+            candidates.push((hit.distance, sign * hit.distance, hit.point));
+        }
+    }
+    candidates.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let nearest = candidates.first().ok_or(Error::Invalid("prong site misses surface"))?;
+    if candidates.iter().skip(1).any(|hit| (hit.0 - nearest.0).abs() < 1e-7
+        && (0..3).map(|i| (hit.2[i] - nearest.2[i]).powi(2)).sum::<f64>() > 1e-12) {
+        return Err(Error::Invalid("ambiguous prong surface"));
+    }
+    Ok(nearest.1)
+}
+
+#[cfg(not(feature = "occt-brep"))]
+fn prong_surface_height(_: &PaveSurfaceRay, _: &om9_core::gem_pave::PaveProng, _: &Entity,
+    _: Option<&om9_core::rhino_semantics::TrimmedSurface>, _: &Limits) -> Result<f64> {
+    Err(Error::Unsupported("prong surface intersection requires OCCT"))
+}
+
 fn parse_pair(text: &str) -> Option<(&str, &str)> {
     let (key, value) = text.split_once('=')?;
     Some((key.trim(), value.trim()))
@@ -271,18 +600,28 @@ impl GemPaveSession {
         let mut surface_geometry = None;
         let mut gems = Vec::new();
         let mut instances = Vec::new();
-        if tool.uses_surface() {
+        let selected_has_surface = selection.iter().any(|id| controller.document().entities.get(id)
+            .is_some_and(|entity| matches!(entity.geometry, Geometry::Surface(_))));
+        if tool.uses_surface() && selected_has_surface {
             let (id, geometry) = selected_surface(controller, &selection)?;
             surface = Some(id);
             surface_geometry = Some(geometry);
         }
         if tool.uses_gems() {
-            gems = selected_gems(controller, &selection);
-            if gems.is_empty() {
-                return Err(Error::Missing("pave gems"));
+            if matches!(tool, PaveTool::Azure | PaveTool::Prong) {
+                for id in &selection {
+                    let entity = controller.document().entities.get(id).ok_or(Error::Stale("pave gem"))?;
+                    if let Some(instance) = cutter_instance_for(controller, entity)? {
+                        gems.push(*id);
+                        instances.push(instance);
+                    }
+                }
+            } else {
+                gems = selected_gems(controller, &selection);
+                for id in &gems { instances.push(instance_for(controller, *id)?); }
             }
-            for id in &gems {
-                instances.push(instance_for(controller, *id)?);
+            if gems.is_empty() && !matches!(tool, PaveTool::Springs | PaveTool::Azure | PaveTool::Prong) {
+                return Err(Error::Missing("pave gems"));
             }
         }
         if tool == PaveTool::Prong && !gems.is_empty() && surface.is_none() {
@@ -317,6 +656,9 @@ impl GemPaveSession {
         if let (PaveKind::Stone(params), Some(feature)) = (&mut kind, edit.as_ref()) {
             params.clone_from(&feature.params);
         }
+        if let (PaveKind::Stone(params), None, Some(geometry)) = (&mut kind, edit.as_ref(), surface_geometry.as_ref()) {
+            params.start_uv = surface_domain_center(geometry);
+        }
         if let PaveKind::Stone(params) = &mut kind
             && (guides.0.is_some() || !guides.1.is_empty())
         {
@@ -345,15 +687,39 @@ impl GemPaveSession {
             tool,
             surface,
             surface_geometry,
+            surface_entity: surface.and_then(|id| controller.document().entities.get(&id).cloned()),
+            surface_trim: surface.map(|id| om9_core::rhino_semantics::trimmed_surface_of(
+                &controller.document().entities[&id], &limits)).transpose()?.flatten(),
+            surface_stamp: surface.map(|id| controller.document().stamp(id)).transpose()?,
+            surface_pick: surface.is_none() && (matches!(tool, PaveTool::Auto | PaveTool::Manual | PaveTool::Springs | PaveTool::Azure) || tool == PaveTool::Prong && gems.is_empty()),
+            bottom_surface: None,
+            bottom_entity: None,
+            bottom_trim: None,
+            bottom_stamp: None,
+            bottom_pick: tool == PaveTool::Azure && surface.is_some() && gems.is_empty(),
+            gem_stamps: gems.iter().map(|id| controller.document().stamp(*id)).collect::<Result<Vec<_>>>()?,
+            gem_definitions: if matches!(tool, PaveTool::Azure | PaveTool::Prong) {
+                super::gem_placement::object_pattern_definitions(controller.document(), &gems, &limits)?
+            } else { Vec::new() },
+            gem_pick: matches!(tool, PaveTool::Springs | PaveTool::Prong) && surface.is_some() && gems.is_empty(),
+            spring_template: instances.first().cloned(),
+            spring_visibility_id: uuid::Uuid::new_v4(),
             gems,
             gem_instances: instances,
+            spring_locked: Default::default(),
+            spring_added: Default::default(),
+            spring_removed: Default::default(),
+            spring_removed_pave_owners: Default::default(),
             kind,
             layout: None,
             azures: None,
+            azure_bodies: std::sync::Arc::new(Vec::new()),
             prongs: None,
+            prong_bodies: std::sync::Arc::new(Vec::new()),
             sphere: None,
             springs: None,
             edit,
+            pave_refreshed: false,
             attractor_source,
             edge_sources,
             conflicts: Vec::new(),
@@ -361,19 +727,34 @@ impl GemPaveSession {
             style_name: "Classic Hex".to_owned(),
             preview: om9_core::gem_pave::PavePreview::Stones,
             brep: cfg!(feature = "occt-brep"),
+            preview_meshes: std::sync::OnceLock::new(),
         };
         session.recompute(controller.coordinator.limits())?;
         Ok(session)
     }
 
     pub fn recompute(&mut self, limits: &Limits) -> Result<()> {
+        self.preview_meshes.take();
+        self.prong_bodies = std::sync::Arc::new(Vec::new());
+        self.azure_bodies = std::sync::Arc::new(Vec::new());
+        self.pave_refreshed = false;
         match &self.kind {
             PaveKind::Stone(params) => {
-                let surface = self
-                    .surface_geometry
-                    .as_ref()
-                    .ok_or(Error::Missing("pave surface"))?;
+                let Some(surface) = self.surface_geometry.as_ref() else {
+                    self.layout = None;
+                    return Ok(());
+                };
                 let mut layout = pave_surface(surface, params, limits)?;
+                if let Some(trim) = &self.surface_trim {
+                    let mut inside = Vec::with_capacity(layout.stations.len());
+                    for mut station in layout.stations {
+                        if pave_trim_center_inside(surface, trim, station.uv, limits)? {
+                            orient_pave_station(&mut station, trim.reversed);
+                            if pave_footprint_inside(surface, trim, &station, limits)? { inside.push(station); }
+                        }
+                    }
+                    layout.stations = inside;
+                }
                 if let Some(quantity) = self.quantity {
                     layout.stations.truncate(quantity.max(1));
                 }
@@ -384,11 +765,47 @@ impl GemPaveSession {
                 self.springs = None;
             }
             PaveKind::Azure(params) => {
-                self.azures = Some(pave_azures(&self.gem_instances, params)?);
+                self.azures = if self.gem_instances.is_empty() { None } else {
+                    let mut plan = pave_azures(&self.gem_instances, params)?;
+                    if plan.azures.len() != self.gems.len() { return Err(Error::Stale("azure gem identities")); }
+                    for (azure, id) in plan.azures.iter_mut().zip(&self.gems) { azure.gem = GemId(*id); }
+                    if let Some(top) = &self.surface_entity {
+                        project_azure_tops(&mut plan, &self.gem_instances, top, self.surface_trim.as_ref(), limits)?;
+                    }
+                    if let Some(bottom) = &self.bottom_entity {
+                        project_azure_bottoms(&mut plan, &self.gem_instances, bottom, self.bottom_trim.as_ref(), limits)?;
+                    }
+                    if plan.azures.len() as u64 > limits.max_outputs { return Err(Error::Budget("azure bodies")); }
+                    let mut usage = om9_core::budget::Usage::default();
+                    let mut bodies = Vec::with_capacity(plan.azures.len());
+                    for (profile, gem) in plan.azures.iter().zip(&self.gem_instances) {
+                        let body = om9_core::gem_pave::pave_azure_body(profile, gem)?;
+                        usage.add(body.validate(limits)?, limits)?;
+                        bodies.push(body);
+                    }
+                    self.azure_bodies = std::sync::Arc::new(bodies);
+                    Some(plan)
+                };
                 self.layout = None;
             }
             PaveKind::Prong(params) => {
-                self.prongs = Some(pave_prongs(&self.gem_instances, params)?);
+                if self.gem_instances.is_empty() { self.prongs = None; return Ok(()); }
+                let ids: Vec<_> = self.gems.iter().copied().map(GemId).collect();
+                let plan = om9_core::gem_pave::pave_prongs_for_sources(&self.gem_instances, &ids, params)?;
+                if plan.prongs.len() as u64 > limits.max_outputs { return Err(Error::Budget("pave prong bodies")); }
+                let mut usage = om9_core::budget::Usage::default();
+                let mut bodies = Vec::with_capacity(plan.prongs.len());
+                let surface_ray = self.surface_entity.as_ref().map(|source| PaveSurfaceRay::new(source, limits)).transpose()?;
+                for prong in &plan.prongs {
+                    let base = if let (Some(surface), Some(ray)) = (&self.surface_entity, &surface_ray) {
+                        prong_surface_height(ray, prong, surface, self.surface_trim.as_ref(), limits)? - params.drop_mm
+                    } else { -params.drop_mm };
+                    let body = om9_core::gem_pave::pave_prong_body_at(prong, params, base)?;
+                    usage.add(body.validate(limits)?, limits)?;
+                    bodies.push(body);
+                }
+                self.prong_bodies = std::sync::Arc::new(bodies);
+                self.prongs = Some(plan);
                 self.layout = None;
             }
             PaveKind::Sphere(params) => {
@@ -396,29 +813,92 @@ impl GemPaveSession {
                 self.layout = None;
             }
             PaveKind::Spring(params) => {
-                let surface = self
-                    .surface_geometry
-                    .as_ref()
-                    .ok_or(Error::Missing("spring surface"))?;
-                self.springs = Some(spring_relax(surface, &self.gem_instances, params, limits)?);
+                self.springs = match (&self.surface_geometry, self.gem_instances.is_empty()) {
+                    (Some(surface), false) => {
+                        let locked: Vec<_> = self.gems.iter().map(|id| self.spring_locked.contains(id)).collect();
+                        let result = spring_relax_with_locks(surface, &self.gem_instances, params, &locked, limits)?;
+                        if let Some(trim) = &self.surface_trim {
+                            for gem in &result {
+                                let point = gem.placement.point([0., 0., 0.])?;
+                                let projection = om9_core::curve_surface_ops::closest_point_on_surface(surface, point, limits)?;
+                                if om9_core::rhino_semantics::classify_trim_uv(trim, projection.parameters)? != Some(true) {
+                                    return Err(Error::Invalid("spring gem outside trimmed surface"));
+                                }
+                            }
+                        }
+                        Some(result)
+                    }
+                    (Some(_), true) if !self.spring_removed.is_empty() => Some(Vec::new()),
+                    _ => None,
+                };
                 self.layout = None;
             }
         }
         Ok(())
     }
 
-    pub fn refresh(&mut self, limits: &Limits) -> Result<()> {
+    pub fn refresh(&mut self, document: &om9_core::model::Document, limits: &Limits) -> Result<()> {
+        self.preview_meshes.take();
         let surface = self
             .surface_geometry
             .as_ref()
             .ok_or(Error::Missing("pave surface"))?;
         let feature = self.edit.as_ref().ok_or(Error::Missing("pave feature"))?;
-        let refresh = refresh_pave_layout(surface, feature, limits)?;
+        let gem_stamps = feature.gems.iter().map(|gem| document.stamp(gem.object()))
+            .collect::<Result<Vec<_>>>()?;
+        let mut refresh = refresh_pave_layout(surface, feature, limits)?;
+        for station in &mut refresh.stations {
+            if let Some(gem) = station.gem {
+                station.spec = gem_record_in(document, gem.object())
+                    .ok_or(Error::Stale("pave gem record"))?.spec;
+                if self.surface_trim.as_ref().is_some_and(|trim| trim.reversed) {
+                    orient_pave_station(station, true);
+                }
+                let entity = document.entities.get(&gem.object()).ok_or(Error::Stale("pave gem"))?;
+                if let Some(extension) = entity.extensions.get(PAVE_FRAME_SLOT) {
+                    let frame = PaveGemFrame::from_extension(extension)?;
+                    if frame.surface == feature.surface {
+                        if frame.recorded != entity.placement { return Err(Error::Stale("pave gem frame")); }
+                        station.transform = station.transform.compose(frame.local)?;
+                    }
+                }
+                if let Some(owner) = document.history.owner(gem.object())
+                    && let Some(recipe) = document.history.recipes.get(&owner)
+                    && recipe.command == om9_core::gem_placement::GEM_CONTROL_HISTORY_COMMAND {
+                    if recipe.state != om9_core::history::EvaluationState::Clean || recipe.policy.lock {
+                        return Err(Error::Stale("Gem Control History"));
+                    }
+                    for input in &recipe.inputs { document.resolve(&input.source)?; }
+                    let Some(om9_core::request::Value::Text(text)) = recipe.parameters.get("control") else {
+                        return Err(Error::Invalid("gem control recipe"));
+                    };
+                    let control: om9_core::gem_placement::GemControlRecipe = serde_json::from_str(text)
+                        .map_err(|_| Error::Invalid("gem control recipe"))?;
+                    station.transform = control.frame_with(gem.object(), station.transform,
+                        |id| document.entities.get(&id).ok_or(Error::Stale("gem control guide")), limits)?;
+                }
+            }
+        }
+        if let Some(trim) = &self.surface_trim {
+            let mut inside = Vec::with_capacity(refresh.stations.len());
+            for mut station in refresh.stations {
+                if pave_trim_center_inside(surface, trim, station.uv, limits)? {
+                    if pave_footprint_inside(surface, trim, &station, limits)? {
+                        inside.push(station);
+                    } else if let Some(gem) = station.gem { refresh.conflicts.push(gem); }
+                } else if let Some(gem) = station.gem {
+                    refresh.conflicts.push(gem);
+                }
+            }
+            refresh.stations = inside;
+        }
         self.layout = Some(PaveLayout {
             params: feature.params.clone(),
             stations: refresh.stations,
         });
         self.conflicts = refresh.conflicts;
+        self.gem_stamps = gem_stamps;
+        self.pave_refreshed = true;
         Ok(())
     }
 
@@ -475,40 +955,377 @@ impl GemPaveSession {
     }
 
     pub fn prompt(&self) -> String {
+        if self.bottom_pick { return format!("{}: select the bottom surface", self.tool.title()); }
+        if self.surface_pick { return format!("{}: select a surface", self.tool.title()); }
+        if self.gem_pick { return format!("{}: select gems, then press Enter", self.tool.title()); }
         format!("{}: {} · Apply/Cancel", self.tool.title(), self.summary())
     }
 
     pub fn world_preview(&self) -> Vec<(GemMesh, Transform)> {
-        if let Some(layout) = &self.layout {
-            return layout
-                .stations
-                .iter()
-                .filter_map(|station| {
-                    build_mesh(&station.spec)
-                        .ok()
-                        .map(|mesh| (mesh, station.transform))
-                })
-                .collect();
-        }
-        let instances: Vec<&GemInstance> = if let Some(gems) = &self.sphere {
-            gems.iter().collect()
-        } else if let Some(gems) = &self.springs {
-            gems.iter().collect()
-        } else {
-            Vec::new()
-        };
-        instances
-            .into_iter()
-            .filter_map(|instance| {
-                build_mesh(&instance.spec)
-                    .ok()
-                    .map(|mesh| (mesh, instance.placement))
-            })
-            .collect()
+        self.shared_world_preview().iter().map(|(mesh, transform)| ((**mesh).clone(), *transform)).collect()
+    }
+
+    fn shared_world_preview(&self) -> &[(std::sync::Arc<GemMesh>, Transform)] {
+        self.preview_meshes.get_or_init(|| {
+            let mut meshes: Vec<(GemSpec, std::sync::Arc<GemMesh>)> = Vec::new();
+            let stones = self.layout.iter().flat_map(|layout| layout.stations.iter().map(|s| (&s.spec, s.transform)))
+                .chain(self.sphere.iter().flat_map(|gems| gems.iter().map(|g| (&g.spec, g.placement))))
+                .chain(self.springs.iter().flat_map(|gems| gems.iter().map(|g| (&g.spec, g.placement))));
+            stones.filter_map(|(spec, transform)| {
+                let mesh = if let Some((_, mesh)) = meshes.iter().find(|(existing, _)| existing == spec) {
+                    mesh.clone()
+                } else {
+                    let mesh = std::sync::Arc::new(build_mesh(spec).ok()?);
+                    meshes.push((spec.clone(), mesh.clone()));
+                    mesh
+                };
+                Some((mesh, transform))
+            }).collect()
+        })
     }
 }
 
 impl Controller {
+    pub(super) fn dispatch_shared_pave(&mut self, input: &str) -> Option<Result<()>> {
+        let mut tokens = input.split_whitespace();
+        let command = tokens.next()?.trim_start_matches('_');
+        let feature = PaveTool::command_name(command).or_else(|| {
+            PaveTool::ALL.iter().find(|tool| tool.command().eq_ignore_ascii_case(command)).map(|tool| tool.command())
+        })?;
+        let options: Vec<_> = tokens.map(|token| token.trim_start_matches('_')).collect();
+        if options.iter().enumerate().any(|(index, option)|
+            matches!(option.to_ascii_lowercase().as_str(), "enter" | "apply" | "commit" | "cancel" | "esc" | "abort")
+                && index + 1 != options.len()) {
+            return Some(Err(Error::Invalid("pave macro terminal option")));
+        }
+        Some((|| {
+            self.dispatch_gem_pave(feature)?;
+            for option in options {
+                let normalized = if let Some((key, value)) = option.split_once('=') {
+                    format!("{}={}", key, value.trim_start_matches('_'))
+                } else { option.to_owned() };
+                let result = if normalized.eq_ignore_ascii_case("surface") {
+                    self.gem_pave_request_surface()
+                } else if normalized.eq_ignore_ascii_case("bottom") && feature == PaveTool::Azure.command() {
+                    self.gem_pave_request_bottom()
+                } else if normalized.eq_ignore_ascii_case("gems") && matches!(feature, "BuilderGemSprings" | "BuilderPaveAzureBuilder" | "BuilderPaveProngBuilder") {
+                    self.gem_springs_request_gems()
+                } else {
+                    self.gem_pave_text(&normalized).unwrap_or(Err(Error::Invalid("pave macro option")))
+                };
+                if let Err(error) = result { self.gem_pave_cancel(); return Err(error); }
+            }
+            Ok(())
+        })())
+    }
+
+    pub fn gem_pave_needs_surface(&self) -> bool {
+        self.gem_pave.as_ref().is_some_and(|session| session.surface_pick || session.bottom_pick)
+    }
+
+    pub fn gem_springs_needs_gems(&self) -> bool {
+        self.gem_pave.as_ref().is_some_and(|session| matches!(session.tool, PaveTool::Springs | PaveTool::Azure | PaveTool::Prong)
+            && session.gem_pick && !session.surface_pick && !session.bottom_pick)
+    }
+
+    pub fn gem_pave_can_pick_gem(&self, id: ObjectId) -> bool {
+        let Some(session) = &self.gem_pave else { return false };
+        if matches!(session.tool, PaveTool::Azure | PaveTool::Prong) {
+            self.document().entities.get(&id).is_some_and(|entity| cutter_instance_for(self, entity).ok().flatten().is_some())
+        } else { gem_record_in(self.document(), id).is_some() }
+    }
+
+    pub fn gem_springs_request_gems(&mut self) -> Result<()> {
+        let session = self.gem_pave.as_mut().ok_or(Error::Missing("gem springs session"))?;
+        if !matches!(session.tool, PaveTool::Springs | PaveTool::Azure | PaveTool::Prong) { return Err(Error::Invalid("pave gem picker")); }
+        if !session.spring_added.is_empty() || !session.spring_removed.is_empty() {
+            return Err(Error::Invalid("apply or cancel spring additions and removals first"));
+        }
+        session.gem_pick = true;
+        session.surface_pick = false;
+        session.bottom_pick = false;
+        session.gems.clear();
+        session.gem_stamps.clear();
+        session.gem_definitions.clear();
+        session.gem_instances.clear();
+        session.spring_locked.clear();
+        session.spring_template = None;
+        session.springs = None;
+        session.preview_meshes.take();
+        self.clear_selection();
+        Ok(())
+    }
+
+    pub fn gem_springs_pick_gem(&mut self, id: ObjectId) -> Result<()> {
+        let mut session = self.gem_pave.clone().ok_or(Error::Missing("gem springs session"))?;
+        if !matches!(session.tool, PaveTool::Springs | PaveTool::Azure | PaveTool::Prong) || !session.gem_pick || session.surface_pick || session.bottom_pick { return Err(Error::Invalid("pave gem picker")); }
+        if let Some(index) = session.gems.iter().position(|current| *current == id) {
+            session.gems.remove(index);
+            session.gem_stamps.remove(index);
+            session.gem_instances.remove(index);
+            session.spring_locked.remove(&id);
+        } else {
+            if session.gems.len() >= om9_core::gem_pave::MAX_PAVE_GEMS { return Err(Error::Budget("spring gems")); }
+            let instance = if matches!(session.tool, PaveTool::Azure | PaveTool::Prong) {
+                cutter_instance_for(self, self.document().entities.get(&id).ok_or(Error::Stale("pave gem"))?)?
+                    .ok_or(Error::Invalid("pave needs a gem"))?
+            } else { instance_for(self, id)? };
+            session.gem_instances.push(instance);
+            session.gem_stamps.push(self.document().stamp(id)?);
+            session.gems.push(id);
+        }
+        if matches!(session.tool, PaveTool::Azure | PaveTool::Prong) {
+            session.gem_definitions = super::gem_placement::object_pattern_definitions(self.document(), &session.gems, self.coordinator.limits())?;
+        }
+        self.select_objects(&session.gems)?;
+        self.gem_pave = Some(session);
+        Ok(())
+    }
+
+    pub fn gem_springs_finish_gems(&mut self) -> Result<()> {
+        let mut session = self.gem_pave.clone().ok_or(Error::Missing("gem springs session"))?;
+        if !session.gem_pick { return Err(Error::Invalid("gem springs picker")); }
+        if session.surface_pick { return Err(Error::Missing("select a pave surface")); }
+        if session.gems.is_empty() { return Err(Error::Missing("select spring gems")); }
+        for stamp in &session.gem_stamps { self.document().resolve(stamp)?; }
+        if let Some(stamp) = &session.surface_stamp { self.document().resolve(stamp)?; }
+        if let Some(stamp) = &session.bottom_stamp { self.document().resolve(stamp)?; }
+        if matches!(session.tool, PaveTool::Azure | PaveTool::Prong) {
+            super::gem_placement::check_object_pattern_definitions(self.document(), &session.gem_definitions)?;
+        }
+        session.gem_pick = false;
+        session.spring_template = session.gem_instances.first().cloned();
+        session.spring_visibility_id = uuid::Uuid::new_v4();
+        session.surface_pick = session.surface.is_none();
+        session.recompute(self.coordinator.limits())?;
+        self.gem_pave = Some(session);
+        Ok(())
+    }
+
+    fn gem_springs_working_session(&self) -> Result<GemPaveSession> {
+        let mut session = self.gem_pave.clone().ok_or(Error::Missing("gem springs session"))?;
+        if session.tool != PaveTool::Springs || session.gem_pick || session.surface_pick {
+            return Err(Error::Invalid("gem springs editing step"));
+        }
+        if let Some(stamp) = &session.surface_stamp { self.document().resolve(stamp)?; }
+        for stamp in &session.gem_stamps { self.document().resolve(stamp)?; }
+        let preview = session.springs.as_ref().ok_or(Error::Missing("spring preview"))?;
+        if preview.len() != session.gem_instances.len() { return Err(Error::Invalid("spring preview count")); }
+        for (working, current) in session.gem_instances.iter_mut().zip(preview) {
+            working.placement = current.placement;
+        }
+        Ok(session)
+    }
+
+    pub(crate) fn gem_springs_visibility_id(&self) -> Option<uuid::Uuid> {
+        self.gem_pave.as_ref().filter(|session| session.tool == PaveTool::Springs
+            && !session.gem_pick && session.springs.is_some()).map(|session| session.spring_visibility_id)
+    }
+
+    pub(crate) fn gem_springs_hides_root(&self, id: ObjectId) -> bool {
+        self.gem_springs_visibility_id().is_some() && self.gem_pave.as_ref()
+            .is_some_and(|session| session.gem_stamps.iter().any(|stamp| stamp.object == id))
+    }
+
+    pub fn gem_springs_toggle_lock(&mut self, id: ObjectId) -> Result<()> {
+        let mut session = self.gem_springs_working_session()?;
+        if !session.gems.contains(&id) { return Err(Error::Invalid("spring gem")); }
+        if !session.spring_locked.remove(&id) { session.spring_locked.insert(id); }
+        self.gem_pave_set(session)
+    }
+
+    /// Move a preview stone to the closest source-surface point and lock it.
+    pub fn gem_springs_move_to(&mut self, id: ObjectId, point: Point3) -> Result<()> {
+        let mut session = self.gem_springs_working_session()?;
+        let index = session.gems.iter().position(|current| *current == id).ok_or(Error::Invalid("spring gem"))?;
+        let surface = session.surface_geometry.as_ref().ok_or(Error::Missing("spring surface"))?;
+        let projection = om9_core::curve_surface_ops::closest_point_on_surface(surface, point, self.coordinator.limits())?;
+        if let Some(trim) = &session.surface_trim
+            && om9_core::rhino_semantics::classify_trim_uv(trim, projection.parameters)? != Some(true) {
+            return Err(Error::Invalid("spring gem outside trimmed surface"));
+        }
+        for axis in 0..3 { session.gem_instances[index].placement.0[axis][3] = projection.point[axis]; }
+        session.spring_locked.insert(id);
+        self.gem_pave_set(session)
+    }
+
+    /// Resize a single preview stone proportionally, retaining its current frame.
+    pub fn gem_springs_resize_length(&mut self, id: ObjectId, length_mm: f64) -> Result<()> {
+        if !length_mm.is_finite() || length_mm <= 0.0 { return Err(Error::Invalid("spring gem size")); }
+        let mut session = self.gem_springs_working_session()?;
+        let index = session.gems.iter().position(|current| *current == id).ok_or(Error::Invalid("spring gem"))?;
+        let preview_length = session.springs.as_ref().ok_or(Error::Missing("spring preview"))?[index].spec.length_mm;
+        let scale = length_mm / preview_length;
+        session.gem_instances[index].spec = om9_core::gem_placement::scale_gem_spec(&session.gem_instances[index].spec, scale)?;
+        session.recompute(self.coordinator.limits())?;
+        let actual = session.springs.as_ref().ok_or(Error::Missing("spring preview"))?[index].spec.length_mm;
+        if (actual - length_mm).abs() > 1e-9 * length_mm.max(1.0) { return Err(Error::Invalid("spring gem size outside limits")); }
+        self.gem_pave = Some(session);
+        Ok(())
+    }
+
+    /// Add a temporary stone at the projected source-surface point.
+    pub fn gem_springs_add_at(&mut self, point: Point3) -> Result<ObjectId> {
+        let mut session = self.gem_springs_working_session()?;
+        if session.gems.len() >= om9_core::gem_pave::MAX_PAVE_GEMS { return Err(Error::Budget("spring gems")); }
+        let surface = session.surface_geometry.as_ref().ok_or(Error::Missing("spring surface"))?;
+        let projection = om9_core::curve_surface_ops::closest_point_on_surface(surface, point, self.coordinator.limits())?;
+        if let Some(trim) = &session.surface_trim
+            && om9_core::rhino_semantics::classify_trim_uv(trim, projection.parameters)? != Some(true) {
+            return Err(Error::Invalid("spring gem outside trimmed surface"));
+        }
+        let nearest = session.gem_instances.iter().min_by(|a, b| {
+            let distance = |gem: &GemInstance| (0..3).map(|i| (gem.placement.0[i][3] - projection.point[i]).powi(2)).sum::<f64>();
+            distance(a).total_cmp(&distance(b))
+        }).or(session.spring_template.as_ref()).ok_or(Error::Missing("spring gem template"))?;
+        let mut gem = nearest.clone();
+        for axis in 0..3 { gem.placement.0[axis][3] = projection.point[axis]; }
+        let id = ObjectId::new();
+        session.gems.push(id);
+        session.gem_instances.push(gem);
+        session.spring_added.insert(id);
+        self.gem_pave_set(session)?;
+        Ok(id)
+    }
+
+    /// Resolve the viewport ray against the selected source, not the display mesh.
+    #[cfg(feature = "occt-brep")]
+    pub fn gem_springs_add_from_ray(&mut self, ray: om9_scene::camera::Ray, _witness: Point3) -> Result<ObjectId> {
+        let session = self.gem_springs_working_session()?;
+        let id = session.surface.ok_or(Error::Missing("spring surface"))?;
+        let entity = self.document().entities.get(&id).ok_or(Error::Stale("spring surface"))?;
+        let limits = self.coordinator.limits();
+        let tolerance = self.document().effective_tolerance()?.absolute_mm;
+        let _permit = self.coordinator.external_memory_account().try_acquire_surface_snap()?;
+        let mut hits = om9_kernel::measurement::surface_ray_hits_uv(&entity.geometry, entity.placement,
+            ray.origin, ray.direction, tolerance, limits).map_err(|_| Error::Invalid("spring surface ray"))?;
+        hits.sort_by(|a, b| a.distance.total_cmp(&b.distance));
+        for hit in hits {
+            if let Some(trim) = &session.surface_trim
+                && om9_core::rhino_semantics::classify_trim_uv(trim, hit.uv)? != Some(true) { continue; }
+            let surface = session.surface_geometry.as_ref().ok_or(Error::Missing("spring surface"))?;
+            let witness = om9_core::curve_surface_ops::closest_point_on_surface(surface, hit.point, limits)?;
+            if witness.distance > tolerance { return Err(Error::Invalid("spring surface projection")); }
+            return self.gem_springs_add_at(hit.point);
+        }
+        Err(Error::Missing("point on the selected spring surface"))
+    }
+
+    /// Without OCCT, admit a display witness only when its source projection lies on the ray.
+    #[cfg(not(feature = "occt-brep"))]
+    pub fn gem_springs_add_from_ray(&mut self, ray: om9_scene::camera::Ray, witness: Point3) -> Result<ObjectId> {
+        let session = self.gem_springs_working_session()?;
+        let surface = session.surface_geometry.as_ref().ok_or(Error::Missing("spring surface"))?;
+        let projected = om9_core::curve_surface_ops::closest_point_on_surface(surface, witness, self.coordinator.limits())?;
+        let delta: Point3 = std::array::from_fn(|i| projected.point[i] - ray.origin[i]);
+        let norm_sq: f64 = ray.direction.iter().map(|value| value * value).sum();
+        if !norm_sq.is_finite() || norm_sq <= 1e-24 { return Err(Error::Invalid("spring surface ray")); }
+        let along: f64 = (0..3).map(|i| delta[i] * ray.direction[i]).sum::<f64>() / norm_sq;
+        let error = (0..3).map(|i| (delta[i] - along * ray.direction[i]).powi(2)).sum::<f64>().sqrt();
+        if along < 0. || error > self.document().effective_tolerance()?.absolute_mm {
+            return Err(Error::Invalid("spring surface ray requires source refinement"));
+        }
+        self.gem_springs_add_at(projected.point)
+    }
+
+    /// Remove a stone from the preview; the document changes only on Apply.
+    pub fn gem_springs_remove(&mut self, id: ObjectId) -> Result<()> {
+        let mut session = self.gem_springs_working_session()?;
+        let index = session.gems.iter().position(|current| *current == id).ok_or(Error::Invalid("spring gem"))?;
+        if !session.spring_added.remove(&id) {
+            let entity = self.document().entities.get(&id).ok_or(Error::Stale("spring gem"))?;
+            self.ensure_layer_writable(entity.attributes.layer)?;
+            let owners = spring_gem_pave_owners(self.document(), id)?;
+            for stamp in &owners {
+                let owner = self.document().resolve(stamp)?;
+                self.ensure_layer_writable(owner.attributes.layer)?;
+            }
+            session.spring_removed_pave_owners.insert(id, owners);
+            session.spring_removed.insert(id);
+        }
+        session.gems.remove(index);
+        session.gem_instances.remove(index);
+        session.spring_locked.remove(&id);
+        self.gem_pave_set(session)
+    }
+
+    pub fn gem_pave_request_surface(&mut self) -> Result<()> {
+        let session = self.gem_pave.as_mut().ok_or(Error::Missing("pave session"))?;
+        if !matches!(session.tool, PaveTool::Auto | PaveTool::Manual | PaveTool::Springs | PaveTool::Azure | PaveTool::Prong) {
+            return Err(Error::Invalid("pave surface picker"));
+        }
+        session.surface_pick = true;
+        session.bottom_pick = false;
+        if session.tool != PaveTool::Springs { session.gem_pick = false; }
+        Ok(())
+    }
+
+    pub fn gem_pave_request_bottom(&mut self) -> Result<()> {
+        let session = self.gem_pave.as_mut().ok_or(Error::Missing("pave session"))?;
+        if session.tool != PaveTool::Azure { return Err(Error::Invalid("azure bottom picker")); }
+        session.bottom_pick = true;
+        session.surface_pick = false;
+        session.gem_pick = false;
+        Ok(())
+    }
+
+    pub fn gem_pave_pick_surface(&mut self, id: ObjectId) -> Result<()> {
+        let (source, surface) = selected_surface(self, &[id])?;
+        let mut session = self.gem_pave.clone().ok_or(Error::Missing("pave session"))?;
+        if session.bottom_pick {
+            if session.surface == Some(source) { return Err(Error::Invalid("select a different bottom surface")); }
+            if let Some(stamp) = &session.surface_stamp { self.document().resolve(stamp)?; }
+            for stamp in &session.gem_stamps { self.document().resolve(stamp)?; }
+            super::gem_placement::check_object_pattern_definitions(self.document(), &session.gem_definitions)?;
+            let entity = self.document().entities.get(&source).ok_or(Error::Stale("azure bottom surface"))?;
+            session.bottom_surface = Some(source);
+            session.bottom_entity = Some(entity.clone());
+            session.bottom_trim = om9_core::rhino_semantics::trimmed_surface_of(entity, self.coordinator.limits())?;
+            session.bottom_stamp = Some(self.document().stamp(source)?);
+            session.bottom_pick = false;
+            if session.gems.is_empty() { session.gem_pick = true; }
+            session.recompute(self.coordinator.limits())?;
+            self.gem_pave = Some(session);
+            return Ok(());
+        }
+        if !session.surface_pick { return Err(Error::Invalid("pave surface picker")); }
+        let source_changed = session.surface != Some(source);
+        session.surface = Some(source);
+        session.surface_geometry = Some(surface);
+        session.surface_entity = self.document().entities.get(&source).cloned();
+        session.surface_trim = om9_core::rhino_semantics::trimmed_surface_of(
+            &self.document().entities[&source], self.coordinator.limits())?;
+        session.surface_stamp = Some(self.document().stamp(source)?);
+        session.surface_pick = false;
+        if session.tool == PaveTool::Azure && session.bottom_surface.is_none() { session.bottom_pick = true; }
+        else if matches!(session.tool, PaveTool::Springs | PaveTool::Azure | PaveTool::Prong) && session.gems.is_empty() { session.gem_pick = true; }
+        if matches!(session.tool, PaveTool::Springs | PaveTool::Azure | PaveTool::Prong) {
+            for stamp in &session.gem_stamps { self.document().resolve(stamp)?; }
+            super::gem_placement::check_object_pattern_definitions(self.document(), &session.gem_definitions)?;
+        }
+        session.edit = if matches!(session.tool, PaveTool::Auto | PaveTool::Manual) {
+            self.document().entities.get(&source)
+                .and_then(|entity| entity.extensions.get(GEM_PAVE_EXTENSION_SLOT))
+                .and_then(|extension| PaveFeature::from_extension(extension).ok())
+        } else { None };
+        if let (PaveKind::Stone(params), Some(feature)) = (&mut session.kind, &session.edit) {
+            *params = feature.params.clone();
+            session.quantity = feature.quantity;
+            session.attractor_source = feature.attractor_source;
+            session.edge_sources = feature.edge_sources.clone();
+        }
+        if source_changed && session.edit.is_none()
+            && let (PaveKind::Stone(params), Some(geometry)) = (&mut session.kind, &session.surface_geometry) {
+            params.start_uv = surface_domain_center(geometry);
+        }
+        if session.tool == PaveTool::Springs && session.gem_pick {
+            session.springs = None;
+            session.preview_meshes.take();
+        } else { session.recompute(self.coordinator.limits())?; }
+        self.gem_pave = Some(session);
+        Ok(())
+    }
+
     pub fn dispatch_gem_pave(&mut self, feature: &str) -> Result<()> {
         let tool = PaveTool::ALL
             .into_iter()
@@ -528,7 +1345,10 @@ impl Controller {
     }
 
     pub fn gem_pave_session_mut(&mut self) -> Option<&mut GemPaveSession> {
-        self.gem_pave.as_mut()
+        self.gem_pave.as_mut().map(|session| {
+            session.preview_meshes.take();
+            session
+        })
     }
 
     pub fn gem_pave_cancel(&mut self) -> bool {
@@ -617,9 +1437,8 @@ impl Controller {
             .get(name)
             .cloned()
             .ok_or(Error::Missing("pave style"))?;
-        let mut session = self.gem_pave.take().ok_or(Error::Missing("pave session"))?;
+        let mut session = self.gem_pave.clone().ok_or(Error::Missing("pave session"))?;
         if !matches!(session.kind, PaveKind::Stone(_)) {
-            self.gem_pave = Some(session);
             return Err(Error::Invalid("pave style needs a stone builder"));
         }
         session.kind = PaveKind::Stone(style.params);
@@ -632,9 +1451,9 @@ impl Controller {
         }
         session.style_name = style.name;
         let limits = *self.coordinator.limits();
-        let result = session.recompute(&limits);
+        session.recompute(&limits)?;
         self.gem_pave = Some(session);
-        result
+        Ok(())
     }
 
     /// Snapshot the current stone parameters under `name`. The file write is best effort:
@@ -661,6 +1480,16 @@ impl Controller {
     }
 
     pub fn gem_pave_set(&mut self, mut session: GemPaveSession) -> Result<()> {
+        if matches!(session.tool, PaveTool::Azure | PaveTool::Prong) {
+            if let Some(stamp) = &session.surface_stamp { self.document().resolve(stamp)?; }
+            if let Some(stamp) = &session.bottom_stamp { self.document().resolve(stamp)?; }
+            for stamp in &session.gem_stamps { self.document().resolve(stamp)?; }
+            super::gem_placement::check_object_pattern_definitions(self.document(), &session.gem_definitions)?;
+        }
+        if session.tool == PaveTool::Springs {
+            if let Some(stamp) = &session.surface_stamp { self.document().resolve(stamp)?; }
+            for stamp in &session.gem_stamps { self.document().resolve(stamp)?; }
+        }
         session.recompute(self.coordinator.limits())?;
         self.gem_pave = Some(session);
         Ok(())
@@ -668,8 +1497,24 @@ impl Controller {
 
     /// Re-evaluate a persisted feature after its host surface changed (`OM9-L3-04-12-008`).
     pub fn gem_pave_refresh(&mut self) -> Result<()> {
-        let mut session = self.gem_pave.take().ok_or(Error::Missing("pave session"))?;
+        let mut session = self.gem_pave.clone().ok_or(Error::Missing("pave session"))?;
         let limits = *self.coordinator.limits();
+        let source = session.edit.as_ref().ok_or(Error::Missing("pave feature"))?.surface;
+        if session.surface != Some(source) { return Err(Error::Stale("pave surface")); }
+        let (_, surface) = selected_surface(self, &[source])?;
+        let entity = self.document().entities.get(&source).ok_or(Error::Stale("pave surface"))?;
+        let feature = entity.extensions.get(GEM_PAVE_EXTENSION_SLOT)
+            .and_then(|extension| PaveFeature::from_extension(extension).ok())
+            .ok_or(Error::Stale("pave feature"))?;
+        if feature.surface != source { return Err(Error::Stale("pave feature source")); }
+        session.quantity = feature.quantity;
+        session.attractor_source = feature.attractor_source;
+        session.edge_sources = feature.edge_sources.clone();
+        session.kind = PaveKind::Stone(feature.params.clone());
+        session.edit = Some(feature);
+        session.surface_geometry = Some(surface);
+        session.surface_trim = om9_core::rhino_semantics::trimmed_surface_of(entity, &limits)?;
+        session.surface_stamp = Some(self.document().stamp(source)?);
         let prepared = (|| -> Result<()> {
             let Some(feature) = session.edit.as_mut() else {
                 return Ok(());
@@ -692,9 +1537,11 @@ impl Controller {
             }
             Ok(())
         })();
-        let result = prepared.and_then(|()| session.refresh(&limits));
+        prepared?;
+        if let Some(feature) = &session.edit { session.kind = PaveKind::Stone(feature.params.clone()); }
+        session.refresh(self.document(), &limits)?;
         self.gem_pave = Some(session);
-        result
+        Ok(())
     }
 
     pub fn gem_pave_apply(&mut self) -> Result<()> {
@@ -702,6 +1549,14 @@ impl Controller {
             .gem_pave
             .clone()
             .ok_or(Error::Missing("pave session"))?;
+        if let Some(stamp) = session.surface_stamp {
+            self.document().resolve(&stamp)?;
+        }
+        if let Some(stamp) = session.bottom_stamp { self.document().resolve(&stamp)?; }
+        for stamp in &session.gem_stamps { self.document().resolve(stamp)?; }
+        super::gem_placement::check_object_pattern_definitions(self.document(), &session.gem_definitions)?;
+        if session.surface_pick || session.bottom_pick { return Err(Error::Missing("select a pave surface")); }
+        if session.gem_pick { return Err(Error::Missing("finish selecting gems")); }
         let result = match session.tool {
             PaveTool::Auto | PaveTool::Manual => self.apply_pave_stones(&session),
             PaveTool::Azure => self.apply_pave_azures(&session),
@@ -725,6 +1580,10 @@ impl Controller {
             .layout
             .as_ref()
             .ok_or(Error::Missing("pave layout"))?;
+        if layout.stations.is_empty() { return Err(Error::Missing("pave stations inside surface")); }
+        if session.quantity.is_some_and(|quantity| layout.stations.len() != quantity) {
+            return Err(Error::Invalid("requested pave count does not fit"));
+        }
         let host = session.surface.ok_or(Error::Missing("pave surface"))?;
         let layer = self.gem_layer()?;
         let host_entity = self
@@ -743,16 +1602,42 @@ impl Controller {
         let mut gems = Vec::with_capacity(layout.stations.len());
         let mut uvs = Vec::with_capacity(layout.stations.len());
         let mut used = std::collections::BTreeSet::new();
+        let mut geometry_cache = Vec::new();
+        let mut controlled_recipes = Vec::new();
+        let mut controlled_results = Vec::new();
         for (index, station) in layout.stations.iter().enumerate() {
             let existing_id = station
                 .gem
                 .map(GemId::object)
                 .filter(|id| existing.iter().any(|gem| gem.object() == *id))
                 .or_else(|| existing.get(index).map(|id| GemId::object(*id)));
-            let geometry = self.pave_child_geometry(&station.spec, session.brep)?;
+            let geometry = self.pave_child_geometry_cached(&station.spec, session.brep, &mut geometry_cache)?;
             if let Some(id) = existing_id {
                 used.insert(id);
                 let source = self.document().stamp(id)?;
+                let control_owner = self.document().history.owner(id).and_then(|owner|
+                    self.document().history.recipes.get(&owner).filter(|recipe|
+                        recipe.command == om9_core::gem_placement::GEM_CONTROL_HISTORY_COMMAND));
+                if control_owner.is_some() && !session.pave_refreshed {
+                    return Err(Error::Unsupported("rebuilding Pavé with controlled gems requires Refresh"));
+                }
+                if let Some(recipe) = control_owner {
+                    if recipe.state != om9_core::history::EvaluationState::Clean || recipe.policy.lock {
+                        return Err(Error::Stale("Gem Control History"));
+                    }
+                    for input in &recipe.inputs { self.document().resolve(&input.source)?; }
+                    let mut updated = recipe.clone();
+                    updated.revision = updated.revision.checked_add(2).ok_or(Error::Overflow("Gem Control History revision"))?;
+                    let result = om9_core::result::PublishedResult {
+                        operation: recipe.command.clone(),
+                        geometry_revision: source.geometry_revision.checked_add(2).ok_or(Error::Overflow("pave child revision"))?,
+                        geometry_snapshot: geometry.clone(), source_stamps: recipe.inputs.iter().map(|input| input.source).collect(),
+                        conversion: om9_core::result::ConversionReport::identity(geometry.kind()), recipe: Some(recipe.id),
+                        status: om9_core::result::ResultStatus::Current,
+                    };
+                    controlled_recipes.push(Box::new(updated));
+                    controlled_results.push((id, result));
+                }
                 let mut record = gem_record_in(self.document(), id)
                     .unwrap_or_else(|| GemRecord::new(station.spec.clone()));
                 record.spec = station.spec.clone();
@@ -765,6 +1650,23 @@ impl Controller {
                         .ok_or(Error::Stale("pave child"))?;
                     let mut extensions = entity.extensions.clone();
                     extensions.insert(GEM_EXTENSION_SLOT.to_owned(), record.as_extension()?);
+                    if let Some(extension) = extensions.get(PAVE_FRAME_SLOT) {
+                        let mut frame = PaveGemFrame::from_extension(extension)?;
+                        if frame.surface == host {
+                            if session.pave_refreshed {
+                                if control_owner.is_some() {
+                                    let surface = session.surface_geometry.as_ref().ok_or(Error::Missing("pave surface"))?;
+                                    let base = om9_core::gem_pave::pave_surface_frame(surface, station.uv,
+                                        session.surface_trim.as_ref().is_some_and(|trim| trim.reversed), self.coordinator.limits())?;
+                                    frame.local = relative_to_rigid_frame(base, station.transform)?;
+                                }
+                                frame.recorded = station.transform;
+                                extensions.insert(PAVE_FRAME_SLOT.to_owned(), frame.to_extension()?);
+                            } else {
+                                extensions.remove(PAVE_FRAME_SLOT);
+                            }
+                        }
+                    }
                     extensions
                 };
                 mutations.push(Mutation::Geometry { source, geometry });
@@ -809,6 +1711,10 @@ impl Controller {
         let mut extensions = host_entity.extensions.clone();
         extensions.insert(GEM_PAVE_EXTENSION_SLOT.to_owned(), feature.to_extension()?);
         mutations.push(Mutation::Extensions { source, extensions });
+        if !controlled_recipes.is_empty() {
+            mutations.push(Mutation::HistoryUpdate { document, expected_revision: self.document().revision,
+                recipes: controlled_recipes, published: controlled_results });
+        }
         self.commit_gem(session.tool.title(), mutations)
     }
 
@@ -821,21 +1727,10 @@ impl Controller {
         self.ensure_layer_writable(layer)?;
         let document = self.document;
         let mut mutations = Vec::new();
-        for (index, azure) in plan.azures.iter().enumerate() {
-            for (role, points) in [
-                ("Top", &azure.top),
-                ("Through", &azure.through),
-                ("Bottom", &azure.bottom),
-                ("Seat", &azure.seat),
-            ] {
-                let curve = om9_core::gem_pave::closed_polygon(points)?;
-                let entity = Entity::new(
-                    format!("Azure {role} {:02}", index + 1),
-                    Geometry::Curve(curve),
-                    layer,
-                );
-                mutations.push(Mutation::Insert { document, entity });
-            }
+        if plan.azures.len() != session.azure_bodies.len() { return Err(Error::Stale("azure preview")); }
+        for (index, body) in session.azure_bodies.iter().enumerate() {
+            let entity = Entity::new(format!("Azure {:02}", index + 1), Geometry::Mesh(body.clone()), layer);
+            mutations.push(Mutation::Insert { document, entity });
         }
         self.commit_gem("Pavé Azure", mutations)
     }
@@ -849,19 +1744,45 @@ impl Controller {
         self.ensure_layer_writable(layer)?;
         let document = self.document;
         let mut mutations = Vec::new();
-        for (index, prong) in plan.prongs.iter().enumerate() {
-            let z = prong.normal;
-            let (x, y) = marker_axes(z)?;
-            let curve = Geometry::Curve(om9_core::geometry::Curve::Circle {
-                center: prong.position,
-                x,
-                y,
-                radius: prong.top_radius_mm.max(0.05),
-                domain: [0.0, std::f64::consts::TAU],
-                angle_domain: None,
-            });
-            let entity = Entity::new(format!("Pavé Prong {:03}", index + 1), curve, layer);
+        if plan.prongs.len() != session.prong_bodies.len() { return Err(Error::Stale("pave prong preview")); }
+        for (index, (body, site)) in session.prong_bodies.iter().zip(&plan.prongs).enumerate() {
+            let mut entity = Entity::new(format!("Pavé Prong {:03}", index + 1), Geometry::Mesh(body.clone()), layer);
+            let reference_gems = site.gems.iter().map(|gem| self.document().entities.get(&gem.object())
+                .map(|entity| entity.placement).ok_or(Error::Stale("pave prong source gem"))).collect::<Result<Vec<_>>>()?;
+            let instances = site.gems.iter().map(|gem| session.gems.iter().position(|id| *id == gem.object())
+                .and_then(|index| session.gem_instances.get(index)).ok_or(Error::Stale("pave prong instance")))
+                .collect::<Result<Vec<_>>>()?;
+            let source_specs = site.gems.iter().map(|gem| {
+                let entity = self.document().entities.get(&gem.object()).ok_or(Error::Stale("pave prong source gem"))?;
+                super::gem_placement::guide_gem_source(self, entity)?.map(|(record, _)| record.spec)
+                    .ok_or(Error::Stale("pave prong source gem"))
+            }).collect::<Result<Vec<_>>>()?;
+            let axis_length = site.normal.iter().map(|value| value * value).sum::<f64>().sqrt();
+            if !axis_length.is_finite() || axis_length <= 1e-12 { return Err(Error::Invalid("pave prong axis")); }
+            let base_offset_mm = body.vertices.iter().map(|point| (0..3)
+                .map(|axis| (point[axis] - site.position[axis]) * site.normal[axis] / axis_length).sum::<f64>())
+                .fold(f64::INFINITY, f64::min);
+            let source = om9_core::gem_pave::PaveProngSource { site: site.clone(), params: plan.params.clone(), surface: session.surface,
+                reference_gems, reference_specs: instances.iter().map(|instance| instance.spec.clone()).collect(),
+                source_specs, reference_instances: instances.iter().map(|instance| instance.placement).collect(),
+                base_offset_mm: Some(base_offset_mm), reference_body: Some(entity.placement) };
+            entity.extensions.insert(om9_core::model::GEM_PAVE_PRONG_SLOT.to_owned(), source.to_extension()?);
+            let output = entity.id;
             mutations.push(Mutation::Insert { document, entity });
+            if self.history_record {
+                use om9_core::{geometry::Unit, history::{Recipe, ReplayEnvironment}, request::{Selection, SourceBinding}};
+                let mut inputs = site.gems.iter().map(|gem| Ok(SourceBinding { role: "gem".to_owned(),
+                    source: self.document().stamp(gem.object())?, selection: Selection::Whole })).collect::<Result<Vec<_>>>()?;
+                if let Some(surface) = session.surface {
+                    inputs.push(SourceBinding { role: "surface".to_owned(), source: self.document().stamp(surface)?, selection: Selection::Whole });
+                }
+                let recipe = Recipe::new(document, om9_core::gem_pave::PAVE_PRONG_HISTORY_COMMAND, inputs, vec![output], ReplayEnvironment {
+                    command_version: 1, solver: "om9".to_owned(), solver_version: "1".to_owned(), schema_version: 1,
+                    length_unit: Unit::Millimeter, frame: Transform::identity(), tolerance: self.document().effective_tolerance()?,
+                });
+                mutations.push(Mutation::History { document, expected_revision: self.document().revision,
+                    recipe: Box::new(recipe), published: Vec::new() });
+            }
         }
         self.commit_gem("Pavé Prongs", mutations)
     }
@@ -874,8 +1795,9 @@ impl Controller {
         let layer = self.gem_layer()?;
         let document = self.document;
         let mut mutations = Vec::new();
+        let mut geometry_cache = Vec::new();
         for instance in gems {
-            let geometry = self.pave_child_geometry(&instance.spec, session.brep)?;
+            let geometry = self.pave_child_geometry_cached(&instance.spec, session.brep, &mut geometry_cache)?;
             let mut record = GemRecord::new(instance.spec.clone());
             let mut entity = Entity::new(
                 format!(
@@ -905,7 +1827,98 @@ impl Controller {
             return Err(Error::Invalid("spring gem count"));
         }
         let mut mutations = Vec::new();
+        let mut geometry_cache = Vec::new();
+        let mut linked_changes = false;
+        let layer = if session.spring_added.is_empty() { None } else { self.gem_layer()? };
+        let mut pave_owners = std::collections::BTreeSet::new();
+        let mut pave_frames = std::collections::BTreeMap::new();
+        for id in &session.spring_removed {
+            let owners = spring_gem_pave_owners(self.document(), *id)?;
+            if session.spring_removed_pave_owners.get(id) != Some(&owners) {
+                return Err(Error::Stale("spring gem Pavé ownership"));
+            }
+            pave_owners.extend(owners);
+            let stamp = session.gem_stamps.iter().find(|stamp| stamp.object == *id)
+                .ok_or(Error::Stale("removed spring gem"))?;
+            let entity = self.document().resolve(stamp)?;
+            self.ensure_layer_writable(entity.attributes.layer)?;
+            mutations.push(Mutation::Delete { source: *stamp });
+        }
+        if let Some(source) = session.surface_stamp {
+            let owner = self.document().resolve(&source)?;
+            if let Some(extension) = owner.extensions.get(GEM_PAVE_EXTENSION_SLOT) {
+                let feature = PaveFeature::from_extension(extension)?;
+                if feature.surface != source.object { return Err(Error::Invalid("spring Pavé recipe owner")); }
+                if feature.gems.iter().any(|gem| session.gems.contains(&gem.object())
+                    && !session.spring_added.contains(&gem.object())) {
+                    pave_owners.insert(source);
+                }
+            }
+        }
+        for source in pave_owners {
+            let owner = self.document().resolve(&source)?;
+            self.ensure_layer_writable(owner.attributes.layer)?;
+            let mut extensions = owner.extensions.clone();
+            let mut feature = PaveFeature::from_extension(extensions.get(GEM_PAVE_EXTENSION_SLOT)
+                .ok_or(Error::Stale("spring Pavé recipe"))?)?;
+            if feature.quantity.is_some_and(|quantity| quantity != feature.gems.len()) {
+                return Err(Error::Invalid("spring Pavé quantity"));
+            }
+            if Some(source.object) == session.surface {
+                let surface = session.surface_geometry.as_ref().ok_or(Error::Missing("spring surface"))?;
+                for (gem, uv) in feature.gems.iter().zip(&mut feature.uvs) {
+                    if let Some(index) = session.gems.iter().position(|id| *id == gem.object()) {
+                        let point = gems[index].placement.point([0., 0., 0.])?;
+                        let projected = om9_core::curve_surface_ops::closest_point_on_surface(
+                            surface, point, self.coordinator.limits())?;
+                        if projected.distance <= self.document().effective_tolerance()?.absolute_mm {
+                            if let Some(trim) = &session.surface_trim
+                                && om9_core::rhino_semantics::classify_trim_uv(trim, projected.parameters)? != Some(true) {
+                                return Err(Error::Invalid("spring gem outside trimmed surface"));
+                            }
+                            *uv = projected.parameters;
+                            let entity = self.document().entities.get(&gem.object()).ok_or(Error::Stale("pave gem"))?;
+                            let prior_owner = entity.extensions.get(PAVE_FRAME_SLOT)
+                                .map(PaveGemFrame::from_extension).transpose()?.map(|frame| frame.surface);
+                            if prior_owner.is_none_or(|id| id == source.object) {
+                                let reversed = session.surface_trim.as_ref().is_some_and(|trim| trim.reversed);
+                                let base = om9_core::gem_pave::pave_surface_frame(surface, *uv, reversed, self.coordinator.limits())?;
+                                let recorded = gems[index].placement;
+                                pave_frames.insert(gem.object(), PaveGemFrame { surface: source.object,
+                                    local: relative_to_rigid_frame(base, recorded)?, recorded });
+                            }
+                        }
+                    }
+                }
+            }
+            let retained: Vec<_> = feature.gems.into_iter().zip(feature.uvs)
+                .filter(|(gem, _)| !session.spring_removed.contains(&gem.object())).collect();
+            if retained.is_empty() {
+                extensions.remove(GEM_PAVE_EXTENSION_SLOT);
+            } else {
+                (feature.gems, feature.uvs) = retained.into_iter().unzip();
+                if feature.quantity.is_some() { feature.quantity = Some(feature.gems.len()); }
+                extensions.insert(GEM_PAVE_EXTENSION_SLOT.to_owned(), feature.to_extension()?);
+            }
+            mutations.push(Mutation::Extensions { source, extensions });
+        }
+        let pave_members: std::collections::BTreeSet<_> = self.document().entities.values()
+            .filter_map(|entity| entity.extensions.get(GEM_PAVE_EXTENSION_SLOT))
+            .filter_map(|extension| PaveFeature::from_extension(extension).ok())
+            .flat_map(|feature| feature.gems.into_iter().map(GemId::object)).collect();
         for (id, instance) in session.gems.iter().zip(gems) {
+            if session.spring_added.contains(id) {
+                if self.document().entities.contains_key(id) { return Err(Error::Stale("new spring gem id")); }
+                let geometry = self.pave_child_geometry_cached(&instance.spec, session.brep, &mut geometry_cache)?;
+                let mut entity = Entity::new(format!("{} {}", instance.spec.shape.label(), instance.spec.cut.label()), geometry, layer);
+                entity.id = *id;
+                entity.placement = instance.placement;
+                let mut record = GemRecord::new(instance.spec.clone());
+                record.gem_id = GemId(*id);
+                entity.extensions.insert(GEM_EXTENSION_SLOT.to_owned(), record.as_extension()?);
+                mutations.push(Mutation::Insert { document: self.document, entity });
+                continue;
+            }
             let entity = self
                 .document()
                 .entities
@@ -913,13 +1926,20 @@ impl Controller {
                 .ok_or(Error::Stale("spring gem"))?;
             self.ensure_layer_writable(entity.attributes.layer)?;
             let source = self.document().stamp(*id)?;
-            let geometry = self.pave_child_geometry(&instance.spec, session.brep)?;
+            let geometry = self.pave_child_geometry_cached(&instance.spec, session.brep, &mut geometry_cache)?;
             let mut record = gem_record_in(self.document(), *id)
                 .unwrap_or_else(|| GemRecord::new(instance.spec.clone()));
+            linked_changes |= (entity.placement != instance.placement || record.spec != instance.spec)
+                && (entity.extensions.contains_key(om9_core::model::GEM_PLACEMENT_EXTENSION_SLOT)
+                    || entity.extensions.contains_key(om9_core::model::GEM_CURVE_ROW_SLOT)
+                    || pave_members.contains(id));
             record.spec = instance.spec.clone();
             record.asset = instance.spec.asset_key();
             let mut extensions = entity.extensions.clone();
             extensions.insert(GEM_EXTENSION_SLOT.to_owned(), record.as_extension()?);
+            if let Some(frame) = pave_frames.get(id) {
+                extensions.insert(PAVE_FRAME_SLOT.to_owned(), frame.to_extension()?);
+            }
             mutations.push(Mutation::Geometry { source, geometry });
             mutations.push(Mutation::Placement {
                 source,
@@ -927,7 +1947,12 @@ impl Controller {
             });
             mutations.push(Mutation::Extensions { source, extensions });
         }
-        self.commit_gem("Gem Springs", mutations)
+        self.commit_gem("Gem Springs", mutations)?;
+        if linked_changes {
+            self.events.emit(crate::command_events::EventKind::Warn, PaveTool::Springs.command(),
+                "Refreshing a linked placement or Pavé feature may restore previous stone positions or sizes", None);
+        }
+        Ok(())
     }
 
     fn pave_child_geometry(&self, spec: &GemSpec, brep: bool) -> Result<Geometry> {
@@ -938,6 +1963,16 @@ impl Controller {
         self.gem_geometry(mesh, brep)
     }
 
+    fn pave_child_geometry_cached(&self, spec: &GemSpec, brep: bool,
+        cache: &mut Vec<(GemSpec, Geometry)>) -> Result<Geometry> {
+        if brep && let Some((_, geometry)) = cache.iter().find(|(key, _)| key == spec) {
+            return Ok(geometry.clone());
+        }
+        let geometry = self.pave_child_geometry(spec, brep)?;
+        if matches!(geometry, Geometry::Brep(_)) { cache.push((spec.clone(), geometry.clone())); }
+        Ok(geometry)
+    }
+
     pub fn gem_pave_prompt(&self) -> Option<String> {
         self.gem_pave.as_ref().map(GemPaveSession::prompt)
     }
@@ -945,6 +1980,10 @@ impl Controller {
     /// The open builder owns the command line: `key=value` options, Apply/Enter or Cancel/Esc.
     pub fn gem_pave_text(&mut self, text: &str) -> Option<Result<()>> {
         let mut session = self.gem_pave.as_ref()?.clone();
+        if text.trim().trim_start_matches('_').eq_ignore_ascii_case("refresh") {
+            return Some(self.gem_pave_refresh());
+        }
+        if session.gem_pick && !session.surface_pick && text.trim().is_empty() { return Some(self.gem_springs_finish_gems()); }
         let mut apply = false;
         let mut cancel = false;
         let mut options = false;
@@ -962,6 +2001,15 @@ impl Controller {
                 if matches!(lower.as_str(), "cancel" | "esc" | "abort") {
                     cancel = true;
                     continue;
+                }
+                if lower.trim_start_matches('_') == "surface"
+                    && matches!(session.tool, PaveTool::Auto | PaveTool::Manual | PaveTool::Springs)
+                {
+                    session.surface_pick = true;
+                    continue;
+                }
+                if lower.trim_start_matches('_') == "gems" && session.tool == PaveTool::Springs {
+                    return self.gem_springs_request_gems();
                 }
                 if lower == "reset" {
                     session = reset_session(&session, self.coordinator.limits())?;
@@ -1018,6 +2066,10 @@ impl Controller {
                         "post" => params.post = correction(value)?,
                         "count" => {
                             let count = number()?;
+                            if !count.is_finite() || count < 0.0 || count.fract() != 0.0
+                                || count > om9_core::gem_pave::MAX_PAVE_GEMS as f64 {
+                                return Err(Error::Invalid("pave count"));
+                            }
                             session.quantity = (count > 0.0).then_some(count as usize);
                         }
                         "seed" => {
@@ -1034,8 +2086,8 @@ impl Controller {
                         "hex" => params.hexagonal = flag,
                         "angle" => params.angle_deg = number()?,
                         "depth" => params.azure_depth_mm = number()?,
-                        "size" => params.azure_size_mm = number()?,
-                        "through" => params.through_hole_mm = number()?,
+                        "size" => params.azure_size_percent = number()?,
+                        "through" => params.through_hole_percent = number()?,
                         "seat" => params.seat_angle_deg = number()?,
                         "minspacing" => params.min_spacing_mm = number()?,
                         "scale" => params.scale = number()?,
@@ -1110,6 +2162,10 @@ impl Controller {
             .unwrap_or_default()
     }
 
+    pub(crate) fn gem_pave_shared_world_preview(&self) -> &[(std::sync::Arc<GemMesh>, Transform)] {
+        self.gem_pave.as_ref().map(GemPaveSession::shared_world_preview).unwrap_or_default()
+    }
+
     pub fn gem_pave_world_framework(&self) -> Vec<[Point3; 2]> {
         self.gem_pave
             .as_ref()
@@ -1138,6 +2194,69 @@ impl Controller {
     }
 }
 
+fn spring_gem_pave_owners(document: &om9_core::model::Document, id: ObjectId) -> Result<Vec<SourceStamp>> {
+    let entity = document.entities.get(&id).ok_or(Error::Stale("spring gem"))?;
+    if entity.extensions.contains_key(om9_core::model::GEM_PLACEMENT_EXTENSION_SLOT)
+        || entity.extensions.contains_key(om9_core::model::GEM_CURVE_ROW_SLOT) {
+        return Err(Error::Unsupported("removing a linked spring gem requires updating its placement recipe"));
+    }
+    let mut owners = Vec::new();
+    for owner in document.entities.values().filter(|owner| owner.extensions.contains_key(GEM_PAVE_EXTENSION_SLOT)) {
+        let extension = &owner.extensions[GEM_PAVE_EXTENSION_SLOT];
+        let feature = PaveFeature::from_extension(extension)
+            .map_err(|_| Error::Invalid("cannot verify spring gem against Pavé recipe"))?;
+        if feature.gems.iter().any(|gem| gem.object() == id) {
+            if feature.surface != owner.id || !matches!(owner.geometry, Geometry::Surface(_)) {
+                return Err(Error::Invalid("spring Pavé recipe owner"));
+            }
+            owners.push(document.stamp(owner.id)?);
+        }
+    }
+    owners.sort_unstable();
+    Ok(owners)
+}
+
+#[cfg(test)]
+mod spring_removal_tests {
+    use super::*;
+    use om9_core::model::Document;
+
+    #[test]
+    fn apply_rechecks_pave_membership_added_after_preview() {
+        let limits = Limits::default();
+        let surface = om9_core::surface_kernel::plane([0., 0., 0.], [1., 0., 0.], [0., 1., 0.], 12., 12., &limits).unwrap();
+        let source = Entity::new("surface", Geometry::Surface(surface.clone()), None);
+        let source_id = source.id;
+        let spec = GemSpec::round(2., 1.3).unwrap();
+        let mut gem = Entity::new("gem", Geometry::Mesh(build_mesh(&spec).unwrap().mesh), None);
+        gem.placement = Transform::translation([3., 4., 0.]);
+        let gem_id = gem.id;
+        let mut record = GemRecord::new(spec.clone());
+        record.gem_id = GemId(gem_id);
+        gem.extensions.insert(GEM_EXTENSION_SLOT.to_owned(), record.as_extension().unwrap());
+        let mut document = Document::with_template_tolerance("springs");
+        document.entities.insert(source_id, source);
+        document.entities.insert(gem_id, gem);
+        let mut controller = Controller::new(document, limits).unwrap();
+        controller.select_objects(&[source_id, gem_id]).unwrap();
+        controller.dispatch(PaveTool::Springs.command(), super::super::InvocationOrigin::Cmd).unwrap();
+        controller.gem_springs_remove(gem_id).unwrap();
+
+        let mut owner = Entity::new("other surface", Geometry::Surface(surface), None);
+        let mut feature = PaveFeature::new(owner.id, PaveParams::new(spec).unwrap());
+        feature.gems.push(GemId(gem_id));
+        feature.uvs.push([0.25, 1. / 3.]);
+        owner.extensions.insert(GEM_PAVE_EXTENSION_SLOT.to_owned(), feature.to_extension().unwrap());
+        controller.commit_entity("test", "add Pavé recipe", owner).unwrap();
+        let before = controller.document().clone();
+        let undo = controller.coordinator().undo_len();
+        assert!(controller.submit("").is_err());
+        assert_eq!(controller.document(), &before);
+        assert_eq!(controller.coordinator().undo_len(), undo);
+        assert!(controller.gem_pave_session().unwrap().spring_removed.contains(&gem_id));
+    }
+}
+
 fn correction(value: &str) -> Result<PaveCorrection> {
     match value {
         "normal" => Ok(PaveCorrection::Normal),
@@ -1159,6 +2278,9 @@ pub fn reset_session(session: &GemPaveSession, limits: &Limits) -> Result<GemPav
         PaveKind::Sphere(params) => PaveKind::Sphere(SphereParams::new(params.spec.clone())?),
         PaveKind::Spring(_) => PaveKind::Spring(SpringParams::new()?),
     };
+    if let (PaveKind::Stone(params), Some(surface)) = (&mut session.kind, &session.surface_geometry) {
+        params.start_uv = surface_domain_center(surface);
+    }
     session.recompute(limits)?;
     Ok(session)
 }

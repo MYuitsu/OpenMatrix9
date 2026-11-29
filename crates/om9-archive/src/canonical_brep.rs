@@ -247,6 +247,35 @@ pub struct BrepDocumentCandidate<'a> {
 impl<'a> BrepDocumentCandidate<'a> {
     pub fn document(&self) -> &om9_core::model::Document { &self.document }
     pub fn packets(&self) -> &[([u8; 16], &'a [u8])] { &self.packets }
+    /// Share byte-identical native payloads in this private decoded document.
+    /// Caller reserves the map scratch; hashes are verified against full bytes.
+    pub fn intern_native_sources(&mut self, limits: &Limits, mut check: impl FnMut() -> Result<()>) -> Result<usize> {
+        use sha2::{Digest, Sha256};
+        use om9_core::geometry::Geometry;
+        use std::{collections::BTreeMap, sync::Arc};
+        let mut unique = BTreeMap::<([u8;32], u32), Arc<Vec<u8>>>::new();
+        let mut count = 0usize;
+        let geometries = self.document.entities.values_mut()
+            .chain(self.document.definitions.values_mut().flat_map(|definition| &mut definition.members))
+            .map(|entity| &mut entity.geometry)
+            .chain(self.document.results.values_mut().map(|result| &mut result.geometry_snapshot));
+        for geometry in geometries {
+            let Geometry::NativeBrep(source) = geometry else { continue };
+            check()?;
+            count = count.checked_add(1).ok_or(Error::Overflow("native BRep interning"))?;
+            if count as u64 > limits.max_nodes { return Err(Error::Budget("native BRep interning")); }
+            let mut hash = Sha256::new();
+            for chunk in source.payload.chunks(1024 * 1024) { check()?; hash.update(chunk); }
+            let key = (hash.finalize().into(), source.crc);
+            if let Some(existing) = unique.get(&key) {
+                if existing.as_slice() != source.payload.as_slice() { return Err(Error::Invalid("native BRep digest collision")); }
+                source.payload = existing.clone();
+            } else {
+                unique.insert(key, source.payload.clone());
+            }
+        }
+        Ok(unique.len())
+    }
     /// Transfer the detached document only; callers still need restored,
     /// accounted sources and displays before publication.
     pub fn into_document(self) -> om9_core::model::Document { self.document }
@@ -395,6 +424,27 @@ fn decode_with_admission(input: &[u8], limits: &Limits,
 mod tests {
     use super::*;
     use sha2::{Digest, Sha256};
+
+    #[test]
+    fn native_source_interning_shares_only_byte_identical_payloads() {
+        use om9_core::{geometry::{Geometry, NativeBrepSource}, model::{Document, Entity}};
+        use std::sync::Arc;
+        let mut document = Document::with_template_tolerance("intern");
+        let source = |bytes: &[u8]| Geometry::NativeBrep(NativeBrepSource { payload: Arc::new(bytes.to_vec()), crc: 7 });
+        let a = Entity::new("a", source(b"same"), None);
+        let b = Entity::new("b", source(b"same"), None);
+        let c = Entity::new("c", source(b"other"), None);
+        let ids = [a.id,b.id,c.id];
+        for entity in [a,b,c] { document.entities.insert(entity.id, entity); }
+        let original = document.clone();
+        let mut candidate = BrepDocumentCandidate { document, packets: Vec::new() };
+        assert_eq!(candidate.intern_native_sources(&Limits::default(), || Ok(())).unwrap(), 2);
+        assert_eq!(candidate.document, original);
+        let source = |id| match &candidate.document.entities[&id].geometry { Geometry::NativeBrep(source) => source, _ => panic!("source") };
+        assert!(Arc::ptr_eq(&source(ids[0]).payload, &source(ids[1]).payload));
+        assert!(!Arc::ptr_eq(&source(ids[0]).payload, &source(ids[2]).payload));
+        assert!(candidate.intern_native_sources(&Limits::default(), || Err(Error::Canceled)).is_err());
+    }
 
     fn fixture() -> Vec<u8> {
         let source = "CASCADE Topology fixture";

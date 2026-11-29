@@ -192,6 +192,9 @@ impl PreparedNativeImport {
     pub fn receipt(&self) -> &ImportReceipt {
         &self.receipt
     }
+
+    /// Immutable imported roots for planning dependent outputs before publication.
+    pub fn root_entities(&self) -> &[om9_core::model::Entity] { &self.bundle.entities }
     /// Admit a clipboard sidecar only when all its state is already represented
     /// by this exact inspected 3DM projection. Non-equivalent overlays need a
     /// separate transactional layer merge and are refused rather than dropped.
@@ -263,9 +266,19 @@ impl PreparedNativeImport {
         Ok(())
     }
     pub fn prepare(
+        self,
+        c: &TransactionCoordinator,
+        cancel: &Cancellation,
+    ) -> Result<(PreparedTransaction, ImportReceipt)> {
+        self.prepare_with_inserts(c, cancel, Vec::new())
+    }
+
+    /// Publish imported source and dependent output entities as one Undo entry.
+    pub fn prepare_with_inserts(
         mut self,
         c: &TransactionCoordinator,
         cancel: &Cancellation,
+        inserts: Vec<om9_core::model::Entity>,
     ) -> Result<(PreparedTransaction, ImportReceipt)> {
         let combined = self.cancel.either(cancel)?;
         check(&combined)?;
@@ -274,7 +287,7 @@ impl PreparedNativeImport {
         let target = self.capture.document().id;
         let mut p = self
             .capture
-            .prepare_with_held_usage(c, self.bundle, &combined, held)?;
+            .prepare_with_inserts(c, self.bundle, inserts, &combined, held)?;
         // The import reservation covers these displays until ownership moves
         // to independent cache leases. Keep the charge continuous while the
         // candidate scene is prepared and the transaction is still private.

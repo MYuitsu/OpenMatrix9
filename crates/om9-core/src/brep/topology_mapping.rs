@@ -34,6 +34,118 @@ pub struct Manifest<'a> {
     pub edge_vertices: &'a [Incidence],
 }
 
+/// An untrusted, source-derived mapping hint. It is not a native attestation:
+/// callers must match it against a fresh native capture before using any IDs.
+pub struct SourceMappingHint {
+    pub source_sha256: [u8; 32],
+    pub faces: Vec<Descriptor>,
+    pub edges: Vec<Descriptor>,
+    pub vertices: Vec<Descriptor>,
+    pub face_edges: Vec<Incidence>,
+    pub edge_vertices: Vec<Incidence>,
+}
+
+const HINT_MAGIC: &[u8; 8] = b"OM9MAP01";
+const HINT_HEADER: usize = 8 + 32 + 5 * 4;
+
+impl SourceMappingHint {
+    /// The kernel identifier is supplied by the *current* trusted capture;
+    /// it is never accepted from the hint data.
+    pub fn manifest<'a>(&'a self, kernel: &'a str) -> Manifest<'a> {
+        Manifest { source_sha256: self.source_sha256, kernel, faces: &self.faces,
+            edges: &self.edges, vertices: &self.vertices, face_edges: &self.face_edges,
+            edge_vertices: &self.edge_vertices }
+    }
+
+    pub fn storage_bytes(&self) -> Result<u64> {
+        [Usage::array::<Descriptor>(self.faces.capacity())?.bytes,
+            Usage::array::<Descriptor>(self.edges.capacity())?.bytes,
+            Usage::array::<Descriptor>(self.vertices.capacity())?.bytes,
+            Usage::array::<Incidence>(self.face_edges.capacity())?.bytes,
+            Usage::array::<Incidence>(self.edge_vertices.capacity())?.bytes].into_iter()
+            .try_fold(0u64, |sum, size| sum.checked_add(size).ok_or(Error::Overflow("topology hint storage")))
+    }
+}
+
+/// Encode only data needed to compare against a fresh capture. The caller
+/// must account for the borrowed manifest and all other live allocations.
+pub fn encode_source_hint(manifest: &Manifest<'_>, limits: &Limits,
+    mut admit: impl FnMut(u64, u64) -> Result<()>) -> Result<Vec<u8>> {
+    let counts = [manifest.faces.len(), manifest.edges.len(), manifest.vertices.len(),
+        manifest.face_edges.len(), manifest.edge_vertices.len()];
+    let nodes = counts.iter().try_fold(0usize, |sum, n| sum.checked_add(*n).ok_or(Error::Overflow("topology hint nodes")))?;
+    if manifest.source_sha256 == [0; 32] || counts[0] == 0 || nodes as u64 > limits.max_nodes {
+        return Err(Error::Invalid("topology hint header"));
+    }
+    let descriptor_count = counts[..3].iter().sum::<usize>();
+    let incidence_count = counts[3..].iter().sum::<usize>();
+    let size = HINT_HEADER.checked_add(descriptor_count.checked_mul(32).ok_or(Error::Overflow("topology hint size"))?)
+        .and_then(|n| n.checked_add(incidence_count.checked_mul(9)?)).ok_or(Error::Overflow("topology hint size"))?;
+    if size as u64 > limits.max_bytes { return Err(Error::Budget("topology hint bytes")); }
+    admit(0, size as u64)?;
+    let mut output = Vec::new();
+    output.try_reserve_exact(size).map_err(|_| Error::Budget("topology hint bytes"))?;
+    if output.capacity() as u64 > limits.max_bytes { return Err(Error::Budget("topology hint bytes")); }
+    admit(output.capacity() as u64, 0)?;
+    output.extend_from_slice(HINT_MAGIC);
+    output.extend_from_slice(&manifest.source_sha256);
+    for count in counts { output.extend_from_slice(&u32::try_from(count).map_err(|_| Error::Overflow("topology hint count"))?.to_le_bytes()); }
+    for group in [manifest.faces, manifest.edges, manifest.vertices] {
+        for descriptor in group { output.extend_from_slice(descriptor); }
+    }
+    for group in [manifest.face_edges, manifest.edge_vertices] {
+        for incidence in group {
+            output.extend_from_slice(&incidence.parent.to_le_bytes());
+            output.extend_from_slice(&incidence.child.to_le_bytes());
+            output.push(incidence.orientation);
+        }
+    }
+    Ok(output)
+}
+
+/// Decode untrusted bytes under the caller's remaining budget. This only
+/// parses a hint; native matching and oriented-incidence validation are still
+/// mandatory before attaching persisted IDs to any shape.
+pub fn decode_source_hint(bytes: &[u8], limits: &Limits,
+    mut admit: impl FnMut(u64, u64) -> Result<()>) -> Result<SourceMappingHint> {
+    if bytes.len() < HINT_HEADER || bytes.len() as u64 > limits.max_bytes || &bytes[..8] != HINT_MAGIC {
+        return Err(Error::Invalid("topology hint header"));
+    }
+    let source_sha256: [u8; 32] = bytes[8..40].try_into().expect("fixed length");
+    let counts: [usize; 5] = std::array::from_fn(|i| u32::from_le_bytes(bytes[40 + i*4..44 + i*4].try_into().expect("fixed length")) as usize);
+    let nodes = counts.iter().try_fold(0usize, |sum, n| sum.checked_add(*n).ok_or(Error::Overflow("topology hint nodes")))?;
+    if source_sha256 == [0; 32] || counts[0] == 0 || nodes as u64 > limits.max_nodes {
+        return Err(Error::Invalid("topology hint header"));
+    }
+    let size = HINT_HEADER.checked_add(counts[..3].iter().sum::<usize>().checked_mul(32).ok_or(Error::Overflow("topology hint size"))?)
+        .and_then(|n| n.checked_add(counts[3..].iter().sum::<usize>().checked_mul(9)?)).ok_or(Error::Overflow("topology hint size"))?;
+    if size != bytes.len() { return Err(Error::Invalid("topology hint size")); }
+    let mut usage = Usage::default();
+    let mut cursor = HINT_HEADER;
+    let mut descriptors = |count| -> Result<Vec<Descriptor>> {
+        let mut output = array::<Descriptor>(count, &mut usage, limits, &mut admit)?;
+        for _ in 0..count { output.push(bytes[cursor..cursor+32].try_into().expect("preflight")); cursor += 32; }
+        Ok(output)
+    };
+    let faces = descriptors(counts[0])?; let edges = descriptors(counts[1])?; let vertices = descriptors(counts[2])?;
+    let mut incidences = |count, parents, children| -> Result<Vec<Incidence>> {
+        let mut output = array::<Incidence>(count, &mut usage, limits, &mut admit)?;
+        for _ in 0..count {
+            let parent = u32::from_le_bytes(bytes[cursor..cursor+4].try_into().expect("preflight"));
+            let child = u32::from_le_bytes(bytes[cursor+4..cursor+8].try_into().expect("preflight"));
+            let orientation = bytes[cursor+8]; cursor += 9;
+            if parent as usize >= parents || child as usize >= children || orientation > 3 {
+                return Err(Error::Invalid("topology hint incidence"));
+            }
+            output.push(Incidence { parent, child, orientation });
+        }
+        Ok(output)
+    };
+    let face_edges = incidences(counts[3], counts[0], counts[1])?;
+    let edge_vertices = incidences(counts[4], counts[1], counts[2])?;
+    Ok(SourceMappingHint { source_sha256, faces, edges, vertices, face_edges, edge_vertices })
+}
+
 /// Maps old snapshot indices to their corresponding new snapshot indices.
 pub struct IndexMapping {
     faces: Vec<u32>,

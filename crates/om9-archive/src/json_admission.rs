@@ -77,7 +77,11 @@ impl Location {
 impl Budget<'_> {
     fn reserve<E: de::Error>(&mut self, usage: Usage) -> std::result::Result<(), E> {
         let mut next = self.usage;
-        if let Err(error) = next.add(usage, self.limits).and_then(|()| (self.admit)(next.bytes)) {
+        // Point/node-only charges do not change the byte reservation. Avoid
+        // rechecking the same reservation for every element of a large array.
+        if let Err(error) = next.add(usage, self.limits).and_then(|()| {
+            if next.bytes != self.usage.bytes { (self.admit)(next.bytes) } else { Ok(()) }
+        }) {
             self.failure = Some(error);
             return Err(E::custom("JSON admission budget"));
         }

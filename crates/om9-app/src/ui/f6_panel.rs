@@ -259,6 +259,11 @@ impl MatrixApp {
 
     fn resolve_context_command(&self, script: &str, label: &str) -> Action {
         let token = script.trim_start_matches('_');
+        let parts = token.split_whitespace().collect::<Vec<_>>();
+        if parts.len() == 2 && parts[0].eq_ignore_ascii_case("gvPaveDialog")
+            && parts[1].trim_start_matches('_').eq_ignore_ascii_case("surface") {
+            return Action::enabled(script, label);
+        }
         if token.eq_ignore_ascii_case("delete") && label.eq_ignore_ascii_case("Delete Face(s)") {
             return if self.controller.tspline_faces_selected() {
                 Action::enabled("DeleteTSplineFaces", label)

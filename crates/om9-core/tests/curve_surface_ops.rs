@@ -19,6 +19,18 @@ fn close(a: Point3, b: Point3, tolerance: f64) -> bool {
 }
 
 #[test]
+fn closest_surface_point_refines_both_sides_of_closed_seam() {
+    let limits = Limits::default();
+    let surface = surface_kernel::cylinder([0.; 3], [1.,0.,0.], [0.,1.,0.], 3., 8., &limits).unwrap();
+    for u in [0.001, 0.01, 0.99, 0.999] {
+        let point = surface_kernel::evaluate(&surface, u, 0.5, &limits).unwrap();
+        let projected = closest_point_on_surface(&surface, point, &limits).unwrap();
+        assert!((projected.parameters[0] - u).abs() < 1e-6, "u={u} result={:?}", projected.parameters);
+        assert!(projected.distance < 1e-6);
+    }
+}
+
+#[test]
 fn nested_polycurve_closest_and_intersections_preserve_fraction_and_reversal() {
     use om9_core::curve_surface_ops::closest_point_on_curve;
     let limits = Limits::default();

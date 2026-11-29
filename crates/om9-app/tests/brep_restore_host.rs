@@ -766,6 +766,38 @@ fn attested_source_capture_saves_a_shared_document_atomically() {
 }
 
 #[test]
+fn isolated_host_rejects_modified_source_mapping_hints() {
+    use om9_core::brep::topology_mapping::encode_source_hint;
+    use om9_kernel::brep::capture_source_topology;
+    let executable = std::env::current_exe().unwrap().parent().unwrap().parent().unwrap()
+        .join("om9-brep-restore-worker.exe");
+    let digest: [u8; 32] = Sha256::digest(std::fs::read(&executable).unwrap()).into();
+    let host = BrepRestoreHost::admit(&executable, digest,
+        ProcessLimits { native_committed_bytes: 256 * 1024 * 1024, ..Default::default() }).unwrap();
+    let limits = Limits { max_bytes: 1024 * 1024 * 1024, ..Limits::default() };
+    let coordinator = TransactionCoordinator::new(World::new(vec![Document::new("hint restore")], &limits).unwrap(), limits).unwrap();
+    let seed = box_brep([4., 5., 6.], 0.1, &limits).unwrap();
+    let capture = capture_source_topology(seed.source(), 0.1, 0.3, &limits, |_, _| Ok(())).unwrap();
+    let hint = encode_source_hint(&capture.manifest(), &limits, |_, _| Ok(())).unwrap();
+    let held = Usage { bytes: seed.storage_usage(&limits).unwrap().bytes + capture.brep().storage_usage(&limits).unwrap().bytes
+        + capture.manifest_bytes().unwrap() + hint.capacity() as u64, ..Usage::default() };
+    let before = coordinator.snapshot();
+    let restored = host.restore(&coordinator, capture.brep().source(), capture.brep().topology(), &hint,
+        0.1, 0.3, held, &Cancellation::default()).unwrap();
+    assert_eq!(restored.candidate().source(), capture.brep().source());
+    assert_eq!(restored.candidate().topology(), capture.brep().topology());
+    drop(restored);
+    let mut altered = hint.clone(); altered[60] ^= 1;
+    let held = Usage { bytes: held.bytes + altered.capacity() as u64, ..held };
+    assert!(host.restore(&coordinator, capture.brep().source(), capture.brep().topology(), &altered,
+        0.1, 0.3, held, &Cancellation::default()).is_err());
+    assert!(host.restore(&coordinator, capture.brep().source(), capture.brep().topology(), &hint[..hint.len()-1],
+        0.1, 0.3, held, &Cancellation::default()).is_err());
+    assert_eq!(coordinator.snapshot(), before);
+    assert_eq!(coordinator.external_reserved_bytes(MemoryClass::Kernel), 0);
+}
+
+#[test]
 fn isolated_host_restores_attested_box_and_refuses_invalid_requests() {
     let executable = std::env::current_exe().unwrap().parent().unwrap().parent().unwrap()
         .join("om9-brep-restore-worker.exe");

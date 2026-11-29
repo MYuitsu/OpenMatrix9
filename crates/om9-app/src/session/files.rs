@@ -1480,7 +1480,7 @@ impl Controller {
             let limits = *peer.limits();
             let physical = || om9_native_owner::physical_memory().map(|sample| (sample.total_bytes, sample.available_bytes));
             let mut reservation = peer.reserve_external_memory_with_held(MemoryClass::CpuCache, 1, physical(), auxiliary)?;
-            let restored = Archive::restore_document_with_admission(document, &limits, &std::collections::BTreeSet::new(), |needed| {
+            let restored = Archive::restore_document_with_admission(document, &limits, &crate::supported_replay_modules(), |needed| {
                 check()?;
                 if needed > reservation.bytes() {
                     let extra = needed - reservation.bytes();
@@ -1552,7 +1552,7 @@ impl Controller {
             auxiliary.add(extra_held, &limits)?;
             let physical = || om9_native_owner::physical_memory().map(|sample| (sample.total_bytes, sample.available_bytes));
             let mut reservation = self.coordinator.reserve_external_memory_with_held(MemoryClass::CpuCache, 1, physical(), auxiliary)?;
-            let restored = Archive::restore_document_with_admission(document, &limits, &std::collections::BTreeSet::new(), |needed| {
+            let restored = Archive::restore_document_with_admission(document, &limits, &crate::supported_replay_modules(), |needed| {
                 check()?;
                 if needed > reservation.bytes() {
                     let extra = needed - reservation.bytes();
@@ -1701,7 +1701,7 @@ impl Controller {
             return Self::prepare_brep_file_open_on_worker(peer, path, limits, held, auxiliary, cancel, owners, name_from_path);
         }
         let (mut reservation, restored, mut displays) = Archive::open_restored_retaining_displays(
-            &path, &limits.remaining_after(held)?, &std::collections::BTreeSet::new(),
+            &path, &limits.remaining_after(held)?, &crate::supported_replay_modules(),
             |bytes| { check()?; peer.reserve_external_memory_with_held(MemoryClass::CpuCache, bytes.max(1), physical(), auxiliary) },
             |reservation, bytes| { check()?; if bytes == 0 { Ok(()) } else {
                 peer.grow_external_memory_with_held(reservation, bytes, physical(), auxiliary) } },
@@ -1800,7 +1800,7 @@ impl Controller {
         check()?;
         if peer.capture_context(None)?.0 != context { return Err(Error::Stale("BRep replacement context")); }
         let mut reservation = peer.reserve_external_memory_with_held(MemoryClass::CpuCache, 1, physical(), auxiliary)?;
-        let restored = Archive::restore_document_with_admission(document, &limits, &std::collections::BTreeSet::new(), |needed| {
+        let restored = Archive::restore_document_with_admission(document, &limits, &crate::supported_replay_modules(), |needed| {
             check()?;
             if needed > reservation.bytes() {
                 let extra = needed - reservation.bytes();
@@ -1944,7 +1944,7 @@ impl Controller {
         let (mut archive_reservation, restored, mut legacy_displays) = Archive::open_restored_retaining_displays(
             &path,
             &limits.remaining_after(held)?,
-            &std::collections::BTreeSet::new(),
+            &crate::supported_replay_modules(),
             |bytes| {
                 let physical = om9_native_owner::physical_memory().map(|sample| (sample.total_bytes, sample.available_bytes));
                 self.coordinator.reserve_external_memory_with_held(

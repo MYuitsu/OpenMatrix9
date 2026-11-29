@@ -14,6 +14,20 @@ spec.loader.exec_module(package)
 
 
 class StandalonePackageTests(unittest.TestCase):
+    def test_local_styles_are_packaged_with_their_relative_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            styles = root / "styles"
+            (styles / "Heads").mkdir(parents=True)
+            (styles / "Heads" / "one.om9s").write_bytes(b"style")
+            (styles / "Heads" / "reference.mss").write_bytes(b"not packaged")
+            runtime = root / "runtime"
+            runtime.mkdir()
+            self.assertEqual(package.copy_local_styles(styles, runtime), 1)
+            copied = runtime / "Resources/user-converted-styles/Heads/one.om9s"
+            self.assertEqual(copied.read_bytes(), b"style")
+            self.assertFalse(copied.with_name("reference.mss").exists())
+
     def test_upstream_nested_zip_exposes_dlls(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

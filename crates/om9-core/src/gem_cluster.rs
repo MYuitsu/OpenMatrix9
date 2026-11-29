@@ -1012,7 +1012,7 @@ pub fn gems_between_curves(
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct OrientOptions {
-    /// Display the reference guide gem at 10 mm. The oriented object keeps its own scale.
+    /// Scale a companion modeled for a 10 mm reference gem to the target gem length.
     pub scale_to_gem: bool,
     /// Offset of the object origin in the gem frame, in mm.
     pub offset_mm: [f64; 3],
@@ -1029,9 +1029,8 @@ impl Default for OrientOptions {
 
 /// Orient a companion object to a gem frame (`OM9-L3-04-11-006`).
 ///
-/// The object keeps its own uniform scale unless `scale_to_gem` is set, and its origin lands at
-/// the gem origin plus `offset_mm`. The axes of the result are exactly the gem axes, which is
-/// the operation the manual describes as "Set to Gems"; the input transform is never mutated.
+/// The input placement is expressed in the reference frame at F4. Its offsets, orientation and
+/// scale are carried into the gem frame, so companion objects keep their relative arrangement.
 pub fn orient_to_gem(
     gem: &GemInstance,
     object: &Transform,
@@ -1042,11 +1041,6 @@ pub fn orient_to_gem(
     for value in options.offset_mm {
         finite(value, "orient offset")?;
     }
-    let scale = norm([object.0[0][0], object.0[1][0], object.0[2][0]]);
-    if !scale.is_finite() || scale <= 0.0 {
-        return Err(Error::Invalid("orient object scale"));
-    }
-    // Scale to Gem only sizes the guide gem; the oriented object keeps its authored scale.
     let basis = gem.basis();
     let origin = position_of(&gem.placement);
     let mut position = origin;
@@ -1058,12 +1052,13 @@ pub fn orient_to_gem(
             return Err(Error::Invalid("orient gem basis"));
         }
     }
-    frame_transform(
-        position,
-        mul(basis[0], scale),
-        mul(basis[1], scale),
-        mul(basis[2], scale),
-    )
+    let frame = frame_transform(position, basis[0], basis[1], basis[2])?;
+    if options.scale_to_gem {
+        let scale = gem.spec.length_mm / 10.0;
+        frame.compose(Transform::scale([scale; 3])?)?.compose(*object)
+    } else {
+        frame.compose(*object)
+    }
 }
 
 /* ------------------------------ feature record ---------------------------- */
@@ -1099,6 +1094,10 @@ impl ClusterKind {
 /// The record stores the typed parameters, the source objects and the ordered child gem ids.
 /// Re-running the builder reads this record, regenerates the plan and matches children by
 /// position in `accents`, which keeps the ids of the stones that still exist.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ChannelBuilder { Channel, Tapered, Between }
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ClusterFeature {
@@ -1110,6 +1109,9 @@ pub struct ClusterFeature {
     /// Ordered child gem ids, one per accent instance.
     pub accents: Vec<GemId>,
     pub kind: ClusterKind,
+    /// Distinguishes the three channel commands that share the same parameters.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub channel_builder: Option<ChannelBuilder>,
 }
 
 impl ClusterFeature {
@@ -1120,6 +1122,7 @@ impl ClusterFeature {
             curves,
             accents: Vec::new(),
             kind,
+            channel_builder: None,
         }
     }
     pub fn validate(&self) -> Result<()> {
@@ -1127,6 +1130,9 @@ impl ClusterFeature {
             return Err(Error::Invalid("cluster feature version"));
         }
         self.kind.validate()?;
+        if self.channel_builder.is_some() && !matches!(self.kind, ClusterKind::Channel { .. }) {
+            return Err(Error::Invalid("channel builder on non-channel feature"));
+        }
         if matches!(self.kind, ClusterKind::Channel { .. }) {
             if self.curves.iter().any(Option::is_none) {
                 return Err(Error::Invalid("channel feature curves"));
@@ -1260,14 +1266,32 @@ mod tests {
             .with_rotation([10.0, 20.0, 30.0])
             .unwrap();
         let object = Transform::translation([9.0, 9.0, 9.0]);
-        let transform = orient_to_gem(&gem, &object, &OrientOptions::default()).unwrap();
+        let transform = orient_to_gem(&gem, &object, &OrientOptions { scale_to_gem: false, ..Default::default() }).unwrap();
         let basis = gem.basis();
         for (axis, direction) in basis.iter().enumerate() {
             for (row, value) in direction.iter().enumerate() {
                 assert!((transform.0[row][axis] - value).abs() < 1.0e-9);
             }
         }
-        assert_eq!(position_of(&transform), position_of(&gem.placement));
+        let expected = gem.placement.point([9.0, 9.0, 9.0]).unwrap();
+        for (actual, expected) in position_of(&transform).iter().zip(expected) {
+            assert!((actual - expected).abs() < 1.0e-9);
+        }
+    }
+
+    #[test]
+    fn orient_to_gem_preserves_object_offset_and_shape_in_gem_frame() {
+        let gem = GemInstance::at(round(6.5), [10.0, 20.0, 3.0]).unwrap()
+            .with_rotation([0.0, 0.0, 90.0]).unwrap();
+        let object = Transform::translation([2.0, 1.0, 0.0])
+            .compose(Transform::scale([2.0, 3.0, 1.0]).unwrap()).unwrap();
+        let result = orient_to_gem(&gem, &object, &OrientOptions { scale_to_gem: false, ..Default::default() }).unwrap();
+        for (point, expected) in [([0., 0., 0.], [9., 22., 3.]),
+            ([1., 0., 0.], [9., 24., 3.]), ([0., 1., 0.], [6., 22., 3.])] {
+            for (actual, expected) in result.point(point).unwrap().into_iter().zip(expected) {
+                assert!((actual - expected).abs() < 1.0e-9);
+            }
+        }
     }
 
     #[test]

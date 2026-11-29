@@ -34,6 +34,8 @@ pub const RING_RAIL_COMMAND: &str = "RingRail";
 pub const RAIL_PROFILE_COMMAND: &str = "RailProfile";
 pub const RAIL_SWEEP_COMMAND: &str = "RailSweep";
 pub const JOIN_HISTORY_COMMAND: &str = "JoinHistory";
+pub const GEM_FLOW_HISTORY_COMMAND: &str = "GemFlowCopy";
+pub const GEM_FLOW_SETTING_HISTORY_COMMAND: &str = "GemFlowSettingCopy";
 
 fn unit(vector: Point3) -> Result<Point3> {
     finite(vector)?;
@@ -184,6 +186,262 @@ pub trait FeatureProducer {
     }
 }
 
+/// Recompute an existing gem's orientation from its current guide snapshots.
+pub struct GemControlProducer;
+
+impl FeatureProducer for GemControlProducer {
+    fn produce(&self, request: &RebuildRequest) -> Result<Vec<crate::associative::RebuiltOutput>> {
+        self.produce_with_limits(request, &Limits::default(), &crate::transaction::Cancellation::default())
+    }
+
+    fn produce_with_limits(&self, request: &RebuildRequest, limits: &Limits,
+        cancel: &crate::transaction::Cancellation) -> Result<Vec<crate::associative::RebuiltOutput>> {
+        use crate::gem_placement::GemControlRecipe;
+        if cancel.is_canceled() { return Err(Error::Canceled); }
+        let output = single_output(request)?;
+        let snapshot = request.output_snapshot.as_deref().ok_or(Error::Missing("gem control output snapshot"))?;
+        if snapshot.id != output || crate::gem::gem_record(snapshot).is_none() {
+            return Err(Error::Invalid("gem control history target"));
+        }
+        snapshot.geometry.validate(limits)?;
+        let Some(Value::Text(text)) = request.parameters.get("control") else { return Err(Error::Missing("gem control recipe")) };
+        crate::budget::name(text, limits)?;
+        let recipe: GemControlRecipe = serde_json::from_str(text).map_err(|_| Error::Invalid("gem control recipe"))?;
+        let needed: BTreeSet<_> = [recipe.culet, recipe.north].into_iter().flatten().map(|guide| guide.object).collect();
+        let actual: BTreeSet<_> = request.inputs.iter().map(|input| input.object).collect();
+        if needed.is_empty() || actual != needed || actual.len() != request.inputs.len()
+            || request.inputs.iter().any(|input| input.role != "guide" || input.entity.id != input.object) {
+            return Err(Error::Invalid("gem control history inputs"));
+        }
+        let placement = recipe.frame_with(output, snapshot.placement, |id| request.inputs.iter()
+            .find(|input| input.object == id).map(|input| &input.entity).ok_or(Error::Missing("gem control guide")), limits)?;
+        if cancel.is_canceled() { return Err(Error::Canceled); }
+        let pave_frame = snapshot.extension(crate::model::GEM_PAVE_FRAME_SLOT)
+            .map(crate::gem_pave::PaveGemFrame::from_extension).transpose()?
+            .map(|frame| frame.with_pose(snapshot.placement, placement)).transpose()?;
+        Ok(vec![crate::associative::RebuiltOutput { object: output,
+            geometry: snapshot.geometry.clone(), placement: Some(placement), pave_frame, gem_record: None }])
+    }
+}
+
+/// Rebuild a rigid copy from its gem, base and target snapshots.
+/// The host must preserve the destination's gem identity when publishing it.
+pub struct GemFlowCopyProducer;
+
+impl FeatureProducer for GemFlowCopyProducer {
+    fn produce(&self, request: &RebuildRequest) -> Result<Vec<crate::associative::RebuiltOutput>> {
+        self.produce_with_limits(request, &Limits::default(), &crate::transaction::Cancellation::default())
+    }
+
+    fn produce_with_limits(&self, request: &RebuildRequest, limits: &Limits,
+        cancel: &crate::transaction::Cancellation) -> Result<Vec<crate::associative::RebuiltOutput>> {
+        use crate::gem_placement::{CurveParams, flow_station, station_at_arc};
+        if cancel.is_canceled() { return Err(Error::Canceled); }
+        let output = single_output(request)?;
+        let snapshot = request.output_snapshot.as_deref().ok_or(Error::Missing("gem flow output"))?;
+        if snapshot.id != output || request.inputs.len() != 3 { return Err(Error::Invalid("gem flow History inputs")); }
+        let input = |role: &str| -> Result<&crate::model::Entity> {
+            let mut matches = request.inputs.iter().filter(|input| input.role == role);
+            let input = matches.next().ok_or(Error::Missing("gem flow History input"))?;
+            if matches.next().is_some() || input.entity.id != input.object { return Err(Error::Invalid("gem flow History input")); }
+            Ok(&input.entity)
+        };
+        let source = input("gem")?;
+        let base = input("base")?;
+        let target = input("target")?;
+        if source.id == output || source.id == base.id || source.id == target.id || base.id == target.id {
+            return Err(Error::Invalid("gem flow History input identity"));
+        }
+        let record = crate::gem::gem_record(source).ok_or(Error::Missing("gem flow source record"))?;
+        let output_record = crate::gem::gem_record(snapshot).ok_or(Error::Missing("gem flow output record"))?;
+        if output_record.gem_id.object() != output { return Err(Error::Invalid("gem flow output identity")); }
+        source.geometry.validate(limits)?;
+        let m = source.placement.0;
+        let columns = [[m[0][0], m[1][0], m[2][0]], [m[0][1], m[1][1], m[2][1]], [m[0][2], m[1][2], m[2][2]]];
+        let dot = |a: [f64; 3], b: [f64; 3]| (0..3).map(|i| a[i] * b[i]).sum::<f64>();
+        let lengths = columns.map(|column| dot(column, column).sqrt());
+        let cross = [columns[0][1] * columns[1][2] - columns[0][2] * columns[1][1],
+            columns[0][2] * columns[1][0] - columns[0][0] * columns[1][2],
+            columns[0][0] * columns[1][1] - columns[0][1] * columns[1][0]];
+        if lengths.iter().any(|length| !length.is_finite() || *length <= 1e-12)
+            || (0..3).any(|a| (a + 1..3).any(|b| dot(columns[a], columns[b]).abs() > 1e-9 * lengths[a] * lengths[b]))
+            || dot(cross, columns[2]) <= 0. {
+            return Err(Error::Unsupported("gem flow History needs orthogonal non-reflected scaling"));
+        }
+        let baked_base = crate::top11::bake_geometry(&base.geometry, base.placement, limits)?;
+        let baked_target = crate::top11::bake_geometry(&target.geometry, target.placement, limits)?;
+        let origin = source.placement.point([0.; 3])?;
+        let placement = match (&baked_base, &baked_target) {
+            (Geometry::Curve(base), Geometry::Curve(target)) => {
+                let (fraction, _, _) = crate::curve_surface_ops::closest_point_on_curve(base, origin, limits)?;
+                let arc = crate::curve_ops::length_between(base, 0., fraction, limits)?;
+                let mut station = station_at_arc(base, arc, &record.spec, &CurveParams::spacing(record.spec.length_mm), limits)?;
+                station.transform = source.placement;
+                station.point = origin;
+                station.axis = [source.placement.0[0][2], source.placement.0[1][2], source.placement.0[2][2]];
+                flow_station(base, target, &station, limits)?.transform
+            }
+            (Geometry::Surface(base_surface), Geometry::Surface(target_surface)) => {
+                let uv = crate::curve_surface_ops::closest_point_on_surface(base_surface, origin, limits)?.parameters;
+                if let Some(trim) = crate::rhino_semantics::trimmed_surface_of(base, limits)?
+                    && crate::rhino_semantics::classify_trim_uv(&trim, uv)? != Some(true) {
+                    return Err(Error::Invalid("gem flow source outside trim"));
+                }
+                let frame = crate::deform::rigid_flow(base_surface, target_surface, &source.placement, limits)?;
+                let point = frame.point([0.; 3])?;
+                let uv = crate::curve_surface_ops::closest_point_on_surface(target_surface, point, limits)?.parameters;
+                if let Some(trim) = crate::rhino_semantics::trimmed_surface_of(target, limits)? {
+                    if crate::rhino_semantics::classify_trim_uv(&trim, uv)? != Some(true) { return Err(Error::Invalid("gem flow target outside trim")); }
+                    let m = frame.0;
+                    let station = crate::gem_pave::PaveStation { index: 0, uv, point,
+                        tangent: [m[0][0], m[1][0], m[2][0]], normal: [m[0][2], m[1][2], m[2][2]],
+                        spec: record.spec.clone(), transform: frame, gem: Some(record.gem_id) };
+                    if !crate::gem_pave::pave_footprint_inside(target_surface, &trim, &station, limits)? {
+                        return Err(Error::Invalid("gem flow girdle crosses trim"));
+                    }
+                }
+                frame
+            }
+            _ => return Err(Error::Invalid("gem flow History base and target")),
+        };
+        if cancel.is_canceled() { return Err(Error::Canceled); }
+        let mut updated_record = record;
+        updated_record.gem_id = output_record.gem_id;
+        let gem_record = (updated_record != output_record).then_some(updated_record);
+        Ok(vec![crate::associative::RebuiltOutput { object: output,
+            geometry: source.geometry.clone(), placement: Some(placement), pave_frame: None, gem_record }])
+    }
+}
+
+/// Follow an unchanged setting body from the original gem to its flowed copy.
+pub struct GemFlowSettingCopyProducer;
+
+impl FeatureProducer for GemFlowSettingCopyProducer {
+    fn produce(&self, request: &RebuildRequest) -> Result<Vec<crate::associative::RebuiltOutput>> {
+        self.produce_with_limits(request, &Limits::default(), &crate::transaction::Cancellation::default())
+    }
+
+    fn produce_with_limits(&self, request: &RebuildRequest, limits: &Limits,
+        cancel: &crate::transaction::Cancellation) -> Result<Vec<crate::associative::RebuiltOutput>> {
+        if cancel.is_canceled() { return Err(Error::Canceled); }
+        let output = single_output(request)?;
+        let snapshot = request.output_snapshot.as_deref().ok_or(Error::Missing("flow setting output"))?;
+        if snapshot.id != output || request.inputs.len() != 3 { return Err(Error::Invalid("flow setting History inputs")); }
+        let input = |role: &str| -> Result<&crate::model::Entity> {
+            let mut matches = request.inputs.iter().filter(|input| input.role == role);
+            let input = matches.next().ok_or(Error::Missing("flow setting History input"))?;
+            if matches.next().is_some() || input.entity.id != input.object { return Err(Error::Invalid("flow setting History input")); }
+            Ok(&input.entity)
+        };
+        let source_gem = input("source_gem")?;
+        let target_gem = input("target_gem")?;
+        let source_body = input("setting")?;
+        if [source_gem.id, target_gem.id, source_body.id, output].into_iter().collect::<BTreeSet<_>>().len() != 4 {
+            return Err(Error::Invalid("flow setting History identity"));
+        }
+        let source_record = crate::gem::gem_record(source_gem).ok_or(Error::Missing("flow setting source gem"))?;
+        let target_record = crate::gem::gem_record(target_gem).ok_or(Error::Missing("flow setting target gem"))?;
+        let Some(Value::Text(reference_spec)) = request.parameters.get("reference_spec") else { return Err(Error::Missing("flow setting reference size")); };
+        let reference_spec: crate::gem::GemSpec = serde_json::from_str(reference_spec).map_err(|_| Error::Invalid("flow setting reference size"))?;
+        if source_record.spec != target_record.spec || source_body.geometry != snapshot.geometry {
+            return Err(Error::Unsupported("flow setting geometry changed"));
+        }
+        let current = &source_record.spec;
+        let scale = [current.length_mm / reference_spec.length_mm, current.width_mm / reference_spec.width_mm,
+            current.depth_mm() / reference_spec.depth_mm()];
+        if scale.iter().any(|factor| !factor.is_finite() || *factor <= 0.) { return Err(Error::Invalid("flow setting scale")); }
+        let near = |a: f64, b: f64| (a - b).abs() <= 1e-8 * a.abs().max(b.abs()).max(1.);
+        if reference_spec.shape != current.shape || reference_spec.cut != current.cut || reference_spec.facet_count != current.facet_count
+            || reference_spec.pavilion_rows != current.pavilion_rows || !near(reference_spec.crown_angle_deg, current.crown_angle_deg)
+            || !near(reference_spec.bulge, current.bulge) || !near(reference_spec.girdle_mm * scale[2], current.girdle_mm)
+            || !near(reference_spec.crown_height_mm * scale[2], current.crown_height_mm)
+            || !near(reference_spec.pavilion_depth_mm * scale[2], current.pavilion_depth_mm)
+            || !near(reference_spec.corner_mm * scale[0].min(scale[1]), current.corner_mm)
+            || match (&reference_spec.profile, &current.profile) {
+                (None, None) => false,
+                (Some(a), Some(b)) => a.len() != b.len() || a.iter().zip(b).any(|(a, b)| !near(a[0] * scale[0], b[0]) || !near(a[1] * scale[1], b[1])),
+                _ => true,
+            } {
+            return Err(Error::Unsupported("flow setting needs an affine gem resize"));
+        }
+        snapshot.geometry.validate(limits)?;
+        let Some(Value::Text(reference)) = request.parameters.get("reference") else { return Err(Error::Missing("flow setting reference")); };
+        let reference: crate::geometry::Transform = serde_json::from_str(reference).map_err(|_| Error::Invalid("flow setting reference"))?;
+        let Some(Value::Text(body_reference)) = request.parameters.get("body_reference") else { return Err(Error::Missing("flow setting body reference")); };
+        let body_reference: crate::geometry::Transform = serde_json::from_str(body_reference).map_err(|_| Error::Invalid("flow setting body reference"))?;
+        // A linked setting which did not move with its source gem still uses
+        // its original local frame. If the setting itself moved, use its
+        // current relative frame so a group move is not applied twice.
+        let frame = if source_body.placement == body_reference { reference } else { source_gem.placement };
+        let scale = crate::geometry::Transform::scale(scale)?;
+        let delta = target_gem.placement.compose(scale)?.compose(crate::top11::inverse_affine(frame)?)?;
+        let placement = delta.compose(source_body.placement)?;
+        if cancel.is_canceled() { return Err(Error::Canceled); }
+        Ok(vec![crate::associative::RebuiltOutput { object: output,
+            geometry: snapshot.geometry.clone(), placement: Some(placement), pave_frame: None, gem_record: None }])
+    }
+}
+
+/// Replay an unchanged Pavé prong body from the current source occurrence frames.
+pub struct PaveProngFollowProducer;
+
+impl FeatureProducer for PaveProngFollowProducer {
+    fn produce(&self, request: &RebuildRequest) -> Result<Vec<crate::associative::RebuiltOutput>> {
+        self.produce_with_limits(request, &Limits::default(), &crate::transaction::Cancellation::default())
+    }
+    fn produce_with_limits(&self, request: &RebuildRequest, limits: &Limits,
+        cancel: &crate::transaction::Cancellation) -> Result<Vec<crate::associative::RebuiltOutput>> {
+        self.produce_for_host(request, limits, cancel, false)
+    }
+}
+
+impl PaveProngFollowProducer {
+    /// `allow_surface` is reserved for a host which reprojects the base itself.
+    pub fn produce_for_host(&self, request: &RebuildRequest, limits: &Limits,
+        cancel: &crate::transaction::Cancellation, allow_surface: bool) -> Result<Vec<crate::associative::RebuiltOutput>> {
+        if cancel.is_canceled() { return Err(Error::Canceled); }
+        let output = single_output(request)?;
+        let snapshot = request.output_snapshot.as_deref().ok_or(Error::Missing("pave prong output snapshot"))?;
+        if snapshot.id != output || !matches!(snapshot.geometry, Geometry::Mesh(_)) {
+            return Err(Error::Invalid("pave prong history target"));
+        }
+        snapshot.geometry.validate(limits)?;
+        let source = crate::gem_pave::PaveProngSource::from_extension(snapshot.extension(crate::model::GEM_PAVE_PRONG_SLOT)
+            .ok_or(Error::Missing("pave prong source"))?)?;
+        if request.inputs.len() != source.site.gems.len() + usize::from(source.surface.is_some()) || request.inputs.iter().any(|input|
+            input.entity.id != input.object || match input.role.as_str() {
+                "gem" => crate::gem::gem_record(&input.entity).is_none() && !matches!(input.entity.geometry, Geometry::Instance(_)),
+                "surface" => Some(input.object) != source.surface || !matches!(input.entity.geometry, Geometry::Surface(_)),
+                _ => true,
+            }) {
+            return Err(Error::Invalid("pave prong history inputs"));
+        }
+        if source.surface.is_some() && (!allow_surface || request.inputs.iter().filter(|input| input.role == "surface").count() != 1) {
+            return Err(Error::Unsupported("pave prong surface replay requires surface projection"));
+        }
+        if source.source_specs.len() != source.site.gems.len() { return Err(Error::Unsupported("pave prong lacks source specifications")); }
+        let inputs = source.site.gems.iter().map(|gem| {
+            let mut matches = request.inputs.iter().filter(|input| input.role == "gem" && input.object == gem.object());
+            let input = matches.next().ok_or(Error::Missing("pave prong source gem"))?;
+            if matches.next().is_some() { return Err(Error::Invalid("duplicate pave prong source")); }
+            if matches!(input.entity.geometry, Geometry::Instance(_)) { return Err(Error::Unsupported("pave prong instance definition replay")); }
+            let record = crate::gem::gem_record(&input.entity).ok_or(Error::Unsupported("pave prong instance definition replay"))?;
+            Ok((input.entity.placement, record.spec))
+        }).collect::<Result<Vec<_>>>()?;
+        let frames: Vec<_> = inputs.iter().map(|(frame, _)| *frame).collect();
+        let specs: Vec<_> = inputs.into_iter().map(|(_, spec)| spec).collect();
+        let placement = source.followed_placement_with_specs(&frames, &specs)?;
+        let geometry = match source.center_body_with_specs(&specs)? {
+            Some(mesh) => Geometry::Mesh(mesh),
+            None => snapshot.geometry.clone(),
+        };
+        geometry.validate(limits)?;
+        if cancel.is_canceled() { return Err(Error::Canceled); }
+        Ok(vec![crate::associative::RebuiltOutput { object: output,
+            geometry, placement: Some(placement), pave_frame: None, gem_record: None }])
+    }
+}
+
 /// Rebuild a joined curve from the current canonical parent entities.
 pub struct JoinHistoryProducer;
 
@@ -225,6 +483,8 @@ impl FeatureProducer for JoinHistoryProducer {
         )?;
         Ok(vec![crate::associative::RebuiltOutput {
             object: output,
+            placement: None,
+            pave_frame: None, gem_record: None,
             geometry: Geometry::Curve(curve),
         }])
     }
@@ -271,7 +531,7 @@ impl FeatureProducer for RingRailProducer {
                     .sized_curve(diameter, center, frame, factor, &Limits::default())?,
                 _ => return Err(Error::Invalid("custom Ring Rail snapshot")),
             };
-            return Ok(vec![crate::associative::RebuiltOutput { object: output,
+            return Ok(vec![crate::associative::RebuiltOutput { object: output, placement: None, pave_frame: None, gem_record: None,
                 geometry: Geometry::Curve(curve) }]);
         }
         // Recipes predating rail_frame retain their original XY orientation.
@@ -281,6 +541,8 @@ impl FeatureProducer for RingRailProducer {
         }
         Ok(vec![crate::associative::RebuiltOutput {
             object: output,
+            placement: None,
+            pave_frame: None, gem_record: None,
             geometry: Geometry::Curve(Curve::Circle {
                 center: [0.0, 0.0, 0.0],
                 x: [1.0, 0.0, 0.0],
@@ -465,6 +727,8 @@ impl FeatureProducer for RailProfileProducer {
         let y = unit(cross(tangent, x))?;
         Ok(vec![crate::associative::RebuiltOutput {
             object: output,
+            placement: None,
+            pave_frame: None, gem_record: None,
             geometry: Geometry::Curve(profile_preset_curve(
                 preset, point, x, y, width, height, corner,
             )?),
@@ -512,6 +776,8 @@ impl FeatureProducer for OutsideRailProducer {
         }
         Ok(vec![crate::associative::RebuiltOutput {
             object: output,
+            placement: None,
+            pave_frame: None, gem_record: None,
             geometry: Geometry::Curve(Curve::Circle {
                 center: *center,
                 x: *x,
@@ -558,6 +824,8 @@ impl FeatureProducer for RingResizerProducer {
         };
         Ok(vec![crate::associative::RebuiltOutput {
             object: output,
+            placement: None,
+            pave_frame: None, gem_record: None,
             geometry: Geometry::Curve(Curve::Circle {
                 center: *center,
                 x: *x,
@@ -585,6 +853,8 @@ impl FeatureProducer for RingFamilyProducer {
         let solid = crate::ring_builder::build(&params)?;
         Ok(vec![crate::associative::RebuiltOutput {
             object: output,
+            placement: None,
+            pave_frame: None, gem_record: None,
             geometry: Geometry::Mesh(solid.mesh),
         }])
     }
@@ -631,6 +901,8 @@ impl<B: SweepBackend> FeatureProducer for RailSweepProducer<B> {
         if cancel.is_canceled() { return Err(Error::Canceled); }
         Ok((vec![crate::associative::RebuiltOutput {
             object: output,
+            placement: None,
+            pave_frame: None, gem_record: None,
             geometry,
         }], candidates))
     }
@@ -952,6 +1224,10 @@ impl ProducerRegistry {
 /// The reference producer set for the builder chain, using the analytic sweep backend.
 pub fn reference_registry() -> Result<ProducerRegistry> {
     let mut registry = ProducerRegistry::new();
+    registry.register(GEM_FLOW_HISTORY_COMMAND, GemFlowCopyProducer)?;
+    registry.register(GEM_FLOW_SETTING_HISTORY_COMMAND, GemFlowSettingCopyProducer)?;
+    registry.register(crate::gem_placement::GEM_CONTROL_HISTORY_COMMAND, GemControlProducer)?;
+    registry.register(crate::gem_pave::PAVE_PRONG_HISTORY_COMMAND, PaveProngFollowProducer)?;
     registry.register(JOIN_HISTORY_COMMAND, JoinHistoryProducer)?;
     registry.register(RING_RAIL_COMMAND, RingRailProducer)?;
     registry.register(RAIL_PROFILE_COMMAND, RailProfileProducer)?;
@@ -1155,9 +1431,22 @@ pub(crate) fn dependent_history_updates_with_admission(
                         return Err(Error::Unsupported("dependent history output geometry"));
                     }
                     let result = candidate.results.get(&output).ok_or(Error::Missing("dependent history result"))?;
-                    updates.try_reserve(1).map_err(|_| Error::Budget("dependent history mutations"))?;
+                    updates.try_reserve(2).map_err(|_| Error::Budget("dependent history mutations"))?;
                     published.try_reserve(1).map_err(|_| Error::Budget("dependent history results"))?;
-                    updates.push(Mutation::Geometry { source: before.stamp(output)?, geometry: entity.geometry.clone() });
+                    let original = before.entities.get(&output).ok_or(Error::Missing("dependent history output"))?;
+                    let geometry_changed = original.geometry != entity.geometry;
+                    let placement_changed = original.placement != entity.placement;
+                    if geometry_changed && placement_changed {
+                        updates.push(Mutation::GeometryPlacement { source: before.stamp(output)?,
+                            geometry: entity.geometry.clone(), placement: entity.placement });
+                    } else if placement_changed {
+                        updates.push(Mutation::Placement { source: before.stamp(output)?, placement: entity.placement });
+                    } else {
+                        updates.push(Mutation::Geometry { source: before.stamp(output)?, geometry: entity.geometry.clone() });
+                    }
+                    if original.extensions != entity.extensions {
+                        updates.push(Mutation::Extensions { source: before.stamp(output)?, extensions: entity.extensions.clone() });
+                    }
                     published.push((output, result.clone()));
                 }
             }

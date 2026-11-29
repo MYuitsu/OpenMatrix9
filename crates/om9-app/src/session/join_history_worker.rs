@@ -10,6 +10,7 @@ use om9_core::{geometry::{Geometry, Point3}, identity::ObjectId, top11, transact
 
 enum WorkerRequest {
     Ready(TransactionRequest),
+    Dependent(TransactionRequest),
     RingRail(TransactionRequest),
     Mirror { ids: BTreeSet<ObjectId>, brep_deflections: Vec<(ObjectId, f64)>, origin: Point3, normal: Point3, allowance: u64 },
 }
@@ -75,7 +76,8 @@ impl Controller {
 
     pub(super) fn source_edits_update_join_history(&self, ids: &[om9_core::identity::ObjectId]) -> bool {
         self.background_join_history && self.document().history.recipes.values().any(|recipe|
-            recipe.command == om9_core::producers::JOIN_HISTORY_COMMAND && recipe.policy.update
+            (recipe.command == om9_core::producers::JOIN_HISTORY_COMMAND
+                || (self.history_update && matches!(recipe.command.as_str(), om9_core::gem_placement::GEM_CONTROL_HISTORY_COMMAND | om9_core::gem_pave::PAVE_PRONG_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_SETTING_HISTORY_COMMAND))) && recipe.policy.update
                 && recipe.state != om9_core::history::EvaluationState::Detached
                 && recipe.inputs.iter().any(|input| ids.contains(&input.source.object)))
     }
@@ -83,12 +85,13 @@ impl Controller {
     pub(super) fn source_mutations_update_join_history(&self, mutations: &[om9_core::transaction::Mutation]) -> bool {
         use om9_core::transaction::Mutation;
         self.background_join_history && mutations.iter().all(|mutation|
-            matches!(mutation, Mutation::Geometry { .. } | Mutation::Placement { .. } | Mutation::Insert { .. } | Mutation::Extensions { .. }))
+            matches!(mutation, Mutation::Geometry { .. } | Mutation::GeometryPlacement { .. } | Mutation::Placement { .. } | Mutation::Insert { .. } | Mutation::Extensions { .. }))
             && self.document().history.recipes.values().any(|recipe|
-                recipe.command == om9_core::producers::JOIN_HISTORY_COMMAND && recipe.policy.update
+                (recipe.command == om9_core::producers::JOIN_HISTORY_COMMAND
+                    || (self.history_update && matches!(recipe.command.as_str(), om9_core::gem_placement::GEM_CONTROL_HISTORY_COMMAND | om9_core::gem_pave::PAVE_PRONG_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_SETTING_HISTORY_COMMAND))) && recipe.policy.update
                     && recipe.state != om9_core::history::EvaluationState::Detached
                     && recipe.inputs.iter().any(|input| mutations.iter().any(|mutation| match mutation {
-                        Mutation::Geometry { source, .. } | Mutation::Placement { source, .. } => source.object == input.source.object,
+                        Mutation::Geometry { source, .. } | Mutation::GeometryPlacement { source, .. } | Mutation::Placement { source, .. } => source.object == input.source.object,
                         _ => false,
                     })))
     }
@@ -144,13 +147,21 @@ impl Controller {
 
     pub(super) fn request_join_history_edit_worker_with_guards(&mut self, request: TransactionRequest,
         guards: Vec<ExternalMemoryReservation>, guard_storage: Option<ExternalMemoryReservation>) -> Result<()> {
-        self.request_join_history_worker(WorkerRequest::Ready(request), guards, guard_storage, None)
+        let dependent = self.history_update && self.document().history.recipes.values().any(|recipe|
+            matches!(recipe.command.as_str(), om9_core::gem_placement::GEM_CONTROL_HISTORY_COMMAND | om9_core::gem_pave::PAVE_PRONG_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_SETTING_HISTORY_COMMAND) && recipe.policy.update
+                && recipe.state != om9_core::history::EvaluationState::Detached);
+        self.request_join_history_worker(if dependent { WorkerRequest::Dependent(request) } else { WorkerRequest::Ready(request) }, guards, guard_storage, None)
     }
 
     fn request_join_history_worker(&mut self, request: WorkerRequest,
         guards: Vec<ExternalMemoryReservation>, guard_storage: Option<ExternalMemoryReservation>,
         request_owner: Option<ExternalMemoryReservation>) -> Result<()> {
         let ring_rail = matches!(&request, WorkerRequest::RingRail(_));
+        let dependent = matches!(&request, WorkerRequest::RingRail(_) | WorkerRequest::Dependent(_))
+            || (matches!(&request, WorkerRequest::Mirror { .. }) && self.history_update
+                && self.document().history.recipes.values().any(|recipe|
+                    matches!(recipe.command.as_str(), om9_core::gem_placement::GEM_CONTROL_HISTORY_COMMAND | om9_core::gem_pave::PAVE_PRONG_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_SETTING_HISTORY_COMMAND) && recipe.policy.update
+                        && recipe.state != om9_core::history::EvaluationState::Detached));
         if self.is_running() && (!ring_rail || self.join_history_worker_pending()
             || self.builder.as_ref().is_none_or(|builder| builder.kind() != om9_core::builder::BuilderKind::RingRail)) {
             return Err(Error::Busy);
@@ -166,7 +177,7 @@ impl Controller {
         let scene_owner = self.coordinator.reserve_external_memory_with_allocated(
             MemoryClass::CpuCache, bytes, held.bytes, physical, Usage::default())?;
         let limits = *self.coordinator.limits();
-        let input_bytes = match &request { WorkerRequest::Ready(request) | WorkerRequest::RingRail(request) => request.worker_input_bytes(&limits)?,
+        let input_bytes = match &request { WorkerRequest::Ready(request) | WorkerRequest::Dependent(request) | WorkerRequest::RingRail(request) => request.worker_input_bytes(&limits)?,
             WorkerRequest::Mirror { allowance, .. } => *allowance };
         let request_owner = match request_owner { Some(owner) => owner, None => self.coordinator.reserve_external_memory_with_held(MemoryClass::CpuCache,
             input_bytes, physical, held)? };
@@ -184,7 +195,7 @@ impl Controller {
                 let coordinator = peer.coordinator();
                 if worker_cancel.is_canceled() { return Err(Error::Canceled); }
                 let request = match request {
-                    WorkerRequest::Ready(request) | WorkerRequest::RingRail(request) => request,
+                    WorkerRequest::Ready(request) | WorkerRequest::Dependent(request) | WorkerRequest::RingRail(request) => request,
                     WorkerRequest::Mirror { mut ids, brep_deflections, origin, normal, .. } => {
                         let doc = coordinator.world().documents.get(&document).ok_or(Error::Missing("history edit document"))?;
                         for (id, _) in &brep_deflections { ids.remove(id); }
@@ -236,7 +247,7 @@ impl Controller {
                     }
                 };
                 if request.worker_input_bytes(&limits)? > owners._request.bytes() { return Err(Error::Budget("mirror worker input")); }
-                let edit = if ring_rail { coordinator.prepare_dependent_history_edit(request, Usage::default())? }
+                let edit = if dependent { coordinator.prepare_dependent_history_edit(request, Usage::default())? }
                     else { coordinator.prepare_join_history_edit(request, Usage::default())? };
                 let physical = om9_native_owner::physical_memory().map(|sample| (sample.total_bytes, sample.available_bytes));
                 let draft = coordinator.reserve_external_memory_with_held(MemoryClass::CpuCache, 1, physical, Usage::default())?;

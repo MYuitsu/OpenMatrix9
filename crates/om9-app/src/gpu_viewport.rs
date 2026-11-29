@@ -70,7 +70,7 @@ impl PresentationCohort {
                 && a.buffers.ptr_eq(&b.buffers)))
     }
 }
-type PresentationKey = (om9_core::identity::DocumentId, usize, u64, HiddenSources, uuid::Uuid, Option<uuid::Uuid>);
+type PresentationKey = (om9_core::identity::DocumentId, usize, u64, HiddenSources, uuid::Uuid, Option<uuid::Uuid>, Option<uuid::Uuid>);
 type PresentationAllocation = std::sync::Arc<om9_core::transaction::ExternalMemoryReservation>;
 // Weak must drop before its shared allocation owner when an entry retires.
 type PresentationCache = std::sync::Arc<std::sync::Mutex<Option<(PresentationKey, std::sync::Weak<TrackedPresentationSnapshot>, PresentationAllocation)>>>;
@@ -98,7 +98,8 @@ fn presentation_snapshot(
         return Err(om9_core::Error::Stale("viewport scene document"));
     }
     let temporary = temporary_boolean(controller);
-    let key = (scene.document.id, std::sync::Arc::as_ptr(&scene.document) as usize, scene.epoch, hidden, scene.publication_id(), temporary.map(|p|p.2));
+    let key = (scene.document.id, std::sync::Arc::as_ptr(&scene.document) as usize, scene.epoch, hidden,
+        scene.publication_id(), temporary.map(|p|p.2), controller.gem_springs_visibility_id());
     let mut cached = cache.lock().unwrap_or_else(|e| e.into_inner());
     if cached.as_ref().is_some_and(|(_, weak, _)| weak.strong_count() == 0) {
         // Retire the actual expired allocation before admitting its successor.
@@ -115,6 +116,7 @@ fn presentation_snapshot(
     let buffers = controller.share_scene_buffer_owner(scene)?;
     let overhead = presentation_snapshot_overhead();
     let visible = |object: &&om9_scene::scene::SceneObject| !hidden.is_some_and(|ids| ids.contains(&object.root))
+        && !controller.gem_springs_hides_root(object.root)
         && !temporary.is_some_and(|(_,stamps,_)| stamps.iter().any(|s|s.object==object.root));
     let count = scene.objects.iter().filter(visible).count() + usize::from(temporary.is_some());
     let metadata_bytes = (count as u64).checked_mul(std::mem::size_of::<PresentationObject>() as u64).and_then(|bytes| bytes.checked_add(overhead))
@@ -734,6 +736,51 @@ type OverlayKey = (om9_core::identity::DocumentId, u64, u64, u64, u32, u64, Hidd
 mod presentation_snapshot_tests {
     use super::*;
     use om9_core::{budget::{Limits, memory::MemoryClass}, model::Document};
+
+    #[test]
+    fn spring_preview_hides_original_and_restores_it_after_cancel() {
+        use om9_core::{gem::{GemId, GemRecord, GemSpec, build_mesh}, geometry::Geometry,
+            model::{Entity, GEM_EXTENSION_SLOT}, surface_kernel};
+        let limits = Limits::default();
+        let mut document = Document::with_template_tolerance("spring visibility");
+        let surface = Entity::new("surface", Geometry::Surface(surface_kernel::plane(
+            [0.,0.,0.], [1.,0.,0.], [0.,1.,0.], 10., 10., &limits).unwrap()), None);
+        let spec = GemSpec::round(2., 1.3).unwrap();
+        let mut gem = Entity::new("gem", Geometry::Mesh(build_mesh(&spec).unwrap().mesh), None);
+        gem.placement = om9_core::geometry::Transform::translation([3.,3.,0.]);
+        let mut record = GemRecord::new(spec);
+        record.gem_id = GemId(gem.id);
+        gem.extensions.insert(GEM_EXTENSION_SLOT.to_owned(), record.as_extension().unwrap());
+        let (surface_id, gem_id) = (surface.id, gem.id);
+        document.entities.insert(surface_id, surface);
+        document.entities.insert(gem_id, gem);
+        let mut controller = crate::session::Controller::new(document, limits).unwrap();
+        let cache = PresentationCache::default();
+        let before = presentation_snapshot(&cache, &controller, controller.scene().unwrap(), controller.preview_revision(), None).unwrap();
+        assert!(before.scene.objects.iter().any(|object| object.root == gem_id));
+        let old_revision = controller.preview_revision();
+        controller.select_objects(&[surface_id, gem_id]).unwrap();
+        controller.dispatch("BuilderGemSprings", crate::session::InvocationOrigin::Menu).unwrap();
+        assert_ne!(controller.preview_revision(), old_revision);
+        let during = presentation_snapshot(&cache, &controller, controller.scene().unwrap(), controller.preview_revision(), None).unwrap();
+        assert!(!during.scene.objects.iter().any(|object| object.root == gem_id));
+        assert!(during.scene.objects.iter().any(|object| object.root == surface_id));
+        controller.gem_springs_request_gems().unwrap();
+        let choosing = presentation_snapshot(&cache, &controller, controller.scene().unwrap(), controller.preview_revision(), None).unwrap();
+        assert!(choosing.scene.objects.iter().any(|object| object.root == gem_id));
+        controller.gem_springs_pick_gem(gem_id).unwrap();
+        controller.gem_springs_finish_gems().unwrap();
+        let reselected = presentation_snapshot(&cache, &controller, controller.scene().unwrap(), controller.preview_revision(), None).unwrap();
+        assert!(!reselected.scene.objects.iter().any(|object| object.root == gem_id));
+        assert_ne!(during.key.6, reselected.key.6);
+        controller.gem_springs_remove(gem_id).unwrap();
+        let removed = presentation_snapshot(&cache, &controller, controller.scene().unwrap(), controller.preview_revision(), None).unwrap();
+        assert!(!removed.scene.objects.iter().any(|object| object.root == gem_id));
+        assert!(controller.document().entities.contains_key(&gem_id));
+        controller.gem_pave_cancel();
+        let after = presentation_snapshot(&cache, &controller, controller.scene().unwrap(), controller.preview_revision(), None).unwrap();
+        assert!(after.scene.objects.iter().any(|object| object.root == gem_id));
+    }
 
     #[test]
     fn expired_presentation_weak_keeps_its_allocation_charged_until_cache_prunes_it() {
@@ -2192,7 +2239,8 @@ impl GpuViewport {
         pool.clients.insert(self.client_id, self.request.frame_id);
         pool.clients.retain(|_,frame| frame.saturating_add(1) >= self.request.frame_id);
         if let Some(cohort) = &pool.cohort {
-            let same_options = cohort.selection == selection && cohort.preview == preview && cohort.hidden == hidden;
+            let same_options = cohort.selection == selection && cohort.preview == preview && cohort.hidden == hidden
+                && cohort.snapshot.key.6 == controller.gem_springs_visibility_id();
             let same_scene = cohort.snapshot.scene.document == scene.document.id
                 && cohort.snapshot.scene.publication == scene.publication_id();
             let still_presenting = !pool.clients.keys().all(|id|cohort.published.contains(id));
@@ -2220,7 +2268,7 @@ impl GpuViewport {
         samples: u32,
     ) -> bool {
         let scene = &snapshot.scene;
-        let temporary = snapshot.key.5;
+        let temporary = snapshot.key.5.or(snapshot.key.6);
         let snapshot_key = snapshot.key;
         if let Some((key, deadline)) = self.snapshot_retry {
             if key == snapshot_key && std::time::Instant::now() < deadline {
@@ -2663,7 +2711,8 @@ impl GpuViewport {
         if document {
             let Some(scene) = scene else { return self.paint_published(ui,rect); };
             let requested_snapshot_key = (scene.document.id,std::sync::Arc::as_ptr(&scene.document) as usize,
-                scene.epoch,hidden_sources,scene.publication_id(),temporary_boolean(controller).map(|p|p.2));
+                scene.epoch,hidden_sources,scene.publication_id(),temporary_boolean(controller).map(|p|p.2),
+                controller.gem_springs_visibility_id());
             if self.snapshot_retry.is_some_and(|(key,deadline)|key==requested_snapshot_key && std::time::Instant::now()<deadline) {
                 ui.ctx().request_repaint_after(std::time::Duration::from_millis(33));
                 return self.paint_published(ui,rect);

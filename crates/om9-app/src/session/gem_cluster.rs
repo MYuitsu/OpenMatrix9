@@ -26,7 +26,7 @@ use om9_core::{
         gems_between_curves, halo_layout, orient_to_gem, tapered_baguette,
     },
     geometry::{Curve, Geometry, Transform},
-    identity::{LayerId, ObjectId},
+    identity::{LayerId, ObjectId, SourceStamp},
     model::{Entity, GEM_EXTENSION_SLOT},
     transaction::Mutation,
 };
@@ -56,6 +56,9 @@ pub enum ClusterTool {
     Between,
     Orient,
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OrientPick { Gems, Objects }
 
 impl ClusterTool {
     /// The Matrix command id the window and the command line report.
@@ -176,18 +179,86 @@ pub struct GemClusterSession {
     pub host: Option<ObjectId>,
     /// The existing feature when the builder was opened for an edit (`-007`).
     pub edit: Option<ClusterFeature>,
+    /// Revisions of source objects and existing children used by this preview.
+    layout_sources: Vec<SourceStamp>,
+    /// Selecting a center gem or the two source curves after opening a builder.
+    pub layout_pick: bool,
     /// The object a `-006` session orients.
     pub orient_object: Option<ObjectId>,
     pub orient_options: OrientOptions,
+    orient_sources: Option<(SourceStamp, SourceStamp)>,
+    pub orient_gems: Vec<(SourceStamp, GemInstance)>,
+    pub orient_objects: Vec<SourceStamp>,
+    pub orient_pick: Option<OrientPick>,
+    orient_guide: Option<om9_core::gem::GemMesh>,
     /// Keep the kernel B-Rep body when the kernel is compiled in.
     pub brep: bool,
     pub status: Option<String>,
 }
 
 impl GemClusterSession {
+    pub fn layout_sources_current(&self, document: &om9_core::model::Document) -> bool {
+        self.layout_sources.iter().all(|stamp| document.resolve(stamp).is_ok())
+    }
+
+    fn orient_check_count(&self, limits: &om9_core::budget::Limits) -> Result<()> {
+        if self.orient_gems.len() as u64 > limits.max_outputs || self.orient_objects.len() as u64 > limits.max_outputs {
+            return Err(Error::Budget("orient sources"));
+        }
+        let count = self.orient_gems.len().checked_mul(self.orient_objects.len())
+            .ok_or(Error::Budget("orient outputs"))?;
+        if count as u64 > limits.max_outputs { return Err(Error::Budget("orient outputs")); }
+        Ok(())
+    }
+
+    fn orient_refresh_primary(&mut self) {
+        self.center = self.orient_gems.first().map(|(stamp, _)| stamp.object);
+        self.center_instance = self.orient_gems.first().map(|(_, gem)| gem.clone());
+        self.orient_object = self.orient_objects.first().map(|stamp| stamp.object);
+        self.orient_sources = self.orient_gems.first().zip(self.orient_objects.first())
+            .map(|((gem, _), object)| (*gem, *object));
+    }
+
+    pub fn orient_sources_current(&self, document: &om9_core::model::Document) -> bool {
+        !self.orient_gems.is_empty() && !self.orient_objects.is_empty()
+            && self.orient_gems.iter().all(|(stamp, _)| document.resolve(stamp).is_ok())
+            && self.orient_objects.iter().all(|stamp| document.resolve(stamp).is_ok())
+    }
+
+    pub fn orient_placements(&self, document: &om9_core::model::Document) -> Result<Vec<(SourceStamp, Transform)>> {
+        if self.orient_gems.is_empty() || self.orient_objects.is_empty() {
+            return Err(Error::Missing("orient sources"));
+        }
+        let count = self.orient_gems.len().checked_mul(self.orient_objects.len())
+            .ok_or(Error::Budget("orient outputs"))?;
+        let mut result = Vec::new();
+        result.try_reserve_exact(count).map_err(|_| Error::Budget("orient outputs"))?;
+        for (stamp, _) in &self.orient_gems {
+            document.resolve(stamp).map_err(|_| Error::Stale("orient gem changed"))?;
+        }
+        for stamp in &self.orient_objects {
+            let object = document.resolve(stamp).map_err(|_| Error::Stale("orient object changed"))?;
+            for (_, gem) in &self.orient_gems {
+                result.push((*stamp, orient_to_gem(gem, &object.placement, &self.orient_options)?));
+            }
+        }
+        Ok(result)
+    }
+
+    pub fn orient_placement(&self, document: &om9_core::model::Document) -> Result<Transform> {
+        let (gem_stamp, object_stamp) = self.orient_sources.ok_or(Error::Missing("orient sources"))?;
+        if document.stamp(gem_stamp.object).ok() != Some(gem_stamp)
+            || document.stamp(object_stamp.object).ok() != Some(object_stamp) {
+            return Err(Error::Stale("orient sources changed"));
+        }
+        let gem = self.center_instance.as_ref().ok_or(Error::Missing("orient gem"))?;
+        let object = document.entities.get(&object_stamp.object).ok_or(Error::Stale("orient object"))?;
+        orient_to_gem(gem, &object.placement, &self.orient_options)
+    }
+
     pub fn preview_count(&self) -> usize {
         if self.tool == ClusterTool::Orient {
-            return usize::from(self.orient_object.is_some());
+            return self.orient_gems.len().saturating_mul(self.orient_objects.len());
         }
         self.accents.len()
     }
@@ -223,6 +294,18 @@ impl GemClusterSession {
         }
     }
     pub fn prompt(&self) -> String {
+        if self.tool == ClusterTool::Orient {
+            return match self.orient_pick {
+                Some(OrientPick::Gems) => "OrientToGem: select gems, Enter when done".to_owned(),
+                Some(OrientPick::Objects) => "OrientToGem: select objects, Enter when done".to_owned(),
+                None => format!("OrientToGem: ScaleToGem={} | Set to Gems / Cancel",
+                    if self.orient_options.scale_to_gem { "Yes" } else { "No" }),
+            };
+        }
+        if self.layout_pick {
+            return if self.tool.uses_center() { format!("{}: select center gem", self.tool.typed_name()) }
+                else { format!("{}: select curve {} of 2", self.tool.typed_name(), self.curves.len() + 1) };
+        }
         match &self.kind {
             LayoutKind::Halo(_) => format!(
                 "{}: spacing=0.3 angle=0 count=auto | Apply/Cancel",
@@ -329,29 +412,42 @@ impl GemClusterSession {
             accents: Vec::new(),
             host: None,
             edit: None,
+            layout_sources: Vec::new(),
+            layout_pick: false,
             orient_object: None,
             orient_options: OrientOptions::default(),
+            orient_sources: None,
+            orient_gems: Vec::new(),
+            orient_objects: Vec::new(),
+            orient_pick: None,
+            orient_guide: None,
             brep: cfg!(feature = "occt-brep"),
             status: None,
         };
-        if tool.uses_center() {
+        if tool == ClusterTool::Orient {
+            let gems = selected_gems(controller, &selection);
+            for id in &gems {
+                session.orient_gems.push((controller.document().stamp(*id)?, instance_for(controller, *id)?));
+            }
+            for id in selection.iter().filter(|id| !gems.contains(id)) {
+                session.orient_objects.push(controller.document().stamp(*id)?);
+            }
+            session.orient_check_count(controller.coordinator.limits())?;
+            session.orient_refresh_primary();
+            session.orient_pick = if session.orient_gems.is_empty() { Some(OrientPick::Gems) }
+                else if session.orient_objects.is_empty() { Some(OrientPick::Objects) } else { None };
+        } else if tool.uses_center() {
             let gems = selected_gems(controller, &selection);
             let center = match gems.as_slice() {
-                [id] => *id,
-                [] => return Err(Error::Missing("gem cluster center gem")),
+                [id] => Some(*id),
+                [] => None,
                 _ => return Err(Error::Invalid("gem cluster needs one center gem")),
             };
-            session.center = Some(center);
-            session.center_instance = Some(instance_for(controller, center)?);
-            session.host = Some(center);
-            if tool == ClusterTool::Orient {
-                let object = selection.iter().copied().find(|id| *id != center);
-                session.orient_object = object;
-                if object.is_none() {
-                    return Err(Error::Missing("orient to gem object"));
-                }
-            } else if let Some(feature) = controller.cluster_feature(center)?
-                && tool_matches(tool, &feature)
+            session.center = center;
+            session.center_instance = center.map(|id| instance_for(controller, id)).transpose()?;
+            session.host = center;
+            session.layout_pick = center.is_none();
+            if let Some(center) = center && let Some(feature) = matching_layout_feature(controller, center, tool, None)?
             {
                 session.kind = LayoutKind::from_feature(&feature)?;
                 session.edit = Some(feature);
@@ -364,13 +460,14 @@ impl GemClusterSession {
             }
         } else {
             session.curves = selected_curves(controller, &selection)?;
-            if session.curves.len() != 2 {
+            if session.curves.len() > 2 {
                 return Err(Error::Invalid("gem cluster needs two curves"));
             }
-            let host = session.curves[0].0;
-            session.host = Some(host);
-            if let Some(feature) = controller.cluster_feature(host)?
-                && tool_matches(tool, &feature)
+            session.layout_pick = session.curves.len() < 2;
+            session.host = session.curves.first().map(|(id, _)| *id);
+            if let Some(host) = session.host.filter(|_| !session.layout_pick)
+                && let Some(feature) = matching_layout_feature(controller, host, tool,
+                    Some([session.curves[0].0, session.curves[1].0]))?
             {
                 session.kind = LayoutKind::from_feature(&feature)?;
                 session.edit = Some(feature);
@@ -384,13 +481,33 @@ impl GemClusterSession {
                 session.kind = LayoutKind::Channel(params);
             }
         }
-        session.recompute(controller.coordinator.limits())?;
+        if tool != ClusterTool::Orient {
+            let mut ids = std::collections::BTreeSet::new();
+            ids.extend(session.center);
+            ids.extend(session.curves.iter().map(|(id, _)| *id));
+            if let Some(edit) = &session.edit { ids.extend(edit.accents.iter().map(|id| id.object())); }
+            session.layout_sources = ids.into_iter()
+                .map(|id| controller.document().stamp(id))
+                .collect::<Result<Vec<_>>>()?;
+        }
+        if !session.layout_pick { session.recompute(controller.coordinator.limits())?; }
         Ok(session)
     }
 
     /// Recompute the whole preview from the typed parameters. Nothing is written.
     pub fn recompute(&mut self, limits: &om9_core::budget::Limits) -> Result<()> {
-        self.accents = self.layout(limits)?;
+        self.orient_guide = if self.tool == ClusterTool::Orient {
+            self.center_instance.as_ref().map(|gem| {
+                let mesh = build_mesh(&gem.spec)?;
+                mesh.mesh.validate(limits)?;
+                Ok::<_, Error>(mesh)
+            }).transpose()?
+        } else { None };
+        self.accents = if self.tool == ClusterTool::Orient {
+            Vec::new()
+        } else {
+            self.layout(limits)?
+        };
         Ok(())
     }
 
@@ -455,7 +572,127 @@ fn tool_matches(tool: ClusterTool, feature: &ClusterFeature) -> bool {
     )
 }
 
+/// One source currently owns one layout record; never silently replace a different one.
+fn matching_layout_feature(controller: &Controller, host: ObjectId, tool: ClusterTool,
+    curves: Option<[ObjectId; 2]>) -> Result<Option<ClusterFeature>> {
+    let Some(mut feature) = controller.cluster_feature(host)? else { return Ok(None) };
+    if !tool_matches(tool, &feature) {
+        return Err(Error::Unsupported("source already owns a different gem layout"));
+    }
+    if let Some(curves) = curves {
+        if feature.curves != [Some(curves[0]), Some(curves[1])] {
+            return Err(Error::Invalid("existing gem layout uses different curves"));
+        }
+        let expected = channel_builder(tool).ok_or(Error::Invalid("channel builder"))?;
+        match feature.channel_builder {
+            Some(actual) if actual == expected => {}
+            Some(_) => return Err(Error::Unsupported("source already owns a different channel builder")),
+            None => {
+                if !legacy_channel_matches(controller, &feature, tool, curves)? {
+                    return Err(Error::Unsupported("legacy channel layout does not match this builder"));
+                }
+                // Record the chosen builder only when the edit is committed.
+                feature.channel_builder = Some(expected);
+            }
+        }
+    } else if feature.center != Some(host) {
+        return Err(Error::Stale("gem layout center"));
+    }
+    Ok(Some(feature))
+}
+
+/// Admit a legacy feature only if the requested builder reproduces its existing children.
+fn legacy_channel_matches(controller: &Controller, feature: &ClusterFeature, tool: ClusterTool,
+    ids: [ObjectId; 2]) -> Result<bool> {
+    let ClusterKind::Channel { params } = &feature.kind else { return Ok(false) };
+    let curves = selected_curves(controller, &ids)?;
+    let [(_, a), (_, b)] = curves.as_slice() else { return Ok(false) };
+    let limits = controller.coordinator.limits();
+    let proposed = match tool {
+        ClusterTool::Channel => baguette_channel(a, b, params, limits)
+            .map(|layout| layout.gems.into_iter().map(|gem| gem.instance).collect::<Vec<_>>()),
+        ClusterTool::Tapered => tapered_baguette(a, b, params, limits).map(|gem| vec![gem.instance]),
+        ClusterTool::Between => gems_between_curves(a, b, params, limits)
+            .map(|layout| layout.gems.into_iter().map(|gem| gem.instance).collect::<Vec<_>>()),
+        _ => return Ok(false),
+    };
+    let Ok(proposed) = proposed else { return Ok(false) };
+    if proposed.is_empty() || proposed.len() != feature.accents.len() { return Ok(false); }
+    for (gem, id) in proposed.iter().zip(&feature.accents) {
+        let Ok(existing) = instance_for(controller, id.object()) else { return Ok(false) };
+        if existing.spec != gem.spec || (0..4).any(|i| (0..4).any(|j|
+            (existing.placement.0[i][j] - gem.placement.0[i][j]).abs() > 1e-8)) {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
+fn channel_builder(tool: ClusterTool) -> Option<om9_core::gem_cluster::ChannelBuilder> {
+    use om9_core::gem_cluster::ChannelBuilder;
+    match tool {
+        ClusterTool::Channel => Some(ChannelBuilder::Channel),
+        ClusterTool::Tapered => Some(ChannelBuilder::Tapered),
+        ClusterTool::Between => Some(ChannelBuilder::Between),
+        _ => None,
+    }
+}
+
 impl Controller {
+    pub fn gem_orient_request_pick(&mut self, pick: OrientPick) -> Result<()> {
+        let session = self.gem_cluster.as_mut().filter(|session| session.tool == ClusterTool::Orient)
+            .ok_or(Error::Missing("orient session"))?;
+        session.orient_pick = Some(pick);
+        Ok(())
+    }
+
+    pub fn gem_orient_pick_object(&mut self, id: ObjectId) -> Result<()> {
+        let mut session = self.gem_cluster.clone().filter(|session| session.tool == ClusterTool::Orient)
+            .ok_or(Error::Missing("orient session"))?;
+        let stamp = self.document().stamp(id)?;
+        match session.orient_pick.ok_or(Error::Missing("orient selection mode"))? {
+            OrientPick::Gems => {
+                let gem = instance_for(self, id)?;
+                if let Some(index) = session.orient_gems.iter().position(|(source, _)| source.object == id) {
+                    session.orient_gems.remove(index);
+                } else { session.orient_gems.push((stamp, gem)); }
+            }
+            OrientPick::Objects => {
+                if gem_record_in(self.document(), id).is_some() { return Err(Error::Invalid("select an object, not a gem")); }
+                if let Some(index) = session.orient_objects.iter().position(|source| source.object == id) {
+                    session.orient_objects.remove(index);
+                } else { session.orient_objects.push(stamp); }
+            }
+        }
+        session.orient_check_count(self.coordinator.limits())?;
+        session.orient_refresh_primary();
+        session.recompute(self.coordinator.limits())?;
+        self.gem_cluster = Some(session);
+        Ok(())
+    }
+
+    pub fn gem_orient_finish_pick(&mut self) -> Result<()> {
+        let session = self.gem_cluster.as_mut().filter(|session| session.tool == ClusterTool::Orient)
+            .ok_or(Error::Missing("orient session"))?;
+        session.orient_pick = match session.orient_pick {
+            Some(OrientPick::Gems) if session.orient_gems.is_empty() => return Err(Error::Missing("orient gems")),
+            Some(OrientPick::Gems) if session.orient_objects.is_empty() => Some(OrientPick::Objects),
+            Some(OrientPick::Objects) if session.orient_objects.is_empty() => return Err(Error::Missing("orient objects")),
+            _ => None,
+        };
+        Ok(())
+    }
+
+    pub fn gem_orient_cancel_pick(&mut self) -> Result<()> {
+        let session = self.gem_cluster.as_mut().filter(|session| session.tool == ClusterTool::Orient)
+            .ok_or(Error::Missing("orient session"))?;
+        if session.orient_gems.is_empty() || session.orient_objects.is_empty() {
+            return Err(Error::Missing("orient sources"));
+        }
+        session.orient_pick = None;
+        Ok(())
+    }
+
     /// Open a halo/cluster/baguette builder from the current selection.
     pub fn dispatch_gem_cluster(&mut self, feature: &str) -> Result<()> {
         if self.is_running() {
@@ -492,6 +729,71 @@ impl Controller {
     /// Store an edited session after a successful recompute. Invalid parameters keep the old
     /// preview, so a window edit can never leave a half-updated builder.
     pub fn gem_cluster_set(&mut self, mut session: GemClusterSession) -> Result<()> {
+        if session.tool != ClusterTool::Orient && !session.layout_sources_current(self.document()) {
+            return Err(Error::Stale("gem layout sources changed"));
+        }
+        if !session.layout_pick { session.recompute(self.coordinator.limits())?; }
+        self.gem_cluster = Some(session);
+        Ok(())
+    }
+
+    /// Add a source curve to a channel builder opened before its selection.
+    pub fn gem_cluster_pick_curve(&mut self, id: ObjectId) -> Result<()> {
+        let mut session = self.gem_cluster.clone().ok_or(Error::Missing("gem layout session"))?;
+        if !session.layout_pick || session.tool.uses_center() || session.tool == ClusterTool::Orient {
+            return Err(Error::Invalid("gem layout curve selection"));
+        }
+        if !session.layout_sources_current(self.document()) { return Err(Error::Stale("gem layout sources changed")); }
+        if session.curves.iter().any(|(selected, _)| *selected == id) {
+            return Err(Error::Invalid("select a different curve"));
+        }
+        let mut selected = selected_curves(self, &[id])?;
+        let curve = selected.pop().ok_or(Error::Invalid("select a curve"))?;
+        session.curves.push(curve);
+        session.layout_sources.push(self.document().stamp(id)?);
+        if session.curves.len() == 2 {
+            let host = session.curves[0].0;
+            session.host = Some(host);
+            if let Some(feature) = matching_layout_feature(self, host, session.tool,
+                Some([session.curves[0].0, session.curves[1].0]))? {
+                session.kind = LayoutKind::from_feature(&feature)?;
+                for child in &feature.accents { session.layout_sources.push(self.document().stamp(child.object())?); }
+                session.edit = Some(feature);
+            }
+            session.layout_pick = false;
+            session.recompute(self.coordinator.limits())?;
+        }
+        self.gem_cluster = Some(session);
+        Ok(())
+    }
+
+    pub fn gem_cluster_request_center(&mut self) -> Result<()> {
+        let session = self.gem_cluster.as_mut().ok_or(Error::Missing("gem layout session"))?;
+        if !matches!(session.tool, ClusterTool::Halo | ClusterTool::Cluster) {
+            return Err(Error::Invalid("gem layout center selection"));
+        }
+        session.layout_pick = true;
+        Ok(())
+    }
+
+    pub fn gem_cluster_pick_center(&mut self, id: ObjectId) -> Result<()> {
+        let mut session = self.gem_cluster.clone().ok_or(Error::Missing("gem layout session"))?;
+        if !session.layout_pick || !matches!(session.tool, ClusterTool::Halo | ClusterTool::Cluster) {
+            return Err(Error::Invalid("gem layout center selection"));
+        }
+        let instance = instance_for(self, id)?;
+        let mut sources = vec![self.document().stamp(id)?];
+        let edit = matching_layout_feature(self, id, session.tool, None)?;
+        if let Some(feature) = &edit {
+            session.kind = LayoutKind::from_feature(feature)?;
+            for child in &feature.accents { sources.push(self.document().stamp(child.object())?); }
+        }
+        session.center = Some(id);
+        session.center_instance = Some(instance);
+        session.host = Some(id);
+        session.edit = edit;
+        session.layout_sources = sources;
+        session.layout_pick = false;
         session.recompute(self.coordinator.limits())?;
         self.gem_cluster = Some(session);
         Ok(())
@@ -566,6 +868,10 @@ impl Controller {
     }
 
     fn apply_cluster_layout(&mut self, session: &GemClusterSession) -> Result<()> {
+        if session.layout_pick { return Err(Error::Missing("select gem layout source")); }
+        if !session.layout_sources_current(self.document()) {
+            return Err(Error::Stale("gem layout sources changed"));
+        }
         if session.accents.len() > MAX_ACCENTS {
             return Err(Error::Budget("gem cluster accent count"));
         }
@@ -652,6 +958,7 @@ impl Controller {
             ],
             gem_ids,
         );
+        feature.channel_builder = channel_builder(session.tool);
         if let Some(previous) = &session.edit {
             feature.version = previous.version;
         }
@@ -671,25 +978,53 @@ impl Controller {
     }
 
     fn apply_orient_to_gem(&mut self, session: &GemClusterSession) -> Result<()> {
-        let object = session
-            .orient_object
-            .ok_or(Error::Missing("orient to gem object"))?;
-        let gem = session
-            .center_instance
-            .as_ref()
-            .ok_or(Error::Missing("orient to gem gem"))?;
-        let entity = self
-            .document()
-            .entities
-            .get(&object)
-            .ok_or(Error::Stale("orient to gem object"))?;
-        self.ensure_layer_writable(entity.attributes.layer)?;
-        let placement = orient_to_gem(gem, &entity.placement, &session.orient_options)?;
-        let source = self.document().stamp(object)?;
-        self.commit_gem(
-            "Orient to Gem",
-            vec![Mutation::Placement { source, placement }],
-        )
+        if session.orient_pick.is_some() { return Err(Error::Invalid("finish orient selection")); }
+        let plans = session.orient_placements(self.document())?;
+        let limits = self.coordinator.limits();
+        let mut usage = om9_core::budget::Usage::default();
+        for (source, _) in &plans {
+            let entity = self.document().resolve(source)?;
+            self.ensure_layer_writable(entity.attributes.layer)?;
+            if !entity.extensions.is_empty() {
+                return Err(Error::Unsupported("orient copy of dependent objects"));
+            }
+            usage.add(entity.geometry.validate(limits)?, limits)?;
+            usage.add(om9_core::budget::Usage { bytes: entity.label.len() as u64, objects: 1, outputs: 1,
+                ..Default::default() }, limits)?;
+        }
+        let mut mutations = Vec::new();
+        mutations.try_reserve_exact(plans.len()).map_err(|_| Error::Budget("orient outputs"))?;
+        for (source, placement) in plans {
+            let entity = self.document().resolve(&source)?;
+            let mut copy = Entity::new(&entity.label, entity.geometry.clone(), entity.attributes.layer);
+            copy.attributes = entity.attributes.clone();
+            copy.placement = placement;
+            mutations.push(Mutation::Insert { document: self.document, entity: copy });
+        }
+        self.commit_gem("Orient to Gem", mutations)
+    }
+
+    /// Mesh preview for the same source and transform that Apply will use.
+    pub fn gem_orient_mesh_preview(&self) -> Option<(&om9_core::geometry::Mesh, Transform)> {
+        let session = self.gem_cluster.as_ref()?;
+        if session.tool != ClusterTool::Orient { return None; }
+        if !session.orient_sources_current(self.document()) { return None; }
+        let placement = session.orient_placement(self.document()).ok()?;
+        let entity = self.document().entities.get(&session.orient_object?)?;
+        match &entity.geometry {
+            Geometry::Mesh(mesh) => Some((mesh, placement)),
+            _ => None,
+        }
+    }
+
+    /// Temporary guide at F4, derived from the first selected gem and never added to the document.
+    pub fn gem_orient_guide_preview(&self) -> Option<(&om9_core::gem::GemMesh, Transform)> {
+        let session = self.gem_cluster.as_ref()?;
+        if session.tool != ClusterTool::Orient { return None; }
+        let (stamp, gem) = session.orient_gems.first()?;
+        self.document().resolve(stamp).ok()?;
+        let scale = if session.orient_options.scale_to_gem { 10.0 / gem.spec.length_mm } else { 1.0 };
+        Some((session.orient_guide.as_ref()?, Transform::scale([scale; 3]).ok()?))
     }
 
     /// The live preview of every accent, world space and unwritten.
@@ -697,6 +1032,9 @@ impl Controller {
         let Some(session) = self.gem_cluster.as_ref() else {
             return Vec::new();
         };
+        if session.tool != ClusterTool::Orient && (session.layout_pick || !session.layout_sources_current(self.document())) {
+            return Vec::new();
+        }
         session
             .accents
             .iter()
@@ -711,6 +1049,10 @@ impl Controller {
     /// The command-line entry point of an open builder.
     pub fn gem_cluster_text(&mut self, text: &str) -> Option<Result<()>> {
         let session = self.gem_cluster.as_ref()?;
+        if session.tool == ClusterTool::Orient && session.orient_pick.is_some()
+            && (text.trim().is_empty() || text.trim().eq_ignore_ascii_case("enter")) {
+            return Some(self.gem_orient_finish_pick());
+        }
         let mut session = session.clone();
         let mut apply = false;
         let mut cancel = false;
@@ -1010,6 +1352,10 @@ impl Controller {
             self.gem_cluster_cancel();
             return Some(Ok(()));
         }
+        if session.tool != ClusterTool::Orient && !session.layout_sources_current(self.document()) {
+            return Some(Err(Error::Stale("gem layout sources changed")));
+        }
+        if session.layout_pick { return Some(Err(Error::Missing("select gem layout source"))); }
         if let Err(error) = session.recompute(self.coordinator.limits()) {
             return Some(Err(error));
         }

@@ -277,6 +277,21 @@ pub fn length_between(curve: &Curve, from: f64, to: f64, limits: &Limits) -> Res
     if from == to {
         return Ok(0.0);
     }
+    // Lines and orthonormal circles have constant speed in fraction space.
+    // These paths are common in gemstone rows; avoid repeated integration.
+    let analytic = match curve {
+        Curve::Line { start, end, .. } => Some(distance(*start, *end)),
+        Curve::Circle { radius, domain, angle_domain, .. } => {
+            let angles = angle_domain.unwrap_or(*domain);
+            Some(radius * (angles[1] - angles[0]))
+        }
+        _ => None,
+    };
+    if let Some(total) = analytic {
+        let value = total * (to - from);
+        if !value.is_finite() { return Err(Error::Invalid("curve length")); }
+        return Ok(value);
+    }
     if let Curve::Polycurve { segments, reversed } = curve {
         let (from, to) = if *reversed {
             (1.0 - to, 1.0 - from)
@@ -345,6 +360,27 @@ pub fn parameter_at_length(curve: &Curve, length: f64, limits: &Limits) -> Resul
     }
     if length >= total {
         return Ok(1.0);
+    }
+    if matches!(curve, Curve::Line { .. } | Curve::Circle { .. }) {
+        return Ok(length / total);
+    }
+    if let Curve::Polycurve { segments, reversed } = curve {
+        let count = segments.len();
+        let mut remaining = length;
+        for step in 0..count {
+            let index = if *reversed { count - 1 - step } else { step };
+            let segment = &segments[index];
+            let segment_length = arc_length(segment, limits)?;
+            if remaining <= segment_length || step + 1 == count {
+                let child_length = if *reversed { (segment_length - remaining).max(0.0) }
+                    else { remaining.min(segment_length) };
+                let child = parameter_at_length(segment, child_length, limits)?;
+                let fraction = (index as f64 + child) / count as f64;
+                return Ok(if *reversed { 1.0 - fraction } else { fraction });
+            }
+            remaining -= segment_length;
+        }
+        return Err(Error::Invalid("polycurve length target"));
     }
     let (mut low, mut high) = (0.0, 1.0);
     for _ in 0..60 {

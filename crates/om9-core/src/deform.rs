@@ -653,9 +653,31 @@ fn carried_parameters(
     Ok([u, v])
 }
 
-/// The rigid transport of one object frame from the base surface to the target surface: the
-/// object's own origin keeps its `(u, v)` and the frame turns from the base normal onto the
-/// target normal, so a gemstone keeps its shape and size.
+// An orthonormal UV frame preserves the orientation of a carried object even when both
+// surfaces have the same normal but their parameter directions differ.
+fn flow_surface_frame(surface: &NurbsSurface, uv: [f64; 2], origin: Point3, limits: &Limits) -> Result<Transform> {
+    let derivatives = crate::surface_kernel::derivatives(surface, uv[0], uv[1], limits)?;
+    let x = unit(derivatives.du, "flow surface U tangent")?;
+    let z = crate::surface_kernel::normal(surface, uv[0], uv[1], limits)?;
+    let y = unit(cross(z, x), "flow surface V tangent")?;
+    let mut matrix = Transform::identity();
+    for i in 0..3 {
+        matrix.0[i][0] = x[i]; matrix.0[i][1] = y[i]; matrix.0[i][2] = z[i]; matrix.0[i][3] = origin[i];
+    }
+    matrix.validate()?;
+    Ok(matrix)
+}
+
+fn flow_surface_transform(base: &NurbsSurface, target: &NurbsSurface, uv: [f64; 2],
+    source_point: Point3, limits: &Limits) -> Result<Transform> {
+    let target_uv = carried_parameters(base, target, uv)?;
+    let landing = crate::surface_kernel::evaluate(target, target_uv[0], target_uv[1], limits)?;
+    let from = flow_surface_frame(base, uv, source_point, limits)?;
+    let to = flow_surface_frame(target, target_uv, landing, limits)?;
+    to.compose(crate::top11::inverse_affine(from)?)
+}
+
+/// Rigidly carry an object at its projected UV, preserving its offset and local frame.
 pub fn rigid_flow(
     base: &NurbsSurface,
     target: &NurbsSurface,
@@ -664,18 +686,7 @@ pub fn rigid_flow(
 ) -> Result<Transform> {
     let origin = placement.point([0.0, 0.0, 0.0])?;
     let projection = crate::curve_surface_ops::closest_point_on_surface(base, origin, limits)?;
-    let parameters = carried_parameters(base, target, projection.parameters)?;
-    let landing = crate::surface_kernel::evaluate(target, parameters[0], parameters[1], limits)?;
-    let from = crate::surface_kernel::normal(
-        base,
-        projection.parameters[0],
-        projection.parameters[1],
-        limits,
-    )?;
-    let to = crate::surface_kernel::normal(target, parameters[0], parameters[1], limits)?;
-    let shift = Transform::translation(sub(landing, projection.point));
-    let turn = crate::transform_session::align_rotation(from, to, projection.point)?;
-    shift.compose(turn)?.compose(*placement)
+    flow_surface_transform(base, target, projection.parameters, projection.point, limits)?.compose(*placement)
 }
 
 /// Pull geometry that lies on the target surface down onto the base surface at the same
@@ -858,36 +869,13 @@ pub fn flow_along_surface(
     placement: &Transform,
     limits: &Limits,
 ) -> Result<Geometry> {
-    let source_domain = source.domain;
-    let target_domain = target.domain;
-    let span = |domain: [[f64; 2]; 2], axis: usize| -> Result<f64> {
-        let length = domain[axis][1] - domain[axis][0];
-        if !length.is_finite() || length.abs() <= 1.0e-12 {
-            return Err(Error::Invalid("flow surface domain"));
-        }
-        Ok(length)
-    };
-    let u_span = span(source_domain, 0)?;
-    let v_span = span(source_domain, 1)?;
-    let u_target = span(target_domain, 0)?;
-    let v_target = span(target_domain, 1)?;
+    for surface in [source, target] {
+        domain_span(surface.domain, 0)?;
+        domain_span(surface.domain, 1)?;
+    }
     placed_map(geometry, placement, limits, &mut |point| {
         let projection = crate::curve_surface_ops::closest_point_on_surface(source, point, limits)?;
-        let u = target_domain[0][0]
-            + (projection.parameters[0] - source_domain[0][0]) / u_span * u_target;
-        let v = target_domain[1][0]
-            + (projection.parameters[1] - source_domain[1][0]) / v_span * v_target;
-        let landing = crate::surface_kernel::evaluate(target, u, v, limits)?;
-        let from = crate::surface_kernel::normal(
-            source,
-            projection.parameters[0],
-            projection.parameters[1],
-            limits,
-        )?;
-        let to = crate::surface_kernel::normal(target, u, v, limits)?;
-        let rotation = crate::transform_session::align_rotation(from, to, projection.point)?;
-        // Turn the offset around the projection, then carry it to the landing point.
-        Ok(add(rotation.point(point)?, sub(landing, projection.point)))
+        flow_surface_transform(source, target, projection.parameters, projection.point, limits)?.point(point)
     })
 }
 
@@ -1151,7 +1139,7 @@ mod tests {
             axis: [0.0, 0.0, 1.0],
             angle_degrees: 90.0,
         };
-        let geometry = Geometry::NativeBrep(crate::geometry::NativeBrep {
+        let native = crate::geometry::NativeBrep {
             display: std::sync::Arc::new(Mesh {
                 vertices: vec![[0.0; 3], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]],
                 faces: vec![vec![0, 1, 2]],
@@ -1161,7 +1149,9 @@ mod tests {
             }),
             payload: vec![0].into(),
             crc: 0,
-        });
+        };
+        let (source, _representation) = native.into_source_and_representation();
+        let geometry = Geometry::NativeBrep(source);
         let error = apply(&deform, &geometry, &limits).expect_err("a solid is refused");
         assert!(format!("{error}").contains("solid"), "{error}");
     }

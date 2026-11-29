@@ -921,6 +921,16 @@ impl MatrixApp {
         self.left_content_bottom = (scrolled.inner_rect.top() + scrolled.content_size.y - scrolled.state.offset.y)
             .min(scrolled.inner_rect.bottom());
         self.sidebar_scroll = scrolled.state.offset.y;
+        if let Some((tool, remaining)) = self.tool_host.dock_reveal {
+            if !self.tool_host.active.contains(&tool) || self.dock.section(SectionId::Tool(tool)).dock != DockSide::Left {
+                self.tool_host.dock_reveal = None;
+            } else if let Some(bar) = self.section_rect(tool.key()) {
+                let max_scroll = (scrolled.content_size.y - scrolled.inner_rect.height()).max(0.);
+                self.sidebar_scroll = (self.sidebar_scroll + bar.top() - scrolled.inner_rect.top()).clamp(0., max_scroll);
+                self.tool_host.dock_reveal = (remaining > 1).then_some((tool, remaining - 1));
+                ui.ctx().request_repaint();
+            }
+        }
         if let Some(bar) = self.tool_host.reveal.iter().filter(|tool|
             self.dock.section(SectionId::Tool(**tool)).dock == DockSide::Left
         ).find_map(|tool| self.section_rect(tool.key())) {
@@ -940,28 +950,30 @@ impl MatrixApp {
                         let name = crate::icons::icon_name(&id).unwrap_or("Unavailable");
                         self.feature_icon(ui, &id, name);
                     }
-                    if self
+                    let undo = self
                         .icon(
                             ui,
                             "Undo",
                             self.controller.coordinator().undo_len() > 0
                                 && !self.controller.is_running(),
                             "Undo",
-                        )
-                        .clicked()
-                    {
+                        );
+                    #[cfg(test)]
+                    ui.ctx().data_mut(|data| data.insert_temp(egui::Id::new(("icon-history-test", "Undo")), undo.rect));
+                    if undo.clicked() {
                         self.request_history_ui(ui.ctx(), false);
                     }
-                    if self
+                    let redo = self
                         .icon(
                             ui,
                             "Redo",
                             self.controller.coordinator().redo_len() > 0
                                 && !self.controller.is_running(),
                             "Redo",
-                        )
-                        .clicked()
-                    {
+                        );
+                    #[cfg(test)]
+                    ui.ctx().data_mut(|data| data.insert_temp(egui::Id::new(("icon-history-test", "Redo")), redo.rect));
+                    if redo.clicked() {
                         self.request_history_ui(ui.ctx(), true);
                     }
                 });
@@ -5292,12 +5304,11 @@ mod chrome_tests {
         assert_eq!(app.controller.coordinator().undo_len(), 4);
         assert_eq!(app.controller.coordinator().redo_len(), 0);
 
-        // Use the actual widget rectangles, independent of toolbar order or scaling.
-        app.toolbar_tab = TABS.iter().position(|tab| *tab == "Standard").unwrap();
+        // Use the workspace's Icon History controls, independent of icon order or scaling.
         window_frame(&mut app, &context, size, vec![]);
         let undo: Rect = context.memory(|m| {
             m.data
-                .get_temp(egui::Id::new(("toolbar-test", "Standard", &"Undo")))
+                .get_temp(egui::Id::new(("icon-history-test", "Undo")))
                 .unwrap()
         });
         let undo = undo.center();
@@ -5310,7 +5321,7 @@ mod chrome_tests {
         assert_eq!(app.controller.coordinator().redo_len(), 1);
         let redo: Rect = context.memory(|m| {
             m.data
-                .get_temp(egui::Id::new(("toolbar-test", "Standard", &"Redo")))
+                .get_temp(egui::Id::new(("icon-history-test", "Redo")))
                 .unwrap()
         });
         let redo = redo.center();

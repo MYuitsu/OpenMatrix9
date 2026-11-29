@@ -101,6 +101,7 @@ fn ring_producer_admission_covers_staging_and_retained_output() {
             .map(|(key, value)| (key.to_string(), value)).collect(),
         inputs: vec![],
         outputs: vec![ObjectId::new()],
+        output_snapshot: None,
     };
     let producer = om9_kernel::associative::RingFamilyBrepProducer { kind };
     let mut calls = Vec::new();
@@ -168,7 +169,7 @@ fn all_ring_source_signatures_match_the_synchronous_registry_policy() {
     for kind in RingBuilderKind::ALL {
         let request = RebuildRequest { recipe: HistoryId::new(), command: kind.command().into(), document: DocumentId::new(),
             parameters: params(kind).parameters().into_iter().map(|(key, value)| (key.to_string(), value)).collect(),
-            inputs: vec![], outputs: vec![ObjectId::new()] };
+            inputs: vec![], outputs: vec![ObjectId::new()], output_snapshot: None };
         let feature = om9_kernel::associative::RingFamilyBrepProducer { kind }
             .produce_feature_cancellable(&request, &limits(), |_, _| Ok(()), || false).unwrap();
         let direct = om9_kernel::associative::OcctTopology.subshapes(&feature.outputs[0].geometry, &limits()).unwrap();
@@ -298,6 +299,7 @@ fn the_occt_registry_rebuilds_the_ring_family_as_brep() {
             parameters,
             inputs: Vec::<InputSnapshot>::new(),
             outputs: vec![ObjectId::new()],
+            output_snapshot: None,
         };
         let rebuilt = registry.produce(&request).unwrap();
         assert_eq!(rebuilt.outputs.len(), 1);

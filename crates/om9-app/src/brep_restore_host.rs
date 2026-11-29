@@ -584,9 +584,12 @@ impl BrepRestoreHost {
         let decoded = om9_archive::canonical_brep::decode_document_candidate_with_admission(input, &limits, |peak| {
             if cancel.is_canceled() { return Err(Error::Canceled); }
             let needed = peak.saturating_sub(input.len() as u64).max(1);
-            if needed > document_owner.bytes() {
-                let extra = needed - document_owner.bytes();
-                coordinator.grow_external_memory_with_held(&mut document_owner, extra, physical(), held)?;
+            if needed <= document_owner.bytes() { return Ok(()); }
+            let extra = needed - document_owner.bytes();
+            let batch = extra.max(64 * 1024);
+            match coordinator.grow_external_memory_with_held(&mut document_owner, batch, physical(), held) {
+                Err(Error::Budget(_)) if batch > extra => coordinator.grow_external_memory_with_held(&mut document_owner, extra, physical(), held)?,
+                other => other?,
             }
             document_owner.recheck_pending()
         })?;
@@ -796,7 +799,7 @@ impl BrepRestoreHost {
             let binding = om9_core::brep::source_topology_fingerprint(digest.finalize().into(), source.topology());
             if !wanted.remove(&binding) { continue; }
             let mut capture_owner = coordinator.reserve_external_memory_with_held(MemoryClass::CpuCache, 1, physical(), held)?;
-            let named = source.capture_named_source(om9_kernel::creation::DEFAULT_DEFLECTION_MM, 0.3, &limits,
+            let named = source.capture_hinted_source(om9_kernel::creation::DEFAULT_DEFLECTION_MM, 0.3, &limits,
                 |live, pending| {
                     if cancel.is_canceled() { return Err(Error::Canceled); }
                     let needed = live.checked_add(pending).ok_or(Error::Overflow("BRep capture admission"))?.max(1);
@@ -812,7 +815,7 @@ impl BrepRestoreHost {
             capture_owner.set_allocated_bytes(named_bytes)?;
             capture_owner.shrink_to(named_bytes)?;
             let mut envelope_owner = coordinator.reserve_external_memory_with_held(MemoryClass::CpuCache, 1, physical(), held)?;
-            let bytes = om9_archive::canonical_brep::encode_packet_with_admission(&named.canonical_record(), named.shape_set(), &limits,
+            let bytes = om9_archive::canonical_brep::encode_packet_with_admission(&named.canonical_record(), named.hint(), &limits,
                 |live, pending| {
                     if cancel.is_canceled() { return Err(Error::Canceled); }
                     let needed = live.checked_add(pending).ok_or(Error::Overflow("BRep envelope admission"))?.max(1);
@@ -921,9 +924,15 @@ impl BrepRestoreHost {
             &coordinator.external_memory_account(), &limits, |live, pending| {
                 if cancel.is_canceled() { return Err(Error::Canceled); }
                 let needed = live.checked_add(pending).ok_or(Error::Overflow("BRep archive admission"))?.max(1);
+                if pending != 0 && needed <= reservation.bytes()
+                    && reservation.bytes() - reservation.pending_bytes() == live { return Ok(()); }
                 if needed > reservation.bytes() {
                     let extra = needed - reservation.bytes();
-                    coordinator.grow_external_memory_with_held(&mut reservation, extra, physical(), held)?;
+                    let batch = extra.max(64 * 1024);
+                    match coordinator.grow_external_memory_with_held(&mut reservation, batch, physical(), held) {
+                        Err(Error::Budget(_)) if batch > extra => coordinator.grow_external_memory_with_held(&mut reservation, extra, physical(), held)?,
+                        other => other?,
+                    }
                 }
                 reservation.set_allocated_bytes(live)?;
                 reservation.recheck_pending()
@@ -988,9 +997,14 @@ impl BrepRestoreHost {
         let mut admit = |live: u64, pending: u64| -> Result<()> {
             if cancel.is_canceled() { return Err(Error::Canceled); }
             let needed = live.checked_add(pending).ok_or(Error::Overflow("mixed BRep staging admission"))?.max(1);
+            if pending != 0 && needed <= owner.bytes() && owner.bytes() - owner.pending_bytes() == live { return Ok(()); }
             if needed > owner.bytes() {
                 let extra = needed - owner.bytes();
-                coordinator.grow_external_memory_with_held(&mut owner, extra, physical(), held)?;
+                let batch = extra.max(64 * 1024);
+                match coordinator.grow_external_memory_with_held(&mut owner, batch, physical(), held) {
+                    Err(Error::Budget(_)) if batch > extra => coordinator.grow_external_memory_with_held(&mut owner, extra, physical(), held)?,
+                    other => other?,
+                }
             }
             owner.set_allocated_bytes(live)?;
             owner.recheck_pending()
@@ -1070,30 +1084,45 @@ impl BrepRestoreHost {
         deflection: f64, angular: f64, held: Usage, cancel: &Cancellation) -> Result<ReservedMixedBrepDocument<'a>> {
         use om9_core::geometry::Geometry;
         let context = coordinator.capture_context(None)?.0;
-        let canonical = self.restore_document_inner(coordinator, input, input_accounted, deflection, angular, held, cancel, true)?;
+        let mut canonical = self.restore_document_inner(coordinator, input, input_accounted, deflection, angular, held, cancel, true)?;
         let document = canonical.document();
         let geometry = || document.entities.values().chain(document.definitions.values().flat_map(|definition| &definition.members))
             .map(|entity| &entity.geometry).chain(document.results.values().map(|result| &result.geometry_snapshot));
         let count = geometry().filter(|item| matches!(item, Geometry::NativeBrep(_))).count();
         if count == 0 || count as u64 > coordinator.limits().max_nodes { return Err(Error::Invalid("native BRep document coverage")); }
-        let bytes = Usage::array::<ReservedNativeBrepDisplay>(count)?.bytes.max(1);
         let physical = || om9_native_owner::physical_memory().map(|sample| (sample.total_bytes, sample.available_bytes));
+        let scratch_bytes = Usage::btree::<([u8;32], u32), std::sync::Arc<Vec<u8>>>(count)?.bytes.max(1);
+        let scratch = coordinator.reserve_external_memory_with_held(MemoryClass::CpuCache, scratch_bytes, physical(), held)?;
+        canonical.document.intern_native_sources(coordinator.limits(), || {
+            if cancel.is_canceled() { Err(Error::Canceled) } else { Ok(()) }
+        })?;
+        drop(scratch);
+        let document = canonical.document();
+        let geometry = || document.entities.values().chain(document.definitions.values().flat_map(|definition| &definition.members))
+            .map(|entity| &entity.geometry).chain(document.results.values().map(|result| &result.geometry_snapshot));
+        let bytes = Usage::array::<ReservedNativeBrepDisplay>(count)?.bytes
+            .checked_add(Usage::btree::<om9_core::geometry::NativeBrepSourceIdentity, ()>(count)?.bytes)
+            .ok_or(Error::Overflow("native BRep document vector"))?.max(1);
         let mut vectors = coordinator.reserve_external_memory_with_held(MemoryClass::CpuCache, bytes, physical(), held)?;
         let mut native = Vec::new();
         native.try_reserve_exact(count).map_err(|_| Error::Budget("native BRep document vector"))?;
-        let actual = Usage::array::<ReservedNativeBrepDisplay>(native.capacity())?.bytes.max(1);
+        let actual = Usage::array::<ReservedNativeBrepDisplay>(native.capacity())?.bytes
+            .checked_add(Usage::btree::<om9_core::geometry::NativeBrepSourceIdentity, ()>(count)?.bytes)
+            .ok_or(Error::Overflow("native BRep document vector"))?.max(1);
         if actual > vectors.bytes() {
             let extra = actual - vectors.bytes();
             coordinator.grow_external_memory_with_held(&mut vectors, extra, physical(), held)?;
         }
         vectors.set_allocated_bytes(actual)?;
         let tolerance = document.effective_tolerance()?.absolute_mm;
+        let mut seen = std::collections::BTreeSet::new();
         for item in geometry() {
             if cancel.is_canceled() { return Err(Error::Canceled); }
-            if let Geometry::NativeBrep(source) = item {
+            if let Geometry::NativeBrep(source) = item && seen.insert(source.identity()) {
                 native.push(native_host.restore_display(coordinator, source, tolerance, deflection, angular, held, cancel)?);
             }
         }
+        drop(seen);
         if cancel.is_canceled() { return Err(Error::Canceled); }
         if coordinator.capture_context(None)?.0 != context { return Err(Error::Stale("mixed BRep document context")); }
         Ok(ReservedMixedBrepDocument { canonical, native, _native_vectors: vectors })
@@ -1110,9 +1139,12 @@ impl BrepRestoreHost {
         let mut admit_document = |peak: u64| {
             if cancel.is_canceled() { return Err(Error::Canceled); }
             let needed = if input_accounted { peak.saturating_sub(input.len() as u64) } else { peak }.max(1);
-            if needed > document_owner.bytes() {
-                let extra = needed - document_owner.bytes();
-                coordinator.grow_external_memory_with_held(&mut document_owner, extra, physical(), held)?;
+            if needed <= document_owner.bytes() { return Ok(()); }
+            let extra = needed - document_owner.bytes();
+            let batch = extra.max(4 * 1024 * 1024);
+            match coordinator.grow_external_memory_with_held(&mut document_owner, batch, physical(), held) {
+                Err(Error::Budget(_)) if batch > extra => coordinator.grow_external_memory_with_held(&mut document_owner, extra, physical(), held)?,
+                other => other?,
             }
             document_owner.recheck_pending()
         };

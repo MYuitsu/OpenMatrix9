@@ -2,6 +2,7 @@
 // Capability-scoped, synchronous read-only OCCT measurements. No native handle escapes.
 #include "brep_snapshot.hxx"
 #include <BRepAdaptor_Curve.hxx>
+#include <BRepAdaptor_Surface.hxx>
 #include <BRepAlgoAPI_Splitter.hxx>
 #include <BRepAlgoAPI_Common.hxx>
 #include <BRepBuilderAPI_GTransform.hxx>
@@ -12,8 +13,11 @@
 #include <BRepBuilderAPI_MakePolygon.hxx>
 #include <BRepBuilderAPI_MakeVertex.hxx>
 #include <BRepCheck_Analyzer.hxx>
+#include <BRepClass_FaceClassifier.hxx>
 #include <BRepExtrema_DistShapeShape.hxx>
 #include <BRepGProp.hxx>
+#include <BRepBndLib.hxx>
+#include <Bnd_Box.hxx>
 #include <BRepTools.hxx>
 #include <BRepTools_Modification.hxx>
 #include <BRepTools_Modifier.hxx>
@@ -26,6 +30,7 @@
 #include <Geom_Surface.hxx>
 #include <Geom_RectangularTrimmedSurface.hxx>
 #include <Geom2d_Curve.hxx>
+#include <Geom2dAPI_InterCurveCurve.hxx>
 #include <Geom2d_TrimmedCurve.hxx>
 #include <GCE2d_MakeSegment.hxx>
 #include <TColgp_Array2OfPnt.hxx>
@@ -33,11 +38,13 @@
 #include <Geom_Circle.hxx>
 #include <GProp_GProps.hxx>
 #include <IntCurvesFace_ShapeIntersector.hxx>
+#include <Precision.hxx>
 #include <Standard_Failure.hxx>
 #include <TColStd_Array1OfInteger.hxx>
 #include <TColStd_Array1OfReal.hxx>
 #include <TColgp_Array1OfPnt.hxx>
 #include <TopExp.hxx>
+#include <TopExp_Explorer.hxx>
 #include <TopTools_IndexedMapOfShape.hxx>
 #include <TopTools_IndexedDataMapOfShapeListOfShape.hxx>
 #include <TopTools_MapOfShape.hxx>
@@ -53,6 +60,7 @@
 #include <gp_Lin.hxx>
 #include <gp_Pnt2d.hxx>
 #include <gp_Vec.hxx>
+#include <gp_Vec2d.hxx>
 
 #include <algorithm>
 #include <cmath>
@@ -78,6 +86,54 @@ struct Om9MeasurePart {
 };
 
 namespace {
+// A complete periodic face can be evaluated in an unwrapped UV chart.
+// Partial-period trimmed faces keep their ordinary, non-wrapping boundary.
+struct PeriodicFaceChart {
+ double lo[2], hi[2], period[2];
+ explicit PeriodicFaceChart(const TopoDS_Face& face) : period{0.,0.} {
+  BRepTools::UVBounds(face,lo[0],hi[0],lo[1],hi[1]);
+  const Handle(Geom_Surface) surface=BRep_Tool::Surface(face);
+  if (surface.IsNull()) throw std::invalid_argument("periodic face: missing surface");
+  const bool periodic[2]={surface->IsUPeriodic(),surface->IsVPeriodic()};
+  const bool closed[2]={surface->IsUClosed(),surface->IsVClosed()};
+  double bounds[4]; surface->Bounds(bounds[0],bounds[1],bounds[2],bounds[3]);
+  for (int i=0;i<2;++i) {
+   if (!periodic[i] && !closed[i]) continue;
+   const double p=periodic[i] ? (i==0 ? surface->UPeriod() : surface->VPeriod()) : bounds[2*i+1]-bounds[2*i];
+   if (!std::isfinite(p) || p<=0. || std::abs((hi[i]-lo[i])-p)>std::max(Precision::PConfusion()*16.,p*1e-8)) continue;
+   if (!periodic[i]) {
+    // Closed non-periodic splines are only wrapped when the two sides also
+    // have matching first derivatives, so the seam represents one smooth chart.
+    bool smooth=true;
+    for (double fraction : {0.25,0.5,0.75}) {
+     const int other=1-i;
+     const double t=lo[other]+fraction*(hi[other]-lo[other]);
+     gp_Pnt a,b; gp_Vec au,av,bu,bv;
+     surface->D1(i==0 ? lo[0] : t, i==0 ? t : lo[1], a,au,av);
+     surface->D1(i==0 ? hi[0] : t, i==0 ? t : hi[1], b,bu,bv);
+     const double scale=std::max({1.,au.Magnitude(),av.Magnitude(),bu.Magnitude(),bv.Magnitude()});
+     if (a.Distance(b)>1e-7*scale || (au-bu).Magnitude()>1e-7*scale || (av-bv).Magnitude()>1e-7*scale) { smooth=false; break; }
+    }
+    if (!smooth) continue;
+   }
+   period[i]=p;
+  }
+ }
+ double wrap(double value, int axis) const {
+  const double p=period[axis];
+  if (!p) return value;
+  // Keep work bounded to one neighboring chart on either side.
+  if (value<lo[axis]-p || value>hi[axis]+p) throw std::invalid_argument("periodic face: UV exceeds adjacent chart");
+  const double result=lo[axis]+(value-lo[axis]-std::floor((value-lo[axis])/p)*p);
+  return result>=hi[axis] ? lo[axis] : result;
+ }
+ gp_Pnt2d wrap(const gp_Pnt2d& point) const { return gp_Pnt2d(wrap(point.X(),0),wrap(point.Y(),1)); }
+ bool on_seam(const gp_Pnt2d& point) const {
+  const double tol=Precision::PConfusion()*4.;
+  return (period[0] && (std::abs(point.X()-lo[0])<=tol || std::abs(point.X()-hi[0])<=tol)) ||
+         (period[1] && (std::abs(point.Y()-lo[1])<=tol || std::abs(point.Y()-hi[1])<=tol));
+ }
+};
 TopoDS_Shape read_measure_source(const char* source, size_t length) {
  if (!source || !length) throw std::invalid_argument("missing canonical measurement source");
  TopoDS_Shape shape; BRep_Builder builder;
@@ -494,6 +550,278 @@ extern "C" int om9_occt_brep_face_ray_hit(const Om9MeasurePart* target, int face
  } catch (...) { failure(message,capacity,"Unknown BRep face ray failure"); return 2; }
 }
 
+// The caller supplies a source-space ray and an identity part placement. The
+// returned UV is on the source face; the caller revalidates stamp and witness.
+extern "C" int om9_occt_brep_face_ray_frame(const Om9MeasurePart* target, int face_index,
+ const double* origin, const double* direction, double tolerance,
+ const double* triangle, double deflection, size_t max_nodes,
+ double* output, char* message, int capacity) {
+ try {
+  if (!target || target->kind!=0 || face_index<0 || !origin || !direction || !output ||
+      !std::isfinite(tolerance) || tolerance<=0.) throw std::invalid_argument("BRep face frame: invalid input");
+  for (int i=0;i<3;++i) if (!std::isfinite(origin[i]) || !std::isfinite(direction[i]))
+   throw std::invalid_argument("BRep face frame: non-finite ray");
+  const gp_Vec direction_vec(direction[0],direction[1],direction[2]);
+  if (direction_vec.SquareMagnitude()<=1e-24) throw std::invalid_argument("BRep face frame: zero direction");
+  const TopoDS_Shape source=read_measure_source(target->source,target->source_len);
+  TopTools_IndexedMapOfShape faces; TopExp::MapShapes(source,TopAbs_FACE,faces);
+  if (face_index>=faces.Extent()) throw std::invalid_argument("BRep face frame: stale face index");
+  if (triangle && resolve_source_face(faces,triangle,deflection+tolerance,tolerance,max_nodes)!=face_index)
+   throw std::invalid_argument("BRep face frame: witness does not match source face");
+  const TopoDS_Face face=TopoDS::Face(placed(faces.FindKey(face_index+1),target->matrix));
+  IntCurvesFace_ShapeIntersector intersection; intersection.Load(face,tolerance);
+  intersection.Perform(gp_Lin(gp_Pnt(origin[0],origin[1],origin[2]),gp_Dir(direction_vec)),0.,RealLast());
+  if (!intersection.IsDone()) throw std::runtime_error("BRep face frame intersection failed");
+  int best=0; double distance=RealLast();
+  for (int i=1;i<=intersection.NbPnt();++i) {
+   const double d=intersection.WParameter(i);
+   if (std::isfinite(d) && d>=0. && d<distance) { best=i; distance=d; }
+  }
+  if (!best) return 3;
+  const double u=intersection.UParameter(best), v=intersection.VParameter(best);
+  BRepAdaptor_Surface surface(face,true); gp_Pnt point; gp_Vec du,dv;
+  surface.D1(u,v,point,du,dv);
+  gp_Vec normal=du.Crossed(dv);
+  if (normal.SquareMagnitude()<=1e-24 || du.SquareMagnitude()<=1e-24)
+   throw std::invalid_argument("BRep face frame: singular surface");
+  du.Normalize(); normal.Normalize();
+  if (face.Orientation()==TopAbs_REVERSED) normal.Reverse();
+  const double values[11]={point.X(),point.Y(),point.Z(),u,v,du.X(),du.Y(),du.Z(),normal.X(),normal.Y(),normal.Z()};
+  for (int i=0;i<11;++i) { if (!std::isfinite(values[i])) throw std::runtime_error("BRep face frame: non-finite output"); output[i]=values[i]; }
+  return 0;
+ } catch (const Standard_Failure& e) { failure(message,capacity,e.GetMessageString()); return 2;
+ } catch (const std::exception& e) { failure(message,capacity,e.what()); return 1;
+ } catch (...) { failure(message,capacity,"Unknown BRep face frame failure"); return 2; }
+}
+
+// Resolve an unambiguous interior point of a trimmed source face and return
+// its source UV and frame. Boundary and multiple solutions are not guessed.
+extern "C" int om9_occt_brep_face_point_frame(const Om9MeasurePart* target, int face_index,
+ const double* point_xyz, double tolerance, const double* triangle, double deflection,
+ size_t max_nodes, double* output, char* message, int capacity) {
+ try {
+  if (!target || target->kind!=0 || face_index<0 || !point_xyz || !output || !std::isfinite(tolerance) || tolerance<=0.)
+   throw std::invalid_argument("BRep point frame: invalid input");
+  for (int i=0;i<3;++i) if (!std::isfinite(point_xyz[i])) throw std::invalid_argument("BRep point frame: non-finite point");
+  const TopoDS_Shape source=read_measure_source(target->source,target->source_len);
+  TopTools_IndexedMapOfShape faces; TopExp::MapShapes(source,TopAbs_FACE,faces);
+  if (size_t(faces.Extent())>max_nodes || face_index>=faces.Extent()) throw std::invalid_argument("BRep point frame: stale face");
+  if (triangle && resolve_source_face(faces,triangle,deflection+tolerance,tolerance,max_nodes)!=face_index)
+   throw std::invalid_argument("BRep point frame: witness does not match source face");
+  const TopoDS_Face face=TopoDS::Face(faces(face_index+1));
+  const TopoDS_Shape vertex=BRepBuilderAPI_MakeVertex(gp_Pnt(point_xyz[0],point_xyz[1],point_xyz[2])).Shape();
+  BRepExtrema_DistShapeShape closest(vertex,face); closest.Perform();
+  if (!closest.IsDone() || closest.NbSolution()<1 || !std::isfinite(closest.Value()))
+   throw std::runtime_error("BRep point frame: closest point failed");
+  if (closest.Value()>tolerance || closest.NbSolution()!=1) return 3;
+  double u=0.,v=0.;
+  if (closest.SupportTypeShape2(1)==BRepExtrema_IsInFace) {
+   closest.ParOnFaceS2(1,u,v);
+  } else if (closest.SupportTypeShape2(1)==BRepExtrema_IsOnEdge) {
+   const TopoDS_Shape support=closest.SupportOnShape2(1);
+   if (support.ShapeType()!=TopAbs_EDGE) return 3;
+   const TopoDS_Edge edge=TopoDS::Edge(support);
+   const PeriodicFaceChart chart(face);
+   if ((!chart.period[0] && !chart.period[1]) || !BRep_Tool::IsClosed(edge,face)) return 3;
+   double first=0.,last=0.,parameter=0.;
+   const Handle(Geom2d_Curve) curve=BRep_Tool::CurveOnSurface(edge,face,first,last);
+   if (curve.IsNull() || !std::isfinite(first) || !std::isfinite(last)) return 3;
+   closest.ParOnEdgeS2(1,parameter);
+   if (!std::isfinite(parameter) || parameter<=first+Precision::PConfusion() || parameter>=last-Precision::PConfusion()) return 3;
+   const gp_Pnt2d uv=curve->Value(parameter);
+   if (!chart.on_seam(uv)) return 3;
+   u=uv.X(); v=uv.Y();
+  } else return 3;
+  BRepAdaptor_Surface surface(face,true); gp_Pnt point; gp_Vec du,dv; surface.D1(u,v,point,du,dv);
+  gp_Vec normal=du.Crossed(dv);
+  if (normal.SquareMagnitude()<=1e-24 || du.SquareMagnitude()<=1e-24)
+   throw std::invalid_argument("BRep point frame: singular surface");
+  du.Normalize(); normal.Normalize(); if (face.Orientation()==TopAbs_REVERSED) normal.Reverse();
+  const double values[11]={point.X(),point.Y(),point.Z(),u,v,du.X(),du.Y(),du.Z(),normal.X(),normal.Y(),normal.Z()};
+  for (int i=0;i<11;++i) { if (!std::isfinite(values[i])) throw std::runtime_error("BRep point frame: non-finite output"); output[i]=values[i]; }
+  return 0;
+ } catch (const Standard_Failure& e) { failure(message,capacity,e.GetMessageString()); return 2;
+ } catch (const std::exception& e) { failure(message,capacity,e.what()); return 1;
+ } catch (...) { failure(message,capacity,"Unknown BRep point frame failure"); return 2; }
+}
+
+// Resolve source UV against the named trimmed face; no display approximation or
+// native handle escapes this call. UV outside material (including holes) misses.
+extern "C" int om9_occt_brep_face_uv_frame(const Om9MeasurePart* target, int face_index,
+ const double* uv, double tolerance, size_t max_nodes, double* output, char* message, int capacity) {
+ try {
+  if (!target || target->kind!=0 || face_index<0 || !uv || !output || !std::isfinite(uv[0]) || !std::isfinite(uv[1]) ||
+      !std::isfinite(tolerance) || tolerance<=0.) throw std::invalid_argument("BRep UV frame: invalid input");
+  const TopoDS_Shape source=read_measure_source(target->source,target->source_len);
+  TopTools_IndexedMapOfShape faces; TopExp::MapShapes(source,TopAbs_FACE,faces);
+  if (size_t(faces.Extent())>max_nodes || face_index>=faces.Extent()) throw std::invalid_argument("BRep UV frame: stale face");
+  const TopoDS_Face face=TopoDS::Face(faces(face_index+1));
+  BRepClass_FaceClassifier classifier(face,gp_Pnt2d(uv[0],uv[1]),Precision::PConfusion());
+  if (classifier.State()!=TopAbs_IN && classifier.State()!=TopAbs_ON) return 3;
+  BRepAdaptor_Surface surface(face,true); gp_Pnt point; gp_Vec du,dv; surface.D1(uv[0],uv[1],point,du,dv);
+  gp_Vec normal=du.Crossed(dv);
+  if (normal.SquareMagnitude()<=1e-24 || du.SquareMagnitude()<=1e-24)
+   throw std::invalid_argument("BRep UV frame: singular surface");
+  du.Normalize(); normal.Normalize(); if (face.Orientation()==TopAbs_REVERSED) normal.Reverse();
+  const double values[11]={point.X(),point.Y(),point.Z(),uv[0],uv[1],du.X(),du.Y(),du.Z(),normal.X(),normal.Y(),normal.Z()};
+  for (int i=0;i<11;++i) { if (!std::isfinite(values[i])) throw std::runtime_error("BRep UV frame: non-finite output"); output[i]=values[i]; }
+  return 0;
+ } catch (const Standard_Failure& e) { failure(message,capacity,e.GetMessageString()); return 2;
+ } catch (const std::exception& e) { failure(message,capacity,e.what()); return 1;
+ } catch (...) { failure(message,capacity,"Unknown BRep UV frame failure"); return 2; }
+}
+
+// Generate a bounded UV grid on one source face, preserving its trim and orientation.
+extern "C" int om9_occt_brep_face_uv_grid(const Om9MeasurePart* target, int face_index,
+ size_t grid, const double* single_uv, size_t max_nodes, double* output, size_t* count,
+ char* message, int capacity) {
+ try {
+  if (!target || target->kind!=0 || face_index<0 || grid==0 || grid>10 || !single_uv || !output || !count || grid*grid>max_nodes)
+   throw std::invalid_argument("BRep UV grid: invalid input");
+  const TopoDS_Shape source=read_measure_source(target->source,target->source_len);
+  TopTools_IndexedMapOfShape faces; TopExp::MapShapes(source,TopAbs_FACE,faces);
+  if (size_t(faces.Extent())>max_nodes || face_index>=faces.Extent()) throw std::invalid_argument("BRep UV grid: stale face");
+  const TopoDS_Face face=TopoDS::Face(faces(face_index+1));
+  double umin,umax,vmin,vmax; BRepTools::UVBounds(face,umin,umax,vmin,vmax);
+  if (!std::isfinite(umin) || !std::isfinite(umax) || !std::isfinite(vmin) || !std::isfinite(vmax) || !(umin<umax) || !(vmin<vmax))
+   throw std::invalid_argument("BRep UV grid: invalid bounds");
+  BRepAdaptor_Surface surface(face,true); *count=0;
+  for (size_t i=0;i<grid;++i) for (size_t j=0;j<grid;++j) {
+   const double u=grid==1 ? single_uv[0] : umin+(umax-umin)*double(i+1)/double(grid+1);
+   const double v=grid==1 ? single_uv[1] : vmin+(vmax-vmin)*double(j+1)/double(grid+1);
+   if (!std::isfinite(u) || !std::isfinite(v)) throw std::invalid_argument("BRep UV grid: invalid UV");
+   BRepClass_FaceClassifier classifier(face,gp_Pnt2d(u,v),Precision::PConfusion());
+   if (classifier.State()!=TopAbs_IN && classifier.State()!=TopAbs_ON) continue;
+   gp_Pnt point; gp_Vec du,dv; surface.D1(u,v,point,du,dv); gp_Vec normal=du.Crossed(dv);
+   if (normal.SquareMagnitude()<=1e-24 || du.SquareMagnitude()<=1e-24) throw std::invalid_argument("BRep UV grid: singular surface");
+   du.Normalize(); normal.Normalize(); if (face.Orientation()==TopAbs_REVERSED) normal.Reverse();
+   const double values[11]={point.X(),point.Y(),point.Z(),u,v,du.X(),du.Y(),du.Z(),normal.X(),normal.Y(),normal.Z()};
+   for (int k=0;k<11;++k) { if (!std::isfinite(values[k])) throw std::runtime_error("BRep UV grid: invalid output"); output[11*(*count)+k]=values[k]; }
+   ++*count;
+  }
+  return 0;
+ } catch (const Standard_Failure& e) { failure(message,capacity,e.GetMessageString()); return 2;
+ } catch (const std::exception& e) { failure(message,capacity,e.what()); return 1;
+ } catch (...) { failure(message,capacity,"Unknown BRep UV grid failure"); return 2; }
+}
+
+// Evaluate a bounded set of UVs on one immutable source face. Derivatives
+// retain parameter scale; normals follow the orientation of the source face.
+extern "C" int om9_occt_brep_face_uv_derivatives(const Om9MeasurePart* target, int face_index,
+ const double* uvs, size_t count, size_t max_nodes, double* output, char* message, int capacity) {
+ try {
+  if (!target || target->kind!=0 || face_index<0 || !uvs || !output || count==0 || count>max_nodes)
+   throw std::invalid_argument("BRep UV derivatives: invalid input");
+  const TopoDS_Shape source=read_measure_source(target->source,target->source_len);
+  TopTools_IndexedMapOfShape faces; TopExp::MapShapes(source,TopAbs_FACE,faces);
+  if (size_t(faces.Extent())>max_nodes || face_index>=faces.Extent())
+   throw std::invalid_argument("BRep UV derivatives: stale face");
+  const TopoDS_Face face=TopoDS::Face(faces(face_index+1));
+  BRepAdaptor_Surface surface(face,true);
+  const PeriodicFaceChart chart(face);
+  for (size_t i=0;i<count;++i) {
+   if (!std::isfinite(uvs[2*i]) || !std::isfinite(uvs[2*i+1])) throw std::invalid_argument("BRep UV derivatives: non-finite UV");
+   const gp_Pnt2d uv=chart.wrap(gp_Pnt2d(uvs[2*i],uvs[2*i+1]));
+   const double u=uv.X(),v=uv.Y();
+   BRepClass_FaceClassifier classifier(face,uv,Precision::PConfusion());
+   if (classifier.State()!=TopAbs_IN && classifier.State()!=TopAbs_ON) return 3;
+   gp_Pnt point; gp_Vec du,dv; surface.D1(u,v,point,du,dv);
+   gp_Vec normal=du.Crossed(dv);
+   if (normal.SquareMagnitude()<=1e-24 || du.SquareMagnitude()<=1e-24 || dv.SquareMagnitude()<=1e-24)
+    throw std::invalid_argument("BRep UV derivatives: singular surface");
+   normal.Normalize(); if (face.Orientation()==TopAbs_REVERSED) normal.Reverse();
+   const double values[12]={point.X(),point.Y(),point.Z(),du.X(),du.Y(),du.Z(),
+    dv.X(),dv.Y(),dv.Z(),normal.X(),normal.Y(),normal.Z()};
+   for (int j=0;j<12;++j) { if (!std::isfinite(values[j])) throw std::runtime_error("BRep UV derivatives: non-finite output"); output[12*i+j]=values[j]; }
+  }
+  return 0;
+ } catch (const Standard_Failure& e) { failure(message,capacity,e.GetMessageString()); return 2;
+ } catch (const std::exception& e) { failure(message,capacity,e.what()); return 1;
+ } catch (...) { failure(message,capacity,"Unknown BRep UV derivatives failure"); return 2; }
+}
+
+// Reject a UV triangle if it crosses/touches a face boundary or encloses any
+// boundary component. The source face, not a display tessellation, owns trim.
+extern "C" int om9_occt_brep_face_uv_triangles(const Om9MeasurePart* target, int face_index,
+ const double* triangles, size_t count, size_t max_nodes, char* message, int capacity) {
+ try {
+  if (!target || target->kind!=0 || face_index<0 || !triangles || count==0 || count>max_nodes)
+   throw std::invalid_argument("BRep UV triangles: invalid input");
+  const TopoDS_Shape source=read_measure_source(target->source,target->source_len);
+  TopTools_IndexedMapOfShape faces; TopExp::MapShapes(source,TopAbs_FACE,faces);
+  if (size_t(faces.Extent())>max_nodes || face_index>=faces.Extent())
+   throw std::invalid_argument("BRep UV triangles: stale face");
+  TopoDS_Face face=TopoDS::Face(faces(face_index+1));
+  face.Orientation(TopAbs_FORWARD);
+  const PeriodicFaceChart chart(face);
+  std::vector<Handle(Geom2d_Curve)> boundaries;
+  std::vector<gp_Pnt2d> witnesses;
+  for (TopExp_Explorer it(face,TopAbs_EDGE);it.More();it.Next()) {
+   const TopoDS_Edge edge=TopoDS::Edge(it.Current());
+   // On a full periodic chart a seam is an identification, not a trim.
+   if (BRep_Tool::IsClosed(edge,face) && (chart.period[0] || chart.period[1])) continue;
+   // Degenerate 3D edges (sphere poles) still delimit the UV face when
+   // their pcurve is available. The usual curve checks reject contact.
+   double first=0.,last=0.; const Handle(Geom2d_Curve) curve=BRep_Tool::CurveOnSurface(edge,face,first,last);
+   if (curve.IsNull() || !std::isfinite(first) || !std::isfinite(last) || !(first<last))
+    throw std::invalid_argument("BRep UV triangles: invalid trim curve");
+   const Handle(Geom2d_Curve) trimmed=new Geom2d_TrimmedCurve(curve,first,last);
+   for (int u=chart.period[0] ? -1 : 0;u<=(chart.period[0] ? 1 : 0);++u)
+    for (int v=chart.period[1] ? -1 : 0;v<=(chart.period[1] ? 1 : 0);++v) {
+     const gp_Vec2d delta(u*chart.period[0],v*chart.period[1]);
+     const Handle(Geom2d_Curve) shifted=Handle(Geom2d_Curve)::DownCast(trimmed->Translated(delta));
+     if (shifted.IsNull()) throw std::runtime_error("BRep UV triangles: shifted trim curve");
+     boundaries.push_back(shifted);
+     witnesses.push_back(shifted->Value(first));
+     if (boundaries.size()>max_nodes) throw std::invalid_argument("BRep UV triangles: edge budget");
+    }
+  }
+  if ((boundaries.empty() && !(chart.period[0] && chart.period[1])) || boundaries.size()>1000000/count/3)
+   throw std::invalid_argument("BRep UV triangles: verification budget");
+  const double tolerance=Precision::PConfusion();
+  const auto cross=[](const gp_Pnt2d& a,const gp_Pnt2d& b,const gp_Pnt2d& c) {
+   return (b.X()-a.X())*(c.Y()-a.Y())-(b.Y()-a.Y())*(c.X()-a.X());
+  };
+  for (size_t i=0;i<count;++i) {
+   gp_Pnt2d p[3];
+   for (size_t j=0;j<3;++j) {
+    const double u=triangles[6*i+2*j],v=triangles[6*i+2*j+1];
+    if (!std::isfinite(u) || !std::isfinite(v)) throw std::invalid_argument("BRep UV triangles: invalid UV");
+    p[j]=gp_Pnt2d(u,v);
+    const gp_Pnt2d wrapped=chart.wrap(p[j]);
+    BRepClass_FaceClassifier classifier(face,wrapped,tolerance);
+    if (classifier.State()!=TopAbs_IN && !(classifier.State()==TopAbs_ON && chart.on_seam(wrapped))) return 3;
+   }
+   for (int axis=0;axis<2;++axis) if (chart.period[axis]) {
+    const auto coordinate=[axis](const gp_Pnt2d& pt) { return axis==0 ? pt.X() : pt.Y(); };
+    const double mn=std::min({coordinate(p[0]),coordinate(p[1]),coordinate(p[2])});
+    const double mx=std::max({coordinate(p[0]),coordinate(p[1]),coordinate(p[2])});
+    if (mx-mn>=chart.period[axis]*0.5) return 3;
+   }
+   for (int j=0;j<3;++j) {
+    if (p[j].Distance(p[(j+1)%3])<=tolerance) continue;
+    GCE2d_MakeSegment maker(p[j],p[(j+1)%3]);
+    if (!maker.IsDone()) throw std::invalid_argument("BRep UV triangles: invalid segment");
+    for (const auto& boundary:boundaries) {
+     Geom2dAPI_InterCurveCurve intersection(maker.Value(),boundary,tolerance);
+     if (!intersection.Intersector().IsDone()) throw std::runtime_error("BRep UV triangles: intersection failed");
+     if (intersection.NbPoints()>0 || intersection.NbSegments()>0) return 3;
+    }
+   }
+   const double area=cross(p[0],p[1],p[2]);
+   if (!std::isfinite(area)) throw std::invalid_argument("BRep UV triangles: invalid area");
+   if (std::abs(area)>tolerance*tolerance) for (const auto& q:witnesses) {
+    const double a=cross(p[0],p[1],q),b=cross(p[1],p[2],q),c=cross(p[2],p[0],q);
+    if ((a>=-tolerance && b>=-tolerance && c>=-tolerance) ||
+        (a<=tolerance && b<=tolerance && c<=tolerance)) return 3;
+   }
+  }
+  return 0;
+ } catch (const Standard_Failure& e) { failure(message,capacity,e.GetMessageString()); return 2;
+ } catch (const std::exception& e) { failure(message,capacity,e.what()); return 1;
+ } catch (...) { failure(message,capacity,"Unknown BRep UV triangles failure"); return 2; }
+}
+
 // One immutable source reconstruction per bounded group; no native handle
 // escapes the call. Outputs are in the same order as the supplied face indices.
 extern "C" int om9_occt_brep_face_ray_hits(const Om9MeasurePart* target,
@@ -759,6 +1087,25 @@ extern "C" int om9_occt_split_boundary_component(const char* source, size_t leng
  } catch (const Standard_Failure& e) { failure(message,capacity,e.GetMessageString()); return 2;
  } catch (const std::exception& e) { failure(message,capacity,e.what()); return 1;
  } catch (...) { failure(message,capacity,"Unknown split boundary component failure"); return 2; }
+}
+
+// Tight source-curve bounds without using a tessellated display object.
+extern "C" int om9_occt_curve_source_bounds(const Om9MeasurePart* parts, size_t count,
+ size_t max_nodes, double* output, char* message, int capacity) {
+ try {
+  if (!parts || !output || !count || count>max_nodes) throw std::invalid_argument("curve bounds: invalid input");
+  Bnd_Box box;
+  for (size_t i=0;i<count;++i) {
+   if (parts[i].kind<2 || parts[i].kind>4) throw std::invalid_argument("curve bounds: invalid part");
+   BRepBndLib::AddOptimal(part(parts[i]),box,false,false);
+  }
+  if (box.IsVoid() || box.IsOpen()) throw std::runtime_error("curve bounds: empty or unbounded");
+  box.Get(output[0],output[1],output[2],output[3],output[4],output[5]);
+  for (int i=0;i<6;++i) if (!std::isfinite(output[i])) throw std::runtime_error("curve bounds: non-finite");
+  return 0;
+ } catch (const Standard_Failure& e) { failure(message,capacity,e.GetMessageString()); return 2;
+ } catch (const std::exception& e) { failure(message,capacity,e.what()); return 1;
+ } catch (...) { failure(message,capacity,"Unknown curve bounds failure"); return 2; }
 }
 
 extern "C" int om9_occt_measure_distance(const Om9MeasurePart* a,size_t ac,

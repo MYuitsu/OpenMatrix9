@@ -2062,6 +2062,7 @@ dependencies = [
  "om9-render",
  "om9-scene",
  "om9-sdk",
+ "pollster 0.4.0",
  "raw-window-handle",
  "resvg",
  "serde",
@@ -2104,6 +2105,7 @@ dependencies = [
 name = "om9-exchange"
 version = "0.1.0"
 dependencies = [
+ "crc32fast",
  "om9-archive",
  "om9-core",
  "om9-native-owner",

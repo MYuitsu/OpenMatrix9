@@ -10,6 +10,7 @@ use std::collections::BTreeSet;
 pub(super) struct ToolHost {
     pub(super) active: BTreeSet<ToolPanel>,
     pub(super) reveal: BTreeSet<ToolPanel>,
+    pub(super) dock_reveal: Option<(ToolPanel, u8)>,
     pub(super) drawn: BTreeSet<ToolPanel>,
 }
 
@@ -17,6 +18,13 @@ impl MatrixApp {
     pub(super) fn sync_tools(&mut self) {
         use ToolPanel::*;
         self.sync_ring_rail_toolbar();
+        if self.object_browser_open && !self.controller.gem_placement_session()
+            .is_some_and(|session| session.tool == GemPlacementTool::OnCurve) {
+            self.object_browser_open = false;
+            self.object_browser_preview = None;
+            self.object_browser_selected = None;
+            self.object_browser_items.clear();
+        }
         let c = &self.controller;
         let builder = if self.builder_ui.rail_toolbar.is_some() {
             Some(Builder(BuilderKind::RingRail))
@@ -55,7 +63,8 @@ impl MatrixApp {
                 .filter(|s| {
                     matches!(
                         s.tool,
-                        GemPlacementTool::OnCurve | GemPlacementTool::OnSurface
+                        GemPlacementTool::OnCurve | GemPlacementTool::OnCurveAdvanced | GemPlacementTool::OnCurveMulti | GemPlacementTool::OnSurface | GemPlacementTool::CountOnCurve | GemPlacementTool::ListOnCurve
+                            | GemPlacementTool::Profile | GemPlacementTool::Guides | GemPlacementTool::Follow | GemPlacementTool::Flow | GemPlacementTool::Splop
                     )
                 })
                 .map(|s| Placement(s.tool)),
@@ -66,7 +75,12 @@ impl MatrixApp {
             c.gem_edits_session().and_then(|s| match s.tool {
                 GemEditsTool::Map => Some(GemMap),
                 GemEditsTool::Reporter => Some(GemReport),
-                _ => None,
+                GemEditsTool::History => Some(GemHistory),
+                GemEditsTool::Links => Some(GemLinks),
+                GemEditsTool::Match => Some(GemMatch),
+                GemEditsTool::SaveStyle | GemEditsTool::LoadStyle => Some(GemStyle),
+                GemEditsTool::Update => Some(GemUpdate),
+                GemEditsTool::Control => Some(GemControl),
             }),
             self.history_window.then_some(History),
             self.builder_style_window.then_some(Styles),
@@ -74,6 +88,7 @@ impl MatrixApp {
             self.health_panel_open.then_some(Health),
             self.addons_ui.open.then_some(Addons),
             self.gumball_settings_open.then_some(Gumball),
+            self.object_browser_open.then_some(ObjectBrowser),
             self.project_manager_open.then_some(ProjectManager),
             (self.project_manager_open && self.project_draft.is_some()).then_some(ProjectDetails),
             (self.builder_ui.rail_library_open && c.ring_rail_is_open()).then_some(RailShapes),
@@ -150,8 +165,13 @@ impl MatrixApp {
             Properties => {
                 self.controller.gem_properties_close();
             }
-            GemMap | GemReport => {
+            GemMap | GemReport | GemHistory | GemLinks | GemMatch | GemStyle | GemUpdate | GemControl => {
                 self.controller.gem_edits_cancel();
+            }
+            ObjectBrowser => {
+                self.object_browser_open = false;
+                self.object_browser_preview = None;
+                self.object_browser_selected = None;
             }
             Metal => {
                 self.controller.close_metal_panel();
@@ -214,7 +234,8 @@ impl MatrixApp {
             Pave(_) => self.gem_pave_panel_ui(ui),
             Cutter(_) => self.gem_cutters_panel_ui(ui),
             Row(_) => self.row_cutters_panel_ui(ui),
-            GemMap | GemReport => self.gem_edits_panel_ui(ui),
+            GemMap | GemReport | GemHistory | GemLinks | GemMatch | GemStyle | GemUpdate | GemControl => self.gem_edits_panel_ui(ui),
+            ObjectBrowser => self.object_browser_panel_ui(ui),
             Builder(_) | HostedBuilder | Metal => self.builder_slot_ui(ui),
             Health => self.health_panel_ui(ui),
             History => self.history_panel_ui(ui),
@@ -248,6 +269,13 @@ impl MatrixApp {
                 | ToolPanel::Properties
                 | ToolPanel::GemMap
                 | ToolPanel::GemReport
+                | ToolPanel::GemHistory
+                | ToolPanel::GemLinks
+                | ToolPanel::GemMatch
+                | ToolPanel::GemStyle
+                | ToolPanel::GemUpdate
+                | ToolPanel::GemControl
+                | ToolPanel::ObjectBrowser
                 | ToolPanel::F6
         );
         let id = SectionId::Tool(tool);
@@ -303,9 +331,42 @@ impl MatrixApp {
                     if let Some(column) = ColumnSide::from_dock_side(side) {
                         self.panel_bars.push((id, column, bar.rect));
                     }
+                    // A fast drag can move and release between two frames. egui
+                    // does not emit drag_started in that case, so retain the
+                    // press on this particular title until the release arrives.
+                    let press_id = egui::Id::new(("om9-tool-quick-drag", id.key()));
+                    let press = ui.input(|input| input.events.iter().find_map(|event| match event {
+                        egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed: true, .. } => Some(*pos),
+                        _ => None,
+                    }));
+                    if let Some(origin) = press.filter(|pos| bar.rect.contains(*pos) && ui.clip_rect().contains(*pos)
+                        && ui.ctx().layer_id_at(*pos) == Some(ui.layer_id())) {
+                        ui.data_mut(|data| data.insert_temp(press_id, origin));
+                    }
+                    if ui.input(|input| input.key_pressed(egui::Key::Escape)) {
+                        ui.data_mut(|data| { data.remove_temp::<egui::Pos2>(press_id); });
+                    }
+                    let quick_drag = if ui.input(|input| input.pointer.primary_released()) {
+                        let origin = ui.data_mut(|data| data.remove_temp::<egui::Pos2>(press_id));
+                        let end = ui.input(|input| input.pointer.interact_pos());
+                        let one_frame = ui.input(|input| {
+                            let mut start = None;
+                            for event in &input.events {
+                                if let egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, .. } = event {
+                                    if *pressed { start = Some(*pos); }
+                                    else if !pressed && start.is_some_and(|point: egui::Pos2| point.distance(*pos) > 6.) { return start; }
+                                }
+                            }
+                            None
+                        }).is_some_and(|pos| bar.rect.contains(pos) && ui.clip_rect().contains(pos)
+                            && ui.ctx().layer_id_at(pos) == Some(ui.layer_id()));
+                        self.section_drag().is_none() && (one_frame || origin.zip(end).is_some_and(|(a, b)| a.distance(b) > 6.))
+                    } else { false };
                     if bar.drag_started() {
+                        ui.data_mut(|data| { data.remove_temp::<egui::Pos2>(press_id); });
                         self.begin_section_drag(id);
                     }
+                    if quick_drag { self.begin_section_drag(id); }
                     if bar.clicked() {
                         self.toggle_menu_section(id);
                     }

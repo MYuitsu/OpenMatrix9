@@ -800,10 +800,13 @@ pub struct CacheEntry {
     /// Generation and geometry revision of each output, in output order.
     #[serde(default)]
     pub output_revisions: Vec<(u64, u64)>,
+    /// Attribute revisions protect metadata used by placement producers.
+    #[serde(default)]
+    pub output_attributes: Vec<u64>,
     pub sha256: [u8; 32],
 }
 
-const OUTPUT_HASH_VERSION: u8 = 1;
+const OUTPUT_HASH_VERSION: u8 = 4;
 
 /// Content hash of feature geometry in output order. B-rep display is derived;
 /// authored mesh geometry remains part of its own source hash.
@@ -814,6 +817,16 @@ pub fn output_hash(document: &Document, outputs: &[ObjectId]) -> Result<[u8; 32]
             .entities
             .get(id)
             .ok_or(Error::Missing("cache output"))?;
+        entity.placement.validate()?;
+        for value in entity.placement.0.into_iter().flatten() { hasher.update(value.to_le_bytes()); }
+        for slot in [crate::model::GEM_PAVE_FRAME_SLOT, crate::model::GEM_PAVE_PRONG_SLOT] {
+            if let Some(extension) = entity.extension(slot) {
+                hasher.update([1]);
+                hasher.update(extension.version.to_le_bytes());
+                hasher.update((extension.payload.len() as u64).to_le_bytes());
+                hasher.update(extension.payload.as_bytes());
+            } else { hasher.update([0]); }
+        }
         match &entity.geometry {
             crate::geometry::Geometry::Brep(brep) => {
                 let (source, topology) = brep.canonical_fingerprints();
@@ -888,6 +901,7 @@ impl RecomputeCache {
             || entry.parameters != recipe.parameters
             || entry.outputs != recipe.outputs
             || entry.output_revisions.len() != entry.outputs.len()
+            || entry.output_attributes.len() != entry.outputs.len()
         {
             return false;
         }
@@ -904,9 +918,10 @@ impl RecomputeCache {
             && entry
                 .outputs
                 .iter()
-                .zip(&entry.output_revisions)
-                .all(|(id, &(generation, revision))| document.entities.get(id)
-                    .is_some_and(|entity| entity.generation == generation && entity.geometry_revision == revision))
+                .zip(&entry.output_revisions).zip(&entry.output_attributes)
+                .all(|((id, &(generation, revision)), &attributes)| document.entities.get(id)
+                    .is_some_and(|entity| entity.generation == generation && entity.geometry_revision == revision
+                        && entity.attributes_revision == attributes))
     }
     /// Record a successful build. Fails when an output disappeared, so the cache can never
     /// claim a result the document does not hold.
@@ -919,6 +934,8 @@ impl RecomputeCache {
             let entity = document.entities.get(id).ok_or(Error::Missing("cache output"))?;
             Ok((entity.generation, entity.geometry_revision))
         }).collect::<Result<Vec<_>>>()?;
+        let output_attributes = recipe.outputs.iter().map(|id| document.entities.get(id)
+            .map(|entity| entity.attributes_revision).ok_or(Error::Missing("cache output"))).collect::<Result<Vec<_>>>()?;
         self.entries.insert(
             recipe.id,
             CacheEntry {
@@ -929,6 +946,7 @@ impl RecomputeCache {
                 inputs: recipe.inputs.iter().map(|input| input.source).collect(),
                 outputs: recipe.outputs.clone(),
                 output_revisions,
+                output_attributes,
                 sha256,
             },
         );
@@ -1142,6 +1160,8 @@ pub struct RebuildRequest {
     pub parameters: Options,
     pub inputs: Vec<InputSnapshot>,
     pub outputs: Vec<ObjectId>,
+    /// Present for placement-only producers which preserve an existing body.
+    pub output_snapshot: Option<Box<Entity>>,
 }
 
 /// One rebuilt output. The producer names the object, never a new identity: a rebuild
@@ -1150,6 +1170,13 @@ pub struct RebuildRequest {
 pub struct RebuiltOutput {
     pub object: ObjectId,
     pub geometry: Geometry,
+    /// If present, replace the object's placement in the same rebuild transaction.
+    /// Existing geometry-only producers leave this as `None`.
+    pub placement: Option<Transform>,
+    /// Updated Pavé-relative pose, when this feature drives a Pavé child.
+    pub pave_frame: Option<crate::gem_pave::PaveGemFrame>,
+    /// Replacement gem attributes, retaining the output's own GemId.
+    pub gem_record: Option<crate::gem::GemRecord>,
 }
 
 /// The semantic names one producer publishes for one rebuilt output. The revision is
@@ -1247,6 +1274,11 @@ fn rebuild_request(document: &Document, recipe: &Recipe) -> Result<RebuildReques
             entity: entity.clone(),
         });
     }
+    let output_snapshot = if matches!(recipe.command.as_str(), crate::gem_placement::GEM_CONTROL_HISTORY_COMMAND | crate::gem_pave::PAVE_PRONG_HISTORY_COMMAND
+        | crate::producers::GEM_FLOW_HISTORY_COMMAND | crate::producers::GEM_FLOW_SETTING_HISTORY_COMMAND) {
+        if recipe.outputs.len() != 1 { return Err(Error::Invalid("placement history output")); }
+        Some(Box::new(document.entities.get(&recipe.outputs[0]).ok_or(Error::Missing("feature output"))?.clone()))
+    } else { None };
     Ok(RebuildRequest {
         recipe: recipe.id,
         command: recipe.command.clone(),
@@ -1254,6 +1286,7 @@ fn rebuild_request(document: &Document, recipe: &Recipe) -> Result<RebuildReques
         parameters: recipe.parameters.clone(),
         inputs,
         outputs: recipe.outputs.clone(),
+        output_snapshot,
     })
 }
 
@@ -1392,11 +1425,33 @@ pub(crate) fn recompute_with(
             .map(|input| document.stamp(input.source.object))
             .collect::<Result<_>>()?;
         for output in &built {
+            if let Some(placement) = output.placement { placement.validate()?; }
+            let pave_frame = output.pave_frame.as_ref().map(|frame| frame.to_extension()).transpose()?;
+            if output.gem_record.as_ref().is_some_and(|record| record.gem_id.object() != output.object) {
+                return Err(Error::Invalid("rebuilt gem identity"));
+            }
+            let gem_record = output.gem_record.as_ref().map(|record| record.as_extension()).transpose()?;
             let entity = document
                 .entities
                 .get_mut(&output.object)
                 .ok_or(Error::Missing("feature output"))?;
+            if output.pave_frame.as_ref().is_some_and(|frame|
+                frame.recorded != output.placement.unwrap_or(entity.placement)) {
+                return Err(Error::Invalid("rebuilt pave frame placement"));
+            }
             entity.geometry = output.geometry.clone();
+            if let Some(placement) = output.placement { entity.placement = placement; }
+            let attributes_changed = pave_frame.is_some() || gem_record.is_some();
+            if let Some(frame) = pave_frame {
+                entity.extensions.insert(crate::model::GEM_PAVE_FRAME_SLOT.to_owned(), frame);
+            }
+            if let Some(record) = gem_record {
+                entity.extensions.insert(crate::model::GEM_EXTENSION_SLOT.to_owned(), record);
+            }
+            if attributes_changed {
+                entity.attributes_revision = entity.attributes_revision.checked_add(1)
+                    .ok_or(Error::Overflow("rebuild attributes revision"))?;
+            }
             entity.geometry_revision = entity
                 .geometry_revision
                 .checked_add(1)

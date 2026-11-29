@@ -109,7 +109,7 @@ pub(super) fn measure_metal_source_volume_with_count(
 }
 
 #[cfg(feature = "occt-brep")]
-fn measure_metal_leaf_admitted(entity: &Entity, placement: Transform, limits: &om9_core::budget::Limits,
+pub(super) fn measure_metal_leaf_admitted(entity: &Entity, placement: Transform, limits: &om9_core::budget::Limits,
     cancel: &om9_core::transaction::Cancellation, admit: &mut dyn FnMut(u64, u64) -> Result<()>) -> Result<f64> {
     let Geometry::Brep(brep) = &entity.geometry else {
         return Err(Error::Invalid("metal weights need closed BRep solids"));

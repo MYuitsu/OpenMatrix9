@@ -22,7 +22,7 @@ mod topology_capture;
 mod source_signatures;
 pub(crate) mod intermediate;
 pub use source_signatures::{SourceSignature, source_signatures};
-pub use topology_capture::{BoundSourceSignature, CapturedTopologySnapshot, NamedTopologySnapshot, NamedTopologySource, PendingSourceRebind, RegisteredTopologyProof, RegisteredTopologySource, SharedTopologyProof, TopologyAttestation, ValidatedSourceRebind, capture_source_topology, capture_source_with_shape_set, attested_source_signatures};
+pub use topology_capture::{BoundSourceSignature, CapturedTopologySnapshot, HintedTopologySource, NamedTopologySnapshot, NamedTopologySource, PendingSourceRebind, RegisteredTopologyProof, RegisteredTopologySource, SharedTopologyProof, TopologyAttestation, ValidatedSourceRebind, capture_source_topology, capture_source_with_shape_set, attested_source_signatures};
 #[cfg(feature = "test-fixtures")]
 pub use topology_capture::test_restore_captured_shape_set;
 #[cfg(feature = "isolated-brep-worker")]
@@ -63,6 +63,8 @@ unsafe extern "C" {
     fn om9_occt_brep_vertices(source: *const u8, length: usize, points: *mut f64,
         expected: usize, message: *mut c_char, capacity: c_int) -> c_int;
     fn om9_occt_brep_world_bounds(source: *const u8, length: usize, matrix: *const f64,
+        bounds: *mut f64, message: *mut c_char, capacity: c_int) -> c_int;
+    fn om9_occt_brep_world_x_bounds(source: *const u8, length: usize, matrix: *const f64,
         bounds: *mut f64, message: *mut c_char, capacity: c_int) -> c_int;
     fn om9_occt_brep_inspect_source(source: *const u8, length: usize, counts: *mut u64,
         message: *mut c_char, capacity: c_int) -> c_int;
@@ -766,6 +768,34 @@ fn source_vertices_with_count_admitted(
 
 /// Source-based world bounds. No display tessellation is generated; OCCT's
 /// parsing, transformation and bounding allocations are not Rust-budgeted.
+pub fn world_x_bounds(shape: &dyn BrepSourceAccess, placement: &om9_core::geometry::Transform,
+    limits: &Limits) -> Result<[f64; 2], KernelError> {
+    shape.validate_source(limits).map_err(|e| KernelError::InvalidInput(e.to_string()))?;
+    world_x_bounds_source(shape.source(), placement, limits)
+}
+
+/// Source-based X bounds for a temporary canonical OCCT source.
+pub fn world_x_bounds_source(source: &str, placement: &om9_core::geometry::Transform,
+    limits: &Limits) -> Result<[f64; 2], KernelError> {
+    placement.validate().map_err(|e| KernelError::InvalidInput(e.to_string()))?;
+    if source.is_empty() || source.len() as u64 > limits.max_bytes {
+        return Err(KernelError::InvalidInput("BRep source bounds budget".into()));
+    }
+    let mut output = [0.; 2];
+    let mut message = [0 as c_char; 512];
+    let status = unsafe { om9_occt_brep_world_x_bounds(source.as_ptr(), source.len(),
+        placement.0.as_ptr().cast::<f64>(), output.as_mut_ptr(), message.as_mut_ptr(), message.len() as c_int) };
+    if status != 0 {
+        return Err(KernelError::Failure(unsafe { CStr::from_ptr(message.as_ptr()) }.to_string_lossy().into_owned()));
+    }
+    if !output[0].is_finite() || !output[1].is_finite() || output[0] > output[1] {
+        return Err(KernelError::Failure("invalid BRep X bounds".into()));
+    }
+    Ok(output)
+}
+
+/// Source-based world bounds. No display tessellation is generated; OCCT's
+/// parsing, transformation and bounding allocations are not Rust-budgeted.
 pub fn world_bounds(shape: &dyn BrepSourceAccess, placement: &om9_core::geometry::Transform,
     limits: &Limits) -> Result<[f64; 6], KernelError> {
     shape.validate_source(limits).map_err(|e| KernelError::InvalidInput(e.to_string()))?;
@@ -1462,6 +1492,14 @@ fn from_facet_indices(
     points: &[[f64; 3]], indices: &[u32], face_sizes: Option<&[usize]>, face_count: usize,
     deflection_mm: f64, limits: &Limits,
 ) -> Result<Brep, KernelError> {
+    from_facet_indices_with_admission(points, indices, face_sizes, face_count, deflection_mm, limits, None)
+}
+
+fn from_facet_indices_with_admission(
+    points: &[[f64; 3]], indices: &[u32], face_sizes: Option<&[usize]>, face_count: usize,
+    deflection_mm: f64, limits: &Limits,
+    admission: Option<&mut dyn FnMut(u64, u64) -> om9_core::Result<()>>,
+) -> Result<Brep, KernelError> {
     if points.len() < 4
         || face_count < 4
         || !deflection_mm.is_finite()
@@ -1476,7 +1514,7 @@ fn from_facet_indices(
             "mesh BRep corner out of range".into(),
         ));
     }
-    snapshot_via(deflection_mm, limits, |sink, context, message, capacity| {
+    snapshot_via_with_admission(deflection_mm, limits, admission, |sink, context, message, capacity| {
         // SAFETY: the arrays remain live throughout the synchronous native call.
         // A null sizes pointer denotes consecutive groups of exactly three indices.
         unsafe {
@@ -1519,6 +1557,48 @@ pub fn from_mesh(mesh: &Mesh, deflection_mm: f64, limits: &Limits) -> Result<Bre
         }
     }
     from_triangles(&mesh.vertices, &triangles, deflection_mm, limits)
+}
+
+/// Convert a mesh with cancellable, admitted Rust-side triangle and snapshot
+/// allocations. Cancellation is observed around native calls and during
+/// snapshot callbacks; OCCT's internal temporary allocations and time spent
+/// inside a native call are not covered by this callback.
+pub fn from_mesh_cancellable_admitted(
+    mesh: &Mesh, deflection_mm: f64, limits: &Limits,
+    cancel: &om9_core::transaction::Cancellation,
+    mut admit: impl FnMut(u64, u64) -> om9_core::Result<()>,
+) -> om9_core::Result<Brep> {
+    use om9_core::{budget::Usage, Error};
+    if cancel.is_canceled() { return Err(Error::Canceled); }
+    let mut held = mesh.validate(limits)?;
+    let count = mesh.faces.iter().try_fold(0usize, |sum, face| {
+        sum.checked_add(face.len().checked_sub(2).ok_or(Error::Invalid("mesh BRep face"))?)
+            .ok_or(Error::Overflow("mesh BRep triangles"))
+    })?;
+    let requested = Usage::array::<[u32; 3]>(count)?;
+    limits.remaining_after(held)?.remaining_after(requested)?;
+    admit(held.bytes, requested.bytes)?;
+    let mut triangles = Vec::new();
+    triangles.try_reserve_exact(count).map_err(|_| Error::Budget("mesh BRep triangles"))?;
+    held.add(Usage::array::<[u32; 3]>(triangles.capacity())?, limits)?;
+    admit(held.bytes, 0)?;
+    for face in &mesh.faces {
+        if cancel.is_canceled() { return Err(Error::Canceled); }
+        for index in 1..face.len() - 1 { triangles.push([face[0], face[index], face[index + 1]]); }
+    }
+    let remaining = limits.remaining_after(held)?;
+    let mut refusal = None;
+    let result = from_facet_indices_with_admission(&mesh.vertices, triangles.as_flattened(), None,
+        triangles.len(), deflection_mm, &remaining, Some(&mut |live, pending| {
+            let check = (if cancel.is_canceled() { Err(Error::Canceled) } else {
+                held.bytes.checked_add(live).ok_or(Error::Overflow("mesh BRep admission"))
+            })
+                .and_then(|total| admit(total, pending));
+            if let Err(error) = &check { refusal = Some(error.clone()); }
+            check
+        })).map_err(|error| refusal.unwrap_or_else(|| Error::Io(format!("mesh BRep: {error}"))))?;
+    if cancel.is_canceled() { return Err(Error::Canceled); }
+    Ok(result)
 }
 
 /// Measures canonical source, never deriving volume from the display mesh or its bounding box.

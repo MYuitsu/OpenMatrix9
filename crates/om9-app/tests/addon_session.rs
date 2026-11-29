@@ -223,6 +223,25 @@ fn ring_rail_both_routes_record_f6_history_and_reopen_in_mm_or_inches() {
 }
 
 #[test]
+fn finger_cylinder_uses_the_current_front_ring_rail_and_guards_its_source() {
+    use om9_core::{builder::BuilderKind, geometry::{Curve, Geometry}};
+    let mut controller = Controller::new(Document::with_template_tolerance("finger rail"), Limits::default()).unwrap();
+    assert!(controller.finger_cylinder_ring_rail().unwrap().is_none());
+    controller.begin_builder(BuilderKind::RingRail).unwrap();
+    controller.builder_apply().unwrap();
+    let (stamp, radius) = controller.finger_cylinder_ring_rail().unwrap().unwrap();
+    let rail = &controller.document().entities[&stamp.object];
+    let Geometry::Curve(Curve::Circle { radius: expected, .. }) = &rail.geometry else { panic!("round rail") };
+    assert!((radius - expected).abs() < 1e-9);
+    controller.select_objects(&[stamp.object]).unwrap();
+    controller.numeric_move([1., 0., 0.]).unwrap();
+    assert!(controller.document().resolve(&stamp).is_err());
+    assert!(controller.finger_cylinder_ring_rail().is_err());
+    controller.undo().unwrap();
+    assert!((controller.finger_cylinder_ring_rail().unwrap().unwrap().1 - radius).abs() < 1e-9);
+}
+
+#[test]
 fn ring_rail_replace_rebuilds_two_dependents_on_one_guarded_worker() {
     use om9_app::command_options::CommandOptionInterface;
     use om9_core::{builder::BuilderKind, request::Value, units::LengthMm};

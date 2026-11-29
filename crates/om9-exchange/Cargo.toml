@@ -6,6 +6,7 @@ license.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+crc32fast = "1"
 om9-core = { path = "../om9-core" }
 om9-archive = { path = "../om9-archive" }
 om9-native-owner = { path = "../om9-native-owner" }

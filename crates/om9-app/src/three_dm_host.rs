@@ -184,6 +184,18 @@ impl ThreeDmHost {
         metadata: Option<&om9_exchange::three_dm::ThreeDmLayerSnapshot>,
         cancel: &Cancellation,
     ) -> Result<(om9_core::transaction::PreparedTransaction, ImportReceipt)> {
+        let prepared = self.prepare_native_import(coordinator, document, source, options, cancel)?;
+        if let Some(metadata) = metadata {
+            prepared.verify_equivalent_clipboard_metadata(metadata, coordinator)?;
+        }
+        prepared.prepare(coordinator, cancel)
+    }
+
+    /// Keep the native import private while a caller plans dependent output.
+    pub fn prepare_native_import(
+        &self, coordinator: &TransactionCoordinator, document: DocumentId, source: &Path,
+        options: &ImportOptions, cancel: &Cancellation,
+    ) -> Result<om9_exchange::PreparedNativeImport> {
         let capture = ImportCapture::target(coordinator, document)?;
         let staging = std::env::temp_dir();
         #[cfg(feature = "occt-brep")]
@@ -208,10 +220,7 @@ impl ThreeDmHost {
             options,
             cancel,
         )?;
-        if let Some(metadata) = metadata {
-            prepared.verify_equivalent_clipboard_metadata(metadata, coordinator)?;
-        }
-        prepared.prepare(coordinator, cancel)
+        Ok(prepared)
     }
 
     /// Export the document's current state to `target`. The native writer publishes to a private

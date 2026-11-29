@@ -13,6 +13,9 @@ impl Controller {
         if let Some(result) = self.dispatch_shared_gem(feature) {
             return result;
         }
+        if let Some(result) = self.dispatch_shared_pave(feature) {
+            return result;
+        }
         // An enabled add-on that provides the command (by its code, or by the catalog code of
         // the icon bound to this built-in feature) runs instead of the built-in.
         if let Some(code) = self.addon_code(feature).or_else(|| {
@@ -44,7 +47,7 @@ impl Controller {
         if super::gem::handles(feature) {
             return self.dispatch_gem(feature);
         }
-        if super::gem_placement::handles(feature) {
+        if super::gem_placement::handles(feature) || super::gem_placement::command_name(feature).is_some() {
             return self.dispatch_gem_placement(feature);
         }
         if super::gem_edits::handles(feature) || super::gem_edits::command_name(feature).is_some() {

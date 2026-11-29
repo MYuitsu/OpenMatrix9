@@ -236,6 +236,90 @@ fn join_history_rebuilds_from_parents_and_retains_last_good_result_on_failure() 
 }
 
 #[test]
+fn gem_control_history_producer_keeps_geometry_and_reads_current_guide() {
+    use om9_core::gem::{GemRecord, GemSpec};
+    use om9_core::gem_placement::{GemControlBinding, GemControlDirection, GemControlRecipe, GemNorthAxis, GEM_CONTROL_HISTORY_COMMAND};
+    let mut document = Document::new("gem control history");
+    let mut gem = GemRecord::new(GemSpec::round(4., 2.48).unwrap()).entity(None).unwrap();
+    let gem_id = gem.id;
+    let original_geometry = gem.geometry.clone();
+    let guide = Entity::new("guide", Geometry::Point([4., 1., 0.]), None);
+    let guide_id = guide.id;
+    gem.extensions.insert(om9_core::model::GEM_PAVE_FRAME_SLOT.into(), om9_core::gem_pave::PaveGemFrame {
+        surface: guide_id, local: Transform::identity(), recorded: Transform::identity() }.to_extension().unwrap());
+    document.entities.insert(gem_id, gem);
+    document.entities.insert(guide_id, guide);
+    let control = GemControlRecipe { culet: Some(GemControlBinding { object: guide_id,
+        mode: GemControlDirection::Toward, away: false }), north: None,
+        axis: GemNorthAxis::YPositive, reference: Transform::identity() };
+    let mut recipe = Recipe::new(document.id, GEM_CONTROL_HISTORY_COMMAND,
+        vec![binding(&document, guide_id, "guide")], vec![gem_id], environment());
+    recipe.parameters.insert("control".into(), Value::Text(serde_json::to_string(&control).unwrap()));
+    let id = recipe.id;
+    document.history.recipes.insert(id, recipe);
+    let registry = reference_registry().unwrap();
+    let mut cache = RecomputeCache::default();
+    assert!(matches!(recompute_registered(&mut document, &mut cache, id, &registry).unwrap(), RecomputeOutcome::Rebuilt { .. }));
+    let first = document.entities[&gem_id].placement;
+    assert_eq!(document.entities[&gem_id].geometry, original_geometry);
+    let frame = om9_core::gem_pave::PaveGemFrame::from_extension(&document.entities[&gem_id].extensions[om9_core::model::GEM_PAVE_FRAME_SLOT]).unwrap();
+    assert_eq!(frame.recorded, first);
+    document.entities.get_mut(&guide_id).unwrap().placement = Transform::translation([0., 3., 0.]);
+    document.entities.get_mut(&guide_id).unwrap().geometry_revision += 1;
+    assert!(matches!(recompute_registered(&mut document, &mut cache, id, &registry).unwrap(), RecomputeOutcome::Rebuilt { .. }));
+    assert_ne!(document.entities[&gem_id].placement, first);
+    let frame = om9_core::gem_pave::PaveGemFrame::from_extension(&document.entities[&gem_id].extensions[om9_core::model::GEM_PAVE_FRAME_SLOT]).unwrap();
+    assert_eq!(frame.recorded, document.entities[&gem_id].placement);
+    assert_eq!(document.entities[&gem_id].geometry, original_geometry);
+    document.entities.get_mut(&guide_id).unwrap().placement = Transform::identity();
+    document.entities.get_mut(&guide_id).unwrap().geometry_revision += 1;
+    recompute_registered(&mut document, &mut cache, id, &registry).unwrap();
+    assert_eq!(document.entities[&gem_id].placement, first);
+}
+
+#[test]
+fn dependent_history_packages_placement_without_double_revision() {
+    use om9_core::{associative::{RebuildRequest, RebuiltOutput}, geometry::Transform,
+        producers::{FeatureProducer, join_history_updates_from_candidate}, transaction::{Cancellation, Mutation}};
+    use std::collections::BTreeSet;
+    struct PlaceOnly { geometry: Geometry, change_geometry: bool }
+    impl FeatureProducer for PlaceOnly {
+        fn produce(&self, request: &RebuildRequest) -> Result<Vec<RebuiltOutput>> {
+            Ok(vec![RebuiltOutput { object: request.outputs[0],
+                geometry: if self.change_geometry { curve([0.; 3], [8., 0., 0.]) } else { self.geometry.clone() },
+                placement: Some(Transform::translation([0., 3., 0.])), pave_frame: None, gem_record: None }])
+        }
+        fn produce_with_limits(&self, request: &RebuildRequest, _: &Limits, _: &Cancellation) -> Result<Vec<RebuiltOutput>> {
+            self.produce(request)
+        }
+    }
+    let mut document = Document::new("placement dependency");
+    let source = add(&mut document, "source", curve([0.; 3], [1., 0., 0.]));
+    let output = add(&mut document, "output", curve([0.; 3], [2., 0., 0.]));
+    let recipe = Recipe::new(document.id, "JoinHistory", vec![binding(&document, source, "curve")], vec![output], environment());
+    document.history.recipes.insert(recipe.id, recipe);
+    let mut registry = ProducerRegistry::new();
+    registry.register("JoinHistory", PlaceOnly { geometry: document.entities[&output].geometry.clone(), change_geometry: false }).unwrap();
+    let mut candidate = document.clone();
+    candidate.revision += 1;
+    candidate.entities.get_mut(&source).unwrap().geometry_revision += 1;
+    let updates = join_history_updates_from_candidate(&document, &mut candidate, &BTreeSet::from([source]),
+        &registry, &limits(), &Cancellation::default()).unwrap();
+    assert!(updates.iter().any(|mutation| matches!(mutation, Mutation::Placement { source, placement }
+        if source.object == output && *placement == Transform::translation([0., 3., 0.]))));
+    assert!(!updates.iter().any(|mutation| matches!(mutation, Mutation::Geometry { source, .. } if source.object == output)));
+    assert_eq!(candidate.entities[&output].geometry_revision, document.entities[&output].geometry_revision + 1);
+
+    let mut mixed = ProducerRegistry::new();
+    mixed.register("JoinHistory", PlaceOnly { geometry: document.entities[&output].geometry.clone(), change_geometry: true }).unwrap();
+    let mut candidate = document.clone();
+    candidate.revision += 1;
+    candidate.entities.get_mut(&source).unwrap().geometry_revision += 1;
+    assert!(join_history_updates_from_candidate(&document, &mut candidate, &BTreeSet::from([source]),
+        &mixed, &limits(), &Cancellation::default()).is_err());
+}
+
+#[test]
 fn dependent_join_chain_rebuilds_in_order_and_stops_before_publishing_a_failed_draft() {
     use std::collections::BTreeSet;
     let mut document = Document::new("dependent joins");
@@ -383,6 +467,7 @@ fn the_registry_builds_rail_profile_and_sweep_from_parameters() {
         vec![
             "AwardRing",
             "EternityBand",
+            "GemControlHistory",
             "JoinHistory",
             "OutsideRail",
             "RailProfile",
@@ -663,6 +748,8 @@ fn a_geometry_only_producer_still_works_but_cannot_serve_references() {
     let outcome = recompute_feature(&mut chain.document, &mut cache, chain.rail, |request| {
         Ok(vec![om9_core::associative::RebuiltOutput {
             object: request.outputs[0],
+            placement: None,
+            pave_frame: None, gem_record: None,
             geometry: Geometry::Curve(Curve::Line {
                 start: [0., 0., 0.],
                 end: [1., 0., 0.],

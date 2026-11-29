@@ -93,6 +93,22 @@ pub struct NamedTopologySource {
     shape_set: Vec<u8>,
     source: om9_core::brep::OwnedBrepSource,
 }
+
+/// An owned canonical source paired with untrusted-on-reload mapping hints.
+/// The hints were captured and rebound to this source in the same process;
+/// they must still be checked against a fresh native capture when reopened.
+pub struct HintedTopologySource {
+    hint: Vec<u8>,
+    source: om9_core::brep::OwnedBrepSource,
+}
+impl HintedTopologySource {
+    pub fn canonical_record(&self) -> om9_core::brep::CanonicalBrepRef<'_> { self.source.canonical_record() }
+    pub fn hint(&self) -> &[u8] { &self.hint }
+    pub fn storage_bytes(&self) -> Result<u64> {
+        Usage::array::<u8>(self.hint.capacity())?.bytes.checked_add(self.source.storage_bytes()?)
+            .ok_or(Error::Overflow("hinted topology source"))
+    }
+}
 impl NamedTopologySource {
     pub fn source(&self) -> &str { self.source.source() }
     pub fn topology(&self) -> &BrepTopology { self.source.topology() }
@@ -212,7 +228,37 @@ pub fn test_restore_captured_shape_set(packet: &[u8], source: &str, topology: &B
 pub fn restore_isolated_worker_input(packet: &[u8], source: &str, topology: &BrepTopology, held: u64,
     deflection: f64, angular: f64, limits: &Limits,
     admit: impl FnMut(u64, u64) -> Result<()>) -> std::result::Result<Brep, KernelError> {
-    restore_shape_set(packet, source, topology, held, deflection, angular, limits, admit)
+    if packet.starts_with(b"OM9MAP01") {
+        restore_source_hint(packet, source, topology, held, deflection, angular, limits, admit)
+    } else {
+        restore_shape_set(packet, source, topology, held, deflection, angular, limits, admit)
+    }
+}
+
+#[cfg(feature = "isolated-brep-worker")]
+fn restore_source_hint(packet: &[u8], source: &str, topology: &BrepTopology, held: u64,
+    deflection: f64, angular: f64, limits: &Limits,
+    mut admit: impl FnMut(u64, u64) -> Result<()>) -> std::result::Result<Brep, KernelError> {
+    let operation = (|| -> Result<Brep> {
+        let scratch = limits.remaining_after(Usage { bytes: held, ..Usage::default() })?;
+        let hint = om9_core::brep::topology_mapping::decode_source_hint(packet, &scratch, |live, pending| {
+            admit(held.checked_add(live).ok_or(Error::Overflow("topology hint restore"))?, pending)
+        })?;
+        let base = held.checked_add(hint.storage_bytes()?).ok_or(Error::Overflow("topology hint restore"))?;
+        let scratch = limits.remaining_after(Usage { bytes: base, ..Usage::default() })?;
+        let capture = capture_source_topology(source, deflection, angular, &scratch, |live, pending| {
+            admit(base.checked_add(live).ok_or(Error::Overflow("topology hint restore"))?, pending)
+        }).map_err(|error| Error::Io(error.to_string()))?;
+        if capture.brep().source() != source { return Err(Error::Invalid("topology hint source changed")); }
+        let rebound = capture.into_rebound_for_source_hint(&hint, topology, &scratch, |live, pending| {
+            admit(base.checked_add(live).ok_or(Error::Overflow("topology hint restore"))?, pending)
+        })?;
+        let (brep, proof) = rebound.into_parts();
+        drop(proof); drop(hint);
+        admit(held.checked_add(brep.storage_usage(limits)?.bytes).ok_or(Error::Overflow("topology hint restore"))?, 0)?;
+        Ok(brep)
+    })();
+    operation.map_err(|error| KernelError::InvalidInput(error.to_string()))
 }
 
 fn restore_shape_set(packet: &[u8], source: &str, topology: &BrepTopology, held: u64,
@@ -666,6 +712,41 @@ impl RegisteredTopologySource {
         if canceled() { return Err(Error::Canceled); }
         Ok(rebound.into_source())
     }
+
+    /// Capture hints and source from the same verified snapshot for archive
+    /// transport. `admit` accounts for the retained output and peak scratch;
+    /// native OCCT allocations still require the caller's process boundary.
+    pub fn capture_hinted_source(&self, deflection: f64, angular: f64, limits: &Limits,
+        mut admit: impl FnMut(u64, u64) -> Result<()>, canceled: impl Fn() -> bool) -> Result<HintedTopologySource> {
+        let _permit = self.proof.acquire_worker()?;
+        if canceled() { return Err(Error::Canceled); }
+        let refusal = RefCell::new(None);
+        let snapshot = capture_source_topology(self.source(), deflection, angular, limits, |live, pending| {
+            if canceled() { *refusal.borrow_mut() = Some(Error::Canceled); return Err(Error::Canceled); }
+            match admit(live, pending) {
+                Ok(()) => Ok(()),
+                Err(error) => { *refusal.borrow_mut() = Some(error.clone()); Err(error) }
+            }
+        }).map_err(|error| refusal.into_inner().unwrap_or_else(|| Error::Io(error.to_string())))?;
+        if canceled() { return Err(Error::Canceled); }
+        let rebound = snapshot.into_rebound_for_source(self, limits, |live, pending| {
+            if canceled() { return Err(Error::Canceled); }
+            admit(live, pending)
+        })?;
+        let held = rebound.manifest_bytes()?.checked_add(rebound.brep().storage_usage(limits)?.bytes)
+            .ok_or(Error::Overflow("hinted source capture"))?;
+        let remaining = limits.remaining_after(Usage { bytes: held, ..Usage::default() })?;
+        let hint = om9_core::brep::topology_mapping::encode_source_hint(&rebound.manifest(), &remaining, |live, pending| {
+            if canceled() { return Err(Error::Canceled); }
+            admit(held.checked_add(live).ok_or(Error::Overflow("hinted source capture"))?, pending)
+        })?;
+        if canceled() { return Err(Error::Canceled); }
+        let (brep, proof) = rebound.into_parts();
+        drop(proof);
+        let result = HintedTopologySource { hint, source: brep.into_owned_source() };
+        admit(result.storage_bytes()?, 0)?;
+        Ok(result)
+    }
 }
 impl RegisteredTopologyProof {
     /// Adopt an already materialized, exclusively reserved proof. The caller
@@ -869,6 +950,36 @@ impl CapturedTopologySnapshot {
             Usage::array::<Descriptor>(self.vertices.capacity())?.bytes, Usage::array::<Incidence>(self.face_edges.capacity())?.bytes,
             Usage::array::<Incidence>(self.edge_vertices.capacity())?.bytes].into_iter()
             .try_fold(0u64, |sum, value| sum.checked_add(value).ok_or(Error::Overflow("topology capture")))
+    }
+
+    /// Rebind a private freshly captured source to IDs supplied by an archive,
+    /// after comparing every untrusted hint with that native capture. This is
+    /// not authentication of the file or permission to modify an existing
+    /// document: the caller must validate the enclosing record, source/ID
+    /// binding and publication context. The caller accounts for the borrowed
+    /// hint and topology outside `limits` and keeps them alive through return.
+    pub fn into_rebound_for_source_hint(self,
+        hint: &om9_core::brep::topology_mapping::SourceMappingHint, topology: &BrepTopology,
+        limits: &Limits, mut admit: impl FnMut(u64, u64) -> Result<()>) -> Result<Self> {
+        let held = self.manifest_bytes()?.checked_add(self.brep.storage_usage(limits)?.bytes)
+            .ok_or(Error::Overflow("topology hint capture"))?;
+        let scratch = limits.remaining_after(Usage { bytes: held, ..Usage::default() })?;
+        let native = self.manifest();
+        let mapping = match_manifests_admitted(&hint.manifest(native.kernel), &native, &scratch,
+            &mut |live, pending| admit(held.checked_add(live).ok_or(Error::Overflow("topology hint admission"))?, pending))?;
+        let mapping_bytes = mapping.storage_bytes()?;
+        let base = held.checked_add(mapping_bytes).ok_or(Error::Overflow("topology hint admission"))?;
+        let remaining = scratch.remaining_after(Usage { bytes: mapping_bytes, ..Usage::default() })?;
+        let topology = mapping.reorder_topology_admitted(topology, &self.brep.topology().face_edges, &remaining,
+            &mut |live, pending| admit(base.checked_add(live).ok_or(Error::Overflow("topology hint admission"))?, pending))?;
+        drop(mapping);
+        let held = self.manifest_bytes()?;
+        let remaining = limits.remaining_after(Usage { bytes: held, ..Usage::default() })?;
+        let Self { brep, source_sha256, faces, edges, vertices, face_edges, edge_vertices } = self;
+        let brep = brep.rebind_candidate_topology(topology, &remaining, |live, pending| {
+            admit(held.checked_add(live).ok_or(Error::Overflow("topology hint admission"))?, pending)
+        })?;
+        Ok(Self { brep, source_sha256, faces, edges, vertices, face_edges, edge_vertices })
     }
     /// Move the actual snapshot into its owner while retaining only its proof.
     /// The caller must account the proof separately and check document stamps

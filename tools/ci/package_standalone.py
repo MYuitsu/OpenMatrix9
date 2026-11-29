@@ -21,6 +21,34 @@ def sha(path):
         return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
+def copy_local_styles(source, runtime):
+    """Include an explicitly supplied local style tree in a private package."""
+    if source.is_symlink() or not source.is_dir():
+        raise RuntimeError("Invalid local style directory")
+    if source.resolve().is_relative_to(runtime.resolve()):
+        raise RuntimeError("Local style source cannot be inside runtime")
+    target = runtime / "Resources" / "user-converted-styles"
+    count = 0
+    for directory, dirs, files in os.walk(source, followlinks=False):
+        base = Path(directory)
+        for name in dirs:
+            if (base / name).is_symlink():
+                raise RuntimeError("Linked local style directory")
+        for name in files:
+            path = base / name
+            if path.is_symlink():
+                raise RuntimeError("Linked local style file")
+            if path.suffix.lower() != ".om9s":
+                continue
+            destination = target / path.relative_to(source)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, destination)
+            count += 1
+    if not count:
+        raise RuntimeError("No .om9s files in local style directory")
+    return count
+
+
 def dependencies(path):
     result = subprocess.run(["dumpbin.exe", "/nologo", "/dependents", str(path)],
                             check=True, capture_output=True, text=True)
@@ -90,7 +118,7 @@ def write_package(runtime, output, filename):
     return package_path
 
 
-def package(root, source=SOURCE, environ=None):
+def package(root, source=SOURCE, environ=None, local_style_dir=None):
     environ = os.environ if environ is None else environ
     paths = json.loads((root / "build-paths.json").read_text(encoding="utf-8-sig"))
     pin = json.loads((source / "native/occt/pin.json").read_text(encoding="utf-8"))
@@ -121,6 +149,11 @@ def package(root, source=SOURCE, environ=None):
 
     runtime = root / "runtime/OpenMatrix9"
     runtime.mkdir(parents=True, exist_ok=False)
+    local_style_count = 0
+    if local_style_dir is not None:
+        if environ.get("GITHUB_ACTIONS") == "true":
+            raise RuntimeError("Local vendor styles are not permitted in public CI packages")
+        local_style_count = copy_local_styles(local_style_dir, runtime)
     shutil.copy2(paths["binary"], runtime / "om9.exe")
     expected_workers = {"om9-brep-restore-worker.exe", "om9-native-brep-worker.exe"}
     workers = {Path(path).name: Path(path) for path in paths["workers_paths"]}
@@ -178,6 +211,7 @@ def package(root, source=SOURCE, environ=None):
                   executable_sha256=files["om9.exe"], files=files,
                   occt_version=pin["version"], occt_accuracy_patch_sha256=pin["accuracy_patch"]["sha256"],
                   opennurbs_pin="eb92af3ba1806b0a34a99aba0d3bda83e3d46083",
+                  local_style_files=local_style_count,
                   build_url=(f"https://github.com/{environ['GITHUB_REPOSITORY']}/actions/runs/{environ['GITHUB_RUN_ID']}"
                              if environ.get("GITHUB_ACTIONS") == "true" else None))
     (runtime / "release-validation.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
@@ -259,5 +293,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--all-in-one", action="store_true")
+    parser.add_argument("--local-style-dir", type=Path,
+                        help="Include an explicitly supplied local .om9s tree in a private standalone package")
     args = parser.parse_args()
-    (bundle_all_in_one if args.all_in_one else package)(args.root.resolve())
+    if args.all_in_one:
+        if args.local_style_dir is not None:
+            parser.error("supply --local-style-dir when building the standalone package first")
+        bundle_all_in_one(args.root.resolve())
+    else:
+        package(args.root.resolve(), local_style_dir=args.local_style_dir)

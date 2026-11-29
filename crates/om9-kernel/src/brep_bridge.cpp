@@ -15,6 +15,7 @@
 #include <BRepBuilderAPI_GTransform.hxx>
 #include <gp_GTrsf.hxx>
 #include <gp_Trsf.hxx>
+#include <gp_Quaternion.hxx>
 #include <gp_Vec.hxx>
 #include <Bnd_Box.hxx>
 #include <BRepBndLib.hxx>
@@ -353,6 +354,47 @@ extern "C" int om9_occt_brep_vertices(const char* source, size_t length, double*
 }
 
 // World bounds from source surfaces, without mesh generation or a snapshot.
+// A world X coordinate is a dot product with the first affine row. Rotate
+// that direction onto X without deforming analytic surfaces, bound the source,
+// then apply the row's magnitude and translation.
+extern "C" int om9_occt_brep_world_x_bounds(const char* source, size_t length,
+                                             const double* matrix, double* bounds,
+                                             char* message, int capacity) {
+ try {
+  if (!source || !length || !matrix || !bounds) throw std::invalid_argument("bounds: missing input");
+  for (int i = 0; i < 16; ++i) if (!std::isfinite(matrix[i])) throw std::invalid_argument("bounds: non-finite transform");
+  const double magnitude = std::hypot(std::hypot(matrix[0], matrix[1]), matrix[2]);
+  if (!std::isfinite(magnitude) || magnitude == 0.) throw std::invalid_argument("bounds: invalid direction");
+  TopoDS_Shape shape;
+  BRep_Builder builder;
+  std::istringstream input(std::string(source, length));
+  BRepTools::Read(shape, input, builder);
+  if (shape.IsNull() || !BRepCheck_Analyzer(shape).IsValid()) throw std::invalid_argument("bounds: invalid B-Rep");
+  const gp_Vec direction(matrix[0] / magnitude, matrix[1] / magnitude, matrix[2] / magnitude);
+  if (direction.X() != 1. || direction.Y() != 0. || direction.Z() != 0.) {
+   gp_Trsf rotation;
+   rotation.SetRotation(gp_Quaternion(direction, gp_Vec(1., 0., 0.)));
+   shape.Move(TopLoc_Location(rotation));
+  }
+  Bnd_Box box;
+  BRepBndLib::AddOptimal(shape, box, false, false);
+  if (box.IsVoid() || box.IsOpen()) throw std::runtime_error("bounds: empty or unbounded B-Rep");
+  double xmin, ymin, zmin, xmax, ymax, zmax;
+  box.Get(xmin, ymin, zmin, xmax, ymax, zmax);
+  bounds[0] = magnitude * xmin + matrix[3];
+  bounds[1] = magnitude * xmax + matrix[3];
+  if (!std::isfinite(bounds[0]) || !std::isfinite(bounds[1]) || bounds[0] > bounds[1])
+   throw std::runtime_error("bounds: non-finite result");
+  return 0;
+ } catch (const Standard_Failure& e) {
+  if (message && capacity > 0) std::snprintf(message, capacity, "%s", e.what()); return 2;
+ } catch (const std::exception& e) {
+  if (message && capacity > 0) std::snprintf(message, capacity, "%s", e.what()); return 1;
+ } catch (...) {
+  if (message && capacity > 0) std::snprintf(message, capacity, "Unknown BRep X bounds failure"); return 2;
+ }
+}
+
 extern "C" int om9_occt_brep_world_bounds(const char* source, size_t length,
                                            const double* matrix, double* bounds,
                                            char* message, int capacity) {

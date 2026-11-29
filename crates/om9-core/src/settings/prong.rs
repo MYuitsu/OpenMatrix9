@@ -467,6 +467,13 @@ impl ProngParams {
             (self.small_diameter_mm, self.small_height_mm)
         }
     }
+
+    fn at_tapered_stone(&self, diameter_mm: f64, smallest_mm: f64, largest_mm: f64) -> (f64, f64) {
+        let span = largest_mm - smallest_mm;
+        let t = if span <= 1.0e-9 { 1.0 } else { ((diameter_mm - smallest_mm) / span).clamp(0.0, 1.0) };
+        (self.small_diameter_mm + t * (self.large_diameter_mm - self.small_diameter_mm),
+         self.small_height_mm + t * (self.large_height_mm - self.small_height_mm))
+    }
 }
 
 /// Where a prong came from, so a rebuild or an edit can name it.
@@ -592,6 +599,10 @@ pub fn place_prongs_with_report(
     row: &GemRow,
     params: &ProngParams,
 ) -> Result<(Vec<ProngSite>, usize)> {
+    place_prongs_with_blend(row, params, false)
+}
+
+fn place_prongs_with_blend(row: &GemRow, params: &ProngParams, blend: bool) -> Result<(Vec<ProngSite>, usize)> {
     params.validate()?;
     row.validate()?;
     if row.len() < 2 {
@@ -605,17 +616,19 @@ pub fn place_prongs_with_report(
         .iter()
         .map(|stone| stone.diameter_mm)
         .fold(0.0_f64, f64::max);
+    let smallest = row.stones.iter().map(|stone| stone.diameter_mm).fold(f64::INFINITY, f64::min);
     let junctions = row.junctions()?;
     let mut sites: Vec<ProngSite> = Vec::new();
 
     // Start end prongs (row order).
     if let Some(first) = row.ends().first().copied() {
-        push_end(&mut sites, row, params, first, 0, ends[0])?;
+        push_end(&mut sites, row, params, first, 0, ends[0], blend, smallest, largest)?;
     }
 
     for index in 0..row.len() {
         let stone = row.stone(index)?;
-        let (diameter, height) = params.at_stone(stone.diameter_mm, largest);
+        let (diameter, height) = if blend { params.at_tapered_stone(stone.diameter_mm, smallest, largest) }
+            else { params.at_stone(stone.diameter_mm, largest) };
         let normal = row.normal_at(index)?;
         let side = row.side_at(index)?;
         let tangent = row.tangent_at(index)?;
@@ -689,12 +702,16 @@ pub fn place_prongs_with_report(
         if (index + 1 < row.len() || row.is_closed())
             && let Some(junction) = junctions.iter().find(|junction| junction.from == index)
         {
-            push_junction(&mut sites, params, junction, spec.junctions)?;
+            let dimensions = if blend {
+                let mean = (row.stone(junction.from)?.diameter_mm + row.stone(junction.to)?.diameter_mm) * 0.5;
+                params.at_tapered_stone(mean, smallest, largest)
+            } else { (params.large_diameter_mm, params.large_height_mm) };
+            push_junction(&mut sites, params, junction, spec.junctions, dimensions)?;
         }
         if let Some(last) = row.ends().last().copied()
             && index == last
         {
-            push_end(&mut sites, row, params, index, 1, ends[1])?;
+            push_end(&mut sites, row, params, index, 1, ends[1], blend, smallest, largest)?;
         }
     }
 
@@ -768,6 +785,9 @@ fn push_end(
     stone_index: usize,
     end: usize,
     count: u8,
+    blend: bool,
+    smallest: f64,
+    largest: f64,
 ) -> Result<()> {
     if count == 0 {
         return Ok(());
@@ -777,16 +797,8 @@ fn push_end(
     let normal = row.normal_at(stone_index)?;
     let side = row.side_at(stone_index)?;
     let outward = if end == 0 { mul(tangent, -1.0) } else { tangent };
-    let diameter = if (stone.diameter_mm - row_max_diameter(row)).abs() <= 1.0e-9 {
-        params.large_diameter_mm
-    } else {
-        params.small_diameter_mm
-    };
-    let height = if (stone.diameter_mm - row_max_diameter(row)).abs() <= 1.0e-9 {
-        params.large_height_mm
-    } else {
-        params.small_height_mm
-    };
+    let (diameter, height) = if blend { params.at_tapered_stone(stone.diameter_mm, smallest, largest) }
+        else { params.at_stone(stone.diameter_mm, largest) };
     let placement_radius = stone.radius_mm() + diameter * 0.5 * (1.0 - 2.0 * params.nudge);
     let offsets: Vec<f64> = match count {
         1 => vec![0.0],
@@ -823,12 +835,11 @@ fn push_junction(
     params: &ProngParams,
     junction: &crate::settings::gems::Junction,
     count: u8,
+    (diameter, height): (f64, f64),
 ) -> Result<()> {
     if count == 0 {
         return Ok(());
     }
-    let diameter = params.large_diameter_mm;
-    let height = params.large_height_mm;
     let offsets: Vec<f64> = match count {
         1 => vec![0.0],
         _ => vec![-pair_offset(params, diameter * 0.5), pair_offset(params, diameter * 0.5)],
@@ -857,13 +868,6 @@ fn push_junction(
         });
     }
     Ok(())
-}
-
-fn row_max_diameter(row: &GemRow) -> f64 {
-    row.stones
-        .iter()
-        .map(|stone| stone.diameter_mm)
-        .fold(0.0_f64, f64::max)
 }
 
 /// The closed (radius, axial) section of one prong: a flat or rounded cap over a tapered,
@@ -920,7 +924,12 @@ pub fn build_prong(site: &ProngSite, params: &ProngParams) -> Result<Mesh> {
 
 /// Place and build a complete prong set for a gem row.
 pub fn build_prong_set(row: &GemRow, params: &ProngParams) -> Result<ProngSet> {
-    let (sites, merged_prongs) = place_prongs_with_report(row, params)?;
+    build_prong_set_with_blend(row, params, false)
+}
+
+/// Optional linear size blend for a tapered row; false preserves legacy placement.
+pub fn build_prong_set_with_blend(row: &GemRow, params: &ProngParams, blend: bool) -> Result<ProngSet> {
+    let (sites, merged_prongs) = place_prongs_with_blend(row, params, blend)?;
     let mut bodies = Vec::with_capacity(sites.len());
     let mut volume = 0.0;
     let mut min_height = f64::INFINITY;

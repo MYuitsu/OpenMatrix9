@@ -194,10 +194,19 @@ pub fn triangulate_mesh(mesh: &Mesh) -> Result<Mesh> {
 }
 
 pub fn inspect_solid(mesh: &Mesh) -> Result<SolidReport> {
+    inspect_solid_impl(mesh, false)
+}
+
+/// Inspect a closed mesh whose signed volume requires consistent face winding.
+pub fn inspect_oriented_solid(mesh: &Mesh) -> Result<SolidReport> {
+    inspect_solid_impl(mesh, true)
+}
+
+fn inspect_solid_impl(mesh: &Mesh, require_orientation: bool) -> Result<SolidReport> {
     if mesh.vertices.is_empty() || mesh.faces.is_empty() {
         return Err(Error::Invalid("settings solid empty"));
     }
-    let mut edges: std::collections::BTreeMap<(u32, u32), u32> = std::collections::BTreeMap::new();
+    let mut edges: std::collections::BTreeMap<(u32, u32), (u32, i32)> = std::collections::BTreeMap::new();
     for face in &mesh.faces {
         if face.len() < 3 {
             return Err(Error::Invalid("settings solid face"));
@@ -212,11 +221,16 @@ pub fn inspect_solid(mesh: &Mesh) -> Result<SolidReport> {
                 return Err(Error::Invalid("settings solid face"));
             }
             let key = if a < b { (a, b) } else { (b, a) };
-            *edges.entry(key).or_insert(0) += 1;
+            let edge = edges.entry(key).or_insert((0, 0));
+            edge.0 = edge.0.checked_add(1).ok_or(Error::Overflow("settings solid edge"))?;
+            edge.1 = edge.1.checked_add(if a < b { 1 } else { -1 }).ok_or(Error::Overflow("settings solid edge"))?;
         }
     }
-    if !edges.values().all(|count| *count == 2) {
+    if !edges.values().all(|(count, _)| *count == 2) {
         return Err(Error::Invalid("settings solid open"));
+    }
+    if require_orientation && edges.values().any(|(_, direction)| *direction != 0) {
+        return Err(Error::Invalid("settings solid inconsistent face orientation"));
     }
     let volume = signed_volume(&mesh.vertices, &mesh.faces);
     if !volume.is_finite() || volume.abs() <= 0.0 {

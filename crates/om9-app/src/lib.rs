@@ -1,6 +1,17 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 #![forbid(unsafe_code)]
 pub mod addons;
+
+/// Replay modules implemented by every supported OM9 runtime configuration.
+pub fn supported_replay_modules() -> std::collections::BTreeSet<om9_archive::ReplayKey> {
+    [om9_archive::ReplayKey {
+        solver: "om9".into(), solver_version: "1".into(), schema_version: 1,
+        command: om9_core::gem_placement::GEM_CONTROL_HISTORY_COMMAND.into(), command_version: 1,
+    }, om9_archive::ReplayKey {
+        solver: "om9".into(), solver_version: "1".into(), schema_version: 1,
+        command: om9_core::gem_pave::PAVE_PRONG_HISTORY_COMMAND.into(), command_version: 1,
+    }].into_iter().collect()
+}
 mod brep_bridge;
 #[cfg(all(feature = "occt-brep", not(feature = "test-fixtures")))]
 mod brep_restore_host;
@@ -25,6 +36,7 @@ pub mod layer_dialog;
 pub mod mcp;
 pub mod menu_catalog;
 mod native_picker;
+pub mod object_library;
 pub use om9_command_options as option_parser;
 pub mod panel_ops;
 pub mod pictureframe;

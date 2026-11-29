@@ -11,7 +11,148 @@ use crate::session::gem_pave::{PaveKind, PaveTool};
 use om9_core::gem_pave::{PaveCorrection, PavePattern, PavePreview, PaveStart, RemovalPattern};
 use om9_scene::camera::Viewport;
 
+/// Compact, keyboard-accessible parameter tiles shared by floating and docked builders.
+fn pave_parameter_picker(ui: &mut egui::Ui, azure: bool, labels: &[&str]) -> usize {
+    let key = egui::Id::new(("pave-illustrated-parameter", azure));
+    let mut selected = ui.ctx().data(|data| data.get_temp::<usize>(key)).unwrap_or(0).min(labels.len() - 1);
+    ui.horizontal_wrapped(|ui| {
+        for (index, label) in labels.iter().enumerate() {
+            let (rect, response) = ui.allocate_exact_size(egui::vec2(60., 58.), egui::Sense::click());
+            response.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::Button, ui.is_enabled(), selected == index, *label));
+            if response.clicked() { selected = index; }
+            if ui.is_rect_visible(rect) {
+                let state = ui.style().interact_selectable(&response, selected == index);
+                let border = if response.has_focus() { egui::Stroke::new(1.5, super::theme::TITLE) }
+                    else if selected == index { egui::Stroke::new(1.5, super::theme::ACCENT) } else { state.bg_stroke };
+                let p = ui.painter().with_clip_rect(rect);
+                p.rect(rect, state.corner_radius, state.bg_fill, border, egui::StrokeKind::Inside);
+                let c = rect.center_top() + egui::vec2(0., 20.);
+                let pt = |x, y| c + egui::vec2(x, y);
+                let ink = egui::Stroke::new(1.1, super::theme::INK);
+                let mark = egui::Stroke::new(1.8, super::theme::TITLE);
+                p.add(egui::Shape::convex_polygon(vec![pt(-18., -7.), pt(18., -7.), pt(11., 0.), pt(0., 12.), pt(-11., 0.)],
+                    super::theme::ACCENT.gamma_multiply(0.35), ink));
+                p.line_segment([pt(-18., -7.), pt(0., 12.)], ink);
+                p.line_segment([pt(18., -7.), pt(0., 12.)], ink);
+                p.line_segment([pt(-11., 0.), pt(11., 0.)], ink);
+                if azure {
+                    p.line_segment([pt(-14., 16.), pt(14., 16.)], ink);
+                } else {
+                    for x in [-21., 21.] {
+                        p.line_segment([pt(x, -13.), pt(x, 13.)], ink);
+                        p.circle_stroke(pt(x, -13.), 3., ink);
+                    }
+                }
+                let (a, b) = match (azure, index) {
+                    (false, 3) => (pt(-13., -14.), pt(13., -10.)),
+                    (true, 0) | (false, 1) => (pt(24., -9.), pt(24., 14.)),
+                    (false, 2) => (pt(24., 1.), pt(24., 17.)),
+                    (true, 1) | (false, 4) => (pt(-19., 17.), pt(19., 17.)),
+                    (true, 2) => (pt(-7., 10.), pt(7., 10.)),
+                    (true, 3) => (pt(9., -1.), pt(17., 9.)),
+                    (false, 0) => (pt(-25., -15.), pt(-17., -15.)),
+                    (false, 5) => (pt(-4., -11.), pt(4., -11.)),
+                    (false, 6) => (pt(-25., 5.), pt(-17., 5.)),
+                    (false, 7) => (pt(-5., 13.), pt(5., 13.)),
+                    (false, 8) => (pt(-11., 13.), pt(11., 13.)),
+                    _ => (pt(-22., 13.), pt(22., 13.)),
+                };
+                p.line_segment([a, b], mark);
+                let direction = (b - a).normalized();
+                let normal = egui::vec2(-direction.y, direction.x);
+                for (point, sign) in [(a, 1.), (b, -1.)] {
+                    p.line_segment([point, point + direction * (4. * sign) + normal * 2.5], mark);
+                    p.line_segment([point, point + direction * (4. * sign) - normal * 2.5], mark);
+                }
+                p.text(rect.center_bottom() - egui::vec2(0., 8.), egui::Align2::CENTER_CENTER,
+                    *label, egui::TextStyle::Small.resolve(ui.style()), super::theme::INK);
+            }
+        }
+    });
+    ui.ctx().data_mut(|data| data.insert_temp(key, selected));
+    selected
+}
+
 impl MatrixApp {
+    #[cfg(feature = "test-fixtures")]
+    pub fn test_gem_pave_preview_ui(&self, ui: &mut egui::Ui,
+        view: &om9_scene::workspace::ViewState, viewport: Viewport, rect: egui::Rect) {
+        self.gem_pave_preview_ui(ui, view, viewport, rect);
+    }
+
+    pub(super) fn gem_springs_handles_ui(&mut self, ui: &mut egui::Ui,
+        view: &om9_scene::workspace::ViewState, viewport: Viewport, rect: egui::Rect) {
+        let Some(session) = self.controller.gem_pave_session().cloned() else { return };
+        if session.tool != PaveTool::Springs || session.surface_pick || session.gem_pick { return; }
+        let Some(gems) = &session.springs else { return };
+        let mut action = None;
+        let shift = ui.input(|input| input.modifiers.shift);
+        for (id, gem) in session.gems.iter().zip(gems) {
+            let Ok(center) = gem.placement.point([0., 0., 0.]) else { continue };
+            let Ok(Some(projected)) = view.camera.project(center, viewport) else { continue };
+            let screen = egui::pos2(projected.screen[0] as f32, projected.screen[1] as f32);
+            if !rect.contains(screen) { continue; }
+            let response = ui.interact(egui::Rect::from_center_size(screen, egui::Vec2::splat(14.)),
+                ui.id().with(("gem-springs-center", view.id as u8, *id)),
+                if shift { egui::Sense::hover() } else { egui::Sense::click_and_drag() });
+            let locked = session.spring_locked.contains(id);
+            let painter = ui.painter().with_clip_rect(rect);
+            painter.circle_filled(screen, 4., if locked { egui::Color32::YELLOW } else { super::theme::ACCENT });
+            if locked && let Ok(outline) = om9_core::gem::girdle_outline(&gem.spec) {
+                for i in 0..outline.len() {
+                    let project = |point| gem.placement.point(point).ok()
+                        .and_then(|point| view.camera.project(point, viewport).ok().flatten())
+                        .map(|point| egui::pos2(point.screen[0] as f32, point.screen[1] as f32));
+                    if let (Some(a), Some(b)) = (project(outline[i]), project(outline[(i + 1) % outline.len()])) {
+                        painter.line_segment([a, b], egui::Stroke::new(1.5, egui::Color32::YELLOW));
+                    }
+                }
+            }
+            if shift && let Some(pointer) = ui.input(|input| input.pointer.latest_pos())
+                && let Ok(outline) = om9_core::gem::girdle_outline(&gem.spec) {
+                let projected: Vec<_> = outline.iter().map(|point| gem.placement.point(*point).ok()
+                    .and_then(|point| view.camera.project(point, viewport).ok().flatten())
+                    .map(|point| egui::pos2(point.screen[0] as f32, point.screen[1] as f32))).collect();
+                let edge = (0..projected.len()).filter_map(|index| {
+                    let (Some(a), Some(b)) = (projected[index], projected[(index + 1) % projected.len()]) else { return None };
+                    let direction = b - a;
+                    let t = if direction.length_sq() > 0. { ((pointer - a).dot(direction) / direction.length_sq()).clamp(0., 1.) } else { 0. };
+                    Some(a + direction * t)
+                }).min_by(|a, b| a.distance_sq(pointer).total_cmp(&b.distance_sq(pointer)));
+                if let Some(edge) = edge {
+                    let key = ui.id().with(("gem-springs-resize", view.id as u8, *id));
+                    let response = ui.interact(egui::Rect::from_center_size(edge, egui::Vec2::splat(10.)), key, egui::Sense::drag());
+                    if response.drag_started() && let Some(start) = ui.input(|input| input.pointer.press_origin()) {
+                        ui.data_mut(|data| data.insert_temp(key, (gem.spec.length_mm, start.distance(screen).max(1.))));
+                    }
+                    if response.dragged() && let Some(pointer) = response.interact_pointer_pos()
+                        && let Some((length, radius)) = ui.data(|data| data.get_temp::<(f64, f32)>(key)) {
+                        let size = length * f64::from(pointer.distance(screen) / radius);
+                        action = Some(self.controller.gem_springs_resize_length(*id, size));
+                    }
+                    if response.drag_stopped() { ui.data_mut(|data| data.remove::<(f64, f32)>(key)); }
+                }
+            }
+            if response.clicked() && ui.input(|input| input.modifiers.alt) {
+                action = Some(self.controller.gem_springs_remove(*id));
+            } else if response.clicked() && ui.input(|input| input.modifiers.ctrl) {
+                action = Some(self.controller.gem_springs_toggle_lock(*id));
+            } else if response.dragged() && let Some(pointer) = response.interact_pointer_pos()
+                && let Ok(ray) = view.camera.visible_ray([pointer.x.into(), pointer.y.into()], viewport) {
+                let normal = gem.basis()[2];
+                let denom: f64 = (0..3).map(|i| ray.direction[i] * normal[i]).sum();
+                if denom.abs() > 1e-10 {
+                    let distance: f64 = (0..3).map(|i| (center[i] - ray.origin[i]) * normal[i]).sum::<f64>() / denom;
+                    if distance >= 0.0 {
+                        let target = std::array::from_fn(|i| ray.origin[i] + distance * ray.direction[i]);
+                        action = Some(self.controller.gem_springs_move_to(*id, target));
+                    }
+                }
+            }
+        }
+        if let Some(result) = action { self.feedback(result); ui.ctx().request_repaint(); }
+    }
+
     /// The live preview: stone wireframes plus azure/prong polylines.
     pub(super) fn gem_pave_preview_ui(
         &self,
@@ -22,12 +163,19 @@ impl MatrixApp {
     ) {
         let painter = ui.painter().with_clip_rect(rect);
         let color = egui::Color32::from_rgb(255, 196, 92);
-        for (mesh, placement) in self.controller.gem_pave_world_preview() {
-            for [a, b] in
-                super::gem::gem_preview_segments(&mesh.mesh, &placement, &view.camera, viewport)
-            {
-                painter.line_segment([a, b], egui::Stroke::new(1.0, color));
+        if let Ok(projector) = view.camera.projector(viewport) {
+            // Equal stones share one mesh. Extract its visible facet edges once per
+            // viewport, rather than rebuilding the set for every occurrence.
+            let mut edges = std::collections::HashMap::new();
+            let mut shapes = Vec::new();
+            for (mesh, placement) in self.controller.gem_pave_shared_world_preview() {
+                let key = std::sync::Arc::as_ptr(mesh);
+                let edges = edges.entry(key).or_insert_with(|| super::gem::gem_preview_edges(&mesh.mesh));
+                for segment in super::gem::gem_preview_segments_with_edges(&mesh.mesh, placement, &projector, edges) {
+                    shapes.push(egui::Shape::line_segment(segment, egui::Stroke::new(1.0, color)));
+                }
             }
+            painter.extend(shapes);
         }
         for points in self.controller.gem_pave_world_curves() {
             for pair in points.windows(2) {
@@ -42,6 +190,26 @@ impl MatrixApp {
                         ],
                         egui::Stroke::new(1.0, egui::Color32::from_rgb(120, 205, 255)),
                     );
+                }
+            }
+        }
+        if let Some(session) = self.controller.gem_pave_session() {
+            let placement = om9_core::geometry::Transform::identity();
+            for body in session.prong_bodies.iter().take(128) {
+                for [a, b] in super::gem::gem_preview_segments(body, &placement, &view.camera, viewport) {
+                    painter.line_segment([a, b], egui::Stroke::new(1.0, color));
+                }
+            }
+            for body in session.azure_bodies.iter().take(128) {
+                for [a, b] in super::gem::gem_preview_segments(body, &placement, &view.camera, viewport) {
+                    painter.line_segment([a, b], egui::Stroke::new(1.0, color));
+                }
+            }
+            if let Some(plan) = &session.prongs {
+                for prong in plan.prongs.iter().skip(128) {
+                    if let Ok(Some(point)) = view.camera.project(prong.position, viewport) {
+                        painter.circle_filled(egui::pos2(point.screen[0] as f32, point.screen[1] as f32), 2., color);
+                    }
                 }
             }
         }
@@ -74,6 +242,10 @@ impl MatrixApp {
         let mut apply = false;
         let mut cancel = false;
         let mut refresh = false;
+        let mut pick_surface = false;
+        let mut pick_bottom = false;
+        let mut pick_gems = false;
+        let mut finish_gems = false;
         let mut dirty = false;
         let limits = *self.controller.coordinator().limits();
         let mut reset_error = None;
@@ -83,6 +255,58 @@ impl MatrixApp {
         let mut apply_style = false;
         let mut save_style = false;
         ui.scope(|ui| {
+                if matches!(session.tool, PaveTool::Auto | PaveTool::Manual | PaveTool::Springs | PaveTool::Azure | PaveTool::Prong) {
+                    ui.horizontal(|ui| {
+                        let (rect, response) = ui.allocate_exact_size(egui::vec2(68.0, 48.0), egui::Sense::click());
+                        let corners = [
+                            rect.left_top() + egui::vec2(6.0, 12.0),
+                            rect.left_top() + egui::vec2(32.0, 7.0),
+                            rect.right_bottom() - egui::vec2(6.0, 12.0),
+                            rect.right_bottom() - egui::vec2(32.0, 7.0),
+                        ];
+                        ui.painter().add(egui::Shape::convex_polygon(corners.to_vec(),
+                            super::theme::ACCENT.gamma_multiply(0.35),
+                            egui::Stroke::new(1.0, super::theme::INK)));
+                        if response.on_hover_text("Pick a surface").clicked() { pick_surface = true; }
+                        ui.label(if session.surface_pick { "Pick a surface in the viewport" } else if session.tool == PaveTool::Azure { "Top surface" } else { "Surface" });
+                        if ui.button("Pick…").clicked() { pick_surface = true; }
+                    });
+                }
+                if session.tool == PaveTool::Azure {
+                    ui.horizontal(|ui| {
+                        let (rect, response) = ui.allocate_exact_size(egui::vec2(68., 48.), egui::Sense::click());
+                        let c = rect.center();
+                        let p = ui.painter();
+                        p.add(egui::Shape::convex_polygon(vec![c + egui::vec2(-25., 1.), c + egui::vec2(-7., -9.),
+                            c + egui::vec2(25., -1.), c + egui::vec2(7., 9.)],
+                            super::theme::ACCENT.gamma_multiply(0.35), egui::Stroke::new(1., super::theme::INK)));
+                        p.line_segment([c + egui::vec2(-25., 9.), c + egui::vec2(7., 17.)], egui::Stroke::new(1., super::theme::TITLE));
+                        if response.on_hover_text("Pick the bottom surface").clicked() { pick_bottom = true; }
+                        ui.label(if session.bottom_pick { "Pick bottom surface in viewport" } else if session.bottom_surface.is_some() { "Bottom surface selected" } else { "Bottom surface" });
+                        if ui.button("Pick…").clicked() { pick_bottom = true; }
+                    });
+                }
+                if matches!(session.tool, PaveTool::Springs | PaveTool::Azure | PaveTool::Prong) {
+                    ui.horizontal(|ui| {
+                        let (rect, response) = ui.allocate_exact_size(egui::vec2(68.0, 48.0), egui::Sense::click());
+                        let c = rect.center();
+                        let points = vec![c + egui::vec2(-20., -8.), c + egui::vec2(20., -8.),
+                            c + egui::vec2(0., 15.)];
+                        ui.painter().add(egui::Shape::convex_polygon(points, super::theme::ACCENT.gamma_multiply(0.35),
+                            egui::Stroke::new(1., super::theme::INK)));
+                        ui.painter().line_segment([c + egui::vec2(-20., -8.), c + egui::vec2(0., -3.)], egui::Stroke::new(1., super::theme::INK));
+                        ui.painter().line_segment([c + egui::vec2(20., -8.), c + egui::vec2(0., -3.)], egui::Stroke::new(1., super::theme::INK));
+                        ui.painter().line_segment([c + egui::vec2(0., -3.), c + egui::vec2(0., 15.)], egui::Stroke::new(1., super::theme::INK));
+                        if response.on_hover_text("Select gems in the viewport").clicked() { pick_gems = true; }
+                        ui.label(format!("Gems: {}", session.gems.len()));
+                        if session.gem_pick {
+                            finish_gems = ui.add_enabled(!session.surface_pick && !session.gems.is_empty(), egui::Button::new("Done")).clicked();
+                        } else if ui.button("Pick…").clicked() { pick_gems = true; }
+                    });
+                    if session.tool == PaveTool::Springs && !session.surface_pick && !session.gem_pick {
+                        ui.label("Drag center to move · Ctrl-click to lock · Shift-drag girdle to resize · Alt-click to add/remove");
+                    }
+                }
                 match &mut session.kind {
                     PaveKind::Stone(params) => {
                         dirty |= stone_ui(ui, params, session.tool, &mut session.quantity);
@@ -117,79 +341,29 @@ impl MatrixApp {
                         dirty |= ui
                             .checkbox(&mut params.hexagonal, "Hexagonal azure")
                             .changed();
-                        dirty |= slider(ui, &mut params.angle_deg, -180.0..=180.0, "Angle", "°");
-                        dirty |= slider(
-                            ui,
-                            &mut params.azure_depth_mm,
-                            0.1..=10.0,
-                            "Azure depth",
-                            " mm",
-                        );
-                        dirty |= slider(
-                            ui,
-                            &mut params.azure_size_mm,
-                            0.0..=5.0,
-                            "Azure size",
-                            " mm",
-                        );
-                        dirty |= slider(
-                            ui,
-                            &mut params.through_hole_mm,
-                            0.1..=10.0,
-                            "Through hole",
-                            " mm",
-                        );
-                        dirty |= slider(
-                            ui,
-                            &mut params.seat_angle_deg,
-                            0.0..=60.0,
-                            "Seat angle",
-                            "°",
-                        );
-                        dirty |= slider(
-                            ui,
-                            &mut params.min_spacing_mm,
-                            0.0..=2.0,
-                            "Minimum spacing",
-                            " mm",
-                        );
-                        dirty |= slider(ui, &mut params.scale, 0.2..=3.0, "Scale", "×");
+                        let selected = pave_parameter_picker(ui, true, &["Depth", "Size", "Hole", "Seat"]);
+                        dirty |= match selected {
+                            0 => slider(ui, &mut params.azure_depth_mm, 0.0..=3.0, "Azure depth", " mm"),
+                            1 => slider(ui, &mut params.azure_size_percent, 0.0..=100.0, "Azure size", " %"),
+                            2 => slider(ui, &mut params.through_hole_percent, 0.0..=100.0, "Through hole", " %"),
+                            _ => slider(ui, &mut params.seat_angle_deg, 0.0..=45.0, "Seat angle", "°"),
+                        };
                     }
                     PaveKind::Prong(params) => {
-                        dirty |= slider(ui, &mut params.fillet, 0.0..=1.0, "Fillet", "");
-                        dirty |= slider(ui, &mut params.height_mm, 0.1..=5.0, "Height", " mm");
-                        dirty |= slider(ui, &mut params.drop_mm, -2.0..=2.0, "Drop", " mm");
-                        dirty |= slider(ui, &mut params.taper, 0.2..=2.0, "Taper", "×");
-                        dirty |= slider(ui, &mut params.scale, 0.2..=3.0, "Scale", "×");
-                        dirty |= slider(
-                            ui,
-                            &mut params.shared_size_mm,
-                            0.1..=2.0,
-                            "Shared size",
-                            " mm",
-                        );
-                        dirty |= slider(
-                            ui,
-                            &mut params.unshared_size_mm,
-                            0.1..=2.0,
-                            "Unshared size",
-                            " mm",
-                        );
-                        dirty |= slider(
-                            ui,
-                            &mut params.center_min_mm,
-                            0.1..=2.0,
-                            "Center min",
-                            " mm",
-                        );
-                        dirty |= slider(
-                            ui,
-                            &mut params.center_max_mm,
-                            0.1..=4.0,
-                            "Center max",
-                            " mm",
-                        );
-                        dirty |= slider(ui, &mut params.touch_fraction, 0.0..=1.0, "Touch", "");
+                        let selected = pave_parameter_picker(ui, false,
+                            &["Fillet", "Height", "Drop", "Taper", "Scale", "Shared", "Outer", "Min", "Max", "Touch"]);
+                        dirty |= match selected {
+                            0 => slider(ui, &mut params.fillet, 0.0..=1.0, "Fillet", ""),
+                            1 => slider(ui, &mut params.height_mm, 0.1..=5.0, "Height", " mm"),
+                            2 => slider(ui, &mut params.drop_mm, -2.0..=2.0, "Drop", " mm"),
+                            3 => slider(ui, &mut params.taper, 0.2..=2.0, "Taper", "×"),
+                            4 => slider(ui, &mut params.scale, 0.2..=3.0, "Scale", "×"),
+                            5 => slider(ui, &mut params.shared_size_mm, 0.1..=2.0, "Shared size", " mm"),
+                            6 => slider(ui, &mut params.unshared_size_mm, 0.1..=2.0, "Unshared size", " mm"),
+                            7 => slider(ui, &mut params.center_min_mm, 0.1..=2.0, "Center min", " mm"),
+                            8 => slider(ui, &mut params.center_max_mm, 0.1..=4.0, "Center max", " mm"),
+                            _ => slider(ui, &mut params.touch_fraction, 1.0..=1.5, "Touch", "×"),
+                        };
                     }
                     PaveKind::Sphere(params) => {
                         dirty |= slider(
@@ -312,7 +486,8 @@ impl MatrixApp {
                 ui.separator();
                 ui.label(session.summary());
                 ui.horizontal(|ui| {
-                    apply = ui.add(super::theme::primary_button("Apply")).clicked();
+                    apply = ui.add_enabled((session.preview_count() > 0 || !session.spring_removed.is_empty()) && !session.surface_pick && !session.bottom_pick && !session.gem_pick,
+                        super::theme::primary_button("Apply")).clicked();
                     if ui.button("Cancel").clicked() {
                         cancel = true;
                     }
@@ -329,6 +504,24 @@ impl MatrixApp {
             });
         if let Some(error) = reset_error {
             self.status.error(&error.to_string());
+            return;
+        }
+        if pick_surface {
+            if let Err(error) = self.controller.gem_pave_request_surface() {
+                self.status.error(&error.to_string());
+            }
+            return;
+        }
+        if pick_bottom {
+            if let Err(error) = self.controller.gem_pave_request_bottom() { self.status.error(&error.to_string()); }
+            return;
+        }
+        if pick_gems {
+            if let Err(error) = self.controller.gem_springs_request_gems() { self.status.error(&error.to_string()); }
+            return;
+        }
+        if finish_gems {
+            if let Err(error) = self.controller.gem_springs_finish_gems() { self.status.error(&error.to_string()); }
             return;
         }
         if cancel {
@@ -375,13 +568,18 @@ impl MatrixApp {
             return;
         }
         if apply {
+            let event_sequence = self.controller.events().last().map_or(0, |event| event.sequence);
             if let Err(error) = self.controller.gem_pave_set(session) {
                 self.status.error(&error.to_string());
                 return;
             }
             match self.controller.gem_pave_apply() {
                 Ok(()) => {
-                    self.status.info("Pavé layout committed");
+                    if let Some(warning) = self.controller.events().events().iter().rev()
+                        .find(|event| event.sequence > event_sequence && event.kind == crate::command_events::EventKind::Warn)
+                        .map(|event| event.detail.clone()) {
+                        self.status.warning(&warning);
+                    } else { self.status.info("Pavé layout committed"); }
                     self.controller.gem_pave_cancel();
                 }
                 Err(error) => {

@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
-param([string]$Root = (Join-Path $PSScriptRoot '../../build/ci/standalone'))
+param(
+    [string]$Root = (Join-Path $PSScriptRoot '../../build/ci/standalone'),
+    [string]$LocalStyleDir = ''
+)
 $ErrorActionPreference = 'Stop'
 $source = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $Root = [IO.Path]::GetFullPath($Root)
@@ -69,6 +72,8 @@ if (-not $crt) { throw 'MSVC x64 redistributable CRT missing' }
     thirdparty_archive = Join-Path $source 'build/standalone-deps/occt-8.0.1-3rdparty-vc14-64.zip'
     rustc = @($hostInfo); cargo_lock_sha256 = (Get-FileHash (Join-Path $source 'Cargo.lock')).Hash.ToLowerInvariant()
 } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $Root 'build-paths.json') -Encoding utf8
-& python (Join-Path $PSScriptRoot 'package_standalone.py') --root $Root
+$packageArgs = @('--root', $Root)
+if ($LocalStyleDir) { $packageArgs += @('--local-style-dir', [IO.Path]::GetFullPath($LocalStyleDir)) }
+& python (Join-Path $PSScriptRoot 'package_standalone.py') @packageArgs
 if ($LASTEXITCODE -ne 0) { throw 'Standalone runtime packaging failed' }
 if ($env:GITHUB_ENV) { "OM9_CI_ROOT=$Root" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8 }

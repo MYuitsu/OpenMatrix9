@@ -17,6 +17,36 @@ fn close(a: Point3, b: Point3, tolerance: f64) -> bool {
 }
 
 #[test]
+fn analytic_line_and_circle_arc_lengths_follow_fraction_domains() {
+    use om9_core::curve_ops::{length_between, parameter_at_length};
+    let limits = Limits::default();
+    let line = Curve::Line { start: [1., 2., 3.], end: [4., 6., 3.], domain: [-2., 7.] };
+    assert!((length_between(&line, 0.2, 0.8, &limits).unwrap() - 3.).abs() < 1e-12);
+    assert!((parameter_at_length(&line, 1.85, &limits).unwrap() - 0.37).abs() < 1e-12);
+    let circle = Curve::Circle { center: [0., 0., 0.], x: [1., 0., 0.], y: [0., 1., 0.],
+        radius: 4., domain: [2., 10.], angle_domain: Some([1., 2.5]) };
+    assert!((arc_length(&circle, &limits).unwrap() - 6.).abs() < 1e-12);
+    assert!((length_between(&circle, 0.2, 0.8, &limits).unwrap() - 3.6).abs() < 1e-12);
+    assert!((parameter_at_length(&circle, 2.22, &limits).unwrap() - 0.37).abs() < 1e-12);
+}
+
+#[test]
+fn polycurve_length_inversion_respects_segment_lengths_and_reversal() {
+    use om9_core::curve_ops::parameter_at_length;
+    let limits = Limits::default();
+    let first = Curve::Line { start: [0., 0., 0.], end: [2., 0., 0.], domain: [0., 1.] };
+    let second = Curve::Line { start: [2., 0., 0.], end: [10., 0., 0.], domain: [0., 1.] };
+    let curve = Curve::Polycurve { segments: vec![first, second], reversed: false };
+    let reversed = Curve::Polycurve { segments: match &curve { Curve::Polycurve { segments, .. } => segments.clone(), _ => unreachable!() }, reversed: true };
+    let forward_fraction = parameter_at_length(&curve, 5., &limits).unwrap();
+    let reverse_fraction = parameter_at_length(&reversed, 5., &limits).unwrap();
+    assert!((forward_fraction - 0.6875).abs() < 1e-12);
+    assert!((reverse_fraction - 0.3125).abs() < 1e-12);
+    assert!(close(point_at(&curve, forward_fraction, &limits).unwrap(), [5., 0., 0.], 1e-12));
+    assert!(close(point_at(&reversed, reverse_fraction, &limits).unwrap(), [5., 0., 0.], 1e-12));
+}
+
+#[test]
 fn parameter_trim_keeps_a_native_knot_in_both_directions() {
     use om9_core::{curve_ops::trim_curve_by_parameter, geometry::NurbsCurve};
 

@@ -572,6 +572,19 @@ impl GemSpec {
     }
     /// Builder sizing: set the girdle axes, keeping the shape's round rule.
     pub fn set_girdle_mm(mut self, length_mm: f64, width_mm: f64) -> Result<Self> {
+        if let Some(profile) = &mut self.profile {
+            if !length_mm.is_finite() || !width_mm.is_finite() || length_mm < MIN_DIMENSION_MM || width_mm < MIN_DIMENSION_MM {
+                return Err(Error::Invalid("gem dimensions"));
+            }
+            validate_profile(profile)?;
+            let (min_x, max_x, min_y, max_y) = profile_bounds(profile);
+            let (center_x, center_y) = ((min_x + max_x) * 0.5, (min_y + max_y) * 0.5);
+            let (scale_x, scale_y) = (length_mm / (max_x - min_x), width_mm / (max_y - min_y));
+            for point in profile {
+                point[0] = center_x + (point[0] - center_x) * scale_x;
+                point[1] = center_y + (point[1] - center_y) * scale_y;
+            }
+        }
         if self.shape.is_round() && self.profile.is_none() {
             let diameter = width_mm.min(length_mm);
             self.length_mm = diameter;
@@ -841,7 +854,7 @@ impl Default for CustomGemParams {
     }
 }
 
-fn profile_bounds(profile: &[[f64; 2]]) -> (f64, f64, f64, f64) {
+pub(crate) fn profile_bounds(profile: &[[f64; 2]]) -> (f64, f64, f64, f64) {
     let mut min_x = f64::INFINITY;
     let mut max_x = f64::NEG_INFINITY;
     let mut min_y = f64::INFINITY;

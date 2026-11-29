@@ -230,6 +230,48 @@ pub fn transform_brep(
     .map_err(TransformError::from)
 }
 
+/// Transform a retained B-rep with admission for Rust-owned validation and
+/// output buffers. Native OCCT temporary allocations and an active native call
+/// are outside the callback's accounting and interruption boundary.
+pub fn transform_brep_cancellable_admitted(
+    brep: &dyn BrepSourceAccess, matrix: &Transform, deflection_mm: f64, limits: &Limits,
+    cancel: &om9_core::transaction::Cancellation,
+    mut admit: impl FnMut(u64, u64) -> om9_core::Result<()>,
+) -> om9_core::Result<Brep> {
+    use om9_core::{budget::Usage, Error};
+    if cancel.is_canceled() { return Err(Error::Canceled); }
+    let deflection = checked_deflection(deflection_mm).map_err(|error| Error::Io(error.to_string()))?;
+    checked_matrix(matrix).map_err(|error| Error::Io(error.to_string()))?;
+    let held = brep.storage_usage(limits)?;
+    let other = held.bytes.checked_sub(brep.source_storage_bytes()?).ok_or(Error::Overflow("transform input accounting"))?;
+    let source_limits = limits.remaining_after(Usage { bytes: other, ..Usage::default() })?;
+    brep.validate_source_admitted(&source_limits, &mut |live, pending| {
+        if cancel.is_canceled() { return Err(Error::Canceled); }
+        admit(other.checked_add(live).ok_or(Error::Overflow("transform input admission"))?, pending)
+    })?;
+    let remaining = limits.remaining_after(held)?;
+    let budget = snapshot_budget(&remaining);
+    let mut refusal = None;
+    let result = crate::brep::snapshot_via_with_admission(deflection, &remaining, Some(&mut |live, pending| {
+        let result = if cancel.is_canceled() { Err(Error::Canceled) } else {
+            held.bytes.checked_add(live).ok_or(Error::Overflow("transform output admission"))
+                .and_then(|total| admit(total, pending))
+        };
+        if let Err(error) = &result { refusal = Some(error.clone()); }
+        result
+    }), |sink, context, message, capacity| {
+        // SAFETY: source, matrix and callback remain alive for this synchronous call.
+        unsafe { om9_occt_transform_brep(brep.source().as_ptr(), brep.source().len(), matrix.0.as_ptr().cast(),
+            deflection, budget.points, budget.nodes, budget.bytes, sink, context, message, capacity) }
+    }).map_err(|error| refusal.unwrap_or_else(|| Error::Io(format!("transform: {error}"))))?;
+    if cancel.is_canceled() { return Err(Error::Canceled); }
+    let mut retained = held;
+    retained.add(result.storage_usage(&remaining)?, limits)?;
+    admit(retained.bytes, 0)?;
+    if cancel.is_canceled() { return Err(Error::Canceled); }
+    Ok(result)
+}
+
 /// Build a transformed candidate from a source lease without retaining its
 /// document or display. The caller owns the admitted result until publication.
 /// Cancellation is observed during Rust copying; an active OCCT call cannot

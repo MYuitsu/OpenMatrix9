@@ -53,3 +53,7 @@ required-features = ["3dm-brep"]
 [[test]]
 name = "gem_brep"
 required-features = ["3dm-brep"]
+
+[[test]]
+name = "gem_mesh_admission"
+required-features = ["3dm-brep"]

@@ -655,13 +655,22 @@ impl PreparedBrepBuffers {
     /// by the caller and must stay charged until it is dropped.
     pub fn sample_interior_curves(curves: &[Curve], limits: &Limits,
         mut admit: impl FnMut(u64,u64)->Result<()>) -> Result<(Vec<Vec<Point3>>,u64)> {
+        // Each non-periodic degree-one NURBS span is exactly straight, even
+        // with rational weights. Endpoints and interior knots reproduce it.
+        // Keep the conservative sampler for transformed parameterizations.
+        let steps_for = |n: &om9_core::geometry::NurbsCurve| {
+            let discontinuous = n.knots.windows(2).any(|pair|
+                pair[0] == pair[1] && pair[0] > n.domain[0] && pair[0] < n.domain[1]);
+            if n.degree == 1 && !n.periodic && !n.reversed && n.seam.is_none() && !discontinuous { 1 }
+            else { nurbs_display_segments(n) }
+        };
         let mut point_count=0usize;
         let mut max_count=0usize;
         let mut max_degree=0usize;
         for curve in curves {
             let Curve::Nurbs(n)=curve else {return Err(Error::Unsupported("BRep interior curve type"));};
             n.validate(limits)?;
-            let count=nurbs_display_segments(n).checked_add(1)
+            let count=steps_for(n).checked_add(1)
                 .and_then(|npoints| npoints.checked_add(n.knots.len())).ok_or(Error::Overflow("BRep wire samples"))?;
             point_count=point_count.checked_add(count).ok_or(Error::Overflow("BRep wire samples"))?;
             max_count=max_count.max(count); max_degree=max_degree.max(n.degree);
@@ -680,7 +689,7 @@ impl PreparedBrepBuffers {
         admit(live,total.saturating_sub(headers))?;
         for curve in curves {
             let Curve::Nurbs(n)=curve else {unreachable!()};
-            let steps=nurbs_display_segments(n);
+            let steps=steps_for(n);
             let capacity=steps.checked_add(1).and_then(|v|v.checked_add(n.knots.len())).ok_or(Error::Overflow("BRep wire samples"))?;
             let temporary=Usage::array::<f64>(capacity)?.bytes.checked_add(Usage::array::<Point3>(capacity)?.bytes)
                 .and_then(|n|n.checked_add(scratch)).ok_or(Error::Overflow("BRep wire sampling"))?;
@@ -1832,6 +1841,22 @@ fn mesh_buffers(
     })
 }
 
+// B-rep display buffers are local to the immutable canonical source, not to
+// its document occurrence. Each occurrence still retains its own transform,
+// source stamp and picking pin.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum BufferKey {
+    Entity(ObjectId, u64, u64),
+    Brep(om9_core::brep::BrepSourceIdentity),
+}
+
+fn buffer_key(entity: &Entity) -> BufferKey {
+    match &entity.geometry {
+        Geometry::Brep(source) => BufferKey::Brep(source.identity()),
+        _ => BufferKey::Entity(entity.id, entity.generation, entity.geometry_revision),
+    }
+}
+
 struct Capture<'a> {
     representations: &'a BrepRepresentationStore,
     document: &'a Arc<Document>,
@@ -1842,7 +1867,7 @@ struct Capture<'a> {
     usage: Usage,
     objects: Vec<SceneObject>,
     diagnostics: Vec<String>,
-    shared: BTreeMap<(ObjectId, u64, u64), SharedBuffer>,
+    shared: BTreeMap<BufferKey, SharedBuffer>,
     reused_buffers: std::collections::BTreeSet<usize>,
     buffers_usage: Usage,
     registered_display_bytes: u64,
@@ -1943,7 +1968,7 @@ impl Capture<'_> {
         }
         self.usage
             .add(Usage::array::<SceneObject>(1)?, self.limits)?;
-        let key = (entity.id, entity.generation, entity.geometry_revision);
+        let key = buffer_key(entity);
         let receipt = brep_display_fingerprint(entity);
         let reused = match self.previous {
             Some(previous) => reusable_brep_wire(previous, &self.previous_index, root, &path, entity, self.representations)?,

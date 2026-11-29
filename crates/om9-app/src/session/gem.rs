@@ -190,10 +190,17 @@ pub struct GemSession {
     pub profile: Option<Vec<[f64; 2]>>,
     /// The gem being replaced (the loader's optional existing `GemId`).
     pub replace: Option<ObjectId>,
+    /// Exact version of the selected gem when the loader opened.
+    pub replace_source: Option<SourceStamp>,
     /// The replaced gem's spec, kept so Keep Original Size can restore its dimensions.
     pub replace_spec: Option<GemSpec>,
     /// The gem the positioner edits.
     pub target: Option<ObjectId>,
+    /// Positioner source occurrences and their revision stamps.
+    pub positioner_targets: Vec<SourceStamp>,
+    /// Frozen configurations created by the Positioner plus control.
+    pub positioner_snapshots: Vec<Vec<Transform>>,
+    positioner_document_revision: u64,
     /// The positioner's starting record, so its preview/apply never depends on session order.
     pub target_record: Option<GemRecord>,
     pub origin: Point3,
@@ -243,8 +250,12 @@ impl GemSession {
             custom: CustomGemParams::default(),
             profile: None,
             replace: None,
+            replace_source: None,
             replace_spec: None,
             target: None,
+            positioner_targets: Vec::new(),
+            positioner_snapshots: Vec::new(),
+            positioner_document_revision: controller.document().revision,
             target_record: None,
             origin: [0.0; 3],
             points: Vec::new(),
@@ -264,6 +275,7 @@ impl GemSession {
             GemTool::Loader => {
                 if let Some((id, record)) = &selected_gem {
                     session.replace = Some(*id);
+                    session.replace_source = Some(controller.document().stamp(*id)?);
                     session.replace_spec = Some(record.spec.clone());
                     session.shape = record.spec.shape;
                     session.cut = record.spec.cut;
@@ -275,6 +287,15 @@ impl GemSession {
                     ];
                     session.girdle_mm = record.spec.girdle_mm;
                     session.corner_mm = record.spec.corner_mm;
+                    session.profile = record.spec.profile.clone();
+                    if session.profile.is_some() {
+                        session.custom = CustomGemParams {
+                            facet_count: record.spec.facet_count, crown_angle_deg: record.spec.crown_angle_deg,
+                            crown_height_mm: record.spec.crown_height_mm, girdle_mm: record.spec.girdle_mm,
+                            pavilion_depth_mm: record.spec.pavilion_depth_mm, pavilion_rows: record.spec.pavilion_rows,
+                            bulge: record.spec.bulge,
+                        };
+                    }
                 }
                 if session.replace.is_none()
                     && let Some(asset) = library.asset(session.shape, session.cut)
@@ -285,10 +306,12 @@ impl GemSession {
                 {
                     session.select_loader_size(asset, index);
                 }
-                session.girdle_mm =
-                    (session.dimensions[1].min(session.dimensions[0]) * 0.02).max(0.06);
-                session.corner_mm = session.shape.default_corner_ratio()
-                    * session.dimensions[1].min(session.dimensions[0]);
+                if session.replace.is_none() {
+                    session.girdle_mm =
+                        (session.dimensions[1].min(session.dimensions[0]) * 0.02).max(0.06);
+                    session.corner_mm = session.shape.default_corner_ratio()
+                        * session.dimensions[1].min(session.dimensions[0]);
+                }
             }
             GemTool::Emerald => {
                 session.shape = GemShape::Emerald;
@@ -326,8 +349,20 @@ impl GemSession {
                 session.size_index = 0;
             }
             GemTool::Positioner => {
-                let (id, record) =
-                    selected_gem.ok_or(Error::Invalid("gem positioner needs one gem"))?;
+                if selection.is_empty() { return Err(Error::Invalid("gem positioner needs one gem")); }
+                let mut centers = Vec::with_capacity(selection.len());
+                let mut first_record = None;
+                for id in &selection {
+                    let entity = controller.document().entities.get(id).ok_or(Error::Stale("gem positioner target"))?;
+                    let (record, placement) = super::gem_placement::guide_gem_source(controller, entity)?
+                        .ok_or(Error::Invalid("gem positioner needs one gem"))?;
+                    if first_record.is_none() { first_record = Some(record); }
+                    centers.push(placement.point([0.; 3])?);
+                    controller.ensure_layer_writable(entity.attributes.layer)?;
+                    session.positioner_targets.push(controller.document().stamp(*id)?);
+                }
+                let id = selection[0];
+                let record = first_record.ok_or(Error::Invalid("gem positioner needs one gem"))?;
                 let entity = controller
                     .document()
                     .entities
@@ -346,11 +381,7 @@ impl GemSession {
                 session.corner_mm = record.spec.corner_mm;
                 session.material = record.material.clone();
                 session.layer = entity.attributes.layer;
-                session.origin = [
-                    entity.placement.0[0][3],
-                    entity.placement.0[1][3],
-                    entity.placement.0[2][3],
-                ];
+                session.origin = std::array::from_fn(|axis| centers.iter().map(|center| center[axis]).sum::<f64>() / centers.len() as f64);
                 session.size_index = 0;
             }
         }
@@ -358,7 +389,7 @@ impl GemSession {
     }
 
     pub(crate) fn select_loader_asset(&mut self, cut: GemCut, shape: GemShape) {
-        if self.cut == cut && self.shape == shape {
+        if self.cut == cut && self.shape == shape && self.profile.is_none() {
             return;
         }
         let library = gem_library();
@@ -373,6 +404,7 @@ impl GemSession {
         };
         self.cut = cut;
         self.shape = shape;
+        self.profile = None;
         self.select_loader_size(asset, index);
     }
 
@@ -407,6 +439,13 @@ impl GemSession {
         self.dimensions = [gem.spec.length_mm, gem.spec.width_mm, gem.spec.depth_mm()];
         self.girdle_mm = gem.spec.girdle_mm;
         self.corner_mm = gem.spec.corner_mm;
+        self.profile = gem.spec.profile.clone();
+        self.custom = CustomGemParams {
+            facet_count: gem.spec.facet_count, crown_angle_deg: gem.spec.crown_angle_deg,
+            crown_height_mm: gem.spec.crown_height_mm, girdle_mm: gem.spec.girdle_mm,
+            pavilion_depth_mm: gem.spec.pavilion_depth_mm, pavilion_rows: gem.spec.pavilion_rows,
+            bulge: gem.spec.bulge,
+        };
         self.material = gem.material;
         self.size_page = 1;
         self.size_index = 0;
@@ -437,10 +476,19 @@ impl GemSession {
             let mut params = self.custom;
             params.girdle_mm = self.girdle_mm;
             let mut spec = GemSpec::from_profile(profile, self.cut, &params)?;
-            let param_depth = spec.depth_mm();
-            if (self.dimensions[2] - param_depth).abs() > 1.0e-9 {
-                spec = spec.set_depth_mm(self.dimensions[2])?;
+            spec.shape = self.shape;
+            let dimensions = if self.keep_original {
+                self.replace_spec.as_ref().map(|old| [old.length_mm, old.width_mm, old.depth_mm()])
+                    .unwrap_or(self.dimensions)
+            } else { self.dimensions };
+            if (spec.length_mm - dimensions[0]).abs() > 1e-9 || (spec.width_mm - dimensions[1]).abs() > 1e-9 {
+                spec = spec.set_girdle_mm(dimensions[0], dimensions[1])?;
             }
+            let param_depth = spec.depth_mm();
+            if (dimensions[2] - param_depth).abs() > 1.0e-9 {
+                spec = spec.set_depth_mm(dimensions[2])?;
+            }
+            spec.validate()?;
             return Ok(spec);
         }
         if self.keep_original
@@ -484,10 +532,7 @@ impl GemSession {
         // The positioner's Scale edits the committed spec; the preview must show the same size or
         // the overlay would disagree with the next Apply.
         if self.tool == GemTool::Positioner && (self.scale - 1.0).abs() > 1.0e-12 {
-            let length = spec.length_mm * self.scale;
-            let width = spec.width_mm * self.scale;
-            let depth = spec.depth_mm() * self.scale;
-            spec = spec.set_girdle_mm(length, width)?.set_depth_mm(depth)?;
+            spec = om9_core::gem_placement::scale_gem_spec(&spec, self.scale)?;
             spec.validate()?;
         }
         build_mesh(&spec)
@@ -659,6 +704,7 @@ impl Controller {
                 Ok(())
             }
             Err(error) => {
+                self.coordinator.prune_orphaned_brep_representations();
                 self.gem_session = Some(session);
                 Err(error)
             }
@@ -676,7 +722,9 @@ impl Controller {
             .and_then(|id| self.document().entities.get(&id)?.attributes.layer));
         let brep = session.brep && session.allows_brep();
         if let Some(target) = session.replace {
-            let source = self.document().stamp(target)?;
+            let source = session.replace_source.ok_or(Error::Stale("gem replacement source"))?;
+            if source.object != target { return Err(Error::Stale("gem replacement source")); }
+            self.document().resolve(&source)?;
             let entity = self
                 .document()
                 .entities
@@ -701,6 +749,9 @@ impl Controller {
             }
             let mut extensions = entity.extensions.clone();
             extensions.insert(GEM_EXTENSION_SLOT.to_owned(), record.as_extension()?);
+            #[cfg(feature = "occt-brep")]
+            let (geometry, mut reservation, proof) = self.gem_geometry_with_attestation(mesh, brep)?;
+            #[cfg(not(feature = "occt-brep"))]
             let (geometry, mut reservation) = self.gem_geometry_with_guard(mesh, brep)?;
             let mut mutations = vec![
                 Mutation::Geometry {
@@ -714,7 +765,15 @@ impl Controller {
                 attributes.layer = layer;
                 mutations.push(Mutation::Attributes { source, attributes });
             }
-            self.commit_gem_with_guard("Gem reload", mutations, reservation.as_mut())
+            self.commit_gem_with_guard("Gem reload", mutations, reservation.as_mut())?;
+            #[cfg(feature = "occt-brep")]
+            if let Some((proof, storage)) = proof {
+                if let Err(error) = self.retain_published_brep_proof(target, proof, storage) {
+                    self.events.emit(crate::command_events::EventKind::Warn, session.tool.command(),
+                        &format!("Could not retain BRep save evidence: {error}"), None);
+                }
+            }
+            Ok(())
         } else {
             self.ensure_layer_writable(layer)?;
             let mut record = GemRecord::new(spec.clone()).with_material(
@@ -729,9 +788,14 @@ impl Controller {
             };
             let mut mutations = Vec::with_capacity(positions.len());
             let mut reservations = Vec::new();
+            #[cfg(feature = "occt-brep")]
+            let mut proofs = Vec::new();
             for point in positions {
                 // Each B-rep reservation must describe one exclusive source. Cloning an
                 // admitted B-rep into a batch gives every mutation the same storage owner.
+                #[cfg(feature = "occt-brep")]
+                let (geometry, reservation, proof) = self.gem_geometry_with_attestation(mesh.clone(), brep)?;
+                #[cfg(not(feature = "occt-brep"))]
                 let (geometry, reservation) = self.gem_geometry_with_guard(mesh.clone(), brep)?;
                 let mut entity = Entity::new(
                     format!("{} {}", spec.shape.label(), spec.cut.label()), geometry, layer,
@@ -739,16 +803,29 @@ impl Controller {
                 entity.placement = Transform::translation(*point);
                 record.gem_id = GemId(entity.id);
                 entity.extensions.insert(GEM_EXTENSION_SLOT.to_owned(), record.as_extension()?);
+                #[cfg(feature = "occt-brep")]
+                if let Some((proof, storage)) = proof { proofs.push((entity.id, proof, storage)); }
                 mutations.push(Mutation::Insert { document: self.document, entity });
                 reservations.extend(reservation);
             }
             self.commit_gem_with_guards(
                 "Gem loader", mutations, (!reservations.is_empty()).then_some(reservations.as_mut_slice()),
-            )
+            )?;
+            #[cfg(feature = "occt-brep")]
+            for (id, proof, storage) in proofs {
+                if let Err(error) = self.retain_published_brep_proof(id, proof, storage) {
+                    self.events.emit(crate::command_events::EventKind::Warn, session.tool.command(),
+                        &format!("Could not retain BRep save evidence: {error}"), None);
+                }
+            }
+            Ok(())
         }
     }
 
     fn apply_gem_positioner(&mut self, session: &GemSession) -> Result<()> {
+        self.check_positioner_sources(session)?;
+        if !session.positioner_snapshots.is_empty() { return self.apply_gem_positioner_copies(session); }
+        if session.positioner_targets.len() > 1 { return self.apply_gem_positioner_group(session); }
         let target = session
             .target
             .ok_or(Error::Missing("gem positioner target"))?;
@@ -760,21 +837,26 @@ impl Controller {
             .ok_or(Error::Stale("gem positioner target"))?
             .clone();
         if session.duplicate {
-            let record = gem_record_in(self.document(), target)
+            let mut record = super::gem_placement::guide_gem_source(self, &entity)?
+                .map(|(record, _)| record)
                 .ok_or(Error::Invalid("gem positioner target is not a gem"))?;
-            let keep_brep = matches!(&entity.geometry, Geometry::Brep(_));
-            let (definition_member, mut reservation) = {
-                let mut member = Entity::new(
-                    format!("{} {}", record.spec.shape.label(), record.spec.cut.label()),
-                    entity.geometry.clone(),
-                    None,
-                );
-                member.extensions = entity.extensions.clone();
-                let mesh = build_mesh(&record.spec)?;
-                let (geometry, guard) = self.gem_geometry_with_guard(mesh, keep_brep)?;
-                member.geometry = geometry;
-                (member, guard)
-            };
+            let placement = self.gem_positioner_group_delta(session)?.compose(entity.placement)?;
+            if let Geometry::Instance(definition_id) = entity.geometry {
+                let mut instance = Entity::new(format!("{} instance", record.spec.shape.label()),
+                    Geometry::Instance(definition_id), entity.attributes.layer);
+                instance.attributes = entity.attributes.clone();
+                instance.placement = placement;
+                record.gem_id = GemId(instance.id);
+                instance.extensions.insert(GEM_EXTENSION_SLOT.to_owned(), record.as_extension()?);
+                return self.commit_gem("Gem duplicate", vec![Mutation::Insert { document: self.document, entity: instance }]);
+            }
+            let mut definition_member = Entity::new(
+                format!("{} {}", record.spec.shape.label(), record.spec.cut.label()),
+                entity.geometry.clone(), None,
+            );
+            // The occurrence owns its placement/history links; copying those
+            // onto a shared definition would attach them to every duplicate.
+            definition_member.extensions.insert(GEM_EXTENSION_SLOT.to_owned(), record.as_extension()?);
             let definition = Definition::new(record.spec.asset_key(), vec![definition_member]);
             let definition_id = definition.id;
             let instance = Entity::new(
@@ -782,12 +864,13 @@ impl Controller {
                 Geometry::Instance(definition_id),
                 entity.attributes.layer,
             );
-            let offset = (record.spec.length_mm * 1.15).max(1.0);
-            let placement = Transform::translation([offset, 0.0, 0.0]).compose(entity.placement)?;
             let mut instance = instance;
+            instance.attributes = entity.attributes.clone();
             instance.placement = placement;
+            record.gem_id = GemId(instance.id);
+            instance.extensions.insert(GEM_EXTENSION_SLOT.to_owned(), record.as_extension()?);
             let revision = self.document().revision;
-            self.commit_gem_with_guard(
+            self.commit_gem(
                 "Gem duplicate",
                 vec![
                     Mutation::DefinitionInsert {
@@ -805,49 +888,203 @@ impl Controller {
                         placement: entity.placement,
                     },
                 ],
-                reservation.as_mut(),
             )
         } else {
-            let placement = self.gem_placement(&entity.placement, session)?;
+            let mut placement = self.gem_placement(&entity.placement, session)?;
+            if matches!(entity.geometry, Geometry::Instance(_)) && (session.scale - 1.0).abs() > 1.0e-12 {
+                placement = self.gem_positioner_group_delta(session)?.compose(entity.placement)?;
+            }
             let mut mutations = vec![Mutation::Placement { source, placement }];
             let mut reservation = None;
-            if (session.scale - 1.0).abs() > 1.0e-12 {
-                let record = gem_record_in(self.document(), target)
+            #[cfg(feature = "occt-brep")]
+            let mut source_proof = None;
+            if !matches!(entity.geometry, Geometry::Instance(_)) && (session.scale - 1.0).abs() > 1.0e-12 {
+                let mut record = gem_record_in(self.document(), target)
                     .ok_or(Error::Invalid("gem positioner target is not a gem"))?;
-                if matches!(entity.geometry, Geometry::Instance(_)) {
-                    return Err(Error::Invalid(
-                        "gem instance geometry is owned by a definition",
-                    ));
+                record.spec = om9_core::gem_placement::scale_gem_spec(&record.spec, session.scale)?;
+                if let Some(carat) = &mut record.carat {
+                    *carat *= session.scale.powi(3);
+                    if !carat.is_finite() { return Err(Error::Invalid("gem positioner carat")); }
                 }
-                let length = record.spec.length_mm * session.scale;
-                let width = record.spec.width_mm * session.scale;
-                let depth = record.spec.depth_mm() * session.scale;
-                let spec = record
-                    .spec
-                    .set_girdle_mm(length, width)?
-                    .set_depth_mm(depth)?;
-                let mesh = build_mesh(&spec)?;
-                let keep_brep = matches!(&entity.geometry, Geometry::Brep(_));
-                let mut updated = GemRecord::new(spec.clone()).with_material(
-                    &record.asset,
-                    &record.material,
-                    record.color,
-                );
-                updated.gem_id = record.gem_id;
                 let mut extensions = entity.extensions.clone();
-                extensions.insert(GEM_EXTENSION_SLOT.to_owned(), updated.as_extension()?);
-                let (geometry, guard) = self.gem_geometry_with_guard(mesh, keep_brep)?;
-                reservation = guard;
+                extensions.insert(GEM_EXTENSION_SLOT.to_owned(), record.as_extension()?);
+                let (geometry, definition, evidence) = super::gem_placement::scaled_splop_geometry(self, &entity.geometry, session.scale)?;
+                if definition.is_some() { return Err(Error::Invalid("gem positioner source definition")); }
+                #[cfg(feature = "occt-brep")]
+                if let Some((guard, proof, storage)) = evidence {
+                    reservation = Some(guard);
+                    source_proof = Some((proof, storage));
+                }
+                #[cfg(not(feature = "occt-brep"))]
+                let _ = evidence;
                 mutations.push(Mutation::Geometry { source, geometry });
                 mutations.push(Mutation::Extensions { source, extensions });
             }
-            self.commit_gem_with_guard("Gem positioner", mutations, reservation.as_mut())
+            self.commit_gem_with_guard("Gem positioner", mutations, reservation.as_mut())?;
+            #[cfg(feature = "occt-brep")]
+            if let Some((proof, storage)) = source_proof {
+                if let Err(error) = self.retain_published_brep_proof(target, proof, storage) {
+                    self.events.emit(crate::command_events::EventKind::Warn, session.tool.command(),
+                        &format!("Could not retain BRep save evidence: {error}"), None);
+                }
+            }
+            Ok(())
         }
     }
 
+    fn check_positioner_sources(&self, session: &GemSession) -> Result<()> {
+        if self.document().revision != session.positioner_document_revision {
+            return Err(Error::Stale("gem positioner source changed"));
+        }
+        for stamp in &session.positioner_targets { self.document().resolve(stamp)?; }
+        Ok(())
+    }
+
+    /// Local frame of the first selected occurrence, with scale/shear removed.
+    pub(crate) fn gem_positioner_axes(&self, session: &GemSession) -> Result<[[f64; 3]; 3]> {
+        self.check_positioner_sources(session)?;
+        let stamp = session.positioner_targets.first().ok_or(Error::Missing("gem positioner target"))?;
+        let entity = self.document().resolve(stamp)?;
+        let matrix = super::gem_placement::guide_gem_source(self, entity)?
+            .ok_or(Error::Missing("gem positioner source"))?.1.0;
+        let dot = |a: [f64; 3], b: [f64; 3]| (0..3).map(|i| a[i] * b[i]).sum::<f64>();
+        let normalize = |v: [f64; 3]| -> Result<[f64; 3]> {
+            let length = dot(v, v).sqrt();
+            if !length.is_finite() || length <= 1e-12 { return Err(Error::Invalid("gem positioner basis")); }
+            Ok(v.map(|value| value / length))
+        };
+        let x = normalize([matrix[0][0], matrix[1][0], matrix[2][0]])?;
+        let raw_y = [matrix[0][1], matrix[1][1], matrix[2][1]];
+        let projection = dot(x, raw_y);
+        let y = normalize(std::array::from_fn(|i| raw_y[i] - x[i] * projection))?;
+        let mut z = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]];
+        if dot(z, [matrix[0][2], matrix[1][2], matrix[2][2]]) < 0. { z = z.map(|value| -value); }
+        Ok([x, y, z])
+    }
+
+    fn gem_positioner_rotation(&self, session: &GemSession) -> Result<Transform> {
+        let [x, y, z] = self.gem_positioner_axes(session)?;
+        let basis = Transform([[x[0], y[0], z[0], 0.], [x[1], y[1], z[1], 0.],
+            [x[2], y[2], z[2], 0.], [0., 0., 0., 1.]]);
+        let inverse = om9_core::top11::inverse_affine(basis)?;
+        basis.compose(GemInstance::transform([0.; 3], session.rotation_deg, 1.0)?)?.compose(inverse)
+    }
+
+    pub(crate) fn gem_positioner_group_delta(&self, session: &GemSession) -> Result<Transform> {
+        self.check_positioner_sources(session)?;
+        let center = session.origin;
+        let rotation = self.gem_positioner_rotation(session)?;
+        Transform::translation(session.moved).compose(Transform::translation(center))?
+            .compose(rotation)?.compose(Transform::scale([session.scale; 3])?)?
+            .compose(Transform::translation(center.map(|value| -value)))
+    }
+
+    fn gem_positioner_active_placements(&self, session: &GemSession) -> Result<Vec<Transform>> {
+        self.check_positioner_sources(session)?;
+        let delta = self.gem_positioner_group_delta(session)?;
+        session.positioner_targets.iter().map(|stamp| {
+            let base = self.document().resolve(stamp)?.placement;
+            delta.compose(base)
+        }).collect()
+    }
+
+    pub fn gem_positioner_add_copy(&mut self) -> Result<()> {
+        let session = self.gem_session.as_ref().ok_or(Error::Missing("gem positioner"))?;
+        if session.tool != GemTool::Positioner { return Err(Error::Invalid("gem positioner copy")); }
+        let groups = session.positioner_snapshots.len().checked_add(1).ok_or(Error::Overflow("gem positioner copies"))?;
+        let count = groups.checked_mul(session.positioner_targets.len()).ok_or(Error::Overflow("gem positioner copies"))?;
+        if count as u64 > self.coordinator.limits().max_outputs
+            || (count as u64).saturating_mul(std::mem::size_of::<Transform>() as u64) > self.coordinator.limits().max_bytes {
+            return Err(Error::Budget("gem positioner copies"));
+        }
+        let positions = self.gem_positioner_active_placements(session)?;
+        let session = self.gem_session.as_mut().expect("active gem positioner");
+        session.duplicate = false;
+        session.positioner_snapshots.push(positions);
+        Ok(())
+    }
+
+    fn apply_gem_positioner_copies(&mut self, session: &GemSession) -> Result<()> {
+        let active = self.gem_positioner_active_placements(session)?;
+        let count = session.positioner_targets.len();
+        if session.positioner_snapshots.iter().any(|snapshot| snapshot.len() != count) {
+            return Err(Error::Invalid("gem positioner copy count"));
+        }
+        let mut mutations = Vec::new();
+        for (index, stamp) in session.positioner_targets.iter().enumerate() {
+            let entity = self.document().resolve(stamp)?.clone();
+            self.ensure_layer_writable(entity.attributes.layer)?;
+            let mut record = super::gem_placement::guide_gem_source(self, &entity)?
+                .map(|(record, _)| record).ok_or(Error::Missing("gem positioner record"))?;
+            let (definition_id, definition) = if let Geometry::Instance(id) = entity.geometry {
+                (id, None)
+            } else {
+                let mut member = Entity::new(&entity.label, entity.geometry.clone(), None);
+                member.extensions.insert(GEM_EXTENSION_SLOT.to_owned(), record.as_extension()?);
+                let definition = Definition::new(record.spec.asset_key(), vec![member]);
+                (definition.id, Some(definition))
+            };
+            let mut copies = Vec::with_capacity(session.positioner_snapshots.len());
+            for placement in session.positioner_snapshots.iter().skip(1).map(|snapshot| snapshot[index]).chain(std::iter::once(active[index])) {
+                let mut copy = Entity::new(&entity.label, Geometry::Instance(definition_id), entity.attributes.layer);
+                copy.attributes = entity.attributes.clone();
+                copy.placement = placement;
+                record.gem_id = GemId(copy.id);
+                copy.extensions.insert(GEM_EXTENSION_SLOT.to_owned(), record.as_extension()?);
+                copies.push(copy);
+            }
+            if let Some(definition) = definition {
+                mutations.push(Mutation::DefinitionInsert { document: self.document, expected_revision: self.document().revision,
+                    definition: Box::new(definition), instances: copies });
+                mutations.push(Mutation::Geometry { source: *stamp, geometry: Geometry::Instance(definition_id) });
+            } else {
+                mutations.extend(copies.into_iter().map(|entity| Mutation::Insert { document: self.document, entity }));
+            }
+            mutations.push(Mutation::Placement { source: *stamp, placement: session.positioner_snapshots[0][index] });
+        }
+        self.commit_gem("Gem positioner", mutations)
+    }
+
+    fn apply_gem_positioner_group(&mut self, session: &GemSession) -> Result<()> {
+        let delta = self.gem_positioner_group_delta(session)?;
+        let mut mutations = Vec::new();
+        for stamp in &session.positioner_targets {
+            let entity = self.document().resolve(stamp)?.clone();
+            self.ensure_layer_writable(entity.attributes.layer)?;
+            let placement = delta.compose(entity.placement)?;
+            if !session.duplicate {
+                mutations.push(Mutation::Placement { source: *stamp, placement });
+                continue;
+            }
+            let mut record = super::gem_placement::guide_gem_source(self, &entity)?
+                .map(|(record, _)| record).ok_or(Error::Missing("gem positioner record"))?;
+            let (definition_id, definition) = if let Geometry::Instance(id) = entity.geometry {
+                (id, None)
+            } else {
+                let mut member = Entity::new(&entity.label, entity.geometry.clone(), None);
+                member.extensions.insert(GEM_EXTENSION_SLOT.to_owned(), record.as_extension()?);
+                let definition = Definition::new(record.spec.asset_key(), vec![member]);
+                (definition.id, Some(definition))
+            };
+            let mut copy = Entity::new(&entity.label, Geometry::Instance(definition_id), entity.attributes.layer);
+            copy.attributes = entity.attributes.clone();
+            copy.placement = placement;
+            record.gem_id = GemId(copy.id);
+            copy.extensions.insert(GEM_EXTENSION_SLOT.to_owned(), record.as_extension()?);
+            if let Some(definition) = definition {
+                mutations.push(Mutation::DefinitionInsert { document: self.document,
+                    expected_revision: self.document().revision, definition: Box::new(definition), instances: vec![copy] });
+                mutations.push(Mutation::Geometry { source: *stamp, geometry: Geometry::Instance(definition_id) });
+            } else {
+                mutations.push(Mutation::Insert { document: self.document, entity: copy });
+            }
+        }
+        self.commit_gem("Gem positioner", mutations)
+    }
+
     fn gem_placement(&self, base: &Transform, session: &GemSession) -> Result<Transform> {
-        let center = [base.0[0][3], base.0[1][3], base.0[2][3]];
-        let rotation = GemInstance::transform([0.0; 3], session.rotation_deg, 1.0)?;
+        let center = session.origin;
+        let rotation = self.gem_positioner_rotation(session)?;
         let to_origin = Transform::translation([-center[0], -center[1], -center[2]]);
         let back = Transform::translation(center);
         let rotated = back.compose(rotation)?.compose(to_origin)?.compose(*base)?;
@@ -882,14 +1119,34 @@ impl Controller {
         Ok((Geometry::Mesh(mesh.mesh), None))
     }
 
+    #[cfg(feature = "occt-brep")]
+    pub(super) fn gem_geometry_with_attestation(&self, mesh: GemMesh, brep: bool)
+        -> Result<(Geometry, Option<om9_core::transaction::ExternalMemoryReservation>,
+            Option<(om9_kernel::brep::TopologyAttestation, om9_core::transaction::ExternalMemoryReservation)>)> {
+        if !brep { return Ok((Geometry::Mesh(mesh.mesh), None, None)); }
+        let shape = om9_kernel::gem::gem_brep(&mesh, self.coordinator.limits())
+            .map_err(|_| Error::Invalid("gem B-Rep conversion"))?;
+        let (source, guard, proof, storage) = self.reserve_attested_brep_candidate(shape)?;
+        Ok((Geometry::Brep(source), Some(guard), Some((proof, storage))))
+    }
+
     /// The session preview in world space: the mesh, its placement and nothing written to the
     /// document. The viewport overlay paints this so the loader/positioner show the gem before Apply.
     pub fn gem_world_preview(&self) -> Option<GemPreview> {
         let session = self.gem_session.as_ref()?;
+        if let Some(target) = session.replace {
+            let source = session.replace_source.as_ref()?;
+            if source.object != target || self.document().resolve(source).is_err() { return None; }
+        }
         let mesh = session.preview().ok()?;
         let placement = if let Some(target) = session.target {
             let entity = self.document().entities.get(&target)?;
-            self.gem_placement(&entity.placement, session).ok()?
+            self.check_positioner_sources(session).ok()?;
+            if session.positioner_targets.len() > 1 {
+                self.gem_positioner_group_delta(session).ok()?.compose(entity.placement).ok()?
+            } else {
+                self.gem_placement(&entity.placement, session).ok()?
+            }
         } else if let Some(replace) = session.replace {
             self.document().entities.get(&replace)?.placement
         } else {
@@ -952,6 +1209,19 @@ impl Controller {
         }
         if self.gem_session().and_then(|session| session.layer).is_none() {
             self.route_gem_inserts(&mut mutations, &Default::default())?;
+        }
+        if self.source_mutations_update_join_history(&mutations)
+            && (self.gem_edits.is_some() || self.gem_placement.is_some()) {
+            if reservations.is_some() { return Err(Error::Unsupported("History update for reserved gem geometry")); }
+            // The worker normally rejects concurrent commands. Suspend the
+            // owning panel just while scheduling; its Apply caller closes it
+            // only after the job was successfully accepted.
+            let edits = self.gem_edits.take();
+            let placement = self.gem_placement.take();
+            let result = self.request_join_history_edit_worker(TransactionRequest::new(name, mutations));
+            self.gem_edits = edits;
+            self.gem_placement = placement;
+            return result;
         }
         let old_scene = self.scene.as_ref().ok_or(Error::Missing("gem scene"))?;
         if old_scene.epoch != self.coordinator.epoch() {
@@ -1157,6 +1427,9 @@ impl Controller {
             self.gem_cancel();
             return Some(Ok(()));
         }
+        if matches!(lower.as_str(), "+" | "add") && self.gem_session.as_ref()?.tool == GemTool::Positioner {
+            return Some(self.gem_positioner_add_copy());
+        }
         if lower == "onsurface" && self.gem_session.as_ref()?.tool == GemTool::Loader {
             let source = self.gem_session.take().expect("active loader");
             let result = source.spec().and_then(|spec| {
@@ -1200,6 +1473,7 @@ impl Controller {
                     if session.tool == GemTool::Loader && shape == GemShape::DustMarquire {
                         session.select_loader_asset(session.cut, shape);
                     } else {
+                        if session.tool == GemTool::Loader { session.profile = None; }
                         session.shape = shape;
                         session.size_index = 0;
                         session.corner_mm = shape.default_corner_ratio()
@@ -1216,6 +1490,7 @@ impl Controller {
                     if session.tool == GemTool::Loader && (cut == GemCut::Pearl || shape == GemShape::DustMarquire) {
                         session.select_loader_asset(cut, shape);
                     } else {
+                        if session.tool == GemTool::Loader { session.profile = None; }
                         session.cut = cut;
                         session.shape = shape;
                         session.size_index = 0;
@@ -1335,7 +1610,11 @@ impl Controller {
                     session.scale = parse_mm(value)?;
                 }
                 "duplicate" => {
-                    session.duplicate = parse_bool(value)?;
+                    let duplicate = parse_bool(value)?;
+                    if duplicate && !session.positioner_snapshots.is_empty() {
+                        return Err(Error::Invalid("use + to add another positioner copy"));
+                    }
+                    session.duplicate = duplicate;
                 }
                 "origin" => {
                     session.origin = parse_point(value)?;
@@ -1406,7 +1685,7 @@ impl Controller {
                 suffix
             ),
             GemTool::Positioner => format!(
-                "Gem Positioner [move {:?} rotate {:?}] (Enter=Apply, Move=x,y,z, Rotate=x,y,z, Scale=, Duplicate=Yes): ",
+                "Gem Positioner [move {:?} rotate {:?}] (Enter=Apply, +=Add copy, Move=x,y,z, Rotate=x,y,z, Scale=, Duplicate=Yes): ",
                 session.moved, session.rotation_deg
             ),
         })

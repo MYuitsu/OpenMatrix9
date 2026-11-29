@@ -1,0 +1,25 @@
+{
+  "schema": "om9.gem_style_file.v1",
+  "version": 1,
+  "styles": [
+    {
+      "schema": "om9.gem_style.v1",
+      "version": 2,
+      "name": "OM9 Round Scallop",
+      "edit": {},
+      "setting": {
+        "kind": "scallop",
+        "shape": "round",
+        "params": {
+          "profile": "Round",
+          "count": 6,
+          "angle_deg": 0.0,
+          "offset_mm": 0.05,
+          "depth_mm": 0.5,
+          "section_points": null,
+          "dims": null
+        }
+      }
+    }
+  ]
+}

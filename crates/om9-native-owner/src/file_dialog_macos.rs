@@ -17,6 +17,8 @@ pub enum Kind {
     ProjectFolder,
     Addon,
     ViewImage,
+    MatrixStyle,
+    Om9Style,
 }
 
 pub fn choose(
@@ -36,6 +38,8 @@ pub fn choose(
         (Kind::ProjectArchive, true) => ("Export OM9 project", &["om9project"], "Project"),
         (Kind::ProjectFolder, _) => ("Select project folder", &[], ""),
         (Kind::Addon, _) => ("Install OM9 add-on", &["zip"], ""),
+        (Kind::MatrixStyle, _) => ("Open style", &["om9s", "mss", "json"], "Style"),
+        (Kind::Om9Style, _) => ("Save OM9 style", &["om9s"], "Style"),
         (Kind::ViewImage, _) => (
             "Save Viewport Image",
             &["png", "jpg", "jpeg", "bmp", "pcx", "tif", "tiff", "tga"],

@@ -2,7 +2,7 @@
 //! Borrowed scene expansion and heap peak admission before cache allocation.
 use super::*;
 use std::collections::BTreeSet;
-type Key = (ObjectId, u64, u64);
+type Key = BufferKey;
 pub(super) fn planning_scratch(document: &Document) -> Result<Usage> {
     let members = document.definitions.values().try_fold(document.entities.len(), |n, definition| {
         n.checked_add(definition.members.len()).ok_or(Error::Overflow("scene unique sources"))
@@ -236,7 +236,7 @@ impl Planner<'_> {
             }
             return Ok(());
         }
-        let key = (entity.id, entity.generation, entity.geometry_revision);
+        let key = buffer_key(entity);
         let reused = match self.previous {
             Some(previous) => reusable_brep_wire_matching(previous, &self.previous_index, root, entity, self.representations,
                 |candidate| match path { Some(path) => path.matches(candidate), None => candidate.is_empty() })?,
@@ -256,7 +256,7 @@ impl Planner<'_> {
             let first = if let Some(old) = reused {
                 self.seen_reused.insert(Arc::as_ptr(&old.buffers.inner) as usize)
             } else {
-                self.seen.insert((entity.id, entity.generation, entity.geometry_revision))
+                self.seen.insert(key)
             };
             if first {
                 self.usage.add(buffer, self.limits)?;

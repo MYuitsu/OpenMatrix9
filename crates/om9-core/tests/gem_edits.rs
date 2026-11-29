@@ -23,6 +23,48 @@ fn gem(spec: GemSpec) -> GemRecord {
 }
 
 #[test]
+fn matching_custom_shape_without_dimensions_resizes_the_profile_to_target() {
+    use om9_core::gem::{CustomGemParams, girdle_outline};
+    let custom = GemSpec::from_profile(&[[0., 0.], [6., 0.], [6., 4.], [0., 4.]],
+        GemCut::Gem, &CustomGemParams::default()).unwrap();
+    let target = GemSpec::from_outer_dimensions(GemShape::Round, GemCut::Gem, 4., 4., 2.6).unwrap();
+    let mask = MatchMask { shape: true, ..MatchMask::NONE };
+    let matched = match_attributes(&gem(custom.clone()), &[gem(target)], mask).unwrap().remove(0);
+    let outline = girdle_outline(&matched.spec).unwrap();
+    let span = |axis| {
+        let (lo, hi) = outline.iter().map(|p| p[axis]).fold((f64::INFINITY, f64::NEG_INFINITY),
+            |(lo, hi), x| (lo.min(x), hi.max(x)));
+        hi - lo
+    };
+    assert!((span(0) - 4.).abs() < 1e-9 && (span(1) - 4.).abs() < 1e-9);
+    let standard = GemEdit { shape: Some(custom.shape), ..GemEdit::default() }.spec(&custom).unwrap();
+    assert!(standard.profile.is_none());
+}
+
+#[test]
+fn reporter_separates_equal_girdles_with_different_depths() {
+    let shallow = round(4.).set_depth_mm(2.).unwrap();
+    let deep = round(4.).set_depth_mm(3.).unwrap();
+    let report = gem_report(&[gem(shallow), gem(deep)], None).unwrap();
+    assert_eq!(report.total_count, 2);
+    assert_eq!(report.rows.len(), 2, "different depths must not be shown as one size");
+    assert!(report.rows.iter().all(|row| row.count == 1));
+    assert!(report.rows.iter().any(|row| report_line(row).contains("2.00 mm")));
+    assert!(report.rows.iter().any(|row| report_line(row).contains("3.00 mm")));
+}
+
+#[test]
+fn report_omits_total_formula_when_any_stone_has_no_formula() {
+    let faceted = gem(round(4.));
+    let cabochon = GemSpec::from_outer_dimensions(GemShape::Round, GemCut::Cabochon, 5., 5., 2.5).unwrap();
+    let report = gem_report(&[faceted.clone(), gem(cabochon)], None).unwrap();
+    assert!(report.rows.iter().any(|row| row.carat_formula.is_some()));
+    assert!(report.rows.iter().any(|row| row.carat_formula.is_none()));
+    assert!(report.total_carat_formula.is_none());
+    assert!(gem_report(&[faceted], None).unwrap().total_carat_formula.is_some());
+}
+
+#[test]
 fn an_empty_edit_is_a_valid_no_op_that_keeps_the_identity() {
     let base = gem(round(6.0));
     let edit = GemEdit::default();
@@ -49,6 +91,24 @@ fn a_size_edit_keeps_the_crown_to_pavilion_proportion() {
     assert!(edited.spec.depth_mm() > base.spec.depth_mm());
     assert_eq!(edited.gem_id, base.gem_id);
     assert_eq!(edited.spec.shape, base.spec.shape);
+}
+
+#[test]
+fn gem_edit_validates_the_final_dimensions_and_uses_the_final_girdle_for_depth() {
+    let source_spec = GemSpec::from_outer_dimensions(GemShape::Emerald, GemCut::Diamond, 3., 2., 1.3)
+        .unwrap().set_corner_mm(0.3).unwrap();
+    let target_spec = GemSpec::from_outer_dimensions(GemShape::Emerald, GemCut::Diamond, 8., 6., 3.9)
+        .unwrap().set_corner_mm(2.).unwrap();
+    let source = gem(source_spec.clone());
+    let target = gem(target_spec);
+    let result = match_attributes(&source, &[target.clone()], MatchMask::GEOMETRY).unwrap();
+    assert_eq!(result[0].spec, source_spec);
+    assert_eq!(result[0].gem_id, target.gem_id);
+
+    let edit = GemEdit { depth_mm: Some(2.), girdle_mm: Some(0.4), ..GemEdit::default() };
+    let spec = edit.spec(&round(4.)).unwrap();
+    assert!((spec.depth_mm() - 2.).abs() < 1e-10);
+    assert!((spec.girdle_mm - 0.4).abs() < 1e-10);
 }
 
 #[test]
@@ -86,7 +146,11 @@ fn a_cut_edit_keeps_a_compatible_shape_and_rebuilds_the_record() {
     let edited = edit.record(&base).expect("cut edit");
     assert_eq!(edited.spec.cut, GemCut::Simple);
     assert_eq!(edited.spec.shape, GemShape::Round);
+    assert_eq!(edited.spec.facet_count, GemCut::Simple.default_facet_count());
     assert_eq!(edited.gem_id, base.gem_id);
+    let back = GemEdit { cut: Some(GemCut::Diamond), ..GemEdit::default() }.record(&edited).unwrap();
+    assert_eq!(back.spec.facet_count, GemCut::Diamond.default_facet_count());
+    assert!(build_mesh(&back.spec).unwrap().closed);
 }
 
 #[test]
@@ -108,6 +172,24 @@ fn match_attributes_copies_only_the_masked_groups() {
     assert_eq!(finish[0].material, source.material);
     assert_eq!(finish[0].spec.length_mm, 4.0, "geometry is not in the mask");
     assert_eq!(finish[0].gem_id, target_id);
+}
+
+#[test]
+fn full_match_and_saved_style_preserve_nondefault_facets_without_custom_outline() {
+    let mut source = gem(round(6.));
+    source.spec.facet_count = 12;
+    source.spec.crown_angle_deg = 40.;
+    source.spec.validate().unwrap();
+    assert!(source.spec.profile.is_none());
+    let target = gem(round(4.));
+    let matched = match_attributes(&source, &[target.clone()], MatchMask::GEOMETRY).unwrap();
+    assert_eq!(matched[0].spec, source.spec);
+    assert_eq!(matched[0].gem_id, target.gem_id);
+    let style = GemStyle::from_record("Faceted stone", &source);
+    let reopened = GemStyle::from_json(&style.to_json().unwrap()).unwrap();
+    let applied = reopened.apply(&target).unwrap();
+    assert_eq!(applied.spec, source.spec);
+    assert_eq!(applied.gem_id, target.gem_id);
 }
 
 #[test]

@@ -115,6 +115,9 @@ pub struct HeadPayload {
     /// Stone volume the seat cut removed, mm³.
     #[serde(default)]
     pub seat_cut_removed_mm3: f64,
+    /// Full seat parameters for replay; older documents may not contain them.
+    #[serde(default)]
+    pub seat_params: Option<SeatParams>,
 }
 
 impl HeadPayload {
@@ -127,6 +130,7 @@ impl HeadPayload {
             level,
             seat_count: 0,
             seat_cut_removed_mm3: 0.0,
+            seat_params: None,
         }
     }
 
@@ -905,6 +909,7 @@ impl Controller {
                     &feature.params,
                     *level,
                 );
+                payload.seat_params = Some(seat_params.clone());
                 // The manual's head cuts the seats into the stone: the gem body is replaced by
                 // the seated mesh in the same transaction, so Undo restores the whole document.
                 let (gem_mesh, gem_extensions) = match self.document().entities.get(gem_object) {

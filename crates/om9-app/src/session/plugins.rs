@@ -1002,7 +1002,7 @@ mod tests {
             Mutation::Insert { document: controller.document, entity: first },
             Mutation::Insert { document: controller.document, entity: second },
         ]);
-        controller.publish_plugin_request(request, Some(&ids)).unwrap();
+        controller.publish_request_with_selection(request, Some(&ids)).unwrap();
         ids.sort_unstable();
         assert_eq!(controller.selected_ordered(), ids);
         let bytes = om9_core::budget::Usage::btree::<ObjectId, ()>(2).unwrap().bytes
@@ -1040,7 +1040,7 @@ mod tests {
             .collect();
         assert!(matches!(
             controller
-                .publish_plugin_request(TransactionRequest::new("over budget", mutations), None),
+                .publish_request_with_selection(TransactionRequest::new("over budget", mutations), None),
             Err(Error::Budget(_))
         ));
         assert_eq!(controller.document(), &before);
@@ -1076,7 +1076,7 @@ mod tests {
         );
         let ids = [line.id, polyline.id];
         controller
-            .publish_plugin_request(
+            .publish_request_with_selection(
                 TransactionRequest::new(
                     "plugin batch",
                     vec![
@@ -1124,7 +1124,7 @@ mod tests {
             controller.document().current_layer,
         );
         controller
-            .publish_plugin_request(
+            .publish_request_with_selection(
                 TransactionRequest::new(
                     "seed",
                     vec![Mutation::Insert {
@@ -1150,7 +1150,7 @@ mod tests {
         );
         assert!(
             controller
-                .publish_plugin_request(
+                .publish_request_with_selection(
                     TransactionRequest::new(
                         "invalid batch",
                         vec![
@@ -1208,7 +1208,7 @@ mod tests {
             ],
         );
         controller
-            .publish_plugin_request(request, Some(&ids))
+            .publish_request_with_selection(request, Some(&ids))
             .unwrap();
         assert_eq!(
             controller.selected(),
@@ -1238,7 +1238,7 @@ mod tests {
         let bogus = [ObjectId(uuid::Uuid::new_v4())];
         assert!(
             controller
-                .publish_plugin_request(request, Some(&bogus))
+                .publish_request_with_selection(request, Some(&bogus))
                 .is_err()
         );
         assert_eq!(controller.document(), &before);

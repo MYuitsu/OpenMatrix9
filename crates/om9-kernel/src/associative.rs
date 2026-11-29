@@ -25,6 +25,54 @@ use om9_core::{
 
 use crate::creation::{self, DEFAULT_DEFLECTION_MM};
 
+/// Reproject a Pavé prong base to its current source surface during History.
+pub struct PaveProngSurfaceProducer;
+impl FeatureProducer for PaveProngSurfaceProducer {
+    fn produce(&self, request: &RebuildRequest) -> Result<Vec<RebuiltOutput>> {
+        self.produce_with_limits(request, &Limits::default(), &om9_core::transaction::Cancellation::default())
+    }
+    fn produce_with_limits(&self, request: &RebuildRequest, limits: &Limits,
+        cancel: &om9_core::transaction::Cancellation) -> Result<Vec<RebuiltOutput>> {
+        let mut outputs = om9_core::producers::PaveProngFollowProducer.produce_for_host(request, limits, cancel, true)?;
+        let snapshot = request.output_snapshot.as_deref().ok_or(Error::Missing("pave prong output"))?;
+        let source = om9_core::gem_pave::PaveProngSource::from_extension(snapshot.extension(om9_core::model::GEM_PAVE_PRONG_SLOT)
+            .ok_or(Error::Missing("pave prong source"))?)?;
+        let Some(surface_id) = source.surface else { return Ok(outputs) };
+        let surface = &request.inputs.iter().find(|input| input.role == "surface" && input.object == surface_id)
+            .ok_or(Error::Missing("pave prong surface"))?.entity;
+        let trim = om9_core::rhino_semantics::trimmed_surface_of(surface, limits)?;
+        let placement = outputs[0].placement.ok_or(Error::Invalid("pave prong placement"))?;
+        let delta = placement.compose(om9_core::top11::inverse_affine(source.reference_body.ok_or(Error::Missing("pave prong reference"))?)?)?;
+        let origin = delta.point(source.site.position)?;
+        let mut axis = [0., 0., 0.];
+        for i in 0..3 { axis[i] = (0..3).map(|j| delta.0[i][j] * source.site.normal[j]).sum(); }
+        let length = axis.iter().map(|value| value * value).sum::<f64>().sqrt();
+        if !length.is_finite() || length <= 1e-12 { return Err(Error::Invalid("pave prong axis")); }
+        axis = axis.map(|value| value / length);
+        let mut hits = Vec::new();
+        for sign in [-1.0, 1.0] {
+            if cancel.is_canceled() { return Err(Error::Canceled); }
+            for hit in crate::measurement::surface_ray_hits_uv(&surface.geometry, surface.placement, origin,
+                axis.map(|value| value * sign), 1e-7, limits).map_err(|_| Error::Invalid("pave prong surface intersection"))? {
+                if trim.as_ref().is_some_and(|trim| om9_core::rhino_semantics::classify_trim_uv(trim, hit.uv).ok() != Some(Some(true))) { continue; }
+                hits.push((hit.distance, sign * hit.distance, hit.point));
+            }
+        }
+        hits.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let nearest = hits.first().ok_or(Error::Invalid("pave prong site misses surface"))?;
+        if hits.iter().skip(1).any(|hit| (hit.0 - nearest.0).abs() < 1e-7
+            && (0..3).map(|i| (hit.2[i] - nearest.2[i]).powi(2)).sum::<f64>() > 1e-12) {
+            return Err(Error::Invalid("ambiguous pave prong surface"));
+        }
+        let specs = source.site.gems.iter().map(|gem| request.inputs.iter().find(|input| input.role == "gem" && input.object == gem.object())
+            .and_then(|input| om9_core::gem::gem_record(&input.entity)).map(|record| record.spec)
+            .ok_or(Error::Missing("pave prong gem"))).collect::<Result<Vec<_>>>()?;
+        outputs[0].geometry = Geometry::Mesh(source.body_with_specs(&specs, nearest.1 - source.params.drop_mm)?);
+        outputs[0].geometry.validate(limits)?;
+        Ok(outputs)
+    }
+}
+
 /// Rail/profile sampling used by the OCCT sweep. These are the same station counts the
 /// existing Sweep 1/2 History path uses, so a rebuild and a fresh build agree.
 const RAIL_SAMPLES: usize = 33;
@@ -152,6 +200,8 @@ impl RingFamilyBrepProducer {
         outputs.push(RebuiltOutput {
             object: output,
             geometry,
+            placement: None,
+            pave_frame: None, gem_record: None,
         });
         Ok((outputs, source_signatures, vec![brep]))
     }
@@ -313,6 +363,10 @@ impl TopologyProvider for OcctTopology {
 /// The builder chain with the OCCT sweep and source-derived topology.
 pub fn history_registry() -> Result<ProducerRegistry> {
     let mut registry = ProducerRegistry::with_topology(OcctTopology);
+    registry.register(om9_core::producers::GEM_FLOW_HISTORY_COMMAND, om9_core::producers::GemFlowCopyProducer)?;
+    registry.register(om9_core::producers::GEM_FLOW_SETTING_HISTORY_COMMAND, om9_core::producers::GemFlowSettingCopyProducer)?;
+    registry.register(om9_core::gem_placement::GEM_CONTROL_HISTORY_COMMAND, om9_core::producers::GemControlProducer)?;
+    registry.register(om9_core::gem_pave::PAVE_PRONG_HISTORY_COMMAND, PaveProngSurfaceProducer)?;
     registry.register(
         om9_core::producers::JOIN_HISTORY_COMMAND,
         om9_core::producers::JoinHistoryProducer,

@@ -2320,7 +2320,7 @@ fn validate_brep_pair_admitted(
     Ok(held)
 }
 
-fn boolean_breps_cancellable_admitted(
+pub(crate) fn boolean_breps_cancellable_admitted(
     a: &dyn BrepSourceAccess, b: &dyn BrepSourceAccess, op: BooleanOp, deflection: f64, checked: bool, limits: &Limits,
     cancel: &om9_core::transaction::Cancellation,
     admit: &mut dyn FnMut(u64, u64) -> om9_core::Result<()>,

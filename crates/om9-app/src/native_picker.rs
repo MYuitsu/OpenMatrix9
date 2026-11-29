@@ -263,3 +263,45 @@ pub(crate) fn pick_view_image(
         Err(Error::Unsupported("native capture dialog on this platform"))
     }
 }
+
+/// Open a Matrix style archive through the OS picker. The command validates its content.
+pub fn pick_matrix_style(parent: &eframe::Frame, current: Option<&Path>) -> Result<Option<PathBuf>> {
+    #[cfg(windows)]
+    {
+        use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+        let RawWindowHandle::Win32(handle) = parent.window_handle().map_err(|e| Error::Io(e.to_string()))?.as_raw()
+            else { return Err(Error::Unsupported("Win32 file picker parent")); };
+        std::panic::catch_unwind(std::panic::AssertUnwindSafe(||
+            om9_native_owner::file_dialog::choose_matrix_style(handle.hwnd.get() as usize, current)))
+            .map_err(|_| Error::Io("native Matrix style picker panicked".into()))?
+            .map_err(|error| Error::Io(format!("Windows file dialog: {error}")))
+    }
+    #[cfg(any(target_os = "macos", target_os = "linux"))]
+    {
+        let _ = parent;
+        file_dialog::choose(Kind::MatrixStyle, false, current, None).map_err(Error::Io)
+    }
+    #[cfg(not(any(windows, target_os = "macos", target_os = "linux")))]
+    {
+        let _ = (parent, current);
+        Err(Error::Unsupported("native Matrix style picker on this platform"))
+    }
+}
+
+/// Choose a destination for a new, converted OM9 style.
+pub fn pick_converted_style(parent: &eframe::Frame, current: Option<&Path>) -> Result<Option<PathBuf>> {
+    #[cfg(windows)]
+    {
+        use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+        let RawWindowHandle::Win32(handle) = parent.window_handle().map_err(|e| Error::Io(e.to_string()))?.as_raw()
+            else { return Err(Error::Unsupported("Win32 file picker parent")); };
+        std::panic::catch_unwind(std::panic::AssertUnwindSafe(||
+            om9_native_owner::file_dialog::choose_om9_style(handle.hwnd.get() as usize, current)))
+            .map_err(|_| Error::Io("native style save picker panicked".into()))?
+            .map_err(|error| Error::Io(format!("Windows file dialog: {error}")))
+    }
+    #[cfg(any(target_os = "macos", target_os = "linux"))]
+    { let _ = parent; file_dialog::choose(Kind::Om9Style, true, current, None).map_err(Error::Io) }
+    #[cfg(not(any(windows, target_os = "macos", target_os = "linux")))]
+    { let _ = (parent, current); Err(Error::Unsupported("native style save picker on this platform")) }
+}

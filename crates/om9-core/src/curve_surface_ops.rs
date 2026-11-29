@@ -115,8 +115,27 @@ pub fn closest_point_on_placed_surface_cancellable(
             }
         }
     }
-    let mut uv = best;
-    for _ in 0..48 {
+    // A closed surface may be stored with clamped knots. When the sampled
+    // minimum lies at its seam, refine from both equivalent parameter values:
+    // clamping from only one side can otherwise trap the iteration at the seam.
+    let mut seeds = vec![best];
+    for axis in 0..2 {
+        let existing = seeds.clone();
+        for seed in existing {
+            let [lo, hi] = surface.domain[axis];
+            let opposite = if seed[axis] == lo { hi } else if seed[axis] == hi { lo } else { continue };
+            let mut other = seed;
+            other[axis] = opposite;
+            let (_, a) = surface_distance(surface, placement, point, seed, limits)?;
+            let (_, b) = surface_distance(surface, placement, point, other, limits)?;
+            if distance(a, b) <= 1e-9 { seeds.push(other); }
+        }
+    }
+    let mut best_uv = best;
+    for seed in seeds {
+      let mut uv = seed;
+      let (mut local_distance, _) = surface_distance(surface, placement, point, uv, limits)?;
+      for _ in 0..48 {
         if canceled() { return Err(Error::Canceled); }
         let derivatives = surface_kernel::derivatives(surface, uv[0], uv[1], limits)?;
         let value = placement.point(derivatives.point)?;
@@ -159,9 +178,9 @@ pub fn closest_point_on_placed_surface_cancellable(
                 ),
             ];
             let (measured, _) = surface_distance(surface, placement, point, candidate, limits)?;
-            if measured < best_distance - 1e-14 {
+            if measured < local_distance - 1e-14 {
                 uv = candidate;
-                best_distance = measured;
+                local_distance = measured;
                 moved = true;
                 break;
             }
@@ -170,11 +189,13 @@ pub fn closest_point_on_placed_surface_cancellable(
         if !moved {
             break;
         }
+      }
+      if local_distance < best_distance { best_distance = local_distance; best_uv = uv; }
     }
     if canceled() { return Err(Error::Canceled); }
-    let (measured, value) = surface_distance(surface, placement, point, uv, limits)?;
+    let (measured, value) = surface_distance(surface, placement, point, best_uv, limits)?;
     Ok(SurfaceProjection {
-        parameters: uv,
+        parameters: best_uv,
         point: value,
         distance: measured,
     })

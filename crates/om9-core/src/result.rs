@@ -126,7 +126,7 @@ mod display_binding_tests {
     use crate::brep::{Brep, BrepDisplay, BrepTopology};
 
     #[test]
-    fn unproved_display_is_not_accepted_as_a_published_result() {
+    fn published_result_depends_on_canonical_source_not_display() {
         let limits = Limits::default();
         let display = BrepDisplay {
             source_sha256: [0; 32], deflection_mm: 0.1,
@@ -143,13 +143,15 @@ mod display_binding_tests {
         assert_eq!(original.source(), replacement.source());
         assert_eq!(original.topology(), replacement.topology());
         let mut document = Document::new("result display binding");
-        let entity = Entity::new("body", Geometry::Brep(replacement), None);
+        let (replacement_source, _replacement_display) = replacement.into_canonical_and_representation();
+        let (original_source, _original_display) = original.into_canonical_and_representation();
+        let entity = Entity::new("body", Geometry::Brep(replacement_source), None);
         let id = entity.id;
         document.entities.insert(id, entity);
         let result = PublishedResult { operation: "fixture".into(), geometry_revision: 1,
-            geometry_snapshot: Geometry::Brep(original), source_stamps: vec![],
+            geometry_snapshot: Geometry::Brep(original_source), source_stamps: vec![],
             conversion: ConversionReport::identity(GeometryKind::Brep), recipe: None, status: ResultStatus::Current };
-        assert!(matches!(result.validate(id, &document, &limits), Err(Error::Stale(_))));
+        assert!(result.validate(id, &document, &limits).is_ok());
     }
 }
 impl PublishedResult {

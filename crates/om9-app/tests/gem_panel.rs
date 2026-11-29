@@ -33,6 +33,112 @@ fn controller() -> Controller {
     Controller::new(Document::new("gems"), Limits::default()).expect("controller")
 }
 
+#[test]
+fn loader_restores_saved_custom_profile_and_builder_parameters() {
+    use om9_core::{gem::{CustomGemParams, GemRecord, GemSpec}, gem_edits::{GemStyle, GemStyleStore}};
+    let params = CustomGemParams { facet_count: 12, crown_angle_deg: 32., crown_height_mm: 0.8,
+        girdle_mm: 0.12, pavilion_depth_mm: 1.7, pavilion_rows: 3, bulge: 0.2 };
+    let profile = [[-2., -1.], [1., -1.2], [2., 0.], [1., 1.2], [-2., 1.]];
+    let spec = GemSpec::from_profile(&profile, GemCut::Gem, &params).unwrap();
+    let mut store = GemStyleStore::new();
+    store.insert(GemStyle::from_record("Custom outline", &GemRecord::new(spec.clone()))).unwrap();
+    let saved = GemStyleStore::from_json(&store.to_json().unwrap()).unwrap();
+    let mut controller = controller();
+    controller.dispatch(LOADER, InvocationOrigin::Cmd).unwrap();
+    let session = controller.gem_session_mut().unwrap();
+    session.custom_styles = saved.styles;
+    session.load_custom_style("Custom outline").unwrap();
+    assert_eq!(session.spec().unwrap(), spec);
+    let preview = session.preview().unwrap().mesh;
+    controller.submit("BRep=No").unwrap();
+    controller.submit("").unwrap();
+    let entity = controller.document().entities.values().next().unwrap();
+    assert_eq!(gem_record(entity).unwrap().spec, spec);
+    assert_eq!(entity.geometry, Geometry::Mesh(preview));
+    controller.undo().unwrap();
+    assert!(controller.document().entities.is_empty());
+
+    controller.dispatch(LOADER, InvocationOrigin::Cmd).unwrap();
+    let session = controller.gem_session_mut().unwrap();
+    session.custom_styles = store.styles;
+    session.load_custom_style("Custom outline").unwrap();
+    controller.submit("Shape=Cushion").unwrap();
+    assert!(controller.gem_session().unwrap().spec().unwrap().profile.is_none());
+
+    let existing = GemRecord::new(GemSpec::round(3., 1.8).unwrap()).entity(None).unwrap();
+    let id = existing.id;
+    let mut document = Document::new("replace custom gem");
+    document.entities.insert(id, existing);
+    let mut replacement = Controller::new(document, Limits::default()).unwrap();
+    replacement.select_objects(&[id]).unwrap();
+    replacement.dispatch(LOADER, InvocationOrigin::Cmd).unwrap();
+    let session = replacement.gem_session_mut().unwrap();
+    session.custom_styles = vec![GemStyle::from_record("Custom outline", &GemRecord::new(spec))];
+    session.load_custom_style("Custom outline").unwrap();
+    session.keep_original = true;
+    let resized = session.spec().unwrap();
+    assert!(resized.profile.is_some());
+    assert!((resized.length_mm - 3.).abs() < 1e-9 && (resized.width_mm - 3.).abs() < 1e-9);
+    assert!((resized.depth_mm() - 1.8).abs() < 1e-9);
+    replacement.submit("BRep=No").unwrap();
+    replacement.submit("").unwrap();
+    assert_eq!(gem_record(&replacement.document().entities[&id]).unwrap().spec, resized);
+    replacement.undo().unwrap();
+    assert!(gem_record(&replacement.document().entities[&id]).unwrap().spec.profile.is_none());
+}
+
+#[test]
+fn loader_preserves_selected_custom_gem_and_rejects_changed_source() {
+    use om9_core::{gem::{CustomGemParams, GemRecord, GemSpec}, geometry::Transform};
+    let params = CustomGemParams { facet_count: 12, crown_angle_deg: 32., crown_height_mm: 0.8,
+        girdle_mm: 0.12, pavilion_depth_mm: 1.7, pavilion_rows: 3, bulge: 0.2 };
+    let spec = GemSpec::from_profile(&[[-2., -1.], [1., -1.2], [2., 0.], [1., 1.2], [-2., 1.]],
+        GemCut::Gem, &params).unwrap();
+    let mut gem = GemRecord::new(spec.clone()).entity(None).unwrap();
+    gem.placement = Transform([[0., -1., 0., 3.], [1., 0., 0., 2.], [0., 0., 1., 1.], [0., 0., 0., 1.]]);
+    let id = gem.id;
+    let mut document = Document::new("custom loader source");
+    document.entities.insert(id, gem);
+    let mut controller = Controller::new(document, Limits::default()).unwrap();
+    let before = controller.document().entities[&id].clone();
+    controller.select_objects(&[id]).unwrap();
+    controller.dispatch(LOADER, InvocationOrigin::Cmd).unwrap();
+    assert_eq!(controller.gem_session().unwrap().spec().unwrap(), spec);
+    assert_eq!(controller.gem_world_preview().unwrap().placement, before.placement);
+    controller.submit("BRep=No").unwrap();
+    controller.submit("").unwrap();
+    assert_eq!(gem_record(&controller.document().entities[&id]).unwrap().spec, spec);
+    assert_eq!(controller.document().entities[&id].placement, before.placement);
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities[&id], before);
+
+    controller.select_objects(&[id]).unwrap();
+    controller.dispatch(LOADER, InvocationOrigin::Cmd).unwrap();
+    controller.numeric_move([1., 0., 0.]).unwrap();
+    assert!(controller.gem_world_preview().is_none());
+    let changed = controller.document().clone();
+    assert!(controller.submit("").is_err());
+    assert_eq!(controller.document(), &changed);
+
+    let mut document = Document::new("stale loader panel");
+    document.entities.insert(id, before);
+    let mut app = om9_app::ui::MatrixApp::new(document).unwrap();
+    app.controller.select_objects(&[id]).unwrap();
+    app.controller.dispatch(LOADER, InvocationOrigin::Cmd).unwrap();
+    app.controller.numeric_move([1., 0., 0.]).unwrap();
+    let context = eframe::egui::Context::default();
+    let mut visible = false;
+    for _ in 0..3 {
+        let input = eframe::egui::RawInput { screen_rect: Some(eframe::egui::Rect::from_min_size(
+            eframe::egui::Pos2::ZERO, eframe::egui::vec2(1280., 900.))), ..Default::default() };
+        let mut output = context.run_ui(input, |ui| app.show(ui));
+        visible |= output.shapes.iter().any(|item| matches!(&item.shape,
+            eframe::egui::Shape::Text(text) if text.galley.job.text == "Selected gem changed; cancel and reopen Gem Loader."));
+        output.textures_delta.clear();
+    }
+    assert!(visible, "stale source must be explained in the panel");
+}
+
 fn with_gem_layer() -> (
     Controller,
     om9_core::identity::LayerId,
@@ -96,6 +202,18 @@ fn add_round_gem(controller: &mut Controller) -> ObjectId {
     controller.submit("Depth=3.95").expect("depth");
     controller.submit("").expect("apply");
     only_gem(controller)
+}
+
+#[cfg(feature = "occt-brep")]
+#[test]
+fn loader_brep_has_save_evidence_after_creation_and_redo() {
+    let mut controller = controller();
+    let id = add_round_gem(&mut controller);
+    assert!(matches!(controller.document().entities[&id].geometry, Geometry::Brep(_)));
+    controller.capture_brep_save_sources(om9_core::budget::Usage::default()).unwrap();
+    controller.undo().unwrap();
+    controller.redo().unwrap();
+    controller.capture_brep_save_sources(om9_core::budget::Usage::default()).unwrap();
 }
 
 fn circle_document(z_tilted: bool) -> Document {
@@ -473,9 +591,45 @@ fn the_positioner_moves_and_rotates_the_instance_in_place() {
 }
 
 #[test]
+fn positioner_duplicate_and_transform_survive_save_reopen() {
+    let source = om9_core::gem::GemRecord::new(om9_core::gem::GemSpec::round(4., 2.6).unwrap())
+        .entity(None).unwrap();
+    let id = source.id;
+    let mut document = Document::new("positioner archive");
+    document.entities.insert(id, source);
+    let mut controller = Controller::new(document, Limits::default()).unwrap();
+    controller.select_objects(&[id]).unwrap();
+    controller.dispatch(POSITIONER, InvocationOrigin::Cmd).unwrap();
+    for option in ["Duplicate=Yes", "Move=5,0,0", "Rotate=0,0,90", "Scale=1.5"] {
+        controller.submit(option).unwrap();
+    }
+    controller.submit("").unwrap();
+    let copy = *controller.document().entities.keys().find(|object| **object != id).unwrap();
+    let placement = controller.document().entities[&copy].placement;
+    let copy_id = gem_record_in(controller.document(), copy).unwrap().gem_id;
+    let Geometry::Instance(definition) = controller.document().entities[&copy].geometry else { panic!("expected shared definition") };
+    let path = std::env::temp_dir().join(format!("om9-positioner-{}.om9", ObjectId::new()));
+    controller.save_archive_for_batch(&path).unwrap();
+    let reopened = Controller::from_file(&path, Limits::default());
+    std::fs::remove_file(&path).unwrap();
+    let mut reopened = reopened.unwrap();
+    assert_eq!(reopened.document().entities[&copy].placement, placement);
+    assert_eq!(gem_record_in(reopened.document(), copy).unwrap().gem_id, copy_id);
+    assert_eq!(instance_count(reopened.document(), definition), 2);
+    reopened.select_objects(&[copy]).unwrap();
+    reopened.dispatch(POSITIONER, InvocationOrigin::Cmd).unwrap();
+    reopened.submit("Move=1,0,0").unwrap();
+    reopened.submit("").unwrap();
+    assert_ne!(reopened.document().entities[&copy].placement, placement);
+    reopened.undo().unwrap();
+    assert_eq!(reopened.document().entities[&copy].placement, placement);
+}
+
+#[test]
 fn the_positioner_duplicates_with_one_shared_definition() {
     let mut controller = controller();
     let id = add_round_gem(&mut controller);
+    let original = controller.document().entities[&id].clone();
     let journal = controller.coordinator().undo_len();
     controller.select_objects(&[id]).expect("select");
     controller
@@ -489,6 +643,10 @@ fn the_positioner_duplicates_with_one_shared_definition() {
     let definition = *controller.document().definitions.keys().next().unwrap();
     let target = &controller.document().entities[&id];
     assert!(matches!(target.geometry, Geometry::Instance(value) if value == definition));
+    assert_eq!(controller.document().definitions[&definition].members[0].geometry, original.geometry);
+    let copy = controller.document().entities.values().find(|entity| entity.id != id).unwrap();
+    assert_eq!(copy.placement, original.placement);
+    assert_ne!(gem_record(copy).unwrap().gem_id, gem_record(target).unwrap().gem_id);
     assert_eq!(instance_count(controller.document(), definition), 2);
     controller.undo().expect("undo");
     assert!(controller.document().definitions.is_empty());
@@ -496,6 +654,510 @@ fn the_positioner_duplicates_with_one_shared_definition() {
         controller.document().entities[&id].geometry,
         Geometry::Mesh(_) | Geometry::Brep(_)
     ));
+}
+
+#[test]
+fn positioner_duplicate_applies_transform_and_can_duplicate_an_instance_again() {
+    let mut controller = controller();
+    controller.dispatch(LOADER, InvocationOrigin::Cmd).unwrap();
+    controller.submit("BRep=No").unwrap();
+    controller.submit("").unwrap();
+    let source = only_gem(&controller);
+    let mut document = controller.document().clone();
+    document.entities.get_mut(&source).unwrap().attributes.color = Some([17, 81, 132, 255]);
+    controller = Controller::new(document, Limits::default()).unwrap();
+    let initial = controller.document().entities[&source].placement;
+    controller.select_objects(&[source]).unwrap();
+    controller.dispatch(POSITIONER, InvocationOrigin::Cmd).unwrap();
+    for option in ["Duplicate=Yes", "Move=5,0,0", "Rotate=0,0,90", "Scale=1.5"] {
+        controller.submit(option).unwrap();
+    }
+    let preview = controller.gem_preview().unwrap();
+    controller.submit("").unwrap();
+    let copy = *controller.document().entities.keys().find(|id| **id != source).unwrap();
+    let copy_entity = &controller.document().entities[&copy];
+    assert_eq!(copy_entity.attributes, controller.document().entities[&source].attributes);
+    assert_eq!(controller.document().entities[&source].placement, initial);
+    assert!((copy_entity.placement.0[0][3] - initial.0[0][3] - 5.).abs() < 1e-9);
+    assert!((copy_entity.placement.0[1][0] - 1.5).abs() < 1e-9);
+    let Geometry::Instance(definition) = copy_entity.geometry else { panic!("shared instance") };
+    let Geometry::Mesh(member) = &controller.document().definitions[&definition].members[0].geometry else { panic!("mesh") };
+    let width = |vertices: &[[f64; 3]]| {
+        let (lo, hi) = vertices.iter().map(|p| p[0]).fold((f64::INFINITY, f64::NEG_INFINITY),
+            |(lo, hi), x| (lo.min(x), hi.max(x)));
+        hi - lo
+    };
+    assert!((width(&member.vertices) * 1.5 - width(&preview.mesh.vertices)).abs() < 1e-8);
+    let first_record = gem_record(copy_entity).unwrap().gem_id;
+    let original_copy_transform = copy_entity.placement;
+    controller.select_objects(&[copy]).unwrap();
+    controller.dispatch(POSITIONER, InvocationOrigin::Cmd).unwrap();
+    controller.submit("Scale=2").unwrap();
+    controller.submit("").unwrap();
+    assert!((controller.document().entities[&copy].placement.0[1][0] - 3.).abs() < 1e-9);
+    assert_eq!(controller.document().entities[&source].placement, initial);
+    assert_eq!(controller.document().definitions.len(), 1);
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities[&copy].placement, original_copy_transform);
+    controller.select_objects(&[copy]).unwrap();
+    controller.dispatch(POSITIONER, InvocationOrigin::Cmd).unwrap();
+    controller.submit("Duplicate=Yes").unwrap();
+    controller.submit("").unwrap();
+    assert_eq!(controller.document().definitions.len(), 1);
+    assert_eq!(instance_count(controller.document(), definition), 3);
+    assert!(controller.document().entities.values().all(|entity| entity.attributes.color == Some([17, 81, 132, 255])));
+    assert_eq!(controller.document().entities.values().filter_map(gem_record).map(|r| r.gem_id).collect::<BTreeSet<_>>().len(), 3);
+    assert_eq!(gem_record(&controller.document().entities[&copy]).unwrap().gem_id, first_record);
+    controller.undo().unwrap();
+    assert_eq!(instance_count(controller.document(), definition), 2);
+    controller.undo().unwrap();
+    assert!(controller.document().definitions.is_empty());
+}
+
+#[test]
+fn positioner_uses_the_nested_gem_center_and_frame() {
+    use om9_core::{gem::{GemInstance, GemRecord, GemSpec}, geometry::Transform, model::Definition};
+    let mut leaf = GemRecord::new(GemSpec::round(2., 1.3).unwrap()).entity(None).unwrap();
+    #[cfg(feature = "test-fixtures")]
+    let vertex = match &leaf.geometry { Geometry::Mesh(mesh) => mesh.vertices[0], _ => unreachable!() };
+    leaf.placement = GemInstance::transform([3., 0., 0.], [0., 0., 90.], 1.).unwrap();
+    let leaf_transform = leaf.placement;
+    let inner = Definition::new("inner gem", vec![leaf]);
+    let mut member = Entity::new("nested", Geometry::Instance(inner.id), None);
+    member.placement = Transform::translation([0., 2., 0.]);
+    let member_transform = member.placement;
+    let outer = Definition::new("outer gem", vec![member]);
+    let mut root = Entity::new("root", Geometry::Instance(outer.id), None);
+    root.placement = Transform::translation([10., 0., 0.]);
+    let id = root.id;
+    let mut document = Document::with_template_tolerance("nested positioner");
+    document.definitions.insert(inner.id, inner);
+    document.definitions.insert(outer.id, outer);
+    document.entities.insert(id, root);
+    #[cfg(feature = "test-fixtures")]
+    let preview_document = document.clone();
+    let mut controller = Controller::new(document, Limits::default()).unwrap();
+    controller.select_objects(&[id]).unwrap();
+    controller.dispatch(POSITIONER, InvocationOrigin::Cmd).unwrap();
+    assert_eq!(controller.gem_session().unwrap().origin, [13., 2., 0.]);
+    for option in ["Move=1,0,0", "Rotate=90,0,0", "Scale=2"] { controller.submit(option).unwrap(); }
+    controller.submit("").unwrap();
+    let world = controller.document().entities[&id].placement.compose(member_transform).unwrap().compose(leaf_transform).unwrap();
+    let center = world.point([0.; 3]).unwrap();
+    assert!((center[0] - 14.).abs() < 1e-8 && (center[1] - 2.).abs() < 1e-8 && center[2].abs() < 1e-8);
+    assert!((world.0[2][1] - 2.).abs() < 1e-8);
+    #[cfg(feature = "test-fixtures")]
+    {
+        use eframe::egui;
+        use om9_app::ui::MatrixApp;
+        use om9_scene::{camera::Viewport, workspace::ViewId};
+        let mut app = MatrixApp::new(preview_document).unwrap();
+        app.controller.select_objects(&[id]).unwrap();
+        app.controller.dispatch(POSITIONER, InvocationOrigin::Cmd).unwrap();
+        for option in ["Move=1,0,0", "Rotate=90,0,0", "Scale=2"] { app.controller.submit(option).unwrap(); }
+        let context = egui::Context::default();
+        let rect = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800., 600.));
+        let view = app.controller.workspace.views[&ViewId::LookingDown].clone();
+        let viewport = Viewport { origin: [0., 0.], size: [800., 600.] };
+        let projected = view.camera.project(world.point(vertex).unwrap(), viewport).unwrap().unwrap().screen;
+        let expected = egui::pos2(projected[0] as f32, projected[1] as f32);
+        let mut output = context.run_ui(egui::RawInput { screen_rect: Some(rect), ..Default::default() },
+            |ui| app.test_gem_preview_ui(ui, &view, viewport, rect));
+        let found = output.shapes.iter().any(|shape| match &shape.shape {
+            egui::Shape::LineSegment { points, .. } => points.iter().any(|point| point.distance(expected) < 0.01),
+            _ => false,
+        });
+        output.textures_delta.clear();
+        assert!(found, "nested preview vertex must match the committed source");
+    }
+    controller.undo().unwrap();
+    controller.select_objects(&[id]).unwrap();
+    controller.dispatch(POSITIONER, InvocationOrigin::Cmd).unwrap();
+    for option in ["Duplicate=Yes", "Move=1,0,0", "Scale=2"] { controller.submit(option).unwrap(); }
+    controller.submit("").unwrap();
+    assert_eq!(controller.document().definitions.len(), 2);
+    let copy = controller.document().entities.values().find(|entity| entity.id != id).unwrap();
+    let center = copy.placement.compose(member_transform).unwrap().compose(leaf_transform).unwrap().point([0.; 3]).unwrap();
+    assert!((center[0] - 14.).abs() < 1e-8 && (center[1] - 2.).abs() < 1e-8);
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities.len(), 1);
+}
+
+#[test]
+fn positioner_plus_stages_multiple_group_copies_and_one_undo() {
+    use om9_core::gem::{GemRecord, GemSpec};
+    let mut document = Document::with_template_tolerance("positioner plus copies");
+    let mut ids = Vec::new();
+    for x in [-2., 2.] {
+        let mut gem = GemRecord::new(GemSpec::round(2., 1.3).unwrap()).entity(None).unwrap();
+        gem.placement = om9_core::geometry::Transform::translation([x, 0., 0.]);
+        ids.push(gem.id);
+        document.entities.insert(gem.id, gem);
+    }
+    let mut controller = Controller::new(document, Limits::default()).unwrap();
+    let original = controller.document().entities.clone();
+    controller.select_objects(&ids).unwrap();
+    controller.dispatch(POSITIONER, InvocationOrigin::Cmd).unwrap();
+    for option in ["Move=1,0,0", "+", "Move=4,0,0", "+", "Move=7,0,0"] {
+        controller.submit(option).unwrap();
+    }
+    assert_eq!(controller.gem_session().unwrap().positioner_snapshots.len(), 2);
+    assert_eq!(controller.document().entities, original);
+    controller.submit("").unwrap();
+    assert_eq!(controller.document().entities.len(), 6);
+    assert_eq!(controller.document().definitions.len(), 2);
+    let mut xs: Vec<_> = controller.document().entities.values().map(|entity| entity.placement.0[0][3]).collect();
+    xs.sort_by(f64::total_cmp);
+    assert_eq!(xs, [-1., 2., 3., 5., 6., 9.]);
+    assert_eq!(controller.document().entities.values().filter_map(gem_record).map(|record| record.gem_id).collect::<BTreeSet<_>>().len(), 6);
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities, original);
+    assert!(controller.document().definitions.is_empty());
+    controller.redo().unwrap();
+    assert_eq!(controller.document().entities.len(), 6);
+}
+
+#[test]
+fn positioner_moves_and_duplicates_a_group_atomically() {
+    use om9_core::gem::{GemRecord, GemSpec};
+    let mut first = GemRecord::new(GemSpec::round(2., 1.3).unwrap()).entity(None).unwrap();
+    let mut second = GemRecord::new(GemSpec::round(3., 1.95).unwrap()).entity(None).unwrap();
+    first.placement = om9_core::geometry::Transform::translation([-2., 0., 0.]);
+    second.placement = om9_core::geometry::Transform::translation([2., 0., 0.]);
+    let (a, b) = (first.id, second.id);
+    let mut doc = Document::with_template_tolerance("positioner group");
+    doc.entities.insert(a, first);
+    doc.entities.insert(b, second);
+    let mut controller = Controller::new(doc, Limits::default()).unwrap();
+    let original = controller.document().entities.clone();
+    controller.select_objects(&[a, b]).unwrap();
+    controller.dispatch(POSITIONER, InvocationOrigin::Cmd).unwrap();
+    assert_eq!(controller.gem_session().unwrap().positioner_targets.len(), 2);
+    for option in ["Move=5,0,0", "Rotate=0,0,90", "Scale=2"] { controller.submit(option).unwrap(); }
+    controller.submit("").unwrap();
+    for (id, y) in [(a, -4.), (b, 4.)] {
+        let point = controller.document().entities[&id].placement.point([0.; 3]).unwrap();
+        assert!((point[0] - 5.).abs() < 1e-9 && (point[1] - y).abs() < 1e-9);
+    }
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities, original);
+    controller.select_objects(&[a, b]).unwrap();
+    controller.dispatch(POSITIONER, InvocationOrigin::Cmd).unwrap();
+    for option in ["Duplicate=Yes", "Move=5,0,0"] { controller.submit(option).unwrap(); }
+    controller.submit("").unwrap();
+    assert_eq!(controller.document().entities.len(), 4);
+    assert_eq!(controller.document().definitions.len(), 2);
+    assert_eq!(controller.document().entities.values().filter_map(gem_record).map(|record| record.gem_id).collect::<BTreeSet<_>>().len(), 4);
+    assert_eq!(controller.document().entities[&a].placement, original[&a].placement);
+    assert_eq!(controller.document().entities[&b].placement, original[&b].placement);
+    controller.undo().unwrap();
+    assert!(controller.document().definitions.is_empty());
+    assert_eq!(controller.document().entities, original);
+}
+
+#[test]
+fn positioner_scales_the_existing_mesh_and_preserves_gem_metadata() {
+    use om9_core::{gem::{GemRecord, GemSpec}, geometry::Mesh};
+    let mut record = GemRecord::new(GemSpec::round(4., 2.6).unwrap());
+    record.carat = Some(0.75);
+    let mut entity = record.entity(None).unwrap();
+    entity.geometry = Geometry::Mesh(Mesh {
+        vertices: vec![[-2., -2., 0.], [2., -2., 0.], [0., 2., 0.], [0., 0., 2.]],
+        faces: vec![vec![0, 2, 1], vec![0, 1, 3], vec![1, 2, 3], vec![2, 0, 3]],
+        normals: vec![], colors: vec![], corner_uvs: vec![],
+    });
+    let id = entity.id;
+    let before = entity.clone();
+    let mut document = Document::with_template_tolerance("positioner edited mesh");
+    document.entities.insert(id, entity);
+    let mut controller = Controller::new(document, Limits::default()).unwrap();
+    controller.select_objects(&[id]).unwrap();
+    controller.dispatch(POSITIONER, InvocationOrigin::Cmd).unwrap();
+    controller.submit("Scale=1.5").unwrap();
+    controller.submit("").unwrap();
+    let after = &controller.document().entities[&id];
+    let (Geometry::Mesh(original), Geometry::Mesh(scaled)) = (&before.geometry, &after.geometry) else { panic!("mesh") };
+    assert_eq!(scaled.faces, original.faces);
+    for (a, b) in original.vertices.iter().zip(&scaled.vertices) {
+        for axis in 0..3 { assert!((a[axis] * 1.5 - b[axis]).abs() < 1e-9); }
+    }
+    let result = gem_record(after).unwrap();
+    assert!((result.spec.length_mm - 6.).abs() < 1e-9);
+    assert!((result.spec.girdle_mm - record.spec.girdle_mm * 1.5).abs() < 1e-9);
+    assert!((result.carat.unwrap() - 0.75 * 1.5_f64.powi(3)).abs() < 1e-9);
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities[&id], before);
+}
+
+#[test]
+#[cfg(feature = "test-fixtures")]
+fn positioner_handles_follow_the_rotated_gem_local_axes() {
+    use eframe::egui;
+    use om9_app::ui::MatrixApp;
+    use om9_core::gem::{GemInstance, GemRecord, GemSpec};
+    use om9_scene::{camera::Viewport, workspace::ViewId};
+    let mut gem = GemRecord::new(GemSpec::round(3., 1.95).unwrap()).entity(None).unwrap();
+    gem.placement = GemInstance::transform([0.; 3], [0., 0., 90.], 1.).unwrap();
+    let id = gem.id;
+    let mut document = Document::with_template_tolerance("local positioner axes");
+    document.entities.insert(id, gem);
+    let mut app = MatrixApp::new(document).unwrap();
+    app.controller.select_objects(&[id]).unwrap();
+    app.controller.dispatch(POSITIONER, InvocationOrigin::Cmd).unwrap();
+    let app = std::cell::RefCell::new(app);
+    let view_id = ViewId::LookingDown;
+    let view = app.borrow().controller.workspace.views[&view_id].clone();
+    let viewport = Viewport { origin: [0., 0.], size: [800., 600.] };
+    let rect = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800., 600.));
+    let context = egui::Context::default();
+    let frame = |events| {
+        let mut output = context.run_ui(egui::RawInput { screen_rect: Some(rect), events, ..Default::default() },
+            |ui| app.borrow_mut().test_gem_positioner_handles_ui(ui, view_id, &view, viewport, rect));
+        output.textures_delta.clear();
+    };
+    let button = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary,
+        pressed, modifiers: egui::Modifiers::NONE };
+    frame(vec![]);
+    let handle = context.data(|data| data.get_temp::<egui::Rect>(egui::Id::new(("gem-count-linear-rect", view_id as u8, "PositionerMoveX")))).unwrap().center();
+    let p0 = view.camera.project([0., 0., 0.], viewport).unwrap().unwrap().screen;
+    let p1 = view.camera.project([0., 1., 0.], viewport).unwrap().unwrap().screen;
+    let delta = egui::vec2((p1[0] - p0[0]) as f32, (p1[1] - p0[1]) as f32);
+    frame(vec![egui::Event::PointerMoved(handle), button(handle, true)]);
+    frame(vec![egui::Event::PointerMoved(handle + delta)]);
+    frame(vec![button(handle + delta, false)]);
+    let moved = app.borrow().controller.gem_session().unwrap().moved;
+    assert!(moved[0].abs() < 1e-8 && (moved[1] - 1.).abs() < 3e-6, "moved: {moved:?}");
+    app.borrow_mut().controller.submit("Rotate=0,0,90").unwrap();
+    frame(vec![]);
+    let handle = context.data(|data| data.get_temp::<egui::Rect>(egui::Id::new(("gem-count-linear-rect", view_id as u8, "PositionerMoveX")))).unwrap().center();
+    let p2 = view.camera.project([-1., 0., 0.], viewport).unwrap().unwrap().screen;
+    let delta = egui::vec2((p2[0] - p0[0]) as f32, (p2[1] - p0[1]) as f32) * 0.5;
+    frame(vec![egui::Event::PointerMoved(handle), button(handle, true)]);
+    frame(vec![egui::Event::PointerMoved(handle + delta)]);
+    frame(vec![button(handle + delta, false)]);
+    let moved = app.borrow().controller.gem_session().unwrap().moved;
+    assert!((moved[0] + 0.5).abs() < 3e-6 && (moved[1] - 1.).abs() < 3e-6, "moved after rotation: {moved:?}");
+    app.borrow_mut().controller.submit("Rotate=90,0,90").unwrap();
+    app.borrow_mut().controller.submit("").unwrap();
+    let transform = app.borrow().controller.document().entities[&id].placement;
+    assert!((transform.0[2][1] - 1.).abs() < 1e-8, "local Y rotated toward local Z");
+    assert!((transform.0[1][3] - 1.).abs() < 3e-6);
+    assert!((transform.0[0][3] + 0.5).abs() < 3e-6);
+    app.borrow_mut().controller.undo().unwrap();
+}
+
+#[test]
+#[cfg(feature = "test-fixtures")]
+fn positioner_viewport_handles_update_the_group_and_shift_snaps() {
+    use eframe::egui;
+    use om9_app::ui::MatrixApp;
+    use om9_core::gem::{GemRecord, GemSpec};
+    use om9_scene::{camera::Viewport, workspace::ViewId};
+    let mut document = Document::with_template_tolerance("positioner handles");
+    let mut ids = Vec::new();
+    for x in [-2., 2.] {
+        let mut gem = GemRecord::new(GemSpec::round(3., 1.95).unwrap()).entity(None).unwrap();
+        gem.placement = om9_core::geometry::Transform::translation([x, 0., 0.]);
+        ids.push(gem.id);
+        document.entities.insert(gem.id, gem);
+    }
+    let mut app = MatrixApp::new(document).unwrap();
+    app.controller.select_objects(&ids).unwrap();
+    app.controller.dispatch(POSITIONER, InvocationOrigin::Cmd).unwrap();
+    let app = std::cell::RefCell::new(app);
+    let view_id = ViewId::LookingDown;
+    let view = app.borrow().controller.workspace.views[&view_id].clone();
+    let viewport = Viewport { origin: [0., 0.], size: [800., 600.] };
+    let rect = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800., 600.));
+    let context = egui::Context::default();
+    let frame = |mut events: Vec<egui::Event>, modifiers| {
+        events.insert(0, egui::Event::ModifiersChanged(modifiers));
+        let input = egui::RawInput { screen_rect: Some(rect), events, ..Default::default() };
+        let mut output = context.run_ui(input, |ui| app.borrow_mut().test_gem_positioner_handles_ui(ui, view_id, &view, viewport, rect));
+        output.textures_delta.clear();
+    };
+    let plain = egui::Modifiers::NONE;
+    let shift = egui::Modifiers { shift: true, ..plain };
+    let button = |pos, pressed, modifiers| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers };
+    frame(vec![], plain);
+    let handle = context.data(|data| data.get_temp::<egui::Rect>(egui::Id::new(("gem-count-linear-rect", view_id as u8, "PositionerMoveX")))).unwrap().center();
+    let p0 = view.camera.project([0., 0., 0.], viewport).unwrap().unwrap().screen;
+    let p1 = view.camera.project([1., 0., 0.], viewport).unwrap().unwrap().screen;
+    let delta = egui::vec2((p1[0] - p0[0]) as f32, (p1[1] - p0[1]) as f32) * 0.26;
+    frame(vec![egui::Event::PointerMoved(handle), button(handle, true, shift)], shift);
+    frame(vec![egui::Event::PointerMoved(handle + delta)], shift);
+    frame(vec![button(handle + delta, false, shift)], shift);
+    let moved = app.borrow().controller.gem_session().unwrap().moved;
+    assert!((moved[0] - 0.3).abs() < 1e-8 && moved[1].abs() < 1e-8);
+    frame(vec![], plain);
+    let scale_handle = context.data(|data| data.get_temp::<egui::Rect>(egui::Id::new(("gem-count-linear-rect", view_id as u8, "PositionerScale")))).unwrap().center();
+    let q0 = view.camera.project([0.3, 0., 0.], viewport).unwrap().unwrap().screen;
+    let q1 = view.camera.project([0.3 + std::f64::consts::FRAC_1_SQRT_2, std::f64::consts::FRAC_1_SQRT_2, 0.], viewport).unwrap().unwrap().screen;
+    let scale_delta = egui::vec2((q1[0] - q0[0]) as f32, (q1[1] - q0[1]) as f32) * 0.6;
+    frame(vec![egui::Event::PointerMoved(scale_handle), button(scale_handle, true, plain)], plain);
+    frame(vec![egui::Event::PointerMoved(scale_handle + scale_delta)], plain);
+    frame(vec![button(scale_handle + scale_delta, false, plain)], plain);
+    assert!(app.borrow().controller.gem_session().unwrap().scale > 1.1);
+    app.borrow_mut().controller.submit("Rotate=0,0,2").unwrap();
+    frame(vec![], plain);
+    let rotate_handle = context.data(|data| data.get_temp::<egui::Rect>(egui::Id::new(("gem-count-angle-rect", view_id as u8, "PositionerRotateZ")))).unwrap().center();
+    let center = egui::pos2(q0[0] as f32, q0[1] as f32);
+    let v = rotate_handle - center;
+    let (sin, cos) = 0.3_f32.sin_cos();
+    let rotated = center + egui::vec2(v.x * cos - v.y * sin, v.x * sin + v.y * cos);
+    frame(vec![egui::Event::PointerMoved(rotate_handle), button(rotate_handle, true, shift)], shift);
+    frame(vec![egui::Event::PointerMoved(rotated)], shift);
+    frame(vec![button(rotated, false, shift)], shift);
+    let (angle, scale) = {
+        let state = app.borrow();
+        let session = state.controller.gem_session().unwrap();
+        (session.rotation_deg[2], session.scale)
+    };
+    let steps = (angle - 2.) / 5.;
+    assert!(steps.abs() >= 1. && (steps - steps.round()).abs() < 1e-8);
+    app.borrow_mut().controller.submit("").unwrap();
+    let (sin, cos) = angle.to_radians().sin_cos();
+    for (id, x) in ids.iter().copied().zip([-2., 2.]) {
+        let point = app.borrow().controller.document().entities[&id].placement.point([0.; 3]).unwrap();
+        assert!((point[0] - (0.3 + x * scale * cos)).abs() < 1e-8);
+        assert!((point[1] - x * scale * sin).abs() < 1e-8);
+    }
+    app.borrow_mut().controller.undo().unwrap();
+    app.borrow_mut().controller.select_objects(&ids).unwrap();
+    app.borrow_mut().controller.dispatch(POSITIONER, InvocationOrigin::Cmd).unwrap();
+    frame(vec![], plain);
+    let plus = context.data(|data| data.get_temp::<egui::Rect>(egui::Id::new(("positioner-add-rect", view_id as u8)))).unwrap().center();
+    frame(vec![egui::Event::PointerMoved(plus), button(plus, true, plain)], plain);
+    frame(vec![button(plus, false, plain)], plain);
+    assert_eq!(app.borrow().controller.gem_session().unwrap().positioner_snapshots.len(), 1);
+    assert_eq!(app.borrow().controller.document().entities.len(), 2);
+    app.borrow_mut().controller.submit("Cancel").unwrap();
+}
+
+#[test]
+#[cfg(feature = "test-fixtures")]
+fn positioner_many_copy_previews_are_bounded_and_keep_all_staged_copies() {
+    use eframe::egui;
+    use om9_app::ui::MatrixApp;
+    use om9_core::gem::{GemRecord, GemSpec};
+    use om9_scene::{camera::Viewport, workspace::ViewId};
+    let gem = GemRecord::new(GemSpec::round(4., 2.6).unwrap()).entity(None).unwrap();
+    let id = gem.id;
+    let mut document = Document::with_template_tolerance("many positioner previews");
+    document.entities.insert(id, gem);
+    let mut app = MatrixApp::new(document).unwrap();
+    app.controller.select_objects(&[id]).unwrap();
+    app.controller.dispatch(POSITIONER, InvocationOrigin::Cmd).unwrap();
+    for _ in 0..200 { app.controller.gem_positioner_add_copy().unwrap(); }
+    let context = egui::Context::default();
+    let rect = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800., 600.));
+    let view = app.controller.workspace.views[&ViewId::LookingDown].clone();
+    let viewport = Viewport { origin: [0., 0.], size: [800., 600.] };
+    let mut output = context.run_ui(egui::RawInput { screen_rect: Some(rect), ..Default::default() },
+        |ui| app.test_gem_preview_ui(ui, &view, viewport, rect));
+    let lines = output.shapes.iter().filter(|item| matches!(item.shape, egui::Shape::LineSegment { .. })).count();
+    let dots = output.shapes.iter().filter(|item| matches!(item.shape, egui::Shape::Circle(_))).count();
+    output.textures_delta.clear();
+    assert!(lines <= 42_768, "detailed preview edges remain bounded: {lines}");
+    assert!(dots > 0, "additional copies are represented by points");
+    assert_eq!(app.controller.gem_session().unwrap().positioner_snapshots.len(), 200);
+    assert_eq!(app.controller.document().entities.len(), 1);
+}
+
+#[test]
+#[cfg(feature = "test-fixtures")]
+fn positioner_group_preview_draws_each_transformed_source() {
+    use eframe::egui;
+    use om9_app::ui::MatrixApp;
+    use om9_core::{gem::{GemRecord, GemSpec}, geometry::Mesh};
+    use om9_scene::{camera::Viewport, workspace::ViewId};
+    let mut document = Document::with_template_tolerance("positioner group preview");
+    let mut ids = Vec::new();
+    for x in [-2., 2.] {
+        let mut gem = GemRecord::new(GemSpec::round(4., 2.6).unwrap()).entity(None).unwrap();
+        gem.geometry = Geometry::Mesh(Mesh {
+            vertices: vec![[-2., -2., 0.], [2., -2., 0.], [0., 2., 0.], [0., 0., 2.]],
+            faces: vec![vec![0, 2, 1], vec![0, 1, 3], vec![1, 2, 3], vec![2, 0, 3]],
+            normals: vec![], colors: vec![], corner_uvs: vec![],
+        });
+        gem.placement = om9_core::geometry::Transform::translation([x, 0., 0.]);
+        ids.push(gem.id);
+        document.entities.insert(gem.id, gem);
+    }
+    let mut app = MatrixApp::new(document).unwrap();
+    app.controller.select_objects(&ids).unwrap();
+    app.controller.dispatch(POSITIONER, InvocationOrigin::Cmd).unwrap();
+    for option in ["Move=5,0,0", "Rotate=0,0,90", "Scale=2"] { app.controller.submit(option).unwrap(); }
+    let context = egui::Context::default();
+    let rect = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800., 600.));
+    let view = app.controller.workspace.views[&ViewId::LookingDown].clone();
+    let viewport = Viewport { origin: [0., 0.], size: [800., 600.] };
+    let mut output = context.run_ui(egui::RawInput { screen_rect: Some(rect), ..Default::default() },
+        |ui| app.test_gem_preview_ui(ui, &view, viewport, rect));
+    let count = output.shapes.iter().filter(|shape| matches!(shape.shape, egui::Shape::LineSegment { .. })).count();
+    let projected = view.camera.project([9., -8., 0.], viewport).unwrap().unwrap().screen;
+    let expected = egui::pos2(projected[0] as f32, projected[1] as f32);
+    let found = output.shapes.iter().any(|shape| match &shape.shape {
+        egui::Shape::LineSegment { points, .. } => points.iter().any(|point| point.distance(expected) < 0.01),
+        _ => false,
+    });
+    output.textures_delta.clear();
+    assert_eq!(count, 24);
+    assert!(found, "group preview applies the common move, rotation and scale");
+    app.controller.submit("+").unwrap();
+    app.controller.submit("Move=7,0,0").unwrap();
+    let mut output = context.run_ui(egui::RawInput { screen_rect: Some(rect), ..Default::default() },
+        |ui| app.test_gem_preview_ui(ui, &view, viewport, rect));
+    let count = output.shapes.iter().filter(|shape| matches!(shape.shape, egui::Shape::LineSegment { .. })).count();
+    let projected = view.camera.project([11., -8., 0.], viewport).unwrap().unwrap().screen;
+    let moved = egui::pos2(projected[0] as f32, projected[1] as f32);
+    let has_point = |expected: egui::Pos2| output.shapes.iter().any(|shape| match &shape.shape {
+        egui::Shape::LineSegment { points, .. } => points.iter().any(|point| point.distance(expected) < 0.01),
+        _ => false,
+    });
+    let (has_original, has_moved) = (has_point(expected), has_point(moved));
+    output.textures_delta.clear();
+    assert_eq!(count, 48);
+    assert!(has_original && has_moved, "frozen and active copies both retain their preview placements");
+}
+
+#[test]
+#[cfg(feature = "test-fixtures")]
+fn positioner_duplicate_preview_draws_actual_source_geometry() {
+    use eframe::egui;
+    use om9_app::ui::MatrixApp;
+    use om9_core::{gem::{GemRecord, GemSpec}, geometry::Mesh};
+    use om9_scene::{camera::Viewport, workspace::ViewId};
+    let mut entity = GemRecord::new(GemSpec::round(4., 2.6).unwrap()).entity(None).unwrap();
+    entity.geometry = Geometry::Mesh(Mesh {
+        vertices: vec![[-2., -2., 0.], [2., -2., 0.], [0., 2., 0.], [0., 0., 2.]],
+        faces: vec![vec![0, 2, 1], vec![0, 1, 3], vec![1, 2, 3], vec![2, 0, 3]],
+        normals: vec![], colors: vec![], corner_uvs: vec![],
+    });
+    let id = entity.id;
+    let mut document = Document::with_template_tolerance("positioner source preview");
+    document.entities.insert(id, entity);
+    let mut app = MatrixApp::new(document).unwrap();
+    app.controller.select_objects(&[id]).unwrap();
+    app.controller.dispatch(POSITIONER, InvocationOrigin::Cmd).unwrap();
+    for option in ["Duplicate=Yes", "Move=1,0,0", "Scale=1.5"] { app.controller.submit(option).unwrap(); }
+    let context = egui::Context::default();
+    let rect = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800., 600.));
+    let view = app.controller.workspace.views[&ViewId::LookingDown].clone();
+    let viewport = Viewport { origin: [0., 0.], size: [800., 600.] };
+    let mut output = context.run_ui(egui::RawInput { screen_rect: Some(rect), ..Default::default() },
+        |ui| app.test_gem_preview_ui(ui, &view, viewport, rect));
+    let count = output.shapes.iter().filter(|shape| matches!(shape.shape, egui::Shape::LineSegment { .. })).count();
+    let screen = view.camera.project([-2., -3., 0.], viewport).unwrap().unwrap().screen;
+    let expected = egui::pos2(screen[0] as f32, screen[1] as f32);
+    let transformed_vertex_visible = output.shapes.iter().any(|shape| match &shape.shape {
+        egui::Shape::LineSegment { points, .. } => points.iter().any(|point| point.distance(expected) < 0.01),
+        _ => false,
+    });
+    output.textures_delta.clear();
+    assert_eq!(count, 12, "the four tetrahedron faces are shown, not a generated round gem");
+    assert!(transformed_vertex_visible, "source vertex should reflect the move and scale");
+    assert_eq!(app.controller.document().entities.len(), 1);
 }
 
 #[test]

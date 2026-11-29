@@ -12,9 +12,9 @@ use om9_core::{
     curve_ops::arc_length,
     gem::GemSpec,
     gem_placement::{
-        CurveParams, GemStation, LinkState, PlacementLink, PlacementSource, SplopParams,
+        CurveParams, GemStation, LinkState, Orientation, PlacementLink, PlacementSource, SplopParams,
         SurfaceParams, count_on_curve, flow_placement, flow_surface_placement, follow_placement,
-        place_on_curve, place_on_curve_variable, place_on_curves, place_on_surface,
+        place_gem_list_on_curve, place_gem_list_on_curve_with_taper, place_on_curve, place_on_curve_variable, place_on_curves, place_on_surface,
         profile_and_guides, splop_station, taper_specs,
     },
     geometry::{Curve, Geometry, NurbsSurface, Point3},
@@ -24,8 +24,50 @@ use om9_core::{
     },
 };
 
+#[test]
+fn splop_surface_morph_preserves_normal_height_and_reference_axes() {
+    use om9_core::{budget::Limits, gem_placement::SplopSurfaceMorph, surface_kernel};
+    let limits = Limits::default();
+    let surface = surface_kernel::plane([0., 0., 5.], [1., 0., 0.], [0., 1., 0.], 100., 100., &limits).unwrap();
+    let morph = SplopSurfaceMorph::new(&surface, [0.5, 0.5], [0., 1., 0.], [-1., 0., 0.], 2., 0.5, &limits).unwrap();
+    let point = morph.point([1., 2., 3.]).unwrap();
+    for (actual, expected) in point.into_iter().zip([46., 52., 11.5]) { assert!((actual - expected).abs() < 1e-8); }
+    assert!(morph.point([100., 0., 0.]).is_err());
+    assert!(SplopSurfaceMorph::new(&surface, [0.5, 0.5], [1., 0., 0.], [1., 0., 0.], 1., 0., &limits).is_err());
+}
+
 fn close(a: Point3, b: Point3, tolerance: f64) -> bool {
     (0..3).all(|axis| (a[axis] - b[axis]).abs() <= tolerance)
+}
+
+#[test]
+fn custom_profile_taper_scales_the_real_girdle_and_row_clearance() {
+    use om9_core::gem::{CustomGemParams, GemCut, girdle_outline};
+    use om9_core::gem_placement::{RowFit, fit_gem_row};
+    let outline = [[0., 0.], [6., 0.], [6., 4.], [0., 4.]];
+    let start = GemSpec::from_profile(&outline, GemCut::Gem, &CustomGemParams::default()).unwrap();
+    let end = start.clone().set_girdle_mm(3., 2.).unwrap();
+    let specs = taper_specs(&start, &end, 3).unwrap();
+    let dimensions = |spec: &GemSpec| {
+        let points = girdle_outline(spec).unwrap();
+        let span = |axis| points.iter().map(|p| p[axis]).fold((f64::INFINITY, f64::NEG_INFINITY),
+            |(lo, hi), x| (lo.min(x), hi.max(x)));
+        let (xmin, xmax) = span(0);
+        let (ymin, ymax) = span(1);
+        [xmax - xmin, ymax - ymin]
+    };
+    for (spec, expected) in specs.iter().zip([[6., 4.], [4.5, 3.], [3., 2.]]) {
+        let actual = dimensions(spec);
+        assert!((actual[0] - expected[0]).abs() < 1e-9);
+        assert!((actual[1] - expected[1]).abs() < 1e-9);
+    }
+    let plan = fit_gem_row(&line([0., 0., 0.], [22., 0., 0.]), &start, Some(&end),
+        &CurveParams::spacing(1.), 0.2, RowFit::Spacing, false, &Limits::default()).unwrap();
+    for pair in plan.stations.windows(2) {
+        let separation = pair[1].arc_length_mm - pair[0].arc_length_mm;
+        let gap = separation - (dimensions(&pair[0].spec)[0] + dimensions(&pair[1].spec)[0]) * 0.5;
+        assert!(gap >= 0.2 - 1e-8, "gap {gap}");
+    }
 }
 
 fn line(a: Point3, b: Point3) -> Curve {
@@ -45,6 +87,209 @@ fn plane_z(z: f64) -> NurbsSurface {
     let limits = Limits::default();
     om9_core::surface_kernel::plane([0.0, 0.0, z], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0], 100.0, 100.0, &limits)
         .unwrap()
+}
+
+#[test]
+fn fitted_closed_circle_uses_chord_clearance_for_round_stones() {
+    use om9_core::gem_placement::{RowFit, fit_gem_row};
+    let curve = Curve::Circle { center: [0., 0., 0.], x: [1., 0., 0.], y: [0., 1., 0.],
+        radius: 3., domain: [0., std::f64::consts::TAU], angle_domain: None };
+    let spec = round_gem(3.0, 2.);
+    let params = CurveParams::spacing(1.);
+    let gap = 0.1;
+    for fit in [RowFit::Spacing, RowFit::Fixed, RowFit::SizeGems] {
+        let plan = fit_gem_row(&curve, &spec, None, &params, gap, fit, false, &Limits::default()).unwrap();
+        assert_eq!(plan.count(), 5, "six stones would intersect across their chord");
+        for index in 0..plan.count() {
+            let a = &plan.stations[index];
+            let b = &plan.stations[(index + 1) % plan.count()];
+            let distance = (0..3).map(|axis| (a.point[axis] - b.point[axis]).powi(2)).sum::<f64>().sqrt();
+            let clearance = distance - (a.spec.length_mm + b.spec.length_mm) * 0.5;
+            assert!(clearance >= gap - 1e-7, "{fit:?}: clearance {clearance}");
+            if fit == RowFit::SizeGems || (fit == RowFit::Fixed && index + 1 < plan.count()) {
+                assert!((clearance - gap).abs() < 1e-7, "{fit:?}: clearance {clearance}");
+            }
+        }
+    }
+}
+
+#[test]
+fn fitted_partial_circle_uses_chord_clearance_for_round_stones() {
+    use om9_core::gem_placement::{RowFit, fit_gem_row};
+    let curve = Curve::Circle { center: [0., 0., 0.], x: [1., 0., 0.], y: [0., 1., 0.],
+        radius: 3., domain: [0., std::f64::consts::TAU], angle_domain: None };
+    let start = 2.0;
+    let end = start + 3.0 * std::f64::consts::PI;
+    let params = CurveParams::spacing(1.).with_range(start, Some(end));
+    for fit in [RowFit::Spacing, RowFit::Fixed, RowFit::SizeGems] {
+        let plan = fit_gem_row(&curve, &round_gem(3., 2.), None, &params, 0.1, fit, false, &Limits::default()).unwrap();
+        assert_eq!(plan.count(), 3, "four stones have insufficient chord clearance");
+        for pair in plan.stations.windows(2) {
+            let distance = (0..3).map(|i| (pair[0].point[i] - pair[1].point[i]).powi(2)).sum::<f64>().sqrt();
+            let clearance = distance - (pair[0].spec.length_mm + pair[1].spec.length_mm) * 0.5;
+            assert!(clearance >= 0.1 - 1e-7, "{fit:?}: clearance {clearance}");
+            if fit != RowFit::Spacing { assert!((clearance - 0.1).abs() < 1e-7); }
+        }
+        if fit == RowFit::Fixed {
+            assert!((plan.stations[0].arc_length_mm - start - (end - plan.stations[2].arc_length_mm)).abs() < 1e-7);
+        } else {
+            assert!((plan.stations[0].arc_length_mm - start).abs() < 1e-7);
+            assert!((plan.stations[2].arc_length_mm - end).abs() < 1e-7);
+        }
+    }
+}
+
+#[test]
+fn fitted_circular_arc_uses_chord_clearance_for_round_stones() {
+    use om9_core::gem_placement::{RowFit, fit_gem_row};
+    let curve = Curve::Circle { center: [0., 0., 0.], x: [1., 0., 0.], y: [0., 1., 0.],
+        radius: 3., domain: [10., 11.], angle_domain: Some([0.4, 0.4 + std::f64::consts::PI]) };
+    for fit in [RowFit::Spacing, RowFit::Fixed, RowFit::SizeGems] {
+        let plan = fit_gem_row(&curve, &round_gem(3., 2.), None, &CurveParams::spacing(1.), 0.1, fit, false, &Limits::default()).unwrap();
+        assert_eq!(plan.count(), 3);
+        for pair in plan.stations.windows(2) {
+            let distance = (0..3).map(|i| (pair[0].point[i] - pair[1].point[i]).powi(2)).sum::<f64>().sqrt();
+            let clearance = distance - (pair[0].spec.length_mm + pair[1].spec.length_mm) * 0.5;
+            assert!(clearance >= 0.1 - 1e-7, "{fit:?}: clearance {clearance}");
+            if fit != RowFit::Spacing { assert!((clearance - 0.1).abs() < 1e-7); }
+        }
+    }
+}
+
+#[test]
+fn fitted_long_circle_range_protects_clearance_across_the_unused_arc() {
+    use om9_core::gem_placement::{RowFit, fit_gem_row};
+    let curve = Curve::Circle { center: [0., 0., 0.], x: [1., 0., 0.], y: [0., 1., 0.],
+        radius: 3., domain: [0., std::f64::consts::TAU], angle_domain: None };
+    let total = 6.0 * std::f64::consts::PI;
+    let params = CurveParams::spacing(1.).with_range(0., Some(total * 0.9));
+    let gem = round_gem(3., 2.);
+    assert!(fit_gem_row(&curve, &gem, None, &params, 0.1, RowFit::Spacing, false, &Limits::default()).is_err());
+    for fit in [RowFit::Fixed, RowFit::SizeGems] {
+        let plan = fit_gem_row(&curve, &gem, None, &params, 0.1, fit, false, &Limits::default()).unwrap();
+        assert!(plan.count() > 2);
+        for (index, a) in plan.stations.iter().enumerate() {
+            for b in plan.stations.iter().skip(index + 1) {
+                let distance = (0..3).map(|i| (a.point[i] - b.point[i]).powi(2)).sum::<f64>().sqrt();
+                let clearance = distance - (a.spec.length_mm + b.spec.length_mm) * 0.5;
+                assert!(clearance >= 0.1 - 1e-7, "{fit:?}: clearance {clearance}");
+            }
+        }
+    }
+}
+
+#[test]
+fn closed_circle_checks_the_actual_station_count_against_the_budget() {
+    use om9_core::gem_placement::{RowFit, fit_gem_row};
+    let curve = Curve::Circle { center: [0., 0., 0.], x: [1., 0., 0.], y: [0., 1., 0.],
+        radius: 1., domain: [0., std::f64::consts::TAU], angle_domain: None };
+    let limits = Limits { max_outputs: 1, ..Limits::default() };
+    let one = fit_gem_row(&curve, &round_gem(2.5, 1.5), None, &CurveParams::spacing(1.),
+        0.1, RowFit::Spacing, false, &limits).unwrap();
+    assert_eq!(one.count(), 1);
+    assert!(fit_gem_row(&curve, &round_gem(1.0, 0.7), None, &CurveParams::spacing(1.),
+        0.1, RowFit::Spacing, false, &limits).is_err());
+}
+
+#[test]
+fn row_fit_negative_gap_requires_explicit_overlap_and_positive_pitch() {
+    use om9_core::gem_placement::{RowFit, fit_gem_row};
+    let curve = line([0., 0., 0.], [20., 0., 0.]);
+    let gem = round_gem(2., 1.3);
+    let params = CurveParams::spacing(3.);
+    assert!(fit_gem_row(&curve, &gem, None, &params, -0.1, RowFit::Fixed, false, &Limits::default()).is_err());
+    let overlap = params.with_overlap(true);
+    let plan = fit_gem_row(&curve, &gem, None, &overlap, -0.1, RowFit::Fixed, false, &Limits::default()).unwrap();
+    assert!(plan.gaps_mm.iter().all(|gap| (*gap - 1.9).abs() < 1e-7));
+    assert!(fit_gem_row(&curve, &gem, None, &overlap, -2.0, RowFit::Fixed, false, &Limits::default()).is_err());
+}
+
+#[test]
+fn partial_row_rejects_invalid_spec_after_last_fitting_station() {
+    use om9_core::gem_placement::{GemCurveAnchor, place_gem_count_on_curve_with_offsets};
+    let curve = line([0.0, 0.0, 0.0], [1.0, 0.0, 0.0]);
+    let valid = round_gem(2.0, 1.3);
+    let mut invalid = valid.clone();
+    invalid.width_mm = -1.0;
+    let params = CurveParams::spacing(0.2);
+    let result = place_gem_count_on_curve_with_offsets(&curve, &[valid, invalid], &params, 0.2,
+        false, false, None, [0.0, 0.0], GemCurveAnchor::Girdle, &Limits::default());
+    assert!(result.is_err());
+}
+
+#[test]
+fn flipped_target_orientation_reverses_singular_fallback_frame() {
+    let curve = line([1.0, 0.0, 0.0], [11.0, 0.0, 0.0]);
+    let gem = round_gem(2.0, 1.3);
+    for (normal, flipped) in [
+        (Orientation::TowardOrigin { flipped: false }, Orientation::TowardOrigin { flipped: true }),
+        (Orientation::TowardYAxis { flipped: false }, Orientation::TowardYAxis { flipped: true }),
+        (Orientation::TowardPoint { point: [0.0; 3], flipped: false }, Orientation::TowardPoint { point: [0.0; 3], flipped: true }),
+    ] {
+        let a = place_on_curve(&curve, &gem, &CurveParams::spacing(5.0).with_orientation(normal), &Limits::default()).unwrap();
+        let b = place_on_curve(&curve, &gem, &CurveParams::spacing(5.0).with_orientation(flipped), &Limits::default()).unwrap();
+        for (a, b) in a.stations.iter().zip(&b.stations) {
+            assert!((0..3).all(|axis| (a.axis[axis] + b.axis[axis]).abs() < 1e-9));
+        }
+    }
+}
+
+#[test]
+fn gem_list_measures_centre_distance_on_a_curved_path() {
+    let curve = Curve::Circle {
+        center: [0.0, 0.0, 0.0],
+        x: [1.0, 0.0, 0.0],
+        y: [0.0, 1.0, 0.0],
+        radius: 10.0,
+        domain: [0.0, std::f64::consts::PI],
+        angle_domain: None,
+    };
+    let specs = [round_gem(4.0, 2.6), round_gem(6.0, 3.9)];
+    let result = place_gem_list_on_curve(
+        &curve, &specs, &CurveParams::spacing(8.0), 1.0, false, &Limits::default()
+    ).unwrap();
+    let a = result.stations[0].point;
+    let b = result.stations[1].point;
+    let chord = ((0..3).map(|i| (a[i] - b[i]).powi(2)).sum::<f64>()).sqrt();
+    assert!((chord - 6.0).abs() < 1.0e-7);
+    assert!((result.stations[1].arc_length_mm - 20.0 * 0.3_f64.asin()).abs() < 1.0e-7);
+}
+
+#[test]
+fn gem_list_wraps_a_closed_curve_and_can_run_backwards() {
+    let radius = 10.0;
+    let total = 2.0 * std::f64::consts::PI * radius;
+    let curve = Curve::Circle {
+        center: [0.0, 0.0, 0.0], x: [1.0, 0.0, 0.0], y: [0.0, 1.0, 0.0],
+        radius, domain: [0.0, 2.0 * std::f64::consts::PI], angle_domain: None,
+    };
+    let specs = vec![round_gem(4.0, 2.6); 3];
+    let params = CurveParams::spacing(8.0).with_range(total * 0.95, None);
+    let forward = place_gem_list_on_curve(&curve, &specs, &params, 0.2, false, &Limits::default()).unwrap();
+    assert!(forward.stations[1].arc_length_mm < forward.stations[0].arc_length_mm);
+    assert!(forward.gaps_mm.iter().all(|gap| *gap > 0.0));
+    let reverse = place_gem_list_on_curve(&curve, &specs, &params, 0.2, true, &Limits::default()).unwrap();
+    assert!(reverse.stations[1].arc_length_mm < reverse.stations[0].arc_length_mm);
+    assert!(reverse.gaps_mm.iter().all(|gap| *gap > 0.0));
+}
+
+#[test]
+fn tapered_spacing_uses_neighbor_widths_on_a_closed_curve() {
+    let radius = 10.0;
+    let total = std::f64::consts::TAU * radius;
+    let curve = Curve::Circle { center: [0.0; 3], x: [1.0,0.0,0.0], y: [0.0,1.0,0.0],
+        radius, domain: [0.0, std::f64::consts::TAU], angle_domain: None };
+    let specs = vec![round_gem(6.0,3.9), round_gem(4.0,2.6), round_gem(2.0,1.3)];
+    let params = CurveParams::spacing(8.0).with_range(total * 0.95, None);
+    for reverse in [false, true] {
+        let result = place_gem_list_on_curve_with_taper(&curve, &specs, &params, 1.0, reverse, true, &Limits::default()).unwrap();
+        for (pair, target) in result.stations.windows(2).zip([6.25, 3.75]) {
+            let chord = (0..3).map(|i| (pair[0].point[i] - pair[1].point[i]).powi(2)).sum::<f64>().sqrt();
+            assert!((chord - target).abs() < 1e-7);
+        }
+        assert_eq!(result.stations.len(), 3);
+        assert!(result.gaps_mm.iter().all(|gap| *gap > 0.0));
+    }
 }
 
 /// A surface whose V tangent vanishes everywhere: it has no normal.
@@ -107,6 +352,39 @@ fn start_and_end_bounds_limit_the_row() {
     let single = place_on_curve(&curve, &round_gem(6.0, 3.9), &single, &limits).unwrap();
     assert_eq!(single.count(), 1);
     assert!((single.stations[0].arc_length_mm - 95.0).abs() <= 1e-9);
+}
+
+#[test]
+fn closed_curve_partial_range_keeps_distinct_endpoint() {
+    let limits = Limits::default();
+    let circle = circle_through([10., 0., 0.], [0., 10., 0.], [-10., 0., 0.]).unwrap();
+    let total = arc_length(&circle, &limits).unwrap();
+    let quarter = total / 4.;
+    let params = CurveParams::spacing(quarter).with_range(quarter, Some(total));
+    let plan = place_on_curve(&circle, &round_gem(3., 2.), &params, &limits).unwrap();
+    assert_eq!(plan.count(), 4);
+    assert!((plan.stations.last().unwrap().arc_length_mm - total).abs() < 1e-6);
+    assert!(!close(plan.stations[0].point, plan.stations.last().unwrap().point, 1e-6));
+}
+
+#[test]
+fn closed_curve_seam_overlap_respects_gem_sizes_and_override() {
+    let limits = Limits::default();
+    let circle = circle_through([10., 0., 0.], [0., 10., 0.], [-10., 0., 0.]).unwrap();
+    let total = arc_length(&circle, &limits).unwrap();
+    let params = CurveParams::spacing(total / 4.2);
+    let small = round_gem(3., 2.);
+    let large = round_gem(6., 3.9);
+    let specs = vec![small.clone(), small.clone(), small.clone(), small.clone(), large.clone()];
+    assert!(place_on_curve(&circle, &large, &params, &limits).is_err());
+    assert!(place_on_curve_variable(&circle, &specs, &params, &limits).is_err());
+    let overlap = params.with_overlap(true);
+    assert_eq!(place_on_curve(&circle, &large, &overlap, &limits).unwrap().count(), 5);
+    assert_eq!(place_on_curve_variable(&circle, &specs, &overlap, &limits).unwrap().count(), 5);
+    let partial = CurveParams::spacing((total - 1.) / 4.).with_range(1., Some(total));
+    assert!(place_on_curve(&circle, &small, &partial, &limits).is_err(),
+        "even a partial range can leave its ends overlapping across the seam");
+    assert_eq!(place_on_curve(&circle, &small, &partial.with_overlap(true), &limits).unwrap().count(), 5);
 }
 
 #[test]
@@ -481,6 +759,24 @@ fn flow_carries_gem_frames_along_the_target_curve() {
 }
 
 #[test]
+fn curve_flow_preserves_tilt_and_offset_of_the_existing_frame() {
+    use om9_core::gem_placement::{flow_station, station_at_arc};
+    let limits = Limits::default();
+    let source = line([0., 0., 0.], [10., 0., 0.]);
+    let target = line([0., 0., 0.], [0., 10., 0.]);
+    let mut station = station_at_arc(&source, 5., &round_gem(2., 1.3), &CurveParams::spacing(3.), &limits).unwrap();
+    let c = std::f64::consts::FRAC_1_SQRT_2;
+    station.transform = om9_core::geometry::Transform([[1., 0., 0., 5.], [0., c, -c, 2.], [0., c, c, 3.], [0., 0., 0., 1.]]);
+    station.point = [5., 2., 3.];
+    station.axis = [0., -c, c];
+    let flowed = flow_station(&source, &target, &station, &limits).unwrap();
+    assert!(close(flowed.point, [-2., 5., 3.], 1e-6));
+    assert!(close(flowed.axis, [c, 0., c], 1e-6));
+    assert!(close(flowed.transform.point([1., 0., 0.]).unwrap(), [-2., 6., 3.], 1e-6));
+    assert!(flowed.frame_is_orthonormal());
+}
+
+#[test]
 fn flow_between_surfaces_keeps_stone_proportions() {
     let limits = Limits::default();
     let base = plane_z(0.0);
@@ -497,6 +793,41 @@ fn flow_between_surfaces_keeps_stone_proportions() {
         assert!(close(station.axis, [0.0, 0.0, 1.0], 1e-9));
         assert!((station.spec.length_mm - 6.0).abs() <= 1e-12);
         assert!((station.spec.depth_mm() - placement.stations[index].spec.depth_mm()).abs() <= 1e-12);
+    }
+}
+
+#[test]
+fn surface_flow_carries_uv_orientation_and_offset_even_with_equal_normals() {
+    use om9_core::{deform, geometry::Transform, surface_kernel};
+    let limits = Limits::default();
+    let base = surface_kernel::plane([0., 0., 0.], [1., 0., 0.], [0., 1., 0.], 10., 10., &limits).unwrap();
+    let target = surface_kernel::plane([20., 0., 5.], [0., 1., 0.], [-1., 0., 0.], 10., 10., &limits).unwrap();
+    let placement = Transform::translation([2., 3., 1.]);
+    let result = deform::rigid_flow(&base, &target, &placement, &limits).unwrap();
+    assert!(close(result.point([0., 0., 0.]).unwrap(), [17., 2., 6.], 1e-6));
+    assert!(close(result.point([1., 0., 0.]).unwrap(), [17., 3., 6.], 1e-6));
+    let mapped = deform::flow_along_surface(&base, &target, &Geometry::Point([0., 0., 0.]), &placement, &limits).unwrap();
+    let Geometry::Point(local) = mapped else { panic!("expected point") };
+    assert!(close(placement.point(local).unwrap(), [17., 2., 6.], 1e-6));
+}
+
+#[test]
+fn rigid_surface_flow_follows_cylinder_uv_and_preserves_offset() {
+    use om9_core::{deform, geometry::Transform, surface_kernel};
+    let limits = Limits::default();
+    let base = surface_kernel::plane([0., 0., 0.], [1., 0., 0.], [0., 1., 0.], 10., 10., &limits).unwrap();
+    let target = surface_kernel::cylinder([0., 0., 0.], [1., 0., 0.], [0., 1., 0.], 10., 10., &limits).unwrap();
+    let uv = [0.5, 0.5];
+    let point = surface_kernel::evaluate(&target, uv[0], uv[1], &limits).unwrap();
+    let normal = surface_kernel::normal(&target, uv[0], uv[1], &limits).unwrap();
+    let tangent = surface_kernel::derivatives(&target, uv[0], uv[1], &limits).unwrap().du;
+    let length = tangent.iter().map(|v| v*v).sum::<f64>().sqrt();
+    let result = deform::rigid_flow(&base, &target, &Transform::translation([5., 5., 1.]), &limits).unwrap();
+    let origin = result.point([0.;3]).unwrap();
+    for i in 0..3 {
+        assert!((origin[i] - point[i] - normal[i]).abs() < 1e-6);
+        assert!((result.0[i][0] - tangent[i] / length).abs() < 1e-6);
+        assert!((result.0[i][2] - normal[i]).abs() < 1e-6);
     }
 }
 
@@ -542,6 +873,18 @@ fn placement_link_round_trips_through_the_extension_and_save() {
     assert_eq!(link.source.tag(), "curve");
 
     let extension = link.to_extension().unwrap();
+    assert!(!link.to_json().unwrap().contains("y_offset_mm"), "legacy zero-offset payload stays compatible");
+    assert!(!link.to_json().unwrap().contains("x_offset_mm"));
+    assert_eq!(PlacementLink::from_json(&link.to_json().unwrap()).unwrap().x_offset_mm, 0.0);
+    let along = link.clone().with_x_offset(-0.25).unwrap();
+    assert_eq!(PlacementLink::from_json(&along.to_json().unwrap()).unwrap().x_offset_mm, -0.25);
+    assert!(link.clone().with_x_offset(f64::NAN).is_err());
+    assert!(!link.to_json().unwrap().contains("curve_orientation"));
+    assert_eq!(PlacementLink::from_json(&link.to_json().unwrap()).unwrap().y_offset_mm, 0.0);
+    let shifted = link.clone().with_y_offset(-1.25).unwrap();
+    assert_eq!(PlacementLink::from_json(&shifted.to_json().unwrap()).unwrap().y_offset_mm, -1.25);
+    let framed = shifted.with_curve_frame(om9_core::gem_placement::Orientation::TowardOrigin { flipped: true }, 25.0).unwrap();
+    assert_eq!(PlacementLink::from_json(&framed.to_json().unwrap()).unwrap(), framed);
     let reopened = PlacementLink::from_extension(&extension).unwrap();
     assert_eq!(reopened, link);
     assert_eq!(PlacementLink::from_json(&link.to_json().unwrap()).unwrap(), link);
@@ -621,6 +964,136 @@ fn placement_link_rejects_a_broken_record_and_tracks_state() {
         PlacementLink::from_json(&payload.to_string()).is_err(),
         "unknown members must not be silently accepted"
     );
+}
+
+#[test]
+fn surface_face_link_roundtrips_and_frame_keeps_offset_when_flipped() {
+    let source = ObjectId::new();
+    let face = uuid::Uuid::new_v4();
+    let old = PlacementLink::new(om9_core::gem::GemId::new(), PlacementSource::Surface { id: source },
+        0., 0., 1, 1., 0.).unwrap().with_uv([0.2, 0.3]).unwrap();
+    assert!(PlacementLink::from_json(&old.to_json().unwrap()).unwrap().surface_face.is_none());
+    assert!(old.surface_rotation_deg.is_none() && !old.surface_flipped);
+    let link = old.with_surface_face(face).unwrap().with_surface_frame(37., true).unwrap();
+    assert_eq!(PlacementLink::from_extension(&link.to_extension().unwrap()).unwrap(), link);
+    assert!(link.clone().with_surface_face(uuid::Uuid::nil()).is_err());
+    assert!(link.clone().with_surface_frame(f64::NAN, false).is_err());
+    let curve = PlacementLink::new(om9_core::gem::GemId::new(), PlacementSource::Curve { id: source },
+        0., 0., 1, 1., 0.).unwrap();
+    assert!(curve.clone().with_surface_face(face).is_err());
+    assert!(curve.with_surface_frame(0., false).is_err());
+    let spec = GemSpec::round(2., 1.3).unwrap();
+    for flipped in [false, true] {
+        let station = om9_core::gem_placement::station_on_surface_frame(
+            [1., 2., 3.], [1., 0., 0.], [0., 0., 2.], [0.2, 0.3], &spec, 0.5, 30., flipped,
+        ).unwrap();
+        assert!(close(station.point, [1., 2., 3.5], 1e-12));
+        assert!(close(station.axis, [0., 0., if flipped { -1. } else { 1. }], 1e-12));
+        assert!(close(station.transform.point([0., 0., 0.]).unwrap(), station.point, 1e-12));
+    }
+}
+
+#[test]
+fn gem_follow_aligns_each_local_axis_without_moving_or_tilting_stone() {
+    use om9_core::gem_placement::{align_gem_north, GemNorthAxis};
+    use om9_core::geometry::Transform;
+    let c = std::f64::consts::FRAC_1_SQRT_2;
+    let original = Transform([[1.,0.,0.,2.], [0.,c,-c,3.], [0.,c,c,4.], [0.,0.,0.,1.]]);
+    let line = [1., c, c];
+    let desired = [c, 0.5, 0.5];
+    for (mode, column, sign) in [(GemNorthAxis::XPositive,0,1.), (GemNorthAxis::XNegative,0,-1.),
+        (GemNorthAxis::YPositive,1,1.), (GemNorthAxis::YNegative,1,-1.)] {
+        let frame = align_gem_north(original, line, mode).unwrap();
+        assert!(close(frame.point([0.;3]).unwrap(), [2.,3.,4.], 1e-10));
+        assert!(close([frame.0[0][2],frame.0[1][2],frame.0[2][2]], [0.,-c,c], 1e-10));
+        assert!(close([frame.0[0][column],frame.0[1][column],frame.0[2][column]], desired.map(|v| v*sign), 1e-10));
+    }
+    assert!(align_gem_north(original, [0.,-c,c], GemNorthAxis::XPositive).is_err());
+    assert!(align_gem_north(Transform::scale([2.,1.,1.]).unwrap(), line, GemNorthAxis::XPositive).is_err());
+}
+
+#[test]
+fn gem_control_recipe_recomputes_from_guides_without_accumulating_rotation() {
+    use om9_core::{gem_placement::{GemControlBinding, GemControlDirection, GemControlRecipe, GemNorthAxis}, geometry::Transform};
+    let gem = Entity::new("gem", Geometry::Point([0.; 3]), None);
+    let target = gem.id;
+    let guide = Entity::new("guide", Geometry::Point([4., 2., 1.]), None);
+    let guide_id = guide.id;
+    let mut document = Document::new("control recipe");
+    document.entities.insert(target, gem);
+    document.entities.insert(guide_id, guide);
+    let recipe = GemControlRecipe { culet: Some(GemControlBinding { object: guide_id,
+        mode: GemControlDirection::Toward, away: false }), north: None,
+        axis: GemNorthAxis::YPositive, reference: Transform::identity() };
+    let encoded = serde_json::to_string(&recipe).unwrap();
+    let recipe: GemControlRecipe = serde_json::from_str(&encoded).unwrap();
+    let limits = Limits::default();
+    let first = recipe.frame(&document, target, &limits).unwrap();
+    document.entities.get_mut(&target).unwrap().placement = first;
+    document.entities.get_mut(&guide_id).unwrap().placement = Transform::translation([0., 2., 3.]);
+    let moved = recipe.frame(&document, target, &limits).unwrap();
+    assert_ne!(first, moved);
+    document.entities.get_mut(&target).unwrap().placement = moved;
+    document.entities.get_mut(&guide_id).unwrap().placement = Transform::identity();
+    let restored = recipe.frame(&document, target, &limits).unwrap();
+    for i in 0..4 { for j in 0..4 { assert!((first.0[i][j] - restored.0[i][j]).abs() < 1e-10); } }
+    document.entities.remove(&guide_id);
+    assert!(recipe.frame(&document, target, &limits).is_err());
+}
+
+#[test]
+fn gem_control_resolves_placed_point_and_curve_guides() {
+    use om9_core::{gem_placement::{gem_control_direction, GemControlDirection}, geometry::Transform};
+    let limits = Limits::default();
+    let point = Geometry::Point([0., 0., 0.]);
+    let direction = gem_control_direction(&point, Transform::translation([3., 4., 0.]), [0.; 3], GemControlDirection::Toward, &limits).unwrap();
+    assert!(close(direction, [0.6, 0.8, 0.], 1e-10));
+    let curve = Geometry::Curve(line([0., 0., 0.], [10., 0., 0.]));
+    let placement = Transform::translation([0., 5., 0.]);
+    let toward = gem_control_direction(&curve, placement, [2., 0., 0.], GemControlDirection::Toward, &limits).unwrap();
+    let tangent = gem_control_direction(&curve, placement, [2., 0., 0.], GemControlDirection::Tangent, &limits).unwrap();
+    assert!(close(toward, [0., 1., 0.], 1e-10));
+    assert!(close(tangent, [1., 0., 0.], 1e-10));
+    assert!(gem_control_direction(&point, Transform::identity(), [0.; 3], GemControlDirection::Toward, &limits).is_err());
+    assert!(gem_control_direction(&point, Transform::identity(), [1., 0., 0.], GemControlDirection::Tangent, &limits).is_err());
+}
+
+#[test]
+fn gem_control_orients_culet_and_north_without_moving_the_girdle() {
+    use om9_core::{gem_placement::{control_gem_frame, GemNorthAxis}, geometry::Transform};
+    let original = Transform::translation([2., 3., 4.]);
+    let frame = control_gem_frame(original, Some([1., 0., 0.]), Some([0., 1., 0.]), GemNorthAxis::YPositive).unwrap();
+    assert!(close(frame.point([0.; 3]).unwrap(), [2., 3., 4.], 1e-10));
+    assert!(close([frame.0[0][2], frame.0[1][2], frame.0[2][2]], [-1., 0., 0.], 1e-10));
+    assert!(close([frame.0[0][1], frame.0[1][1], frame.0[2][1]], [0., 1., 0.], 1e-10));
+    let away = control_gem_frame(original, Some([-1., 0., 0.]), Some([0., -1., 0.]), GemNorthAxis::YPositive).unwrap();
+    assert!(close([away.0[0][2], away.0[1][2], away.0[2][2]], [1., 0., 0.], 1e-10));
+    assert!(close([away.0[0][1], away.0[1][1], away.0[2][1]], [0., -1., 0.], 1e-10));
+    assert_eq!(control_gem_frame(original, None, None, GemNorthAxis::XPositive).unwrap(), original);
+    assert!(control_gem_frame(original, Some([0.; 3]), None, GemNorthAxis::XPositive).is_err());
+    assert!(control_gem_frame(original, Some([1., 0., 0.]), Some([1., 0., 0.]), GemNorthAxis::XPositive).is_err());
+    assert!(control_gem_frame(Transform::scale([2., 1., 1.]).unwrap(), None, None, GemNorthAxis::XPositive).is_err());
+}
+
+#[test]
+fn gem_follow_orders_open_and_closed_rows_without_reordering_output() {
+    use om9_core::gem_placement::{follow_gem_north, GemNorthAxis};
+    use om9_core::geometry::Transform;
+    let open = [[6.,0.,0.], [0.,0.,0.], [3.,0.,0.]].map(Transform::translation);
+    let aligned = follow_gem_north(&open, GemNorthAxis::YPositive, &Limits::default()).unwrap();
+    for (before, after) in open.iter().zip(&aligned) {
+        assert_eq!(before.point([0.;3]).unwrap(), after.point([0.;3]).unwrap());
+        assert!(close([after.0[0][1],after.0[1][1],after.0[2][1]], [1.,0.,0.], 1e-10));
+    }
+    let ring = [[1.,0.,0.], [0.,1.,0.], [-1.,0.,0.], [0.,-1.,0.]].map(Transform::translation);
+    let aligned = follow_gem_north(&ring, GemNorthAxis::XPositive, &Limits::default()).unwrap();
+    for (before, after) in ring.iter().zip(&aligned) {
+        let p = before.point([0.;3]).unwrap();
+        let north = [after.0[0][0],after.0[1][0],after.0[2][0]];
+        assert!((p[0]*north[0] + p[1]*north[1]).abs() < 1e-10);
+    }
+    let overlapping = [Transform::identity(), Transform::identity()];
+    assert!(follow_gem_north(&overlapping, GemNorthAxis::XPositive, &Limits::default()).is_err());
 }
 
 #[test]

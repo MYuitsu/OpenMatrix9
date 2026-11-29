@@ -64,6 +64,8 @@ impl<'de> Deserialize<'de> for CanonicalBrep {
     }
 }
 impl CanonicalBrep {
+    #[cfg(test)]
+    pub(crate) fn corrupt_binding_for_test(&mut self) { self.0.binding_sha256[0] ^= 1; }
     pub fn source(&self) -> &str { self.0.source() }
     pub fn topology(&self) -> &BrepTopology { self.0.topology() }
     pub fn identity(&self) -> BrepSourceIdentity { self.0.identity }
@@ -1460,11 +1462,12 @@ mod tests {
                 triangles: vec![[0, 1, 2, 0]], segments: vec![], vertices: vec![],
                 topology: BrepTopology { faces: vec![Uuid::from_u128(10)], edges: vec![], vertex_ids: vec![], face_edges: vec![] }.into(),
             };
-            let original = Brep::from_native("CASCADE Topology fixture".into(), display.clone(), &limits).unwrap();
+            let (original, _display) = Brep::from_native("CASCADE Topology fixture".into(), display.clone(), &limits).unwrap().into_canonical_and_representation();
             for index in 0..count {
                 let mut independent_display = display.clone();
                 independent_display.topology = (*display.topology).clone().into();
                 let unique = Brep::from_native(format!("CASCADE Topology fixture {index}"), independent_display, &limits).unwrap();
+                let (unique, _display) = unique.into_canonical_and_representation();
                 let entity = Entity::new(format!("independent {index}"), Geometry::Brep(unique), None);
                 distinct.entities.insert(entity.id, entity);
                 let entity = Entity::new(format!("shared {index}"), Geometry::Brep(original.clone()), None);
@@ -1495,9 +1498,9 @@ mod tests {
         let original = Brep::from_native("CASCADE Topology fixture".into(), display, &limits).unwrap();
         let make_document = |second: Brep| {
             let mut document = Document::new("shared integrity");
-            let mut first = Entity::new("first", Geometry::Brep(original.clone()), None);
+            let mut first = Entity::new("first", Geometry::Brep(original.clone().into_canonical_and_representation().0), None);
             first.id = ObjectId(Uuid::from_u128(1));
-            let mut second = Entity::new("second", Geometry::Brep(second), None);
+            let mut second = Entity::new("second", Geometry::Brep(second.into_canonical_and_representation().0), None);
             second.id = ObjectId(Uuid::from_u128(2));
             document.entities.insert(first.id, first); document.entities.insert(second.id, second);
             document
@@ -1513,7 +1516,7 @@ mod tests {
         let mixed = make_document(different_display);
         assert_eq!(mixed.validate(&limits).unwrap(), mixed.storage_usage(&limits).unwrap());
         let constrained = Limits { max_points: 5, ..limits };
-        assert!(matches!(valid.validate(&constrained), Err(Error::Budget(_))), "shared geometry still counts each occurrence's point limit");
+        assert!(valid.validate(&constrained).is_ok(), "document validation excludes derived display points");
         for field in 0..5 {
             let mut bad = original.clone();
             match field {
@@ -1524,23 +1527,29 @@ mod tests {
                 _ => Arc::make_mut(&mut bad.canonical.topology).faces[0] = Uuid::from_u128(11),
             }
             assert!(!original.shares_validation_payload(&bad));
-            assert!(make_document(bad).validate(&limits).is_err(), "corrupt field {field}");
+            assert!(bad.validate(&limits).is_err(), "corrupt source/display pair {field}");
+            let result = make_document(bad).validate(&limits);
+            if matches!(field, 2 | 3) {
+                assert!(result.is_ok(), "display corruption does not change the canonical document");
+            } else {
+                assert!(result.is_err(), "corrupt canonical field {field}");
+            }
         }
         let mut invalid_entity = make_document(original.clone());
         invalid_entity.entities.get_mut(&ObjectId(Uuid::from_u128(2))).unwrap().generation = 0;
         assert!(invalid_entity.validate(&limits).is_err(), "each entity must still be validated");
         let mut with_definition = make_document(original.clone());
-        let member = Entity::new("shared member", Geometry::Brep(original.clone()), None);
+        let member = Entity::new("shared member", Geometry::Brep(original.clone().into_canonical_and_representation().0), None);
         let definition = Definition::new("definition", vec![member]);
         let definition_id = definition.id;
         with_definition.definitions.insert(definition_id, definition);
         assert_eq!(with_definition.validate(&limits).unwrap(), with_definition.storage_usage(&limits).unwrap());
         let Geometry::Brep(member) = &mut with_definition.definitions.get_mut(&definition_id).unwrap().members[0].geometry else { panic!() };
-        member.display_sha256[0] ^= 1;
+        member.0.binding_sha256[0] ^= 1;
         assert!(with_definition.validate(&limits).is_err(), "definition member binding must be checked on every traversal");
         let mut modified_after_validation = valid.clone();
         let Geometry::Brep(changed) = &mut modified_after_validation.entities.get_mut(&ObjectId(Uuid::from_u128(2))).unwrap().geometry else { panic!() };
-        Arc::make_mut(&mut changed.display).points[0][0] = f64::NAN;
+        changed.0.source_sha256[0] ^= 1;
         assert!(modified_after_validation.validate(&limits).is_err(), "a later traversal must recheck changed data");
     }
 
@@ -1567,7 +1576,7 @@ mod tests {
         assert!(brep.bind_allocation_owner(Arc::new(())).is_err());
         {
             use crate::{geometry::Geometry, model::{Document, Entity}};
-            let geometry = Geometry::Brep(brep.clone());
+            let geometry = Geometry::Brep(brep.clone().into_canonical_and_representation().0);
             assert!(matches!(geometry.validate(&limits), Err(Error::Unsupported("transient leased BRep geometry"))));
             let entity = Entity::new("transient", geometry, None);
             let mut document = Document::new("must reject transient geometry");

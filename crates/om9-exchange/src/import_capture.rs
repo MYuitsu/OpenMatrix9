@@ -87,15 +87,27 @@ impl ImportCapture {
         cancel: &Cancellation,
         held: Usage,
     ) -> Result<PreparedTransaction> {
+        self.prepare_with_inserts(coordinator, bundle, Vec::new(), cancel, held)
+    }
+
+    /// Prepare an import and dependent insertions as one transaction. The caller
+    /// owns and budgets the input entities; core validates the complete request.
+    pub fn prepare_with_inserts(
+        &self, coordinator: &TransactionCoordinator, bundle: ImportBundle,
+        mut inserts: Vec<om9_core::model::Entity>, cancel: &Cancellation, held: Usage,
+    ) -> Result<PreparedTransaction> {
         if cancel.is_canceled() {
             return Err(Error::Canceled);
         }
         self.revalidate(coordinator)?;
+        if inserts.len() as u64 > coordinator.limits().max_outputs { return Err(Error::Budget("import dependent inserts")); }
         // Admit fixed request storage before boxing the already owned bundle.
         // Core then admits its contents and every prospective clone/Undo owner.
         let mut request_peak = held;
         request_peak.add(Usage::array::<ImportBundle>(1)?, coordinator.limits())?;
-        request_peak.add(Usage::array::<Mutation>(1)?, coordinator.limits())?;
+        let count = inserts.len().checked_add(1).ok_or(Error::Overflow("import dependent inserts"))?;
+        request_peak.add(Usage::array::<Mutation>(count)?, coordinator.limits())?;
+        request_peak.add(Usage::array::<om9_core::model::Entity>(inserts.capacity())?, coordinator.limits())?;
         request_peak.add(
             Usage {
                 bytes: 6,
@@ -104,14 +116,16 @@ impl ImportCapture {
             coordinator.limits(),
         )?;
         coordinator.retained_usage_with_held_usage(request_peak)?;
-        let mut request = TransactionRequest::new(
-            "Import",
-            vec![Mutation::Import {
-                document: self.document.id,
-                expected_revision: self.document.revision,
-                bundle: Box::new(bundle),
-            }],
-        );
+        let mut mutations = Vec::new();
+        mutations.try_reserve_exact(count).map_err(|_| Error::Budget("import dependent inserts"))?;
+        mutations.push(Mutation::Import {
+            document: self.document.id,
+            expected_revision: self.document.revision,
+            bundle: Box::new(bundle),
+        });
+        mutations.extend(inserts.drain(..).map(|entity| Mutation::Insert { document: self.document.id, entity }));
+        drop(inserts);
+        let mut request = TransactionRequest::new("Import", mutations);
         request.owner = self.owner.clone();
         request.cancel = cancel.clone();
         coordinator.prepare_with_held_usage(request, held)

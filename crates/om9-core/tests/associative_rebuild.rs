@@ -1059,6 +1059,8 @@ fn sweep_producer(request: &RebuildRequest) -> Result<Vec<RebuiltOutput>> {
     }
     Ok(vec![RebuiltOutput {
         object: request.outputs[0],
+        placement: None,
+        pave_frame: None, gem_record: None,
         geometry: curve([0., 0., 0.], [length, 0., 0.]),
     }])
 }
@@ -1071,6 +1073,33 @@ fn set_length(document: &mut Document, id: HistoryId, value: f64) {
         .unwrap()
         .parameters
         .insert("length_mm".into(), length(value));
+}
+
+#[test]
+fn rebuild_publishes_placement_and_rejects_invalid_frames_atomically() {
+    use om9_core::geometry::Transform;
+    let mut fixture = single();
+    let output = fixture.output;
+    let geometry = fixture.document.entities[&output].geometry.clone();
+    let initial_hash = om9_core::associative::output_hash(&fixture.document, &[output]).unwrap();
+    let mut cache = RecomputeCache::default();
+    let outcome = recompute_feature(&mut fixture.document, &mut cache, fixture.recipe, |request| {
+        Ok(vec![RebuiltOutput { object: request.outputs[0], geometry: geometry.clone(),
+            placement: Some(Transform::translation([1., 2., 3.])), pave_frame: None, gem_record: None }])
+    }).unwrap();
+    assert!(matches!(outcome, RecomputeOutcome::Rebuilt { .. }));
+    assert_eq!(fixture.document.entities[&output].placement, Transform::translation([1., 2., 3.]));
+    assert_ne!(initial_hash, om9_core::associative::output_hash(&fixture.document, &[output]).unwrap());
+    assert!(cache.is_valid(&fixture.document, &fixture.document.history.recipes[&fixture.recipe]));
+
+    let mut invalid = single();
+    let before = invalid.document.entities[&invalid.output].clone();
+    let result = recompute_feature(&mut invalid.document, &mut RecomputeCache::default(), invalid.recipe, |request| {
+        Ok(vec![RebuiltOutput { object: request.outputs[0], geometry: before.geometry.clone(),
+            placement: Some(Transform([[0.; 4]; 4])), pave_frame: None, gem_record: None }])
+    });
+    assert!(result.is_err());
+    assert_eq!(invalid.document.entities[&invalid.output], before);
 }
 
 #[test]
@@ -1110,6 +1139,13 @@ fn a_successful_rebuild_updates_geometry_published_result_and_cache() {
     missing_output_revisions["entries"][fixture.recipe.to_string()].as_object_mut().unwrap().remove("output_revisions");
     let missing_output_revisions: RecomputeCache = serde_json::from_value(missing_output_revisions).unwrap();
     assert!(!missing_output_revisions.is_valid(&fixture.document, &fixture.document.history.recipes[&fixture.recipe]));
+    let mut changed_attributes = fixture.document.clone();
+    changed_attributes.entities.get_mut(&fixture.output).unwrap().attributes_revision += 1;
+    assert!(!cache.is_valid(&changed_attributes, &changed_attributes.history.recipes[&fixture.recipe]));
+    let mut missing_output_attributes = serde_json::to_value(&cache).unwrap();
+    missing_output_attributes["entries"][fixture.recipe.to_string()].as_object_mut().unwrap().remove("output_attributes");
+    let missing_output_attributes: RecomputeCache = serde_json::from_value(missing_output_attributes).unwrap();
+    assert!(!missing_output_attributes.is_valid(&fixture.document, &fixture.document.history.recipes[&fixture.recipe]));
     // A cached recompute does not call the producer at all.
     let cached = recompute_feature(&mut fixture.document, &mut cache, fixture.recipe, |_| {
         panic!("cache hit must not rebuild")
@@ -1202,6 +1238,8 @@ fn a_producer_that_breaks_the_recorded_output_set_creates_no_corrupt_node() {
         |request| {
             Ok(vec![RebuiltOutput {
                 object: request.outputs[0],
+                placement: None,
+                pave_frame: None, gem_record: None,
                 geometry: Geometry::Point([0., 0., 0.]),
             }])
         },

@@ -316,3 +316,37 @@ fn caller_abort_after_preparation_rejects_a_late_global_import() {
     assert!(c.commit(prepared).is_err());
     assert_eq!(c.snapshot(), before);
 }
+
+#[test]
+fn import_and_dependent_inserts_commit_and_undo_together() {
+    let (mut coordinator, document, _) = fixture();
+    let before = coordinator.world().documents[&document].clone();
+    let import = bundle();
+    let imported_id = import.entities[0].id;
+    let output = Entity::new("pattern copy", Geometry::Point([8.,9.,10.]), None);
+    let output_id = output.id;
+    let capture = ImportCapture::target(&coordinator, document).unwrap();
+    let prepared = capture.prepare_with_inserts(&coordinator, import, vec![output], &Cancellation::default(), Usage::default()).unwrap();
+    assert!(!coordinator.world().documents[&document].entities.contains_key(&imported_id));
+    coordinator.commit(prepared).unwrap();
+    let actual = &coordinator.world().documents[&document];
+    assert!(actual.entities.contains_key(&imported_id));
+    assert!(actual.entities.contains_key(&output_id));
+    coordinator.undo().unwrap();
+    assert_eq!(coordinator.world().documents[&document], before);
+    coordinator.redo().unwrap();
+    assert!(coordinator.world().documents[&document].entities.contains_key(&output_id));
+}
+
+#[test]
+fn canceled_import_with_inserts_does_not_publish_either() {
+    let (mut coordinator, document, _) = fixture();
+    let capture = ImportCapture::target(&coordinator, document).unwrap();
+    let cancel = Cancellation::default();
+    let output = Entity::new("copy", Geometry::Point([1.,1.,1.]), None);
+    let prepared = capture.prepare_with_inserts(&coordinator, bundle(), vec![output], &cancel, Usage::default()).unwrap();
+    let before = coordinator.snapshot();
+    cancel.cancel();
+    assert_eq!(coordinator.commit(prepared), Err(Error::Canceled));
+    assert_eq!(coordinator.snapshot(), before);
+}

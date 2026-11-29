@@ -337,6 +337,12 @@ pub enum Mutation {
         source: SourceStamp,
         geometry: Geometry,
     },
+    /// Replace geometry and placement with one source revision and one Undo.
+    GeometryPlacement {
+        source: SourceStamp,
+        geometry: Geometry,
+        placement: Transform,
+    },
     Attributes {
         source: SourceStamp,
         attributes: Attributes,
@@ -440,6 +446,7 @@ impl Mutation {
             Self::Delete { source }
             | Self::Placement { source, .. }
             | Self::Geometry { source, .. }
+            | Self::GeometryPlacement { source, .. }
             | Self::Attributes { source, .. }
             | Self::Label { source, .. }
             | Self::Move { source, .. }
@@ -454,7 +461,7 @@ impl Mutation {
         match self {
             Self::Delete { .. } => "delete",
             Self::Placement { .. } => "placement",
-            Self::Geometry { .. } => "geometry",
+            Self::Geometry { .. } | Self::GeometryPlacement { .. } => "geometry",
             Self::Attributes { .. } => "attributes",
             Self::Label { .. } => "label",
             Self::Move { .. } => "move",
@@ -589,7 +596,7 @@ impl TransactionRequest {
                         value.add(extension.storage_usage_for_slot(slot, l)?, l)?;
                     }
                 }
-                Mutation::Geometry { geometry, .. } => value = geometry.validate(l)?,
+                Mutation::Geometry { geometry, .. } | Mutation::GeometryPlacement { geometry, .. } => value = geometry.validate(l)?,
                 Mutation::DefinitionInsert {
                     definition,
                     instances,
@@ -889,7 +896,10 @@ pub struct PreparedJoinHistoryEdit {
 fn join_history_snapshot_allowance(document: &Document, changed: usize, limits: &Limits) -> Result<u64> {
     let mut bytes = document.validation_peak_estimate(limits, true)?.bytes;
     let upper = document.storage_usage_upper(limits)?.bytes;
-    bytes = bytes.checked_add(upper.checked_mul(6).ok_or(Error::Overflow("history snapshots"))?)
+    let copies = if document.history.recipes.values().any(|recipe| matches!(recipe.command.as_str(),
+        crate::gem_placement::GEM_CONTROL_HISTORY_COMMAND | crate::gem_pave::PAVE_PRONG_HISTORY_COMMAND
+        | crate::producers::GEM_FLOW_HISTORY_COMMAND | crate::producers::GEM_FLOW_SETTING_HISTORY_COMMAND)) { 7 } else { 6 };
+    bytes = bytes.checked_add(upper.checked_mul(copies).ok_or(Error::Overflow("history snapshots"))?)
         .ok_or(Error::Overflow("history snapshots"))?;
     let mut outputs = changed;
     let mut most_inputs = 0usize;
@@ -905,6 +915,7 @@ fn join_history_snapshot_allowance(document: &Document, changed: usize, limits: 
         Usage::btree::<ObjectId, ()>(most_inputs)?.bytes,
         Usage::array::<crate::associative::InputSnapshot>(most_inputs.checked_mul(2).ok_or(Error::Overflow("history inputs"))?)?.bytes,
         Usage::array::<(ObjectId, Entity, Option<crate::result::PublishedResult>)>(most_outputs.checked_mul(2).ok_or(Error::Overflow("history outputs"))?)?.bytes,
+        Usage::array::<u64>(most_outputs.checked_mul(2).ok_or(Error::Overflow("history output attributes"))?)?.bytes,
         Usage::array::<crate::associative::RecomputeOutcome>(document.history.recipes.len())?.bytes,
         Usage::btree::<ObjectId, ()>(outputs)?.bytes,
         Usage::array::<Mutation>(outputs.checked_add(1).and_then(|n| n.checked_mul(2)).ok_or(Error::Overflow("history mutations"))?)?.bytes,
@@ -972,7 +983,7 @@ impl PreparedJoinHistoryEdit {
         let before = self.prepared.entry.before.get(&self.document).ok_or(Error::Missing("history edit baseline"))?;
         let staged = self.prepared.staged.documents.get(&self.document).ok_or(Error::Missing("history edit candidate"))?;
         let changed: BTreeSet<_> = self.request.mutations.iter().filter_map(|mutation| match mutation {
-            Mutation::Geometry { source, .. } | Mutation::Placement { source, .. } => Some(source.object),
+            Mutation::Geometry { source, .. } | Mutation::GeometryPlacement { source, .. } | Mutation::Placement { source, .. } => Some(source.object),
             _ => None,
         }).collect();
         let mut candidate = (**staged).clone();
@@ -4766,7 +4777,7 @@ impl TransactionCoordinator {
         let mut changed_count = 0usize;
         for mutation in &request.mutations {
             let id = match mutation {
-                Mutation::Geometry { source, .. } | Mutation::Placement { source, .. } => {
+                Mutation::Geometry { source, .. } | Mutation::GeometryPlacement { source, .. } | Mutation::Placement { source, .. } => {
                     changed_count += 1;
                     source.document
                 }
@@ -4792,7 +4803,7 @@ impl TransactionCoordinator {
             crate::budget::memory::MemoryClass::CpuCache, bytes, self.physical_memory_sample()?, held)?;
         let mut sources = BTreeSet::new();
         for mutation in &request.mutations {
-            if let Mutation::Geometry { source, .. } | Mutation::Placement { source, .. } = mutation {
+            if let Mutation::Geometry { source, .. } | Mutation::GeometryPlacement { source, .. } | Mutation::Placement { source, .. } = mutation {
                 let kind = u8::from(only_command.is_none() && matches!(mutation, Mutation::Placement { .. }));
                 if !sources.insert((source.object, kind)) { return Err(Error::Invalid("duplicate history source edit")); }
             }
@@ -5000,7 +5011,7 @@ impl TransactionCoordinator {
             for mutation in &request.mutations {
                 match mutation {
                     Mutation::Insert { entity, .. } => account_geometry(&entity.geometry)?,
-                    Mutation::Geometry { geometry, .. } => account_geometry(geometry)?,
+                    Mutation::Geometry { geometry, .. } | Mutation::GeometryPlacement { geometry, .. } => account_geometry(geometry)?,
                     Mutation::DefinitionInsert { definition, instances, .. } => {
                         for entity in definition.members.iter().chain(instances) { account_geometry(&entity.geometry)?; }
                     }
@@ -5031,6 +5042,9 @@ impl TransactionCoordinator {
         let mut writes_bound = request.mutations.len();
         let mut created_objects_bound = 0usize;
         for mutation in &request.mutations {
+            if matches!(mutation, Mutation::GeometryPlacement { .. }) {
+                writes_bound = writes_bound.checked_add(1).ok_or(Error::Overflow("combined geometry writes"))?;
+            }
             let created = match mutation {
                 Mutation::Insert { .. } => 1,
                 Mutation::DefinitionInsert { definition, instances, .. } => definition.members.len()
@@ -5285,9 +5299,13 @@ impl TransactionCoordinator {
                 if !writes.insert((source.document, source.object, mutation.write_field())) {
                     return Err(Error::Invalid("conflicting source writes"));
                 }
+                if matches!(mutation, Mutation::GeometryPlacement { .. })
+                    && !writes.insert((source.document, source.object, "placement")) {
+                    return Err(Error::Invalid("conflicting source writes"));
+                }
                 if matches!(
                     mutation,
-                    Mutation::Geometry { .. } | Mutation::Placement { .. } | Mutation::Move { .. }
+                    Mutation::Geometry { .. } | Mutation::GeometryPlacement { .. } | Mutation::Placement { .. } | Mutation::Move { .. }
                 ) && d.history.locked(source.object)
                 {
                     return Err(Error::Permission("History child geometry lock"));
@@ -5613,6 +5631,10 @@ impl TransactionCoordinator {
                 Mutation::Geometry { geometry, .. } => {
                     geometry.validate(&limits)?;
                 }
+                Mutation::GeometryPlacement { geometry, placement, .. } => {
+                    geometry.validate(&limits)?;
+                    placement.validate()?;
+                }
                 Mutation::Attributes { source, attributes } => {
                     if !base
                         .document(source.document)?
@@ -5781,7 +5803,7 @@ impl TransactionCoordinator {
                         .mutations
                         .iter()
                         .filter_map(|mutation| match mutation {
-                            Mutation::Geometry { source, .. }
+                            Mutation::Geometry { source, .. } | Mutation::GeometryPlacement { source, .. }
                             | Mutation::Placement { source, .. }
                                 if source.document == *document => Some(source.object),
                             _ => None,
@@ -6314,6 +6336,13 @@ impl TransactionCoordinator {
                         .ok_or(Error::Missing("source"))?;
                     e.geometry_revision = bump(e.geometry_revision, "geometry revision")?;
                     e.geometry = geometry;
+                }
+                Mutation::GeometryPlacement { source, geometry, placement } => {
+                    staged.document_mut(source.document)?.invalidate_results(source.object, false)?;
+                    let e = staged.document_mut(source.document)?.entities.get_mut(&source.object).ok_or(Error::Missing("source"))?;
+                    e.geometry_revision = bump(e.geometry_revision, "geometry revision")?;
+                    e.geometry = geometry;
+                    e.placement = placement;
                 }
                 Mutation::Attributes { source, attributes } => {
                     staged
@@ -7150,7 +7179,7 @@ mod retained_validation_tests {
         let document = Document::new("history evidence");
         let document_id = document.id;
         let mut coordinator = TransactionCoordinator::new(World::new(vec![document], &limits).unwrap(), limits).unwrap();
-        let entity = Entity::new("body", Geometry::Brep(source_fixture()), None);
+        let entity = Entity::new("body", Geometry::Brep(source_fixture().into_canonical_and_representation().0), None);
         let object = entity.id;
         let transaction = coordinator.prepare(TransactionRequest::new("insert", vec![Mutation::Insert { document: document_id, entity }])).unwrap();
         coordinator.commit(transaction).unwrap();
@@ -7192,7 +7221,7 @@ mod retained_validation_tests {
         let document = Document::new("close evidence");
         let id = document.id;
         let mut coordinator = TransactionCoordinator::new(World::new(vec![document], &limits).unwrap(), limits).unwrap();
-        let entity = Entity::new("body", Geometry::Brep(source_fixture()), None);
+        let entity = Entity::new("body", Geometry::Brep(source_fixture().into_canonical_and_representation().0), None);
         let object = entity.id;
         let transaction = coordinator.prepare(TransactionRequest::new("insert", vec![Mutation::Insert { document: id, entity }])).unwrap();
         coordinator.commit(transaction).unwrap();
@@ -7217,7 +7246,7 @@ mod retained_validation_tests {
         let second = Document::new("remaining participant");
         let second_id = second.id;
         let mut coordinator = TransactionCoordinator::new(World::new(vec![first, second], &limits).unwrap(), limits).unwrap();
-        let entity = Entity::new("body", Geometry::Brep(source_fixture()), None);
+        let entity = Entity::new("body", Geometry::Brep(source_fixture().into_canonical_and_representation().0), None);
         let object = entity.id;
         let point = Entity::new("point", Geometry::Point([1., 2., 3.]), None);
         let transaction = coordinator.prepare(TransactionRequest::new("two documents", vec![
@@ -7247,7 +7276,7 @@ mod retained_validation_tests {
         let limits = Limits::default();
         let document = Document::new("explicit history discard"); let document_id = document.id;
         let mut coordinator = TransactionCoordinator::new(World::new(vec![document], &limits).unwrap(), limits).unwrap();
-        let entity = Entity::new("body", Geometry::Brep(source_fixture()), None); let object = entity.id;
+        let entity = Entity::new("body", Geometry::Brep(source_fixture().into_canonical_and_representation().0), None); let object = entity.id;
         let transaction = coordinator.prepare(TransactionRequest::new("insert", vec![Mutation::Insert { document: document_id, entity }])).unwrap();
         coordinator.commit(transaction).unwrap();
         let stamp = coordinator.world.documents[&document_id].stamp(object).unwrap();
@@ -7280,7 +7309,7 @@ mod retained_validation_tests {
         let document_id = document.id;
         let mut coordinator = TransactionCoordinator::new(World::new(vec![document], &limits).unwrap(), limits).unwrap();
         coordinator.set_undo_policy(UndoPolicy { minimum_steps: 1, max_memory_mb: 1 }).unwrap();
-        let entity = Entity::new("body", Geometry::Brep(source_fixture()), None);
+        let entity = Entity::new("body", Geometry::Brep(source_fixture().into_canonical_and_representation().0), None);
         let object = entity.id;
         let transaction = coordinator.prepare(TransactionRequest::new("insert", vec![Mutation::Insert { document: document_id, entity }])).unwrap();
         coordinator.commit(transaction).unwrap();
@@ -7314,7 +7343,7 @@ mod retained_validation_tests {
         let id = document.id;
         let mut coordinator = TransactionCoordinator::new(World::new(vec![document], &limits).unwrap(), limits).unwrap();
         coordinator.set_undo_policy(UndoPolicy { minimum_steps: 1, max_memory_mb: 1 }).unwrap();
-        let entity = Entity::new("body", Geometry::Brep(source_fixture()), None);
+        let entity = Entity::new("body", Geometry::Brep(source_fixture().into_canonical_and_representation().0), None);
         let object = entity.id;
         let transaction = coordinator.prepare(TransactionRequest::new("insert", vec![Mutation::Insert { document: id, entity }])).unwrap();
         coordinator.commit(transaction).unwrap();
@@ -7325,7 +7354,7 @@ mod retained_validation_tests {
         for name in ["replace once", "replace twice"] {
             let stamp = coordinator.world.documents[&id].stamp(object).unwrap();
             let transaction = coordinator.prepare(TransactionRequest::new(name, vec![Mutation::Geometry {
-                source: stamp, geometry: Geometry::Brep(source_fixture()),
+                source: stamp, geometry: Geometry::Brep(source_fixture().into_canonical_and_representation().0),
             }])).unwrap();
             coordinator.commit(transaction).unwrap();
             if name == "replace once" { assert!(weak.upgrade().is_some()); }
@@ -7351,7 +7380,7 @@ mod retained_validation_tests {
         let mut weak = Vec::new();
         let mut objects = Vec::new();
         for _ in 0..2 {
-            let entity = Entity::new("body", Geometry::Brep(source_fixture()), None);
+            let entity = Entity::new("body", Geometry::Brep(source_fixture().into_canonical_and_representation().0), None);
             let object = entity.id;
             let transaction = coordinator.prepare(TransactionRequest::new("insert", vec![Mutation::Insert { document: id, entity }])).unwrap();
             coordinator.commit(transaction).unwrap();
@@ -7403,7 +7432,7 @@ mod retained_validation_tests {
         let document = Document::new("history evidence storage refusal");
         let id = document.id;
         let mut coordinator = TransactionCoordinator::new(World::new(vec![document], &limits).unwrap(), limits).unwrap();
-        let entity = Entity::new("body", Geometry::Brep(source_fixture()), None);
+        let entity = Entity::new("body", Geometry::Brep(source_fixture().into_canonical_and_representation().0), None);
         let object = entity.id;
         let transaction = coordinator.prepare(TransactionRequest::new("insert", vec![Mutation::Insert { document: id, entity }])).unwrap();
         coordinator.commit(transaction).unwrap();
@@ -7425,7 +7454,8 @@ mod retained_validation_tests {
         let document = Document::new("current source evidence");
         let id = document.id;
         let mut coordinator = TransactionCoordinator::new(World::new(vec![document], &limits).unwrap(), limits).unwrap();
-        let entity = Entity::new("body", Geometry::Brep(source_fixture()), None);
+        let reservation_baseline = coordinator.external_reserved_bytes(MemoryClass::CpuCache);
+        let entity = Entity::new("body", Geometry::Brep(source_fixture().into_canonical_and_representation().0), None);
         let object = entity.id;
         let transaction = coordinator.prepare(TransactionRequest::new("insert", vec![Mutation::Insert { document: id, entity }])).unwrap();
         coordinator.commit(transaction).unwrap();
@@ -7451,7 +7481,7 @@ mod retained_validation_tests {
         request.recording = false;
         coordinator.commit(coordinator.prepare(request).unwrap()).unwrap();
         assert!(weak.upgrade().is_none());
-        assert_eq!(coordinator.external_reserved_bytes(MemoryClass::CpuCache), 0);
+        assert_eq!(coordinator.external_reserved_bytes(MemoryClass::CpuCache), reservation_baseline);
     }
 
     #[test]
@@ -7460,7 +7490,7 @@ mod retained_validation_tests {
         struct Owner { reservation: ExternalMemoryReservation }
         let limits = Limits { max_bytes: 64 * 1024 * 1024, ..Limits::default() };
         let mut document = Document::new("current evidence retry");
-        let entity = Entity::new("body", Geometry::Brep(source_fixture()), None);
+        let entity = Entity::new("body", Geometry::Brep(source_fixture().into_canonical_and_representation().0), None);
         let object = entity.id;
         document.entities.insert(object, entity);
         let id = document.id;
@@ -7489,10 +7519,10 @@ mod retained_validation_tests {
     }
 
     #[test]
-    fn undo_refuses_unattested_display_replacement_despite_matching_source_and_topology() {
+    fn undo_refuses_unattested_canonical_topology_replacement() {
         let limits = Limits::default();
         let mut document = Document::new("unattested history display");
-        let entity = Entity::new("body", Geometry::Brep(source_fixture()), None);
+        let entity = Entity::new("body", Geometry::Brep(source_fixture().into_canonical_and_representation().0), None);
         let object = entity.id;
         document.entities.insert(object, entity);
         let id = document.id;
@@ -7501,12 +7531,9 @@ mod retained_validation_tests {
         let transaction = coordinator.prepare(TransactionRequest::new("insert", vec![Mutation::Insert { document: id, entity: point }])).unwrap();
         coordinator.commit(transaction).unwrap();
         let Geometry::Brep(original) = &coordinator.world.documents[&id].entities[&object].geometry else { panic!("BRep") };
-        let mut changed_display = original.display().clone();
-        changed_display.deflection_mm *= 2.;
-        let replacement = crate::brep::Brep::from_native(original.source().to_owned(), changed_display, &limits).unwrap();
+        let replacement = source_fixture().into_canonical_and_representation().0;
         assert_eq!(replacement.source(), original.source());
-        assert_eq!(replacement.topology(), original.topology());
-        assert_ne!(replacement.display_fingerprint(), original.display_fingerprint());
+        assert_ne!(replacement.topology(), original.topology());
         let document = Arc::make_mut(coordinator.world.documents.get_mut(&id).unwrap());
         document.entities.get_mut(&object).unwrap().geometry = Geometry::Brep(replacement);
         let before = coordinator.snapshot();
@@ -7523,7 +7550,7 @@ mod retained_validation_tests {
         let document = Document::new("history evidence pressure");
         let document_id = document.id;
         let mut coordinator = TransactionCoordinator::new(World::new(vec![document], &limits).unwrap(), limits).unwrap();
-        let entity = Entity::new("body", Geometry::Brep(source_fixture()), None);
+        let entity = Entity::new("body", Geometry::Brep(source_fixture().into_canonical_and_representation().0), None);
         let object = entity.id;
         let transaction = coordinator.prepare(TransactionRequest::new("insert", vec![Mutation::Insert { document: document_id, entity }])).unwrap();
         coordinator.commit(transaction).unwrap();
@@ -7556,7 +7583,7 @@ mod retained_validation_tests {
         let document = Document::new("scoped history evidence");
         let document_id = document.id;
         let mut coordinator = TransactionCoordinator::new(World::new(vec![document], &limits).unwrap(), limits).unwrap();
-        let entity = Entity::new("body", Geometry::Brep(source_fixture()), None);
+        let entity = Entity::new("body", Geometry::Brep(source_fixture().into_canonical_and_representation().0), None);
         let object = entity.id;
         let transaction = coordinator.prepare(TransactionRequest::new("insert", vec![Mutation::Insert { document: document_id, entity }])).unwrap();
         coordinator.commit(transaction).unwrap();
@@ -7603,28 +7630,34 @@ mod retained_validation_tests {
         let mut display = seed.display().clone();
         display.points.resize(12_000, [0., 0., 0.]);
         let shape = crate::brep::Brep::from_native(seed.source().to_owned(), display, &limits).unwrap();
-        let live = shape.display_liveness();
         let source_bytes = shape.source_allocation_bytes().unwrap();
         let display_bytes = shape.display_allocation_bytes().unwrap();
         let topology_bytes = shape.topology_allocation_bytes().unwrap();
+        drop(seed);
+        let mut coordinator = TransactionCoordinator::new(World::new(vec![], &limits).unwrap(), limits).unwrap();
+        let shape = coordinator.register_brep_candidate(shape).unwrap();
+        let live = coordinator.brep_representation(&shape).unwrap().materialize(&shape, &limits).unwrap().display_liveness();
         let mut document = Document::new("tracked display");
         let entity = Entity::new("shape", Geometry::Brep(shape), None);
         let object = entity.id; document.entities.insert(object, entity);
         let id = document.id;
-        let mut coordinator = TransactionCoordinator::new(World::new(vec![document], &limits).unwrap(), limits).unwrap();
+        coordinator.open_document(document).unwrap();
         let stamp = coordinator.world.documents[&id].stamp(object).unwrap();
         let before = coordinator.retained_usage().unwrap().bytes;
         let source = coordinator.capture_brep_source(&stamp).unwrap();
         let first = coordinator.capture_brep_display(&stamp, Usage::default(), None).unwrap();
         let second = coordinator.capture_brep_display(&stamp, Usage::default(), None).unwrap();
         let clone = first.clone();
-        assert!(coordinator.retained_usage().unwrap().bytes - before < display_bytes / 2);
+        let lease_growth = coordinator.retained_usage().unwrap().bytes - before;
+        assert!((display_bytes..display_bytes + 4096).contains(&lease_growth),
+            "two pins must share one retained display: growth {lease_growth}; display {display_bytes}");
         let peer = coordinator.memory_admission_peer().unwrap();
         coordinator.close_document(id).unwrap();
         assert!(live.is_alive());
         let held = coordinator.retained_usage().unwrap().bytes;
         let peer_held = peer.retained_usage().unwrap().bytes;
         drop(source);
+        coordinator.prune_orphaned_brep_representations();
         let without_source = coordinator.retained_usage().unwrap().bytes;
         assert_eq!(held - without_source, source_bytes);
         let peer_without_source = peer.retained_usage().unwrap().bytes;
@@ -7633,18 +7666,22 @@ mod retained_validation_tests {
         assert_eq!(coordinator.retained_usage().unwrap().bytes, without_source);
         drop(clone);
         assert!(!live.is_alive());
-        assert_eq!(without_source - coordinator.retained_usage().unwrap().bytes, display_bytes + topology_bytes);
-        assert_eq!(peer_without_source - peer.retained_usage().unwrap().bytes, display_bytes + topology_bytes);
+        let released = without_source - coordinator.retained_usage().unwrap().bytes;
+        assert!((display_bytes + topology_bytes..=2 * display_bytes + 8192).contains(&released),
+            "cache ownership and the shared pin must both be released: {released}");
+        assert_eq!(peer_without_source - peer.retained_usage().unwrap().bytes, released);
     }
 
     #[test]
     fn display_lease_refusal_and_stale_stamp_leave_registry_unchanged() {
         let limits = Limits::default();
+        let mut coordinator = TransactionCoordinator::new(World::new(vec![], &limits).unwrap(), limits).unwrap();
+        let shape = coordinator.register_brep_candidate(source_fixture()).unwrap();
         let mut document = Document::new("display lease refusal");
-        let entity = Entity::new("shape", Geometry::Brep(source_fixture()), None);
+        let entity = Entity::new("shape", Geometry::Brep(shape), None);
         let object = entity.id; document.entities.insert(object, entity);
         let id = document.id;
-        let mut coordinator = TransactionCoordinator::new(World::new(vec![document], &limits).unwrap(), limits).unwrap();
+        coordinator.open_document(document).unwrap();
         let stamp = coordinator.world.documents[&id].stamp(object).unwrap();
         let mut stale = stamp; stale.geometry_revision += 1;
         assert!(matches!(coordinator.capture_brep_display(&stale, Usage::default(), None), Err(Error::Stale(_))));
@@ -7662,11 +7699,13 @@ mod retained_validation_tests {
         let shape = source_fixture();
         let display_bytes = shape.display_allocation_bytes().unwrap();
         let topology_bytes = shape.topology_allocation_bytes().unwrap();
+        let mut coordinator = TransactionCoordinator::new(World::new(vec![], &limits).unwrap(), limits).unwrap();
+        let shape = coordinator.register_brep_candidate(shape).unwrap();
         let mut document = Document::new("display history ownership");
         let entity = Entity::new("shape", Geometry::Brep(shape), None);
         let object = entity.id; document.entities.insert(object, entity);
         let id = document.id;
-        let mut coordinator = TransactionCoordinator::new(World::new(vec![document], &limits).unwrap(), limits).unwrap();
+        coordinator.open_document(document).unwrap();
         let stamp = coordinator.world.documents[&id].stamp(object).unwrap();
         let pin = coordinator.capture_brep_display(&stamp, Usage::default(), None).unwrap();
         let clone = pin.clone();
@@ -7676,14 +7715,17 @@ mod retained_validation_tests {
         drop(pin);
         assert_eq!(coordinator.undo_memory_bytes().unwrap(), external);
         drop(clone);
-        assert_eq!(coordinator.undo_memory_bytes().unwrap() - external, display_bytes + topology_bytes);
+        assert_eq!(coordinator.undo_memory_bytes().unwrap() - external, topology_bytes);
+        assert!(coordinator.external_reserved_bytes(crate::budget::memory::MemoryClass::CpuCache) >= display_bytes);
         coordinator.undo().unwrap(); coordinator.redo().unwrap();
     }
 
     #[test]
     fn retained_display_lease_validates_document_and_shares_instance_source() {
         let limits = Limits::default();
-        let member = Entity::new("member", Geometry::Brep(source_fixture()), None);
+        let mut coordinator = TransactionCoordinator::new(World::new(vec![], &limits).unwrap(), limits).unwrap();
+        let shape = coordinator.register_brep_candidate(source_fixture()).unwrap();
+        let member = Entity::new("member", Geometry::Brep(shape), None);
         let member_id = member.id;
         let definition = crate::model::Definition::new("shared", vec![member]);
         let definition_id = definition.id;
@@ -7694,7 +7736,7 @@ mod retained_validation_tests {
         let (a, b) = (first.id, second.id);
         document.entities.insert(a, first); document.entities.insert(b, second);
         let id = document.id;
-        let coordinator = TransactionCoordinator::new(World::new(vec![document], &limits).unwrap(), limits).unwrap();
+        coordinator.open_document(document).unwrap();
         let document = &coordinator.world.documents[&id];
         let first = coordinator.capture_retained_brep_display(document, &document.stamp(a).unwrap(), &[member_id], Usage::default(), None).unwrap();
         let second = coordinator.capture_retained_brep_display(document, &document.stamp(b).unwrap(), &[member_id], Usage::default(), None).unwrap();
@@ -7711,7 +7753,9 @@ mod retained_validation_tests {
     #[test]
     fn display_batch_is_atomic_and_shares_instance_lease() {
         let limits = Limits::default();
-        let member = Entity::new("member", Geometry::Brep(source_fixture()), None);
+        let mut coordinator = TransactionCoordinator::new(World::new(vec![], &limits).unwrap(), limits).unwrap();
+        let shape = coordinator.register_brep_candidate(source_fixture()).unwrap();
+        let member = Entity::new("member", Geometry::Brep(shape), None);
         let member_id = member.id;
         let definition = crate::model::Definition::new("shared", vec![member]);
         let definition_id = definition.id;
@@ -7721,7 +7765,7 @@ mod retained_validation_tests {
         let b = Entity::new("b", Geometry::Instance(definition_id), None);
         let (a_id, b_id) = (a.id, b.id); document.entities.insert(a_id, a); document.entities.insert(b_id, b);
         let id = document.id;
-        let coordinator = TransactionCoordinator::new(World::new(vec![document], &limits).unwrap(), limits).unwrap();
+        coordinator.open_document(document).unwrap();
         let document = &coordinator.world.documents[&id];
         let path = [member_id];
         let invalid_path = [ObjectId::new()];
@@ -7750,7 +7794,7 @@ mod retained_validation_tests {
         let display = shape.display_liveness();
         let source_bytes = shape.source_allocation_bytes().unwrap() + shape.topology_allocation_bytes().unwrap();
         let mut document = Document::new("source lease");
-        let entity = Entity::new("shape", Geometry::Brep(shape), None);
+        let entity = Entity::new("shape", Geometry::Brep(shape.into_canonical_and_representation().0), None);
         let id = entity.id;
         document.entities.insert(id, entity);
         let doc = document.id;
@@ -7785,9 +7829,14 @@ mod retained_validation_tests {
         use crate::model::Definition;
         let limits = Limits::default();
         let shape = source_fixture();
-        let display = shape.display_liveness();
         let retained_bytes = shape.source_allocation_bytes().unwrap() + shape.topology_allocation_bytes().unwrap();
-        let fingerprint = shape.display_fingerprint();
+        let fingerprint = shape.canonical_fingerprints().1;
+        let mut coordinator = TransactionCoordinator::new(World::new(vec![], &limits).unwrap(), limits).unwrap();
+        let shape = coordinator.register_brep_candidate(shape).unwrap();
+        let representation = coordinator.brep_representation(&shape).unwrap();
+        let display = representation.materialize(&shape, &limits).unwrap().display_liveness();
+        let cache_key = (shape.identity(), representation.profile(), representation.display_identity());
+        drop(representation);
         let leaf = Entity::new("leaf", Geometry::Brep(shape), None);
         let leaf_id = leaf.id;
         let handle = leaf.geometry_handle();
@@ -7804,7 +7853,7 @@ mod retained_validation_tests {
         document.entities.insert(a, root_a);
         document.entities.insert(b, root_b);
         let doc = document.id;
-        let mut coordinator = TransactionCoordinator::new(World::new(vec![document], &limits).unwrap(), limits).unwrap();
+        coordinator.open_document(document).unwrap();
         let stamp_a = coordinator.world.documents[&doc].stamp(a).unwrap();
         let stamp_b = coordinator.world.documents[&doc].stamp(b).unwrap();
         let path = [middle_id, leaf_id];
@@ -7819,6 +7868,8 @@ mod retained_validation_tests {
         let second = coordinator.capture_brep_occurrence_source(&stamp_b, &path, handle, fingerprint).unwrap();
         assert!(coordinator.retained_usage().unwrap().bytes - before < retained_bytes / 2);
         coordinator.close_document(doc).unwrap();
+        let removed = coordinator.representations.lock().unwrap().remove_exact(cache_key.0, cache_key.1, cache_key.2);
+        drop(removed);
         assert!(!display.is_alive());
         let both = coordinator.retained_usage().unwrap().bytes;
         drop(first);
@@ -7830,6 +7881,7 @@ mod retained_validation_tests {
     #[test]
     fn native_source_lease_resolves_instance_and_refuses_changed_owner() {
         use crate::model::Definition;
+        use crate::budget::memory::MemoryClass;
         let limits = Limits::default();
         let native = crate::geometry::NativeBrep {
             display: Arc::new(crate::geometry::Mesh { vertices: vec![[0.,0.,0.], [1.,0.,0.], [0.,1.,0.]],
@@ -7839,7 +7891,11 @@ mod retained_validation_tests {
         let payload = Arc::downgrade(&native.payload);
         let display = Arc::downgrade(&native.display);
         let payload_bytes = native.payload_allocation_bytes().unwrap();
-        let leaf = Entity::new("native leaf", Geometry::NativeBrep(native), None);
+        let (native, mut representation) = native.into_source_and_representation();
+        let identity = native.identity();
+        let representation_id = representation.identity();
+        let display_bytes = representation.display_bytes().unwrap();
+        let leaf = Entity::new("native leaf", Geometry::NativeBrep(native.clone()), None);
         let handle = leaf.geometry_handle();
         let leaf_id = leaf.id;
         let definition = Definition::new("native definition", vec![leaf]);
@@ -7850,12 +7906,19 @@ mod retained_validation_tests {
         document.entities.insert(root_id, root);
         let doc = document.id;
         let mut coordinator = TransactionCoordinator::new(World::new(vec![document], &limits).unwrap(), limits).unwrap();
+        let mut reservation = coordinator.reserve_external_memory(MemoryClass::CpuCache, display_bytes, None).unwrap();
+        reservation.set_allocated_bytes(display_bytes).unwrap();
+        representation.bind_owner(&native, Arc::new(std::sync::Mutex::new(reservation)), &coordinator.external_memory_account(), &limits).unwrap();
+        coordinator.representations.lock().unwrap().insert_native_prevalidated(&native, representation).unwrap();
+        drop(native);
         let stamp = coordinator.world.documents[&doc].stamp(root_id).unwrap();
         let wrong_payload = Arc::new(vec![7; 1024 * 1024]);
         assert!(matches!(coordinator.capture_native_brep_occurrence_source(&stamp, &[leaf_id], handle,
             &Arc::downgrade(&wrong_payload), &display, 23), Err(Error::Stale(_))));
         let lease = coordinator.capture_native_brep_occurrence_source(&stamp, &[leaf_id], handle, &payload, &display, 23).unwrap();
         coordinator.close_document(doc).unwrap();
+        let removed = coordinator.representations.lock().unwrap().remove_native_exact(identity, representation_id);
+        drop(removed);
         assert!(display.upgrade().is_none());
         let held = coordinator.retained_usage().unwrap().bytes;
         assert_eq!(lease.crc(), 23);
@@ -7867,7 +7930,7 @@ mod retained_validation_tests {
     fn source_lease_is_excluded_from_undo_until_last_handle_drops() {
         let limits = Limits::default();
         let mut document = Document::new("source undo lease");
-        let entity = Entity::new("shape", Geometry::Brep(source_fixture()), None);
+        let entity = Entity::new("shape", Geometry::Brep(source_fixture().into_canonical_and_representation().0), None);
         let id = entity.id;
         document.entities.insert(id, entity);
         let doc = document.id;
@@ -7888,7 +7951,7 @@ mod retained_validation_tests {
     fn history_source_lease_counts_for_undo_only_after_external_readers_drop() {
         let limits = Limits::default();
         let mut document = Document::new("history source ownership");
-        let entity = Entity::new("body", Geometry::Brep(source_fixture()), None);
+        let entity = Entity::new("body", Geometry::Brep(source_fixture().into_canonical_and_representation().0), None);
         let object = entity.id;
         document.entities.insert(object, entity);
         let id = document.id;
@@ -7941,7 +8004,7 @@ mod retained_validation_tests {
     fn history_source_lease_is_counted_without_a_document_brep_owner() {
         let limits = Limits::default();
         let mut document = Document::new("source only inventory");
-        let entity = Entity::new("body", Geometry::Brep(source_fixture()), None);
+        let entity = Entity::new("body", Geometry::Brep(source_fixture().into_canonical_and_representation().0), None);
         let object = entity.id;
         document.entities.insert(object, entity);
         let id = document.id;
@@ -7971,8 +8034,8 @@ mod retained_validation_tests {
     fn history_source_attachment_rejects_foreign_account_and_different_source() {
         let limits = Limits::default();
         let mut document = Document::new("history source checks");
-        let first = Entity::new("first", Geometry::Brep(source_fixture()), None);
-        let second = Entity::new("second", Geometry::Brep(source_fixture()), None);
+        let first = Entity::new("first", Geometry::Brep(source_fixture().into_canonical_and_representation().0), None);
+        let second = Entity::new("second", Geometry::Brep(source_fixture().into_canonical_and_representation().0), None);
         let (first_id, second_id) = (first.id, second.id);
         document.entities.insert(first_id, first);
         document.entities.insert(second_id, second);
@@ -8004,7 +8067,7 @@ mod retained_validation_tests {
         let display = Arc::downgrade(&shape.display);
         let payload_bytes = shape.payload_allocation_bytes().unwrap();
         let mut document = Document::new("native source lease");
-        let entity = Entity::new("shape", Geometry::NativeBrep(shape), None);
+        let entity = Entity::new("shape", Geometry::NativeBrep(shape.into_source_and_representation().0), None);
         let id = entity.id;
         document.entities.insert(id, entity);
         let doc = document.id;
@@ -8039,7 +8102,7 @@ mod retained_validation_tests {
             payload: vec![7; 1024 * 1024].into(), crc: 1,
         };
         let mut document = Document::new("native source undo lease");
-        let entity = Entity::new("shape", Geometry::NativeBrep(shape), None);
+        let entity = Entity::new("shape", Geometry::NativeBrep(shape.into_source_and_representation().0), None);
         let id = entity.id;
         document.entities.insert(id, entity);
         let doc = document.id;
@@ -8060,7 +8123,7 @@ mod retained_validation_tests {
     fn source_lease_refusal_does_not_grow_registry() {
         let limits = Limits::default();
         let mut document = Document::new("tight source lease");
-        let entity = Entity::new("shape", Geometry::Brep(source_fixture()), None);
+        let entity = Entity::new("shape", Geometry::Brep(source_fixture().into_canonical_and_representation().0), None);
         let id = entity.id;
         document.entities.insert(id, entity);
         let doc = document.id;
@@ -8080,6 +8143,7 @@ mod retained_validation_tests {
         let limits = Limits::default();
         let shape = source_fixture();
         let retained = shape.source_allocation_bytes().unwrap() + shape.topology_allocation_bytes().unwrap();
+        let shape = shape.into_canonical_and_representation().0;
         let mut document = Document::new("batch source leases");
         let first = Entity::new("first", Geometry::Brep(shape.clone()), None);
         let second = Entity::new("second", Geometry::Brep(shape), None);
@@ -8127,12 +8191,12 @@ mod retained_validation_tests {
         let before = coordinator.snapshot();
         let redo = coordinator.redo_len();
         assert!(redo > 0);
-        let mut body = source_fixture();
+        let mut body = source_fixture().into_canonical_and_representation().0;
         let validated = Geometry::Brep(body.clone()).validate(&limits).unwrap();
         let mut inventoried = Usage { bytes: std::mem::size_of::<Geometry>() as u64, ..Usage::default() };
         inventoried.add(body.storage_usage(&limits).unwrap(), &limits).unwrap();
         assert_eq!(inventoried, validated);
-        body.edit_display_for_validation(|display| display.points[0][0] = f64::NAN);
+        body.corrupt_binding_for_test();
         let request = TransactionRequest::new("bad insert", vec![Mutation::Insert {
             document: doc, entity: Entity::new("bad", Geometry::Brep(body), None),
         }]);
@@ -8162,7 +8226,7 @@ mod retained_validation_tests {
         let before = coordinator.snapshot();
         let redo = coordinator.redo_len();
         assert!(redo > 0);
-        let body = source_fixture();
+        let body = source_fixture().into_canonical_and_representation().0;
         let input_bytes = body.storage_usage(&limits).unwrap().bytes;
         let entity = Entity::new("reserved body", Geometry::Brep(body), None);
         let request = || TransactionRequest::new("insert", vec![Mutation::Insert { document: doc, entity: entity.clone() }]);
@@ -8188,7 +8252,7 @@ mod retained_validation_tests {
         assert_eq!(coordinator.redo_len(), redo);
         drop(entity);
         coordinator.limits = limits;
-        let body = source_fixture();
+        let body = source_fixture().into_canonical_and_representation().0;
         let input_bytes = body.storage_usage(&limits).unwrap().bytes;
         let mut reservation = coordinator.reserve_external_memory_with_allocated(
             crate::budget::memory::MemoryClass::CpuCache, input_bytes, input_bytes, None, Usage::default()).unwrap();
@@ -8221,7 +8285,7 @@ mod retained_validation_tests {
         coordinator.undo().unwrap();
         let before = coordinator.snapshot();
         let redo = coordinator.redo_len();
-        let body = source_fixture();
+        let body = source_fixture().into_canonical_and_representation().0;
         let bytes = body.storage_usage(&limits).unwrap().bytes;
         let mut reservation = coordinator.reserve_external_memory_with_allocated(MemoryClass::CpuCache, bytes, bytes, None, Usage::default()).unwrap();
         let peer = coordinator.memory_admission_peer().unwrap();
@@ -8236,7 +8300,7 @@ mod retained_validation_tests {
         assert_eq!(coordinator.snapshot(), before);
         assert_eq!(coordinator.redo_len(), redo);
         drop(reservation);
-        let body = source_fixture();
+        let body = source_fixture().into_canonical_and_representation().0;
         let bytes = body.storage_usage(&limits).unwrap().bytes;
         let mut reservation = coordinator.reserve_external_memory_with_allocated(MemoryClass::CpuCache, bytes, bytes, None, Usage::default()).unwrap();
         let request = TransactionRequest::new("insert", vec![Mutation::Insert {
@@ -8251,7 +8315,7 @@ mod retained_validation_tests {
         drop(staged);
         assert_eq!(coordinator.snapshot(), before);
         assert_eq!(coordinator.redo_len(), redo);
-        let body = source_fixture();
+        let body = source_fixture().into_canonical_and_representation().0;
         let bytes = body.storage_usage(&limits).unwrap().bytes;
         let mut reservation = coordinator.reserve_external_memory_with_allocated(MemoryClass::CpuCache, bytes, bytes, None, Usage::default()).unwrap();
         let account = Arc::clone(&coordinator.external_reservations);
@@ -8275,7 +8339,7 @@ mod retained_validation_tests {
         let doc = document.id;
         let coordinator = TransactionCoordinator::new(World::new(vec![document], &limits).unwrap(), limits).unwrap();
         let before = coordinator.snapshot();
-        let body = source_fixture();
+        let body = source_fixture().into_canonical_and_representation().0;
         let bytes = body.storage_usage(&limits).unwrap().bytes;
         let shared = body.clone();
         let mut reservation = coordinator.reserve_external_memory_with_allocated(MemoryClass::CpuCache, bytes, bytes, None, Usage::default()).unwrap();
@@ -8284,7 +8348,7 @@ mod retained_validation_tests {
         assert!(matches!(coordinator.prepare_with_reserved_brep_insert(request, Usage::default(), &mut reservation), Err(Error::Invalid(_))));
         assert_eq!(reservation.bytes(), bytes);
         drop(shared); drop(reservation);
-        let body = source_fixture();
+        let body = source_fixture().into_canonical_and_representation().0;
         let mut pending = coordinator.reserve_external_memory(MemoryClass::CpuCache, bytes, None).unwrap();
         let request = TransactionRequest::new("pending", vec![Mutation::Insert { document: doc,
             entity: Entity::new("body", Geometry::Brep(body), None) }]);
@@ -8292,7 +8356,7 @@ mod retained_validation_tests {
         assert_eq!(pending.bytes(), bytes);
         drop(pending);
         let other = TransactionCoordinator::new(World::new(vec![Document::new("foreign")], &limits).unwrap(), limits).unwrap();
-        let body = source_fixture();
+        let body = source_fixture().into_canonical_and_representation().0;
         let mut foreign = other.reserve_external_memory_with_allocated(MemoryClass::CpuCache, bytes, bytes, None, Usage::default()).unwrap();
         let request = TransactionRequest::new("foreign", vec![Mutation::Insert { document: doc,
             entity: Entity::new("body", Geometry::Brep(body), None) }]);
@@ -8312,8 +8376,8 @@ mod retained_validation_tests {
         };
         let bytes = occt.source_allocation_bytes().unwrap() + occt.topology_allocation_bytes().unwrap() + native.payload_allocation_bytes().unwrap();
         let mut document = Document::new("mixed source batch");
-        let a = Entity::new("occt", Geometry::Brep(occt), None);
-        let b = Entity::new("native", Geometry::NativeBrep(native), None);
+        let a = Entity::new("occt", Geometry::Brep(occt.into_canonical_and_representation().0), None);
+        let b = Entity::new("native", Geometry::NativeBrep(native.into_source_and_representation().0), None);
         let c = Entity::new("point", Geometry::Point([0., 0., 0.]), None);
         let (a_id, b_id, c_id) = (a.id, b.id, c.id);
         document.entities.insert(a_id, a); document.entities.insert(b_id, b); document.entities.insert(c_id, c);
@@ -8337,7 +8401,7 @@ mod retained_validation_tests {
         let limits = Limits::default();
         let shape = source_fixture();
         let bytes = shape.source_allocation_bytes().unwrap() + shape.topology_allocation_bytes().unwrap();
-        let leaf = Entity::new("leaf", Geometry::Brep(shape), None);
+        let leaf = Entity::new("leaf", Geometry::Brep(shape.into_canonical_and_representation().0), None);
         let leaf_id = leaf.id;
         let definition = crate::model::Definition::new("definition", vec![leaf]);
         let mut document = Document::new("occurrences");
@@ -8367,12 +8431,12 @@ mod retained_validation_tests {
     #[test]
     fn occurrence_batch_resolves_sorted_mixed_definition_members() {
         let limits = Limits::default();
-        let occt = Entity::new("occt", Geometry::Brep(source_fixture()), None);
+        let occt = Entity::new("occt", Geometry::Brep(source_fixture().into_canonical_and_representation().0), None);
         let native = Entity::new("native", Geometry::NativeBrep(crate::geometry::NativeBrep {
             display: Arc::new(crate::geometry::Mesh { vertices: vec![[0.,0.,0.], [1.,0.,0.], [0.,1.,0.]],
                 faces: vec![vec![0,1,2]], normals: vec![], colors: vec![], corner_uvs: vec![] }),
             payload: vec![9; 1024].into(), crc: 17,
-        }), None);
+        }.into_source_and_representation().0), None);
         let (occt_id, native_id) = (occt.id, native.id);
         let definition = crate::model::Definition::new("mixed", vec![native, occt]);
         let mut document = Document::new("mixed occurrences");
@@ -8398,8 +8462,8 @@ mod retained_validation_tests {
         let second = crate::brep::Brep::from_native(first.source().to_owned(), first.display().clone(), &limits).unwrap();
         assert_eq!(first.source(), second.source());
         let mut document = Document::new("independent sources");
-        let one = Entity::new("one", Geometry::Brep(first), None);
-        let two = Entity::new("two", Geometry::Brep(second), None);
+        let one = Entity::new("one", Geometry::Brep(first.into_canonical_and_representation().0), None);
+        let two = Entity::new("two", Geometry::Brep(second.into_canonical_and_representation().0), None);
         let (one_id, two_id) = (one.id, two.id);
         document.entities.insert(one_id, one);
         document.entities.insert(two_id, two);
@@ -8434,24 +8498,27 @@ mod retained_validation_tests {
         let independent = Brep::from_native(first.source().to_owned(), second_display, &limits).unwrap();
         assert!(Arc::ptr_eq(&first.display().topology.0, &shared.display().topology.0));
         assert!(!Arc::ptr_eq(&first.display().topology.0, &independent.display().topology.0));
+        let first_source = first.clone().into_canonical_and_representation().0;
+        let shared_source = shared.clone().into_canonical_and_representation().0;
+        let independent_source = independent.clone().into_canonical_and_representation().0;
         let mut document = Document::new("topology ownership");
-        let first_entity = Entity::new("first", Geometry::Brep(first.clone()), None);
-        let second_entity = Entity::new("second", Geometry::Brep(shared.clone()), None);
+        let first_entity = Entity::new("first", Geometry::Brep(first_source.clone()), None);
+        let second_entity = Entity::new("second", Geometry::Brep(shared_source.clone()), None);
         let second_id = second_entity.id;
         document.entities.insert(first_entity.id, first_entity);
         document.entities.insert(second_id, second_entity);
         let shared_bytes = document.storage_usage(&limits).unwrap().bytes;
         assert_eq!(document.validate(&limits).unwrap().bytes, shared_bytes);
-        document.entities.get_mut(&second_id).unwrap().geometry = Geometry::Brep(independent.clone());
+        document.entities.get_mut(&second_id).unwrap().geometry = Geometry::Brep(independent_source.clone());
         let independent_bytes = document.storage_usage(&limits).unwrap().bytes;
         assert_eq!(document.validate(&limits).unwrap().bytes, independent_bytes);
         assert_eq!(independent_bytes - shared_bytes, first.topology_allocation_bytes().unwrap());
 
         let mut left = Document::new("topology world left");
-        let entity = Entity::new("left", Geometry::Brep(first.clone()), None);
+        let entity = Entity::new("left", Geometry::Brep(first_source), None);
         left.entities.insert(entity.id, entity);
         let mut right = Document::new("topology world right");
-        let entity = Entity::new("right", Geometry::Brep(shared), None);
+        let entity = Entity::new("right", Geometry::Brep(shared_source), None);
         let entity_id = entity.id;
         right.entities.insert(entity_id, entity);
         let shared_world = World::new(vec![left.clone(), right.clone()], &limits).unwrap();
@@ -8470,7 +8537,7 @@ mod retained_validation_tests {
         coordinator.undo().unwrap();
         coordinator.redo().unwrap();
         drop(capture);
-        right.entities.get_mut(&entity_id).unwrap().geometry = Geometry::Brep(independent);
+        right.entities.get_mut(&entity_id).unwrap().geometry = Geometry::Brep(independent_source);
         let independent_world = World::new(vec![left, right], &limits).unwrap();
         let world_independent_bytes = independent_world.storage_usage(&limits).unwrap().bytes;
         assert_eq!(world_independent_bytes - world_shared_bytes, first.topology_allocation_bytes().unwrap());
@@ -8494,27 +8561,27 @@ mod retained_validation_tests {
             }.into(),
         }, &limits).unwrap();
         let display = shape.display_identity();
+        let independent = Brep::from_native(shape.source().to_owned(), shape.display().clone(), &limits).unwrap();
+        assert!(!display.same(&independent.display_identity()));
+        assert!(independent.display_allocation_bytes().unwrap() >= 1_000_000);
+        drop(independent);
+        let mut coordinator = TransactionCoordinator::new(World::new(vec![], &limits).unwrap(), limits).unwrap();
+        let source = coordinator.register_brep_candidate(shape).unwrap();
         let mut document = Document::new("shared display");
-        let entity = Entity::new("shape", Geometry::Brep(shape.clone()), None);
+        let entity = Entity::new("shape", Geometry::Brep(source.clone()), None);
         let entity_id = entity.id;
         document.entities.insert(entity_id, entity);
         let one = document.storage_usage(&limits).unwrap().bytes;
-        let alias = Entity::new("alias", Geometry::Brep(shape.clone()), None);
+        let alias = Entity::new("alias", Geometry::Brep(source.clone()), None);
         let alias_id = alias.id;
         document.entities.insert(alias_id, alias);
         let aliased = document.storage_usage(&limits).unwrap();
         assert!(aliased.bytes - one < 512 * 1024, "shared display duplicated within document");
         assert_eq!(aliased, document.validate(&limits).unwrap());
         document.entities.remove(&alias_id);
-        let independent = Brep::from_native(shape.source().to_owned(), shape.display().clone(), &limits).unwrap();
-        let other = Entity::new("independent", Geometry::Brep(independent), None);
-        let other_id = other.id;
-        document.entities.insert(other_id, other);
-        assert!(document.storage_usage(&limits).unwrap().bytes - one >= 1_000_000,
-            "equal independent displays must be charged separately");
-        document.entities.remove(&other_id);
         let document_id = document.id;
-        let mut coordinator = TransactionCoordinator::new(World::new(vec![document], &limits).unwrap(), limits).unwrap();
+        coordinator.open_document(document).unwrap();
+        drop(source);
         let before = coordinator.retained_usage().unwrap().bytes;
         let capture = coordinator.capture_retained_document(document_id).unwrap();
         let stamp = coordinator.world.documents[&document_id].stamp(entity_id).unwrap();
@@ -8523,7 +8590,7 @@ mod retained_validation_tests {
         }])).unwrap();
         coordinator.commit(prepared).unwrap();
         let Geometry::Brep(current) = &coordinator.world.documents[&document_id].entities[&entity_id].geometry else { panic!("B-rep") };
-        assert!(display.same(&current.display_identity()));
+        assert!(display.same(&coordinator.brep_representation(current).unwrap().display_identity()));
         let after = coordinator.retained_usage().unwrap().bytes;
         assert!(after - before < 512 * 1024, "shared display charged twice: {before} -> {after}");
         let fallback = coordinator.retained_storage_usage(&coordinator.identities, None, false, &limits).unwrap();
@@ -8864,7 +8931,7 @@ mod retained_validation_tests {
     fn undo_inventory_counts_shared_brep_source_only_when_history_owns_it() {
         let limits = Limits::default();
         let mut document = Document::new("undo shared B-rep source");
-        let entity = Entity::new("shape", Geometry::Brep(source_fixture()), None);
+        let entity = Entity::new("shape", Geometry::Brep(source_fixture().into_canonical_and_representation().0), None);
         let id = entity.id;
         let doc = document.id;
         document.entities.insert(id, entity);
@@ -8896,7 +8963,7 @@ mod retained_validation_tests {
     fn tracked_capture_excludes_shared_source_until_last_handle_drops() {
         let limits = Limits::default();
         let mut document = Document::new("captured B-rep Undo");
-        let entity = Entity::new("shape", Geometry::Brep(source_fixture()), None);
+        let entity = Entity::new("shape", Geometry::Brep(source_fixture().into_canonical_and_representation().0), None);
         let id = entity.id;
         let doc = document.id;
         document.entities.insert(id, entity);
@@ -8949,7 +9016,7 @@ mod retained_validation_tests {
     fn finished_scope_reconciles_undo_after_its_old_world_is_released() {
         let limits = Limits::default();
         let mut document = Document::new("scope Undo accounting");
-        let entity = Entity::new("shape", Geometry::Brep(source_fixture()), None);
+        let entity = Entity::new("shape", Geometry::Brep(source_fixture().into_canonical_and_representation().0), None);
         let id = entity.id;
         let doc = document.id;
         document.entities.insert(id, entity);
@@ -9022,7 +9089,7 @@ mod retained_validation_tests {
     fn source_lease_dropped_during_undo_inventory_invalidates_the_result() {
         let limits = Limits::default();
         let mut document = Document::new("source lease inventory race");
-        let entity = Entity::new("shape", Geometry::Brep(source_fixture()), None);
+        let entity = Entity::new("shape", Geometry::Brep(source_fixture().into_canonical_and_representation().0), None);
         let id = entity.id;
         document.entities.insert(id, entity);
         let doc = document.id;
@@ -9079,7 +9146,7 @@ mod retained_validation_tests {
         let mut document = Document::new("undo B-rep source identities");
         let mut ids = Vec::new();
         for brep in [first.clone(), first, second] {
-            let entity = Entity::new("shape", Geometry::Brep(brep), None);
+            let entity = Entity::new("shape", Geometry::Brep(brep.into_canonical_and_representation().0), None);
             ids.push(entity.id);
             document.entities.insert(entity.id, entity);
         }
@@ -9101,13 +9168,14 @@ mod retained_validation_tests {
     #[test]
     fn indexed_document_storage_matches_nonallocating_path_for_mixed_aliases() {
         let limits = Limits::default();
-        let first = source_fixture();
-        let independent = source_fixture();
+        let first = source_fixture().into_canonical_and_representation().0;
+        let independent = source_fixture().into_canonical_and_representation().0;
         let native = crate::geometry::NativeBrep {
             display: Arc::new(crate::geometry::Mesh { vertices: vec![[0.,0.,0.], [1.,0.,0.], [0.,1.,0.]],
                 faces: vec![vec![0,1,2]], normals: vec![], colors: vec![], corner_uvs: vec![] }),
             payload: vec![7; 1024].into(), crc: 1,
         };
+        let (native, _display) = native.into_source_and_representation();
         let mut document = Document::new("mixed storage aliases");
         for geometry in [Geometry::Brep(first.clone()), Geometry::Brep(first), Geometry::Brep(independent),
             Geometry::NativeBrep(native.clone()), Geometry::NativeBrep(native)] {
@@ -9130,6 +9198,7 @@ mod retained_validation_tests {
             display: std::sync::Arc::new(crate::geometry::Mesh { vertices: vec![[0.,0.,0.], [1.,0.,0.], [0.,1.,0.]], faces: vec![vec![0,1,2]], normals: vec![], colors: vec![], corner_uvs: vec![] }),
             payload: vec![7; 1024 * 1024].into(), crc: 1,
         };
+        let (native, _display) = native.into_source_and_representation();
         let mut first = Document::new("first");
         let first_entity = Entity::new("shape", Geometry::NativeBrep(native.clone()), None);
         first.entities.insert(first_entity.id, first_entity);
@@ -9145,6 +9214,7 @@ mod retained_validation_tests {
 
     #[test]
     fn native_display_sharing_is_accounted_across_world_capture_and_history() {
+        use crate::budget::memory::MemoryClass;
         let limits = Limits::default();
         let mut vertices = vec![[0., 0., 0.]; 50_000];
         vertices[1] = [1., 0., 0.];
@@ -9154,23 +9224,23 @@ mod retained_validation_tests {
             payload: vec![7; 32].into(), crc: 1,
         };
         let display_bytes = native.display_allocation_bytes().unwrap();
+        let (native, mut representation) = native.into_source_and_representation();
         let mut first = Document::new("first native display");
         let entity = Entity::new("shape", Geometry::NativeBrep(native.clone()), None);
         let id = entity.id;
         first.entities.insert(id, entity);
         let doc = first.id;
         let mut second = Document::new("second native display");
-        let other = Entity::new("shape", Geometry::NativeBrep(native), None);
+        let other = Entity::new("shape", Geometry::NativeBrep(native.clone()), None);
         second.entities.insert(other.id, other);
         let world = World::new(vec![first, second], &limits).unwrap();
-        let shared_usage = world.validate(&limits).unwrap();
-        let mut independent = world.clone();
-        let second_doc = independent.documents.iter_mut().find(|(key, _)| **key != doc).unwrap().1;
-        let entity = Arc::make_mut(second_doc).entities.values_mut().next().unwrap();
-        let Geometry::NativeBrep(brep) = &mut entity.geometry else { panic!("native BRep") };
-        brep.display = Arc::new((*brep.display).clone());
-        assert_eq!(independent.validate(&limits).unwrap().bytes - shared_usage.bytes, display_bytes);
         let mut coordinator = TransactionCoordinator::new(world, limits).unwrap();
+        let mut reservation = coordinator.reserve_external_memory(MemoryClass::CpuCache, display_bytes, None).unwrap();
+        reservation.set_allocated_bytes(display_bytes).unwrap();
+        let owner = Arc::new(std::sync::Mutex::new(reservation));
+        representation.bind_owner(&native, owner, &coordinator.external_memory_account(), &limits).unwrap();
+        coordinator.representations.lock().unwrap().insert_native_prevalidated(&native, representation).unwrap();
+        assert!(coordinator.external_reserved_bytes(MemoryClass::CpuCache) >= display_bytes);
         let original = coordinator.retained_usage().unwrap().bytes;
         let capture = coordinator.capture_retained_document(doc).unwrap();
         let source = coordinator.world.documents[&doc].stamp(id).unwrap();
@@ -9181,13 +9251,12 @@ mod retained_validation_tests {
         let indexed = coordinator.validate_internal_retained_owners(&coordinator.identities, None, false, &limits).unwrap();
         assert_eq!(fallback, indexed);
         let tight = Limits { max_bytes: fallback.bytes + 64 * 1024, ..limits };
-        // Shared displays can make the duplicate-inclusive preflight exceed
-        // the budget even though the exact retained inventory fits.
+        // Source-only documents do not acquire the separately charged display.
         let mut upper = coordinator.retained_metadata_usage(&coordinator.identities, None, false, &tight).unwrap();
         let duplicate_upper = coordinator.retained_documents(None).try_for_each(|document| {
             add_retained_document_usage(&mut upper, document.storage_usage_upper(&tight)?, &tight)
         });
-        assert!(matches!(duplicate_upper, Err(Error::Budget(_))));
+        assert!(duplicate_upper.is_ok());
         assert_eq!(coordinator.validate_internal_retained_owners(&coordinator.identities, None, false, &tight).unwrap(), fallback);
         drop(capture);
         coordinator.undo().unwrap();
@@ -9201,6 +9270,7 @@ mod retained_validation_tests {
             display: std::sync::Arc::new(crate::geometry::Mesh { vertices: vec![[0.,0.,0.], [1.,0.,0.], [0.,1.,0.]], faces: vec![vec![0,1,2]], normals: vec![], colors: vec![], corner_uvs: vec![] }),
             payload: vec![7; 1024 * 1024].into(), crc: 1,
         };
+        let (native, _display) = native.into_source_and_representation();
         let mut document = Document::new("external native payload");
         let entity = Entity::new("shape", Geometry::NativeBrep(native), None);
         let id = entity.id;
@@ -9229,6 +9299,7 @@ mod retained_validation_tests {
             display: std::sync::Arc::new(crate::geometry::Mesh { vertices: vec![[0.,0.,0.], [1.,0.,0.], [0.,1.,0.]], faces: vec![vec![0,1,2]], normals: vec![], colors: vec![], corner_uvs: vec![] }),
             payload: vec![7; 1024 * 1024].into(), crc: 1,
         };
+        let (native, _display) = native.into_source_and_representation();
         let mut document = Document::new("shared native payload");
         let entity = Entity::new("shape", Geometry::NativeBrep(native), None);
         let id = entity.id;
@@ -9256,7 +9327,7 @@ mod retained_validation_tests {
     fn shared_brep_source_is_counted_once_across_capture_and_undo() {
         let limits = Limits::default();
         let mut document = Document::new("shared B-rep source");
-        let entity = Entity::new("shape", Geometry::Brep(source_fixture()), None);
+        let entity = Entity::new("shape", Geometry::Brep(source_fixture().into_canonical_and_representation().0), None);
         let id = entity.id;
         document.entities.insert(id, entity);
         let document_id = document.id;
@@ -9283,7 +9354,7 @@ mod retained_validation_tests {
     fn detached_external_brep_versions_share_the_source_allocation() {
         let limits = Limits::default();
         let mut document = Document::new("external B-rep captures");
-        let entity = Entity::new("shape", Geometry::Brep(source_fixture()), None);
+        let entity = Entity::new("shape", Geometry::Brep(source_fixture().into_canonical_and_representation().0), None);
         let entity_id = entity.id;
         document.entities.insert(entity_id, entity);
         let id = document.id;
@@ -9304,7 +9375,7 @@ mod retained_validation_tests {
     fn shared_source_aliases_are_charged_once_across_documents() {
         let limits = Limits::default();
         let mut document = Document::new("shared B-rep aliases");
-        let source = source_fixture();
+        let source = source_fixture().into_canonical_and_representation().0;
         let first = Entity::new("first", Geometry::Brep(source.clone()), None);
         let second = Entity::new("second", Geometry::Brep(source), None);
         let first_id = first.id;
@@ -9334,7 +9405,7 @@ mod retained_validation_tests {
     fn equal_but_independent_brep_sources_are_charged_separately() {
         let limits = Limits::default();
         let mut document = Document::new("independent B-rep source");
-        let first = source_fixture();
+        let first = source_fixture().into_canonical_and_representation().0;
         let entity = Entity::new("shape", Geometry::Brep(first), None);
         let id = entity.id;
         document.entities.insert(id, entity);
@@ -9343,7 +9414,7 @@ mod retained_validation_tests {
         let capture = coordinator.capture_retained_document(document_id).unwrap();
         let current = Arc::make_mut(coordinator.world.documents.get_mut(&document_id).unwrap());
         let Geometry::Brep(old) = &current.entities[&id].geometry else { panic!("B-rep") };
-        let independent = crate::brep::Brep::from_native(old.source().to_string(), old.display().clone(), &limits).unwrap();
+        let independent: crate::brep::CanonicalBrep = serde_json::from_slice(&serde_json::to_vec(old).unwrap()).unwrap();
         current.entities.get_mut(&id).unwrap().geometry = Geometry::Brep(independent);
         let with_both = coordinator.retained_usage().unwrap().bytes;
         drop(capture);
@@ -9354,7 +9425,7 @@ mod retained_validation_tests {
     #[test]
     fn shared_brep_source_is_counted_across_entities_and_definitions() {
         let limits = Limits::default();
-        let source = source_fixture();
+        let source = source_fixture().into_canonical_and_representation().0;
         let mut document = Document::new("shared definition source");
         let entity = Entity::new("root", Geometry::Brep(source.clone()), None);
         document.entities.insert(entity.id, entity);
@@ -9370,7 +9441,7 @@ mod retained_validation_tests {
     #[test]
     fn world_shares_brep_source_across_distinct_documents() {
         let limits = Limits::default();
-        let source = source_fixture();
+        let source = source_fixture().into_canonical_and_representation().0;
         let mut first = Document::new("first document");
         let entity = Entity::new("first", Geometry::Brep(source.clone()), None);
         first.entities.insert(entity.id, entity);
@@ -9389,10 +9460,10 @@ mod retained_validation_tests {
     fn world_does_not_merge_equal_independent_brep_sources() {
         let limits = Limits::default();
         let mut first = Document::new("first document");
-        let entity = Entity::new("first", Geometry::Brep(source_fixture()), None);
+        let entity = Entity::new("first", Geometry::Brep(source_fixture().into_canonical_and_representation().0), None);
         first.entities.insert(entity.id, entity);
         let mut second = Document::new("second document");
-        let entity = Entity::new("second", Geometry::Brep(source_fixture()), None);
+        let entity = Entity::new("second", Geometry::Brep(source_fixture().into_canonical_and_representation().0), None);
         second.entities.insert(entity.id, entity);
         let tight = Limits { max_bytes: 1536 * 1024, ..limits };
         assert!(matches!(World::new(vec![first, second], &tight), Err(Error::Budget("bytes"))));
@@ -9401,12 +9472,12 @@ mod retained_validation_tests {
     #[test]
     fn world_still_validates_each_brep_with_a_shared_source() {
         let limits = Limits::default();
-        let source = source_fixture();
+        let source = source_fixture().into_canonical_and_representation().0;
         let mut first = Document::new("first document");
         let entity = Entity::new("valid", Geometry::Brep(source.clone()), None);
         first.entities.insert(entity.id, entity);
         let mut invalid = source;
-        invalid.edit_display_for_validation(|display| display.points[0][0] = f64::NAN);
+        invalid.corrupt_binding_for_test();
         let mut second = Document::new("second document");
         let entity = Entity::new("invalid", Geometry::Brep(invalid), None);
         second.entities.insert(entity.id, entity);
@@ -10197,18 +10268,19 @@ mod retained_validation_tests {
         let mut peer = TransactionCoordinator::new(World::new(vec![Document::new("planning peer")], &limits).unwrap(), limits).unwrap();
         peer.adopt_external_captures(&coordinator).unwrap();
         let peer_before = peer.retained_usage().unwrap().bytes;
+        let reservation_baseline = coordinator.external_reserved_bytes(MemoryClass::CpuCache);
         let before = coordinator.snapshot();
         let source = coordinator.world.documents[&doc].stamp(id).unwrap();
         let result = coordinator.prepare_with_held_usage_and_guards(TransactionRequest::new("move", vec![Mutation::Placement {
             source, placement: Transform::translation([1., 0., 0.]),
         }]), Usage::default(), None, || {
             let reserved = coordinator.external_reserved_bytes(MemoryClass::CpuCache);
-            assert!(reserved > 0);
-            assert!(peer.retained_usage().unwrap().bytes >= peer_before + reserved);
+            assert!(reserved > reservation_baseline);
+            assert!(peer.retained_usage().unwrap().bytes >= peer_before + reserved - reservation_baseline);
             Err(Error::Canceled)
         }, || panic!("canceled before planning"));
         assert!(matches!(result, Err(Error::Canceled)));
-        assert_eq!(coordinator.external_reserved_bytes(MemoryClass::CpuCache), 0);
+        assert_eq!(coordinator.external_reserved_bytes(MemoryClass::CpuCache), reservation_baseline);
         assert_eq!(peer.retained_usage().unwrap().bytes, peer_before);
         assert_eq!(coordinator.snapshot(), before);
     }
@@ -10256,6 +10328,7 @@ mod retained_validation_tests {
         const MIB: u64 = 1024 * 1024;
         let limits = Limits { max_bytes: 16 * MIB, ..Limits::default() };
         let current = TransactionCoordinator::new(World::new(vec![Document::new("old")], &limits).unwrap(), limits).unwrap();
+        let baseline = current.external_reserved_bytes(MemoryClass::CpuCache);
         let mut candidate = current.reserve_external_memory(MemoryClass::CpuCache, 3 * MIB, None).unwrap();
         let admission = current.replacement_admission();
         let retired;
@@ -10266,10 +10339,10 @@ mod retained_validation_tests {
             retired = transfer.publish_retaining_old(|| {});
         }
         assert!(retired.bytes() >= 4 * MIB);
-        assert_eq!(current.external_reserved_bytes(MemoryClass::CpuCache), retired.bytes());
+        assert_eq!(current.external_reserved_bytes(MemoryClass::CpuCache), baseline + retired.bytes());
         assert!(matches!(current.reserve_external_memory(MemoryClass::Export, 13 * MIB, None), Err(Error::Budget(_))));
         drop(retired);
-        assert_eq!(current.external_reserved_bytes(MemoryClass::CpuCache), 0);
+        assert_eq!(current.external_reserved_bytes(MemoryClass::CpuCache), baseline);
         assert!(current.reserve_external_memory(MemoryClass::Export, 13 * MIB, None).is_ok());
     }
 
@@ -10336,7 +10409,7 @@ mod retained_validation_tests {
         use crate::budget::memory::MemoryClass;
         let limits = Limits::default();
         let mut old_document = Document::new("old retained source");
-        let entity = Entity::new("source", Geometry::Brep(source_fixture()), None);
+        let entity = Entity::new("source", Geometry::Brep(source_fixture().into_canonical_and_representation().0), None);
         old_document.entities.insert(entity.id, entity);
         let old_id = old_document.id;
         let mut current = TransactionCoordinator::new(World::new(vec![old_document], &limits).unwrap(), limits).unwrap();

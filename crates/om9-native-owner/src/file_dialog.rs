@@ -34,6 +34,8 @@ pub enum DialogFilter {
     ThreeDm,
     Stl,
     ViewImage,
+    MatrixStyle,
+    Om9Style,
     /// OM9 add-on package (Tools › Install Add-on from Disk…).
     AddonZip,
     ProjectArchive,
@@ -171,6 +173,14 @@ pub fn choose_stl(
 ) -> Result<Option<PathBuf>, DialogError> {
     choose_impl(parent, mode, current, DialogFilter::Stl, false)
 }
+/// Open-only dialog for a Matrix style archive.
+pub fn choose_matrix_style(parent: usize, current: Option<&Path>) -> Result<Option<PathBuf>, DialogError> {
+    choose_impl(parent, Mode::Open, current, DialogFilter::MatrixStyle, false)
+}
+/// Save-path chooser for an OM9 style. The caller enforces no-overwrite semantics.
+pub fn choose_om9_style(parent: usize, current: Option<&Path>) -> Result<Option<PathBuf>, DialogError> {
+    choose_impl(parent, Mode::Save, current, DialogFilter::Om9Style, false)
+}
 /// Open-only dialog with the OM9 add-on (.zip) filter.
 pub fn choose_addon_zip(parent: usize) -> Result<Option<PathBuf>, DialogError> {
     choose_impl(parent, Mode::Open, None, DialogFilter::AddonZip, false)
@@ -289,6 +299,8 @@ fn choose_custom(
                 w!("stl"),
                 "Untitled.stl",
             ),
+            DialogFilter::MatrixStyle => (w!("Open style"), w!("OM9 and Matrix styles"), w!("*.om9s;*.mss;*.json"), w!("om9s"), "Style.om9s"),
+            DialogFilter::Om9Style => (w!("Save OM9 style"), w!("OM9 style"), w!("*.om9s"), w!("om9s"), "Style.om9s"),
             DialogFilter::ViewImage => (w!("Save Viewport Image"),w!("PNG image"),w!("*.png"),w!("png"),"Viewport.png"),
             DialogFilter::AddonZip => (
                 w!("Install OM9 add-on"),
@@ -334,6 +346,8 @@ fn choose_custom(
                 DialogFilter::ThreeDm => "3dm",
                 DialogFilter::Stl => "stl",
                 DialogFilter::ViewImage => "png",
+                DialogFilter::MatrixStyle => "om9s",
+                DialogFilter::Om9Style => "om9s",
                 DialogFilter::AddonZip => "zip",
                 DialogFilter::ProjectArchive => "om9project",
                 DialogFilter::ProjectFolder => "",
@@ -475,6 +489,31 @@ mod tests {
         unsafe {
             DestroyWindow(owner).unwrap();
         }
+        std::fs::remove_dir(directory).unwrap();
+    }
+    #[test]
+    #[ignore = "requires the Windows desktop and an owned native dialog"]
+    fn real_converted_style_dialog_accepts_unicode_and_cancels() {
+        use crate::dialog_probe::{DialogKind, ModalCancelProbe};
+        use windows::Win32::UI::WindowsAndMessaging::DestroyWindow;
+        let directory = std::env::temp_dir().join(format!("om9-style-picker-{}", std::process::id()));
+        std::fs::create_dir(&directory).unwrap();
+        let target = directory.join("Đá mẫu.om9s");
+        let owner = fixture_owner();
+        for accept in [false, true] {
+            let probe = if accept {
+                ModalCancelProbe::arm_accept(owner.0 as usize, DialogKind::SaveConvertedStyle)
+            } else {
+                ModalCancelProbe::arm(owner.0 as usize, DialogKind::SaveConvertedStyle)
+            }.unwrap();
+            let path = choose_om9_style(owner.0 as usize, Some(&target)).unwrap();
+            let receipt = probe.finish().unwrap();
+            assert!(receipt.observed && receipt.destroyed, "{receipt:?}");
+            assert_eq!(path, accept.then(|| target.clone()));
+            assert!(!target.exists());
+        }
+        // SAFETY: fixture_owner created this HWND on this thread.
+        unsafe { DestroyWindow(owner).unwrap(); }
         std::fs::remove_dir(directory).unwrap();
     }
     #[test]

@@ -31,6 +31,31 @@ fn straight(diameters: &[f64], spacing: f64) -> GemRow {
     straight_row(diameters, spacing, [0.0; 3], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]).expect("row")
 }
 
+#[test]
+fn blended_prongs_interpolate_stones_ends_and_junctions() {
+    use om9_core::settings::prong::build_prong_set_with_blend;
+    let row = straight(&[2., 3., 4.], 0.5);
+    let params = ProngParams { mode: ProngMode::OneShared, small_diameter_mm: 0.6,
+        large_diameter_mm: 1.4, small_height_mm: 1., large_height_mm: 2., ..Default::default() };
+    let blended = build_prong_set_with_blend(&row, &params, true).unwrap();
+    let size = |kind| blended.sites.iter().find(|site| site.kind == kind).map(|site| (site.diameter_mm, site.height_mm)).unwrap();
+    for (kind, diameter, height) in [
+        (ProngSiteKind::End { end: 0 }, 0.6, 1.),
+        (ProngSiteKind::Junction { from: 0, to: 1 }, 0.8, 1.25),
+        (ProngSiteKind::Junction { from: 1, to: 2 }, 1.2, 1.75),
+        (ProngSiteKind::End { end: 1 }, 1.4, 2.),
+    ] {
+        let actual = size(kind);
+        assert!((actual.0 - diameter).abs() < 1e-9 && (actual.1 - height).abs() < 1e-9);
+    }
+    let params = ProngParams { mode: ProngMode::FourProngsAt(0.), ..params };
+    let blended = build_prong_set_with_blend(&row, &params, true).unwrap();
+    let middle = blended.sites.iter().find(|site| site.kind == (ProngSiteKind::Gem { stone: 1 })).unwrap();
+    assert!((middle.diameter_mm - 1.).abs() < 1e-9 && (middle.height_mm - 1.5).abs() < 1e-9);
+    let legacy = build_prong_set_with_blend(&row, &params, false).unwrap();
+    assert!((legacy.sites.iter().find(|site| site.kind == (ProngSiteKind::Gem { stone: 1 })).unwrap().diameter_mm - 0.6).abs() < 1e-9);
+}
+
 fn closed_row() -> GemRow {
     let stones = (0..8)
         .map(|index| {

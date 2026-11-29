@@ -188,6 +188,10 @@ pub const GEM_CURVE_ROW_SLOT: &str = "om9.gem.curve_row";
 pub const GEM_CLUSTER_EXTENSION_SLOT: &str = "om9.gem.cluster";
 /// The persisted pavé surface layout of `OM9-L2-04-12` (`PaveFeature`).
 pub const GEM_PAVE_EXTENSION_SLOT: &str = "om9.gem.pave";
+/// A Pavé child's frame relative to its source surface at its stored UV.
+pub const GEM_PAVE_FRAME_SLOT: &str = "om9.gem.pave_frame";
+/// Sources and builder parameters for a committed Pavé prong.
+pub const GEM_PAVE_PRONG_SLOT: &str = "om9.gem.pave_prong";
 pub const RAIL_EXTENSION_SLOT: &str = "om9.rail";
 /// A setting part (prong, bead, metal piece) and the row/parameters it was built from.
 pub const SETTINGS_PRONG_SLOT: &str = "om9.settings.prong";
@@ -205,6 +209,13 @@ pub const CUTTER_CUT_EXTENSION_SLOT: &str = "om9.cutter.cut";
 /// Trimming loops over the entity's surface (OM9-L2-02-01 L3-005). The surface itself
 /// stays the entity geometry; the slot constrains the visible face.
 pub const TRIM_SURFACE_EXTENSION_SLOT: &str = "om9.trim.surface";
+/// Original mesh and placement parameters for replaying a non-rigid gem splop.
+pub const GEM_SPLOP_MORPH_SLOT: &str = "om9.gem.splop_morph";
+pub fn gem_splop_morph_payload_limit(limits: &Limits) -> usize {
+    let limit = if limits.max_name_bytes < 16 * 1024 { limits.max_name_bytes }
+        else { (8 * 1024 * 1024).max(limits.max_name_bytes) };
+    limit.min(usize::try_from(limits.max_bytes).unwrap_or(usize::MAX))
+}
 /// Trim metadata contains a surface copy and is not a name. Keep its larger
 /// limit separate so unrelated extension and name limits stay unchanged.
 pub const TRIM_SURFACE_PAYLOAD_MAX: usize = 128 * 1024;
@@ -221,14 +232,21 @@ pub const FOUR_RAIL_PROFILE_EXTENSION_SLOT: &str = "om9.four-rail-profile";
 pub const MESH_UV_EXTENSION_SLOT: &str = "om9.mesh.uv";
 /// Lightweight extrusion parameters (OM9-L2-02-01 L3-008); the profile stays the geometry.
 pub const EXTRUSION_EXTENSION_SLOT: &str = "om9.extrusion";
+/// OM9-generated bezel from a user-provided converted Matrix style.
+pub const IMPORTED_BEZEL_STYLE_SLOT: &str = "om9.settings.imported-bezel";
+/// OM9-generated sampled prongs from a user-provided style.
+pub const IMPORTED_PRONG_STYLE_SLOT: &str = "om9.settings.imported-prong";
 pub fn extension_slot_known(slot: &str) -> bool {
     matches!(
         slot,
         GEM_EXTENSION_SLOT
             | GEM_PLACEMENT_EXTENSION_SLOT
+            | GEM_SPLOP_MORPH_SLOT
             | GEM_CURVE_ROW_SLOT
             | GEM_CLUSTER_EXTENSION_SLOT
             | GEM_PAVE_EXTENSION_SLOT
+            | GEM_PAVE_FRAME_SLOT
+            | GEM_PAVE_PRONG_SLOT
             | crate::annotation::SLOT
             | RAIL_EXTENSION_SLOT
             | HEAD_EXTENSION_SLOT
@@ -238,6 +256,8 @@ pub fn extension_slot_known(slot: &str) -> bool {
             | FOUR_RAIL_PROFILE_EXTENSION_SLOT
             | MESH_UV_EXTENSION_SLOT
             | EXTRUSION_EXTENSION_SLOT
+            | IMPORTED_BEZEL_STYLE_SLOT
+            | IMPORTED_PRONG_STYLE_SLOT
             | TSPLINE_BOX_CAGE_SLOT
             | TSPLINE_FROM_LINES_SLOT
             | CAGE_EXTENSION_SLOT
@@ -320,7 +340,9 @@ impl Extension {
         Ok(usage)
     }
     pub(crate) fn storage_usage_for_slot(&self, slot: &str, l: &Limits) -> Result<Usage> {
-        if slot == TRIM_SURFACE_EXTENSION_SLOT {
+        if slot == GEM_SPLOP_MORPH_SLOT {
+            self.storage_usage(&Limits { max_name_bytes: gem_splop_morph_payload_limit(l), ..*l })
+        } else if slot == TRIM_SURFACE_EXTENSION_SLOT {
             self.storage_usage(&Limits { max_name_bytes: trim_surface_payload_limit(l), ..*l })
         } else if slot == TSPLINE_FROM_LINES_SLOT {
             self.storage_usage(&Limits { max_name_bytes: usize::try_from(l.max_bytes).unwrap_or(usize::MAX), ..*l })
@@ -934,6 +956,10 @@ impl Document {
                     Geometry::Surface(_) => return Err(Error::Invalid("trimmed surface underlying mismatch")),
                     _ => return Err(Error::Invalid("trimmed surface requires surface geometry")),
                 }
+            } else if slot == GEM_PAVE_FRAME_SLOT {
+                crate::gem_pave::PaveGemFrame::from_extension(extension)?;
+            } else if slot == GEM_PAVE_PRONG_SLOT {
+                crate::gem_pave::PaveProngSource::from_extension(extension)?;
             } else if slot == TSPLINE_FROM_LINES_SLOT {
                 crate::cage::from_lines::CageRecord::read_with_limits(e,l)?;
             } else {

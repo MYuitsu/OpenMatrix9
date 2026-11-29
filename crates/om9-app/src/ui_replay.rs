@@ -96,18 +96,22 @@ fn apply(
     }
     if let Some(point) = step.get("click").and_then(position) {
         activate_at(app, point);
+        let modifiers = Modifiers { ctrl: step.get("ctrl").and_then(Value::as_bool).unwrap_or(false),
+            shift: step.get("shift").and_then(Value::as_bool).unwrap_or(false),
+            alt: step.get("alt").and_then(Value::as_bool).unwrap_or(false), ..Modifiers::NONE };
         frame(
             app,
             context,
             size,
             time,
             vec![
+                Event::ModifiersChanged(modifiers),
                 Event::PointerMoved(point),
                 Event::PointerButton {
                     pos: point,
                     button,
                     pressed: true,
-                    modifiers: Modifiers::NONE,
+                    modifiers,
                 },
             ],
         );
@@ -120,12 +124,14 @@ fn apply(
                 pos: point,
                 button,
                 pressed: false,
-                modifiers: Modifiers::NONE,
+                modifiers,
             }],
         );
+        if modifiers != Modifiers::NONE { frame(app, context, size, time, vec![Event::ModifiersChanged(Modifiers::NONE)]); }
         return Ok(());
     }
     if let Some(drag) = step.get("drag") {
+        let modifiers = Modifiers { shift: drag.get("shift").and_then(Value::as_bool).unwrap_or(false), ..Modifiers::NONE };
         let from = drag
             .get("from")
             .and_then(position)
@@ -146,18 +152,22 @@ fn apply(
             .and_then(Value::as_u64)
             .unwrap_or(6)
             .clamp(1, 120);
+        if modifiers != Modifiers::NONE {
+            frame(app, context, size, time, vec![Event::ModifiersChanged(modifiers), Event::PointerMoved(from)]);
+        }
         frame(
             app,
             context,
             size,
             time,
             vec![
+                Event::ModifiersChanged(modifiers),
                 Event::PointerMoved(from),
                 Event::PointerButton {
                     pos: from,
                     button,
                     pressed: true,
-                    modifiers: Modifiers::NONE,
+                    modifiers,
                 },
             ],
         );
@@ -175,9 +185,10 @@ fn apply(
                 pos: to,
                 button,
                 pressed: false,
-                modifiers: Modifiers::NONE,
+                modifiers,
             }],
         );
+        if modifiers != Modifiers::NONE { frame(app, context, size, time, vec![Event::ModifiersChanged(Modifiers::NONE)]); }
         return Ok(());
     }
     if let Some(delta) = step.get("wheel").and_then(Value::as_f64) {
@@ -207,6 +218,13 @@ fn apply(
             "ArrowRight" => Key::ArrowRight,
             "ArrowUp" => Key::ArrowUp,
             "ArrowDown" => Key::ArrowDown,
+            "A" | "a" => Key::A,
+            "D" | "d" => Key::D,
+            "W" | "w" => Key::W,
+            "S" | "s" => Key::S,
+            "Q" | "q" => Key::Q,
+            "E" | "e" => Key::E,
+            "Z" | "z" => Key::Z,
             other => return Err(Error::Io(format!("ui replay: unknown key `{other}`"))),
         };
         frame(

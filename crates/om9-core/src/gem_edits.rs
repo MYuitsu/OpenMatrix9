@@ -23,7 +23,7 @@ use serde::{Deserialize, Serialize};
 use crate::Error;
 use crate::Result;
 use crate::builder_style::validate_style_name;
-use crate::gem::{GemCut, GemId, GemRecord, GemShape, GemSpec};
+use crate::gem::{CustomGemParams, GemCut, GemId, GemRecord, GemShape, GemSpec};
 use crate::geometry::Point3;
 
 /// The schema of one attribute edit (`om9.gem_edit.v1`).
@@ -34,6 +34,8 @@ pub const GEM_STYLE_SCHEMA: &str = "om9.gem_style.v1";
 pub const GEM_STYLE_FILE_SCHEMA: &str = "om9.gem_style_file.v1";
 /// The style file format version.
 pub const GEM_STYLE_VERSION: u32 = 1;
+/// Version for styles containing OM9 setting recipes.
+pub const GEM_SETTING_STYLE_VERSION: u32 = 2;
 /// Upper bound of styles in one store (the shared builder store uses the same bound).
 pub const MAX_GEM_STYLES: usize = 512;
 /// Upper bound of report rows before the caller must split the scene.
@@ -57,6 +59,12 @@ pub struct GemEdit {
     pub cut: Option<GemCut>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub shape: Option<GemShape>,
+    /// Custom outline copied with an explicitly selected shape.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub profile: Option<Vec<[f64; 2]>>,
+    /// Complete builder parameters when an edit must reproduce the source geometry.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub custom_params: Option<CustomGemParams>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub length_mm: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -78,11 +86,19 @@ pub struct GemEdit {
     pub color: Option<[u8; 4]>,
 }
 
+fn custom_params_from_spec(spec: &GemSpec) -> CustomGemParams {
+    CustomGemParams { facet_count: spec.facet_count, crown_angle_deg: spec.crown_angle_deg,
+        crown_height_mm: spec.crown_height_mm, girdle_mm: spec.girdle_mm,
+        pavilion_depth_mm: spec.pavilion_depth_mm, pavilion_rows: spec.pavilion_rows, bulge: spec.bulge }
+}
+
 impl GemEdit {
     /// No field set: a valid no-op.
     pub fn is_empty(&self) -> bool {
         self.cut.is_none()
             && self.shape.is_none()
+            && self.profile.is_none()
+            && self.custom_params.is_none()
             && self.length_mm.is_none()
             && self.width_mm.is_none()
             && self.depth_mm.is_none()
@@ -96,6 +112,8 @@ impl GemEdit {
     pub fn changes_geometry(&self) -> bool {
         self.cut.is_some()
             || self.shape.is_some()
+            || self.profile.is_some()
+            || self.custom_params.is_some()
             || self.length_mm.is_some()
             || self.width_mm.is_some()
             || self.depth_mm.is_some()
@@ -105,6 +123,10 @@ impl GemEdit {
 
     /// Validate the edit on its own: finite, positive sizes and a usable material name.
     pub fn validate(&self) -> Result<()> {
+        if let Some(profile) = &self.profile {
+            if self.shape.is_none() { return Err(Error::Invalid("gem edit profile requires shape")); }
+            crate::gem::validate_profile(profile)?;
+        }
         for value in [
             self.length_mm,
             self.width_mm,
@@ -142,34 +164,71 @@ impl GemEdit {
             spec.cut = cut;
         }
         if let Some(shape) = self.shape {
+            // An explicit shape selection also selects its custom outline, if any.
+            spec.profile = self.profile.clone();
             spec.shape = shape;
         }
         if !spec.cut.shapes().contains(&spec.shape) {
             return Err(Error::Invalid("gem shape for cut"));
         }
-        if spec.cut != base.cut
-            && (matches!(spec.cut, GemCut::Cabochon | GemCut::Pearl)
-                || matches!(base.cut, GemCut::Cabochon | GemCut::Pearl))
-        {
-            let height = base.depth_mm() - base.girdle_mm;
-            let crown_share = spec.cut.default_crown_share();
-            spec.crown_height_mm = height * crown_share;
-            spec.pavilion_depth_mm = height * (1.0 - crown_share);
+        if spec.cut != base.cut {
             spec.facet_count = spec.cut.default_facet_count();
+            if matches!(spec.cut, GemCut::Cabochon | GemCut::Pearl)
+                || matches!(base.cut, GemCut::Cabochon | GemCut::Pearl) {
+                let height = base.depth_mm() - base.girdle_mm;
+                let crown_share = spec.cut.default_crown_share();
+                spec.crown_height_mm = height * crown_share;
+                spec.pavilion_depth_mm = height * (1.0 - crown_share);
+            }
         }
-        if self.length_mm.is_some() || self.width_mm.is_some() {
+        if self.length_mm.is_some() || self.width_mm.is_some() || self.profile.is_some() {
             let length = self.length_mm.unwrap_or(spec.length_mm);
             let width = self.width_mm.unwrap_or(spec.width_mm);
-            spec = spec.set_girdle_mm(length, width)?;
-        }
-        if let Some(depth) = self.depth_mm {
-            spec = spec.set_depth_mm(depth)?;
+            if let Some(profile) = &mut spec.profile {
+                crate::gem::validate_profile(profile)?;
+                let (min_x, max_x, min_y, max_y) = crate::gem::profile_bounds(profile);
+                let (center_x, center_y) = ((min_x + max_x) * 0.5, (min_y + max_y) * 0.5);
+                let (scale_x, scale_y) = (length / (max_x - min_x), width / (max_y - min_y));
+                for point in profile {
+                    point[0] = center_x + (point[0] - center_x) * scale_x;
+                    point[1] = center_y + (point[1] - center_y) * scale_y;
+                }
+            }
+            if spec.shape.is_round() && spec.profile.is_none() {
+                spec.length_mm = length.min(width);
+                spec.width_mm = length.min(width);
+            } else {
+                spec.length_mm = length;
+                spec.width_mm = width;
+            }
         }
         if let Some(girdle) = self.girdle_mm {
-            spec = spec.set_girdle_mm_thickness(girdle)?;
+            spec.girdle_mm = girdle;
         }
         if let Some(corner) = self.corner_mm {
-            spec = spec.set_corner_mm(corner)?;
+            spec.corner_mm = corner;
+        }
+        if let Some(depth) = self.depth_mm {
+            if depth <= spec.girdle_mm { return Err(Error::Invalid("gem depth")); }
+            let height = spec.crown_height_mm + spec.pavilion_depth_mm;
+            let crown_share = if spec.cut == GemCut::Cabochon { 1.0 }
+                else if height > 0.0 { spec.crown_height_mm / height } else { 0.34 };
+            let stone = depth - spec.girdle_mm;
+            spec.crown_height_mm = stone * crown_share;
+            spec.pavilion_depth_mm = if spec.cut == GemCut::Cabochon { 0.0 } else { stone * (1.0 - crown_share) };
+        }
+        if let Some(params) = self.custom_params {
+            spec.facet_count = params.facet_count;
+            spec.crown_angle_deg = params.crown_angle_deg;
+            spec.crown_height_mm = params.crown_height_mm;
+            spec.girdle_mm = params.girdle_mm;
+            spec.pavilion_depth_mm = params.pavilion_depth_mm;
+            spec.pavilion_rows = params.pavilion_rows;
+            spec.bulge = params.bulge;
+            if self.depth_mm.is_some_and(|depth| (spec.depth_mm() - depth).abs() > 1e-8)
+                || self.girdle_mm.is_some_and(|girdle| (spec.girdle_mm - girdle).abs() > 1e-8) {
+                return Err(Error::Invalid("custom gem parameters disagree with dimensions"));
+            }
         }
         spec.validate()?;
         Ok(spec)
@@ -281,6 +340,7 @@ pub fn match_edit(source: &GemRecord, mask: MatchMask) -> GemEdit {
     }
     if mask.shape {
         edit.shape = Some(source.spec.shape);
+        edit.profile = source.spec.profile.clone();
     }
     if mask.dimensions {
         edit.length_mm = Some(source.spec.length_mm);
@@ -288,6 +348,9 @@ pub fn match_edit(source: &GemRecord, mask: MatchMask) -> GemEdit {
         edit.depth_mm = Some(source.spec.depth_mm());
         edit.girdle_mm = Some(source.spec.girdle_mm);
         edit.corner_mm = Some(source.spec.corner_mm);
+    }
+    if mask.shape && mask.dimensions && (mask.cut || source.spec.profile.is_some()) {
+        edit.custom_params = Some(custom_params_from_spec(&source.spec));
     }
     if mask.finish {
         edit.material = Some(source.material.clone());
@@ -326,6 +389,31 @@ pub struct GemStyle {
     pub version: u32,
     pub name: String,
     pub edit: GemEdit,
+    /// OM9-authored linked setting recipe; absent in older gem-attribute styles.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub setting: Option<GemSettingStyle>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum GemSettingStyle {
+    Bezel { shape: GemShape, params: crate::settings::bezel::BezelParams },
+    Scallop { shape: GemShape, params: crate::settings::bezel::ScallopParams },
+    Head { shape: GemShape, params: crate::settings::head::HeadParams,
+        level: crate::settings::head::HeadLevel, seats: Option<crate::settings::head::SeatParams> },
+    Prong { source: crate::gem::GemSpec, sites: Vec<GemProngStyleSite> },
+    /// User-supplied imported recipe; interpreted by the exchange layer, never bundled as a preset.
+    ImportedRoundBezel { recipe: String, source_sha256: [u8; 32] },
+    /// Sampled round-prong recipe derived from a user-selected style.
+    ImportedRoundProng { recipe: String, source_sha256: [u8; 32] },
+}
+
+/// A prong in the source gem local coordinate system.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GemProngStyleSite {
+    pub site: crate::settings::prong::ProngSite,
+    pub params: crate::settings::prong::ProngParams,
 }
 
 impl GemStyle {
@@ -339,6 +427,8 @@ impl GemStyle {
             edit: GemEdit {
                 cut: Some(record.spec.cut),
                 shape: Some(record.spec.shape),
+                profile: record.spec.profile.clone(),
+                custom_params: Some(custom_params_from_spec(&record.spec)),
                 length_mm: Some(record.spec.length_mm),
                 width_mm: Some(record.spec.width_mm),
                 depth_mm: Some(record.spec.depth_mm()),
@@ -347,6 +437,7 @@ impl GemStyle {
                 material: Some(record.material.clone()),
                 color: Some(record.color),
             },
+            setting: None,
         }
     }
 
@@ -354,20 +445,59 @@ impl GemStyle {
         if self.schema != GEM_STYLE_SCHEMA {
             return Err(Error::Invalid("gem style schema"));
         }
-        if self.version != GEM_STYLE_VERSION {
+        let expected_version = if self.setting.is_some() { GEM_SETTING_STYLE_VERSION } else { GEM_STYLE_VERSION };
+        if self.version != expected_version {
             return Err(Error::Invalid("gem style version"));
         }
         validate_style_name(&self.name)?;
-        if self.edit.is_empty() {
+        if self.edit.is_empty() && self.setting.is_none() {
             return Err(Error::Invalid("gem style attributes"));
         }
+        if self.setting.is_some() && !self.edit.is_empty() {
+            return Err(Error::Invalid("mixed gem and setting style"));
+        }
         self.edit.validate()?;
+        match &self.setting {
+            Some(GemSettingStyle::Bezel { params, .. }) => params.validate()?,
+            Some(GemSettingStyle::Scallop { params, .. }) => params.validate()?,
+            Some(GemSettingStyle::Head { params, seats, .. }) => {
+                params.validate()?;
+                if let Some(seats) = seats { seats.validate()?; }
+            }
+            Some(GemSettingStyle::Prong { source, sites }) => {
+                source.validate()?;
+                if sites.is_empty() || sites.len() > 4096 { return Err(Error::Invalid("prong style sites")); }
+                for item in sites {
+                    item.params.validate()?;
+                    let site = &item.site;
+                    if !matches!(site.kind, crate::settings::prong::ProngSiteKind::Gem { .. })
+                        || !site.anchor_id.is_empty() || site.anchor_center != [0.; 3]
+                        || !site.placement_radius_mm.is_finite() || site.placement_radius_mm <= 1e-9
+                        || !site.diameter_mm.is_finite() || !site.height_mm.is_finite()
+                        || !site.nudge.is_finite() || site.angle_deg.is_some_and(|x| !x.is_finite())
+                        || [site.frame.origin, site.frame.x, site.frame.y, site.frame.z,
+                            site.anchor_normal, site.anchor_side, site.anchor_tangent].iter().flatten().any(|v| !v.is_finite())
+                    { return Err(Error::Invalid("prong style site")); }
+                    crate::settings::prong::build_prong(site, &item.params)?;
+                }
+            }
+            Some(GemSettingStyle::ImportedRoundBezel { recipe, .. } | GemSettingStyle::ImportedRoundProng { recipe, .. }) => {
+                if recipe.is_empty() || recipe.len() > 512 * 1024 {
+                    return Err(Error::Invalid("imported setting style recipe size"));
+                }
+                let value: serde_json::Value = serde_json::from_str(recipe)
+                    .map_err(|_| Error::Invalid("imported setting style recipe"))?;
+                if !value.is_object() { return Err(Error::Invalid("imported setting style recipe")); }
+            }
+            None => {}
+        }
         Ok(())
     }
 
     /// Apply the style to a record; the gem id is untouched.
     pub fn apply(&self, record: &GemRecord) -> Result<GemRecord> {
         self.validate()?;
+        if self.setting.is_some() { return Err(Error::Invalid("setting style requires a setting builder")); }
         self.edit.record(record)
     }
 
@@ -676,13 +806,15 @@ pub fn gem_weight(spec: &GemSpec, density_g_cm3: f64) -> Result<GemWeight> {
     })
 }
 
-/// One aggregated row of the reporter: same shape, cut, girdle and material.
+/// One aggregated row of the reporter: same shape, cut, dimensions and material.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct GemReportRow {
     pub shape: GemShape,
     pub cut: GemCut,
     pub length_mm: f64,
     pub width_mm: f64,
+    #[serde(default)]
+    pub depth_mm: f64,
     pub material: String,
     pub density_g_cm3: f64,
     pub count: usize,
@@ -703,6 +835,7 @@ pub struct GemReport {
     pub total_carat: f64,
     pub total_grams: f64,
     /// The summed trade-formula cross-check, when at least one row has a formula.
+    /// Total trade estimate only when every reported row has an estimate.
     pub total_carat_formula: Option<f64>,
     /// The `Density=` override, when the operator chose one instead of the material table.
     pub density_override: Option<f64>,
@@ -717,20 +850,41 @@ pub struct GemReport {
     pub basis: &'static str,
 }
 
-/// Aggregate stones by (shape, cut, girdle, material) and total their mass. Rows are sorted by
+/// Aggregate stones by (shape, cut, dimensions, material) and total their mass. Rows are sorted by
 /// shape, cut and size so a printed report is stable. Every record contributes exactly one
 /// stone; the density comes from the material table unless the caller overrides it, and every
 /// row also carries the trade-formula cross-check.
 pub fn gem_report(records: &[GemRecord], density_override: Option<f64>) -> Result<GemReport> {
+    gem_report_with_volumes(records, &vec![None; records.len()], density_override)
+}
+
+/// Report with optional measured world-space source volumes for each record.
+/// Missing volumes retain the procedural-spec estimate and are identified in the basis.
+pub fn gem_report_with_volumes(records: &[GemRecord], volumes: &[Option<f64>], density_override: Option<f64>) -> Result<GemReport> {
+    gem_report_with_dimensions(records, volumes, &vec![None; records.len()], density_override)
+}
+
+/// Dimensions supplied here describe a transformed occurrence, not a new GemSpec.
+/// Such occurrences require measured volume; their trade formula is unavailable.
+pub fn gem_report_with_dimensions(records: &[GemRecord], volumes: &[Option<f64>],
+    dimensions: &[Option<[f64; 3]>], density_override: Option<f64>) -> Result<GemReport> {
+    if records.len() != volumes.len() { return Err(Error::Invalid("gem report volume count")); }
+    if records.len() != dimensions.len() { return Err(Error::Invalid("gem report dimension count")); }
     if let Some(density) = density_override {
         validate_density(density)?;
     }
-    let mut groups: BTreeMap<(String, String, u64, u64, String, u64), GemReportRow> =
+    let mut groups: BTreeMap<(String, String, u64, u64, u64, String, u64), GemReportRow> =
         BTreeMap::new();
+    let mut incomplete_formulas = std::collections::BTreeSet::new();
     let mut assumed_density = 0;
-    for record in records {
+    for ((record, volume), dimensions) in records.iter().zip(volumes).zip(dimensions) {
         let spec = &record.spec;
         spec.validate()?;
+        let [length, width, depth] = dimensions.unwrap_or([spec.length_mm, spec.width_mm, spec.depth_mm()]);
+        if [length, width, depth].iter().any(|value| !value.is_finite() || *value <= 0.0 || *value > u64::MAX as f64 / 1.0e6)
+            || (dimensions.is_some() && volume.is_none()) {
+            return Err(Error::Invalid("gem report occurrence dimensions"));
+        }
         let material = record.material.trim().to_ascii_lowercase();
         let density = match (density_override, material_density(&material)) {
             (Some(density), _) => density,
@@ -740,21 +894,28 @@ pub fn gem_report(records: &[GemRecord], density_override: Option<f64>) -> Resul
                 DIAMOND_DENSITY_G_CM3
             }
         };
-        let weight = gem_weight(spec, density)?;
-        let formula = weight_formula(spec);
+        let weight = if let Some(volume) = volume {
+            if !volume.is_finite() || *volume <= 0.0 { return Err(Error::Invalid("gem report volume")); }
+            GemWeight { volume_mm3: *volume, grams: volume * density / 1000.0,
+                carat: volume * density / 1000.0 / CARAT_GRAMS, density_g_cm3: density }
+        } else { gem_weight(spec, density)? };
+        let formula = if dimensions.is_some() { None } else { weight_formula(spec) };
         let key = (
             spec.shape.tag().to_owned(),
             spec.cut.tag().to_owned(),
-            (spec.length_mm * 1.0e6).round() as u64,
-            (spec.width_mm * 1.0e6).round() as u64,
+            (length * 1.0e6).round() as u64,
+            (width * 1.0e6).round() as u64,
+            (depth * 1.0e6).round() as u64,
             material.clone(),
             density.to_bits(),
         );
+        if formula.is_none() { incomplete_formulas.insert(key.clone()); }
         let row = groups.entry(key).or_insert_with(|| GemReportRow {
             shape: spec.shape,
             cut: spec.cut,
-            length_mm: spec.length_mm,
-            width_mm: spec.width_mm,
+            length_mm: length,
+            width_mm: width,
+            depth_mm: depth,
             material: material.clone(),
             density_g_cm3: density,
             count: 0,
@@ -775,7 +936,10 @@ pub fn gem_report(records: &[GemRecord], density_override: Option<f64>) -> Resul
     if groups.len() > MAX_REPORT_ROWS {
         return Err(Error::Budget("gem report rows"));
     }
-    let mut rows: Vec<GemReportRow> = groups.into_values().collect();
+    let mut rows: Vec<GemReportRow> = groups.into_iter().map(|(key, mut row)| {
+        if incomplete_formulas.contains(&key) { row.carat_formula = None; }
+        row
+    }).collect();
     for row in &mut rows {
         if let Some(formula) = row.carat_formula {
             if formula > 0.0 {
@@ -788,10 +952,8 @@ pub fn gem_report(records: &[GemRecord], density_override: Option<f64>) -> Resul
     let total_count = rows.iter().map(|row| row.count).sum();
     let total_carat = rows.iter().map(|row| row.carat).sum();
     let total_grams = rows.iter().map(|row| row.grams).sum();
-    let total_carat_formula = {
-        let formula: f64 = rows.iter().filter_map(|row| row.carat_formula).sum();
-        (formula > 0.0).then_some(formula)
-    };
+    let total_carat_formula = rows.iter().try_fold(0.0, |sum, row| row.carat_formula.map(|value| sum + value))
+        .filter(|total| *total > 0.0);
     let worst_delta_percent = rows
         .iter()
         .filter_map(|row| row.delta_percent)
@@ -812,7 +974,13 @@ pub fn gem_report(records: &[GemRecord], density_override: Option<f64>) -> Resul
         worst_delta_percent,
         outside_tolerance,
         tolerance_percent: REPORT_TOLERANCE_PERCENT,
-        basis: "mesh volume × material density, cross-checked against the trade weight formula",
+        basis: if volumes.iter().all(Option::is_some) {
+            "measured source volume × material density; dimensions from gem records"
+        } else if volumes.iter().all(Option::is_none) {
+            "procedural GemSpec mesh volume × material density; dimensions from gem records"
+        } else {
+            "measured source volume where available, otherwise procedural GemSpec volume; dimensions from gem records"
+        },
     })
 }
 
@@ -821,7 +989,10 @@ pub fn gem_report(records: &[GemRecord], density_override: Option<f64>) -> Resul
 /// One numbered entry of the gem map: the stone's size, shape and where it sits.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct GemMapEntry {
+    /// Root document object; block members are identified by `member_path`.
     pub gem: GemId,
+    #[serde(default)]
+    pub member_path: Vec<crate::identity::ObjectId>,
     pub number: usize,
     pub shape: GemShape,
     pub cut: GemCut,
@@ -846,6 +1017,7 @@ pub fn gem_map(entries: &[(GemId, Point3, GemSpec)]) -> Result<Vec<GemMapEntry>>
         }
         rows.push(GemMapEntry {
             gem: *gem,
+            member_path: Vec::new(),
             number: index + 1,
             shape: spec.shape,
             cut: spec.cut,
@@ -876,11 +1048,12 @@ pub fn map_line(entry: &GemMapEntry) -> String {
 /// trade-formula cross-check so the printed weight is auditable.
 pub fn report_line(row: &GemReportRow) -> String {
     let mut line = format!(
-        "{} {} · {:.2} × {:.2} mm · {} · {} stone(s) · {:.3} ct · {:.3} g · {:.2} g/cm³",
+        "{} {} · {:.2} × {:.2} × {:.2} mm · {} · {} stone(s) · {:.3} ct · {:.3} g · {:.2} g/cm³",
         row.shape.label(),
         row.cut.label(),
         row.length_mm,
         row.width_mm,
+        row.depth_mm,
         row.material,
         row.count,
         row.carat,

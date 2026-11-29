@@ -113,6 +113,38 @@ impl Controller {
         Err(Error::Invalid("select the current Ring Rail when several recorded rails exist"))
     }
 
+    /// Resolve the current circular F4 Ring Rail for the Matrix-style finger
+    /// cylinder. Before publishing a cut, callers must recheck both the stamp
+    /// and that this object is still the current Ring Rail.
+    pub fn finger_cylinder_ring_rail(&self) -> Result<Option<(SourceStamp, f64)>> {
+        use om9_core::geometry::Curve;
+        let Some(id) = self.current_ring_rail()? else { return Ok(None) };
+        let entity = self.document().entities.get(&id).ok_or(Error::Stale("finger Ring Rail"))?;
+        let Geometry::Curve(Curve::Circle { center, x, y, radius, domain, angle_domain }) = &entity.geometry else {
+            return Err(Error::Unsupported("finger Boolean needs a circular Ring Rail"));
+        };
+        let angles = angle_domain.unwrap_or(*domain);
+        if (angles[1] - angles[0] - std::f64::consts::TAU).abs() > 1e-7 {
+            return Err(Error::Unsupported("finger Boolean needs a complete Ring Rail"));
+        }
+        let center = entity.placement.point(*center)?;
+        let vector = |v: [f64; 3]| -> [f64; 3] {
+            std::array::from_fn(|i| (0..3).map(|j| entity.placement.0[i][j] * v[j]).sum())
+        };
+        let (x, y) = (vector(*x), vector(*y));
+        let dot = |a: [f64; 3], b: [f64; 3]| (0..3).map(|i| a[i] * b[i]).sum::<f64>();
+        let (sx, sy) = (dot(x, x).sqrt(), dot(y, y).sqrt());
+        let cross = [x[1]*y[2]-x[2]*y[1], x[2]*y[0]-x[0]*y[2], x[0]*y[1]-x[1]*y[0]];
+        if center.iter().any(|v| v.abs() > 1e-7) || !sx.is_finite() || !sy.is_finite() || sx <= 0. || sy <= 0.
+            || (sx-sy).abs() > sx.max(sy)*1e-7 || dot(x,y).abs() > sx*sy*1e-7
+            || cross[0].abs() > sx*sy*1e-7 || cross[2].abs() > sx*sy*1e-7 {
+            return Err(Error::Unsupported("finger Boolean needs a circular Ring Rail centred at F4 in the Front plane"));
+        }
+        let world_radius = radius * (sx + sy) * 0.5;
+        if !world_radius.is_finite() || world_radius <= 0. { return Err(Error::Invalid("finger Ring Rail radius")); }
+        Ok(Some((self.document().stamp(id)?, world_radius)))
+    }
+
     fn ring_replace_unavailable(&self, object: ObjectId) -> Option<&'static str> {
         let entity = self.document().entities.get(&object)?;
         if !self.document().permissions_for_entity(entity, false).is_ok_and(|permissions| permissions.editable) {
