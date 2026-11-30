@@ -54,6 +54,56 @@ fn active_builder(controller: &Controller) -> Option<BuilderKind> {
 }
 
 #[test]
+fn linked_profile_builder_applies_the_preview_and_undoes_as_one_step() {
+    let rail = Entity::new("rail", circle(9.), None);
+    let rail_id = rail.id;
+    let profile = Entity::new("profile", Geometry::Curve(curve_build::polyline(&[
+        [-2., -1., 0.], [2., -1., 0.], [0., 1., 0.], [-2., -1., 0.],
+    ]).unwrap()), None);
+    let profile_id = profile.id;
+    let mut controller = controller_with(vec![rail, profile]);
+    controller.begin_linked_profile_builder(rail_id, profile_id).unwrap();
+    let session = controller.builder().unwrap();
+    let output = session.output();
+    let preview = session.preview().unwrap().geometry.clone();
+    controller.builder_apply().unwrap();
+    assert_eq!(controller.document().entities[&output].geometry, preview);
+    let recipe = controller.document().history.recipes.values().find(|recipe| recipe.outputs.contains(&output)).unwrap();
+    assert_eq!(recipe.inputs.len(), 2);
+    assert_eq!(recipe.inputs[1].source.object, profile_id);
+    controller.undo().unwrap();
+    assert!(!controller.document().entities.contains_key(&output));
+    assert!(controller.document().entities.contains_key(&rail_id));
+    assert!(controller.document().entities.contains_key(&profile_id));
+}
+
+#[test]
+fn pending_profile_is_committed_with_the_placed_curve_or_canceled_cleanly() {
+    let rail = Entity::new("rail", circle(9.), None);
+    let rail_id = rail.id;
+    let mut source = Entity::new("profile source", Geometry::Curve(curve_build::polyline(&[
+        [-2., -1., 0.], [2., -1., 0.], [0., 1., 0.], [-2., -1., 0.],
+    ]).unwrap()), None);
+    source.attributes.hidden = true;
+    let source_id = source.id;
+    let mut controller = controller_with(vec![rail]);
+    controller.begin_pending_profile_builder(rail_id, source.clone()).unwrap();
+    assert!(!controller.document().entities.contains_key(&source_id));
+    assert!(controller.builder_cancel());
+    assert!(!controller.document().entities.contains_key(&source_id));
+    controller.begin_pending_profile_builder(rail_id, source).unwrap();
+    let output = controller.builder().unwrap().output();
+    let preview = controller.builder().unwrap().preview().unwrap().geometry.clone();
+    controller.builder_apply().unwrap();
+    assert_eq!(controller.document().entities[&output].geometry, preview);
+    assert!(controller.document().entities[&source_id].attributes.hidden);
+    controller.undo().unwrap();
+    assert!(!controller.document().entities.contains_key(&source_id));
+    assert!(!controller.document().entities.contains_key(&output));
+    assert!(controller.document().entities.contains_key(&rail_id));
+}
+
+#[test]
 fn the_profile_placer_and_outside_rail_icons_open_the_existing_builder_modes() {
     let rail = Entity::new("rail", circle(9.0), None);
     let rail_id = rail.id;

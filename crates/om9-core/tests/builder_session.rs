@@ -59,6 +59,40 @@ fn document_with_rail() -> (
 }
 
 #[test]
+fn linked_profile_builder_previews_and_restores_its_source() {
+    use om9_core::request::Value;
+    let (mut document, rail, _) = document_with_rail();
+    let shape = om9_core::curve_build::polyline(&[
+        [-2., -1., 0.], [2., -1., 0.], [0., 1., 0.], [-2., -1., 0.],
+    ]).unwrap();
+    let source = Entity::new("Gem profile", Geometry::Curve(shape), None);
+    let source_id = source.id;
+    document.entities.insert(source_id, source);
+    let mut session = BuilderSession::new(BuilderKind::RailProfile, &document, &[rail, source_id]).unwrap();
+    assert_eq!(session.field("width_mm").unwrap().numeric(), Some(4.));
+    assert_eq!(session.field("height_mm").unwrap().numeric(), Some(2.));
+    assert!(session.field("preset").is_none());
+    session.set_field("position", Value::ratio(0.25).unwrap()).unwrap();
+    session.refresh(&document, &registry()).unwrap();
+    let preview = session.preview().unwrap().geometry.clone();
+    let handles = &session.preview().unwrap().handles;
+    assert_eq!(handles.iter().map(|handle| handle.field).collect::<Vec<_>>(), ["width_mm", "height_mm", "position"]);
+    let position_handle = &handles[2];
+    assert!((position_handle.scale - 1. / (18. * std::f64::consts::PI)).abs() < 1e-9);
+    let plan = session.plan(&document).unwrap();
+    assert_eq!(plan.recipe.inputs.len(), 2);
+    assert_eq!(plan.recipe.inputs[1].role, "source_profile");
+    assert_eq!(plan.entity.geometry, preview);
+    let mut reopened = BuilderSession::from_history(BuilderKind::RailProfile, &document,
+        plan.entity.id, &plan.recipe).unwrap();
+    reopened.refresh(&document, &registry()).unwrap();
+    assert_eq!(reopened.preview().unwrap().geometry, preview);
+    let mut swapped = plan.recipe.clone();
+    swapped.inputs.swap(0, 1);
+    assert!(BuilderSession::from_history(BuilderKind::RailProfile, &document, plan.entity.id, &swapped).is_err());
+}
+
+#[test]
 fn prepared_preview_rejects_changed_builder_document_and_output() {
     let (mut document, _, _) = document_with_rail();
     let registry = registry();

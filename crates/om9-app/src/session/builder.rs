@@ -186,6 +186,29 @@ impl Controller {
         self.start_builder(kind, &selection)
     }
 
+    /// Start Profile Placer with an existing profile whose curve is expressed
+    /// in its local XY frame. The two sources are explicit and retained in the
+    /// recipe, independently of the current selection order.
+    pub fn begin_linked_profile_builder(&mut self, rail: ObjectId, profile: ObjectId) -> Result<()> {
+        if self.ring_rail_history_pending() || self.is_running() { return Err(Error::Busy); }
+        if rail == profile { return Err(Error::Invalid("rail and profile must differ")); }
+        #[cfg(feature = "occt-brep")]
+        self.cancel_ring_preview_candidate();
+        self.builder_saved.clear();
+        self.start_builder(BuilderKind::RailProfile, &[rail, profile])
+    }
+
+    /// Keep the new source transient until the placed result is committed.
+    pub fn begin_pending_profile_builder(&mut self, rail: ObjectId, profile: om9_core::model::Entity) -> Result<()> {
+        if self.ring_rail_history_pending() || self.is_running() { return Err(Error::Busy); }
+        let mut session = BuilderSession::new_with_pending_profile(self.document(), rail, profile)?;
+        session.refresh(self.document(), &self.builder_registry()?)?;
+        self.builder_saved.clear();
+        self.builder = Some(session);
+        self.events.emit(crate::command_events::EventKind::Started, BuilderKind::RailProfile.command(), "builder", None);
+        Ok(())
+    }
+
     /// The selection entries one mode consumes, in command order. A ring rail has no input,
     /// so a selection left over from another tab is not an argument error there.
     fn builder_selection(&self, kind: BuilderKind) -> Vec<ObjectId> {
@@ -621,6 +644,10 @@ impl Controller {
         let mut scene_points = old_scene.cache_usage()?.points;
         held.add(old_scene.update_held_usage_counted_with_candidate(Some(&plan.entity), preview_candidate, &mut scene_points)?,
             self.coordinator.limits())?;
+        if let Some(source) = session.pending_profile() {
+            held.add(old_scene.update_held_usage_counted_with_candidate(Some(source), None, &mut scene_points)?,
+                self.coordinator.limits())?;
+        }
         let expected_revision = self
             .coordinator
             .world()
@@ -639,6 +666,10 @@ impl Controller {
                 entity: plan.entity.clone(),
             }]
         };
+        if let Some(source) = session.pending_profile() {
+            if editing { return Err(Error::Invalid("pending profile while editing history")); }
+            mutations.insert(0, Mutation::Insert { document: self.document, entity: source.clone() });
+        }
         if reset_placement { mutations.push(Mutation::Placement { source: self.document().stamp(plan.entity.id)?, placement: om9_core::geometry::Transform::identity() }); }
         let existing_recipe = self.document().history.recipes.contains_key(&plan.recipe.id);
         if record || (editing && existing_recipe) {

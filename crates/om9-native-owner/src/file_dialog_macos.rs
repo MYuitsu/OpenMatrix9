@@ -19,6 +19,7 @@ pub enum Kind {
     ViewImage,
     MatrixStyle,
     Om9Style,
+    GemReport,
 }
 
 pub fn choose(
@@ -40,6 +41,7 @@ pub fn choose(
         (Kind::Addon, _) => ("Install OM9 add-on", &["zip"], ""),
         (Kind::MatrixStyle, _) => ("Open style", &["om9s", "mss", "json"], "Style"),
         (Kind::Om9Style, _) => ("Save OM9 style", &["om9s"], "Style"),
+        (Kind::GemReport, _) => ("Save Gem Report", &["txt"], "Gem Report"),
         (Kind::ViewImage, _) => (
             "Save Viewport Image",
             &["png", "jpg", "jpeg", "bmp", "pcx", "tif", "tiff", "tga"],

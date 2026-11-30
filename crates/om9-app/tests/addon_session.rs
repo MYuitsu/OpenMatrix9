@@ -94,6 +94,63 @@ fn host(tmp: &Path) -> Arc<Mutex<Host>> {
 }
 
 #[test]
+fn matrix_addon_gem_menu_routes_to_host_builders() {
+    use om9_app::session::{gem_cluster::ClusterTool, gem_edits::GemEditsTool,
+        gem_pave::PaveTool, gem_placement::GemPlacementTool};
+    let tmp = std::env::temp_dir().join(format!("om9-gem-routing-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let feats = features();
+    let names: Vec<_> = feats.iter().map(|(id, command)| FeatureName { id, command: command.as_deref() }).collect();
+    let mut document = Document::with_template_tolerance("gem routing");
+    let gem = om9_core::gem::GemRecord::new(om9_core::gem::GemSpec::round(4., 2.48).unwrap()).entity(None).unwrap();
+    let gem_id = gem.id;
+    document.entities.insert(gem_id, gem);
+    let mut controller = Controller::new(document, Limits::default()).unwrap();
+    controller.attach_addons(host(&tmp), &names);
+    controller.dispatch("BuilderGemCountOnCrv", InvocationOrigin::Menu).unwrap();
+    assert_eq!(controller.gem_placement_session().unwrap().tool, GemPlacementTool::CountOnCurve);
+    controller.gem_placement_cancel();
+    controller.dispatch("BuilderHalo", InvocationOrigin::Menu).unwrap();
+    assert_eq!(controller.gem_cluster_session().unwrap().tool, ClusterTool::Halo);
+    controller.gem_cluster_cancel();
+    controller.submit("_gvHaloBuilder _Spacing=_0.45").unwrap();
+    let om9_app::session::gem_cluster::LayoutKind::Halo(params) = &controller.gem_cluster_session().unwrap().kind else { panic!("Halo panel") };
+    assert!((params.spacing_mm - 0.45).abs() < 1e-9);
+    assert!(controller.addon_session().is_none());
+    controller.gem_cluster_cancel();
+    controller.dispatch("_gvTaperBagChannel", InvocationOrigin::F6).unwrap();
+    assert_eq!(controller.gem_cluster_session().unwrap().tool, ClusterTool::Channel);
+    assert!(controller.addon_session().is_none());
+    controller.gem_cluster_cancel();
+    controller.dispatch("BuilderPaveSphere", InvocationOrigin::Menu).unwrap();
+    assert_eq!(controller.gem_pave_session().unwrap().tool, PaveTool::Sphere);
+    controller.gem_pave_cancel();
+    controller.dispatch("BuilderGemMap", InvocationOrigin::Menu).unwrap();
+    assert_eq!(controller.gem_edits_session().unwrap().tool, GemEditsTool::Map);
+    controller.gem_edits_cancel();
+    let before = controller.document().entities.clone();
+    controller.submit("_gvGemMap _Enter").unwrap();
+    assert!(controller.gem_edits_session().is_none());
+    assert_eq!(controller.document().entities, before);
+    assert!(controller.submit("_gvGemMap _Enter _Density=3").is_err());
+    assert!(controller.gem_edits_session().is_none());
+    controller.dispatch("BuilderEmerald", InvocationOrigin::Menu).unwrap();
+    assert!(controller.gem_session().is_some());
+    controller.gem_cancel();
+    controller.submit("_gvEmerald _Length=_8").unwrap();
+    assert_eq!(controller.gem_session().unwrap().tool, om9_app::session::gem::GemTool::Emerald);
+    assert!((controller.gem_session().unwrap().spec().unwrap().length_mm - 8.).abs() < 1e-9);
+    controller.gem_cancel();
+    controller.select_objects(&[gem_id]).unwrap();
+    controller.dispatch("_gvGemPositioner", InvocationOrigin::F6).unwrap();
+    assert_eq!(controller.gem_session().unwrap().tool, om9_app::session::gem::GemTool::Positioner);
+    assert!(controller.addon_session().is_none());
+    controller.gem_cancel();
+    drop(controller);
+    fs::remove_dir_all(&tmp).unwrap();
+}
+
+#[test]
 fn ring_rail_addon_and_direct_share_sizes_front_placement_and_undo() {
     for (system, size, expected_diameter) in [("vnm", 18., 18.), ("vnm_circumference", 56.548667764616276, 18.), ("us", 7.25, 17.53), ("iso", 56.548667764616276, 18.),
         ("diameter", 18., 18.), ("diameter_inches", 0.75, 19.05), ("circumference_inches", 2.2, 2.2 * 25.4 / std::f64::consts::PI)] {

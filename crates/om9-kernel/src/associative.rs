@@ -366,6 +366,7 @@ pub fn history_registry() -> Result<ProducerRegistry> {
     registry.register(om9_core::producers::GEM_FLOW_HISTORY_COMMAND, om9_core::producers::GemFlowCopyProducer)?;
     registry.register(om9_core::producers::GEM_FLOW_SETTING_HISTORY_COMMAND, om9_core::producers::GemFlowSettingCopyProducer)?;
     registry.register(om9_core::gem_placement::GEM_CONTROL_HISTORY_COMMAND, om9_core::producers::GemControlProducer)?;
+    registry.register(om9_core::producers::GEM_CONTROL_SETTING_HISTORY_COMMAND, om9_core::producers::GemControlSettingFollowProducer)?;
     registry.register(om9_core::gem_pave::PAVE_PRONG_HISTORY_COMMAND, PaveProngSurfaceProducer)?;
     registry.register(
         om9_core::producers::JOIN_HISTORY_COMMAND,

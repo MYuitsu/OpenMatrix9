@@ -1277,7 +1277,29 @@ impl MatrixApp {
         // A read-only session paints its values but no enabled edit control, so a typed edit
         // cannot even be attempted (`OM9-L3-03-11-005`).
         let editable = self.controller.builder_editable();
+        let linked_profile = self.controller.builder().is_some_and(|builder|
+            builder.kind() == om9_core::builder::BuilderKind::RailProfile
+                && builder.inputs().iter().any(|(role, _)| role == "source_profile"));
+        let selected_profile_field = if linked_profile {
+            use super::gem::placement_art::{self, Illustration};
+            let id = ui.id().with("linked-profile-field");
+            let mut selected = ui.data(|data| data.get_temp::<usize>(id)).unwrap_or(0).min(3);
+            let options = [(Illustration::ProfileWidth, "Width", "width_mm"),
+                (Illustration::ProfileHeight, "Height", "height_mm"),
+                (Illustration::Curve, "Position", "position"),
+                (Illustration::ProfileRoll, "Roll", "roll_deg")];
+            let width = ((ui.available_width() - 3. * ui.spacing().item_spacing.x) / 4.).clamp(38., 70.);
+            ui.horizontal(|ui| {
+                for (index, (art, label, _)) in options.iter().enumerate() {
+                    if placement_art::tile(ui, *art, label, width, selected == index).clicked() { selected = index; }
+                }
+            });
+            ui.data_mut(|data| data.insert_temp(id, selected));
+            Some(options[selected].2)
+        } else { None };
         for field in fields {
+            if selected_profile_field.is_some_and(|name| field.name != name) { continue; }
+            ui.push_id(field.name, |ui| {
             if let Some((selected, choices)) = field.choice {
                 ui.horizontal_wrapped(|ui| {
                     ui.label(field.label);
@@ -1328,6 +1350,12 @@ impl MatrixApp {
                             .range(field.min..=field.max)
                             .suffix(suffix),
                     );
+                    // Enter commits the value editor; it must not also submit
+                    // an empty command and apply the whole builder.
+                    if response.lost_focus() && ui.input_mut(|input|
+                        input.consume_key(egui::Modifiers::NONE, egui::Key::Enter)) {
+                        self.focus_cmd = false;
+                    }
                     ui.label(field.label);
                     if response.changed() {
                         // A panel edit is refused if a handle drag already moved the same
@@ -1343,6 +1371,10 @@ impl MatrixApp {
                             None => self.controller.builder_set_field(field.name, editing),
                         };
                         self.feedback(result);
+                        // Keep keyboard ownership in the edited field. The
+                        // generic command feedback otherwise refocuses CMD
+                        // and can send the same value to a different field.
+                        self.focus_cmd = false;
                     }
                     // A slider moves in whole steps of the field's own step, so 2.0 -> 2.5
                     // lands on 2.5 mm in the widget, the model and the preview
@@ -1363,6 +1395,7 @@ impl MatrixApp {
                     }
                 });
             }
+            });
         }
         ui.horizontal_wrapped(|ui| {
             #[cfg(feature = "occt-brep")]

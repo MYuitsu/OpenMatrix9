@@ -950,8 +950,8 @@ pub fn gem_report_with_dimensions(records: &[GemRecord], volumes: &[Option<f64>]
         }
     }
     let total_count = rows.iter().map(|row| row.count).sum();
-    let total_carat = rows.iter().map(|row| row.carat).sum();
-    let total_grams = rows.iter().map(|row| row.grams).sum();
+    let total_carat = rows.iter().fold(0.0, |sum, row| sum + row.carat);
+    let total_grams = rows.iter().fold(0.0, |sum, row| sum + row.grams);
     let total_carat_formula = rows.iter().try_fold(0.0, |sum, row| row.carat_formula.map(|value| sum + value))
         .filter(|total| *total > 0.0);
     let worst_delta_percent = rows

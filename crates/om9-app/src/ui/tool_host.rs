@@ -15,8 +15,14 @@ pub(super) struct ToolHost {
 }
 
 impl MatrixApp {
-    pub(super) fn sync_tools(&mut self) {
+    pub(super) fn sync_tools(&mut self, ctx: &egui::Context) {
         use ToolPanel::*;
+        let frame = ctx.cumulative_frame_nr();
+        if let Some(gpu) = &self.gpu_state {
+            self.gem_map_retired_textures.retain(|(retired, texture)| {
+                if *retired < frame { gpu.renderer.write().free_texture(texture); false } else { true }
+            });
+        }
         self.sync_ring_rail_toolbar();
         if self.object_browser_open && !self.controller.gem_placement_session()
             .is_some_and(|session| session.tool == GemPlacementTool::OnCurve) {
@@ -104,6 +110,10 @@ impl MatrixApp {
         .flatten()
         .collect();
         self.tool_host.reveal = active.difference(&self.tool_host.active).copied().collect();
+        if !active.contains(&GemMap) && let Some((_, texture)) = self.gem_map_texture.take() {
+            self.gem_map_retired_textures.push((frame, texture));
+            ctx.request_repaint();
+        }
         for tool in &active {
             self.dock.register_tool(*tool);
         }

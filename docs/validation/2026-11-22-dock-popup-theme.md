@@ -97,6 +97,13 @@ Native video covers the four workspace sections, Gem Loader and Ring Rail. Regis
 
 ## Gem panel readability
 
+Pending final batch: the built-in gemstone choices in Load Style use illustrated
+cards in two columns when the panel is wide enough, falling back to one column
+in a narrow panel. Both the thumbnail and the labelled button select the preset.
+Choosing a Gem on Curve style also closes its dropdown. An egui fixture was
+extended to check two columns, but this change has not yet been exercised;
+desktop appearance, keyboard navigation and narrow dock behavior remain open.
+
 The Gem families now use the same scoped egui style through the tool host in both docks and the floating host. Panel title, controls and secondary labels use 15, 13 and 12 logical points. The title is warm yellow, the selected shape has a mint border, and the main action has dark text on mint. Palette contrast is 12.44:1 for body text and 10.00:1 for the active button. The Loader reflows the shape grid and dimension fields. Loader and placement controls scroll separately from the command actions. First float uses 400 × 550 for the Loader and 370 × 475 for Curve and Surface.
 
 - Windows at 96 DPI, isolated standalone profile. Opened Loader from Gems, verified it on the left and right docks and floated it using the header menu. Selected Diamond Oval 10.40 × 8.00 mm and clicked Apply. One BRep was created and one Undo removed it. [Float shape gallery](../../build/standalone-validation/ui-artifacts/2026-11-22-dock-popup-theme/gem-readability/aligned/loader-float.png) · [Size controls](../../build/standalone-validation/ui-artifacts/2026-11-22-dock-popup-theme/gem-readability/aligned/gem-loader-popup.png) · [Apply receipt](../../build/standalone-validation/ui-artifacts/2026-11-22-dock-popup-theme/gem-readability/aligned/apply-state.json)
@@ -125,3 +132,45 @@ The size dial now takes the original cut and shape dimensions in the original or
 On Windows at standard DPI, opened Gem Loader from Gems and switched among all Diamond Round and Oval tabs in the floating panel. Selected Ø 2.90 mm Round and 6.00 × 4.00 mm Oval. The Oval preview read 2.4492 mm depth and 61.23% for the factory depth ratio. Apply created one Oval BRep and one Undo removed it. Clicking the Triangle center displayed the alternate corner-to-corner measurement with a 6.00 × 5.204 mm footprint. The final spacing change was rebuilt and visually checked with both the denser Round tab and Oval tab 2. [Final gallery and dials](../../build/standalone-validation/ui-artifacts/2026-11-22-dock-popup-theme/gem-matrix9-catalog/Gem-Loader-Matrix9-Tabs.png) · [Oval tab 2](../../build/standalone-validation/ui-artifacts/2026-11-22-dock-popup-theme/gem-matrix9-catalog/oval-tab-2-final.png) · [Apply](../../build/standalone-validation/ui-artifacts/2026-11-22-dock-popup-theme/gem-matrix9-catalog/apply-state.json) · [Undo](../../build/standalone-validation/ui-artifacts/2026-11-22-dock-popup-theme/gem-matrix9-catalog/undo-state.json)
 
 Cargo validation in `L:/om9-target` passed `gem_panel` (28), `gem_placement` (21) and both compiled `gem_assets` variants (24 and 22). The public source audit passed. The fixture compares nominal dimensions and tab behavior. Facet geometry is procedural OM9 geometry.
+# Gem Loader Windows check (2026-11-28)
+
+Latest follow-up: the real Windows input log showed the press and movement in
+one frame, followed by release in the next, with the cursor no longer over the
+header. The handler now records the actual press-event position in the header
+and checks its layer before accepting a quick drag. A fixture reproduces that
+sequence as well as a one-frame gesture. With a freshly built default-feature
+Windows executable, automated mouse drags moved Gem Loader left → right → left;
+the gem preview remained visible. The screenshot after the return is
+`L:/om9-gems-desktop-20261128/loader-drag-left.jpg`. The no-default docking
+suite passed 16/16 after the final fix
+(`L:/om9-dock-drag-suite-final-20261128.log`), and public source audit passed.
+This is one window size, one tool and an automated pointer, not a human/DPI/
+multi-monitor or all-panel certification. No combined video is claimed.
+
+Follow-up: a workbench egui fixture reproduced a missed fast drag both when
+move/release arrive together and when the complete gesture arrives in one
+frame. The tool header now captures these gestures, checks the input layer and
+clears the pending press when a normal drag starts or Escape is pressed. The
+fixture checks left-to-right and right-to-left docking, plus the one-frame
+gesture; the existing multi-frame drag and Escape fixture also passed. All 16
+no-default `shell_docking` integration tests passed
+(`L:/om9-dock-drag-suite-20261128.log`); public source audit had no errors.
+The first desktop retry was made with the intermediate two-frame fix and still
+did not move the panel. The subsequent complete one-frame fix has not yet been
+built and retested on desktop; other headers and real input timing remain open.
+
+A freshly built default-feature `om9.exe` was launched in an isolated test
+layout/configuration on Windows. From the Gems menu, the first icon opened Gem
+Loader; its panel menu moved it from the left to the right dock. Clicking Oval
+opened its two-page radial size selector and changed the live viewport preview.
+The visible right-docked Oval state is recorded locally at
+`L:/om9-gems-desktop-20261128/loader-oval-right.jpg`.
+
+One automated drag from left to right and one from right to left using the
+Windows computer-use drag action left the panel in place. These observations do
+not distinguish an application defect from a too-fast automation gesture and do
+not establish that a human drag works. The menu route is verified only in the
+left-to-right direction in this run. No combined video, Gem on Curve or Gem on
+Surface desktop interaction, profile restart or Matrix comparison is claimed.
+
+\n

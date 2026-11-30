@@ -1,0 +1,20 @@
+# Gem Follow — đối chiếu và phần lõi
+
+- Manual Matrix 8 tr. 233–234 mô tả chọn nhóm đá, chọn North Flow Axis X+/X−/Y+/Y−, dùng phím Z và Enter. Nội dung này không mô tả cập nhật lại vị trí theo curve nguồn.
+- Form VB6 `frmICBuilderGemFollow`, `ctrInGems_UnknownEvent_B`, VA `01806420`, gọi macro `_gvGemFollow`. Định nghĩa Ghidra `FUN_01806420` cùng địa chỉ xác nhận đường gọi; chưa giải được solver và quy tắc sắp thứ tự trong native. Cấu hình gốc còn có `GemFollowNorthAxisIndex`; tên này chưa chứng minh mặc định hay ánh xạ số.
+- Handler cũ thực hiện cập nhật vị trí theo link curve đã được giữ dưới lệnh OM9 `RefreshGemPlacementLinks`; `BuilderGemFollow` và `_gvGemFollow` mở phiên căn North của nhóm đá, kể cả đá không có link. Có bốn lựa chọn, Z, preview, chọn đá trước hoặc sau khi mở, Apply/Cancel và một Undo. Nguồn có stamp; nếu nguồn đổi trước Apply thì từ chối. Với link curve, mặt NURBS hoặc mặt canonical B-rep mà recipe hiện tại tái tạo được frame trước khi sửa, Apply cập nhật góc vào link trong cùng transaction. Fixture curve có Tilt/Roll kiểm Undo/Redo, lưu/mở và refresh; fixture mặt NURBS Flip kiểm dựng lại frame từ UV và lưu/mở; fixture B-rep hộp kiểm hai viên, Flip và dựng lại frame. UV trong lỗ hoặc ngoài trim bị từ chối trong fixture mặt cong. Recipe hàng Gem on Curve cơ bản nay lưu góc riêng theo chỉ số viên nếu dựng lại được frame trước khi Follow; fixture kiểm lưu/mở, sửa F6, refresh và Undo. Nếu viên đã dịch lệch, recipe giữ nguyên và phát cảnh báo. Chỉ số có thể đổi ý nghĩa khi đổi bố trí hàng; Object pattern và link cũ không tái tạo được vẫn chưa được đồng bộ. NativeBrep chưa được hỗ trợ; chưa kiểm archive B-rep sau lưu/mở vì test thiếu fingerprint worker đóng gói.
+- Core căn một trục X/Y dương/âm theo hướng hàng trong mặt phẳng vuông góc trục đá, giữ tâm và trục culet; từ chối frame không rigid hoặc hướng suy biến. Bộ sắp hàng nearest-neighbour và nhận đường kín dựa trên add-on OM9 hiện có, chưa đối chiếu solver Matrix. Fixture core kiểm hàng thẳng, vòng và mặt nghiêng; fixture controller kiểm đá không link, chọn sau khi mở, macro, preview, Z, stale, Cancel, Undo; fixture egui kiểm phím Z. Chưa nghiệm thu desktop/GPU, add-on Matrix, preview hình nguồn cho mọi dạng Custom, link còn thiếu hay cách Matrix xử lý hàng phân nhánh và mơ hồ. Thứ tự chu trình Z và mặc định X+ hiện là lựa chọn OM9 chưa có bằng chứng gốc.
+
+- Lần kiểm cập nhật recipe: `gem_placement` với OCCT đạt 120/120; bản `--no-default-features` đạt 113/113 trước thay đổi lưu frame link cuối cùng, ca F6/refresh trọng điểm đạt lại sau thay đổi đó. Public source audit không báo lỗi. Các ca này không thay thế nghiệm thu GUI hoặc clip.
+- Kiểm bổ sung: phiên sửa hàng F6 kiểm membership cả hàng trước khi áp dụng, từ chối nếu có thành viên mới sau preview; các recipe trong cùng hàng phải khớp cấu hình chung. Fixture chèn thêm một viên và fixture recipe khác nhau kiểm từ chối. Khi Follow nhiều viên cùng hàng, frame nền được dựng một lần trong transaction thay vì một lần cho mỗi viên. `cargo test -q -p om9-app --features occt-brep --test gem_placement -j 2` đạt 122/122 sau thay đổi; public source audit không báo lỗi. Chưa đo hiệu năng hàng lớn hay kiểm thao tác này trên desktop.
+- Fixture riêng không bật default features chọn đồng thời hai hàng với Roll ban đầu khác nhau, Follow rồi sửa F6 từng hàng: đạt và giữ frame đã căn của cả hai hàng.
+# Phím Z liên tiếp trong viewport — 2026-11-29
+
+Gem Follow dùng Z để đi qua bốn hướng North. Sau lần nhấn đầu, feedback trước
+đây có thể đưa focus về CMD và làm các lần nhấn tiếp theo không tới preview.
+Handler nay giữ focus ở viewport và bỏ ký tự Z đi kèm sự kiện phím. Fixture
+egui gửi bốn lần Z, kiểm về hướng đầu, gửi lần thứ năm và kiểm hướng tiếp;
+khi CMD có focus, Z không thay preview. Bỏ phần sửa ra thì test bốn lần thất
+bại. Bộ Gem Placement lọc `gem_follow` đạt 10 test (`-j 2`, target `L:/om9-target`,
+log `L:/om9-gems-desktop-20261128/follow-z-focus-suite-20261129.log`).
+Chưa kiểm phím vật lý, phím lặp, GPU hoặc so sánh Matrix trên desktop.

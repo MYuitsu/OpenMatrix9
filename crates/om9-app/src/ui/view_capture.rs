@@ -27,6 +27,7 @@ pub(super) struct CaptureJob {
     dpi: f32,
     reservation: Option<ExternalMemoryReservation>,
     writing: Option<mpsc::Receiver<Result<()>>>,
+    print_pixels: Option<Vec<u8>>,
     cancel: Cancellation,
 }
 impl Drop for CaptureJob {
@@ -110,11 +111,13 @@ impl CaptureJob {
             frame: 0,
             reservation: Some(reservation),
             writing: None,
+            print_pixels: None,
             cancel: capture.cancel.clone(),
         })
     }
 
     fn step(&mut self, app: &MatrixApp, capture: &Session) -> Result<bool> {
+        if self.print_pixels.is_some() { return Ok(false); }
         if let Some(rx) = &self.writing {
             return match rx.try_recv() {
                 Ok(r) => r.map(|_| true),
@@ -129,6 +132,10 @@ impl CaptureJob {
             return Err(Error::Stale(
                 "document or selection changed during viewport capture",
             ));
+        }
+        if capture.gem_map && !c.gem_edits_session().is_some_and(|session|
+            session.tool == crate::session::gem_edits::GemEditsTool::Map && session.report_is_current(c.document())) {
+            return Err(Error::Stale("gem map changed during capture"));
         }
         self.reservation.as_ref().unwrap().recheck_pending()?;
         self.frame += 1;
@@ -175,6 +182,11 @@ impl CaptureJob {
                         rect,
                     );
                 }
+                if capture.gem_map {
+                    app.gem_map_overlay_ui(ui, &capture.view, Viewport {
+                        origin: [0.; 2], size: [rect.width() as f64, rect.height() as f64],
+                    }, rect, capture.print);
+                }
             },
         );
         gpu_viewport::submit_window(&self.pool, &self.state);
@@ -217,6 +229,10 @@ impl CaptureJob {
         for id in free {
             self.state.renderer.write().free_texture(&id);
         }
+        if capture.print {
+            self.print_pixels = Some(pixels);
+            return Ok(false);
+        }
         let path = capture
             .path
             .clone()
@@ -248,6 +264,33 @@ impl MatrixApp {
         ctx: &egui::Context,
         frame: &eframe::Frame,
     ) {
+        #[cfg(windows)]
+        if self.capture_job.as_ref().is_some_and(|job| job.print_pixels.is_some()) {
+            use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+            let result = (|| {
+                let capture = self.controller.view_capture.as_ref().ok_or(Error::Missing("print capture"))?;
+                if capture.stamp != (self.controller.document().id, self.controller.document().revision)
+                    || capture.selection != self.controller.selection_state().revision
+                    || !self.controller.gem_edits_session().is_some_and(|map|
+                        map.tool == crate::session::gem_edits::GemEditsTool::Map && map.report_is_current(self.controller.document())) {
+                    return Err(Error::Stale("gem map changed during print preparation"));
+                }
+                let RawWindowHandle::Win32(handle) = frame.window_handle().map_err(|e| Error::Io(e.to_string()))?.as_raw()
+                    else { return Err(Error::Unsupported("Win32 print dialog parent")); };
+                let job = self.capture_job.as_mut().expect("ready print job");
+                let pixels = job.print_pixels.take().expect("ready print pixels");
+                om9_native_owner::print_image::print_rgba(handle.hwnd.get() as usize, job.size, pixels).map_err(Error::Io)
+            })();
+            match result {
+                Ok(true) => self.capture_finished(Ok(())),
+                Ok(false) => { self.controller.cancel(); self.capture_job = None; self.status.info("Print canceled"); },
+                Err(error) => self.capture_finished(Err(error)),
+            }
+            self.transcript.set_prompt(&self.live_command_prompt());
+            self.focus_cmd = true;
+            ctx.request_repaint();
+            return;
+        }
         let Some(capture) = self
             .controller
             .view_capture
@@ -319,8 +362,10 @@ impl MatrixApp {
         self.capture_job = None;
         match result {
             Ok(()) => {
-                self.controller.capture_settings = session.settings;
-                let message = format!("Viewport saved to {}", session.path.unwrap().display());
+                if !session.print { self.controller.capture_settings = session.settings; }
+                let message = if session.print { "Gem Map sent to printer".to_owned() } else {
+                    format!("{} saved to {}", if session.gem_map { "Gem Map" } else { "Viewport" }, session.path.unwrap().display())
+                };
                 self.transcript.append_history(&message);
                 self.status.info(&message);
             }
@@ -330,5 +375,6 @@ impl MatrixApp {
                 self.status.error(&message);
             }
         }
+        self.transcript.set_prompt(&self.live_command_prompt());
     }
 }

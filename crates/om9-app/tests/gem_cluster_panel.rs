@@ -199,6 +199,60 @@ fn channel_builders_accept_curves_selected_after_opening() {
 }
 
 #[test]
+fn channel_keeps_invalid_curve_selection_until_dimensions_are_fixed() {
+    for preselect in [false, true] {
+        let mut document = base_document();
+        let first = add_line(&mut document, [0., 0., 0.], [20., 0., 0.]);
+        let second = add_line(&mut document, [0., 6., 0.], [20., 6., 0.]);
+        let mut controller = Controller::new(document, Limits::default()).unwrap();
+        if preselect { controller.select_objects(&[first, second]).unwrap(); }
+        controller.dispatch(CHANNEL, InvocationOrigin::Cmd).unwrap();
+        if !preselect {
+            controller.gem_cluster_pick_curve(first).unwrap();
+            controller.gem_cluster_pick_curve(second).unwrap();
+        }
+        let session = controller.gem_cluster_session().unwrap();
+        assert_eq!(session.curves.len(), 2);
+        assert!(session.status.is_some());
+        assert!(controller.gem_cluster_world_preview().is_empty());
+        let before = controller.document().entities.clone();
+        assert!(controller.gem_cluster_apply().is_err());
+        assert_eq!(controller.document().entities, before);
+        assert!(controller.submit("Length=5").is_err());
+        let om9_app::session::gem_cluster::LayoutKind::Channel(params) = &controller.gem_cluster_session().unwrap().kind else { panic!("channel") };
+        assert_eq!(params.section.length_mm, 5.);
+        controller.submit("Length=8").unwrap();
+        let mut session = controller.gem_cluster_session().unwrap().clone();
+        session.brep = false;
+        controller.gem_cluster_set(session).unwrap();
+        assert!(controller.gem_cluster_session().unwrap().status.is_none());
+        assert!(!controller.gem_cluster_world_preview().is_empty());
+        controller.gem_cluster_apply().unwrap();
+        controller.undo().unwrap();
+        assert_eq!(controller.document().entities, before);
+    }
+}
+
+#[test]
+fn channel_accepts_cmd_options_before_picking_sources() {
+    let mut document = base_document();
+    let first = add_line(&mut document, [0., 0., 0.], [20., 0., 0.]);
+    let second = add_line(&mut document, [0., 6., 0.], [20., 6., 0.]);
+    let mut controller = Controller::new(document, Limits::default()).unwrap();
+    controller.dispatch(CHANNEL, InvocationOrigin::Cmd).unwrap();
+    controller.submit("Length=8 Spacing=0.3").unwrap();
+    let session = controller.gem_cluster_session().unwrap();
+    let om9_app::session::gem_cluster::LayoutKind::Channel(params) = &session.kind else { panic!("channel") };
+    assert_eq!(params.section.length_mm, 8.);
+    assert_eq!(params.spacing_mm, 0.3);
+    assert!(session.layout_pick);
+    assert!(controller.submit("").is_err());
+    controller.gem_cluster_pick_curve(first).unwrap();
+    controller.gem_cluster_pick_curve(second).unwrap();
+    assert!(!controller.gem_cluster_world_preview().is_empty());
+}
+
+#[test]
 fn halo_and_cluster_pick_and_replace_center_after_opening() {
     for tool in [HALO, CLUSTER] {
         let mut document = base_document();
@@ -299,15 +353,16 @@ fn existing_layout_cannot_be_overwritten_by_other_builder_or_walls() {
 }
 
 #[test]
-fn tapered_builder_picks_two_curves_through_the_viewport() {
+fn channel_builders_pick_two_curves_through_the_viewport() {
     use eframe::egui;
     use om9_app::ui::MatrixApp;
     use om9_scene::{camera::Viewport, workspace::ViewId};
+    for tool in [CHANNEL, TAPERED, BETWEEN] {
     let mut document = base_document();
-    let first = add_line(&mut document, [-10., -3., 0.], [10., -3., 0.]);
-    let second = add_line(&mut document, [-10., 3., 0.], [10., 3., 0.]);
+    let first = add_line(&mut document, [-10., -1.5, 0.], [10., -1.5, 0.]);
+    let second = add_line(&mut document, [-10., 1.5, 0.], [10., 1.5, 0.]);
     let mut app = MatrixApp::new(document).unwrap();
-    app.controller.dispatch(TAPERED, InvocationOrigin::Menu).unwrap();
+    app.controller.dispatch(tool, InvocationOrigin::Menu).unwrap();
     let ctx = egui::Context::default();
     let frame = |app: &mut MatrixApp, events| {
         let mut output = ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(
@@ -315,7 +370,7 @@ fn tapered_builder_picks_two_curves_through_the_viewport() {
         output.textures_delta.clear();
     };
     for _ in 0..16 { frame(&mut app, vec![]); }
-    for (point, expected) in [([0., -3., 0.], first), ([0., 3., 0.], second)] {
+    for (point, expected) in [([8., -1.5, 0.], first), ([8., 1.5, 0.], second)] {
         let rect = app.view_rects[&ViewId::LookingDown];
         let viewport = Viewport { origin: [rect.min.x.into(), rect.min.y.into()], size: [rect.width().into(), rect.height().into()] };
         let screen = app.controller.workspace.views[&ViewId::LookingDown].camera.project(point, viewport).unwrap().unwrap().screen;
@@ -324,21 +379,23 @@ fn tapered_builder_picks_two_curves_through_the_viewport() {
         frame(&mut app, vec![egui::Event::PointerMoved(pos)]);
         frame(&mut app, vec![button(true)]);
         frame(&mut app, vec![button(false)]);
-        assert_eq!(app.controller.gem_cluster_session().unwrap().curves.last().unwrap().0, expected);
+        assert_eq!(app.controller.gem_cluster_session().unwrap().curves.last().unwrap().0, expected, "{tool} at {point:?}, screen {screen:?}, viewport {rect:?}, events {:?}", app.controller.events.events());
     }
     assert!(!app.controller.gem_cluster_session().unwrap().layout_pick);
     assert!(!app.controller.gem_cluster_world_preview().is_empty());
+    }
 }
 
 #[test]
-fn halo_picks_center_through_the_viewport() {
+fn halo_and_cluster_pick_center_through_the_viewport() {
     use eframe::egui;
     use om9_app::ui::MatrixApp;
     use om9_scene::{camera::Viewport, workspace::ViewId};
+    for tool in [HALO, CLUSTER] {
     let mut document = base_document();
     let center = add_gem(&mut document, [0., 0., 0.]);
     let mut app = MatrixApp::new(document).unwrap();
-    app.controller.dispatch(HALO, InvocationOrigin::Menu).unwrap();
+    app.controller.dispatch(tool, InvocationOrigin::Menu).unwrap();
     let ctx = egui::Context::default();
     let frame = |app: &mut MatrixApp, events| {
         let mut output = ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(
@@ -356,6 +413,7 @@ fn halo_picks_center_through_the_viewport() {
     frame(&mut app, vec![button(false)]);
     assert_eq!(app.controller.gem_cluster_session().unwrap().center, Some(center));
     assert!(!app.controller.gem_cluster_world_preview().is_empty());
+    }
 }
 
 #[test]
@@ -619,6 +677,34 @@ fn orient_scale_to_gem_uses_ten_mm_reference_for_each_target() {
     controller.submit("").unwrap();
     controller.undo().unwrap();
     assert_eq!(controller.document().entities.len(), 3);
+}
+
+#[test]
+fn orient_show_guide_creates_locked_gem_at_f4_and_undoes() {
+    for (scale, expected) in [(true, 10.), (false, 6.5)] {
+        let mut document = base_document();
+        let gem = add_gem(&mut document, [10., 2., 3.]);
+        let object = add_cube(&mut document);
+        let mut controller = Controller::new(document, Limits::default()).unwrap();
+        controller.select_objects(&[gem, object]).unwrap();
+        controller.dispatch(ORIENT, InvocationOrigin::Menu).unwrap();
+        if !scale { controller.submit("ScaleToGem=No").unwrap(); }
+        let id = controller.gem_orient_show_guide().unwrap();
+        let guide = &controller.document().entities[&id];
+        assert!(guide.attributes.locked);
+        assert_eq!(guide.placement.point([0.; 3]).unwrap(), [0.; 3]);
+        assert!((gem_record_in(controller.document(), id).unwrap().spec.length_mm - expected).abs() < 1e-8);
+        assert!(controller.gem_orient_guide_preview().is_none());
+        assert!(controller.gem_orient_show_guide().is_err());
+        controller.submit(if scale { "ScaleToGem=No" } else { "ScaleToGem=Yes" }).unwrap();
+        assert!(!controller.gem_cluster_session().unwrap().orient_guide_current(controller.document()));
+        assert!(controller.gem_cluster_apply().is_err());
+        controller.submit(if scale { "ScaleToGem=Yes" } else { "ScaleToGem=No" }).unwrap();
+        assert!(controller.gem_cluster_session().unwrap().orient_guide_current(controller.document()));
+        controller.gem_cluster_cancel();
+        controller.undo().unwrap();
+        assert!(!controller.document().entities.contains_key(&id));
+    }
 }
 
 #[test]
@@ -1033,6 +1119,11 @@ fn typed_command_names_open_the_same_builders() {
         ("gvTaperBagChannel", CHANNEL),
         ("gvTaperBagBetweenTwoCurves", TAPERED),
         ("gvGemsBetween2Crvs", BETWEEN),
+        (HALO, HALO),
+        (CLUSTER, CLUSTER),
+        (CHANNEL, CHANNEL),
+        (TAPERED, TAPERED),
+        (BETWEEN, BETWEEN),
     ] {
         let mut document = base_document();
         if expected == CHANNEL || expected == TAPERED || expected == BETWEEN {
@@ -1066,6 +1157,7 @@ fn typed_command_names_open_the_same_builders() {
             controller.gem_cluster_cancel();
         }
     }
+    assert_eq!(om9_app::session::gem_cluster::command_name("BuilderOrientToGem"), Some(om9_app::session::gem_cluster::ORIENT));
 }
 
 #[test]

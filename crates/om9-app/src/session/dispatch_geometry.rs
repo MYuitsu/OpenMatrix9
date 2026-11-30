@@ -13,7 +13,16 @@ impl Controller {
         if let Some(result) = self.dispatch_shared_gem(feature) {
             return result;
         }
+        if let Some(result) = self.dispatch_shared_gem_edits(feature) {
+            return result;
+        }
         if let Some(result) = self.dispatch_shared_pave(feature) {
+            return result;
+        }
+        if let Some(result) = self.dispatch_shared_gem_basic(feature) {
+            return result;
+        }
+        if let Some(result) = self.dispatch_shared_gem_cluster(feature) {
             return result;
         }
         // An enabled add-on that provides the command (by its code, or by the catalog code of

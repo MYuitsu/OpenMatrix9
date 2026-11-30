@@ -23,7 +23,7 @@ use crate::{
     },
     budget::{Limits, Usage},
     curve_build, curve_ops,
-    geometry::{Curve, Geometry, GeometryKind, Point3, finite},
+    geometry::{Curve, Geometry, GeometryKind, Point3, Transform, finite},
     identity::{HistoryId, ObjectId},
     model::Document,
     request::Value,
@@ -36,6 +36,7 @@ pub const RAIL_SWEEP_COMMAND: &str = "RailSweep";
 pub const JOIN_HISTORY_COMMAND: &str = "JoinHistory";
 pub const GEM_FLOW_HISTORY_COMMAND: &str = "GemFlowCopy";
 pub const GEM_FLOW_SETTING_HISTORY_COMMAND: &str = "GemFlowSettingCopy";
+pub const GEM_CONTROL_SETTING_HISTORY_COMMAND: &str = "GemControlSettingFollow";
 
 fn unit(vector: Point3) -> Result<Point3> {
     finite(vector)?;
@@ -221,6 +222,46 @@ impl FeatureProducer for GemControlProducer {
             .map(|frame| frame.with_pose(snapshot.placement, placement)).transpose()?;
         Ok(vec![crate::associative::RebuiltOutput { object: output,
             geometry: snapshot.geometry.clone(), placement: Some(placement), pave_frame, gem_record: None }])
+    }
+}
+
+/// Keep an associated setting in the reference frame of its controlled gem.
+pub struct GemControlSettingFollowProducer;
+
+impl FeatureProducer for GemControlSettingFollowProducer {
+    fn produce(&self, request: &RebuildRequest) -> Result<Vec<crate::associative::RebuiltOutput>> {
+        self.produce_with_limits(request, &Limits::default(), &crate::transaction::Cancellation::default())
+    }
+
+    fn produce_with_limits(&self, request: &RebuildRequest, limits: &Limits,
+        cancel: &crate::transaction::Cancellation) -> Result<Vec<crate::associative::RebuiltOutput>> {
+        if cancel.is_canceled() { return Err(Error::Canceled); }
+        let output = single_output(request)?;
+        let snapshot = request.output_snapshot.as_deref().ok_or(Error::Missing("gem control setting output"))?;
+        if snapshot.id != output || request.inputs.len() != 1 { return Err(Error::Invalid("gem control setting History inputs")); }
+        let input = &request.inputs[0];
+        if input.role != "gem" || input.object != input.entity.id || input.object == output {
+            return Err(Error::Invalid("gem control setting History input"));
+        }
+        let record = crate::gem::gem_record(&input.entity).ok_or(Error::Missing("gem control setting gem"))?;
+        let parameter = |key: &str| -> Result<&str> {
+            match request.parameters.get(key) {
+                Some(Value::Text(text)) => { crate::budget::name(text, limits)?; Ok(text) },
+                _ => Err(Error::Missing("gem control setting parameter")),
+            }
+        };
+        let reference_spec: crate::gem::GemSpec = serde_json::from_str(parameter("gem_spec")?)
+            .map_err(|_| Error::Invalid("gem control setting size"))?;
+        if reference_spec != record.spec { return Err(Error::Unsupported("gem control setting size changed")); }
+        let local: crate::geometry::Transform = serde_json::from_str(parameter("local")?)
+            .map_err(|_| Error::Invalid("gem control setting frame"))?;
+        // Reject singular frames before they can be published into the document.
+        crate::top11::inverse_affine(local)?;
+        let placement = input.entity.placement.compose(local)?;
+        snapshot.geometry.validate(limits)?;
+        if cancel.is_canceled() { return Err(Error::Canceled); }
+        Ok(vec![crate::associative::RebuiltOutput { object: output,
+            geometry: snapshot.geometry.clone(), placement: Some(placement), pave_frame: None, gem_record: None }])
     }
 }
 
@@ -673,6 +714,51 @@ fn rounded_rectangle(
 #[derive(Debug, Clone, Copy, Default)]
 pub struct RailProfileProducer;
 
+/// Move an existing world-space section from its source frame onto a rail.
+/// The source frame describes the section's origin and axes, and must be rigid
+/// if its dimensions are to be preserved. The result retains the source curve
+/// representation instead of substituting a library preset.
+pub fn place_profile_curve_on_rail(profile: &Curve, source_frame: Transform, rail: &Curve,
+    position: f64, roll_deg: f64, limits: &Limits) -> Result<Curve> {
+    source_frame.validate()?;
+    for i in 0..3 {
+        for j in 0..3 {
+            let dot: f64 = (0..3).map(|row| source_frame.0[row][i] * source_frame.0[row][j]).sum();
+            let expected = if i == j { 1. } else { 0. };
+            if (dot - expected).abs() > 1e-8 { return Err(Error::Invalid("profile source frame must be rigid")); }
+        }
+    }
+    let (point, x, y, tangent) = rail_profile_frame(rail, position, roll_deg, limits)?;
+    let target = Transform([
+        [x[0], y[0], tangent[0], point[0]],
+        [x[1], y[1], tangent[1], point[1]],
+        [x[2], y[2], tangent[2], point[2]],
+        [0., 0., 0., 1.],
+    ]);
+    let mapping = target.compose(crate::top11::inverse_affine(source_frame)?)?;
+    match crate::top11::bake_geometry(&Geometry::Curve(profile.clone()), mapping, limits)? {
+        Geometry::Curve(curve) => Ok(curve),
+        _ => Err(Error::Invalid("profile curve")),
+    }
+}
+
+pub(crate) fn rail_profile_frame(rail: &Curve, position: f64, roll: f64, limits: &Limits)
+    -> Result<(Point3, Point3, Point3, Point3)> {
+    if !(0.0..=1.0).contains(&position) { return Err(Error::Invalid("profile position 0..1")); }
+    if !roll.is_finite() { return Err(Error::Invalid("profile roll")); }
+    let point = curve_ops::point_at(rail, position, limits)?;
+    let tangent = unit(curve_ops::tangent_at(rail, position, limits)?)?;
+    let reference = if cross(tangent, [0., 0., 1.]).iter().map(|v| v * v).sum::<f64>() > 1.0e-12 {
+        [0., 0., 1.]
+    } else { [0., 1., 0.] };
+    let x = unit(cross(tangent, reference))?;
+    let y = unit(cross(tangent, x))?;
+    let (sin, cos) = roll.to_radians().sin_cos();
+    let x = unit([x[0] * cos + y[0] * sin, x[1] * cos + y[1] * sin, x[2] * cos + y[2] * sin])?;
+    let y = unit(cross(tangent, x))?;
+    Ok((point, x, y, tangent))
+}
+
 impl FeatureProducer for RailProfileProducer {
     fn produce(&self, request: &RebuildRequest) -> Result<Vec<crate::associative::RebuiltOutput>> {
         self.produce_with_limits(request, &Limits::default(), &crate::transaction::Cancellation::default())
@@ -681,7 +767,10 @@ impl FeatureProducer for RailProfileProducer {
         cancel: &crate::transaction::Cancellation) -> Result<Vec<crate::associative::RebuiltOutput>> {
         if cancel.is_canceled() { return Err(Error::Canceled); }
         let output = single_output(request)?;
-        let rail = input_curve(request, "rail")?;
+        let rail_input = request.inputs.iter().find(|input| input.role == "rail")
+            .ok_or(Error::Missing("producer input"))?;
+        let Geometry::Curve(rail) = crate::top11::bake_geometry(&rail_input.entity.geometry,
+            rail_input.entity.placement, limits)? else { return Err(Error::Invalid("producer curve input")); };
         let width = positive_length(request, "width_mm")?;
         let height = positive_length(request, "height_mm")?;
         let corner = request
@@ -698,33 +787,40 @@ impl FeatureProducer for RailProfileProducer {
             Some(_) => return Err(Error::Invalid("profile preset")),
         };
         let position = ratio_parameter(request, "position")?;
-        if !(0.0..=1.0).contains(&position) {
-            return Err(Error::Invalid("profile position 0..1"));
-        }
         let roll = angle_parameter(request, "roll_deg")?;
-        let point = curve_ops::point_at(rail, position, &limits)?;
-        let tangent = curve_ops::tangent_at(rail, position, &limits)?;
-        let reference = if cross(tangent, [0.0, 0.0, 1.0])
-            .iter()
-            .map(|value| value * value)
-            .sum::<f64>()
-            > 1.0e-12
-        {
-            [0.0, 0.0, 1.0]
-        } else {
-            [0.0, 1.0, 0.0]
-        };
-        let x = unit(cross(tangent, reference))?;
-        let y = unit(cross(tangent, x))?;
-        // Roll rotates the section in its own plane. The tangent is the rotation axis, so the
-        // profile stays normal to the rail and only its seam/clocking changes.
-        let (sin, cos) = roll.to_radians().sin_cos();
-        let x = unit([
-            x[0] * cos + y[0] * sin,
-            x[1] * cos + y[1] * sin,
-            x[2] * cos + y[2] * sin,
-        ])?;
-        let y = unit(cross(tangent, x))?;
+        let (point, x, y, _) = rail_profile_frame(&rail, position, roll, limits)?;
+        if let Some(source) = request.inputs.iter().find(|input| input.role == "source_profile") {
+            let Geometry::Curve(profile) = &source.entity.geometry else {
+                return Err(Error::Invalid("profile curve input"));
+            };
+            fn is_linework(curve: &Curve) -> bool {
+                match curve {
+                    Curve::Line { .. } => true,
+                    Curve::Polycurve { segments, .. } => segments.iter().all(is_linework),
+                    _ => false,
+                }
+            }
+            if !is_linework(profile) {
+                return Err(Error::Unsupported("linked profile requires line segments"));
+            }
+            // Source geometry is expressed in its own profile frame. This
+            // keeps the source linked for history while allowing the section
+            // to be resized in its local X/Y axes before placement on the rail.
+            let bounds = crate::utilities::bounds(&source.entity.geometry)
+                .ok_or(Error::Invalid("profile curve bounds"))?;
+            let size = bounds.size();
+            if size[0] <= 1e-9 || size[1] <= 1e-9 || bounds.min[2].abs() > 1e-8 || bounds.max[2].abs() > 1e-8 {
+                return Err(Error::Invalid("profile curve must be planar in its source frame"));
+            }
+            let scaled = crate::top11::bake_geometry(&Geometry::Curve(profile.clone()),
+                Transform::scale([width / size[0], height / size[1], 1.])?, limits)?;
+            let Geometry::Curve(scaled) = scaled else { return Err(Error::Invalid("profile curve")); };
+            let curve = place_profile_curve_on_rail(&scaled, Transform::identity(), &rail, position, roll, limits)?;
+            return Ok(vec![crate::associative::RebuiltOutput {
+                object: output, placement: None, pave_frame: None, gem_record: None,
+                geometry: Geometry::Curve(curve),
+            }]);
+        }
         Ok(vec![crate::associative::RebuiltOutput {
             object: output,
             placement: None,
@@ -1227,6 +1323,7 @@ pub fn reference_registry() -> Result<ProducerRegistry> {
     registry.register(GEM_FLOW_HISTORY_COMMAND, GemFlowCopyProducer)?;
     registry.register(GEM_FLOW_SETTING_HISTORY_COMMAND, GemFlowSettingCopyProducer)?;
     registry.register(crate::gem_placement::GEM_CONTROL_HISTORY_COMMAND, GemControlProducer)?;
+    registry.register(GEM_CONTROL_SETTING_HISTORY_COMMAND, GemControlSettingFollowProducer)?;
     registry.register(crate::gem_pave::PAVE_PRONG_HISTORY_COMMAND, PaveProngFollowProducer)?;
     registry.register(JOIN_HISTORY_COMMAND, JoinHistoryProducer)?;
     registry.register(RING_RAIL_COMMAND, RingRailProducer)?;
@@ -1271,7 +1368,7 @@ pub fn recompute_dependents(
     limits: &Limits,
     cancel: &crate::transaction::Cancellation,
 ) -> Result<Vec<RecomputeOutcome>> {
-    recompute_dependents_for(document, cache, changed, registry, limits, cancel, None, &mut None, &mut None)
+    recompute_dependents_for(document, cache, changed, registry, limits, cancel, None, &BTreeSet::new(), &mut None, &mut None)
 }
 
 fn recompute_dependents_for(
@@ -1282,6 +1379,7 @@ fn recompute_dependents_for(
     limits: &Limits,
     cancel: &crate::transaction::Cancellation,
     only_command: Option<&str>,
+    prepared_recipes: &BTreeSet<crate::identity::HistoryId>,
     admit_snapshot: &mut Option<&mut dyn FnMut(&Document, &crate::history::Recipe) -> Result<()>>,
     candidates: &mut Option<&mut Vec<crate::brep::Brep>>,
 ) -> Result<Vec<RecomputeOutcome>> {
@@ -1305,6 +1403,7 @@ fn recompute_dependents_for(
             return Err(Error::Canceled);
         }
         let recipe = document.history.recipes.get(&id).ok_or(Error::Missing("history recipe"))?;
+        if prepared_recipes.contains(&id) { continue; }
         if recipe.state == crate::history::EvaluationState::Detached
             || !recipe.inputs.iter().any(|input| affected.contains(&input.source.object))
             || !recipe.policy.update
@@ -1374,7 +1473,7 @@ pub(crate) fn join_history_updates_with_admission(
     admit_snapshot: Option<&mut dyn FnMut(&Document, &crate::history::Recipe) -> Result<()>>,
 ) -> Result<Vec<crate::transaction::Mutation>> {
     dependent_history_updates_with_admission(before, candidate, changed, registry, limits, cancel,
-        Some(JOIN_HISTORY_COMMAND), admit_snapshot, None)
+        Some(JOIN_HISTORY_COMMAND), &BTreeSet::new(), admit_snapshot, None)
 }
 
 /// Rebuild an admitted private candidate in dependency order, retaining native
@@ -1387,6 +1486,7 @@ pub(crate) fn dependent_history_updates_with_admission(
     limits: &Limits,
     cancel: &crate::transaction::Cancellation,
     only_command: Option<&str>,
+    prepared_recipes: &BTreeSet<crate::identity::HistoryId>,
     mut admit_snapshot: Option<&mut dyn FnMut(&Document, &crate::history::Recipe) -> Result<()>>,
     mut candidates: Option<&mut Vec<crate::brep::Brep>>,
 ) -> Result<Vec<crate::transaction::Mutation>> {
@@ -1405,7 +1505,7 @@ pub(crate) fn dependent_history_updates_with_admission(
     }
     let mut cache = RecomputeCache::default();
     let outcomes = recompute_dependents_for(candidate, &mut cache, changed, registry, limits, cancel,
-        only_command, &mut admit_snapshot, &mut candidates)?;
+        only_command, prepared_recipes, &mut admit_snapshot, &mut candidates)?;
     let mut recipes = Vec::new();
     let mut published = Vec::new();
     let mut updates = Vec::new();

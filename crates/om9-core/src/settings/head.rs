@@ -611,6 +611,9 @@ pub struct HeadParams {
     pub dome: bool,
     /// Gallery rail drop below the girdle, mm.
     pub rail_drop_mm: f64,
+    /// Separation of successive gallery rails, mm.
+    #[serde(default = "default_rail_step_mm")]
+    pub rail_step_mm: f64,
     /// Radial offset of the rails from the girdle outline, mm.
     pub rail_x_offset_mm: f64,
     /// Radial thickness of the rails, mm.
@@ -642,6 +645,7 @@ impl Default for HeadParams {
             prong_angle_deg: 0.0,
             dome: true,
             rail_drop_mm: 1.4,
+            rail_step_mm: default_rail_step_mm(),
             rail_x_offset_mm: 0.0,
             rail_size_mm: 0.55,
             half_bezel: HalfBezelParams::default(),
@@ -650,6 +654,8 @@ impl Default for HeadParams {
         }
     }
 }
+
+fn default_rail_step_mm() -> f64 { 0.35 }
 
 impl HeadParams {
     pub fn basket(prongs: u8) -> Self {
@@ -714,6 +720,9 @@ impl HeadParams {
         }
         if !self.rail_drop_mm.is_finite() || self.rail_drop_mm < 0.0 {
             return Err(Error::Invalid("head rail drop"));
+        }
+        if !self.rail_step_mm.is_finite() || self.rail_step_mm < 0.0 {
+            return Err(Error::Invalid("head rail step"));
         }
         if !self.rail_x_offset_mm.is_finite() {
             return Err(Error::Invalid("head rail offset"));
@@ -979,7 +988,7 @@ fn build_rails(girdle: &GemGirdle, params: &HeadParams) -> Result<Vec<HeadRail>>
         params.rail_profile_section.as_deref(),
     )?;
     let count = params.rail_count as usize;
-    let step = if count > 1 { 0.35 } else { 0.0 };
+    let step = if count > 1 { params.rail_step_mm } else { 0.0 };
     let mut rails = Vec::with_capacity(count);
     for index in 0..count {
         let drop = params.rail_drop_mm + index as f64 * step;

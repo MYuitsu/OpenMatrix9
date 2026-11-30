@@ -111,12 +111,14 @@ pub fn handles(feature: &str) -> bool {
 pub fn command_name(text: &str) -> Option<&'static str> {
     match text.trim().to_ascii_lowercase().as_str() {
         "gvbuildergemloader" | "gvloader" | "gemloader" | "gem loader" | "loadgem" | "gem" => Some(LOADER),
-        "gvemerald" | "emeraldbuilder" | "emerald builder" => Some(EMERALD),
+        "gvemerald" | "builderemerald" | "emeraldbuilder" | "emerald builder" => Some(EMERALD),
         "gvbaguette" | "baguettebuilder" | "baguette builder" => Some(BAGUETTE),
         "gvgempositioner" | "gempositioner" | "gem positioner" | "positiongem" => Some(POSITIONER),
         "gvcustomgem" | "customgem" | "custom gem" | "customgembuilder" => Some(CUSTOM),
         "gemproperties" | "gem properties" => Some(PROPERTIES),
-        _ => None,
+        _ => [LOADER, PALETTE_LOADER, EMERALD, PALETTE_EMERALD, BAGUETTE,
+            "BuilderBaguette", POSITIONER, PALETTE_POSITIONER, CUSTOM, PROPERTIES]
+            .into_iter().find(|feature| feature.eq_ignore_ascii_case(text.trim())),
     }
 }
 
@@ -605,6 +607,35 @@ impl GemPropertiesEditor {
 }
 
 impl Controller {
+    /// Route Matrix aliases and option macros to the same gem builder as the menu.
+    pub(super) fn dispatch_shared_gem_basic(&mut self, input: &str) -> Option<Result<()>> {
+        let text = input.trim().trim_start_matches('_');
+        if let Some(feature) = command_name(text) { return Some(self.dispatch_gem(feature)); }
+        let mut tokens = text.split_whitespace();
+        let feature = command_name(tokens.next()?.trim_start_matches('_'))?;
+        let tokens: Vec<_> = tokens.collect();
+        Some((|| {
+            if feature == PROPERTIES { return Err(Error::Invalid("gem properties macro option")); }
+            for (index, token) in tokens.iter().enumerate() {
+                if ["enter", "apply", "cancel", "esc", "exit"].iter().any(|word|
+                    token.trim_start_matches('_').eq_ignore_ascii_case(word)) && index + 1 != tokens.len() {
+                    return Err(Error::Invalid("gem macro command must be last"));
+                }
+            }
+            self.dispatch_gem(feature)?;
+            for token in tokens {
+                let token = token.trim_start_matches('_');
+                let option = token.split_once('=').map_or_else(|| token.to_owned(),
+                    |(key, value)| format!("{key}={}", value.trim_start_matches('_')));
+                if let Err(error) = self.gem_text(&option).unwrap_or(Err(Error::Invalid("gem macro option"))) {
+                    self.gem_cancel();
+                    return Err(error);
+                }
+            }
+            Ok(())
+        })())
+    }
+
     /// Open the loader, a builder or the positioner. The caller has already checked
     /// `availability`; this method does the selection and transaction work.
     pub fn dispatch_gem(&mut self, feature: &str) -> Result<()> {

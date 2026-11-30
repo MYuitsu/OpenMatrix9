@@ -17,6 +17,8 @@ use std::{
 pub mod dialog_probe;
 #[cfg(windows)]
 pub mod file_dialog;
+#[cfg(windows)]
+pub mod print_image;
 #[cfg(target_os = "macos")]
 #[path = "file_dialog_macos.rs"]
 pub mod file_dialog;

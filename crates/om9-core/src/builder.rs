@@ -396,6 +396,7 @@ pub struct BuilderSession {
     output: ObjectId,
     recipe: HistoryId,
     inputs: Vec<(String, ObjectId)>,
+    pending_profile: Option<Entity>,
     fields: Vec<BuilderField>,
     preview: Option<BuilderPreview>,
     preview_document: Option<PreviewDocument>,
@@ -429,7 +430,20 @@ impl BuilderSession {
     /// Start one builder. `selection` must hold the curves the mode consumes, in command
     /// order; a wrong count or a non-curve selection is refused before a field is shown.
     pub fn new(kind: BuilderKind, document: &Document, selection: &[ObjectId]) -> Result<Self> {
-        let roles = kind.input_roles();
+        Self::new_with_pending(kind, document, selection, None)
+    }
+
+    /// Start a rail profile with a source that will be inserted only on Apply.
+    pub fn new_with_pending_profile(document: &Document, rail: ObjectId, profile: Entity) -> Result<Self> {
+        if document.entities.contains_key(&profile.id) { return Err(Error::Invalid("pending profile identity")); }
+        let profile_id = profile.id;
+        Self::new_with_pending(BuilderKind::RailProfile, document, &[rail, profile_id], Some(profile))
+    }
+
+    fn new_with_pending(kind: BuilderKind, document: &Document, selection: &[ObjectId], pending_profile: Option<Entity>) -> Result<Self> {
+        let roles: &[&str] = if kind == BuilderKind::RailProfile && selection.len() == 2 {
+            &["rail", "source_profile"]
+        } else { kind.input_roles() };
         if selection.len() != roles.len() {
             return Err(Error::Invalid("builder selection count"));
         }
@@ -438,13 +452,14 @@ impl BuilderSession {
             let entity = document
                 .entities
                 .get(object)
+                .or_else(|| pending_profile.as_ref().filter(|profile| profile.id == *object))
                 .ok_or(Error::Missing("builder input"))?;
             if entity.geometry.kind() != kind.input_kind() {
                 return Err(Error::Invalid("builder input kind"));
             }
             inputs.push(((*role).to_string(), *object));
         }
-        let (fields, label) = match kind {
+        let (mut fields, label) = match kind {
             BuilderKind::RingRail => (
                 vec![
                     BuilderField { name: "diameter_mm", label: "Diameter",
@@ -552,12 +567,27 @@ impl BuilderSession {
             | BuilderKind::RaisedBand
             | BuilderKind::AwardRing => (ring_fields(kind)?, kind.title().to_string()),
         };
+        if kind == BuilderKind::RailProfile && selection.len() == 2 {
+            let source = document.entities.get(&selection[1])
+                .or_else(|| pending_profile.as_ref().filter(|profile| profile.id == selection[1]))
+                .ok_or(Error::Missing("profile input"))?;
+            let size = crate::utilities::bounds(&source.geometry).ok_or(Error::Invalid("profile curve bounds"))?.size();
+            for (name, value) in [("width_mm", size[0]), ("height_mm", size[1])] {
+                let field = fields.iter_mut().find(|field| field.name == name).ok_or(Error::Missing("profile size"))?;
+                field.value = Value::length(crate::units::LengthMm::try_new(value)?);
+                field.domain = OptionDomain::Number { dimension: Dimension::Length,
+                    min: Some(0.01), min_inclusive: true, max: Some(100.), step: None };
+            }
+            // Presets and rounded corners do not describe an existing profile.
+            fields.retain(|field| field.name != "preset" && field.name != "corner_mm");
+        }
         let session = Self {
             kind,
             label,
             output: ObjectId::new(),
             recipe: HistoryId::new(),
             inputs,
+            pending_profile,
             fields,
             preview: None,
             preview_document: None,
@@ -589,6 +619,7 @@ impl BuilderSession {
     pub fn inputs(&self) -> &[(String, ObjectId)] {
         &self.inputs
     }
+    pub fn pending_profile(&self) -> Option<&Entity> { self.pending_profile.as_ref() }
     pub fn output(&self) -> ObjectId {
         self.output
     }
@@ -607,6 +638,10 @@ impl BuilderSession {
     /// change the physical size, frame or model units of a saved Ring Rail.
     pub fn from_history(kind: BuilderKind, document: &Document, object: ObjectId, recipe: &Recipe) -> Result<Self> {
         if !recipe.command.eq_ignore_ascii_case(kind.command()) || !recipe.outputs.contains(&object) { return Err(Error::Invalid("builder history owner")); }
+        if kind == BuilderKind::RailProfile && recipe.inputs.len() == 2
+            && (recipe.inputs[0].role != "rail" || recipe.inputs[1].role != "source_profile") {
+            return Err(Error::Invalid("linked profile history inputs"));
+        }
         let inputs: Vec<_> = recipe.inputs.iter().map(|binding| binding.source.object).collect();
         let mut session = Self::new(kind, document, &inputs)?;
         if kind == BuilderKind::RingRail {
@@ -682,10 +717,14 @@ impl BuilderSession {
         document.entities.get(&self.output).is_none_or(|entity|
             document.permissions_for_entity(entity, false).is_ok_and(|permissions| permissions.editable))
         && document.history.recipes.get(&self.recipe).is_none_or(|recipe| !recipe.policy.lock)
-        && self.inputs.iter().all(|(_, object)| {
-            document.entities.get(object).is_some_and(|entity| {
+        && self.inputs.iter().all(|(role, object)| {
+            document.entities.get(object).or_else(|| self.pending_profile.as_ref().filter(|entity| entity.id == *object)).is_some_and(|entity| {
+                // The profile is a read-only source; a hidden source created
+                // by the placer must not make the output itself uneditable.
+                let mut attrs = entity.attributes.clone();
+                if role == "source_profile" { attrs.hidden = false; attrs.visible = true; }
                 document
-                    .permissions_for_entity(entity, false)
+                    .permissions_for_attributes(&attrs, false)
                     .is_ok_and(|permissions| permissions.editable)
             })
         })
@@ -882,7 +921,10 @@ impl BuilderSession {
         let mut reset = if let Some(recipe) = document.history.recipes.get(&self.recipe) {
             Self::from_history(self.kind, document, self.output, recipe)?
         } else {
-            let mut fresh = Self::new(self.kind, document, selection)?;
+            let mut fresh = if let Some(profile) = self.pending_profile.clone() {
+                let rail = self.inputs.first().ok_or(Error::Missing("profile rail"))?.1;
+                Self::new_with_pending_profile(document, rail, profile)?
+            } else { Self::new(self.kind, document, selection)? };
             fresh.output = self.output;
             fresh.recipe = self.recipe;
             fresh.rail_frame = self.rail_frame;
@@ -995,6 +1037,7 @@ impl BuilderSession {
             let entity = document
                 .entities
                 .get(object)
+                .or_else(|| self.pending_profile.as_ref().filter(|profile| profile.id == *object))
                 .ok_or(Error::Missing("builder input"))?;
             inputs.push(crate::associative::InputSnapshot {
                 role: role.clone(),
@@ -1063,7 +1106,7 @@ impl BuilderSession {
         // A read-only input (locked layer or locked object) paints no handle: the builder
         // must not offer a drag that the document would refuse (`OM9-L3-03-11-005`).
         let handles = if self.editable(document) {
-            self.handles(&output.geometry)?
+            self.handles(&output.geometry, document)?
         } else {
             Vec::new()
         };
@@ -1132,7 +1175,12 @@ impl BuilderSession {
             .map(|(role, object)| {
                 Ok(SourceBinding {
                     role: role.clone(),
-                    source: document.stamp(*object)?,
+                    source: if let Some(profile) = self.pending_profile.as_ref().filter(|profile| profile.id == *object) {
+                        crate::identity::SourceStamp { document: document.id, document_epoch: document.epoch,
+                            session_generation: document.session_generation, owner_session: document.owner_session,
+                            context_revision: document.context_revision, object: profile.id, generation: profile.generation,
+                            geometry_revision: profile.geometry_revision, attributes_revision: profile.attributes_revision }
+                    } else { document.stamp(*object)? },
                     selection: Selection::Whole,
                 })
             })
@@ -1321,7 +1369,7 @@ impl BuilderSession {
 
     /// Handle positions come from the preview geometry, not from a second copy of the
     /// parameters: a panel edit and a drag therefore paint the same point.
-    fn handles(&self, geometry: &Geometry) -> Result<Vec<BuilderHandle>> {
+    fn handles(&self, geometry: &Geometry, document: &Document) -> Result<Vec<BuilderHandle>> {
         let mut handles = Vec::new();
         match self.kind {
             BuilderKind::RingRail => {
@@ -1345,6 +1393,49 @@ impl BuilderSession {
                 });
             }
             BuilderKind::RailProfile => {
+                if self.inputs.iter().any(|(role, _)| role == "source_profile") {
+                    let rail_id = self.inputs.iter().find(|(role, _)| role == "rail")
+                        .map(|(_, id)| *id).ok_or(Error::Missing("profile rail"))?;
+                    let rail_entity = document.entities.get(&rail_id).ok_or(Error::Missing("profile rail"))?;
+                    let Geometry::Curve(rail) = crate::top11::bake_geometry(&rail_entity.geometry, rail_entity.placement, &Limits::default())?
+                        else { return Err(Error::Invalid("profile rail")); };
+                    let source_id = self.inputs.iter().find(|(role, _)| role == "source_profile")
+                        .map(|(_, id)| *id).ok_or(Error::Missing("profile source"))?;
+                    let source = document.entities.get(&source_id)
+                        .or_else(|| self.pending_profile.as_ref().filter(|entity| entity.id == source_id))
+                        .ok_or(Error::Missing("profile source"))?;
+                    let bounds = crate::utilities::bounds(&source.geometry).ok_or(Error::Invalid("profile bounds"))?;
+                    let size = bounds.size();
+                    let width = self.field("width_mm").and_then(BuilderField::numeric).ok_or(Error::Missing("builder width"))?;
+                    let height = self.field("height_mm").and_then(BuilderField::numeric).ok_or(Error::Missing("builder height"))?;
+                    let position = self.field("position").and_then(BuilderField::numeric).ok_or(Error::Missing("profile position"))?;
+                    let roll = self.field("roll_deg").and_then(BuilderField::numeric).ok_or(Error::Missing("profile roll"))?;
+                    let (origin, x, y, tangent) = crate::producers::rail_profile_frame(&rail, position, roll, &Limits::default())?;
+                    let speed = crate::curve_ops::derivative_at(&rail, position, &Limits::default())?
+                        .iter().map(|v| v * v).sum::<f64>().sqrt();
+                    if !speed.is_finite() || speed <= 1e-12 { return Err(Error::Invalid("profile rail tangent")); }
+                    let local = bounds.center();
+                    let center = std::array::from_fn(|i| origin[i] + x[i] * local[0] * width / size[0]
+                        + y[i] * local[1] * height / size[1]);
+                    // Resizing scales about the profile origin, which need not
+                    // coincide with the bounds center. Use the farther edge so
+                    // its screen movement remains proportional to the field.
+                    let x_edge = if bounds.max[0].abs() >= bounds.min[0].abs() { bounds.max[0] } else { bounds.min[0] };
+                    let y_edge = if bounds.max[1].abs() >= bounds.min[1].abs() { bounds.max[1] } else { bounds.min[1] };
+                    let x_sign = x_edge.signum();
+                    let y_sign = y_edge.signum();
+                    let x_axis = x.map(|v| v * x_sign);
+                    let y_axis = y.map(|v| v * y_sign);
+                    for (name, field, value, axis, distance, min, max, scale) in [
+                        ("width", "width_mm", width, x_axis, width * 0.5, 0.01, 100., size[0] / x_edge.abs()),
+                        ("height", "height_mm", height, y_axis, height * 0.5, 0.01, 100., size[1] / y_edge.abs()),
+                        ("position", "position", position, tangent, 0., 0., 1., 1. / speed),
+                    ] {
+                        handles.push(BuilderHandle { name, field, label: match name { "width" => "Width", "height" => "Height", _ => "Position" },
+                            position: offset(center, axis, distance), axis, value, min, max, scale });
+                    }
+                    return Ok(handles);
+                }
                 let width = self
                     .field("width_mm")
                     .and_then(BuilderField::numeric)

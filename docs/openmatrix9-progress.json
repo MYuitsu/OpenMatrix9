@@ -1,4 +1,423 @@
 {
+  "matrix_prong_style_inspection_2026_11_29": {
+    "stage": "native-mapping",
+    "feature_ids": ["OM9-L3-04-13-005"],
+    "status": "partial",
+    "scope": "Inspect Prong parameters, display a one-gem layout and local NURBS surface, preview/apply four sampled prongs to a verified round procedural mesh or B-rep gem, Match the linked feature and save/load its user-created .om9s recipe.",
+    "evidence": "ref/matrix/analysis/matrix90/2026-11-29-prong-style-native.md",
+    "tests": "Focused synthetic app fixture passed mesh apply, save/reopen, Match, .om9s Save/Load, stale-file rejection and Undo on a smaller gem, plus refusal of a moved source prong. A Loader B-rep apply/Undo fixture passed before Match. Exchange fixture checks section arithmetic and boundary evaluations.",
+    "uncertainties": "Committed prongs are sampled approximations. Tilt has one synthetic fixture but native-frame parity, interpolated styles and B-rep Match/Save replay remain unverified; multi-gem layout, desktop and Matrix comparison remain open.",
+    "next_document": "ref/matrix/analysis/matrix90/2026-11-29-prong-style-native.md",
+    "next_action": "Validate B-rep replay, tilt and the native gem-frame transform; implement interpolated and multi-gem styles against local Matrix output."
+  },
+  "matrix_bezel_outer_face_preview_2026_11_29": {
+    "stage": "feature-port",
+    "feature_ids": ["OM9-L3-04-13-005"],
+    "status": "partial",
+    "scope": "Reconstruct a cached outer-face thumbnail and stage a sampled non-Boolean mode-zero Bezel for round gems from local .mss or converted .om9s; persist its recipe for Match and user-created .om9s Save/Load.",
+    "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
+    "tests": "Targeted local Flat Small fixture matches five samples per stored rail within 1e-7 mm; another checks identical .mss/.om9s grids, stale-file rejection, apply, save/reopen, Match and .om9s Save/Load onto a smaller round gem and Undo.",
+    "uncertainties": "One archived style has been checked; a sampled closed mesh can now be applied to round gems in the non-Boolean mode-zero case. Exact Matrix geometry, booleans, other modes, fancy gems and desktop appearance remain open.",
+    "next_document": "ref/matrix/analysis/matrix90/2026-11-29-bezel-style-native.md",
+    "next_action": "Verify exact section, rail and face mapping against Matrix output; implement remaining Bezel modes and style families before final acceptance and recording."
+  },
+  "matrix_bezel_radial_surface_2026_11_29": {
+    "stage": "feature-port",
+    "feature_ids": ["OM9-L3-04-13-005"],
+    "status": "partial",
+    "scope": "Implemented the recovered radial tensor-product NURBS operation for already transformed Bezel section and outline curves.",
+    "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
+    "tests": "One focused rational curve surface fixture passed; control-point weighting and knot copy were traced in the installed native module.",
+    "uncertainties": "The operation creates one face only. Section endpoint mapping, target replacement, other faces, cap, Boolean and Matrix comparison remain open; converted styles are still inspection-only.",
+    "next_document": "ref/matrix/analysis/matrix90/2026-11-29-bezel-style-native.md",
+    "next_action": "Trace endpoint mapping and complete the mode-zero surface assembly, then connect converted styles and perform end-of-plan validation."
+  },
+  "gem_reporter_mesh_volume_2026_11_29": {
+    "stage": "feature-port",
+    "feature_ids": ["OM9-L3-04-13-008"],
+    "status": "partial",
+    "scope": "Reporter uses actual closed mesh volume for mesh occurrences and labels procedural fallback and record-derived dimensions.",
+    "evidence": "docs/validation/2026-11-28-gem-command-batch.md#gem-reporter-mesh-volume-follow-up",
+    "tests": "A targeted modified-mesh regression and 14 report-filtered app tests passed; full acceptance intentionally deferred to the end of the plan.",
+    "uncertainties": "Nonuniform occurrence transforms, orientation defects, actual B-rep volume, desktop and Matrix comparison remain unverified.",
+    "next_document": "docs/validation/2026-11-28-gem-command-batch.md",
+    "next_action": "Prioritize style implementation; validate the whole Gems plan together afterwards."
+  },
+  "matrix_bezel_mode_zero_controls_2026_11_29": {
+    "stage": "feature-port",
+    "feature_ids": ["OM9-L3-04-13-005"],
+    "status": "partial",
+    "scope": "The Matrix style reader computes seven recovered Bezel mode-zero intermediate pairs from an explicit or archived profile start reference.",
+    "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
+    "tests": "One focused synthetic arithmetic fixture passed; native dispatch and BezelProfile field association were verified by bounded disassembly.",
+    "uncertainties": "These pairs are not finished geometry; target profile replacement, topology, other modes and Matrix comparison are not verified. Converted styles remain inspection-only.",
+    "next_document": "ref/matrix/analysis/matrix90/2026-11-29-bezel-style-native.md",
+    "next_action": "Prioritize tracing the target curve and final mode-zero geometry; then implement applicable imported styles and perform the end-of-plan test and recording."
+  },
+  "gem_reporter_depth_2026_11_29": {
+    "stage": "feature-port",
+    "feature_ids": ["OM9-L3-04-13-008"],
+    "status": "partial",
+    "scope": "Gem Reporter separates stones with equal girdles and different total depths and reports all three dimensions.",
+    "evidence": "docs/validation/2026-11-28-gem-command-batch.md#gem-reporter-depth-grouping",
+    "tests": "16 core Gem Edits tests and 72 default-feature app Gem Edits tests passed; three app tests ignored. The regression checks display text and JSON export without mutating the document.",
+    "uncertainties": "Mass remains based on procedural GemSpec rather than arbitrary edited geometry; nonuniform instance scaling, desktop and Matrix parity are unverified.",
+    "next_document": "docs/validation/2026-11-28-gem-command-batch.md",
+    "next_action": "Continue full Gems implementation, Matrix style compatibility, desktop validation and combined recording."
+  },
+  "pave_seam_roundoff_2026_11_29": {
+    "stage": "feature-port",
+    "feature_ids": ["OM9-L3-04-12-001", "OM9-L3-04-12-002"],
+    "status": "partial",
+    "scope": "Canonicalize generated lattice stations near a closed seam only when a source-surface witness confirms the points agree within 1e-9 mm.",
+    "evidence": "docs/validation/2026-11-27-pave-selection.md#pavé-relaxation-direction",
+    "tests": "Core fixtures cover machine-roundoff seam duplication and a UV domain shifted by 1,000,000 with physically distinct nearby points; 21 core Pavé tests passed. Auto/Manual fixture checks preview and mesh Apply/Undo.",
+    "uncertainties": "Only a narrow numeric neighborhood is canonicalized; general deduplication, physical girdle clearance, other closed sources, desktop and Matrix behavior remain open.",
+    "next_document": "docs/validation/2026-11-27-pave-selection.md",
+    "next_action": "Continue full Gems implementation, Matrix style compatibility, desktop validation and combined recording."
+  },
+  "pave_closed_seam_margin_2026_11_29": {
+    "stage": "feature-port",
+    "feature_ids": ["OM9-L3-04-12-001", "OM9-L3-04-12-002"],
+    "status": "partial",
+    "scope": "Geometrically closed axes no longer impose source-domain margin or edge taper at their seam; exact coincident generated seam stations are merged and valid seam centres on full rectangular trims survive preview and Refresh.",
+    "evidence": "docs/validation/2026-11-27-pave-selection.md#pavé-relaxation-direction",
+    "tests": "20 core Pavé tests passed; app targets passed 52 Pavé and 213 Gem Placement tests, with six ignored. Fixtures cover seam margin, sizing, exact duplicates, trimmed seam preview/Refresh and a hole touching the seam.",
+    "uncertainties": "Near-seam deduplication under tolerance, arbitrary trimmed closed surfaces, physical girdle gaps, desktop, GPU and Matrix behavior remain open.",
+    "next_document": "docs/validation/2026-11-27-pave-selection.md",
+    "next_action": "Continue full Gems implementation, Matrix style compatibility, desktop validation and combined recording."
+  },
+  "pave_relax_closed_seam_2026_11_29": {
+    "stage": "feature-port",
+    "feature_ids": ["OM9-L3-04-12-001", "OM9-L3-04-12-002"],
+    "status": "partial",
+    "scope": "Relaxation compares the short UV displacement on geometrically closed axes and wraps moved candidates to the source domain.",
+    "evidence": "docs/validation/2026-11-27-pave-selection.md#pavé-relaxation-direction",
+    "tests": "The core cylinder regression failed before and now passes, including a coordinate pushed across the seam; 18 core Pavé tests passed. Auto/Manual app fixtures compare preview, mesh commit and Undo.",
+    "uncertainties": "Local UV metric does not prove physical girdle clearance; seam margin, locked seed conflicts, arbitrary closed trims, desktop and Matrix behavior remain open.",
+    "next_document": "docs/validation/2026-11-27-pave-selection.md",
+    "next_action": "Continue full Gems implementation, Matrix style compatibility, desktop validation and combined recording."
+  },
+  "pave_relax_direction_2026_11_29": {
+    "stage": "feature-port",
+    "feature_ids": ["OM9-L3-04-12-001", "OM9-L3-04-12-002"],
+    "status": "partial",
+    "scope": "Correct the direction of UV relaxation, keep explicit seed UVs fixed and reapply user-selected edge clipping after moving free stations.",
+    "evidence": "docs/validation/2026-11-27-pave-selection.md#pavé-relaxation-direction",
+    "tests": "A failing-before core fixture verifies near and coincident centres, and 17 core Pavé tests pass. An Auto/Manual app fixture verifies preview positions, mesh Apply and Undo.",
+    "uncertainties": "The iterative UV approximation does not guarantee physical clearance for all surfaces, boundaries, locked seeds or seams; desktop, GPU and Matrix equivalence remain unverified.",
+    "next_document": "docs/validation/2026-11-27-pave-selection.md",
+    "next_action": "Continue full Gems implementation, Matrix style compatibility, desktop validation and combined recording."
+  },
+  "pave_flow_closed_surface_seam_2026_11_29": {
+    "stage": "feature-port",
+    "feature_ids": ["OM9-L3-04-12-001", "OM9-L3-04-12-002", "OM9-L3-04-10-009"],
+    "status": "partial",
+    "scope": "The closest-surface solver refines both coincident seam sides; sampled Pavé and Flow footprints unwrap closed axes for full rectangular outer trims and check shifted holes.",
+    "evidence": "docs/validation/2026-11-27-pave-selection.md#sampled-curved-trim-footprints",
+    "tests": "Core curve-surface target passed 35 tests, placement core 42; cylinder fixtures exercise clear stones and holes across the seam for Auto/Manual Pavé and linked/unlinked Flow.",
+    "uncertainties": "Local sampled projection is not a continuous/global proof; nonrectangular periodic trims, other geometry, desktop, GPU and Matrix equivalence remain open.",
+    "next_document": "docs/validation/2026-11-27-pave-selection.md",
+    "next_action": "Continue full Gems implementation, Matrix style compatibility, desktop validation and combined recording."
+  },
+  "matrix_bezel_dome_native_2026_11_29": {
+    "stage": "native-mapping",
+    "feature_ids": ["OM9-L3-04-13-005"],
+    "status": "partial",
+    "scope": "A bounded trace maps the BezelDomeHeight field and identifies a native midpoint-plus-Z intermediate and point/vector construction helpers.",
+    "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
+    "tests": "Static disassembly, imported symbol and module SHA-256 checks; no native execution or geometry comparison.",
+    "uncertainties": "The constructed objects' consumer, final geometry and reference transform remain unverified; Matrix .mss application is still inspection-only.",
+    "next_document": "ref/matrix/analysis/matrix90/2026-11-29-bezel-style-native.md",
+    "next_action": "Trace the native object consumers and compare locally authored Matrix output before enabling .mss geometry application."
+  },
+  "pave_curved_sampled_trim_2026_11_29": {
+    "stage": "feature-port",
+    "feature_ids": ["OM9-L3-04-12-001", "OM9-L3-04-12-002", "OM9-L3-04-10-009"],
+    "status": "partial",
+    "scope": "Non-periodic curved NURBS use local sampled girdle projection for Pavé and rigid Gem Flow trim checks.",
+    "evidence": "docs/validation/2026-11-27-pave-selection.md#sampled-curved-trim-footprints",
+    "tests": "Cylinder fixtures cover Auto and Manual preview, mesh Apply/Undo, Refresh conflict after a hole is added, and rigid Flow of linked and standalone gems.",
+    "uncertainties": "Local sampled projections do not certify continuous containment, periodic seams, global closest points, B-rep, desktop, GPU or Matrix equivalence.",
+    "next_document": "docs/validation/2026-11-27-pave-selection.md",
+    "next_action": "Continue full Gems geometry, Matrix style compatibility, desktop validation and combined recording."
+  },
+  "gem_curve_circle_chord_clearance_2026_11_29": {
+    "stage": "feature-port",
+    "feature_ids": ["OM9-L3-04-10-001"],
+    "status": "partial",
+    "scope": "Full horizontal circular paths with equal unprofiled round gems use chord-based nominal girdle clearance for the three fit modes; station quotas use the resulting count.",
+    "evidence": "docs/validation/2026-11-22-gem-placement.md",
+    "tests": "42 core placement tests passed; the app fixture covers preview, commit, save/reopen, F6 dispatch, Undo/Redo and Refresh on an unchanged source.",
+    "uncertainties": "The ideal disk is conservative for faceted stones; other shapes, partial or general curves, varying offsets, source edits, desktop and Matrix equivalence remain open.",
+    "next_document": "docs/validation/2026-11-22-gem-placement.md",
+    "next_action": "Continue the full 35-command Gems implementation, Matrix style compatibility, desktop validation and combined recording."
+  },
+  "pave_shifted_uv_domain_2026_11_29": {
+    "stage": "feature-port",
+    "feature_ids": ["OM9-L3-04-12-001", "OM9-L3-04-12-002"],
+    "status": "partial",
+    "scope": "Auto/Manual Pavé start at the selected surface UV midpoint and use numerically scaled planar trim segment checks.",
+    "evidence": "docs/validation/2026-11-27-pave-selection.md",
+    "tests": "Default OCCT Pavé panel target passed 46 tests; separate ±1,000,000 UV-origin fixture covers both selection routes, mesh commit/Undo and Auto save/reopen. Reset and source reselection are covered.",
+    "uncertainties": "Curved footprints, arbitrary reparameterizations, exact trim boundaries, desktop and Matrix equivalence remain open.",
+    "next_document": "docs/validation/2026-11-27-pave-selection.md",
+    "next_action": "Continue curved and trimmed surface geometry, full Gems acceptance, Matrix style geometry and recording."
+  },
+  "gem_curve_center_step_seam_2026_11_29": {
+    "stage": "feature-port",
+    "feature_ids": ["OM9-L3-04-10-001"],
+    "status": "partial",
+    "scope": "Closed-curve center-step placement retains a distinct partial-range endpoint and checks seam overlap using arc-distance footprints.",
+    "evidence": "docs/validation/2026-11-22-gem-placement.md",
+    "tests": "Two failing-before core regressions now pass; 40 core tests and 211 app Gem Placement tests passed with six app tests ignored. A command fixture verifies preview, linked commit, Undo and refusal preserving the prior preview.",
+    "uncertainties": "The conservative arc-distance footprint is not a 3D clearance proof; fitted modes, desktop and Matrix equivalence remain open.",
+    "next_document": "docs/validation/2026-11-22-gem-placement.md",
+    "next_action": "Continue geometry clearance and remaining Gems acceptance, Matrix style mapping and combined recording."
+  },
+  "gem_follow_z_focus_2026_11_29": {
+    "stage": "ui-viewports",
+    "feature_ids": ["OM9-L3-04-10-008"],
+    "status": "partial",
+    "scope": "Gem Follow cycles its four North directions through repeated viewport Z presses without returning focus to CMD.",
+    "evidence": "docs/validation/2026-11-28-gem-follow.md",
+    "tests": "The four-press egui replay fails without the fix and passes with it; a fifth press and CMD-focus check also pass. Ten gem_follow integration tests passed.",
+    "uncertainties": "Windows physical keyboard, repeat behavior, GPU and Matrix comparison remain unverified.",
+    "next_document": "docs/validation/2026-11-28-gem-follow.md",
+    "next_action": "Continue full Gems implementation and acceptance, Matrix style mapping and combined recording."
+  },
+  "gem_surface_shortcut_focus_2026_11_29": {
+    "stage": "ui-viewports",
+    "feature_ids": ["OM9-L3-04-10-007"],
+    "status": "partial",
+    "scope": "Gem viewport clicks and Surface shortcuts retain viewport focus after feedback, and shortcuts consume their matching text events.",
+    "evidence": "docs/validation/2026-11-22-gem-placement.md",
+    "tests": "Headless egui checks six keys, focused CMD, viewport face and point clicks. Windows SendInput checks A/D, W/S, Q/E, Apply and Undo on a box face; both test instances closed. Full Gem Placement passed 210 tests with six ignored.",
+    "uncertainties": "Physical keyboard, key repeat, other editors, curved surfaces and Matrix parity remain unverified. The default-feature app lib test target currently fails compilation in other B-rep unit tests.",
+    "next_document": "docs/validation/2026-11-22-gem-placement.md",
+    "next_action": "Continue full Gems acceptance, Matrix style geometry and recording."
+  },
+  "matrix_bezel_native_consumer_2026_11_29": {
+    "stage": "native-mapping",
+    "feature_ids": ["OM9-L3-04-13-005"],
+    "status": "partial",
+    "scope": "RTTI and bounded x64 disassembly identify the native Bezel style field consumer and reconstruct seven intermediate mode-zero control pairs.",
+    "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
+    "tests": "Static export, vtable, string, import and double-constant checks against the hashed local Matrix module; no native execution.",
+    "uncertainties": "Reference curve frame, control-pair use, active-object association, remaining geometry and Matrix parity remain unverified; .mss settings remain inspection-only.",
+    "next_document": "ref/matrix/analysis/matrix90/2026-11-29-bezel-style-native.md",
+    "next_action": "Trace Bezel geometry branches and compare a locally authored Matrix result before implementing a field-to-solver mapping."
+  },
+  "gem_saved_setting_symbols_2026_11_29": {
+    "stage": "ui-menu",
+    "feature_ids": ["OM9-L3-04-13-005"],
+    "status": "partial",
+    "scope": "Saved setting style thumbnails carry type symbols, with actual geometry preview after selection.",
+    "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
+    "tests": "A headless egui pointer fixture checks the Bezel symbol, image selection and staged setting geometry; Gem Edits passed 71 tests with three ignored. Public source audit and diff check passed.",
+    "uncertainties": "Symbols are schematic; desktop appearance, other setting symbols and Matrix style geometry remain unverified.",
+    "next_document": "docs/validation/2026-11-27-matrix-style-archive.md",
+    "next_action": "Verify desktop presentation and continue Matrix style mapping and full Gems acceptance and recording."
+  },
+  "gem_save_store_refresh_2026_11_29": {
+    "stage": "feature-port",
+    "feature_ids": ["OM9-L3-04-13-004"],
+    "status": "partial",
+    "scope": "Save Style refuses a destination store changed since preview and allows a refreshed preview to replace it knowingly.",
+    "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
+    "tests": "Two-controller destination change, refusal and refreshed save passed; Gem Edits passed 70 tests with three ignored.",
+    "uncertainties": "Decoded-state check is not an atomic compare-and-swap; desktop feedback, other operating systems and Matrix geometry remain unverified.",
+    "next_document": "docs/validation/2026-11-27-matrix-style-archive.md",
+    "next_action": "Continue Matrix style geometry mapping and full Gems command acceptance and recording."
+  },
+  "gem_load_legacy_picker_2026_11_29": {
+    "stage": "ui-menu",
+    "feature_ids": ["OM9-L3-04-13-005"],
+    "status": "partial",
+    "scope": "Load Style picker filters include legacy OM9 JSON stores and the controller validates the selected store before accepting it.",
+    "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
+    "tests": "Gem Edits 69 passed and three ignored; targeted fixture checks a selected legacy store, Apply and Undo, plus invalid JSON preserving the prior session. Windows desktop picker, preview, Apply and Undo visually passed; test instance closed. Public source audit and diff check passed.",
+    "uncertainties": "Linux and macOS native picker interactions remain untested; Matrix style geometry remains unverified.",
+    "next_document": "docs/validation/2026-11-27-matrix-style-archive.md",
+    "next_action": "Continue tracing Matrix style geometry and complete Gems acceptance and recording."
+  },
+  "gem_load_legacy_file_first_2026_11_29": {
+    "stage": "feature-port",
+    "feature_ids": ["OM9-L3-04-13-005"],
+    "status": "partial",
+    "scope": "Load Style populates an explicitly selected legacy OM9 JSON store when the target gem is picked after the file.",
+    "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
+    "tests": "Gem Edits 69 passed and three ignored; authored legacy store fixture checks choices, 4 mm to 6 mm Apply and Undo. Public source audit and diff check passed.",
+    "uncertainties": "Desktop picker route, other style families and Matrix style geometry remain unverified.",
+    "next_document": "docs/validation/2026-11-27-matrix-style-archive.md",
+    "next_action": "Continue tracing Matrix style geometry, remaining Gems command acceptance and the combined recording."
+  },
+  "gem_load_style_short_panel_2026_11_29": {
+    "stage": "ui-menu",
+    "feature_ids": ["OM9-L3-04-13-005"],
+    "status": "partial",
+    "scope": "Load Style places Browse, Apply and Cancel ahead of the presets and disables Apply without a preview.",
+    "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
+    "tests": "Gem Edits 68 passed and three ignored; a 360 x 320 egui fixture checks visibility, disabled Apply, preset Apply and Undo. Windows floating panel visibly exposed the controls, previewed and applied an OM9 Bezel preset and removed it with Ctrl+Z. Public source audit and diff check passed.",
+    "uncertainties": "Desktop geometry was observed but not measured; docked layouts, other DPI and converted Matrix style geometry remain unverified.",
+    "next_document": "crates/om9-app/src/ui/gem_edits.rs",
+    "next_action": "Continue Matrix style geometry tracing, remaining Gems command acceptance and the combined recording."
+  },
+  "gem_load_style_missing_default_2026_11_29": {
+    "stage": "feature-port",
+    "feature_ids": ["OM9-L3-04-13-005"],
+    "status": "partial",
+    "scope": "Load Style accepts a picked gem when the implicit default style store is absent, while an explicitly selected missing path remains an error.",
+    "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
+    "tests": "Gem Edits 67 passed and three ignored; targeted fixture also verifies explicit missing-file refusal. Windows picked a gem, browsed an OM9 file, selected a thumbnail, saw preview and submitted with Enter. Public source audit and diff check passed.",
+    "uncertainties": "The Windows source and style were both Round 6 mm, so a visible geometry change was not verified; Browse and Apply are clipped at the default floating height when presets are expanded. Matrix geometry mapping and other routes remain open.",
+    "next_document": "crates/om9-app/src/ui/gem_edits.rs",
+    "next_action": "Make Load Style controls accessible in a short panel, check a different style through desktop Apply and Undo, and continue Matrix style geometry tracing."
+  },
+  "gem_style_draft_session_2026_11_29": {
+    "stage": "ui-menu",
+    "feature_ids": ["OM9-L3-04-13-004"],
+    "status": "partial",
+    "scope": "Pending style name and path drafts are scoped to the current edit session and stay associated with it across docking.",
+    "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
+    "tests": "Gem Edits 66 passed and three ignored; egui checks reopen isolation and session ID after docking. On Windows, cancel/reopen cleared both unapplied drafts; the native Save picker and Apply created a Round 6 mm store. Public source audit and diff check passed.",
+    "uncertainties": "Load Style picker after the change, physical dragging, other operating systems and Matrix style geometry remain unverified.",
+    "next_document": "docs/validation/2026-11-27-matrix-style-archive.md",
+    "next_action": "Validate the Load Style picker, continue Matrix native geometry tracing and complete Gems acceptance and recording."
+  },
+  "gem_style_save_picker_2026_11_29": {
+    "stage": "ui-menu",
+    "feature_ids": ["OM9-L3-04-13-004"],
+    "status": "partial",
+    "scope": "Save Style offers the native .om9s destination picker and preserves its PathBuf until Apply.",
+    "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
+    "tests": "Gem Edits 65 passed, three ignored; a 360 x 320 egui panel with a long path shows Apply and Cancel and clicking Apply writes a style. On Windows, native chooser and menu-driven floating to right to left dock retained a long path, and clicking Apply saved Round 6 mm. The native dialog fixture passed Unicode acceptance and Cancel.",
+    "uncertainties": "Windows title-bar dragging, other DPI values and style families remain unverified. Linux/macOS chooser behavior and Matrix style geometry remain unverified.",
+    "next_document": "docs/validation/2026-11-27-matrix-style-archive.md",
+    "next_action": "Continue Matrix native geometry tracing, validate remaining Gems command interactions and complete the requested combined recording."
+  },
+  "gem_style_save_source_stamp_2026_11_29": {
+    "stage": "feature-port",
+    "feature_ids": ["OM9-L3-04-13-004"],
+    "status": "partial",
+    "scope": "Save Style captures the selected gem source stamp during preview and refuses Apply if that source or a selected setting changes.",
+    "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
+    "tests": "Gem Edits integration 63 passed and three ignored, including a moved source, refused write and unchanged post-move document; public source audit and diff check passed.",
+    "uncertainties": "Desktop warning and button, all source edit types, concurrent store changes, Matrix style geometry and Matrix parity remain unverified.",
+    "next_document": "docs/validation/2026-11-27-matrix-style-archive.md",
+    "next_action": "Continue Matrix style consumer tracing, verify UI interaction and complete remaining Gems command acceptance and recording."
+  },
+  "gem_curve_prong_and_flow_brep_roundtrip_2026_11_29": {
+    "stage": "build-validation",
+    "feature_ids": ["OM9-L3-04-10-001", "OM9-L3-04-10-009"],
+    "status": "partial",
+    "scope": "Validated an Object-on-Curve nested B-rep and prong row through archive reopen and F6-command re-edit/Undo, and a rigid Flow copy of a Loader B-rep between lines through archive reopen.",
+    "evidence": "docs/validation/2026-11-28-gem-command-batch.md",
+    "tests": "Two explicitly run ignored gem_placement fixtures passed with default OCCT, test-fixtures and SHA-256-pinned local workers.",
+    "uncertainties": "Physical F6 and menu input, arbitrary geometry, curved Flow, GPU rendering and Matrix parity remain open.",
+    "next_document": "docs/validation/2026-11-22-gem-placement.md",
+    "next_action": "Continue source and viewport validation across the Gems commands, then complete Windows acceptance and the combined recording."
+  },
+  "gem_splop_cylinder_seam_roundtrip_2026_11_29": {
+    "stage": "build-validation",
+    "feature_ids": ["OM9-L3-04-10-010"],
+    "status": "partial",
+    "scope": "Checked a non-rigid Splop onto one generated cylinder side at its seam through commit, archive reopen and link refresh preview.",
+    "evidence": "docs/validation/2026-11-28-gem-command-batch.md",
+    "tests": "One explicitly run ignored gem_placement integration fixture passed with default OCCT, test-fixtures and SHA-256-pinned local workers.",
+    "uncertainties": "One cylinder and one ray do not establish general seam and trim behavior, physical desktop or GPU presentation, or Matrix geometry parity.",
+    "next_document": "docs/validation/2026-11-22-gem-placement.md",
+    "next_action": "Continue curved and trimmed source, placement and desktop validation, then complete the remaining Gems command acceptance and recording."
+  },
+  "gem_panel_dock_reveal_2026_11_29": {
+    "stage": "ui-menu",
+    "feature_ids": ["OM9-L3-01-01-003", "OM9-L3-04-10-006"],
+    "status": "partial",
+    "scope": "A tool panel moved into the left dock requests reveal across four layout frames so a menu move does not leave the panel below the sidebar viewport.",
+    "evidence": "docs/validation/2026-11-28-gem-command-batch.md",
+    "tests": "Shell docking: 17 passed before final inactive-tool guard; focused menu-driven Profile test passed after the guard. Windows 1600x1023: Profile moved right to left via its menu and both action buttons were visible without scrolling.",
+    "uncertainties": "Four frames are a bounded retry, not a guarantee for every DPI, animation or layout; desktop drag, other panels, selected-gem state and smaller windows remain unverified.",
+    "next_document": "docs/validation/2026-11-22-dock-popup-theme.md",
+    "next_action": "Test physical dragging and additional panel sizes and states, then finish the 35 Gems commands and combined desktop recording."
+  },
+  "gem_style_store_bounded_2026_11_29": {
+    "stage": "feature-port",
+    "feature_ids": ["OM9-L3-04-13-004", "OM9-L3-04-13-005"],
+    "status": "partial",
+    "scope": "Bound OM9 style-store file reads in Save and Load to the configured byte limit and reuse bounded .om9s input.",
+    "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
+    "tests": "Gem Edits integration: 62 passed, three ignored; oversized store refused by both commands without modifying it; public source audit and diff check passed.",
+    "uncertainties": "Concurrent file edits, full Matrix .mss geometry application, desktop interaction and Matrix parity remain unverified.",
+    "next_document": "docs/validation/2026-11-27-matrix-style-archive.md",
+    "next_action": "Trace the native Matrix style consumer and verify geometry against user-owned reference scenes; continue remaining command and UI acceptance."
+  },
+  "matrix_bezel_style_menu_native_2026_11_29": {
+    "stage": "native-mapping",
+    "feature_ids": ["OM9-L3-03-12-003", "OM9-L3-04-13-005"],
+    "status": "partial",
+    "scope": "Mapped the Bezel Styles menu event by VA to its Ghidra definition and identified a guarded late-bound _Style dispatch. Separately the managed Styles browser calls native ReadStyleSheetFromFile on soft selection and RevertStyleSheet on cancel; their connection to that form and any geometry mapping remain unproved.",
+    "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
+    "tests": "Static comparison of the bounded VB6-lite disassembly, form menu setup and Ghidra definition; no runtime test.",
+    "uncertainties": "Dispatch object and command consumer, field semantics, profile geometry and Matrix output equivalence are unresolved. Local Matrix .mss conversion remains inspection only.",
+    "next_document": "docs/validation/2026-11-27-matrix-style-archive.md",
+    "next_action": "Identify the late-bound dispatch target, its connection to the managed browser, and the gvMatrixCore native style consumer; then compare changes against a locally authored Matrix scene before implementing a solver mapping."
+  },
+  "gem_linked_settings_inventory_2026_11_28": {
+    "stage": "feature-port",
+    "feature_ids": [
+      "OM9-L3-04-13-003",
+      "OM9-L3-04-13-004",
+      "OM9-L3-04-13-005",
+      "OM9-L3-04-13-009"
+    ],
+    "status": "partial",
+    "scope": "History discovers linked setting features; a dockable Match picker selects Bezel, Scallop, replayable Head and gem-centred Prong features and derives thumbnails from source meshes. Head seat parameters are persisted and matching atomically cuts target gems when the source recipe is complete. Targets then source can be picked after opening; target markers and staged meshes feed viewport preview. Stamps and one Undo transaction protect Apply. Explicit Mask= keeps legacy gem-attribute matching.",
+    "evidence": "docs/validation/2026-11-28-gem-command-batch.md",
+    "tests": "App gem_edits integration 25 passed (one installed-file test ignored in this run, previously passed separately), including style conflict recovery, including read-only Matrix style inspection and individually edited prongs on a rotated, differently sized target, transformed-target seat cuts, existing-seat refusal and Undo. Two focused prong tests also passed, including identical oval gems, rotated placement, Undo and refusal for a different size. Head Builder 9 passed and seat parameter persistence passed separately. Picker, thumbnails and viewport drawing are not tested on desktop. Public source audit passed.",
+    "uncertainties": "Match supports Bezel, Scallop, Head with replayable seat metadata and gem-centred round Prong and identical-specification fancy gem Prong; older seat-bearing Heads without seat parameters, targets with existing seat history, multiple seat-bearing Heads, shared Prongs, resizing fancy-shape Prongs and other settings/cutters remain open. Desktop picker/preview, multi-member or nonuniformly scaled instance reports are unverified or unsupported. Map, Reporter and History now report uniformly scaled single-member gem instances with occurrence identities and composed positions; a focused integration fixture passed. JSON style save/load changes gem attributes; Matrix .mss files can be picked through an OS dialog and inspected by builder kind; same-name BMP images are displayed when present, but settings cannot yet be applied or saved; the native dialog is unverified; one installed Prong BMP was displayed on Windows. CMD aliases and quoted macro options were tested; Placement now also accepts the installed Guides F6 macro and canonical IDs with options. Placement integration passed 145/145; desktop checked gvLoadStyle only.",
+    "next_action": "Add remaining setting families to Match; connect independently verified Matrix builder style schemas to .mss load/save, and validate source picking, dock, picker and viewport on Windows."
+  },
+  "gem_surface_refresh_link_pending_2026_11_28": {
+    "stage": "feature-port",
+    "feature_ids": [
+      "OM9-L3-04-10-007",
+      "OM9-L3-04-10-008"
+    ],
+    "status": "implementation_pending_test",
+    "scope": "RefreshGemPlacementLinks replays saved NURBS or canonical B-rep surface UV, angle, flip and offset; unchanged legacy sources can recover a missing frame only when it reproduces the complete current pose. Splop and surface Flow save a replayable surface-relative frame or record a conflict; Flow does not substitute the old surface UV for a failed target projection. Updates appear in preview and source and gem stamps are checked before Apply for Refresh, Flow and Splop.",
+    "evidence": "docs/validation/2026-11-22-gem-placement.md",
+    "tests": "Requested batch: core placement/pave/edits 62 passed; app placement 140 passed on rerun and one new non-rigid integration case passed separately; app pave 40, edits 13, positioner 4 and OCCT trim 13 passed. App library unit target failed to compile due to 315 stale fixture API errors; desktop and Matrix parity remain untested. Details: docs/validation/2026-11-28-gem-command-batch.md.",
+    "uncertainties": "The new paths and tests are unverified. Splop accepts unlinked gems, NURBS/canonical B-rep target points, repeated Copy and sphere controls; non-rigid hover/preview/commit has initial NURBS and B-rep trim checks; Refresh/Flow replay now stores a bounded source mesh snapshot and detects edited output, but remains untested. Full-period B-rep charts have untested seam-crossing and translated trim checks; multiple-gem definitions, degenerate edges without usable pcurves, NativeBrep, B-rep archives, desktop/GPU and Matrix9 parity remain open.",
+    "next_document": "docs/validation/2026-11-22-gem-placement.md",
+    "next_action": "Complete non-rigid Splop source cases and verify seam-crossing, degenerate edges, and replay/Flow design; resolve Rhino sign/scale differences using internal notes, then continue remaining 35-command implementation, resolve the app unit-test build, finish desktop acceptance and recording; see the requested batch results in docs/validation/2026-11-28-gem-command-batch.md."
+  },
+  "gem_curve_object_nurbs_bounds_2026_11_28": {
+    "stage": "feature-port",
+    "feature_ids": [
+      "OM9-L3-04-10-001"
+    ],
+    "status": "partial",
+    "scope": "Object on Curve measures nonperiodic, unseamed NURBS and supported polycurves from source with OCCT AddOptimal, after world placement; degree-one paths also have a pure Rust source path. Copied pattern objects drop stale Pavé ownership metadata and emit a warning event. Nested instances containing point, mesh, canonical B-rep, NativeBrep and supported curves now use source bounds with composed transforms. Canonical B-rep X bounds use a rigid rotation of the source and affine row magnitude, avoiding GTransform deformation.",
+    "evidence": "docs/validation/2026-11-22-gem-placement.md",
+    "tests": "OCCT source-bounds fixtures 2/2 passed (quadratic affine and trimmed rational); Object-on-Curve integration 6/6 passed including quadratic source, preview, Apply and Undo. Earlier no-OCCT fixture results predate this change. Nested quadratic curve and canonical B-rep sphere instances passed integration, including two display deflections, shear, NativeBrep and Undo; kernel sphere and box source bounds passed for shear, reflection and changed axes; no-default app check and public source audit passed.",
+    "uncertainties": "OCCT bounds are not independently certified for all high-degree curves; periodic/seam NURBS and instance members such as surfaces fall back to sampled bounds; OCCT AddOptimal is not independently certified for every B-rep, as do high-degree curves without OCCT. Definition changes after preview, Matrix9 parity, desktop rendering and warning visibility are unverified; Browser and Object prongs remain open.",
+    "next_document": "docs/validation/2026-11-22-gem-placement.md",
+    "next_action": "Implement Browser using the source and interaction evidence in docs/analysis/2026-11-28-object-curve-browser.md, including staged 3DM, graphical preview and durable row edit; finish periodic/seam and remaining instance source bounds and definition freshness, then verify desktop and Matrix9 behavior."
+  },
+  "gem_springs_pave_frame_2026_11_28": {
+    "stage": "feature-port",
+    "feature_ids": [
+      "OM9-L3-04-12-006",
+      "OM9-L3-04-12-008"
+    ],
+    "status": "partial",
+    "scope": "Gem Springs commits same-surface Pavé UV and per-gem relative frame; Pavé Refresh validates frame/source freshness. OM9 Copy/Paste remaps a complete Pavé dependency group; Job Bag closes framed and legacy unframed Pavé-gem dependencies.",
+    "evidence": "docs/validation/2026-11-28-gem-springs.md",
+    "tests": "Pavé core 15/15; no-default app panel 39/39; OCCT Springs filter 18/18 before the Copy/Paste fixture, which then passed separately under OCCT; clipboard suite 21 passed, 2 ignored.",
+    "uncertainties": "General curved deformation, 3DM exchange, B-rep archive, other owner surfaces, desktop, Matrix comparison and complete 35-command acceptance are open. Gem-specific Matrix .mss schema is unverified.",
+    "next_document": "docs/validation/2026-11-27-matrix-style-archive.md",
+    "next_action": "Continue Gem placement history, obtain Gem-specific style evidence, and complete the remaining command and desktop verification."
+  },
   "cross_platform_release_2026_11_23": {
     "stage": "build-validation",
     "feature_ids": ["OM9-M00-L2-07", "OM9-M00-L3-07-02", "OM9-M00-L3-07-03"],

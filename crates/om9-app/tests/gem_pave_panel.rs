@@ -1979,12 +1979,532 @@ fn springs_resizes_one_stone_proportionally_and_undoes_the_commit() {
 }
 
 #[test]
+fn springs_resizes_the_authored_mesh_instead_of_rebuilding_it() {
+    let mut document = base_document();
+    let surface = add_surface(&mut document, 12.);
+    let id = add_gem(&mut document, [4., 4., 0.]);
+    let Geometry::Mesh(mesh) = &mut document.entities.get_mut(&id).unwrap().geometry else { unreachable!() };
+    mesh.vertices[0][2] *= 0.8;
+    let original = mesh.clone();
+    let mut controller = Controller::new(document, Limits::default()).unwrap();
+    controller.select_objects(&[surface, id]).unwrap();
+    controller.dispatch(PaveTool::Springs.command(), InvocationOrigin::Cmd).unwrap();
+    controller.gem_springs_resize_length(id, 3.).unwrap();
+    controller.submit("").unwrap();
+    let Geometry::Mesh(actual) = &controller.document().entities[&id].geometry else { panic!("gem mesh changed type") };
+    assert_eq!(actual.faces, original.faces);
+    for (before, after) in original.vertices.iter().zip(&actual.vertices) {
+        for axis in 0..3 { assert!((after[axis] - before[axis] * 1.5).abs() < 1e-8); }
+    }
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities[&id].geometry, Geometry::Mesh(original));
+}
+
+#[test]
+fn springs_moves_and_resizes_pave_prongs_and_undoes_without_orphaning_them() {
+    let mut document = base_document();
+    let surface = add_surface(&mut document, 12.);
+    let gem = add_gem(&mut document, [4., 4., 0.]);
+    let mut controller = Controller::new(document, Limits::default()).unwrap();
+    controller.select_objects(&[gem]).unwrap();
+    controller.dispatch(PaveTool::Prong.command(), InvocationOrigin::Cmd).unwrap();
+    controller.submit("").unwrap();
+    let before = controller.document().entities.clone();
+    let prongs: Vec<_> = before.values().filter(|entity| entity.extension(om9_core::model::GEM_PAVE_PRONG_SLOT).is_some())
+        .map(|entity| entity.id).collect();
+    assert!(!prongs.is_empty());
+    controller.select_objects(&[surface, gem]).unwrap();
+    controller.dispatch(PaveTool::Springs.command(), InvocationOrigin::Cmd).unwrap();
+    controller.gem_springs_move_to(gem, [5., 4., 0.]).unwrap();
+    controller.gem_springs_resize_length(gem, 3.).unwrap();
+    controller.submit("").unwrap();
+    assert!((gem_record_in(controller.document(), gem).unwrap().spec.length_mm - 3.).abs() < 1e-8);
+    assert!(prongs.iter().any(|id| controller.document().entities[id].placement != before[id].placement));
+    for id in prongs {
+        if let Some(owner) = controller.document().history.owner(id) {
+            assert_eq!(controller.document().history.recipes[&owner].state, om9_core::history::EvaluationState::Clean);
+        }
+    }
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities, before);
+}
+
+#[test]
+fn springs_removes_prongs_referencing_a_deleted_gem_and_undoes() {
+    let mut document = base_document();
+    let surface = add_surface(&mut document, 12.);
+    let removed = add_gem(&mut document, [4., 4., 0.]);
+    let retained = add_gem(&mut document, [5.7, 4., 0.]);
+    let mut controller = Controller::new(document, Limits::default()).unwrap();
+    controller.select_objects(&[removed, retained]).unwrap();
+    controller.dispatch(PaveTool::Prong.command(), InvocationOrigin::Cmd).unwrap();
+    controller.submit("").unwrap();
+    let before = controller.document().entities.clone();
+    let removed_prongs: Vec<_> = before.values().filter_map(|body| {
+        let source = om9_core::gem_pave::PaveProngSource::from_extension(body.extension(om9_core::model::GEM_PAVE_PRONG_SLOT)?).ok()?;
+        source.site.gems.iter().any(|gem| gem.object() == removed).then_some(body.id)
+    }).collect();
+    assert!(!removed_prongs.is_empty());
+    controller.select_objects(&[surface, removed, retained]).unwrap();
+    controller.dispatch(PaveTool::Springs.command(), InvocationOrigin::Cmd).unwrap();
+    controller.gem_springs_remove(removed).unwrap();
+    controller.submit("").unwrap();
+    assert!(!controller.document().entities.contains_key(&removed));
+    assert!(controller.document().entities.contains_key(&retained));
+    assert!(removed_prongs.iter().all(|id| !controller.document().entities.contains_key(id)));
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities, before);
+}
+
+#[test]
+fn springs_moves_linked_bezel_with_gem_and_undoes() {
+    use om9_app::session::gem_edits::{linked_setting_styles, LOAD_STYLE};
+    let mut document = base_document();
+    let surface = add_surface(&mut document, 12.);
+    let gem = add_gem(&mut document, [4., 4., 0.]);
+    let mut controller = Controller::new(document, Limits::default()).unwrap();
+    controller.select_objects(&[gem]).unwrap();
+    controller.dispatch(LOAD_STYLE, InvocationOrigin::Cmd).unwrap();
+    controller.gem_load_builtin_setting("OM9 Round Bezel").unwrap();
+    controller.gem_edits_apply().unwrap();
+    let id = gem_record_in(controller.document(), gem).unwrap().gem_id;
+    let bezel = linked_setting_styles(&controller, id).unwrap()[0].objects[0];
+    let before = controller.document().entities.clone();
+    controller.select_objects(&[surface, gem]).unwrap();
+    controller.dispatch(PaveTool::Springs.command(), InvocationOrigin::Cmd).unwrap();
+    controller.gem_springs_move_to(gem, [5., 4., 0.]).unwrap();
+    controller.submit("").unwrap();
+    let delta = controller.document().entities[&gem].placement.0[0][3] - before[&gem].placement.0[0][3];
+    let bezel_delta = controller.document().entities[&bezel].placement.0[0][3] - before[&bezel].placement.0[0][3];
+    assert!((delta - bezel_delta).abs() < 1e-8 && delta.abs() > 0.5);
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities, before);
+}
+
+#[test]
+fn springs_resizes_linked_bezel_with_gem_and_undoes() {
+    use om9_app::session::gem_edits::{linked_setting_styles, LOAD_STYLE};
+    use om9_app::session::head_commands::BezelPayload;
+    use om9_core::model::SETTINGS_BEZEL_SLOT;
+    let mut document = base_document();
+    let surface = add_surface(&mut document, 12.);
+    let gem = add_gem(&mut document, [4., 4., 0.]);
+    let mut controller = Controller::new(document, Limits::default()).unwrap();
+    controller.select_objects(&[gem]).unwrap();
+    controller.dispatch(LOAD_STYLE, InvocationOrigin::Cmd).unwrap();
+    controller.gem_load_builtin_setting("OM9 Round Bezel").unwrap();
+    controller.gem_edits_apply().unwrap();
+    let id = gem_record_in(controller.document(), gem).unwrap().gem_id;
+    let bezel = linked_setting_styles(&controller, id).unwrap()[0].objects[0];
+    let original_length = gem_record_in(controller.document(), gem).unwrap().spec.length_mm;
+    let before = controller.document().entities.clone();
+    controller.select_objects(&[surface, gem]).unwrap();
+    controller.dispatch(PaveTool::Springs.command(), InvocationOrigin::Cmd).unwrap();
+    controller.gem_springs_resize_length(gem, 3.).unwrap();
+    controller.submit("").unwrap();
+    let gem_after = &controller.document().entities[&gem];
+    let factor = gem_record_in(controller.document(), gem).unwrap().spec.length_mm / original_length;
+    let expected = gem_after.placement.compose(Transform::scale([factor; 3]).unwrap()).unwrap()
+        .compose(om9_core::top11::inverse_affine(before[&gem].placement).unwrap()).unwrap()
+        .compose(before[&bezel].placement).unwrap();
+    assert_eq!(controller.document().entities[&bezel].placement, expected);
+    let prior = BezelPayload::from_extension(before[&bezel].extension(SETTINGS_BEZEL_SLOT).unwrap()).unwrap();
+    let updated = BezelPayload::from_extension(controller.document().entities[&bezel].extension(SETTINGS_BEZEL_SLOT).unwrap()).unwrap();
+    assert!((updated.params.top_mm - prior.params.top_mm * factor).abs() < 1e-9);
+    assert!((updated.params.height_mm - prior.params.height_mm * factor).abs() < 1e-9);
+    let spec = gem_record_in(controller.document(), gem).unwrap().spec;
+    let girdle = om9_core::settings::head::GemGirdle::from_spec(&spec, &gem_after.placement).unwrap();
+    let rebuilt = om9_core::settings::bezel::build(&girdle, &updated.params).unwrap();
+    let body = &controller.document().entities[&bezel];
+    let Geometry::Mesh(mesh) = &body.geometry else { panic!("expected bezel mesh") };
+    assert_eq!(mesh.vertices.len(), rebuilt.mesh.vertices.len());
+    for (stored, replayed) in mesh.vertices.iter().zip(&rebuilt.mesh.vertices) {
+        let world = body.placement.point(*stored).unwrap();
+        assert!((0..3).all(|axis| (world[axis] - replayed[axis]).abs() < 1e-7));
+    }
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities, before);
+}
+
+#[test]
+fn springs_resizes_linked_scallops_and_retains_rebuild_parameters() {
+    use om9_app::session::{gem_edits::{linked_setting_styles, LOAD_STYLE}, head_commands::ScallopPayload};
+    use om9_core::{model::SETTINGS_SCALLOP_SLOT, settings::{bezel, head::GemGirdle}};
+    let mut document = base_document();
+    let surface = add_surface(&mut document, 12.);
+    let gem = add_gem(&mut document, [4., 4., 0.]);
+    let mut controller = Controller::new(document, Limits::default()).unwrap();
+    controller.select_objects(&[gem]).unwrap();
+    controller.dispatch(LOAD_STYLE, InvocationOrigin::Cmd).unwrap();
+    controller.gem_load_builtin_setting("OM9 Round Scallop").unwrap();
+    controller.gem_edits_apply().unwrap();
+    let gem_id = gem_record_in(controller.document(), gem).unwrap().gem_id;
+    let bodies = linked_setting_styles(&controller, gem_id).unwrap()[0].objects.clone();
+    let before = controller.document().entities.clone();
+    controller.select_objects(&[surface, gem]).unwrap();
+    controller.dispatch(PaveTool::Springs.command(), InvocationOrigin::Cmd).unwrap();
+    controller.gem_springs_resize_length(gem, 3.).unwrap();
+    controller.submit("").unwrap();
+    let entity = &controller.document().entities[&gem];
+    let spec = gem_record_in(controller.document(), gem).unwrap().spec;
+    let payload = ScallopPayload::from_extension(controller.document().entities[&bodies[0]].extension(SETTINGS_SCALLOP_SLOT).unwrap()).unwrap();
+    let girdle = GemGirdle::from_spec(&spec, &entity.placement).unwrap();
+    let rebuilt = bezel::build_scallop(&girdle, &payload.params).unwrap();
+    assert_eq!(bodies.len(), rebuilt.cutters.len());
+    for id in bodies {
+        let body = &controller.document().entities[&id];
+        let Geometry::Mesh(mesh) = &body.geometry else { panic!("expected scallop mesh") };
+        assert!(rebuilt.cutters.iter().any(|candidate| candidate.vertices.len() == mesh.vertices.len()
+            && mesh.vertices.iter().zip(&candidate.vertices).all(|(vertex, expected)| {
+                let world = body.placement.point(*vertex).unwrap();
+                (0..3).all(|axis| (expected[axis] - world[axis]).abs() < 1e-7)
+            })));
+    }
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities, before);
+}
+
+#[test]
+fn springs_resizes_linked_head_and_retains_rebuild_parameters() {
+    use om9_app::session::{gem_edits::{linked_setting_styles, LOAD_STYLE}, head_commands::HeadPayload};
+    use om9_core::{model::SETTINGS_HEAD_SLOT, settings::head::{self, GemGirdle}};
+    let mut document = base_document();
+    let surface = add_surface(&mut document, 12.);
+    let gem = add_gem(&mut document, [4., 4., 0.]);
+    let spec = GemSpec::round(4., 2.48).unwrap();
+    let entity = document.entities.get_mut(&gem).unwrap();
+    entity.geometry = Geometry::Mesh(build_mesh(&spec).unwrap().mesh);
+    let mut record = GemRecord::new(spec);
+    record.gem_id = GemId(gem);
+    entity.extensions.insert(GEM_EXTENSION_SLOT.into(), record.as_extension().unwrap());
+    let mut controller = Controller::new(document, Limits::default()).unwrap();
+    controller.select_objects(&[gem]).unwrap();
+    controller.dispatch(LOAD_STYLE, InvocationOrigin::Cmd).unwrap();
+    controller.gem_load_builtin_setting("OM9 Round Head").unwrap();
+    controller.gem_edits_apply().unwrap();
+    let gem_id = gem_record_in(controller.document(), gem).unwrap().gem_id;
+    let bodies = linked_setting_styles(&controller, gem_id).unwrap()[0].objects.clone();
+    let before = controller.document().entities.clone();
+    controller.select_objects(&[surface, gem]).unwrap();
+    controller.dispatch(PaveTool::Springs.command(), InvocationOrigin::Cmd).unwrap();
+    controller.gem_springs_resize_length(gem, 6.).unwrap();
+    controller.submit("").unwrap();
+    let entity = &controller.document().entities[&gem];
+    let spec = gem_record_in(controller.document(), gem).unwrap().spec;
+    let payload = HeadPayload::from_extension(controller.document().entities[&bodies[0]].extension(SETTINGS_HEAD_SLOT).unwrap()).unwrap();
+    let rebuilt = head::build(&GemGirdle::from_spec(&spec, &entity.placement).unwrap(), &payload.params).unwrap();
+    let mut meshes: Vec<_> = rebuilt.prongs.into_iter().map(|part| part.mesh).collect();
+    meshes.extend(rebuilt.rails.into_iter().map(|part| part.mesh));
+    meshes.extend(rebuilt.half_bezel.into_iter().map(|part| part.mesh));
+    assert_eq!(bodies.len(), meshes.len());
+    for id in bodies {
+        let body = &controller.document().entities[&id];
+        let Geometry::Mesh(mesh) = &body.geometry else { panic!("expected head mesh") };
+        assert!(meshes.iter().any(|candidate| candidate.vertices.len() == mesh.vertices.len()
+            && mesh.vertices.iter().zip(&candidate.vertices).all(|(vertex, expected)| {
+                let world = body.placement.point(*vertex).unwrap();
+                (0..3).all(|axis| (expected[axis] - world[axis]).abs() < 1e-7)
+            })));
+    }
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities, before);
+}
+
+#[test]
+fn springs_resizes_a_head_with_cut_seats_and_undoes() {
+    use om9_app::session::{gem_edits::{linked_setting_styles, MATCH}, head_commands::HeadPayload};
+    use om9_core::{model::{SETTINGS_HEAD_SLOT, SETTINGS_HEAD_SEAT_SLOT}, settings::head::{HeadLevel, HeadParams, SeatParams}};
+    let mut document = base_document();
+    let surface = add_surface(&mut document, 30.);
+    let spec = GemSpec::round(6., 3.72).unwrap();
+    let mut source = Entity::new("source", Geometry::Mesh(build_mesh(&spec).unwrap().mesh), None);
+    source.extensions.insert(GEM_EXTENSION_SLOT.into(), GemRecord::new(spec.clone()).with_id(GemId(source.id)).as_extension().unwrap());
+    let source_id = source.id;
+    let mut gem = Entity::new("gem", Geometry::Mesh(build_mesh(&spec).unwrap().mesh), None);
+    gem.placement = Transform::translation([10., 10., 0.]);
+    gem.extensions.insert(GEM_EXTENSION_SLOT.into(), GemRecord::new(spec).with_id(GemId(gem.id)).as_extension().unwrap());
+    let gem_id = gem.id;
+    let mut payload = HeadPayload::new("source-head", &format!("gem:{source_id}"), &HeadParams::basket(4), HeadLevel::Overall);
+    payload.seat_count = 4;
+    payload.seat_params = Some(SeatParams { depth_mm: 0.25, ..SeatParams::default() });
+    let mut head = Entity::new("source head", Geometry::Point([0.; 3]), None);
+    head.extensions.insert(SETTINGS_HEAD_SLOT.into(), payload.extension().unwrap());
+    for entity in [source, gem, head] { document.entities.insert(entity.id, entity); }
+    let mut controller = Controller::new(document, Limits::default()).unwrap();
+    controller.select_objects(&[gem_id, source_id]).unwrap();
+    controller.dispatch(MATCH, InvocationOrigin::Cmd).unwrap();
+    controller.gem_edits_apply().unwrap();
+    let before = controller.document().entities.clone();
+    let original = HeadPayload::from_extension(before[&gem_id].extension(SETTINGS_HEAD_SEAT_SLOT).unwrap()).unwrap();
+    controller.select_objects(&[surface, gem_id]).unwrap();
+    controller.dispatch(PaveTool::Springs.command(), InvocationOrigin::Cmd).unwrap();
+    controller.gem_springs_resize_length(gem_id, 9.).unwrap();
+    controller.submit("").unwrap();
+    let seat = HeadPayload::from_extension(controller.document().entities[&gem_id].extension(SETTINGS_HEAD_SEAT_SLOT).unwrap()).unwrap();
+    assert_eq!(seat.seat_count, original.seat_count);
+    assert!((seat.seat_params.as_ref().unwrap().depth_mm - original.seat_params.as_ref().unwrap().depth_mm * 1.5).abs() < 1e-9);
+    assert!((seat.seat_cut_removed_mm3 - original.seat_cut_removed_mm3 * 1.5_f64.powi(3)).abs() < 1e-9);
+    for id in &linked_setting_styles(&controller, GemId(gem_id)).unwrap()[0].objects {
+        let head = &controller.document().entities[id];
+        assert_eq!(HeadPayload::from_extension(head.extension(SETTINGS_HEAD_SLOT).unwrap()).unwrap(), seat);
+    }
+    let path = std::env::temp_dir().join(format!("om9-spring-seat-{}.om9", ObjectId::new()));
+    controller.save_archive_for_batch(&path).unwrap();
+    let reopened = Controller::from_file(&path, Limits::default()).unwrap();
+    std::fs::remove_file(path).unwrap();
+    let restored = HeadPayload::from_extension(reopened.document().entities[&gem_id].extension(SETTINGS_HEAD_SEAT_SLOT).unwrap()).unwrap();
+    assert_eq!(restored, seat);
+    assert_eq!(linked_setting_styles(&reopened, GemId(gem_id)).unwrap()[0].feature_id, seat.feature_id);
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities, before);
+}
+
+#[test]
+fn springs_resizes_linked_prongs_and_preserves_editable_anchors() {
+    use om9_app::session::{gem_edits::{linked_setting_styles, LOAD_STYLE}, settings_commands::ProngPayload};
+    use om9_core::{model::SETTINGS_PRONG_SLOT, settings::prong};
+    let mut document = base_document();
+    let surface = add_surface(&mut document, 20.);
+    let gem = add_gem(&mut document, [8., 8., 0.]);
+    let mut controller = Controller::new(document, Limits::default()).unwrap();
+    controller.select_objects(&[gem]).unwrap();
+    controller.dispatch(LOAD_STYLE, InvocationOrigin::Cmd).unwrap();
+    controller.gem_load_builtin_setting("OM9 Round Prong").unwrap();
+    controller.gem_edits_apply().unwrap();
+    let gem_id = gem_record_in(controller.document(), gem).unwrap().gem_id;
+    let bodies = linked_setting_styles(&controller, gem_id).unwrap()[0].objects.clone();
+    let before = controller.document().entities.clone();
+    controller.select_objects(&[surface, gem]).unwrap();
+    controller.dispatch(PaveTool::Springs.command(), InvocationOrigin::Cmd).unwrap();
+    controller.gem_springs_resize_length(gem, 3.).unwrap();
+    controller.submit("").unwrap();
+    let center = controller.document().entities[&gem].placement.point([0.; 3]).unwrap();
+    for id in bodies {
+        let body = &controller.document().entities[&id];
+        let payload = ProngPayload::from_extension(body.extension(SETTINGS_PRONG_SLOT).unwrap()).unwrap();
+        let anchor = body.placement.point(payload.site.anchor_center).unwrap();
+        assert!((0..3).all(|axis| (anchor[axis] - center[axis]).abs() < 1e-7));
+        let rebuilt = prong::build_prong(&payload.site, &payload.params).unwrap();
+        let Geometry::Mesh(mesh) = &body.geometry else { panic!("expected prong mesh") };
+        assert_eq!(mesh.vertices.len(), rebuilt.vertices.len());
+        for (actual, expected) in mesh.vertices.iter().zip(&rebuilt.vertices) {
+            assert!((0..3).all(|axis| (actual[axis] - expected[axis]).abs() < 1e-7));
+        }
+    }
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities, before);
+}
+
+#[cfg(feature = "occt-brep")]
+#[test]
+fn springs_resizes_brep_prong_and_preserves_its_anchor() {
+    springs_brep_prong_case(false);
+}
+
+#[cfg(feature = "occt-brep")]
+#[test]
+#[ignore = "requires a built, SHA-256-pinned isolated B-rep worker"]
+fn springs_brep_prong_survives_save_and_reopen() {
+    springs_brep_prong_case(true);
+}
+
+#[cfg(feature = "occt-brep")]
+fn springs_brep_prong_case(check_archive: bool) {
+    use om9_app::session::settings_commands::ProngPayload;
+    use om9_core::{model::SETTINGS_PRONG_SLOT, settings::{gems::{GemRow, GemStone}, prong::{self, ProngMode, ProngParams, ProngSiteKind}}};
+    let mut document = base_document();
+    let surface = add_surface(&mut document, 20.);
+    let gem = add_gem(&mut document, [8., 8., 0.]);
+    let gem_id = gem_record_in(&document, gem).unwrap().gem_id;
+    let row = GemRow::open(vec![GemStone::round(gem_id.to_string(), [8., 8., 0.], 2., [0., 0., 1.]).unwrap(),
+        GemStone::round("other", [14., 8., 0.], 2., [0., 0., 1.]).unwrap()]).unwrap();
+    let mut params = ProngParams::default();
+    params.mode = ProngMode::GEM_NORTH_DEFAULT;
+    let site = prong::place_prongs(&row, &params).unwrap().into_iter()
+        .find(|site| matches!(site.kind, ProngSiteKind::Gem { stone: 0 })).unwrap();
+    let mesh = prong::build_prong(&site, &params).unwrap();
+    let mut controller = Controller::new(document, Limits::default()).unwrap();
+    let body = om9_kernel::brep::from_mesh(&mesh, 0.01, &Limits::default()).unwrap();
+    let source = controller.coordinator().register_brep_candidate(body).unwrap();
+    let mut prong = Entity::new("brep prong", Geometry::Brep(source), None);
+    prong.extensions.insert(SETTINGS_PRONG_SLOT.into(), ProngPayload::new("brep-prong", &site, &params).extension().unwrap());
+    let id = prong.id;
+    controller.insert_jobbag_entities(vec![prong]).unwrap();
+    let before = controller.document().entities.clone();
+    let Geometry::Brep(original) = &before[&id].geometry else { panic!("expected B-rep") };
+    let original_size = om9_kernel::creation::measure(original, &Limits::default()).unwrap().size_mm();
+    controller.select_objects(&[surface, gem]).unwrap();
+    controller.dispatch(PaveTool::Springs.command(), InvocationOrigin::Cmd).unwrap();
+    controller.gem_springs_resize_length(gem, 3.).unwrap();
+    controller.submit("").unwrap();
+    let body = &controller.document().entities[&id];
+    let Geometry::Brep(scaled) = &body.geometry else { panic!("expected B-rep") };
+    let size = om9_kernel::creation::measure(scaled, &Limits::default()).unwrap().size_mm();
+    assert!((0..3).all(|axis| (size[axis] - original_size[axis] * 1.5).abs() < 1e-5));
+    let payload = ProngPayload::from_extension(body.extension(SETTINGS_PRONG_SLOT).unwrap()).unwrap();
+    let anchor = body.placement.point(payload.site.anchor_center).unwrap();
+    let center = controller.document().entities[&gem].placement.point([0.; 3]).unwrap();
+    assert!((0..3).all(|axis| (anchor[axis] - center[axis]).abs() < 1e-7));
+    if check_archive {
+        let expected_source = scaled.source().to_owned();
+        let expected_topology = scaled.topology().clone();
+        let path = std::env::temp_dir().join(format!("om9-spring-brep-prong-{}.om9", ObjectId::new()));
+        controller.save_archive_for_batch(&path).unwrap();
+        let reopened = Controller::from_file(&path, Limits::default()).unwrap();
+        std::fs::remove_file(path).unwrap();
+        let restored = &reopened.document().entities[&id];
+        let Geometry::Brep(restored_brep) = &restored.geometry else { panic!("expected restored B-rep") };
+        assert_eq!(restored_brep.source(), expected_source);
+        assert_eq!(restored_brep.topology(), &expected_topology);
+        assert_eq!(ProngPayload::from_extension(restored.extension(SETTINGS_PRONG_SLOT).unwrap()).unwrap(), payload);
+    }
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities, before);
+}
+
+#[test]
+#[cfg(feature = "occt-brep")]
+fn springs_reprojects_surface_prongs_after_gem_resize() {
+    let mut document = base_document();
+    let surface = add_surface(&mut document, 12.);
+    document.entities.get_mut(&surface).unwrap().placement = Transform::translation([0., 0., -0.5]);
+    let gem = add_gem(&mut document, [4., 4., 0.]);
+    let mut controller = Controller::new(document, Limits::default()).unwrap();
+    controller.select_objects(&[surface, gem]).unwrap();
+    controller.dispatch(PaveTool::Prong.command(), InvocationOrigin::Cmd).unwrap();
+    controller.submit("").unwrap();
+    let before = controller.document().entities.clone();
+    let prongs: Vec<_> = before.values().filter(|entity| entity.extension(om9_core::model::GEM_PAVE_PRONG_SLOT).is_some())
+        .map(|entity| entity.id).collect();
+    assert!(!prongs.is_empty());
+    controller.select_objects(&[surface, gem]).unwrap();
+    controller.dispatch(PaveTool::Springs.command(), InvocationOrigin::Cmd).unwrap();
+    controller.gem_springs_resize_length(gem, 3.).unwrap();
+    controller.submit("").unwrap();
+    assert!((gem_record_in(controller.document(), gem).unwrap().spec.length_mm - 3.).abs() < 1e-8);
+    assert!(prongs.iter().any(|id| controller.document().entities[id].placement != before[id].placement));
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities, before);
+}
+
+#[test]
+#[cfg(feature = "test-fixtures")]
+fn springs_preview_draws_the_resized_authored_mesh() {
+    use eframe::egui;
+    use om9_app::ui::MatrixApp;
+    use om9_scene::{camera::Viewport, scene::RenderBuffers, workspace::ViewId};
+    let mut document = base_document();
+    let surface = add_surface(&mut document, 12.);
+    let id = add_gem(&mut document, [4., 4., 0.]);
+    let Geometry::Mesh(mesh) = &mut document.entities.get_mut(&id).unwrap().geometry else { unreachable!() };
+    mesh.vertices[0][0] += 0.123;
+    let mut app = MatrixApp::new(document).unwrap();
+    app.controller.select_objects(&[surface, id]).unwrap();
+    app.controller.dispatch(PaveTool::Springs.command(), InvocationOrigin::Cmd).unwrap();
+    app.controller.gem_springs_resize_length(id, 3.).unwrap();
+    let preview = &app.controller.gem_pave_session().unwrap().springs.as_ref().unwrap()[0];
+    let object = app.controller.scene().unwrap().objects.iter().find(|object| object.root == id).unwrap();
+    let RenderBuffers::Mesh { vertices, edges, .. } = object.buffers.as_ref() else { panic!("expected mesh") };
+    let vertex = vertices[edges[0][0] as usize];
+    let world = preview.placement.point(vertex.map(|coordinate| coordinate * 1.5)).unwrap();
+    let view = app.controller.workspace.views[&ViewId::LookingDown].clone();
+    let viewport = Viewport { origin: [0., 0.], size: [800., 600.] };
+    let projected = view.camera.project(world, viewport).unwrap().unwrap().screen;
+    let expected = egui::pos2(projected[0] as f32, projected[1] as f32);
+    let rect = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800., 600.));
+    let context = egui::Context::default();
+    let mut output = context.run_ui(egui::RawInput { screen_rect: Some(rect), ..Default::default() },
+        |ui| app.test_gem_pave_preview_ui(ui, &view, viewport, rect));
+    output.textures_delta.clear();
+    assert!(output.shapes.iter().any(|item| match &item.shape {
+        egui::Shape::LineSegment { points, .. } => points.iter().any(|point| point.distance(expected) < 0.01),
+        _ => false,
+    }), "preview must draw an edge from the scaled authored geometry");
+}
+
+#[test]
+#[cfg(feature = "test-fixtures")]
+fn springs_preview_shows_a_prong_at_its_committed_position() {
+    use eframe::egui;
+    use om9_app::ui::MatrixApp;
+    use om9_scene::{camera::Viewport, workspace::ViewId};
+    let mut document = base_document();
+    let surface = add_surface(&mut document, 12.);
+    let gem = add_gem(&mut document, [4., 4., 0.]);
+    let mut app = MatrixApp::new(document).unwrap();
+    app.controller.select_objects(&[gem]).unwrap();
+    app.controller.dispatch(PaveTool::Prong.command(), InvocationOrigin::Cmd).unwrap();
+    app.controller.submit("").unwrap();
+    let prong = app.controller.document().entities.values()
+        .find(|entity| entity.extension(om9_core::model::GEM_PAVE_PRONG_SLOT).is_some()).unwrap().id;
+    app.controller.select_objects(&[surface, gem]).unwrap();
+    app.controller.dispatch(PaveTool::Springs.command(), InvocationOrigin::Cmd).unwrap();
+    app.controller.gem_springs_move_to(gem, [5., 4., 0.]).unwrap();
+    let view = app.controller.workspace.views[&ViewId::LookingDown].clone();
+    let viewport = Viewport { origin: [0., 0.], size: [800., 600.] };
+    let rect = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800., 600.));
+    let context = egui::Context::default();
+    let mut output = context.run_ui(egui::RawInput { screen_rect: Some(rect), ..Default::default() },
+        |ui| app.test_gem_pave_preview_ui(ui, &view, viewport, rect));
+    output.textures_delta.clear();
+    app.controller.submit("").unwrap();
+    let entity = &app.controller.document().entities[&prong];
+    let Geometry::Mesh(mesh) = &entity.geometry else { panic!("expected prong mesh") };
+    let vertices: Vec<_> = mesh.vertices.iter().filter_map(|point| entity.placement.point(*point).ok())
+        .filter_map(|point| view.camera.project(point, viewport).ok().flatten())
+        .map(|point| egui::pos2(point.screen[0] as f32, point.screen[1] as f32)).collect();
+    assert!(output.shapes.iter().any(|item| match &item.shape {
+        egui::Shape::LineSegment { points, .. } => points.iter().any(|point| vertices.iter().any(|vertex| point.distance(*vertex) < 0.01)),
+        _ => false,
+    }), "preview must include the committed prong geometry");
+}
+
+#[test]
+fn springs_moves_and_resizes_one_shared_instance_without_changing_definition() {
+    use om9_core::model::Definition;
+    let mut document = base_document();
+    let surface = add_surface(&mut document, 12.);
+    let member_id = add_gem(&mut document, [1., 0., 0.]);
+    let member = document.entities.remove(&member_id).unwrap();
+    let accessory = Entity::new("accessory", Geometry::Point([0., 1., 0.]), None);
+    let definition = Definition::new("gem and accessory", vec![member, accessory]);
+    let definition_id = definition.id;
+    document.definitions.insert(definition_id, definition.clone());
+    let mut selected = Entity::new("first instance", Geometry::Instance(definition_id), None);
+    selected.placement = Transform::translation([3., 4., 0.]);
+    let id = selected.id;
+    let mut other = Entity::new("second instance", Geometry::Instance(definition_id), None);
+    other.placement = Transform::translation([8., 4., 0.]);
+    let other_id = other.id;
+    document.entities.insert(id, selected);
+    document.entities.insert(other_id, other);
+    let mut controller = Controller::new(document, Limits::default()).unwrap();
+    let before = controller.document().entities.clone();
+    controller.select_objects(&[surface, id]).unwrap();
+    controller.dispatch(PaveTool::Springs.command(), InvocationOrigin::Cmd).unwrap();
+    controller.gem_springs_move_to(id, [5., 4., 0.]).unwrap();
+    controller.gem_springs_resize_length(id, 3.).unwrap();
+    controller.submit("").unwrap();
+    let entity = &controller.document().entities[&id];
+    assert_eq!(entity.geometry, Geometry::Instance(definition_id));
+    let member_center = entity.placement.point([1., 0., 0.]).unwrap();
+    assert!((member_center[0] - 5.).abs() < 1e-8 && (member_center[1] - 4.).abs() < 1e-8);
+    let scale = (0..3).map(|i| entity.placement.0[i][0].powi(2)).sum::<f64>().sqrt();
+    assert!((scale - 1.5).abs() < 1e-8);
+    assert_eq!(controller.document().definitions[&definition_id], definition);
+    assert_eq!(controller.document().entities[&other_id], before[&other_id]);
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities, before);
+}
+
+#[test]
 fn springs_moves_and_locks_a_preview_stone_then_unlocks_it() {
     let mut document = base_document();
     let surface = add_surface(&mut document, 12.0);
     let a = add_gem(&mut document, [3., 4., 0.]);
     let b = add_gem(&mut document, [5., 4., 0.]);
     let mut controller = Controller::new(document, Limits::default()).unwrap();
+    let original_geometry = [controller.document().entities[&a].geometry.clone(), controller.document().entities[&b].geometry.clone()];
     controller.select_objects(&[surface, a, b]).unwrap();
     controller.dispatch(PaveTool::Springs.command(), InvocationOrigin::Cmd).unwrap();
     let before = controller_centers(controller.document(), &[a, b]);
@@ -2003,12 +2523,14 @@ fn springs_moves_and_locks_a_preview_stone_then_unlocks_it() {
     assert!((preview[1].placement.0[0][3] - 4.7).abs() < 1e-6);
     controller.submit("").unwrap();
     assert_ne!(controller_centers(controller.document(), &[a, b]), before);
+    assert_eq!(controller.document().entities[&a].geometry, original_geometry[0]);
+    assert_eq!(controller.document().entities[&b].geometry, original_geometry[1]);
     controller.undo().unwrap();
     assert_eq!(controller_centers(controller.document(), &[a, b]), before);
 }
 
 #[test]
-fn springs_warns_when_editing_a_linked_gem() {
+fn springs_updates_the_surface_link_when_moving_a_gem() {
     use om9_core::gem_placement::{PlacementLink, PlacementSource};
     let mut document = base_document();
     let surface = add_surface(&mut document, 10.0);
@@ -2021,11 +2543,44 @@ fn springs_warns_when_editing_a_linked_gem() {
     let mut controller = Controller::new(document, Limits::default()).unwrap();
     controller.select_objects(&[surface, gem]).unwrap();
     controller.dispatch(PaveTool::Springs.command(), InvocationOrigin::Cmd).unwrap();
-    assert!(controller.gem_springs_remove(gem).is_err());
-    assert!(controller.document().entities.contains_key(&gem));
+    controller.gem_springs_move_to(gem, [5., 4., 0.]).unwrap();
     controller.submit("").unwrap();
-    assert!(controller.events().events().iter().any(|event|
+    let extension = controller.document().entities[&gem].extension(om9_core::model::GEM_PLACEMENT_EXTENSION_SLOT).unwrap();
+    let updated = PlacementLink::from_extension(extension).unwrap();
+    let uv = updated.uv.unwrap();
+    assert!((uv[0] - 0.5).abs() < 1e-8 && (uv[1] - 0.4).abs() < 1e-8);
+    assert!(!controller.events().events().iter().any(|event|
         event.kind == om9_app::command_events::EventKind::Warn && event.command == PaveTool::Springs.command()));
+    let after = controller.document().entities[&gem].placement;
+    controller.select_objects(&[gem]).unwrap();
+    controller.dispatch(om9_app::session::gem_placement::REFRESH_LINKS, InvocationOrigin::Cmd).unwrap();
+    controller.submit("").unwrap();
+    let replayed = controller.document().entities[&gem].placement;
+    for i in 0..4 { for j in 0..4 { assert!((after.0[i][j] - replayed.0[i][j]).abs() < 1e-8); } }
+    controller.undo().unwrap();
+    controller.undo().unwrap();
+}
+
+#[test]
+fn springs_removes_independent_surface_link_and_undoes() {
+    use om9_core::gem_placement::{PlacementLink, PlacementSource};
+    let mut document = base_document();
+    let surface = add_surface(&mut document, 10.);
+    let gem = add_gem(&mut document, [4., 4., 0.]);
+    let gem_id = gem_record_in(&document, gem).unwrap().gem_id;
+    let link = PlacementLink::new(gem_id, PlacementSource::Surface { id: surface }, 0., 0.,
+        document.entities[&surface].geometry_revision, 2., 0.).unwrap().with_uv([0.4, 0.4]).unwrap();
+    document.entities.get_mut(&gem).unwrap().extensions.insert(
+        om9_core::model::GEM_PLACEMENT_EXTENSION_SLOT.into(), link.to_extension().unwrap());
+    let mut controller = Controller::new(document, Limits::default()).unwrap();
+    let before = controller.document().entities.clone();
+    controller.select_objects(&[surface, gem]).unwrap();
+    controller.dispatch(PaveTool::Springs.command(), InvocationOrigin::Cmd).unwrap();
+    controller.gem_springs_remove(gem).unwrap();
+    controller.submit("").unwrap();
+    assert!(!controller.document().entities.contains_key(&gem));
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities, before);
 }
 
 #[test]
@@ -2257,6 +2812,12 @@ fn matrix_pave_aliases_and_macro_options_use_shared_sessions() {
         ("_gvPaveProngBuilder _Height=1.5", PaveTool::Prong),
         ("_gvPaveSphere _Radius=8", PaveTool::Sphere),
         ("_gvGemSprings _Spacing=2.2", PaveTool::Springs),
+        ("_BuilderPaveDialog _Spacing=2.2", PaveTool::Auto),
+        ("_BuilderPaveBuilder _Pattern=_Square", PaveTool::Manual),
+        ("_BuilderPaveAzureBuilder _Hex=_On", PaveTool::Azure),
+        ("_BuilderPaveProngBuilder _Height=1.5", PaveTool::Prong),
+        ("_BuilderPaveSphere _Radius=8", PaveTool::Sphere),
+        ("_BuilderGemSprings _Spacing=2.2", PaveTool::Springs),
     ] {
         controller.select_objects(&[surface, a, b]).unwrap();
         controller.submit(command).unwrap_or_else(|error| panic!("{command}: {error}"));

@@ -686,7 +686,7 @@ fn surface_brep_link_refreshes_after_save_and_reopen() {
 
 #[test]
 fn gem_follow_preserves_compatible_gem_control_history() {
-    use om9_app::session::gem_edits::{CONTROL, GemControlGuide};
+    use om9_app::session::gem_edits::{CONTROL, LOAD_STYLE, GemControlGuide, linked_setting_styles};
     use om9_core::{gem_placement::{GemControlDirection, GemControlRecipe, GemNorthAxis}, request::Value};
     let spec = GemSpec::round(2., 1.3).unwrap();
     let mut gems = Vec::new();
@@ -700,15 +700,25 @@ fn gem_follow_preserves_compatible_gem_control_history() {
     let guide = Entity::new("culet point", Geometry::Point([0., 0., -10.]), None);
     let guide_id = guide.id;
     let mut controller = controller_with(gems.into_iter().chain([guide]).collect());
+    controller.select_objects(&[ids[0]]).unwrap();
+    controller.dispatch(LOAD_STYLE, InvocationOrigin::Cmd).unwrap();
+    controller.gem_load_builtin_setting("OM9 Round Bezel").unwrap();
+    controller.gem_edits_apply().unwrap();
+    let bezel = linked_setting_styles(&controller, GemId(ids[0])).unwrap()[0].objects[0];
     controller.select_objects(&ids).unwrap();
     controller.dispatch(CONTROL, InvocationOrigin::Cmd).unwrap();
     controller.gem_control_set_guides(Some(GemControlGuide { object: guide_id, mode: GemControlDirection::Toward, away: false }), None, GemNorthAxis::XPositive).unwrap();
     controller.submit("").unwrap();
     let before = controller.document().entities.clone();
+    let local = om9_core::top11::inverse_affine(before[&ids[0]].placement).unwrap().compose(before[&bezel].placement).unwrap();
     controller.select_objects(&ids).unwrap();
     controller.dispatch(FOLLOW, InvocationOrigin::Cmd).unwrap();
     controller.submit("z").unwrap();
     controller.submit("").unwrap();
+    assert_eq!(controller.document().entities[&bezel].placement,
+        controller.document().entities[&ids[0]].placement.compose(local).unwrap());
+    let owner = controller.document().history.owner(bezel).unwrap();
+    assert_eq!(controller.document().history.recipes[&owner].command, om9_core::producers::GEM_CONTROL_SETTING_HISTORY_COMMAND);
     for id in ids {
         let owner = controller.document().history.owner(id).unwrap();
         let recipe = &controller.document().history.recipes[&owner];
@@ -718,6 +728,23 @@ fn gem_follow_preserves_compatible_gem_control_history() {
         let actual = controller.document().entities[&id].placement;
         for i in 0..4 { for j in 0..4 { assert!((replayed.0[i][j] - actual.0[i][j]).abs() < 1e-8); } }
     }
+    let after_follow = controller.document().entities.clone();
+    let stamp = controller.document().stamp(guide_id).unwrap();
+    controller.request_join_history_edit_worker(om9_core::transaction::TransactionRequest::new("move guide", vec![
+        om9_core::transaction::Mutation::Placement { source: stamp, placement: Transform::translation([0., 2., 0.]) },
+    ])).unwrap();
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
+    loop {
+        if let Some(result) = controller.poll_join_history_worker() { result.unwrap(); break; }
+        assert!(std::time::Instant::now() < deadline, "History worker timed out");
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    assert_ne!(controller.document().entities[&ids[0]].placement, after_follow[&ids[0]].placement);
+    let expected = controller.document().entities[&ids[0]].placement.compose(local).unwrap();
+    let actual = controller.document().entities[&bezel].placement;
+    for i in 0..4 { for j in 0..4 { assert!((actual.0[i][j] - expected.0[i][j]).abs() < 1e-8); } }
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities, after_follow);
     controller.undo().unwrap();
     assert_eq!(controller.document().entities, before);
 }
@@ -2021,6 +2048,36 @@ fn gem_links_reports_recorded_state_and_current_source_revision() {
     controller.select_objects(&[gems[0]]).unwrap();
     let report = controller.gem_placement_links_report().unwrap();
     assert!(report.contains("source missing"), "{report}");
+}
+
+#[test]
+fn gem_links_detects_wrong_identity_and_changed_source_kind() {
+    let curve = line("row", [0., 0., 0.], [30., 0., 0.]);
+    let curve_id = curve.id;
+    let mut controller = controller_with(vec![curve]);
+    let gems = place_on_line(&mut controller, curve_id, "Spacing=10");
+    let mut wrong_kind = controller.document().clone();
+    wrong_kind.entities.get_mut(&curve_id).unwrap().geometry = Geometry::Point([0.; 3]);
+    let mut changed = Controller::new(wrong_kind, Limits::default()).unwrap();
+    changed.select_objects(&[gems[0]]).unwrap();
+    assert!(changed.gem_placement_links_report().unwrap().contains("source geometry type changed"));
+    let mut wrong_id = controller.document().clone();
+    let mut recorded = link(&controller, gems[0]);
+    recorded.gem = GemId::new();
+    wrong_id.entities.get_mut(&gems[0]).unwrap().extensions.insert(
+        GEM_PLACEMENT_EXTENSION_SLOT.to_owned(), recorded.to_extension().unwrap());
+    let mut changed = Controller::new(wrong_id, Limits::default()).unwrap();
+    changed.select_objects(&[gems[0]]).unwrap();
+    assert!(changed.gem_placement_links_report().unwrap().contains("different gem"));
+    changed.dispatch(om9_app::session::gem_edits::HISTORY, InvocationOrigin::Cmd).unwrap();
+    assert!(changed.gem_edits_session().unwrap().lines.iter().any(|line| line.contains("different gem")));
+    let mut unreadable = controller.document().clone();
+    unreadable.entities.get_mut(&gems[0]).unwrap().extensions.insert(
+        GEM_PLACEMENT_EXTENSION_SLOT.to_owned(), om9_core::model::Extension::new(1, "{\"invalid\":true}".to_owned()).unwrap());
+    let mut changed = Controller::new(unreadable, Limits::default()).unwrap();
+    changed.select_objects(&[gems[0]]).unwrap();
+    changed.dispatch(om9_app::session::gem_edits::HISTORY, InvocationOrigin::Cmd).unwrap();
+    assert!(changed.gem_edits_session().unwrap().lines.iter().any(|line| line.contains("not readable")));
 }
 
 #[test]
@@ -4183,6 +4240,148 @@ fn flow_copy_history_updates_when_gem_control_resizes_the_source() {
 }
 
 #[test]
+fn flow_moves_controlled_gem_and_bezel_when_guide_allows_it() {
+    use om9_app::session::gem_edits::{CONTROL, LOAD_STYLE, GemControlGuide, linked_setting_styles};
+    use om9_core::{gem_placement::{GemControlDirection, GemNorthAxis}, transaction::{Mutation, TransactionRequest}};
+    let base = line("base", [0., 0., 0.], [20., 0., 0.]);
+    let target = line("target", [0., 10., 0.], [20., 10., 0.]);
+    let guide = line("guide", [5., -20., -10.], [5., 20., -10.]);
+    let point_guide = Entity::new("point guide", Geometry::Point([5., 0., -10.]), None);
+    let point_guide_id = point_guide.id;
+    let (base_id, target_id, guide_id) = (base.id, target.id, guide.id);
+    let spec = GemSpec::round(4., 2.48).unwrap();
+    let mut gem = Entity::new("gem", Geometry::Mesh(build_mesh(&spec).unwrap().mesh), None);
+    gem.placement = Transform::translation([5., 0., 0.]);
+    let id = gem.id;
+    gem.extensions.insert(GEM_EXTENSION_SLOT.into(), GemRecord::new(spec).with_id(GemId(id)).as_extension().unwrap());
+    let mut controller = controller_with(vec![base, target, guide, point_guide, gem]);
+    controller.select_objects(&[id]).unwrap();
+    controller.dispatch(LOAD_STYLE, InvocationOrigin::Cmd).unwrap();
+    controller.gem_load_builtin_setting("OM9 Round Bezel").unwrap();
+    controller.gem_edits_apply().unwrap();
+    let setting = linked_setting_styles(&controller, GemId(id)).unwrap()[0].objects[0];
+    controller.select_objects(&[id]).unwrap();
+    controller.dispatch(CONTROL, InvocationOrigin::Cmd).unwrap();
+    controller.gem_control_set_guides(Some(GemControlGuide { object: guide_id, mode: GemControlDirection::Toward, away: false }),
+        None, GemNorthAxis::XPositive).unwrap();
+    controller.gem_edits_apply().unwrap();
+    let before = controller.document().entities.clone();
+    controller.select_objects(&[]).unwrap();
+    controller.dispatch(FLOW, InvocationOrigin::Cmd).unwrap();
+    controller.gem_placement_pick_target(id).unwrap();
+    controller.submit("").unwrap();
+    controller.gem_placement_pick_target(base_id).unwrap();
+    controller.gem_placement_pick_target(target_id).unwrap();
+    assert!(controller.gem_placement_session().unwrap().conflicts.is_empty());
+    controller.submit("").unwrap();
+    assert!((controller.document().entities[&id].placement.0[1][3] - 10.).abs() < 1e-7);
+    let after = controller.document().entities.clone();
+    let local = om9_core::top11::inverse_affine(after[&id].placement).unwrap().compose(after[&setting].placement).unwrap();
+    let source = controller.document().stamp(guide_id).unwrap();
+    controller.request_join_history_edit_worker(TransactionRequest::new("move guide", vec![Mutation::Placement {
+        source, placement: Transform::translation([2., 0., 0.]),
+    }])).unwrap();
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
+    loop {
+        if let Some(result) = controller.poll_join_history_worker() { result.unwrap(); break; }
+        assert!(std::time::Instant::now() < deadline, "History worker timed out");
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    assert_ne!(controller.document().entities[&id].placement, after[&id].placement);
+    let expected = controller.document().entities[&id].placement.compose(local).unwrap();
+    let actual = controller.document().entities[&setting].placement;
+    for i in 0..4 { for j in 0..4 { assert!((actual.0[i][j] - expected.0[i][j]).abs() < 1e-8); } }
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities, after);
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities, before);
+    controller.select_objects(&[id]).unwrap();
+    controller.dispatch(CONTROL, InvocationOrigin::Cmd).unwrap();
+    controller.gem_control_set_guides(Some(GemControlGuide { object: point_guide_id, mode: GemControlDirection::Toward, away: false }),
+        None, GemNorthAxis::XPositive).unwrap();
+    controller.gem_edits_apply().unwrap();
+    let before_conflict = controller.document().entities.clone();
+    controller.select_objects(&[]).unwrap();
+    controller.dispatch(FLOW, InvocationOrigin::Cmd).unwrap();
+    controller.gem_placement_pick_target(id).unwrap();
+    controller.submit("").unwrap();
+    controller.gem_placement_pick_target(base_id).unwrap();
+    controller.gem_placement_pick_target(target_id).unwrap();
+    assert!(controller.gem_placement_session().unwrap().conflicts.iter().any(|text| text.contains("conflicts with Gem Control guide")));
+    assert!(controller.submit("").is_err());
+    assert_eq!(controller.document().entities, before_conflict);
+}
+
+#[test]
+fn flow_copies_controlled_gem_and_bezel_with_live_history() {
+    use om9_app::session::gem_edits::{CONTROL, LOAD_STYLE, GemControlGuide, linked_setting_styles};
+    use om9_core::{gem_placement::{GemControlDirection, GemNorthAxis}, transaction::{Mutation, TransactionRequest}};
+    let base = line("base", [0., 0., 0.], [20., 0., 0.]);
+    let target = line("target", [0., 10., 0.], [20., 10., 0.]);
+    let guide = Entity::new("guide", Geometry::Point([5., 0., -10.]), None);
+    let (base_id, target_id, guide_id) = (base.id, target.id, guide.id);
+    let spec = GemSpec::round(4., 2.48).unwrap();
+    let mut gem = Entity::new("gem", Geometry::Mesh(build_mesh(&spec).unwrap().mesh), None);
+    gem.placement = Transform::translation([5., 0., 0.]);
+    let id = gem.id;
+    gem.extensions.insert(GEM_EXTENSION_SLOT.into(), GemRecord::new(spec).with_id(GemId(id)).as_extension().unwrap());
+    let mut controller = controller_with(vec![base, target, guide, gem]);
+    controller.select_objects(&[id]).unwrap();
+    controller.dispatch(LOAD_STYLE, InvocationOrigin::Cmd).unwrap();
+    controller.gem_load_builtin_setting("OM9 Round Bezel").unwrap();
+    controller.gem_edits_apply().unwrap();
+    controller.select_objects(&[id]).unwrap();
+    controller.dispatch(CONTROL, InvocationOrigin::Cmd).unwrap();
+    controller.gem_control_set_guides(Some(GemControlGuide { object: guide_id, mode: GemControlDirection::Toward, away: false }),
+        None, GemNorthAxis::XPositive).unwrap();
+    controller.gem_edits_apply().unwrap();
+    controller.select_objects(&[]).unwrap();
+    controller.dispatch(FLOW, InvocationOrigin::Cmd).unwrap();
+    controller.gem_placement_pick_target(id).unwrap();
+    controller.submit("").unwrap();
+    controller.gem_placement_pick_target(base_id).unwrap();
+    controller.gem_placement_pick_target(target_id).unwrap();
+    controller.submit("Copy=Yes").unwrap();
+    controller.submit("").unwrap();
+    let copy = gem_ids(&controller).into_iter().find(|other| *other != id).unwrap();
+    let setting = linked_setting_styles(&controller, GemId(copy)).unwrap()[0].objects[0];
+    let before = controller.document().entities.clone();
+    let source = controller.document().stamp(guide_id).unwrap();
+    controller.request_join_history_edit_worker(TransactionRequest::new("move guide", vec![Mutation::Placement {
+        source, placement: Transform::translation([0., 3., 0.]),
+    }])).unwrap();
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
+    loop {
+        if let Some(result) = controller.poll_join_history_worker() { result.unwrap(); break; }
+        assert!(std::time::Instant::now() < deadline, "History worker timed out");
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    assert_ne!(controller.document().entities[&id].placement, before[&id].placement);
+    assert_ne!(controller.document().entities[&copy].placement, before[&copy].placement);
+    assert_ne!(controller.document().entities[&setting].placement, before[&setting].placement);
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities, before);
+    // Desktop sessions update dependent history asynchronously when a
+    // builder changes the source and its own recipes together.
+    let mut app = om9_app::ui::MatrixApp::new(controller.document().clone()).unwrap();
+    app.controller.select_objects(&[id]).unwrap();
+    app.controller.dispatch(CONTROL, InvocationOrigin::Cmd).unwrap();
+    app.controller.gem_control_set_guides(Some(GemControlGuide { object: guide_id, mode: GemControlDirection::Toward, away: true }),
+        None, GemNorthAxis::XPositive).unwrap();
+    app.controller.gem_edits_apply().unwrap();
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
+    while app.controller.join_history_worker_pending() {
+        if let Some(result) = app.controller.poll_join_history_worker() { result.unwrap(); break; }
+        assert!(std::time::Instant::now() < deadline, "dependent History worker timed out");
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    assert_ne!(app.controller.document().entities[&copy].placement, before[&copy].placement);
+    assert_ne!(app.controller.document().entities[&setting].placement, before[&setting].placement);
+    app.controller.undo().unwrap();
+    assert_eq!(app.controller.document().entities, before);
+}
+
+#[test]
 fn flow_copy_history_moves_setting_with_the_copied_gem() {
     use om9_app::session::gem_edits::{linked_setting_styles, LOAD_STYLE};
     use om9_core::transaction::{Mutation, TransactionRequest};
@@ -6030,6 +6229,167 @@ fn gem_profile_illustrated_fields_remain_selected_when_docked() {
 }
 
 #[test]
+fn gem_profile_select_rail_keeps_edits_and_commits_one_transaction() {
+    let spec = GemSpec::round(4., 2.6).unwrap();
+    let mut gem = Entity::new("gem", Geometry::Mesh(build_mesh(&spec).unwrap().mesh), None);
+    gem.extensions.insert(GEM_EXTENSION_SLOT.into(), GemRecord::new(spec).as_extension().unwrap());
+    let gem_id = gem.id;
+    let mut rail = Entity::new("rail", Geometry::Curve(Curve::Line {
+        start: [0., 0., 0.], end: [0., 10., 0.], domain: [0., 1.],
+    }), None);
+    rail.placement = om9_core::geometry::Transform::translation([10., 20., 30.]);
+    let rail_id = rail.id;
+    let mut controller = controller_with(vec![gem, rail]);
+    controller.select_objects(&[gem_id]).unwrap();
+    controller.dispatch(PROFILE, InvocationOrigin::Menu).unwrap();
+    controller.submit("Edit").unwrap();
+    let curve = &controller.gem_placement_session().unwrap().guide_curves[0].1;
+    let point = om9_core::curve_ops::curve_grips(curve, 1e-9, &Limits::default()).unwrap().edit_points[0];
+    controller.gem_profile_move_edit_point(0, [point[0] + 0.3, point[1], point[2]]).unwrap();
+    controller.submit("SelectRail").unwrap();
+    controller.gem_placement_pick_target(rail_id).unwrap();
+    assert!(controller.gem_placement_session().is_none());
+    let builder = controller.builder().unwrap();
+    let source = builder.pending_profile().unwrap().id;
+    let output = builder.output();
+    let preview = builder.preview().unwrap().geometry.clone();
+    assert!(!controller.document().entities.contains_key(&source));
+    let bounds = om9_core::utilities::bounds(&preview).unwrap();
+    assert!((bounds.center()[1] - 20.).abs() < 1e-8);
+    controller.builder_apply().unwrap();
+    assert_eq!(controller.document().entities[&output].geometry, preview);
+    assert!(controller.document().entities[&source].attributes.hidden);
+    controller.undo().unwrap();
+    assert!(!controller.document().entities.contains_key(&source));
+    assert!(!controller.document().entities.contains_key(&output));
+    assert!(controller.document().entities.contains_key(&gem_id));
+    assert!(controller.document().entities.contains_key(&rail_id));
+    controller.redo().unwrap();
+    assert_eq!(controller.document().entities[&output].geometry, preview);
+    let filename = std::env::temp_dir().join(format!("om9-profile-select-rail-{}.om9", ObjectId::new()));
+    controller.save_archive_for_batch(&filename).unwrap();
+    let reopened = Controller::from_file(&filename, Limits::default());
+    std::fs::remove_file(filename).unwrap();
+    let reopened = reopened.unwrap();
+    #[cfg(feature = "test-fixtures")]
+    {
+    let mut app = om9_app::ui::MatrixApp::test_from_controller(reopened).unwrap();
+    let reopened = &mut app.controller;
+    reopened.select_objects(&[rail_id]).unwrap();
+    reopened.numeric_move([2., 0., 0.]).unwrap();
+    if reopened.join_history_worker_pending() {
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
+        loop {
+            if let Some(result) = reopened.poll_join_history_worker() { result.unwrap(); break; }
+            assert!(std::time::Instant::now() < deadline, "profile history timed out");
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+    }
+    let moved = om9_core::utilities::bounds(&reopened.document().entities[&output].geometry).unwrap();
+    assert!((moved.center()[0] - bounds.center()[0] - 2.).abs() < 1e-8,
+        "before={:?}, after={:?}, rail={:?}, history={:?}", bounds.center(), moved.center(),
+        reopened.document().entities[&rail_id].placement, reopened.document().history.recipes.values().map(|r| (&r.command, &r.state)).collect::<Vec<_>>());
+    reopened.undo().unwrap();
+    assert_eq!(reopened.document().entities[&output].geometry, preview);
+    }
+    #[cfg(not(feature = "test-fixtures"))]
+    assert_eq!(reopened.document().entities[&output].geometry, preview);
+}
+
+#[test]
+#[cfg(feature = "test-fixtures")]
+fn gem_profile_edit_drag_changes_preview() {
+    use eframe::egui;
+    use om9_app::ui::MatrixApp;
+    use om9_scene::{camera::Viewport, workspace::ViewId};
+    let gem = GemRecord::new(GemSpec::round(4., 2.6).unwrap()).entity(None).unwrap();
+    let id = gem.id;
+    let mut document = Document::with_template_tolerance("profile handle");
+    document.entities.insert(id, gem);
+    let mut app = MatrixApp::new(document).unwrap();
+    app.controller.select_objects(&[id]).unwrap();
+    app.controller.dispatch(PROFILE, InvocationOrigin::Cmd).unwrap();
+    app.controller.submit("Edit").unwrap();
+    let before = app.controller.gem_placement_session().unwrap().guide_curves[0].1.clone();
+    let point = om9_core::curve_ops::curve_grips(&before, 1e-9, &Limits::default()).unwrap().edit_points[0];
+    let view = app.controller.workspace.views[&ViewId::LookingDown].clone();
+    let viewport = Viewport { origin: [0., 0.], size: [800., 600.] };
+    let rect = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800., 600.));
+    let screen = view.camera.project(point, viewport).unwrap().unwrap().screen;
+    let start = egui::pos2(screen[0] as f32, screen[1] as f32);
+    let target = start + egui::vec2(45., -20.);
+    let app = std::cell::RefCell::new(app);
+    let ctx = egui::Context::default();
+    let frame = |events, allow_start| {
+        let mut output = ctx.run_ui(egui::RawInput { screen_rect: Some(rect), events, ..Default::default() }, |ui| {
+            let response = ui.interact(rect, ui.id().with("viewport"), egui::Sense::click_and_drag());
+            app.borrow_mut().test_gem_profile_handles_ui(ui, &response, &view, viewport, rect, allow_start);
+        });
+        output.textures_delta.clear();
+    };
+    let button = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary,
+        pressed, modifiers: egui::Modifiers::NONE };
+    frame(vec![], true);
+    frame(vec![egui::Event::PointerMoved(start), button(start, true)], true);
+    frame(vec![egui::Event::PointerMoved(target)], true);
+    let during = app.borrow().controller.gem_placement_session().unwrap().guide_curves[0].1.clone();
+    frame(vec![egui::Event::PointerMoved(target + egui::vec2(8., 0.))], false);
+    frame(vec![button(target + egui::vec2(8., 0.), false)], false);
+    assert_ne!(app.borrow().controller.gem_placement_session().unwrap().guide_curves[0].1, before);
+    assert_ne!(app.borrow().controller.gem_placement_session().unwrap().guide_curves[0].1, during);
+}
+
+#[test]
+fn gem_profile_edit_point_survives_resize_and_add() {
+    let spec = GemSpec::round(4., 2.6).unwrap();
+    let mut gem = Entity::new("gem", Geometry::Mesh(build_mesh(&spec).unwrap().mesh), None);
+    gem.extensions.insert(GEM_EXTENSION_SLOT.into(), GemRecord::new(spec).as_extension().unwrap());
+    let id = gem.id;
+    let mut controller = controller_with(vec![gem]);
+    controller.select_objects(&[id]).unwrap();
+    controller.dispatch(PROFILE, InvocationOrigin::Menu).unwrap();
+    controller.submit("Edit").unwrap();
+    let curve = &controller.gem_placement_session().unwrap().guide_curves[0].1;
+    let original = om9_core::curve_ops::curve_grips(curve, 1e-9, &Limits::default()).unwrap().edit_points[0];
+    let target = [original[0] + 0.3, original[1] + 0.2, 0.];
+    controller.gem_profile_move_edit_point(0, target).unwrap();
+    controller.submit("Width=8").unwrap();
+    let curve = controller.gem_placement_session().unwrap().guide_curves[0].1.clone();
+    let points = om9_core::curve_ops::curve_grips(&curve, 1e-9, &Limits::default()).unwrap().edit_points;
+    assert!((points[0][0] - target[0] * 2.).abs() < 1e-8);
+    assert!((points[0][1] - target[1]).abs() < 1e-8);
+    assert_eq!(points[0], *points.last().unwrap());
+    controller.submit("Move").unwrap();
+    controller.submit("Add").unwrap();
+    assert!(controller.document().entities.values().any(|entity| entity.geometry == Geometry::Curve(curve.clone())));
+    controller.gem_placement_cancel();
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities.len(), 1);
+}
+
+#[test]
+fn gem_profile_add_keeps_builder_open_and_adds_separate_undo_steps() {
+    let spec = GemSpec::round(4., 2.6).unwrap();
+    let mut gem = Entity::new("gem", Geometry::Mesh(build_mesh(&spec).unwrap().mesh), None);
+    gem.extensions.insert(GEM_EXTENSION_SLOT.into(), GemRecord::new(spec).as_extension().unwrap());
+    let id = gem.id;
+    let mut controller = controller_with(vec![gem]);
+    controller.select_objects(&[id]).unwrap();
+    controller.dispatch(PROFILE, InvocationOrigin::Menu).unwrap();
+    controller.submit("Add").unwrap();
+    assert_eq!(controller.document().entities.len(), 2);
+    assert!(controller.gem_placement_session().is_some());
+    controller.submit("Width=6").unwrap();
+    controller.submit("Add").unwrap();
+    assert_eq!(controller.document().entities.len(), 3);
+    controller.gem_placement_cancel();
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities.len(), 2);
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities.len(), 1);
+}
+
+#[test]
 fn gem_profile_uses_one_independent_rotated_gem_and_commits_one_curve() {
     let spec = GemSpec::from_outer_dimensions(GemShape::Oval, GemCut::Diamond, 6.0, 4.0, 2.5).unwrap();
     let mut gem = Entity::new("oval", Geometry::Mesh(build_mesh(&spec).unwrap().mesh), None);
@@ -6069,6 +6429,37 @@ fn gem_profile_uses_one_independent_rotated_gem_and_commits_one_curve() {
     assert_eq!(controller.document().entities.len(), 2);
     controller.undo().unwrap();
     assert_eq!(controller.document().entities.len(), 1);
+}
+
+#[test]
+fn gem_guides_view_aligns_to_gem_and_resets_default_cameras() {
+    use om9_scene::workspace::{ViewId, Workspace};
+    let spec = GemSpec::round(4., 2.6).unwrap();
+    let mut gem = Entity::new("gem", Geometry::Mesh(build_mesh(&spec).unwrap().mesh), None);
+    gem.extensions.insert(GEM_EXTENSION_SLOT.into(), GemRecord::new(spec).as_extension().unwrap());
+    gem.placement = Transform([[0., 0., 1., 10.], [1., 0., 0., 20.], [0., 1., 0., 30.], [0., 0., 0., 1.]]);
+    let id = gem.id;
+    let mut controller = controller_with(vec![gem]);
+    controller.workspace.views.get_mut(&ViewId::LookingDown).unwrap().camera =
+        om9_scene::camera::Camera::orthographic([10., 0., 100.], [10., 0., 0.], [0., 1., 0.], 20.).unwrap();
+    let before_document = controller.document().clone();
+    let before = controller.workspace.views.clone();
+    controller.select_objects(&[id]).unwrap();
+    controller.dispatch(GUIDES, InvocationOrigin::Menu).unwrap();
+    controller.gem_guides_view_gem().unwrap();
+    let top = &controller.workspace.views[&ViewId::LookingDown].camera;
+    assert_eq!(top.target, [10., 20., 30.]);
+    assert!(top.eye[0] > top.target[0]);
+    assert_eq!(top.up, [0., 0., 1.]);
+    controller.gem_guides_view_reset().unwrap();
+    for (id, old) in before {
+        let mut restored = controller.workspace.views[&id].camera.clone();
+        assert!(restored.revision > old.camera.revision);
+        let default = Workspace::default_camera(id);
+        restored.revision = default.revision;
+        assert_eq!(restored, default);
+    }
+    assert_eq!(controller.document(), &before_document);
 }
 
 #[test]

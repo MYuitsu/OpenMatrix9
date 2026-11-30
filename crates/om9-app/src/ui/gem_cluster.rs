@@ -89,6 +89,7 @@ impl MatrixApp {
         let mut select_center = false;
         let mut orient_done = false;
         let mut orient_back = false;
+        let mut show_guide = false;
         ui.scope(|ui| {
                 if session.tool == ClusterTool::Orient {
                     ui.horizontal(|ui| {
@@ -131,6 +132,11 @@ impl MatrixApp {
                     if session.center_instance.is_some() {
                         ui.small(if session.orient_options.scale_to_gem { "F4 guide: 10 mm" } else { "F4 guide: original size" });
                     }
+                    if !session.orient_guide_current(self.controller.document()) {
+                        ui.colored_label(super::theme::TITLE, "Reference gem differs. Restore its original gem/scale or unlock and remove it before creating another.");
+                    }
+                    if ui.add_enabled(self.controller.gem_orient_guide_preview().is_some(), egui::Button::new("Show Guide"))
+                        .on_hover_text("Create a locked reference gem at the world origin.").clicked() { show_guide = true; }
                 } else {
                     if matches!(session.tool, ClusterTool::Halo | ClusterTool::Cluster) {
                         ui.horizontal(|ui| {
@@ -179,6 +185,9 @@ impl MatrixApp {
                 }}
                 ui.separator();
                 if session.tool != ClusterTool::Orient { ui.label(session.summary()); }
+                if let Some(error) = &session.status {
+                    ui.colored_label(super::theme::TITLE, error);
+                }
                 if session.edit.is_some() {
                     ui.label("Apply edits the existing layout and keeps the child GemIds.");
                 }
@@ -186,9 +195,10 @@ impl MatrixApp {
                     let apply_label = if session.tool == ClusterTool::Orient { "Set to Gems" } else { "Apply" };
                     let current = if session.tool == ClusterTool::Orient {
                         session.orient_pick.is_none() && session.orient_sources_current(self.controller.document())
+                            && session.orient_guide_current(self.controller.document())
                             && session.orient_objects.iter().all(|stamp| self.controller.document().resolve(stamp)
                                 .is_ok_and(|entity| entity.extensions.is_empty()))
-                    } else { !session.layout_pick && session.layout_sources_current(self.controller.document()) };
+                    } else { !session.layout_pick && session.status.is_none() && session.layout_sources_current(self.controller.document()) };
                     if ui.add_enabled(current, super::theme::primary_button(apply_label)).clicked() {
                         apply = true;
                     }
@@ -222,6 +232,12 @@ impl MatrixApp {
         }
         if dirty && let Err(error) = self.controller.gem_cluster_set(session.clone()) {
             self.status.error(&error.to_string());
+        }
+        if show_guide {
+            match self.controller.gem_orient_show_guide() {
+                Ok(_) => { self.status.info("Locked guide gem created at F4"); },
+                Err(error) => { self.status.error(&error.to_string()); },
+            }
         }
         if apply {
             if let Err(error) = self.controller.gem_cluster_set(session) {

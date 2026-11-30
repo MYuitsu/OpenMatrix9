@@ -2135,6 +2135,14 @@ impl GpuViewport {
     pub fn displayed_camera(&self) -> Option<&om9_scene::camera::Camera> {
         self.displayed_camera.as_ref()
     }
+    /// The already-published GPU image and its physical dimensions.
+    pub(crate) fn published_image(&self) -> Option<(egui::TextureId, [u32; 2])> {
+        let texture = self.published_colour.as_ref()?;
+        Some((self.published_id?, [texture.width(), texture.height()]))
+    }
+    pub(crate) fn published_image_view(&self) -> Option<wgpu::TextureView> {
+        Some(self.published_colour.as_ref()?.create_view(&wgpu::TextureViewDescriptor::default()))
+    }
     pub fn published_frame_stats(&self) -> Option<om9_render::scene::FrameStats> { self.published_stats }
     #[cfg(test)]
     pub(crate) fn published_texture(&self) -> Option<&wgpu::Texture> {

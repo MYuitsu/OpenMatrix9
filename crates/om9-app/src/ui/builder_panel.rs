@@ -254,6 +254,31 @@ impl MatrixApp {
         if self.builder_ui.rail_toolbar.is_some() && self.controller.ring_rail_is_open() { return; }
         if let Some(preview) = self.controller.builder()
             .and_then(|session| session.preview_for_document(self.controller.document()))
+            && let om9_core::geometry::Geometry::Curve(curve) = &preview.geometry {
+            fn draw_curve(painter: &egui::Painter, camera: &Camera, viewport: Viewport,
+                curve: &om9_core::geometry::Curve, limits: &om9_core::budget::Limits) {
+                use om9_core::geometry::Curve;
+                match curve {
+                    Curve::Line { start, end, .. } => super::paint_line(painter, camera, viewport, *start, *end, PREVIEW, 1.4),
+                    Curve::Polycurve { segments, .. } => for segment in segments {
+                        draw_curve(painter, camera, viewport, segment, limits);
+                    },
+                    _ => {
+                        let mut previous = None;
+                        for step in 0..=128 {
+                            let point = om9_core::curve_ops::point_at(curve, step as f64 / 128., limits).ok();
+                            if let (Some(a), Some(b)) = (previous, point) {
+                                super::paint_line(painter, camera, viewport, a, b, PREVIEW, 1.4);
+                            }
+                            previous = point;
+                        }
+                    }
+                }
+            }
+            draw_curve(painter, camera, viewport, curve, self.controller.coordinator().limits());
+        }
+        if let Some(preview) = self.controller.builder()
+            .and_then(|session| session.preview_for_document(self.controller.document()))
             && let om9_core::geometry::Geometry::Brep(brep) = &preview.geometry {
             use om9_core::brep::BrepSourceAccess;
             let stored = self.controller.coordinator().brep_representation(brep).ok();

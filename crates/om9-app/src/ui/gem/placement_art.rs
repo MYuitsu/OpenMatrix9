@@ -6,7 +6,7 @@ use eframe::egui::{self, Color32, Painter, Pos2, Stroke, pos2, vec2};
 use crate::ui::theme;
 
 #[derive(Clone, Copy)]
-pub(super) enum Illustration {
+pub(in crate::ui) enum Illustration {
     Curve,
     Surface,
     Start,
@@ -36,7 +36,7 @@ pub(super) enum Illustration {
     ProfileZ,
 }
 
-pub(super) fn tile(
+pub(in crate::ui) fn tile(
     ui: &mut egui::Ui,
     illustration: Illustration,
     label: &str,

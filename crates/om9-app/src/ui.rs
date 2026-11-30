@@ -699,6 +699,10 @@ pub struct MatrixApp {
     /// GPU viewport surface, created on first use from eframe's render state.
     /// One GPU target per viewport, so all four render their own camera instead of sharing pixels.
     gpu_viewports: std::collections::BTreeMap<ViewId, crate::gpu_viewport::GpuViewport>,
+    /// A separate egui registration keeps the last published GPU image alive
+    /// while a docked Gem Map is painted before its source viewport.
+    gem_map_texture: Option<(egui::TextureId, egui::TextureId)>,
+    gem_map_retired_textures: Vec<(u64, egui::TextureId)>,
     object_preview_gpu: gem_curve_gpu::ObjectPreviewGpu,
     pub(crate) gpu_state: Option<eframe::egui_wgpu::RenderState>,
     /// One document scene shared by the four viewports; geometry is uploaded once, not once per view.
@@ -748,6 +752,7 @@ pub struct MatrixApp {
     /// The builder style browser window (`OM9-L3-03-12-002`).
     builder_style_window: bool,
     matrix_style_picker_requested: bool,
+    gem_report_picker_requested: bool,
     save_style_picker_requested: bool,
     object_browser_open: bool,
     object_browser_path: String,
@@ -1087,6 +1092,8 @@ impl MatrixApp {
             object_info_cache: Default::default(),
             object_info_async: Default::default(),
             gpu_viewports: std::collections::BTreeMap::new(),
+            gem_map_texture: None,
+            gem_map_retired_textures: Vec::new(),
             object_preview_gpu: Default::default(),
             gpu_state: None,
             shared_scene: Default::default(),
@@ -1191,6 +1198,7 @@ impl MatrixApp {
             command_history_open: false,
             builder_style_window: false,
             matrix_style_picker_requested: false,
+            gem_report_picker_requested: false,
             save_style_picker_requested: false,
             object_browser_open: false,
             object_browser_path: String::new(),
@@ -5147,7 +5155,7 @@ impl MatrixApp {
             self.open_context_actions(&ctx);
         }
         self.file_f6_rects.clear();
-        self.sync_tools();
+        self.sync_tools(&ctx);
         if !self.tool_host.reveal.is_empty() { ctx.request_discard("measure newly opened panels"); }
         self.refresh_region_plan([viewport.x, viewport.y]);
         // Floating menus are only pulled back inside a window the region check
@@ -5331,7 +5339,7 @@ impl MatrixApp {
         // Repeat layout immediately so the first visible frame accepts pointer input.
         let mounted = self.tool_host.active.clone();
         let drawn = std::mem::take(&mut self.tool_host.drawn);
-        self.sync_tools();
+        self.sync_tools(&ctx);
         self.tool_host.drawn = drawn;
         if mounted != self.tool_host.active { ctx.request_discard("updated tool panels"); }
         self.floating_tools(&ctx);
@@ -6175,13 +6183,18 @@ impl MatrixApp {
             self.gem_positioner_handles_ui(ui, id, &view, viewport, rect);
             self.gem_curve_handles_ui(ui, id, &view, viewport, rect);
         }
+        // A profile grip is itself an interactive widget, so its press is not
+        // an unobstructed viewport press. Keep an already captured grip alive
+        // while its own preview causes the published scene to catch up.
+        self.gem_profile_handles_ui(ui, &response, &view, viewport, rect,
+            !temporary_boolean && published_scene_content_current && !self.viewport_menu_owns_frame);
         self.gem_cluster_preview_ui(ui, &view, viewport, rect);
         self.gem_pave_preview_ui(ui, &view, viewport, rect);
         if published_scene_current { self.gem_springs_handles_ui(ui, &view, viewport, rect); }
         self.gem_cutters_preview_ui(ui, &view, viewport, rect);
         self.gem_edits_preview_ui(ui, &view, viewport, rect);
         self.row_cutters_preview_ui(ui, &view, viewport, rect);
-        self.gem_map_overlay_ui(ui, &view, viewport, rect);
+        self.gem_map_overlay_ui(ui, &view, viewport, rect, false);
         // Annotation text is derived from the typed record, never parsed from line geometry.
         for entity in self.controller.document().entities.values() {
             if !entity.extensions.contains_key(om9_core::annotation::SLOT) {
@@ -6914,6 +6927,11 @@ impl MatrixApp {
                 }
             } else if response.clicked() {
                 self.controller.workspace.active = id;
+                if self.controller.gem_edits_session().is_some_and(|session|
+                    session.tool == crate::session::gem_edits::GemEditsTool::Map)
+                {
+                    return;
+                }
                 if published_scene_current && !self.controller.is_running() && self.controller.addon_session().is_none()
                     && !ui.input(|i| i.modifiers.any())
                     && let Some(mode)=self.controller.cage_manipulator_mode()
@@ -8514,9 +8532,17 @@ impl MatrixApp {
         }
         let painter = ui.painter().with_clip_rect(rect);
         let pointer = ui.input(|input| input.pointer.hover_pos());
+        let linked_profile = self.controller.builder().is_some_and(|builder|
+            builder.kind() == om9_core::builder::BuilderKind::RailProfile
+                && builder.inputs().iter().any(|(role, _)| role == "source_profile"));
         let mut projected = Vec::with_capacity(handles.len());
         for handle in handles {
             if let Ok(Some(point)) = view.camera.project(handle.position, viewport) {
+                if linked_profile {
+                    let tip = std::array::from_fn(|i| handle.position[i] + handle.axis[i]);
+                    let Ok(Some(tip)) = view.camera.project(tip, viewport) else { continue };
+                    if (tip.screen[0] - point.screen[0]).hypot(tip.screen[1] - point.screen[1]) < 0.5 { continue; }
+                }
                 projected.push((
                     handle,
                     egui::pos2(point.screen[0] as f32, point.screen[1] as f32),
@@ -8583,13 +8609,15 @@ impl MatrixApp {
                 Stroke::new(1.5, colour),
                 egui::StrokeKind::Outside,
             );
-            painter.text(
-                *position + Vec2::new(8.0, -8.0),
-                egui::Align2::LEFT_BOTTOM,
-                format!("{} {:.2}", handle.label, handle.value),
-                egui::FontId::proportional(11.0),
-                colour,
-            );
+            if !linked_profile || active || nearest.is_some_and(|(field, _, _)| field == handle.field) {
+                painter.text(
+                    *position + Vec2::new(8.0, -8.0),
+                    egui::Align2::LEFT_BOTTOM,
+                    format!("{} {:.2}", handle.label, handle.value),
+                    egui::FontId::proportional(11.0),
+                    colour,
+                );
+            }
         }
     }
 
@@ -10294,6 +10322,7 @@ impl eframe::App for MatrixApp {
         self.service_view_capture_picker(ui.ctx(), frame);
         self.service_addon_picker(ui.ctx(), frame);
         self.service_matrix_style_picker(ui.ctx(), frame);
+        self.service_gem_report_picker(frame);
         let current = if self.object_browser_open { None } else {
             crate::session::gem_curve_gpu::object_curve_wire_key(&self.controller).ok().flatten()
         };

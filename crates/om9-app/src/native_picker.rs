@@ -264,6 +264,22 @@ pub(crate) fn pick_view_image(
     }
 }
 
+/// Choose a text destination for a Gem Reporter export.
+pub fn pick_gem_report(parent: &eframe::Frame) -> Result<Option<PathBuf>> {
+    #[cfg(windows)]
+    {
+        use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+        let RawWindowHandle::Win32(handle) = parent.window_handle().map_err(|e| Error::Io(e.to_string()))?.as_raw()
+            else { return Err(Error::Unsupported("Win32 file picker parent")); };
+        om9_native_owner::file_dialog::choose_gem_report(handle.hwnd.get() as usize, None)
+            .map_err(|error| Error::Io(format!("Windows file dialog: {error}")))
+    }
+    #[cfg(any(target_os = "macos", target_os = "linux"))]
+    { let _ = parent; file_dialog::choose(Kind::GemReport, true, None, None).map_err(Error::Io) }
+    #[cfg(not(any(windows, target_os = "macos", target_os = "linux")))]
+    { let _ = parent; Err(Error::Unsupported("native report save picker")) }
+}
+
 /// Open a Matrix style archive through the OS picker. The command validates its content.
 pub fn pick_matrix_style(parent: &eframe::Frame, current: Option<&Path>) -> Result<Option<PathBuf>> {
     #[cfg(windows)]

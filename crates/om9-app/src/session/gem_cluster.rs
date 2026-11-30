@@ -119,7 +119,8 @@ pub fn command_name(text: &str) -> Option<&'static str> {
         "gvtaperbagbetweentwocurves" | "taperbagbetweentwocurves" => Some(TAPERED),
         "gvgemsbetween2crvs" | "gemsbetween2curves" | "gems between 2 curves" => Some(BETWEEN),
         "orienttogem" | "orient to gem" | "om9-gem-009" => Some(ORIENT),
-        _ => None,
+        _ => [HALO, CLUSTER, CHANNEL, TAPERED, BETWEEN, ORIENT]
+            .into_iter().find(|feature| feature.eq_ignore_ascii_case(text.trim())),
     }
 }
 
@@ -191,6 +192,8 @@ pub struct GemClusterSession {
     pub orient_objects: Vec<SourceStamp>,
     pub orient_pick: Option<OrientPick>,
     orient_guide: Option<om9_core::gem::GemMesh>,
+    orient_guide_id: Option<ObjectId>,
+    orient_guide_binding: Option<(SourceStamp, SourceStamp, bool)>,
     /// Keep the kernel B-Rep body when the kernel is compiled in.
     pub brep: bool,
     pub status: Option<String>,
@@ -223,6 +226,15 @@ impl GemClusterSession {
         !self.orient_gems.is_empty() && !self.orient_objects.is_empty()
             && self.orient_gems.iter().all(|(stamp, _)| document.resolve(stamp).is_ok())
             && self.orient_objects.iter().all(|stamp| document.resolve(stamp).is_ok())
+    }
+
+    /// A materialized guide must still describe the current reference stone and scale.
+    pub fn orient_guide_current(&self, document: &om9_core::model::Document) -> bool {
+        let Some((guide, source, scale)) = self.orient_guide_binding else { return true };
+        let Some(entity) = document.entities.get(&guide.object) else { return true };
+        self.orient_gems.first().is_some_and(|(stamp, _)| *stamp == source)
+            && self.orient_options.scale_to_gem == scale
+            && entity.geometry_revision == guide.geometry_revision
     }
 
     pub fn orient_placements(&self, document: &om9_core::model::Document) -> Result<Vec<(SourceStamp, Transform)>> {
@@ -421,6 +433,8 @@ impl GemClusterSession {
             orient_objects: Vec::new(),
             orient_pick: None,
             orient_guide: None,
+            orient_guide_id: None,
+            orient_guide_binding: None,
             brep: cfg!(feature = "occt-brep"),
             status: None,
         };
@@ -490,7 +504,13 @@ impl GemClusterSession {
                 .map(|id| controller.document().stamp(id))
                 .collect::<Result<Vec<_>>>()?;
         }
-        if !session.layout_pick { session.recompute(controller.coordinator.limits())?; }
+        if !session.layout_pick {
+            if let Err(error) = session.recompute(controller.coordinator.limits()) {
+                if !matches!(session.kind, LayoutKind::Channel(_)) { return Err(error); }
+                session.accents.clear();
+                session.status = Some(error.to_string());
+            }
+        }
         Ok(session)
     }
 
@@ -508,6 +528,7 @@ impl GemClusterSession {
         } else {
             self.layout(limits)?
         };
+        self.status = None;
         Ok(())
     }
 
@@ -639,6 +660,36 @@ fn channel_builder(tool: ClusterTool) -> Option<om9_core::gem_cluster::ChannelBu
 }
 
 impl Controller {
+    /// Resolve Matrix command aliases and macros before any add-on override.
+    pub(super) fn dispatch_shared_gem_cluster(&mut self, input: &str) -> Option<Result<()>> {
+        let text = input.trim().trim_start_matches('_');
+        if let Some(feature) = command_name(text) {
+            return Some(self.dispatch_gem_cluster(feature));
+        }
+        let mut tokens = text.split_whitespace();
+        let feature = command_name(tokens.next()?.trim_start_matches('_'))?;
+        let tokens: Vec<_> = tokens.collect();
+        Some((|| {
+            for (index, token) in tokens.iter().enumerate() {
+                if ["enter", "apply", "cancel", "esc"].iter().any(|word|
+                    token.trim_start_matches('_').eq_ignore_ascii_case(word)) && index + 1 != tokens.len() {
+                    return Err(Error::Invalid("gem layout macro command must be last"));
+                }
+            }
+            self.dispatch_gem_cluster(feature)?;
+            for token in tokens {
+                let token = token.trim_start_matches('_');
+                let option = token.split_once('=').map_or_else(|| token.to_owned(),
+                    |(key, value)| format!("{key}={}", value.trim_start_matches('_')));
+                if let Err(error) = self.gem_cluster_text(&option).unwrap_or(Err(Error::Invalid("gem layout macro option"))) {
+                    self.gem_cluster_cancel();
+                    return Err(error);
+                }
+            }
+            Ok(())
+        })())
+    }
+
     pub fn gem_orient_request_pick(&mut self, pick: OrientPick) -> Result<()> {
         let session = self.gem_cluster.as_mut().filter(|session| session.tool == ClusterTool::Orient)
             .ok_or(Error::Missing("orient session"))?;
@@ -732,7 +783,13 @@ impl Controller {
         if session.tool != ClusterTool::Orient && !session.layout_sources_current(self.document()) {
             return Err(Error::Stale("gem layout sources changed"));
         }
-        if !session.layout_pick { session.recompute(self.coordinator.limits())?; }
+        if !session.layout_pick {
+            if let Err(error) = session.recompute(self.coordinator.limits()) {
+                if session.status.is_none() { return Err(error); }
+                session.accents.clear();
+                session.status = Some(error.to_string());
+            }
+        }
         self.gem_cluster = Some(session);
         Ok(())
     }
@@ -761,7 +818,10 @@ impl Controller {
                 session.edit = Some(feature);
             }
             session.layout_pick = false;
-            session.recompute(self.coordinator.limits())?;
+            if let Err(error) = session.recompute(self.coordinator.limits()) {
+                session.accents.clear();
+                session.status = Some(error.to_string());
+            }
         }
         self.gem_cluster = Some(session);
         Ok(())
@@ -869,6 +929,7 @@ impl Controller {
 
     fn apply_cluster_layout(&mut self, session: &GemClusterSession) -> Result<()> {
         if session.layout_pick { return Err(Error::Missing("select gem layout source")); }
+        if session.status.is_some() { return Err(Error::Invalid("resolve gem layout preview error")); }
         if !session.layout_sources_current(self.document()) {
             return Err(Error::Stale("gem layout sources changed"));
         }
@@ -979,6 +1040,9 @@ impl Controller {
 
     fn apply_orient_to_gem(&mut self, session: &GemClusterSession) -> Result<()> {
         if session.orient_pick.is_some() { return Err(Error::Invalid("finish orient selection")); }
+        if !session.orient_guide_current(self.document()) {
+            return Err(Error::Stale("reference gem no longer matches the current gem or scale"));
+        }
         let plans = session.orient_placements(self.document())?;
         let limits = self.coordinator.limits();
         let mut usage = om9_core::budget::Usage::default();
@@ -1021,10 +1085,42 @@ impl Controller {
     pub fn gem_orient_guide_preview(&self) -> Option<(&om9_core::gem::GemMesh, Transform)> {
         let session = self.gem_cluster.as_ref()?;
         if session.tool != ClusterTool::Orient { return None; }
+        if session.orient_guide_id.is_some_and(|id| self.document().entities.contains_key(&id)) { return None; }
         let (stamp, gem) = session.orient_gems.first()?;
         self.document().resolve(stamp).ok()?;
         let scale = if session.orient_options.scale_to_gem { 10.0 / gem.spec.length_mm } else { 1.0 };
         Some((session.orient_guide.as_ref()?, Transform::scale([scale; 3]).ok()?))
+    }
+
+    /// Insert the F4 reference gem as an independently unlockable document object.
+    pub fn gem_orient_show_guide(&mut self) -> Result<ObjectId> {
+        let session = self.gem_cluster.as_ref().filter(|session| session.tool == ClusterTool::Orient)
+            .ok_or(Error::Missing("orient to gem"))?;
+        if session.orient_guide_id.is_some_and(|id| self.document().entities.contains_key(&id)) {
+            return Err(Error::Invalid("orient guide already exists"));
+        }
+        let (source, original) = session.orient_gems.first().ok_or(Error::Missing("orient gem"))?;
+        self.document().resolve(source)?;
+        let scale = if session.orient_options.scale_to_gem { 10. / original.spec.length_mm } else { 1. };
+        let guide = original.clone().scaled(scale)?;
+        let layer = self.gem_layer()?;
+        self.ensure_layer_writable(layer)?;
+        let mut entity = Entity::new("Orient guide gem", Geometry::Mesh(build_mesh(&guide.spec)?.mesh), layer);
+        entity.attributes.locked = true;
+        let mut record = gem_record_in(self.document(), source.object).ok_or(Error::Stale("orient gem record"))?;
+        record.gem_id = GemId(entity.id);
+        record.spec = guide.spec;
+        record.carat = None;
+        entity.extensions.insert(GEM_EXTENSION_SLOT.to_owned(), record.as_extension()?);
+        let id = entity.id;
+        let source = *source;
+        let scaled = session.orient_options.scale_to_gem;
+        self.commit_gem("Show Orient Guide", vec![Mutation::Insert { document: self.document, entity }])?;
+        let stamp = self.document().stamp(id)?;
+        let session = self.gem_cluster.as_mut().ok_or(Error::Missing("orient to gem"))?;
+        session.orient_guide_id = Some(id);
+        session.orient_guide_binding = Some((stamp, source, scaled));
+        Ok(id)
     }
 
     /// The live preview of every accent, world space and unwritten.
@@ -1355,8 +1451,17 @@ impl Controller {
         if session.tool != ClusterTool::Orient && !session.layout_sources_current(self.document()) {
             return Some(Err(Error::Stale("gem layout sources changed")));
         }
-        if session.layout_pick { return Some(Err(Error::Missing("select gem layout source"))); }
+        if session.layout_pick {
+            if apply { return Some(Err(Error::Missing("select gem layout source"))); }
+            self.gem_cluster = Some(session);
+            return Some(Ok(()));
+        }
         if let Err(error) = session.recompute(self.coordinator.limits()) {
+            if session.status.is_some() {
+                session.accents.clear();
+                session.status = Some(error.to_string());
+                self.gem_cluster = Some(session);
+            }
             return Some(Err(error));
         }
         self.gem_cluster = Some(session);

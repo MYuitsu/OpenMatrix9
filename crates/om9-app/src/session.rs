@@ -7809,6 +7809,12 @@ impl Controller {
         if let Some(result) = self.dispatch_shared_pave(text) {
             return result.map(|_| DispatchOutcome::Command);
         }
+        if let Some(result) = self.dispatch_shared_gem_cluster(text) {
+            return result.map(|_| DispatchOutcome::Command);
+        }
+        if let Some(result) = self.dispatch_shared_gem_basic(text) {
+            return result.map(|_| DispatchOutcome::Command);
+        }
         // An installed, enabled add-on takes the command name over from OM9's own command
         // (disable or remove the add-on to get the built-in back).
         if !self.is_running()

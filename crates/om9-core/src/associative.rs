@@ -1275,7 +1275,8 @@ fn rebuild_request(document: &Document, recipe: &Recipe) -> Result<RebuildReques
         });
     }
     let output_snapshot = if matches!(recipe.command.as_str(), crate::gem_placement::GEM_CONTROL_HISTORY_COMMAND | crate::gem_pave::PAVE_PRONG_HISTORY_COMMAND
-        | crate::producers::GEM_FLOW_HISTORY_COMMAND | crate::producers::GEM_FLOW_SETTING_HISTORY_COMMAND) {
+        | crate::producers::GEM_FLOW_HISTORY_COMMAND | crate::producers::GEM_FLOW_SETTING_HISTORY_COMMAND
+        | crate::producers::GEM_CONTROL_SETTING_HISTORY_COMMAND) {
         if recipe.outputs.len() != 1 { return Err(Error::Invalid("placement history output")); }
         Some(Box::new(document.entities.get(&recipe.outputs[0]).ok_or(Error::Missing("feature output"))?.clone()))
     } else { None };

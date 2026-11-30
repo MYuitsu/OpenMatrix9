@@ -267,6 +267,18 @@ fn scaled(spec: &GemSpec, factor: f64, min_mm: f64, max_mm: f64) -> Result<GemSp
     spec.clone().set_girdle_mm(length, width)
 }
 
+fn spring_scaled(spec: &GemSpec, factor: f64, min_mm: f64, max_mm: f64) -> Result<GemSpec> {
+    let length = (spec.length_mm * factor).clamp(min_mm, max_mm);
+    if length == spec.length_mm && spec.width_mm >= min_mm.min(length) && spec.width_mm <= max_mm.min(length) {
+        return Ok(spec.clone());
+    }
+    let result = crate::gem_placement::scale_gem_spec(spec, length / spec.length_mm)?;
+    if result.width_mm < min_mm.min(length) || result.width_mm > max_mm.min(length) {
+        return Err(Error::Invalid("spring gem size outside limits"));
+    }
+    Ok(result)
+}
+
 /* -------------------------------- parameters ------------------------------ */
 
 /// Auto Pavé lattice patterns (`OM9-L3-04-12-001`).
@@ -1883,7 +1895,7 @@ pub fn spring_relax_with_locks(
     for ((gem, position), locked) in gems.iter().zip(positions).zip(locked) {
         if *locked {
             let mut fixed = gem.clone();
-            fixed.spec = scaled(&gem.spec, params.resize, params.min_spacing_mm.max(0.1), gem.spec.length_mm * 4.0)?;
+            fixed.spec = spring_scaled(&gem.spec, params.resize, params.min_spacing_mm.max(0.1), gem.spec.length_mm * 4.0)?;
             out.push(fixed);
             continue;
         }
@@ -1896,7 +1908,7 @@ pub fn spring_relax_with_locks(
             limits,
         )?;
         let basis = gem.basis();
-        let spec = scaled(
+        let spec = spring_scaled(
             &gem.spec,
             params.resize,
             params.min_spacing_mm.max(0.1),

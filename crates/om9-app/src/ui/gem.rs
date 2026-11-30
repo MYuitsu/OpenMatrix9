@@ -22,7 +22,7 @@ use om9_core::{
 use om9_core::geometry::{Geometry, Mesh, Transform};
 use om9_scene::camera::{Camera, Viewport};
 
-mod placement_art;
+pub(super) mod placement_art;
 use placement_art::Illustration;
 
 /// Project one gem mesh as deduplicated triangle/quad edges. A preview is a wireframe overlay on
@@ -448,6 +448,22 @@ impl MatrixApp {
         let color = egui::Color32::from_rgb(110, 235, 170);
         let project = |point| view.camera.project(point, viewport).ok().flatten()
             .map(|projected| egui::pos2(projected.screen[0] as f32, projected.screen[1] as f32));
+        let draw_control_brep = |entity: &om9_core::model::Entity, placement: &Transform| {
+            if !matches!(entity.geometry, Geometry::Brep(_) | Geometry::NativeBrep(_)) { return; }
+            let Some(scene) = self.controller.scene() else { return };
+            let Ok(inverse) = om9_core::top11::inverse_affine(entity.placement) else { return };
+            let Ok(delta) = placement.compose(inverse) else { return };
+            for object in scene.objects.iter().filter(|object| object.root == entity.id) {
+                let Ok(transform) = delta.compose(object.transform) else { continue };
+                let om9_scene::scene::RenderBuffers::Mesh { vertices, edges, .. } = object.buffers.as_ref() else { continue };
+                for edge in edges {
+                    if let (Some(a), Some(b)) = (vertices.get(edge[0] as usize), vertices.get(edge[1] as usize))
+                        && let (Some(a), Some(b)) = (transform.point(*a).ok().and_then(project), transform.point(*b).ok().and_then(project)) {
+                        painter.line_segment([a, b], egui::Stroke::new(1.0, color));
+                    }
+                }
+            }
+        };
         let draw_guides = |record: &om9_core::gem::GemRecord, placement: &Transform, flags: crate::session::gem_placement::GemGuideFlags| {
             let spec = &record.spec;
             let start = placement.point([0.0, 0.0, 0.0]).ok().and_then(project);
@@ -494,17 +510,8 @@ impl MatrixApp {
                     for [a, b] in gem_preview_segments(mesh, placement, &view.camera, viewport) {
                         painter.line_segment([a, b], egui::Stroke::new(1.2, color));
                     }
-                }
-                if let Some(record) = crate::session::gem::entity_record(self.controller.document(), entity) {
-                    let centre = placement.point([0.; 3]).ok().and_then(project);
-                    for (end, arrow_color) in [
-                        ([0., 0., -record.spec.depth_mm()], egui::Color32::YELLOW),
-                        ([0., record.spec.width_mm * 0.75, 0.], egui::Color32::LIGHT_RED),
-                    ] {
-                        if let (Some(start), Some(end)) = (centre, placement.point(end).ok().and_then(project)) {
-                            painter.arrow(start, end - start, egui::Stroke::new(1.5, arrow_color));
-                        }
-                    }
+                } else {
+                    draw_control_brep(entity, placement);
                 }
             }
             for (stamp, placement) in edit.control_prongs.iter().take(1024) {
@@ -516,6 +523,8 @@ impl MatrixApp {
                     for [a, b] in gem_preview_segments(mesh, placement, &view.camera, viewport) {
                         painter.line_segment([a, b], egui::Stroke::new(1.0, color));
                     }
+                } else {
+                    draw_control_brep(entity, placement);
                 }
             }
         }
@@ -724,6 +733,73 @@ impl MatrixApp {
             }
         }
         }
+    }
+
+    pub(super) fn gem_profile_handles_ui(&mut self, ui: &mut egui::Ui, response: &egui::Response,
+        view: &om9_scene::workspace::ViewState, viewport: Viewport, rect: egui::Rect,
+        allow_start: bool) {
+        let Some(session) = self.controller.gem_placement_session().cloned() else { return };
+        if session.tool != GemPlacementTool::Profile || !session.profile_editing || session.builder_pick.is_some() { return; }
+        let Some((_, curve)) = session.guide_curves.first() else { return };
+        let Ok(grips) = om9_core::curve_ops::curve_grips(curve, 1e-9, self.controller.coordinator().limits()) else { return };
+        let Ok(frame) = session.profile_frame() else { return };
+        let (Ok(origin), Ok(x), Ok(y)) = (frame.point([0., 0., 0.]), frame.point([1., 0., 0.]), frame.point([0., 1., 0.])) else { return };
+        let Ok(plane) = om9_scene::camera::CPlane::from_three_points(origin, x, y) else { return };
+        let painter = ui.painter().with_clip_rect(rect);
+        let mut projected_points = Vec::new();
+        for (index, point) in grips.edit_points.iter().enumerate().step_by(2) {
+            let Ok(Some(projected)) = view.camera.project(*point, viewport) else { continue };
+            let pos = egui::pos2(projected.screen[0] as f32, projected.screen[1] as f32);
+            if !rect.contains(pos) { continue; }
+            projected_points.push((index, pos));
+        }
+        // Closely spaced vertices remain individually selectable; suppress
+        // overlapping dots at low zoom and reveal the nearest one on hover.
+        let hover = ui.input(|input| input.pointer.hover_pos()).filter(|pos| response.hovered() && rect.contains(*pos));
+        let nearest = hover.and_then(|hover| projected_points.iter()
+            .map(|(index, pos)| (*index, hover.distance(*pos)))
+            .filter(|(_, distance)| *distance <= 7.)
+            .min_by(|a, b| a.1.total_cmp(&b.1)).map(|(index, _)| index));
+        let mut visible = Vec::<egui::Pos2>::new();
+        for (index, pos) in &projected_points {
+            if Some(*index) != nearest && visible.iter().any(|other| other.distance(*pos) < 10.) { continue; }
+            visible.push(*pos);
+            painter.circle_filled(*pos, 4., if Some(*index) == nearest { egui::Color32::WHITE } else { super::theme::TITLE });
+            painter.circle_stroke(*pos, 4., egui::Stroke::new(1., egui::Color32::BLACK));
+        }
+        let drag_id = ui.id().with(("profile-edit-drag", view.id as u8));
+        let (pressed, released, down, origin, pointer) = ui.input(|input| (
+            input.pointer.button_pressed(egui::PointerButton::Primary),
+            input.pointer.button_released(egui::PointerButton::Primary), input.pointer.primary_down(),
+            input.pointer.press_origin(), input.pointer.latest_pos()));
+        if pressed {
+            ui.data_mut(|data| data.remove::<(usize, om9_scene::camera::Camera, egui::Pos2)>(drag_id));
+            if allow_start && response.hovered() && let Some(origin) = origin
+                && let Some((index, _)) = projected_points.iter()
+                    .map(|(index, pos)| (*index, origin.distance(*pos)))
+                    .filter(|(_, distance)| *distance <= 7.)
+                    .min_by(|a, b| a.1.total_cmp(&b.1)) {
+                ui.data_mut(|data| data.insert_temp(drag_id, (index, view.camera.clone(), origin)));
+            }
+        }
+        let drag = ui.data(|data| data.get_temp::<(usize, om9_scene::camera::Camera, egui::Pos2)>(drag_id));
+        let edit = drag.and_then(|(index, camera, origin)| {
+            let pointer = pointer?;
+            if !(down || released) || camera != view.camera || pointer.distance(origin) < 3. { return None; }
+            let ray = view.camera.ray([pointer.x as f64, pointer.y as f64], viewport).ok()?;
+            Some((index, ray.intersect_plane(plane).ok()??))
+        });
+        if released { ui.data_mut(|data| data.remove::<(usize, om9_scene::camera::Camera, egui::Pos2)>(drag_id)); }
+        if let Some((index, point)) = edit {
+            if let Err(error) = self.controller.gem_profile_move_edit_point(index, point) { self.status.error(&error.to_string()); }
+            ui.ctx().request_repaint();
+        }
+    }
+
+    #[cfg(feature = "test-fixtures")]
+    pub fn test_gem_profile_handles_ui(&mut self, ui: &mut egui::Ui,
+        response: &egui::Response, view: &om9_scene::workspace::ViewState, viewport: Viewport, rect: egui::Rect, allow_start: bool) {
+        self.gem_profile_handles_ui(ui, response, view, viewport, rect, allow_start);
     }
 
     pub(super) fn gem_positioner_handles_ui(&mut self, ui: &mut egui::Ui, view_id: om9_scene::workspace::ViewId,
@@ -1268,6 +1344,14 @@ impl MatrixApp {
                                 }
                             });
                             ui.label(format!("{} gem(s)", session.guide_sources.len()));
+                            ui.horizontal_wrapped(|ui| {
+                                if ui.add_enabled(session.guide_sources.len() == 1, egui::Button::new("View Gem")).clicked() {
+                                    action = Some(GemBuilderAction::ViewGem);
+                                }
+                                if ui.add_enabled(session.guide_saved_cameras.is_some(), egui::Button::new("View Reset")).clicked() {
+                                    action = Some(GemBuilderAction::ResetGemView);
+                                }
+                            });
                         }
                     });
                 ui.separator();
@@ -1293,6 +1377,8 @@ impl MatrixApp {
                 GemBuilderAction::List(specs) => self.controller.gem_list_set_specs(specs),
                 GemBuilderAction::CountGem(spec) => self.controller.gem_count_set_shape(spec),
                 GemBuilderAction::AddSelected => self.controller.gem_list_add_selected(),
+                GemBuilderAction::ViewGem => self.controller.gem_guides_view_gem(),
+                GemBuilderAction::ResetGemView => self.controller.gem_guides_view_reset(),
                 GemBuilderAction::BrowseObjects => {
                     self.object_browser_open = true;
                     if self.object_browser_path.is_empty() {
@@ -1690,6 +1776,8 @@ enum GemBuilderAction {
     CountGem(GemSpec),
     AddSelected,
     BrowseObjects,
+    ViewGem,
+    ResetGemView,
 }
 
 fn count_linear_handle(
@@ -1984,9 +2072,19 @@ fn gem_profile_builder_ui(ui: &mut egui::Ui, session: &GemPlacementSession, acti
         field(Illustration::ProfileY, "Y Offset", "YOffset", session.profile_offset[1], -100.0..=100.0, " mm"),
         field(Illustration::ProfileZ, "Z Offset", "ZOffset", session.profile_offset[2], -100.0..=100.0, " mm"),
     ], 4, action);
-    if ui.button("Reset").clicked() {
-        *action = Some(GemBuilderAction::Option("Reset".to_owned()));
-    }
+    ui.horizontal(|ui| {
+        if ui.selectable_label(session.profile_editing, "Edit points").clicked() {
+            *action = Some(GemBuilderAction::Option(if session.profile_editing { "Move" } else { "Edit" }.to_owned()));
+        }
+        if ui.add_enabled(!session.guide_curves.is_empty() && session.builder_pick.is_none(), egui::Button::new("Add"))
+            .on_hover_text("Create another profile and keep the builder open.").clicked() {
+            *action = Some(GemBuilderAction::Option("Add".to_owned()));
+        }
+        if ui.add_enabled(!session.guide_curves.is_empty() && session.builder_pick.is_none(), egui::Button::new("Select Rail…")).clicked() {
+            *action = Some(GemBuilderAction::Pick(GemBuilderPick::ProfileRail));
+        }
+        if ui.button("Reset").clicked() { *action = Some(GemBuilderAction::Option("Reset".to_owned())); }
+    });
 }
 
 fn gem_list_builder_ui(ui: &mut egui::Ui, document: &Document, session: &GemPlacementSession, action: &mut Option<GemBuilderAction>) {

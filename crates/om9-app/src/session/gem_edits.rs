@@ -127,14 +127,14 @@ pub fn handles(feature: &str) -> bool {
 /// The typed command names that reach the same services.
 pub fn command_name(text: &str) -> Option<&'static str> {
     match text.trim().to_ascii_lowercase().as_str() {
-        "gvgemcontrol" | "gemcontrol" | "gem control" => Some(CONTROL),
-        "gvmatchattributes" | "matchattributes" | "match attributes" => Some(MATCH),
-        "gvstylessave" | "gvsavestyle" | "savestyle" | "save style" | "save gem style" => Some(SAVE_STYLE),
-        "gvstylesload" | "gvloadstyle" | "loadstyle" | "load style" | "load gem style" => Some(LOAD_STYLE),
-        "gvgemupdater" | "gvgemupdate" | "gemupdate" | "gem update" => Some(UPDATE),
-        "gvgemmap" | "gemmap" | "gem map" => Some(MAP),
-        "gvbuildergemreporter" | "gvgemreport" | "gemreport" | "gem report" | "gemreporter" => Some(REPORTER),
-        "gvgemhistory" | "gemhistory" | "gem attribute history" => Some(HISTORY),
+        "buildergemcontrol" | "gvgemcontrol" | "gemcontrol" | "gem control" => Some(CONTROL),
+        "othersmatchattributes" | "gvmatchattributes" | "matchattributes" | "match attributes" => Some(MATCH),
+        "otherssavestyle" | "gvstylessave" | "gvsavestyle" | "savestyle" | "save style" | "save gem style" => Some(SAVE_STYLE),
+        "othersloadstyle" | "gvstylesload" | "gvloadstyle" | "loadstyle" | "load style" | "load gem style" => Some(LOAD_STYLE),
+        "buildergemupdate" | "gvgemupdater" | "gvgemupdate" | "gemupdate" | "gem update" => Some(UPDATE),
+        "buildergemmap" | "gvgemmap" | "gemmap" | "gem map" => Some(MAP),
+        "buildergemreporter" | "gvbuildergemreporter" | "gvgemreport" | "gemreport" | "gem report" | "gemreporter" => Some(REPORTER),
+        "gemattributehistory" | "gvgemhistory" | "gemhistory" | "gem attribute history" => Some(HISTORY),
         _ => None,
     }
 }
@@ -339,8 +339,13 @@ pub struct GemEditsSession {
     setting_sources: Vec<SourceStamp>,
     /// The typed rows of an open Gem Map, for the viewport overlay.
     pub map_rows: Vec<GemMapEntry>,
+    pub map_specs: Vec<GemSpec>,
     /// The typed report of an open Gem Reporter.
     pub report: Option<GemReport>,
+    /// Representative source shape for each displayed report row.
+    pub report_specs: Vec<Option<GemSpec>>,
+    report_members: Vec<Vec<ObjectId>>,
+    report_all: bool,
     /// Read-only text rows of the report tools.
     pub lines: Vec<String>,
     /// Style-store summary of Save Style (`replaced` or `added`).
@@ -357,6 +362,7 @@ pub struct GemEditsSession {
     pub control_frames: Vec<(SourceStamp, Transform)>,
     /// Existing prongs staged at their new placements, plus all of their sources.
     pub control_prongs: Vec<(SourceStamp, Transform)>,
+    control_setting_gems: std::collections::BTreeMap<ObjectId, ObjectId>,
     pub control_prong_geometry: std::collections::BTreeMap<ObjectId, om9_core::geometry::Mesh>,
     control_prong_sources: Vec<SourceStamp>,
     control_guides: Vec<SourceStamp>,
@@ -395,6 +401,12 @@ impl GemEditsSession {
     pub fn preview_count(&self) -> usize {
         if self.tool == GemEditsTool::Control && !self.control_frames.is_empty() {
             self.control_frames.len()
+        } else if self.tool == GemEditsTool::Reporter {
+            self.report.as_ref().map_or(0, |report| report.total_count)
+        } else if self.tool == GemEditsTool::History {
+            self.lines.iter().filter(|line| line.starts_with('#')).count()
+        } else if self.tool == GemEditsTool::Map {
+            self.map_rows.len()
         } else if self.tool.reports() {
             self.lines.len()
         } else if self.tool == GemEditsTool::SaveStyle {
@@ -523,7 +535,11 @@ pub fn open(controller: &Controller, tool: GemEditsTool) -> Result<GemEditsSessi
         selected_settings: std::collections::BTreeSet::new(),
         setting_sources: Vec::new(),
         map_rows: Vec::new(),
+        map_specs: Vec::new(),
         report: None,
+        report_specs: Vec::new(),
+        report_members: Vec::new(),
+        report_all: false,
         lines: Vec::new(),
         status: None,
         update_scanned: false,
@@ -533,6 +549,7 @@ pub fn open(controller: &Controller, tool: GemEditsTool) -> Result<GemEditsSessi
         update_morphs: Vec::new(),
         control_frames: Vec::new(),
         control_prongs: Vec::new(),
+        control_setting_gems: std::collections::BTreeMap::new(),
         control_prong_geometry: std::collections::BTreeMap::new(),
         control_prong_sources: Vec::new(),
         control_guides: Vec::new(),
@@ -545,6 +562,7 @@ pub fn open(controller: &Controller, tool: GemEditsTool) -> Result<GemEditsSessi
 
     if tool.reports() {
         // An empty selection means the whole document; a selection limits the report.
+        session.report_all = selection.is_empty();
         session.targets = if selection.is_empty() {
             let mut targets = Vec::new();
             for entity in controller.document().entities.values() {
@@ -1927,9 +1945,11 @@ fn recompute_with_style_input(controller: &Controller, session: &mut GemEditsSes
         }
         GemEditsTool::Map => {
             let mut entries = Vec::new();
+            let mut specs = Vec::new();
             let mut paths = Vec::new();
             let mut dimensions = Vec::new();
             let mut path_bytes = 0_u64;
+            let mut spec_bytes = 0_u64;
             for target in &session.targets {
                 let entity = controller
                     .document()
@@ -1945,6 +1965,14 @@ fn recompute_with_style_input(controller: &Controller, session: &mut GemEditsSes
                     if path_bytes > controller.coordinator.limits().max_bytes { return Err(Error::Budget("gem map paths")); }
                     let size = report_girdle_dimensions(&source.0, source.1)?;
                     let point = source.1.point([0.; 3])?;
+                    let profile_points = source.0.spec.profile.as_ref().map_or(0, Vec::len);
+                    let bytes = (profile_points as u64).checked_mul(std::mem::size_of::<[f64; 2]>() as u64)
+                        .and_then(|value| value.checked_add(std::mem::size_of::<GemSpec>() as u64))
+                        .ok_or(Error::Overflow("gem map thumbnails"))?;
+                    spec_bytes = spec_bytes.checked_add(bytes).ok_or(Error::Overflow("gem map thumbnails"))?;
+                    if spec_bytes.checked_add(path_bytes).ok_or(Error::Overflow("gem map thumbnails"))?
+                        > controller.coordinator.limits().max_bytes { return Err(Error::Budget("gem map thumbnails")); }
+                    specs.push(source.0.spec.clone());
                     entries.push((GemId(*target), point, source.0.spec));
                     paths.push(path);
                     dimensions.push(size);
@@ -1958,11 +1986,13 @@ fn recompute_with_style_input(controller: &Controller, session: &mut GemEditsSes
             }
             session.lines = rows.iter().map(map_line).collect();
             session.map_rows = rows;
+            session.map_specs = specs;
         }
         GemEditsTool::Reporter => {
             let mut records = Vec::new();
             let mut volumes = Vec::new();
             let mut dimensions = Vec::new();
+            let mut roots = Vec::new();
             // Definitions can contain many occurrences of the very same mesh.
             // The immutable document remains borrowed throughout this report, so
             // its mesh addresses identify sources only for this recomputation.
@@ -2047,9 +2077,27 @@ fn recompute_with_style_input(controller: &Controller, session: &mut GemEditsSes
                     records.push(record);
                     volumes.push(measured);
                     dimensions.push(occurrence_dimensions);
+                    roots.push(*target);
                 }
             }
             let report = gem_report_with_dimensions(&records, &volumes, &dimensions, session.density)?;
+            let key = |shape: GemShape, cut: GemCut, dims: [f64; 3], material: &str| {
+                (shape.tag().to_owned(), cut.tag().to_owned(), (dims[0] * 1e6).round() as u64,
+                    (dims[1] * 1e6).round() as u64, (dims[2] * 1e6).round() as u64,
+                    material.trim().to_ascii_lowercase())
+            };
+            let mut groups = std::collections::BTreeMap::<_, std::collections::BTreeSet<ObjectId>>::new();
+            let mut specs = std::collections::BTreeMap::new();
+            for ((record, dims), root) in records.iter().zip(&dimensions).zip(roots) {
+                let dims = dims.unwrap_or([record.spec.length_mm, record.spec.width_mm, record.spec.depth_mm()]);
+                let group = key(record.spec.shape, record.spec.cut, dims, &record.material);
+                specs.entry(group.clone()).or_insert_with(|| record.spec.clone());
+                groups.entry(group).or_default().insert(root);
+            }
+            session.report_members = report.rows.iter().map(|row| groups.remove(&key(row.shape, row.cut,
+                [row.length_mm, row.width_mm, row.depth_mm], &row.material)).unwrap_or_default().into_iter().collect()).collect();
+            session.report_specs = report.rows.iter().map(|row| specs.remove(&key(row.shape, row.cut,
+                [row.length_mm, row.width_mm, row.depth_mm], &row.material))).collect();
             session.lines = report.rows.iter().map(report_line).collect();
             let worst = report
                 .worst_delta_percent
@@ -2133,13 +2181,13 @@ fn recompute_with_style_input(controller: &Controller, session: &mut GemEditsSes
                 let link = entity
                     .extensions
                     .get(GEM_PLACEMENT_EXTENSION_SLOT)
-                    .and_then(|slot| {
-                        om9_core::gem_placement::PlacementLink::from_extension(slot).ok()
-                    });
+                    .map(om9_core::gem_placement::PlacementLink::from_extension);
                 let link_text = match link {
-                    Some(link) => {
-                        format!("link {} rev {}", link.source.tag(), link.source_revision)
-                    }
+                    Some(Ok(link)) if link.gem == record.gem_id => format!("link {} rev {} · {} · {}",
+                        link.source.tag(), link.source_revision, link.state.tag(),
+                        report_member_source_status(controller.document(), &[], &link)),
+                    Some(Ok(_)) => "placement link belongs to a different gem".to_owned(),
+                    Some(Err(_)) => "placement link is not readable".to_owned(),
                     None => "no placement link".to_owned(),
                 };
                 session.lines.push(format!(
@@ -2157,6 +2205,25 @@ fn recompute_with_style_input(controller: &Controller, session: &mut GemEditsSes
                     session.lines.push(format!("  {} · {} · {} object(s)", setting.kind, setting.feature_id, setting.objects.len()));
                 }
                 }
+                let mut history_count = 0_u64;
+                for recipe in controller.document().history.recipes.values() {
+                    let produces = recipe.outputs.contains(target);
+                    let uses = recipe.inputs.iter().any(|input| input.source.object == *target);
+                    if !produces && !uses { continue; }
+                    history_count = history_count.checked_add(1 + recipe.inputs.len() as u64).ok_or(Error::Budget("gem history recipes"))?;
+                    if history_count > controller.coordinator.limits().max_outputs { return Err(Error::Budget("gem history recipes")); }
+                    let role = match (produces, uses) {
+                        (true, true) => "output and source",
+                        (true, false) => "output",
+                        _ => "source",
+                    };
+                    session.lines.push(format!("  History {role} · {} · {} · rev {} · {:?}",
+                        recipe.command, recipe.id, recipe.revision, recipe.state));
+                    for input in &recipe.inputs {
+                        let state = if controller.document().resolve(&input.source).is_ok() { "current" } else { "changed or missing" };
+                        session.lines.push(format!("    {} · {} · {state}", input.role, input.source.object));
+                    }
+                }
             }
         }
         GemEditsTool::Links => {
@@ -2169,7 +2236,7 @@ fn recompute_with_style_input(controller: &Controller, session: &mut GemEditsSes
     Ok(())
 }
 
-fn report_definition_member<'a>(document: &'a om9_core::model::Document, root: &'a Entity,
+pub(super) fn report_definition_member<'a>(document: &'a om9_core::model::Document, root: &'a Entity,
     path: &[ObjectId]) -> Result<(&'a Entity, &'a [Entity])> {
     let mut entity = root;
     let mut siblings = &[][..];
@@ -2182,7 +2249,7 @@ fn report_definition_member<'a>(document: &'a om9_core::model::Document, root: &
     Ok((entity, siblings))
 }
 
-fn report_member_source_status(document: &om9_core::model::Document, siblings: &[Entity],
+pub(super) fn report_member_source_status(document: &om9_core::model::Document, siblings: &[Entity],
     link: &om9_core::gem_placement::PlacementLink) -> &'static str {
     use om9_core::gem_placement::PlacementSource;
     let id = link.source.object();
@@ -2421,7 +2488,55 @@ pub fn apply(controller: &mut Controller, session: &GemEditsSession) -> Result<(
                 // The same transaction changes the gems and the dependent
                 // prong placements. Publish fresh recipe stamps for both so
                 // the next guide edit can replay the prongs again.
-                for (source, _) in &session.control_prongs {
+                for (source, setting_placement) in &session.control_prongs {
+                    if let Some(gem_id) = session.control_setting_gems.get(&source.object) {
+                        let document = controller.document();
+                        let entity = document.resolve(source)?;
+                        let (gem_stamp, frame) = session.control_frames.iter().find(|(stamp, _)| stamp.object == *gem_id)
+                            .ok_or(Error::Stale("gem control setting target"))?;
+                        let gem = document.resolve(gem_stamp)?;
+                        let record = editable_gem(gem).ok_or(Error::Stale("gem control setting gem"))?;
+                        let existing = document.history.owner(source.object);
+                        if !controller.history_record && existing.is_none() { continue; }
+                        let mut input_stamp = *gem_stamp;
+                        input_stamp.geometry_revision = input_stamp.geometry_revision.checked_add(1).ok_or(Error::Overflow("gem control revision"))?;
+                        if session.control_pave_sources.iter().any(|(id, _)| *id == *gem_id) {
+                            input_stamp.attributes_revision = input_stamp.attributes_revision.checked_add(1).ok_or(Error::Overflow("gem control attributes revision"))?;
+                        }
+                        let inputs = vec![SourceBinding { role: "gem".to_owned(), source: input_stamp, selection: Selection::Whole }];
+                        let mut recipe = if let Some(id) = existing {
+                            let mut recipe = document.history.recipes.get(&id).ok_or(Error::Stale("gem control setting History"))?.clone();
+                            if recipe.command != om9_core::producers::GEM_CONTROL_SETTING_HISTORY_COMMAND
+                                || recipe.policy.lock || recipe.state != EvaluationState::Clean {
+                                return Err(Error::Unsupported("gem control setting History owner"));
+                            }
+                            recipe.inputs = inputs;
+                            recipe.state = EvaluationState::Clean;
+                            recipe.revision = recipe.revision.checked_add(1).ok_or(Error::Overflow("gem control setting revision"))?;
+                            recipe
+                        } else {
+                            Recipe::new(document.id, om9_core::producers::GEM_CONTROL_SETTING_HISTORY_COMMAND,
+                                inputs, vec![source.object], ReplayEnvironment { command_version: 1,
+                                    solver: "om9".to_owned(), solver_version: "1".to_owned(), schema_version: 1,
+                                    length_unit: Unit::Millimeter, frame: Transform::identity(), tolerance: document.effective_tolerance()? })
+                        };
+                        let local = om9_core::top11::inverse_affine(*frame)?.compose(*setting_placement)?;
+                        recipe.parameters.insert("local".to_owned(), Value::Text(serde_json::to_string(&local)
+                            .map_err(|_| Error::Invalid("gem control setting frame"))?));
+                        recipe.parameters.insert("gem_spec".to_owned(), Value::Text(serde_json::to_string(&record.spec)
+                            .map_err(|_| Error::Invalid("gem control setting size"))?));
+                        if existing.is_some() {
+                            updated_results.push((source.object, PublishedResult { operation: recipe.command.clone(),
+                                geometry_revision: entity.geometry_revision.checked_add(1).ok_or(Error::Overflow("gem control setting revision"))?,
+                                geometry_snapshot: entity.geometry.clone(), source_stamps: recipe.inputs.iter().map(|input| input.source).collect(),
+                                conversion: ConversionReport::identity(entity.geometry.kind()), recipe: Some(recipe.id), status: ResultStatus::Current }));
+                            updated_recipes.push(Box::new(recipe));
+                        } else {
+                            mutations.push(Mutation::History { document: document.id, expected_revision: document.revision,
+                                recipe: Box::new(recipe), published: Vec::new() });
+                        }
+                        continue;
+                    }
                     let Some(owner) = controller.document().history.owner(source.object) else { continue };
                     let document = controller.document();
                     let entity = document.resolve(source)?;
@@ -2608,7 +2723,8 @@ pub fn apply(controller: &mut Controller, session: &GemEditsSession) -> Result<(
             if session.report_revision != Some(controller.document().revision) {
                 return Err(Error::Stale("gem report source; reopen the report"));
             }
-            let text = if session.tool == GemEditsTool::Reporter {
+            let text = if session.tool == GemEditsTool::Reporter
+                && !path.extension().is_some_and(|extension| extension.eq_ignore_ascii_case("txt")) {
                 serde_json::to_string_pretty(session.report.as_ref().ok_or(Error::Missing("gem report"))?)
                     .map_err(|_| Error::Invalid("gem report json"))?
             } else {
@@ -2695,6 +2811,7 @@ pub fn option(controller: &Controller, session: &mut GemEditsSession, text: &str
     if session.tool == GemEditsTool::Control {
         session.control_frames.clear();
         session.control_prongs.clear();
+        session.control_setting_gems.clear();
         session.control_prong_geometry.clear();
         session.control_prong_sources.clear();
         session.control_guides.clear();
@@ -2829,7 +2946,7 @@ pub fn editable_gem(entity: &Entity) -> Option<GemRecord> {
 
 /// Resolve the unique Pavé owner and relative frame, if this gem has one.
 pub(super) fn ensure_gem_control_target(controller: &Controller, id: ObjectId) -> Result<Option<(SourceStamp, om9_core::gem_pave::PaveGemFrame)>> {
-    ensure_gem_pave_target(controller, id, false)
+    ensure_gem_pave_target(controller, id, true)
 }
 
 pub(super) fn ensure_gem_follow_pave_target(controller: &Controller, id: ObjectId) -> Result<Option<(SourceStamp, om9_core::gem_pave::PaveGemFrame)>> {
@@ -2941,11 +3058,26 @@ fn clear_style_target_preview(session: &mut GemEditsSession) {
 #[cfg(feature = "occt-brep")]
 pub(super) fn control_prong_surface_mesh(controller: &Controller, body: &Entity,
     source: &om9_core::gem_pave::PaveProngSource, proposed: &[Transform]) -> Result<om9_core::geometry::Mesh> {
+    control_prong_surface_mesh_with_specs(controller, body, source, proposed, None)
+}
+
+#[cfg(feature = "occt-brep")]
+pub(super) fn control_prong_surface_mesh_with_specs(controller: &Controller, body: &Entity,
+    source: &om9_core::gem_pave::PaveProngSource, proposed: &[Transform],
+    specs: Option<&[om9_core::gem::GemSpec]>) -> Result<om9_core::geometry::Mesh> {
     use om9_core::{associative::{InputSnapshot, RebuildRequest}, producers::FeatureProducer};
+    if proposed.len() != source.site.gems.len() || specs.is_some_and(|specs| specs.len() != proposed.len()) {
+        return Err(Error::Invalid("Pavé prong source count"));
+    }
     let mut inputs = Vec::new();
-    for (gem, placement) in source.site.gems.iter().zip(proposed) {
+    for (index, (gem, placement)) in source.site.gems.iter().zip(proposed).enumerate() {
         let mut entity = controller.document().entities.get(&gem.object()).ok_or(Error::Stale("Pavé prong gem"))?.clone();
         entity.placement = *placement;
+        if let Some(specs) = specs {
+            let mut record = om9_core::gem::gem_record(&entity).ok_or(Error::Unsupported("Pavé prong instance sizing"))?;
+            record.spec = specs[index].clone();
+            entity.extensions.insert(om9_core::model::GEM_EXTENSION_SLOT.to_owned(), record.as_extension()?);
+        }
         inputs.push(InputSnapshot { role: "gem".into(), object: entity.id, entity });
     }
     let id = source.surface.ok_or(Error::Missing("Pavé prong surface"))?;
@@ -2965,6 +3097,12 @@ pub(super) fn control_prong_surface_mesh(controller: &Controller, body: &Entity,
 #[cfg(not(feature = "occt-brep"))]
 pub(super) fn control_prong_surface_mesh(_: &Controller, _: &Entity, _: &om9_core::gem_pave::PaveProngSource,
     _: &[Transform]) -> Result<om9_core::geometry::Mesh> {
+    Err(Error::Unsupported("Pavé prong surface replay requires OCCT"))
+}
+
+#[cfg(not(feature = "occt-brep"))]
+pub(super) fn control_prong_surface_mesh_with_specs(_: &Controller, _: &Entity, _: &om9_core::gem_pave::PaveProngSource,
+    _: &[Transform], _: Option<&[om9_core::gem::GemSpec]>) -> Result<om9_core::geometry::Mesh> {
     Err(Error::Unsupported("Pavé prong surface replay requires OCCT"))
 }
 
@@ -3346,6 +3484,7 @@ impl Controller {
         if culet.is_none() && north.is_none() {
             session.control_frames.clear();
             session.control_prongs.clear();
+            session.control_setting_gems.clear();
             session.control_prong_geometry.clear();
             session.control_prong_sources.clear();
             session.control_guides.clear();
@@ -3423,6 +3562,26 @@ impl Controller {
             prongs.push((document.stamp(body.id)?, source.followed_placement_with_specs(&proposed, &specs)?));
             if prongs.len() as u64 > self.coordinator.limits().max_outputs { return Err(Error::Budget("Pavé control prongs")); }
         }
+        let mut setting_gems = std::collections::BTreeMap::new();
+        for (stamp, frame) in &frames {
+            let gem = document.resolve(stamp)?;
+            let record = editable_gem(gem).ok_or(Error::Stale("gem control setting gem"))?;
+            let settings = linked_setting_styles(self, record.gem_id)?;
+            for (gem_id, setting, placement) in super::gem_placement::follow_settings_at(
+                self, *stamp, gem.placement, *frame, &settings, &record, gem,
+                self.coordinator.limits(), true,
+            )? {
+                if prongs.iter().any(|(source, _)| source.object == setting.object)
+                    || setting_gems.insert(setting.object, gem_id).is_some() {
+                    return Err(Error::Unsupported("setting shared by controlled gems"));
+                }
+                prongs.push((setting, placement));
+                if prongs.len() as u64 > self.coordinator.limits().max_outputs {
+                    return Err(Error::Budget("gem control settings"));
+                }
+            }
+        }
+        session.control_setting_gems = setting_gems;
         session.control_frames = frames;
         session.control_prongs = prongs;
         session.control_prong_geometry = prong_geometry;
@@ -3494,6 +3653,7 @@ impl Controller {
                 else { updated.targets.push(id); }
                 updated.control_frames.clear();
                 updated.control_prongs.clear();
+                updated.control_setting_gems.clear();
                 updated.control_prong_geometry.clear();
                 updated.control_prong_sources.clear();
                 updated.control_guides.clear();
@@ -3700,8 +3860,15 @@ impl Controller {
             if quoted { return Err(Error::Invalid("unterminated gem edit macro quote")); }
             if !token.is_empty() { tokens.push(token); }
             let mut options = Vec::new();
-            for token in tokens {
-                let (key, value) = token.trim_start_matches('_').split_once('=')
+            let count = tokens.len();
+            for (index, token) in tokens.into_iter().enumerate() {
+                let token = token.trim_start_matches('_');
+                if ["enter", "apply", "cancel", "esc", "exit"].iter().any(|word| token.eq_ignore_ascii_case(word)) {
+                    if index + 1 != count { return Err(Error::Invalid("gem edit macro command must be last")); }
+                    options.push(token.to_owned());
+                    continue;
+                }
+                let (key, value) = token.split_once('=')
                     .ok_or(Error::Invalid("gem edit macro option"))?;
                 if key.is_empty() || value.is_empty() { return Err(Error::Invalid("gem edit macro option")); }
                 let value = if ["file", "name", "label"].iter().any(|field| key.eq_ignore_ascii_case(field)) {
@@ -4037,5 +4204,91 @@ impl Controller {
             .as_ref()
             .filter(|session| session.tool == GemEditsTool::Reporter)
             .and_then(|session| session.report.clone())
+    }
+
+    /// Select the document roots represented by one current report row.
+    pub fn gem_report_select_row(&mut self, index: usize) -> Result<()> {
+        let session = self.gem_edits.as_ref().filter(|session| session.tool == GemEditsTool::Reporter)
+            .ok_or(Error::Missing("gem reporter"))?;
+        if !session.report_is_current(self.document()) { return Err(Error::Stale("gem report; update first")); }
+        let ids = session.report_members.get(index).ok_or(Error::Invalid("gem report row"))?.clone();
+        self.select_objects(&ids)
+    }
+
+    /// Save the current report without closing its panel.
+    pub fn gem_report_export(&mut self, path: PathBuf) -> Result<()> {
+        if !path.extension().is_some_and(|extension| extension.eq_ignore_ascii_case("txt")) {
+            return Err(Error::Invalid("gem report requires a .txt path"));
+        }
+        let mut session = self.gem_edits.clone().filter(|session| session.tool == GemEditsTool::Reporter)
+            .ok_or(Error::Missing("gem reporter"))?;
+        session.file = Some(path);
+        apply(self, &session)
+    }
+
+    /// Recalculate the original report scope after document edits.
+    pub fn gem_report_refresh(&mut self) -> Result<()> {
+        self.refresh_gem_report(GemEditsTool::Reporter)
+    }
+
+    /// Recalculate the original map scope after document edits.
+    pub fn gem_map_refresh(&mut self) -> Result<()> {
+        self.refresh_gem_report(GemEditsTool::Map)
+    }
+
+    fn refresh_gem_report(&mut self, tool: GemEditsTool) -> Result<()> {
+        let mut session = self.gem_edits.clone().filter(|session| session.tool == tool)
+            .ok_or(Error::Missing("gem report or map"))?;
+        if session.report_all {
+            let mut targets = Vec::new();
+            for entity in self.document().entities.values() {
+                if !report_gem_sources(self, entity)?.is_empty() { targets.push(entity.id); }
+            }
+            session.targets = targets;
+        } else {
+            session.targets.retain(|id| self.document().entities.contains_key(id));
+        }
+        session.report_revision = None;
+        recompute(self, &mut session)?;
+        self.gem_edits = Some(session);
+        Ok(())
+    }
+
+    /// Change selected gemstones in one Undo step, overriding a unique instance locally.
+    pub fn gem_report_set_material(&mut self, material: &str) -> Result<()> {
+        let session = self.gem_edits.as_ref().filter(|session| session.tool == GemEditsTool::Reporter)
+            .ok_or(Error::Missing("gem reporter"))?;
+        if !session.report_is_current(self.document()) { return Err(Error::Stale("gem report; update first")); }
+        let material = material.trim().to_ascii_lowercase();
+        if om9_core::gem_edits::material_density(&material).is_none() { return Err(Error::Invalid("gem material")); }
+        let selection = self.selected_ordered();
+        if selection.is_empty() { return Err(Error::Missing("select gems for material")); }
+        let mut mutations = Vec::new();
+        for id in selection {
+            if !session.targets.contains(&id) { return Err(Error::Invalid("selected object is outside the report")); }
+            let entity = self.document().entities.get(&id).ok_or(Error::Stale("gem report selection"))?;
+            let mut record = if matches!(entity.geometry, Geometry::Instance(_)) {
+                let mut sources = report_gem_sources(self, entity)?;
+                if sources.len() != 1 { return Err(Error::Unsupported("material requires one gem per selected instance")); }
+                let mut record = sources.pop().expect("one source").0;
+                record.gem_id = GemId(id);
+                record
+            } else {
+                editable_gem(entity).ok_or(Error::Unsupported("material requires editable gems"))?
+            };
+            self.ensure_layer_writable(entity.attributes.layer)?;
+            if record.material.eq_ignore_ascii_case(&material) { continue; }
+            if self.document().history.recipes.values().any(|recipe|
+                recipe.state != om9_core::history::EvaluationState::Detached && recipe.policy.update
+                    && recipe.inputs.iter().any(|input| input.source.object == id)) {
+                return Err(Error::Unsupported("material change has dependent History"));
+            }
+            record.material = material.clone();
+            let mut extensions = entity.extensions.clone();
+            extensions.insert(GEM_EXTENSION_SLOT.to_owned(), record.as_extension()?);
+            mutations.push(Mutation::Extensions { source: self.document().stamp(id)?, extensions });
+        }
+        if !mutations.is_empty() { self.commit_gem("Set Gem Material", mutations)?; }
+        self.gem_report_refresh()
     }
 }

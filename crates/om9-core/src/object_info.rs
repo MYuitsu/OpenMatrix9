@@ -147,11 +147,25 @@ impl Document {
                 Measurement::Unavailable("the native kernel payload is not loaded"),
                 "native kernel shape".to_owned(),
             ),
-            Geometry::Mesh(_) => (
-                "Mesh",
-                Measurement::Unavailable("mesh bounds are not computed yet"),
-                "mesh".to_owned(),
-            ),
+            Geometry::Mesh(mesh) => {
+                let mut bounds: Option<([f64; 3], [f64; 3])> = None;
+                for vertex in &mesh.vertices {
+                    let Ok(point) = entity.placement.point(*vertex) else {
+                        bounds = None;
+                        break;
+                    };
+                    match &mut bounds {
+                        Some((min, max)) => for axis in 0..3 {
+                            min[axis] = min[axis].min(point[axis]);
+                            max[axis] = max[axis].max(point[axis]);
+                        },
+                        None => bounds = Some((point, point)),
+                    }
+                }
+                let dimensions = bounds.map_or(Measurement::Unavailable("mesh bounds unavailable"), |(min, max)|
+                    Measurement::Size([span(min[0], max[0]), span(min[1], max[1]), span(min[2], max[2])]));
+                ("Mesh", dimensions, format!("{} vertices", mesh.vertices.len()))
+            },
             Geometry::Cloud(_) => (
                 "Point cloud",
                 Measurement::Unavailable("cloud bounds are not computed yet"),
@@ -189,6 +203,23 @@ impl Document {
 #[cfg(test)]
 mod label_tests {
     use super::*;
+
+    #[test]
+    fn mesh_info_measures_the_placed_source_vertices() {
+        use crate::{budget::Limits, geometry::{Mesh, Transform}, model::Entity};
+        let mesh = Mesh { vertices: vec![[0., 0., 0.], [4., 0., 0.], [0., 2., 1.]],
+            faces: vec![vec![0, 1, 2]], normals: vec![], colors: vec![], corner_uvs: vec![] };
+        let mut entity = Entity::new("gem", Geometry::Mesh(mesh), None);
+        entity.placement = Transform([[0., -1., 0., 10.], [1., 0., 0., 5.],
+            [0., 0., 1., 3.], [0., 0., 0., 1.]]);
+        let id = entity.id;
+        let mut document = Document::new("mesh info");
+        document.entities.insert(id, entity);
+        let info = document.object_info(id, &Limits::default()).unwrap();
+        assert_eq!(info.dimensions, Measurement::Size([2., 4., 1.]));
+        assert_eq!(info.detail, "3 vertices");
+        assert!(!label_text(&info).contains("unavailable"));
+    }
 
     #[test]
     fn the_label_reads_type_size_and_validity() {

@@ -203,7 +203,7 @@ fn follow_row_recipe(session: &GemPlacementSession, controller: &Controller,
     Ok(Some(recipe))
 }
 
-fn follow_frame_delta(before: Transform, after: Transform) -> f64 {
+pub(super) fn follow_frame_delta(before: Transform, after: Transform) -> f64 {
     let x = [before.0[0][0], before.0[1][0], before.0[2][0]];
     let next = [after.0[0][0], after.0[1][0], after.0[2][0]];
     let z = [before.0[0][2], before.0[1][2], before.0[2][2]];
@@ -417,6 +417,7 @@ pub(crate) enum GemBuilderPick {
     FlowBase,
     FlowTarget,
     GuideGem,
+    ProfileRail,
     SplopGem,
     SplopSurface,
     SplopCenter,
@@ -518,6 +519,7 @@ impl GemBuilderPick {
             Self::FlowBase => "Pick the base curve or surface for Gem Flow",
             Self::FlowTarget => "Pick the target curve or surface for Gem Flow",
             Self::GuideGem => "Pick a gemstone for the profile",
+            Self::ProfileRail => "Pick a rail curve for the profile",
             Self::SplopGem => "Pick a gemstone to splop",
             Self::SplopSurface => "Pick a surface or B-rep face for Gem Splop",
             Self::SplopCenter => "Pick the reference sphere center on the construction plane",
@@ -526,7 +528,7 @@ impl GemBuilderPick {
 
     pub(crate) fn accepts(self, document: &om9_core::model::Document, entity: &Entity) -> bool {
         match self {
-            Self::RowCurve | Self::MultiPrimary | Self::MultiSecondary | Self::SurfaceGuide => matches!(entity.geometry, Geometry::Curve(_)),
+            Self::RowCurve | Self::MultiPrimary | Self::MultiSecondary | Self::SurfaceGuide | Self::ProfileRail => matches!(entity.geometry, Geometry::Curve(_)),
             Self::Surface => matches!(entity.geometry, Geometry::Surface(_))
                 || (cfg!(feature = "occt-brep") && matches!(entity.geometry, Geometry::Brep(_))),
             Self::CuletGuide => matches!(entity.geometry, Geometry::Point(_) | Geometry::Curve(_) | Geometry::Surface(_)),
@@ -640,6 +642,7 @@ pub struct GemPlacementSession {
     follow_sources: Vec<(SourceStamp, GemSpec, Transform)>,
     follow_pave_frames: Vec<(ObjectId, SourceStamp, om9_core::gem_pave::PaveGemFrame)>,
     follow_control_history: Vec<(ObjectId, u64, om9_core::history::Recipe)>,
+    follow_setting_history: Vec<(ObjectId, u64, om9_core::history::Recipe)>,
     pub(crate) follow_pave_prongs: Vec<(SourceStamp, Transform)>,
     pub(crate) follow_pave_meshes: std::collections::BTreeMap<ObjectId, om9_core::geometry::Mesh>,
     follow_pave_inputs: Vec<SourceStamp>,
@@ -733,11 +736,15 @@ pub struct GemPlacementSession {
     pub list_reverse: bool,
     /// Selected gemstone records, transforms and source stamps for profile/guides.
     pub guide_sources: Vec<(SourceStamp, GemSpec, Transform)>,
+    /// Presence records that Gem View is active during this session.
+    pub guide_saved_cameras: Option<std::collections::BTreeMap<om9_scene::workspace::ViewId, om9_scene::camera::Camera>>,
     pub guide_curves: Vec<(String, Curve)>,
     pub guide_points: Vec<Point3>,
     pub profile_size: [f64; 2],
     pub profile_rotation: [f64; 3],
     pub profile_offset: [f64; 3],
+    pub profile_editing: bool,
+    profile_edit_points: std::collections::BTreeMap<usize, Point3>,
     pub guide_profile: bool,
     pub guide_culet: bool,
     pub guide_north: bool,
@@ -783,6 +790,12 @@ struct GuideFlagChanges {
 }
 
 impl GemPlacementSession {
+    pub(crate) fn profile_frame(&self) -> Result<Transform> {
+        let (_, spec, placement) = self.guide_sources.first().ok_or(Error::Missing("profile gem"))?;
+        let rotation = om9_core::gem::GemInstance::transform(self.profile_offset, self.profile_rotation, 1.)?;
+        let scale = Transform::scale([self.profile_size[0] / spec.length_mm, self.profile_size[1] / spec.width_mm, 1.])?;
+        placement.compose(rotation.compose(scale)?)
+    }
     pub(crate) fn guide_flags_for(&self, controller: &Controller, id: ObjectId) -> GemGuideFlags {
         let mut flags = controller.gem_guide_flags(id);
         let changed = self.guide_flag_changes;
@@ -1941,6 +1954,7 @@ impl GemPlacementSession {
             follow_sources,
             follow_pave_frames: Vec::new(),
             follow_control_history: Vec::new(),
+            follow_setting_history: Vec::new(),
             follow_pave_prongs: Vec::new(),
             follow_pave_meshes: std::collections::BTreeMap::new(),
             follow_pave_inputs: Vec::new(),
@@ -2022,6 +2036,8 @@ impl GemPlacementSession {
             profile_size: guide_sources.first().map_or([1.0, 1.0], |(_, spec, _)| [spec.length_mm, spec.width_mm]),
             profile_rotation: [0.0; 3],
             profile_offset: [0.0; 3],
+            profile_editing: false,
+            profile_edit_points: Default::default(),
             guide_profile: true,
             guide_culet: false,
             guide_north: false,
@@ -2037,6 +2053,7 @@ impl GemPlacementSession {
             guide_scale_mode: false,
             guide_amount: 0.0,
             guide_sources,
+            guide_saved_cameras: None,
             guide_curves: Vec::new(),
             guide_points: Vec::new(),
             fit: None,
@@ -2175,6 +2192,7 @@ impl GemPlacementSession {
         self.follow_stations.clear();
         self.follow_pave_frames.clear();
         self.follow_control_history.clear();
+        self.follow_setting_history.clear();
         self.follow_pave_prongs.clear();
         self.follow_pave_meshes.clear();
         self.follow_pave_inputs.clear();
@@ -3017,10 +3035,17 @@ impl GemPlacementSession {
                                     return Err(Error::Stale("follow head seat association"));
                                 }
                             }
-                            follow_or_flow_settings(controller, *stamp, *old_frame, station, &settings, &record, entity, &limits)
+                            follow_settings_at(controller, *stamp, *old_frame, station.transform, &settings, &record, entity, &limits, true)
                         })();
                         match planned {
-                            Ok(bodies) => self.flow_prongs.extend(bodies),
+                            Ok(bodies) => {
+                                for (_, body, _) in &bodies {
+                                    if let Some(recipe) = document.history.owner(body.object).and_then(|id| document.history.recipes.get(&id)) {
+                                        self.follow_setting_history.push((body.object, recipe.revision, recipe.clone()));
+                                    }
+                                }
+                                self.flow_prongs.extend(bodies);
+                            },
                             Err(error) => self.conflicts.push(format!("{}: {error}", stamp.object)),
                         }
                     }
@@ -3276,9 +3301,15 @@ impl GemPlacementSession {
                 self.guide_points.clear();
                 for (index, (_, spec, placement)) in self.guide_sources.iter().enumerate() {
                     if self.tool == GemPlacementTool::Profile || self.guide_profile {
-                    let curve = gem_girdle_curve(spec, *placement, self.profile_size,
+                    let mut curve = gem_girdle_curve(spec, *placement, self.profile_size,
                         self.profile_rotation, self.profile_offset, self.tool == GemPlacementTool::Profile,
                         (self.tool == GemPlacementTool::Guides).then_some((self.guide_scale_mode, self.guide_amount)), &limits)?;
+                    if self.tool == GemPlacementTool::Profile && !self.profile_edit_points.is_empty() {
+                        let frame = self.profile_frame()?;
+                        for (&index, &point) in &self.profile_edit_points {
+                            curve = om9_core::curve_ops::move_joint_grip(&curve, index, frame.point(point)?, true, &limits)?;
+                        }
+                    }
                     let label = if self.tool == GemPlacementTool::Profile {
                         "Gem profile".to_owned()
                     } else {
@@ -3389,6 +3420,24 @@ impl GemPlacementSession {
             }
             for input in &recipe.inputs { document.resolve(&input.source)?; }
         }
+        for (id, revision, staged) in &self.follow_setting_history {
+            let document = controller.document();
+            let recipe = document.history.owner(*id).and_then(|owner| document.history.recipes.get(&owner))
+                .ok_or(Error::Stale("follow setting History"))?;
+            if recipe.id != staged.id || recipe.revision != *revision || recipe.policy.lock
+                || recipe.state != om9_core::history::EvaluationState::Clean {
+                return Err(Error::Stale("follow setting History"));
+            }
+            for input in &recipe.inputs { document.resolve(&input.source)?; }
+        }
+        if self.tool == GemPlacementTool::Follow && !self.follow_stations.is_empty() && self.conflicts.is_empty() {
+            for (_, stamp, _) in &self.flow_prongs {
+                let staged = self.follow_setting_history.iter().any(|(id, _, _)| *id == stamp.object);
+                if controller.document().history.owner(stamp.object).is_some() != staged {
+                    return Err(Error::Stale("follow setting History changed"));
+                }
+            }
+        }
         if self.tool == GemPlacementTool::Follow && !self.follow_stations.is_empty() && self.conflicts.is_empty() {
             for (stamp, _, _) in &self.follow_sources {
                 let staged = self.follow_control_history.iter().any(|(id, _, _)| *id == stamp.object);
@@ -3413,6 +3462,20 @@ impl GemPlacementSession {
         }
         for (stamp, _, _) in &self.flow_free_sources { controller.document().resolve(stamp)?; }
         for (_, stamp, _) in &self.flow_prongs { controller.document().resolve(stamp)?; }
+        if self.tool == GemPlacementTool::Flow && !self.flow_free_stations.is_empty() && self.conflicts.is_empty() {
+            for (stamp, _, _) in &self.flow_free_sources {
+                let staged = self.follow_control_history.iter().any(|(id, _, _)| *id == stamp.object);
+                if controller.document().history.owner(stamp.object).is_some() != staged {
+                    return Err(Error::Stale("flow gem History changed"));
+                }
+            }
+            for (_, stamp, _) in &self.flow_prongs {
+                let staged = self.follow_setting_history.iter().any(|(id, _, _)| *id == stamp.object);
+                if controller.document().history.owner(stamp.object).is_some() != staged {
+                    return Err(Error::Stale("flow setting History changed"));
+                }
+            }
+        }
         for (stamp, _) in &self.follow_pave_prongs { controller.document().resolve(stamp)?; }
         for stamp in &self.follow_pave_inputs { controller.document().resolve(stamp)?; }
         if self.tool == GemPlacementTool::Follow && !self.follow_stations.is_empty() && self.conflicts.is_empty() {
@@ -3622,7 +3685,13 @@ impl GemPlacementSession {
                 }
             }
             let settings = super::gem_edits::linked_setting_styles(controller, record.gem_id)?;
-            if document.history.owner(stamp.object).is_some()
+            let control_history = match document.history.owner(stamp.object) {
+                Some(id) => Some(document.history.recipes.get(&id).ok_or(Error::Stale("flow gem History"))?),
+                None => None,
+            };
+            if control_history.is_some_and(|recipe| recipe.command != om9_core::gem_placement::GEM_CONTROL_HISTORY_COMMAND
+                    || recipe.policy.lock || recipe.state != om9_core::history::EvaluationState::Clean
+                    || recipe.inputs.iter().any(|input| document.resolve(&input.source).is_err()))
                 || entity.extension(om9_core::model::GEM_PAVE_FRAME_SLOT).is_some()
                 || entity.extension(CURVE_ROW_SLOT).is_some()
                 || pave_child
@@ -3682,10 +3751,42 @@ impl GemPlacementSession {
             })();
             match result {
                 Ok(Some(station)) => {
-                    let prongs = follow_or_flow_settings(controller, *stamp, *placement, &station,
-                        &settings, &record, entity, limits);
+                    let staged_control = (|| -> Result<_> {
+                        let Some(recipe) = control_history else { return Ok(None) };
+                        let mut staged = recipe.clone();
+                        if !self.flow_copy {
+                            let Some(om9_core::request::Value::Text(text)) = staged.parameters.get("control") else {
+                                return Err(Error::Invalid("gem control recipe"));
+                            };
+                            let mut control: om9_core::gem_placement::GemControlRecipe = serde_json::from_str(text)
+                                .map_err(|_| Error::Invalid("gem control recipe"))?;
+                            control.reference = station.transform;
+                            let replay = control.frame_with(stamp.object, station.transform,
+                                |id| document.entities.get(&id).ok_or(Error::Stale("gem control guide")), limits)?;
+                            if (0..3).any(|i| (0..4).any(|j| (replay.0[i][j] - station.transform.0[i][j]).abs() > 1e-8)) {
+                                return Err(Error::Unsupported("flow direction conflicts with Gem Control guide"));
+                            }
+                            staged.parameters.insert("control".to_owned(), om9_core::request::Value::Text(
+                                serde_json::to_string(&control).map_err(|_| Error::Invalid("gem control recipe"))?));
+                        }
+                        Ok(Some((stamp.object, recipe.revision, staged)))
+                    })();
+                    let staged_control = match staged_control {
+                        Ok(staged) => staged,
+                        Err(error) => { self.conflicts.push(format!("{}: {error}", stamp.object)); continue; }
+                    };
+                    let prongs = follow_settings_at(controller, *stamp, *placement, station.transform,
+                        &settings, &record, entity, limits, true);
                     match prongs {
-                        Ok(prongs) => { self.flow_prongs.extend(prongs); self.flow_free_stations.push(station); }
+                        Ok(prongs) => {
+                            if let Some(recipe) = staged_control { self.follow_control_history.push(recipe); }
+                            for (_, body, _) in &prongs {
+                                if let Some(recipe) = document.history.owner(body.object).and_then(|id| document.history.recipes.get(&id)) {
+                                    self.follow_setting_history.push((body.object, recipe.revision, recipe.clone()));
+                                }
+                            }
+                            self.flow_prongs.extend(prongs); self.flow_free_stations.push(station);
+                        }
                         Err(error) => self.conflicts.push(format!("{}: {error}", stamp.object)),
                     }
                 },
@@ -4041,7 +4142,7 @@ pub fn prompt(session: &GemPlacementSession) -> String {
         GemPlacementTool::ListOnCurve => "Position= Direction= Placement= CuletDir= Flip= Pull= Spacing= Sizes= YOffset= TaperYOffset= EndYOffset= ZOffset= TaperZOffset= EndZOffset= Tilt= Roll= Copy Reset",
         GemPlacementTool::OnCurveMulti => "Start= End= Spacing= SpacingMethod= Step= RowSpacing= Pattern= Placement= CuletDir= Flip= Pull= Mirror= Close= ZOffset= Rotate= Size= TaperDiameter= EndSize= TaperSpacing=",
         GemPlacementTool::OnSurface => "U= V= Grid= ZOffset= Rotate= Size=",
-        GemPlacementTool::Profile => "Width= Height= Tilt= Twist= Roll= XOffset= YOffset= ZOffset= Reset",
+        GemPlacementTool::Profile => "Width= Height= Tilt= Twist= Roll= XOffset= YOffset= ZOffset= Edit Move Add SelectRail Reset",
         GemPlacementTool::Guides => "BezelProfile= ProngPoints= HorizontalLines= VerticalLines= HorizontalLength= VerticalLength= Culet= North= Information= GuideMode= GuideAmount= Reset",
         GemPlacementTool::Follow => "NorthAxis=XPositive|XNegative|YPositive|YNegative (Z=Next)",
         GemPlacementTool::RefreshLinks => "",
@@ -4189,6 +4290,81 @@ fn bake_surface(
 }
 
 impl Controller {
+    /// Move one profile edit point in the profile plane without changing the document.
+    pub fn gem_profile_move_edit_point(&mut self, index: usize, world: Point3) -> Result<()> {
+        let mut session = self.gem_placement.clone().filter(|s| s.tool == GemPlacementTool::Profile && s.profile_editing)
+            .ok_or(Error::Missing("profile edit mode"))?;
+        session.check_source(self)?;
+        let curve = &session.guide_curves.first().ok_or(Error::Missing("profile curve"))?.1;
+        let grips = om9_core::curve_ops::curve_grips(curve, 1e-9, self.coordinator.limits())?;
+        if index % 2 != 0 || index >= grips.edit_points.len() { return Err(Error::Invalid("profile edit point")); }
+        let local = om9_core::top11::inverse_affine(session.profile_frame()?)?.point(world)?;
+        if local[2].abs() > self.document().effective_tolerance()?.absolute_mm {
+            return Err(Error::Invalid("profile point must lie in its plane"));
+        }
+        session.profile_edit_points.insert(index, [local[0], local[1], 0.]);
+        session.recompute(self)?;
+        self.gem_placement = Some(session);
+        Ok(())
+    }
+
+    /// Align all four cameras with the selected gem's local frame without editing the document.
+    pub fn gem_guides_view_gem(&mut self) -> Result<()> {
+        use om9_scene::{camera::Camera, workspace::ViewId};
+        let session = self.gem_placement.as_ref().filter(|s| s.tool == GemPlacementTool::Guides)
+            .ok_or(Error::Missing("gem guides"))?;
+        let [(stamp, spec, placement)] = session.guide_sources.as_slice() else {
+            return Err(Error::Invalid("Gem View requires exactly one gem"));
+        };
+        self.document().resolve(stamp)?;
+        let center = placement.point([0.; 3])?;
+        let column = |index: usize| -> Result<([f64; 3], f64)> {
+            let v = [placement.0[0][index], placement.0[1][index], placement.0[2][index]];
+            let n = v.iter().map(|x| x * x).sum::<f64>().sqrt();
+            if !n.is_finite() || n < 1e-12 { return Err(Error::Invalid("gem view frame")); }
+            Ok((v.map(|x| x / n), n))
+        };
+        let (x, sx) = column(0)?;
+        let (y, sy) = column(1)?;
+        let (z, sz) = column(2)?;
+        let size = (spec.length_mm * sx).max(spec.width_mm * sy).max(spec.depth_mm() * sz).max(0.1);
+        let distance = size * 4.;
+        let eye = |direction: [f64; 3]| std::array::from_fn(|i| center[i] + direction[i] * distance);
+        let diagonal = std::array::from_fn(|i| (x[i] - y[i] + z[i]) / 3_f64.sqrt());
+        let mut cameras = std::collections::BTreeMap::new();
+        for (id, direction, up) in [(ViewId::LookingDown, z, y), (ViewId::ThroughFinger, y.map(|v| -v), z),
+            (ViewId::SideView, x, z), (ViewId::Perspective, diagonal, z)] {
+            let mut camera = if id == ViewId::Perspective {
+                Camera::perspective(eye(direction), center, up, 35_f64.to_radians())?
+            } else { Camera::orthographic(eye(direction), center, up, size * 2.5)? };
+            let old = self.workspace.views.get(&id).ok_or(Error::Missing("gem view viewport"))?;
+            camera.revision = old.camera.revision.checked_add(1).ok_or(Error::Overflow("camera revision"))?;
+            cameras.insert(id, camera);
+        }
+        let saved = self.workspace.views.iter().map(|(id, view)| (*id, view.camera.clone())).collect();
+        let session = self.gem_placement.as_mut().expect("gem guides session");
+        if session.guide_saved_cameras.is_none() { session.guide_saved_cameras = Some(saved); }
+        for (id, camera) in cameras { self.workspace.views.get_mut(&id).expect("validated viewport").camera = camera; }
+        Ok(())
+    }
+
+    /// Restore the four default viewport cameras after Gem View.
+    pub fn gem_guides_view_reset(&mut self) -> Result<()> {
+        let session = self.gem_placement.as_ref().filter(|s| s.tool == GemPlacementTool::Guides)
+            .ok_or(Error::Missing("gem guides"))?;
+        let saved = session.guide_saved_cameras.as_ref().ok_or(Error::Missing("Gem View"))?;
+        let mut restored = std::collections::BTreeMap::new();
+        for id in saved.keys() {
+            let current = self.workspace.views.get(id).ok_or(Error::Missing("gem view viewport"))?;
+            let mut camera = om9_scene::workspace::Workspace::default_camera(*id);
+            camera.revision = current.camera.revision.checked_add(1).ok_or(Error::Overflow("camera revision"))?;
+            restored.insert(*id, camera);
+        }
+        for (id, camera) in restored { self.workspace.views.get_mut(&id).expect("validated viewport").camera = camera; }
+        self.gem_placement.as_mut().expect("gem guides session").guide_saved_cameras = None;
+        Ok(())
+    }
+
     pub(crate) fn gem_guide_record(&self, id: ObjectId) -> Option<GemRecord> {
         let entity = self.document().entities.get(&id)?;
         guide_gem_source(self, entity).ok()?.map(|(record, _)| record)
@@ -4444,6 +4620,7 @@ impl Controller {
             (GemPlacementTool::ListOnCurve, GemBuilderPick::CuletPoint | GemBuilderPick::CuletCurve | GemBuilderPick::CuletSurface) => true,
             (GemPlacementTool::ListOnCurve, GemBuilderPick::ListGem) => true,
             (GemPlacementTool::Profile | GemPlacementTool::Guides, GemBuilderPick::GuideGem) => true,
+            (GemPlacementTool::Profile, GemBuilderPick::ProfileRail) => !session.guide_curves.is_empty(),
             (GemPlacementTool::Follow, GemBuilderPick::FollowGem) => true,
             (GemPlacementTool::Flow, GemBuilderPick::FlowGem | GemBuilderPick::FlowBase | GemBuilderPick::FlowTarget) => true,
             (GemPlacementTool::Splop, GemBuilderPick::SplopGem | GemBuilderPick::SplopSurface) => true,
@@ -4492,6 +4669,9 @@ impl Controller {
         let limits = self.coordinator.limits();
         let mut session = self.gem_placement.clone().expect("active gem command");
         session.check_source(self)?;
+        if pick == GemBuilderPick::ProfileRail {
+            return self.gem_profile_place_on_rail(id, &session);
+        }
         match pick {
             GemBuilderPick::MultiPrimary | GemBuilderPick::MultiSecondary => {
                 let Geometry::Curve(curve) = &entity.geometry else { unreachable!() };
@@ -4556,6 +4736,7 @@ impl Controller {
                 if session.tool == GemPlacementTool::Profile {
                     session.guide_sources.clear();
                     session.profile_size = [source.1.length_mm, source.1.width_mm];
+                    session.profile_edit_points.clear();
                 }
                 if !session.guide_sources.iter().any(|(stamp, _, _)| stamp.object == id) {
                     session.guide_sources.push(source);
@@ -4628,6 +4809,7 @@ impl Controller {
                 session.splop_sources.push(SplopTarget { stamp: document.stamp(id)?, record, link });
             }
             GemBuilderPick::SplopCenter => return Err(Error::Invalid("pick a sphere center point")),
+            GemBuilderPick::ProfileRail => unreachable!(),
         }
         session.builder_pick = if matches!(pick, GemBuilderPick::FollowGem | GemBuilderPick::FlowGem) { Some(pick) }
             else if pick == GemBuilderPick::FlowBase && session.target.is_none() && session.target_surface.is_none() { Some(GemBuilderPick::FlowTarget) }
@@ -5047,6 +5229,18 @@ impl Controller {
                 Ok(())
             })());
         }
+        if matches!(lower.as_str(), "edit" | "move") && self.gem_placement.as_ref().is_some_and(|s| s.tool == GemPlacementTool::Profile) {
+            let session = self.gem_placement.as_mut().expect("profile session");
+            session.profile_editing = lower == "edit";
+            return Some(Ok(()));
+        }
+        if lower == "add" && self.gem_placement.as_ref().is_some_and(|s| s.tool == GemPlacementTool::Profile) {
+            return Some(self.gem_profile_add());
+        }
+        if matches!(lower.as_str(), "selectrail" | "selectrailcurve")
+            && self.gem_placement.as_ref().is_some_and(|s| s.tool == GemPlacementTool::Profile) {
+            return Some(self.request_gem_builder_pick(GemBuilderPick::ProfileRail));
+        }
         if lower == "reset" && self.gem_placement.as_ref().is_some_and(|s| s.tool == GemPlacementTool::Profile) {
             return Some((|| {
                 let mut session = self.gem_placement.clone().expect("active gem placement");
@@ -5056,6 +5250,8 @@ impl Controller {
                 }
                 session.profile_rotation = [0.0; 3];
                 session.profile_offset = [0.0; 3];
+                session.profile_editing = false;
+                session.profile_edit_points.clear();
                 session.recompute(self)?;
                 self.gem_placement = Some(session);
                 Ok(())
@@ -5877,6 +6073,52 @@ impl Controller {
         }
     }
 
+    fn gem_profile_place_on_rail(&mut self, rail: ObjectId, session: &GemPlacementSession) -> Result<()> {
+        if !session.guide_preview_is_current(self) { return Err(Error::Stale("gem profile preview")); }
+        let profile = &session.guide_curves.first().ok_or(Error::Missing("gem profile"))?.1;
+        let scaled_frame = session.profile_frame()?;
+        let axis = |column: usize| -> Result<Point3> {
+            let vector = [scaled_frame.0[0][column], scaled_frame.0[1][column], scaled_frame.0[2][column]];
+            let norm = vector.iter().map(|v| v * v).sum::<f64>().sqrt();
+            if !norm.is_finite() || norm <= 1e-12 { return Err(Error::Invalid("profile source frame")); }
+            Ok(vector.map(|v| v / norm))
+        };
+        let x = axis(0)?;
+        let y = axis(1)?;
+        if (0..3).map(|i| x[i] * y[i]).sum::<f64>().abs() > 1e-8 {
+            return Err(Error::Unsupported("sheared profile source frame"));
+        }
+        let z = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]];
+        let frame = Transform([
+            [x[0], y[0], z[0], scaled_frame.0[0][3]],
+            [x[1], y[1], z[1], scaled_frame.0[1][3]],
+            [x[2], y[2], z[2], scaled_frame.0[2][3]],
+            [0., 0., 0., 1.],
+        ]);
+        let local = om9_core::top11::bake_geometry(&Geometry::Curve(profile.clone()),
+            om9_core::top11::inverse_affine(frame)?, self.coordinator.limits())?;
+        let mut source = Entity::new("Gem profile source", local, self.document().current_layer);
+        source.placement = frame;
+        source.attributes.hidden = true;
+        let mut builder = om9_core::builder::BuilderSession::new_with_pending_profile(self.document(), rail, source)?;
+        builder.refresh(self.document(), &self.builder_registry()?)?;
+        self.gem_placement = None;
+        self.builder_saved.clear();
+        self.builder = Some(builder);
+        self.events.emit(crate::command_events::EventKind::Finished, session.tool.command(), "profile moved to rail", None);
+        self.events.emit(crate::command_events::EventKind::Started, om9_core::builder::BuilderKind::RailProfile.command(), "builder", None);
+        Ok(())
+    }
+
+    /// Add the current Gem Profile while keeping its builder open for further edits.
+    pub fn gem_profile_add(&mut self) -> Result<()> {
+        let session = self.gem_placement.clone().filter(|s| s.tool == GemPlacementTool::Profile)
+            .ok_or(Error::Missing("gem profile session"))?;
+        if session.builder_pick.is_some() { return Err(Error::Missing("complete the gem builder pick")); }
+        session.check_source(self)?;
+        apply_guides(&session, self)
+    }
+
     /// Human-readable report of the placement links on the selected gems
     /// (`OM9-L3-04-10-011`). A gem without a link is reported as unlinked, never invented.
     pub fn gem_placement_links_report(&self) -> Result<String> {
@@ -5899,17 +6141,45 @@ impl Controller {
             let Some(entity) = self.document().entities.get(&id) else {
                 continue;
             };
-            if gem_record(entity).is_none() {
-                continue;
+            if matches!(entity.geometry, Geometry::Instance(_)) {
+                for (_, _, path) in super::gem_edits::report_gem_sources(self, entity)? {
+                    if path.is_empty() { continue; }
+                    let (member, siblings) = super::gem_edits::report_definition_member(self.document(), entity, &path)?;
+                    let member_record = gem_record(member);
+                    if member_record.is_none() && member.extension(GEM_PLACEMENT_EXTENSION_SLOT).is_none() { continue; }
+                    let path_text = path.iter().map(ToString::to_string).collect::<Vec<_>>().join(" / ");
+                    let prefix = format!("{id}: definition member {path_text}");
+                    match member.extension(GEM_PLACEMENT_EXTENSION_SLOT).map(PlacementLink::from_extension) {
+                        Some(Ok(link)) if member_record.as_ref().is_some_and(|record| link.gem == record.gem_id) => {
+                            lines.push(format!("{prefix} · {} {} · recorded {} · {} · arc {:.3} mm · station {:.4} · rev {}",
+                                link.source.tag(), link.source.object(), link.state.tag(),
+                                super::gem_edits::report_member_source_status(self.document(), siblings, &link),
+                                link.arc_length_mm, link.station, link.source_revision));
+                        }
+                        Some(Ok(_)) if member_record.is_none() => lines.push(format!("{prefix} · member gem identity unavailable")),
+                        Some(Ok(_)) => lines.push(format!("{prefix} · placement link belongs to a different gem")),
+                        Some(Err(_)) => lines.push(format!("{prefix} · placement link is not readable")),
+                        None => lines.push(format!("{prefix} · no placement link")),
+                    }
+                }
             }
+            let Some(record) = gem_record(entity) else { continue; };
             match entity
                 .extensions
                 .get(GEM_PLACEMENT_EXTENSION_SLOT)
                 .map(PlacementLink::from_extension)
             {
                 Some(Ok(link)) => {
+                    if link.gem != record.gem_id {
+                        lines.push(format!("{id}: placement link belongs to a different gem"));
+                        continue;
+                    }
                     let source_status = match self.document().entities.get(&link.source.object()) {
                         None => "source missing",
+                        Some(source) if !match link.source {
+                            PlacementSource::Curve { .. } => matches!(source.geometry, Geometry::Curve(_)),
+                            PlacementSource::Surface { .. } => matches!(source.geometry, Geometry::Surface(_) | Geometry::Brep(_) | Geometry::NativeBrep(_)),
+                        } => "source geometry type changed",
                         Some(source) if source.geometry_revision != link.source_revision => "source changed",
                         Some(_) => "source revision matches",
                     };
@@ -5941,10 +6211,26 @@ fn follow_or_flow_settings(
     settings: &[super::gem_edits::GemSettingReference], record: &GemRecord,
     entity: &Entity, limits: &om9_core::budget::Limits,
 ) -> Result<Vec<(ObjectId, SourceStamp, Transform)>> {
+    follow_or_flow_settings_at(controller, stamp, placement, station.transform, settings, record, entity, limits)
+}
+
+pub(super) fn follow_or_flow_settings_at(
+    controller: &Controller, stamp: SourceStamp, placement: Transform, target: Transform,
+    settings: &[super::gem_edits::GemSettingReference], record: &GemRecord,
+    entity: &Entity, limits: &om9_core::budget::Limits,
+) -> Result<Vec<(ObjectId, SourceStamp, Transform)>> {
+    follow_settings_at(controller, stamp, placement, target, settings, record, entity, limits, false)
+}
+
+pub(super) fn follow_settings_at(
+    controller: &Controller, stamp: SourceStamp, placement: Transform, target: Transform,
+    settings: &[super::gem_edits::GemSettingReference], record: &GemRecord,
+    entity: &Entity, limits: &om9_core::budget::Limits, control_history: bool,
+) -> Result<Vec<(ObjectId, SourceStamp, Transform)>> {
     let document = controller.document();
     use super::settings_commands::ProngPayload;
     use om9_core::model::SETTINGS_PRONG_SLOT;
-    let delta = station.transform.compose(om9_core::top11::inverse_affine(placement)?)?;
+    let delta = target.compose(om9_core::top11::inverse_affine(placement)?)?;
     let center = placement.point([0.; 3])?;
     let mut result = Vec::new();
     for setting in settings {
@@ -5957,7 +6243,15 @@ fn follow_or_flow_settings(
         for id in &setting.objects {
             let body = document.entities.get(id).ok_or(Error::Stale("flow prong"))?;
             controller.ensure_layer_writable(body.attributes.layer)?;
-            if document.history.owner(*id).is_some() { return Err(Error::Unsupported("flow prong History")); }
+            if let Some(owner) = document.history.owner(*id) {
+                let recipe = document.history.recipes.get(&owner).ok_or(Error::Stale("setting History"))?;
+                if !control_history || recipe.command != om9_core::producers::GEM_CONTROL_SETTING_HISTORY_COMMAND
+                    || recipe.policy.lock || recipe.state != om9_core::history::EvaluationState::Clean
+                    || recipe.inputs.len() != 1 || recipe.inputs[0].role != "gem"
+                    || recipe.inputs[0].source.object != stamp.object {
+                    return Err(Error::Unsupported("flow prong History"));
+                }
+            }
             if !matches!(body.geometry, Geometry::Mesh(_) | Geometry::Brep(_) | Geometry::NativeBrep(_)) {
                 return Err(Error::Unsupported("flow prong geometry"));
             }
@@ -5981,12 +6275,12 @@ fn follow_or_flow_settings(
                 if !valid { return Err(Error::Unsupported("flow setting payload or head seats")); }
                 delta.compose(body.placement)?
             } else if setting.kind == "Imported Bezel" {
-                super::gem_edits::flow_imported_bezel_placement(controller, stamp.object, record, body, station.transform)?
+                super::gem_edits::flow_imported_bezel_placement(controller, stamp.object, record, body, target)?
             } else if setting.kind == "Imported Prong" {
                 let payload = super::gem_edits::imported_prong_payload(body.extension(om9_core::model::IMPORTED_PRONG_STYLE_SLOT)
                     .ok_or(Error::Invalid("flow imported prong payload"))?)?;
                 let radius = record.spec.width_mm * 0.5 + payload.section.top_radius_mm * (1. - payload.nudge_percent / 100.);
-                super::gem_edits::imported_prong_placement(station.transform, radius, payload.angle_deg, payload.rotate_deg)?
+                super::gem_edits::imported_prong_placement(target, radius, payload.angle_deg, payload.rotate_deg)?
             } else {
                 let payload = body.extension(SETTINGS_PRONG_SLOT).and_then(ProngPayload::from_extension)
                     .ok_or(Error::Invalid("flow prong payload"))?;
@@ -6077,6 +6371,38 @@ fn apply(session: &GemPlacementSession, controller: &mut Controller) -> Result<(
                 conversion: ConversionReport::identity(entity.geometry.kind()), recipe: Some(recipe.id), status: ResultStatus::Current }));
             recipes.push(Box::new(recipe));
         }
+        for (id, revision, staged) in &session.follow_setting_history {
+            use om9_core::{request::Value, result::{ConversionReport, PublishedResult, ResultStatus}};
+            let document = controller.document();
+            let body = document.entities.get(id).ok_or(Error::Stale("follow setting History"))?;
+            let current = document.history.owner(*id).and_then(|owner| document.history.recipes.get(&owner))
+                .ok_or(Error::Stale("follow setting History"))?;
+            if current.id != staged.id || current.revision != *revision || current.policy.lock
+                || current.state != om9_core::history::EvaluationState::Clean {
+                return Err(Error::Stale("follow setting History"));
+            }
+            let (gem, _, placement) = session.flow_prongs.iter().find(|(_, source, _)| source.object == *id)
+                .ok_or(Error::Stale("follow setting preview"))?;
+            let station = session.follow_stations.iter().find(|station| station.gem.is_some_and(|gem_id| gem_id.object() == *gem))
+                .ok_or(Error::Stale("follow setting gem"))?;
+            let local = om9_core::top11::inverse_affine(station.transform)?.compose(*placement)?;
+            let mut recipe = staged.clone();
+            let input = recipe.inputs.first_mut().ok_or(Error::Stale("follow setting input"))?;
+            if input.source.object != *gem || input.role != "gem" { return Err(Error::Stale("follow setting input")); }
+            input.source = document.stamp(*gem)?;
+            input.source.geometry_revision = input.source.geometry_revision.checked_add(1).ok_or(Error::Overflow("follow gem revision"))?;
+            if session.follow_pave_frames.iter().any(|(id, _, _)| *id == *gem) {
+                input.source.attributes_revision = input.source.attributes_revision.checked_add(1).ok_or(Error::Overflow("follow gem attributes revision"))?;
+            }
+            recipe.parameters.insert("local".to_owned(), Value::Text(serde_json::to_string(&local)
+                .map_err(|_| Error::Invalid("follow setting frame"))?));
+            recipe.revision = recipe.revision.checked_add(1).ok_or(Error::Overflow("follow setting History revision"))?;
+            published.push((*id, PublishedResult { operation: recipe.command.clone(),
+                geometry_revision: body.geometry_revision.checked_add(1).ok_or(Error::Overflow("follow setting revision"))?,
+                geometry_snapshot: body.geometry.clone(), source_stamps: recipe.inputs.iter().map(|input| input.source).collect(),
+                conversion: ConversionReport::identity(body.geometry.kind()), recipe: Some(recipe.id), status: ResultStatus::Current }));
+            recipes.push(Box::new(recipe));
+        }
         for (stamp, placement) in &session.follow_pave_prongs {
             let document = controller.document();
             let entity = document.resolve(stamp)?;
@@ -6129,7 +6455,7 @@ fn apply(session: &GemPlacementSession, controller: &mut Controller) -> Result<(
     apply_guides(session, controller)
 }
 
-fn station_for_surface_link(controller: &Controller, link: &PlacementLink, spec: &GemSpec) -> Result<Option<GemStation>> {
+pub(super) fn station_for_surface_link(controller: &Controller, link: &PlacementLink, spec: &GemSpec) -> Result<Option<GemStation>> {
     let PlacementSource::Surface { id } = link.source else { return Ok(None) };
     let Some(entity) = controller.document().entities.get(&id) else { return Ok(None) };
     let limits = controller.coordinator.limits();
@@ -7024,6 +7350,54 @@ fn apply_edits(session: &GemPlacementSession, controller: &mut Controller) -> Re
                 mutations.push(Mutation::Extensions { source: *stamp, extensions });
             }
             mutations.push(Mutation::Placement { source: *stamp, placement: *placement });
+        }
+    }
+    if session.tool == GemPlacementTool::Flow && !session.flow_copy {
+        use om9_core::{request::Value, result::{ConversionReport, PublishedResult, ResultStatus}};
+        let document = controller.document();
+        let mut recipes = Vec::new();
+        let mut published = Vec::new();
+        for (id, revision, staged) in &session.follow_control_history {
+            let entity = document.entities.get(id).ok_or(Error::Stale("flow gem History"))?;
+            let current = document.history.owner(*id).and_then(|owner| document.history.recipes.get(&owner))
+                .ok_or(Error::Stale("flow gem History"))?;
+            if current.id != staged.id || current.revision != *revision || current.policy.lock
+                || current.state != om9_core::history::EvaluationState::Clean { return Err(Error::Stale("flow gem History")); }
+            let mut recipe = staged.clone();
+            recipe.revision = recipe.revision.checked_add(1).ok_or(Error::Overflow("flow gem History revision"))?;
+            published.push((*id, PublishedResult { operation: recipe.command.clone(),
+                geometry_revision: entity.geometry_revision.checked_add(1).ok_or(Error::Overflow("flow gem revision"))?,
+                geometry_snapshot: entity.geometry.clone(), source_stamps: recipe.inputs.iter().map(|input| input.source).collect(),
+                conversion: ConversionReport::identity(entity.geometry.kind()), recipe: Some(recipe.id), status: ResultStatus::Current }));
+            recipes.push(Box::new(recipe));
+        }
+        for (id, revision, staged) in &session.follow_setting_history {
+            let body = document.entities.get(id).ok_or(Error::Stale("flow setting History"))?;
+            let current = document.history.owner(*id).and_then(|owner| document.history.recipes.get(&owner))
+                .ok_or(Error::Stale("flow setting History"))?;
+            if current.id != staged.id || current.revision != *revision || current.policy.lock
+                || current.state != om9_core::history::EvaluationState::Clean { return Err(Error::Stale("flow setting History")); }
+            let (gem, _, placement) = session.flow_prongs.iter().find(|(_, source, _)| source.object == *id)
+                .ok_or(Error::Stale("flow setting preview"))?;
+            let station = session.flow_free_stations.iter().find(|station| station.gem.is_some_and(|value| value.object() == *gem))
+                .ok_or(Error::Stale("flow setting gem"))?;
+            let local = om9_core::top11::inverse_affine(station.transform)?.compose(*placement)?;
+            let mut recipe = staged.clone();
+            let input = recipe.inputs.first_mut().ok_or(Error::Stale("flow setting input"))?;
+            if input.source.object != *gem || input.role != "gem" { return Err(Error::Stale("flow setting input")); }
+            input.source = document.stamp(*gem)?;
+            input.source.geometry_revision = input.source.geometry_revision.checked_add(1).ok_or(Error::Overflow("flow gem revision"))?;
+            recipe.parameters.insert("local".to_owned(), Value::Text(serde_json::to_string(&local)
+                .map_err(|_| Error::Invalid("flow setting frame"))?));
+            recipe.revision = recipe.revision.checked_add(1).ok_or(Error::Overflow("flow setting History revision"))?;
+            published.push((*id, PublishedResult { operation: recipe.command.clone(),
+                geometry_revision: body.geometry_revision.checked_add(1).ok_or(Error::Overflow("flow setting revision"))?,
+                geometry_snapshot: body.geometry.clone(), source_stamps: recipe.inputs.iter().map(|input| input.source).collect(),
+                conversion: ConversionReport::identity(body.geometry.kind()), recipe: Some(recipe.id), status: ResultStatus::Current }));
+            recipes.push(Box::new(recipe));
+        }
+        if !recipes.is_empty() {
+            mutations.push(Mutation::HistoryUpdate { document: document.id, expected_revision: document.revision, recipes, published });
         }
     }
     #[cfg(feature = "occt-brep")]

@@ -27,6 +27,52 @@ fn limits() -> Limits {
     Limits::default()
 }
 
+#[test]
+fn existing_profile_moves_to_rail_without_replacing_its_shape() {
+    let profile = om9_core::curve_build::polyline(&[
+        [10., 20., 30.], [12., 20., 30.], [10., 21., 30.], [10., 20., 30.],
+    ]).unwrap();
+    let rail = Curve::Line { start: [0., 0., 0.], end: [0., 10., 0.], domain: [0., 1.] };
+    let placed = om9_core::producers::place_profile_curve_on_rail(
+        &profile, Transform::translation([10., 20., 30.]), &rail, 0.5, 0., &limits()).unwrap();
+    let expected = om9_core::curve_build::polyline(&[
+        [0., 5., 0.], [2., 5., 0.], [0., 5., -1.], [0., 5., 0.],
+    ]).unwrap();
+    assert_eq!(placed, expected);
+    assert!(om9_core::producers::place_profile_curve_on_rail(
+        &profile, Transform::identity(), &rail, 1.1, 0., &limits()).is_err());
+    assert!(om9_core::producers::place_profile_curve_on_rail(
+        &profile, Transform::scale([2., 1., 1.]).unwrap(), &rail, 0.5, 0., &limits()).is_err());
+}
+
+#[test]
+fn rail_profile_producer_uses_the_linked_source_shape() {
+    use om9_core::{associative::{InputSnapshot, RebuildRequest}, producers::{FeatureProducer, RailProfileProducer},
+        units::AngleDeg};
+    let profile = om9_core::curve_build::polyline(&[
+        [0., 0., 0.], [2., 0., 0.], [0., 1., 0.], [0., 0., 0.],
+    ]).unwrap();
+    let source = Entity::new("source profile", Geometry::Curve(profile), None);
+    let rail = Entity::new("rail", curve([0., 0., 0.], [0., 10., 0.]), None);
+    let document = Document::with_template_tolerance("linked profile");
+    let mut request = RebuildRequest {
+        recipe: HistoryId::new(), command: "RailProfile".into(), document: document.id,
+        parameters: [("width_mm".into(), length(4.)), ("height_mm".into(), length(1.)),
+            ("position".into(), Value::ratio(0.5).unwrap()),
+            ("roll_deg".into(), Value::angle(AngleDeg::try_new(0.).unwrap()))].into_iter().collect(),
+        inputs: vec![InputSnapshot { role: "rail".into(), object: rail.id, entity: rail },
+            InputSnapshot { role: "source_profile".into(), object: source.id, entity: source }],
+        outputs: vec![ObjectId::new()], output_snapshot: None,
+    };
+    let result = RailProfileProducer.produce(&request).unwrap();
+    let expected = om9_core::curve_build::polyline(&[
+        [0., 5., 0.], [4., 5., 0.], [0., 5., -1.], [0., 5., 0.],
+    ]).unwrap();
+    assert_eq!(result[0].geometry, Geometry::Curve(expected));
+    request.inputs[1].entity.geometry = curve([0., 0., 0.], [1., 0., 0.]);
+    assert!(RailProfileProducer.produce(&request).is_err());
+}
+
 fn environment() -> ReplayEnvironment {
     ReplayEnvironment {
         command_version: 1,
@@ -278,6 +324,40 @@ fn gem_control_history_producer_keeps_geometry_and_reads_current_guide() {
 }
 
 #[test]
+fn gem_control_setting_history_follows_gem_and_rejects_size_change() {
+    use om9_core::{gem::{GemRecord, GemSpec}, producers::GEM_CONTROL_SETTING_HISTORY_COMMAND};
+    let mut document = Document::new("controlled gem setting");
+    let spec = GemSpec::round(4., 2.48).unwrap();
+    let gem = GemRecord::new(spec.clone()).entity(None).unwrap();
+    let gem_id = gem.id;
+    document.entities.insert(gem_id, gem);
+    let body = add(&mut document, "setting", curve([0.; 3], [1., 0., 0.]));
+    let local = Transform::translation([1., 2., 3.]);
+    let mut recipe = Recipe::new(document.id, GEM_CONTROL_SETTING_HISTORY_COMMAND,
+        vec![binding(&document, gem_id, "gem")], vec![body], environment());
+    recipe.parameters.insert("gem_spec".into(), Value::Text(serde_json::to_string(&spec).unwrap()));
+    recipe.parameters.insert("local".into(), Value::Text(serde_json::to_string(&local).unwrap()));
+    let id = recipe.id;
+    document.history.recipes.insert(id, recipe);
+    let registry = reference_registry().unwrap();
+    let mut cache = RecomputeCache::default();
+    recompute_registered(&mut document, &mut cache, id, &registry).unwrap();
+    assert_eq!(document.entities[&body].placement, local);
+    document.entities.get_mut(&gem_id).unwrap().placement = Transform::translation([4., 0., 0.]);
+    document.entities.get_mut(&gem_id).unwrap().geometry_revision += 1;
+    recompute_registered(&mut document, &mut cache, id, &registry).unwrap();
+    let moved = document.entities[&body].placement;
+    assert_eq!(moved, Transform::translation([5., 2., 3.]));
+    let changed = GemRecord::new(GemSpec::round(5., 3.1).unwrap());
+    let extension = changed.entity(None).unwrap().extensions[om9_core::model::GEM_EXTENSION_SLOT].clone();
+    document.entities.get_mut(&gem_id).unwrap().extensions.insert(om9_core::model::GEM_EXTENSION_SLOT.into(), extension);
+    document.entities.get_mut(&gem_id).unwrap().attributes_revision += 1;
+    assert!(matches!(recompute_registered(&mut document, &mut cache, id, &registry).unwrap(),
+        RecomputeOutcome::Failed { previous_retained: true, .. }));
+    assert_eq!(document.entities[&body].placement, moved);
+}
+
+#[test]
 fn dependent_history_packages_placement_without_double_revision() {
     use om9_core::{associative::{RebuildRequest, RebuiltOutput}, geometry::Transform,
         producers::{FeatureProducer, join_history_updates_from_candidate}, transaction::{Cancellation, Mutation}};
@@ -315,8 +395,11 @@ fn dependent_history_packages_placement_without_double_revision() {
     let mut candidate = document.clone();
     candidate.revision += 1;
     candidate.entities.get_mut(&source).unwrap().geometry_revision += 1;
-    assert!(join_history_updates_from_candidate(&document, &mut candidate, &BTreeSet::from([source]),
-        &mixed, &limits(), &Cancellation::default()).is_err());
+    let updates = join_history_updates_from_candidate(&document, &mut candidate, &BTreeSet::from([source]),
+        &mixed, &limits(), &Cancellation::default()).unwrap();
+    assert!(updates.iter().any(|mutation| matches!(mutation, Mutation::GeometryPlacement { source, geometry, placement }
+        if source.object == output && *geometry == curve([0.; 3], [8., 0., 0.])
+            && *placement == Transform::translation([0., 3., 0.]))));
 }
 
 #[test]
@@ -468,8 +551,12 @@ fn the_registry_builds_rail_profile_and_sweep_from_parameters() {
             "AwardRing",
             "EternityBand",
             "GemControlHistory",
+            "GemControlSettingFollow",
+            "GemFlowCopy",
+            "GemFlowSettingCopy",
             "JoinHistory",
             "OutsideRail",
+            "PaveProngFollowHistory",
             "RailProfile",
             "RailSweep",
             "RaisedBand",

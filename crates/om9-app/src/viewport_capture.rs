@@ -99,6 +99,9 @@ pub(crate) struct Session {
     pub settings: Settings,
     pub path: Option<PathBuf>,
     pub scripted: bool,
+    /// Include the current Gem Map labels in the rendered viewport image.
+    pub gem_map: bool,
+    pub print: bool,
 }
 impl Session {
     pub fn prompt(&self) -> String {
@@ -121,7 +124,7 @@ impl Session {
                     flag(s.transparent)
                 )
             }
-            Stage::Render => "Saving viewport image…".into(),
+            Stage::Render => if self.print { "Preparing Gem Map for printing…".into() } else { "Saving viewport image…".into() },
         }
     }
     pub fn accept_path(&mut self, path: PathBuf) -> Result<()> {
@@ -195,7 +198,28 @@ fn split_arguments(text: &str) -> Result<std::vec::IntoIter<String>> {
 }
 impl crate::session::Controller {
     pub(crate) fn start_view_capture(&mut self, scripted: bool) -> Result<()> {
-        if self.is_running() {
+        self.start_capture(scripted, false)
+    }
+
+    pub fn start_gem_map_capture(&mut self) -> Result<()> {
+        let map = self.gem_edits_session().filter(|session| session.tool == crate::session::gem_edits::GemEditsTool::Map)
+            .ok_or(Error::Missing("gem map"))?;
+        if !map.report_is_current(self.document()) { return Err(Error::Stale("gem map; update first")); }
+        if map.map_rows.is_empty() { return Err(Error::Missing("gems for map")); }
+        self.start_capture(false, true)
+    }
+
+    pub fn start_gem_map_print(&mut self) -> Result<()> {
+        self.start_gem_map_capture()?;
+        let capture = self.view_capture.as_mut().expect("map capture just started");
+        capture.print = true;
+        capture.settings.transparent = true;
+        capture.stage = Stage::Render;
+        Ok(())
+    }
+
+    fn start_capture(&mut self, scripted: bool, gem_map: bool) -> Result<()> {
+        if self.view_capture.is_some() || (self.is_running() && !gem_map) {
             return Err(Error::Busy);
         }
         let view_id = self.workspace.active;
@@ -216,6 +240,8 @@ impl crate::session::Controller {
             settings: self.capture_settings.clone(),
             path: None,
             scripted,
+            gem_map,
+            print: false,
         });
         Ok(())
     }

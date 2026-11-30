@@ -898,7 +898,8 @@ fn join_history_snapshot_allowance(document: &Document, changed: usize, limits: 
     let upper = document.storage_usage_upper(limits)?.bytes;
     let copies = if document.history.recipes.values().any(|recipe| matches!(recipe.command.as_str(),
         crate::gem_placement::GEM_CONTROL_HISTORY_COMMAND | crate::gem_pave::PAVE_PRONG_HISTORY_COMMAND
-        | crate::producers::GEM_FLOW_HISTORY_COMMAND | crate::producers::GEM_FLOW_SETTING_HISTORY_COMMAND)) { 7 } else { 6 };
+        | crate::producers::GEM_FLOW_HISTORY_COMMAND | crate::producers::GEM_FLOW_SETTING_HISTORY_COMMAND
+        | crate::producers::GEM_CONTROL_SETTING_HISTORY_COMMAND | crate::producers::RAIL_PROFILE_COMMAND)) { 7 } else { 6 };
     bytes = bytes.checked_add(upper.checked_mul(copies).ok_or(Error::Overflow("history snapshots"))?)
         .ok_or(Error::Overflow("history snapshots"))?;
     let mut outputs = changed;
@@ -986,6 +987,22 @@ impl PreparedJoinHistoryEdit {
             Mutation::Geometry { source, .. } | Mutation::GeometryPlacement { source, .. } | Mutation::Placement { source, .. } => Some(source.object),
             _ => None,
         }).collect();
+        // The source command has already placed these outputs and supplied
+        // their corresponding recipes. Rebuild their downstream dependents,
+        // but do not rebuild the same output a second time in this transaction.
+        let mut prepared_recipes = BTreeSet::new();
+        for mutation in &self.request.mutations {
+            let mut consider = |recipe: &crate::history::Recipe| {
+                if !recipe.outputs.is_empty() && recipe.outputs.iter().all(|output| changed.contains(output)) {
+                    prepared_recipes.insert(recipe.id);
+                }
+            };
+            match mutation {
+                Mutation::History { recipe, .. } => consider(recipe),
+                Mutation::HistoryUpdate { recipes, .. } => { for recipe in recipes { consider(recipe); } },
+                _ => {},
+            }
+        }
         let mut candidate = (**staged).clone();
         let mut candidates = Vec::new();
         let mut snapshot_admission = |document: &Document, _: &crate::history::Recipe| -> Result<()> {
@@ -996,7 +1013,7 @@ impl PreparedJoinHistoryEdit {
             draft_reservation.recheck_pending()
         };
         let updates = crate::producers::dependent_history_updates_with_admission(before, &mut candidate,
-            &changed, registry, limits, cancel, self.only_command, Some(&mut snapshot_admission),
+            &changed, registry, limits, cancel, self.only_command, &prepared_recipes, Some(&mut snapshot_admission),
             self.only_command.is_none().then_some(&mut candidates))?;
         let mut required = join_history_snapshot_allowance(&candidate, changed.len(), limits)?;
         for brep in &candidates {
@@ -5754,13 +5771,18 @@ impl TransactionCoordinator {
                             return Err(Error::Invalid("history result output"));
                         }
                     }
-                    // A builder records a Clean recipe whose output entity arrives in the
-                    // same request; only ids inserted by this request count as pending.
-                    let pending: BTreeSet<ObjectId> = created_objects
+                    // New recipes may depend on an object edited in the same
+                    // transaction. Its future stamp is checked in the staged world.
+                    let mut pending: BTreeSet<ObjectId> = created_objects
                         .iter()
                         .filter(|(created, _)| created == document)
                         .map(|(_, id)| *id)
                         .collect();
+                    pending.extend(request.mutations.iter().filter_map(|mutation| match mutation {
+                        Mutation::Geometry { source, .. } | Mutation::GeometryPlacement { source, .. }
+                        | Mutation::Placement { source, .. } if source.document == *document => Some(source.object),
+                        _ => None,
+                    }));
                     peak.add(recipe.validate_with_pending(d, &limits, &pending)?, &limits)?;
                 }
                 Mutation::HistoryReferencesInsert { document, expected_revision, references } => {

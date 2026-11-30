@@ -168,7 +168,53 @@ impl MatrixApp {
             // viewport, rather than rebuilding the set for every occurrence.
             let mut edges = std::collections::HashMap::new();
             let mut shapes = Vec::new();
-            for (mesh, placement) in self.controller.gem_pave_shared_world_preview() {
+            let spring = self.controller.gem_pave_session().filter(|session| session.tool == PaveTool::Springs);
+            if let Some(session) = spring
+                && let Some(gems) = &session.springs
+                && let Some(scene) = self.controller.scene()
+            {
+                let project = |point| view.camera.project(point, viewport).ok().flatten()
+                    .map(|point| egui::pos2(point.screen[0] as f32, point.screen[1] as f32));
+                for (id, gem) in session.gems.iter().zip(gems) {
+                    if session.spring_added.contains(id) { continue; }
+                    if let Ok(delta) = self.controller.gem_springs_preview_delta(*id, gem) {
+                        for object in scene.objects.iter().filter(|object| object.root == *id) {
+                            if let Ok(transform) = delta.compose(object.transform) {
+                                super::gem::draw_pattern_occurrence(&painter, object, transform, &project, color);
+                            }
+                        }
+                    }
+                }
+                for (stamp, placement, mesh) in &session.spring_prong_preview {
+                    let Ok(entity) = self.controller.document().resolve(stamp) else { continue };
+                    if let Some(mesh) = mesh {
+                        for segment in super::gem::gem_preview_segments(mesh, placement, &view.camera, viewport) {
+                            painter.line_segment(segment, egui::Stroke::new(1., color));
+                        }
+                    } else if let Ok(inverse) = om9_core::top11::inverse_affine(entity.placement)
+                        && let Ok(delta) = placement.compose(inverse) {
+                        for object in scene.objects.iter().filter(|object| object.root == stamp.object) {
+                            if let Ok(transform) = delta.compose(object.transform) {
+                                super::gem::draw_pattern_occurrence(&painter, object, transform, &project, color);
+                            }
+                        }
+                    }
+                }
+                for (_, stamp, placement) in &session.spring_setting_preview {
+                    if let Ok(entity) = self.controller.document().resolve(stamp)
+                        && let Ok(inverse) = om9_core::top11::inverse_affine(entity.placement)
+                        && let Ok(delta) = placement.compose(inverse) {
+                        for object in scene.objects.iter().filter(|object| object.root == stamp.object) {
+                            if let Ok(transform) = delta.compose(object.transform) {
+                                super::gem::draw_pattern_occurrence(&painter, object, transform, &project, color);
+                            }
+                        }
+                    }
+                }
+            }
+            for (index, (mesh, placement)) in self.controller.gem_pave_shared_world_preview().iter().enumerate() {
+                if let Some(session) = spring
+                    && !session.gems.get(index).is_some_and(|id| session.spring_added.contains(id)) { continue; }
                 let key = std::sync::Arc::as_ptr(mesh);
                 let edges = edges.entry(key).or_insert_with(|| super::gem::gem_preview_edges(&mesh.mesh));
                 for segment in super::gem::gem_preview_segments_with_edges(&mesh.mesh, placement, &projector, edges) {

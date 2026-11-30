@@ -147,8 +147,8 @@ impl ToolPanel {
             Self::StlProgress => Some([300., 125.]),
             Self::ProjectManager => Some([820., 560.]),
             Self::Addons | Self::Health | Self::History => Some([560., 420.]),
+            Self::GemMap => Some([420., 400.]),
             Self::Properties
-            | Self::GemMap
             | Self::GemReport
             | Self::GemHistory
             | Self::GemLinks

@@ -77,7 +77,7 @@ impl Controller {
     pub(super) fn source_edits_update_join_history(&self, ids: &[om9_core::identity::ObjectId]) -> bool {
         self.background_join_history && self.document().history.recipes.values().any(|recipe|
             (recipe.command == om9_core::producers::JOIN_HISTORY_COMMAND
-                || (self.history_update && matches!(recipe.command.as_str(), om9_core::gem_placement::GEM_CONTROL_HISTORY_COMMAND | om9_core::gem_pave::PAVE_PRONG_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_SETTING_HISTORY_COMMAND))) && recipe.policy.update
+                || (self.history_update && matches!(recipe.command.as_str(), om9_core::gem_placement::GEM_CONTROL_HISTORY_COMMAND | om9_core::gem_pave::PAVE_PRONG_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_SETTING_HISTORY_COMMAND | om9_core::producers::GEM_CONTROL_SETTING_HISTORY_COMMAND | om9_core::producers::RAIL_PROFILE_COMMAND))) && recipe.policy.update
                 && recipe.state != om9_core::history::EvaluationState::Detached
                 && recipe.inputs.iter().any(|input| ids.contains(&input.source.object)))
     }
@@ -85,11 +85,18 @@ impl Controller {
     pub(super) fn source_mutations_update_join_history(&self, mutations: &[om9_core::transaction::Mutation]) -> bool {
         use om9_core::transaction::Mutation;
         self.background_join_history && mutations.iter().all(|mutation|
-            matches!(mutation, Mutation::Geometry { .. } | Mutation::GeometryPlacement { .. } | Mutation::Placement { .. } | Mutation::Insert { .. } | Mutation::Extensions { .. }))
+            matches!(mutation, Mutation::Geometry { .. } | Mutation::GeometryPlacement { .. } | Mutation::Placement { .. } | Mutation::Insert { .. } | Mutation::Extensions { .. })
+                || (self.history_update && matches!(mutation, Mutation::History { .. } | Mutation::HistoryUpdate { .. })))
             && self.document().history.recipes.values().any(|recipe|
                 (recipe.command == om9_core::producers::JOIN_HISTORY_COMMAND
-                    || (self.history_update && matches!(recipe.command.as_str(), om9_core::gem_placement::GEM_CONTROL_HISTORY_COMMAND | om9_core::gem_pave::PAVE_PRONG_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_SETTING_HISTORY_COMMAND))) && recipe.policy.update
+                    || (self.history_update && matches!(recipe.command.as_str(), om9_core::gem_placement::GEM_CONTROL_HISTORY_COMMAND | om9_core::gem_pave::PAVE_PRONG_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_SETTING_HISTORY_COMMAND | om9_core::producers::GEM_CONTROL_SETTING_HISTORY_COMMAND | om9_core::producers::RAIL_PROFILE_COMMAND))) && recipe.policy.update
                     && recipe.state != om9_core::history::EvaluationState::Detached
+                    && !(mutations.iter().any(|mutation| matches!(mutation, Mutation::HistoryUpdate { recipes, .. }
+                        if recipes.iter().any(|updated| updated.id == recipe.id)))
+                        && recipe.outputs.iter().all(|output| mutations.iter().any(|mutation| match mutation {
+                            Mutation::Geometry { source, .. } | Mutation::GeometryPlacement { source, .. } | Mutation::Placement { source, .. } => source.object == *output,
+                            _ => false,
+                        })))
                     && recipe.inputs.iter().any(|input| mutations.iter().any(|mutation| match mutation {
                         Mutation::Geometry { source, .. } | Mutation::GeometryPlacement { source, .. } | Mutation::Placement { source, .. } => source.object == input.source.object,
                         _ => false,
@@ -148,7 +155,7 @@ impl Controller {
     pub(super) fn request_join_history_edit_worker_with_guards(&mut self, request: TransactionRequest,
         guards: Vec<ExternalMemoryReservation>, guard_storage: Option<ExternalMemoryReservation>) -> Result<()> {
         let dependent = self.history_update && self.document().history.recipes.values().any(|recipe|
-            matches!(recipe.command.as_str(), om9_core::gem_placement::GEM_CONTROL_HISTORY_COMMAND | om9_core::gem_pave::PAVE_PRONG_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_SETTING_HISTORY_COMMAND) && recipe.policy.update
+            matches!(recipe.command.as_str(), om9_core::gem_placement::GEM_CONTROL_HISTORY_COMMAND | om9_core::gem_pave::PAVE_PRONG_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_SETTING_HISTORY_COMMAND | om9_core::producers::GEM_CONTROL_SETTING_HISTORY_COMMAND | om9_core::producers::RAIL_PROFILE_COMMAND) && recipe.policy.update
                 && recipe.state != om9_core::history::EvaluationState::Detached);
         self.request_join_history_worker(if dependent { WorkerRequest::Dependent(request) } else { WorkerRequest::Ready(request) }, guards, guard_storage, None)
     }
@@ -160,7 +167,7 @@ impl Controller {
         let dependent = matches!(&request, WorkerRequest::RingRail(_) | WorkerRequest::Dependent(_))
             || (matches!(&request, WorkerRequest::Mirror { .. }) && self.history_update
                 && self.document().history.recipes.values().any(|recipe|
-                    matches!(recipe.command.as_str(), om9_core::gem_placement::GEM_CONTROL_HISTORY_COMMAND | om9_core::gem_pave::PAVE_PRONG_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_SETTING_HISTORY_COMMAND) && recipe.policy.update
+                    matches!(recipe.command.as_str(), om9_core::gem_placement::GEM_CONTROL_HISTORY_COMMAND | om9_core::gem_pave::PAVE_PRONG_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_SETTING_HISTORY_COMMAND | om9_core::producers::GEM_CONTROL_SETTING_HISTORY_COMMAND | om9_core::producers::RAIL_PROFILE_COMMAND) && recipe.policy.update
                         && recipe.state != om9_core::history::EvaluationState::Detached));
         if self.is_running() && (!ring_rail || self.join_history_worker_pending()
             || self.builder.as_ref().is_none_or(|builder| builder.kind() != om9_core::builder::BuilderKind::RingRail)) {

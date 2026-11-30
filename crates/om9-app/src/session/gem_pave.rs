@@ -82,7 +82,8 @@ impl PaveTool {
             "gvpaveprongbuilder" | "paveprongbuilder" | "paveprongs" => Some(Self::Prong.command()),
             "gvpavesphere" | "pavesphere" => Some(Self::Sphere.command()),
             "gvgemsprings" | "gemsprings" => Some(Self::Springs.command()),
-            _ => None,
+            _ => Self::ALL.into_iter().map(Self::command)
+                .find(|feature| feature.eq_ignore_ascii_case(text.trim())),
         }
     }
 }
@@ -132,8 +133,11 @@ pub struct GemPaveSession {
     pub spring_added: std::collections::BTreeSet<ObjectId>,
     pub spring_removed: std::collections::BTreeSet<ObjectId>,
     spring_removed_pave_owners: std::collections::BTreeMap<ObjectId, Vec<SourceStamp>>,
+    spring_removed_prongs: std::collections::BTreeMap<ObjectId, Vec<SourceStamp>>,
     spring_template: Option<GemInstance>,
     spring_visibility_id: uuid::Uuid,
+    pub(crate) spring_prong_preview: Vec<(SourceStamp, Transform, Option<std::sync::Arc<om9_core::geometry::Mesh>>)>,
+    pub(crate) spring_setting_preview: Vec<(ObjectId, SourceStamp, Transform)>,
     pub kind: PaveKind,
     pub layout: Option<PaveLayout>,
     pub azures: Option<AzurePlan>,
@@ -366,13 +370,15 @@ fn guide_curves(
 }
 
 fn instance_for(controller: &Controller, id: ObjectId) -> Result<GemInstance> {
-    let record =
-        gem_record_in(controller.document(), id).ok_or(Error::Invalid("pave needs a gem"))?;
     let entity = controller
         .document()
         .entities
         .get(&id)
         .ok_or(Error::Stale("pave gem"))?;
+    if matches!(entity.geometry, Geometry::Instance(_)) {
+        return cutter_instance_for(controller, entity)?.ok_or(Error::Invalid("pave needs a gem"));
+    }
+    let record = gem_record_in(controller.document(), id).ok_or(Error::Invalid("pave needs a gem"))?;
     Ok(GemInstance {
         spec: record.spec,
         placement: entity.placement,
@@ -698,18 +704,21 @@ impl GemPaveSession {
             bottom_stamp: None,
             bottom_pick: tool == PaveTool::Azure && surface.is_some() && gems.is_empty(),
             gem_stamps: gems.iter().map(|id| controller.document().stamp(*id)).collect::<Result<Vec<_>>>()?,
-            gem_definitions: if matches!(tool, PaveTool::Azure | PaveTool::Prong) {
+            gem_definitions: if matches!(tool, PaveTool::Azure | PaveTool::Prong | PaveTool::Springs) {
                 super::gem_placement::object_pattern_definitions(controller.document(), &gems, &limits)?
             } else { Vec::new() },
             gem_pick: matches!(tool, PaveTool::Springs | PaveTool::Prong) && surface.is_some() && gems.is_empty(),
             spring_template: instances.first().cloned(),
             spring_visibility_id: uuid::Uuid::new_v4(),
+            spring_prong_preview: Vec::new(),
+            spring_setting_preview: Vec::new(),
             gems,
             gem_instances: instances,
             spring_locked: Default::default(),
             spring_added: Default::default(),
             spring_removed: Default::default(),
             spring_removed_pave_owners: Default::default(),
+            spring_removed_prongs: Default::default(),
             kind,
             layout: None,
             azures: None,
@@ -730,6 +739,7 @@ impl GemPaveSession {
             preview_meshes: std::sync::OnceLock::new(),
         };
         session.recompute(controller.coordinator.limits())?;
+        controller.spring_update_prong_preview(&mut session)?;
         Ok(session)
     }
 
@@ -1030,7 +1040,7 @@ impl Controller {
 
     pub fn gem_pave_can_pick_gem(&self, id: ObjectId) -> bool {
         let Some(session) = &self.gem_pave else { return false };
-        if matches!(session.tool, PaveTool::Azure | PaveTool::Prong) {
+        if matches!(session.tool, PaveTool::Azure | PaveTool::Prong | PaveTool::Springs) {
             self.document().entities.get(&id).is_some_and(|entity| cutter_instance_for(self, entity).ok().flatten().is_some())
         } else { gem_record_in(self.document(), id).is_some() }
     }
@@ -1051,6 +1061,8 @@ impl Controller {
         session.spring_locked.clear();
         session.spring_template = None;
         session.springs = None;
+        session.spring_prong_preview.clear();
+        session.spring_setting_preview.clear();
         session.preview_meshes.take();
         self.clear_selection();
         Ok(())
@@ -1074,7 +1086,7 @@ impl Controller {
             session.gem_stamps.push(self.document().stamp(id)?);
             session.gems.push(id);
         }
-        if matches!(session.tool, PaveTool::Azure | PaveTool::Prong) {
+        if matches!(session.tool, PaveTool::Azure | PaveTool::Prong | PaveTool::Springs) {
             session.gem_definitions = super::gem_placement::object_pattern_definitions(self.document(), &session.gems, self.coordinator.limits())?;
         }
         self.select_objects(&session.gems)?;
@@ -1090,7 +1102,7 @@ impl Controller {
         for stamp in &session.gem_stamps { self.document().resolve(stamp)?; }
         if let Some(stamp) = &session.surface_stamp { self.document().resolve(stamp)?; }
         if let Some(stamp) = &session.bottom_stamp { self.document().resolve(stamp)?; }
-        if matches!(session.tool, PaveTool::Azure | PaveTool::Prong) {
+        if matches!(session.tool, PaveTool::Azure | PaveTool::Prong | PaveTool::Springs) {
             super::gem_placement::check_object_pattern_definitions(self.document(), &session.gem_definitions)?;
         }
         session.gem_pick = false;
@@ -1098,6 +1110,7 @@ impl Controller {
         session.spring_visibility_id = uuid::Uuid::new_v4();
         session.surface_pick = session.surface.is_none();
         session.recompute(self.coordinator.limits())?;
+        self.spring_update_prong_preview(&mut session)?;
         self.gem_pave = Some(session);
         Ok(())
     }
@@ -1109,6 +1122,7 @@ impl Controller {
         }
         if let Some(stamp) = &session.surface_stamp { self.document().resolve(stamp)?; }
         for stamp in &session.gem_stamps { self.document().resolve(stamp)?; }
+        super::gem_placement::check_object_pattern_definitions(self.document(), &session.gem_definitions)?;
         let preview = session.springs.as_ref().ok_or(Error::Missing("spring preview"))?;
         if preview.len() != session.gem_instances.len() { return Err(Error::Invalid("spring preview count")); }
         for (working, current) in session.gem_instances.iter_mut().zip(preview) {
@@ -1124,7 +1138,10 @@ impl Controller {
 
     pub(crate) fn gem_springs_hides_root(&self, id: ObjectId) -> bool {
         self.gem_springs_visibility_id().is_some() && self.gem_pave.as_ref()
-            .is_some_and(|session| session.gem_stamps.iter().any(|stamp| stamp.object == id))
+            .is_some_and(|session| session.gem_stamps.iter().any(|stamp| stamp.object == id)
+                || session.spring_prong_preview.iter().any(|(stamp, _, _)| stamp.object == id)
+                || session.spring_setting_preview.iter().any(|(_, stamp, _)| stamp.object == id)
+                || session.spring_removed_prongs.values().flatten().any(|stamp| stamp.object == id))
     }
 
     pub fn gem_springs_toggle_lock(&mut self, id: ObjectId) -> Result<()> {
@@ -1160,6 +1177,7 @@ impl Controller {
         session.recompute(self.coordinator.limits())?;
         let actual = session.springs.as_ref().ok_or(Error::Missing("spring preview"))?[index].spec.length_mm;
         if (actual - length_mm).abs() > 1e-9 * length_mm.max(1.0) { return Err(Error::Invalid("spring gem size outside limits")); }
+        self.spring_update_prong_preview(&mut session)?;
         self.gem_pave = Some(session);
         Ok(())
     }
@@ -1235,12 +1253,15 @@ impl Controller {
         if !session.spring_added.remove(&id) {
             let entity = self.document().entities.get(&id).ok_or(Error::Stale("spring gem"))?;
             self.ensure_layer_writable(entity.attributes.layer)?;
-            let owners = spring_gem_pave_owners(self.document(), id)?;
+            let owners = spring_gem_pave_owners(self, id)?;
+            let prongs = spring_removal_prongs(self, id)?;
+            if !prongs.is_empty() { session.spring_visibility_id = uuid::Uuid::new_v4(); }
             for stamp in &owners {
                 let owner = self.document().resolve(stamp)?;
                 self.ensure_layer_writable(owner.attributes.layer)?;
             }
             session.spring_removed_pave_owners.insert(id, owners);
+            session.spring_removed_prongs.insert(id, prongs);
             session.spring_removed.insert(id);
         }
         session.gems.remove(index);
@@ -1321,7 +1342,7 @@ impl Controller {
         if session.tool == PaveTool::Springs && session.gem_pick {
             session.springs = None;
             session.preview_meshes.take();
-        } else { session.recompute(self.coordinator.limits())?; }
+        } else { session.recompute(self.coordinator.limits())?; self.spring_update_prong_preview(&mut session)?; }
         self.gem_pave = Some(session);
         Ok(())
     }
@@ -1489,8 +1510,10 @@ impl Controller {
         if session.tool == PaveTool::Springs {
             if let Some(stamp) = &session.surface_stamp { self.document().resolve(stamp)?; }
             for stamp in &session.gem_stamps { self.document().resolve(stamp)?; }
+            super::gem_placement::check_object_pattern_definitions(self.document(), &session.gem_definitions)?;
         }
         session.recompute(self.coordinator.limits())?;
+        self.spring_update_prong_preview(&mut session)?;
         self.gem_pave = Some(session);
         Ok(())
     }
@@ -1819,6 +1842,7 @@ impl Controller {
     }
 
     fn apply_gem_springs(&mut self, session: &GemPaveSession) -> Result<()> {
+        let result = (|| -> Result<()> {
         let gems = session
             .springs
             .as_ref()
@@ -1828,22 +1852,33 @@ impl Controller {
         }
         let mut mutations = Vec::new();
         let mut geometry_cache = Vec::new();
+        #[cfg(feature = "occt-brep")]
+        let mut guards = Vec::new();
+        #[cfg(feature = "occt-brep")]
+        let mut proofs = Vec::new();
         let mut linked_changes = false;
         let layer = if session.spring_added.is_empty() { None } else { self.gem_layer()? };
         let mut pave_owners = std::collections::BTreeSet::new();
         let mut pave_frames = std::collections::BTreeMap::new();
+        let mut removed_prongs = std::collections::BTreeSet::new();
         for id in &session.spring_removed {
-            let owners = spring_gem_pave_owners(self.document(), *id)?;
+            let owners = spring_gem_pave_owners(self, *id)?;
             if session.spring_removed_pave_owners.get(id) != Some(&owners) {
                 return Err(Error::Stale("spring gem Pavé ownership"));
             }
             pave_owners.extend(owners);
+            let prongs = spring_removal_prongs(self, *id)?;
+            if session.spring_removed_prongs.get(id) != Some(&prongs) {
+                return Err(Error::Stale("spring gem Pavé prongs"));
+            }
+            removed_prongs.extend(prongs);
             let stamp = session.gem_stamps.iter().find(|stamp| stamp.object == *id)
                 .ok_or(Error::Stale("removed spring gem"))?;
             let entity = self.document().resolve(stamp)?;
             self.ensure_layer_writable(entity.attributes.layer)?;
             mutations.push(Mutation::Delete { source: *stamp });
         }
+        mutations.extend(removed_prongs.into_iter().map(|source| Mutation::Delete { source }));
         if let Some(source) = session.surface_stamp {
             let owner = self.document().resolve(&source)?;
             if let Some(extension) = owner.extensions.get(GEM_PAVE_EXTENSION_SLOT) {
@@ -1900,7 +1935,7 @@ impl Controller {
                 if feature.quantity.is_some() { feature.quantity = Some(feature.gems.len()); }
                 extensions.insert(GEM_PAVE_EXTENSION_SLOT.to_owned(), feature.to_extension()?);
             }
-            mutations.push(Mutation::Extensions { source, extensions });
+            if extensions != owner.extensions { mutations.push(Mutation::Extensions { source, extensions }); }
         }
         let pave_members: std::collections::BTreeSet<_> = self.document().entities.values()
             .filter_map(|entity| entity.extensions.get(GEM_PAVE_EXTENSION_SLOT))
@@ -1926,31 +1961,375 @@ impl Controller {
                 .ok_or(Error::Stale("spring gem"))?;
             self.ensure_layer_writable(entity.attributes.layer)?;
             let source = self.document().stamp(*id)?;
-            let geometry = self.pave_child_geometry_cached(&instance.spec, session.brep, &mut geometry_cache)?;
+            if matches!(entity.geometry, Geometry::Instance(_)) {
+                let (record, original_frame) = super::gem_placement::guide_gem_source(self, entity)?
+                    .ok_or(Error::Invalid("spring needs an unambiguous gem instance"))?;
+                let effective = cutter_instance_for(self, entity)?.ok_or(Error::Stale("spring gem instance"))?;
+                let changed = effective.placement != instance.placement || effective.spec != instance.spec;
+                if !changed { continue; }
+                if pave_members.contains(id) || entity.extension(PAVE_FRAME_SLOT).is_some()
+                    || self.document().history.owner(*id).is_some()
+                    || self.document().history.recipes.values().any(|recipe| recipe.inputs.iter().any(|input| input.source.object == *id))
+                    || !super::gem_edits::linked_setting_styles(self, record.gem_id)?.is_empty()
+                    || spring_has_pave_prong(self, *id, record.gem_id)? {
+                    return Err(Error::Unsupported("spring instance has dependent history or settings"));
+                }
+                let factor = instance.spec.length_mm / effective.spec.length_mm;
+                let expected = om9_core::gem_placement::scale_gem_spec(&effective.spec, factor)?;
+                if !spring_specs_match(&expected, &instance.spec) { return Err(Error::Unsupported("spring instance needs proportional sizing")); }
+                let original_scale = (0..3).map(|row| original_frame.0[row][0].powi(2)).sum::<f64>().sqrt();
+                let desired = instance.placement.compose(Transform::scale([original_scale * factor; 3])?)?;
+                let delta = desired.compose(om9_core::top11::inverse_affine(original_frame)?)?;
+                let placement = delta.compose(entity.placement)?;
+                if entity.extension(om9_core::model::GEM_PLACEMENT_EXTENSION_SLOT).is_some() { linked_changes = true; }
+                mutations.push(Mutation::Placement { source, placement });
+                continue;
+            }
             let mut record = gem_record_in(self.document(), *id)
                 .unwrap_or_else(|| GemRecord::new(instance.spec.clone()));
-            linked_changes |= (entity.placement != instance.placement || record.spec != instance.spec)
-                && (entity.extensions.contains_key(om9_core::model::GEM_PLACEMENT_EXTENSION_SLOT)
-                    || entity.extensions.contains_key(om9_core::model::GEM_CURVE_ROW_SLOT)
-                    || pave_members.contains(id));
-            record.spec = instance.spec.clone();
-            record.asset = instance.spec.asset_key();
+            let size_changed = record.spec != instance.spec;
+            let factor = instance.spec.length_mm / record.spec.length_mm;
+            let moved = entity.placement != instance.placement;
+            let changed = moved || size_changed;
+            if changed && (self.document().history.owner(*id).is_some()
+                || self.document().history.recipes.values().any(|recipe| recipe.command != om9_core::gem_pave::PAVE_PRONG_HISTORY_COMMAND
+                    && recipe.inputs.iter().any(|input| input.source.object == *id))) {
+                return Err(Error::Unsupported("spring gem has dependent History or settings"));
+            }
+            let linked = entity.extensions.contains_key(om9_core::model::GEM_PLACEMENT_EXTENSION_SLOT);
+            let preserved_link = if changed && linked {
+                match session.surface {
+                    Some(surface) => spring_surface_link(self, surface, entity, instance)?,
+                    None => None,
+                }
+            } else { None };
+            linked_changes |= changed && ((linked && preserved_link.is_none())
+                || entity.extensions.contains_key(om9_core::model::GEM_CURVE_ROW_SLOT)
+                || (pave_members.contains(id) && !pave_frames.contains_key(id)));
             let mut extensions = entity.extensions.clone();
-            extensions.insert(GEM_EXTENSION_SLOT.to_owned(), record.as_extension()?);
+            if size_changed {
+                if !spring_specs_match(&om9_core::gem_placement::scale_gem_spec(&record.spec, factor)?, &instance.spec) {
+                    return Err(Error::Unsupported("spring gem needs proportional resizing"));
+                }
+                record.spec = instance.spec.clone();
+                record.asset = instance.spec.asset_key();
+                if let Some(carat) = &mut record.carat {
+                    *carat *= factor.powi(3);
+                    if !carat.is_finite() { return Err(Error::Invalid("spring gem carat")); }
+                }
+                extensions.insert(GEM_EXTENSION_SLOT.to_owned(), record.as_extension()?);
+                if let Some(extension) = entity.extension(om9_core::model::SETTINGS_HEAD_SEAT_SLOT) {
+                    let payload = super::head_commands::HeadPayload::from_extension(extension)
+                        .ok_or(Error::Invalid("spring head seat payload"))?;
+                    let payload = spring_scale_head_payload(payload, factor)?;
+                    extensions.insert(om9_core::model::SETTINGS_HEAD_SEAT_SLOT.to_owned(), payload.extension()?);
+                }
+            }
+            if let Some(link) = preserved_link {
+                extensions.insert(om9_core::model::GEM_PLACEMENT_EXTENSION_SLOT.to_owned(), link.to_extension()?);
+            }
             if let Some(frame) = pave_frames.get(id) {
                 extensions.insert(PAVE_FRAME_SLOT.to_owned(), frame.to_extension()?);
             }
-            mutations.push(Mutation::Geometry { source, geometry });
-            mutations.push(Mutation::Placement {
-                source,
-                placement: instance.placement,
-            });
-            mutations.push(Mutation::Extensions { source, extensions });
+            if size_changed {
+                let (geometry, definition, evidence) = super::gem_placement::scaled_splop_geometry(self, &entity.geometry, factor)?;
+                if definition.is_some() { return Err(Error::Invalid("unexpected spring gem definition")); }
+                #[cfg(feature = "occt-brep")]
+                if let Some((guard, proof, storage)) = evidence {
+                    guards.push(guard);
+                    proofs.push((*id, proof, storage));
+                }
+                #[cfg(not(feature = "occt-brep"))]
+                let _ = evidence;
+                mutations.push(Mutation::Geometry { source, geometry });
+            }
+            if moved { mutations.push(Mutation::Placement { source, placement: instance.placement }); }
+            if extensions != entity.extensions { mutations.push(Mutation::Extensions { source, extensions }); }
         }
+        #[cfg(feature = "occt-brep")]
+        self.spring_follow_settings(session, &mut mutations, &mut guards, &mut proofs)?;
+        #[cfg(not(feature = "occt-brep"))]
+        self.spring_follow_settings(session, &mut mutations)?;
+        self.spring_follow_prongs(&mut mutations)?;
+        #[cfg(feature = "occt-brep")]
+        self.commit_gem_with_guards("Gem Springs", mutations, (!guards.is_empty()).then_some(guards.as_mut_slice()))?;
+        #[cfg(not(feature = "occt-brep"))]
         self.commit_gem("Gem Springs", mutations)?;
+        #[cfg(feature = "occt-brep")]
+        for (id, proof, storage) in proofs {
+            if let Err(error) = self.retain_published_brep_proof(id, proof, storage) {
+                self.events.emit(crate::command_events::EventKind::Warn, PaveTool::Springs.command(),
+                    &format!("Could not retain BRep save evidence: {error}"), None);
+            }
+        }
         if linked_changes {
             self.events.emit(crate::command_events::EventKind::Warn, PaveTool::Springs.command(),
                 "Refreshing a linked placement or Pavé feature may restore previous stone positions or sizes", None);
+        }
+        Ok(())
+        })();
+        if result.is_err() { self.coordinator.prune_orphaned_brep_representations(); }
+        result
+    }
+
+    fn spring_update_prong_preview(&self, session: &mut GemPaveSession) -> Result<()> {
+        if session.tool != PaveTool::Springs { return Ok(()); }
+        let mut edits = Vec::new();
+        let removed: std::collections::BTreeSet<_> = session.spring_removed_prongs.values().flatten().copied().collect();
+        edits.extend(removed.into_iter().map(|source| Mutation::Delete { source }));
+        if let Some(gems) = &session.springs {
+            for (id, gem) in session.gems.iter().zip(gems) {
+                if session.spring_added.contains(id) { continue; }
+                let entity = self.document().entities.get(id).ok_or(Error::Stale("spring gem"))?;
+                if matches!(entity.geometry, Geometry::Instance(_)) { continue; }
+                let stamp = self.document().stamp(*id)?;
+                if entity.placement != gem.placement {
+                    edits.push(Mutation::Placement { source: stamp, placement: gem.placement });
+                }
+                let mut record = gem_record_in(self.document(), *id).ok_or(Error::Stale("spring gem record"))?;
+                if record.spec != gem.spec {
+                    record.spec = gem.spec.clone();
+                    let mut extensions = entity.extensions.clone();
+                    extensions.insert(GEM_EXTENSION_SLOT.to_owned(), record.as_extension()?);
+                    edits.push(Mutation::Extensions { source: stamp, extensions });
+                }
+            }
+        }
+        let stone_edits = edits.len();
+        self.spring_follow_prongs(&mut edits)?;
+        let preview: Vec<_> = edits.into_iter().skip(stone_edits).filter_map(|edit| match edit {
+            Mutation::Placement { source, placement } => Some((source, placement, None)),
+            Mutation::GeometryPlacement { source, geometry: Geometry::Mesh(mesh), placement } =>
+                Some((source, placement, Some(std::sync::Arc::new(mesh)))),
+            _ => None,
+        }).collect();
+        let settings = self.spring_plan_settings(session)?;
+        if session.spring_prong_preview.iter().map(|(stamp, _, _)| stamp.object)
+            .ne(preview.iter().map(|(stamp, _, _)| stamp.object))
+            || session.spring_setting_preview.iter().map(|(_, stamp, _)| stamp.object)
+                .ne(settings.iter().map(|(_, stamp, _)| stamp.object)) {
+            session.spring_visibility_id = uuid::Uuid::new_v4();
+        }
+        session.spring_prong_preview = preview;
+        session.spring_setting_preview = settings;
+        Ok(())
+    }
+
+    fn spring_plan_settings(&self, session: &GemPaveSession) -> Result<Vec<(ObjectId, SourceStamp, Transform)>> {
+        let mut out = Vec::new();
+        let mut seen = std::collections::BTreeSet::new();
+        let Some(gems) = &session.springs else { return Ok(out) };
+        for (id, preview) in session.gems.iter().zip(gems) {
+            if session.spring_added.contains(id) { continue; }
+            let entity = self.document().entities.get(id).ok_or(Error::Stale("spring gem"))?;
+            if matches!(entity.geometry, Geometry::Instance(_)) { continue; }
+            let record = gem_record_in(self.document(), *id).ok_or(Error::Stale("spring gem record"))?;
+            let settings = super::gem_edits::linked_setting_styles(self, record.gem_id)?;
+            if settings.is_empty() {
+                if entity.extension(om9_core::model::SETTINGS_HEAD_SEAT_SLOT).is_some() {
+                    return Err(Error::Stale("spring head seat association"));
+                }
+                continue;
+            }
+            let size_changed = preview.spec != record.spec;
+            if !size_changed && preview.placement == entity.placement { continue; }
+            let target = if size_changed {
+                let factor = preview.spec.length_mm / record.spec.length_mm;
+                if !spring_specs_match(&om9_core::gem_placement::scale_gem_spec(&record.spec, factor)?, &preview.spec) {
+                    return Err(Error::Unsupported("spring gem needs proportional resizing"));
+                }
+                if settings.iter().any(|setting| !matches!(setting.kind, "Bezel" | "Scallop" | "Head" | "Prong")) {
+                    return Err(Error::Unsupported("resizing spring gems with this setting"));
+                }
+                for setting in &settings {
+                    for id in &setting.objects {
+                        let body = self.document().entities.get(id).ok_or(Error::Stale("spring setting"))?;
+                        match setting.kind {
+                            "Bezel" => { spring_scaled_bezel_payload(body, factor)?; }
+                            "Scallop" => { spring_scaled_scallop_payload(body, factor)?; }
+                            "Head" => { spring_scaled_head_payload(body, factor)?; }
+                            "Prong" => { spring_scaled_prong_payload(body, factor)?; }
+                            _ => unreachable!(),
+                        }
+                    }
+                }
+                preview.placement.compose(Transform::scale([factor; 3])?)?
+            } else { preview.placement };
+            if let Some(extension) = entity.extension(om9_core::model::SETTINGS_HEAD_SEAT_SLOT) {
+                let seat = super::head_commands::HeadPayload::from_extension(extension).ok_or(Error::Invalid("spring head seat"))?;
+                if seat.seat_count == 0 || seat.gem_id != format!("gem:{}", record.gem_id.object())
+                    || !settings.iter().any(|setting| setting.kind == "Head" && setting.feature_id == seat.feature_id) {
+                    return Err(Error::Stale("spring head seat association"));
+                }
+            }
+            let stamp = self.document().stamp(*id)?;
+            for item in super::gem_placement::follow_or_flow_settings_at(self, stamp, entity.placement,
+                target, &settings, &record, entity, self.coordinator.limits())? {
+                if !seen.insert(item.1.object) { return Err(Error::Unsupported("setting shared by spring gems")); }
+                out.push(item);
+            }
+        }
+        Ok(out)
+    }
+
+    fn spring_follow_settings(&self, session: &GemPaveSession, mutations: &mut Vec<Mutation>,
+        #[cfg(feature = "occt-brep")] guards: &mut Vec<om9_core::transaction::ExternalMemoryReservation>,
+        #[cfg(feature = "occt-brep")] proofs: &mut Vec<(ObjectId, om9_kernel::brep::TopologyAttestation, om9_core::transaction::ExternalMemoryReservation)>) -> Result<()> {
+        let planned = self.spring_plan_settings(session)?;
+        if planned != session.spring_setting_preview { return Err(Error::Stale("spring linked setting preview")); }
+        for (gem, stamp, mut placement) in planned {
+            let body = self.document().resolve(&stamp)?;
+            let index = session.gems.iter().position(|id| *id == gem).ok_or(Error::Stale("spring setting gem"))?;
+            let preview = session.springs.as_ref().and_then(|gems| gems.get(index)).ok_or(Error::Stale("spring setting preview"))?;
+            let record = gem_record_in(self.document(), gem).ok_or(Error::Stale("spring setting gem"))?;
+            if preview.spec != record.spec && body.extension(om9_core::model::SETTINGS_PRONG_SLOT).is_some() {
+                let factor = preview.spec.length_mm / record.spec.length_mm;
+                let payload = spring_scaled_prong_payload(body, factor)?;
+                let (geometry, definition, evidence) = super::gem_placement::scaled_splop_geometry(self, &body.geometry, factor)?;
+                if definition.is_some() { return Err(Error::Invalid("unexpected spring prong definition")); }
+                #[cfg(feature = "occt-brep")]
+                if let Some((guard, proof, storage)) = evidence {
+                    guards.push(guard);
+                    proofs.push((stamp.object, proof, storage));
+                }
+                #[cfg(not(feature = "occt-brep"))]
+                let _ = evidence;
+                placement = placement.compose(Transform::scale([1. / factor; 3])?)?;
+                let mut extensions = body.extensions.clone();
+                extensions.insert(om9_core::model::SETTINGS_PRONG_SLOT.to_owned(), payload.extension()?);
+                mutations.push(Mutation::Geometry { source: stamp, geometry });
+                mutations.push(Mutation::Extensions { source: stamp, extensions });
+            }
+            if preview.spec != record.spec && body.extension(om9_core::model::SETTINGS_BEZEL_SLOT).is_some() {
+                let payload = spring_scaled_bezel_payload(body, preview.spec.length_mm / record.spec.length_mm)?;
+                let mut extensions = body.extensions.clone();
+                extensions.insert(om9_core::model::SETTINGS_BEZEL_SLOT.to_owned(), payload.extension()?);
+                mutations.push(Mutation::Extensions { source: stamp, extensions });
+            }
+            if preview.spec != record.spec && body.extension(om9_core::model::SETTINGS_SCALLOP_SLOT).is_some() {
+                let payload = spring_scaled_scallop_payload(body, preview.spec.length_mm / record.spec.length_mm)?;
+                let mut extensions = body.extensions.clone();
+                extensions.insert(om9_core::model::SETTINGS_SCALLOP_SLOT.to_owned(), payload.extension()?);
+                mutations.push(Mutation::Extensions { source: stamp, extensions });
+            }
+            if preview.spec != record.spec && body.extension(om9_core::model::SETTINGS_HEAD_SLOT).is_some() {
+                let payload = spring_scaled_head_payload(body, preview.spec.length_mm / record.spec.length_mm)?;
+                let mut extensions = body.extensions.clone();
+                extensions.insert(om9_core::model::SETTINGS_HEAD_SLOT.to_owned(), payload.extension()?);
+                mutations.push(Mutation::Extensions { source: stamp, extensions });
+            }
+            if body.extension(om9_core::model::IMPORTED_BEZEL_STYLE_SLOT).is_some() {
+                let entity = self.document().entities.get(&gem).ok_or(Error::Stale("spring setting gem"))?;
+                let record = gem_record_in(self.document(), gem).ok_or(Error::Stale("spring setting gem"))?;
+                let gem_placement = session.gems.iter().position(|id| *id == gem)
+                    .and_then(|index| session.springs.as_ref().and_then(|gems| gems.get(index)))
+                    .ok_or(Error::Stale("spring setting preview"))?.placement;
+                let revision = entity.geometry_revision.checked_add(1).ok_or(Error::Overflow("spring gem revision"))?;
+                let extension = super::gem_edits::flow_imported_bezel_extension(body, record.gem_id, gem_placement, revision, placement)?;
+                let mut extensions = body.extensions.clone();
+                extensions.insert(om9_core::model::IMPORTED_BEZEL_STYLE_SLOT.to_owned(), extension);
+                mutations.push(Mutation::Extensions { source: stamp, extensions });
+            }
+            mutations.push(Mutation::Placement { source: stamp, placement });
+        }
+        Ok(())
+    }
+
+    /// Keep existing Pavé prongs attached when Springs edits their source gems.
+    fn spring_follow_prongs(&self, mutations: &mut Vec<Mutation>) -> Result<()> {
+        use om9_core::{history::EvaluationState, result::{ConversionReport, PublishedResult, ResultStatus}};
+        let document = self.document();
+        let gem_edits = mutations.as_slice();
+        let mut prong_edits = Vec::new();
+        let mut recipes = Vec::new();
+        let mut published = Vec::new();
+        for body in document.entities.values() {
+            if gem_edits.iter().any(|edit| matches!(edit, Mutation::Delete { source } if source.object == body.id)) { continue; }
+            let Some(extension) = body.extension(om9_core::model::GEM_PAVE_PRONG_SLOT) else { continue };
+            let source = om9_core::gem_pave::PaveProngSource::from_extension(extension)?;
+            let affected = source.site.gems.iter().any(|gem| gem_edits.iter().any(|edit| match edit {
+                Mutation::Placement { source, .. } | Mutation::Geometry { source, .. }
+                | Mutation::Extensions { source, .. } => source.object == gem.object(),
+                _ => false,
+            }));
+            if !affected { continue; }
+            if !matches!(body.geometry, Geometry::Mesh(_)) { return Err(Error::Invalid("Pavé prong body")); }
+            self.ensure_layer_writable(body.attributes.layer)?;
+            let mut current = Vec::new();
+            let mut proposed = Vec::new();
+            let mut specs = Vec::new();
+            let mut proposed_specs = Vec::new();
+            for (index, gem) in source.site.gems.iter().enumerate() {
+                let entity = document.entities.get(&gem.object()).ok_or(Error::Stale("Pavé prong gem"))?;
+                let (record, _) = super::gem_placement::guide_gem_source(self, entity)?.ok_or(Error::Stale("Pavé prong gem"))?;
+                let effective = cutter_instance_for(self, entity)?.ok_or(Error::Stale("Pavé prong gem"))?;
+                let reference = source.reference_gems.get(index).ok_or(Error::Stale("Pavé prong reference"))?;
+                let reference_instance = source.reference_instances.get(index).ok_or(Error::Stale("Pavé prong reference"))?;
+                let source_spec = source.source_specs.get(index).ok_or(Error::Stale("Pavé prong specification"))?;
+                let reference_spec = source.reference_specs.get(index).ok_or(Error::Stale("Pavé prong specification"))?;
+                let frame = entity.placement.compose(om9_core::top11::inverse_affine(*reference)?)?.compose(*reference_instance)?;
+                let length = record.spec.length_mm * reference_spec.length_mm / source_spec.length_mm;
+                if (effective.spec.length_mm - length).abs() > length.max(1.) * 1e-8
+                    || (0..3).any(|i| (0..4).any(|j| (frame.0[i][j] - effective.placement.0[i][j]).abs() > 1e-8)) {
+                    return Err(Error::Stale("Pavé prong gem geometry changed"));
+                }
+                current.push(entity.placement);
+                proposed.push(gem_edits.iter().find_map(|edit| match edit {
+                    Mutation::Placement { source, placement } if source.object == gem.object() => Some(*placement),
+                    _ => None,
+                }).unwrap_or(entity.placement));
+                let new_record = gem_edits.iter().find_map(|edit| match edit {
+                    Mutation::Extensions { source, extensions } if source.object == gem.object() =>
+                        extensions.get(GEM_EXTENSION_SLOT),
+                    _ => None,
+                }).map(|extension| GemRecord::from_json(&extension.payload)).transpose()?;
+                let new_spec = new_record.map(|record| record.spec).unwrap_or_else(|| record.spec.clone());
+                specs.push(record.spec);
+                proposed_specs.push(new_spec);
+            }
+            let expected = source.followed_placement_with_specs(&current, &specs)?;
+            if (0..3).any(|i| (0..4).any(|j| (expected.0[i][j] - body.placement.0[i][j]).abs() > 1e-8)) {
+                return Err(Error::Stale("Pavé prong placement"));
+            }
+            let placement = source.followed_placement_with_specs(&proposed, &proposed_specs)?;
+            let geometry = if source.surface.is_some() {
+                Some(Geometry::Mesh(super::gem_edits::control_prong_surface_mesh_with_specs(self, body, &source, &proposed, Some(&proposed_specs))?))
+            } else { source.center_body_with_specs(&proposed_specs)?.map(Geometry::Mesh) };
+            let stamp = document.stamp(body.id)?;
+            if let Some(geometry) = &geometry {
+                prong_edits.push(Mutation::GeometryPlacement { source: stamp, geometry: geometry.clone(), placement });
+            } else {
+                prong_edits.push(Mutation::Placement { source: stamp, placement });
+            }
+            if let Some(owner) = document.history.owner(body.id) {
+                let mut recipe = document.history.recipes.get(&owner).ok_or(Error::Stale("Pavé prong History"))?.clone();
+                if recipe.command != om9_core::gem_pave::PAVE_PRONG_HISTORY_COMMAND
+                    || recipe.state != EvaluationState::Clean || recipe.policy.lock {
+                    return Err(Error::Unsupported("Pavé prong History owner"));
+                }
+                for input in &mut recipe.inputs {
+                    input.source = document.stamp(input.source.object)?;
+                    let changes = gem_edits.iter().filter(|edit| match edit {
+                        Mutation::Placement { source, .. } | Mutation::Geometry { source, .. } => source.object == input.source.object,
+                        _ => false,
+                    }).count() as u64;
+                    input.source.geometry_revision = input.source.geometry_revision.checked_add(changes).ok_or(Error::Overflow("spring gem revision"))?;
+                    if gem_edits.iter().any(|edit| matches!(edit, Mutation::Extensions { source, .. } if source.object == input.source.object)) {
+                        input.source.attributes_revision = input.source.attributes_revision.checked_add(1).ok_or(Error::Overflow("spring gem attributes revision"))?;
+                    }
+                }
+                recipe.revision = recipe.revision.checked_add(1).ok_or(Error::Overflow("Pavé prong History revision"))?;
+                let geometry = geometry.unwrap_or_else(|| body.geometry.clone());
+                published.push((body.id, PublishedResult { operation: recipe.command.clone(),
+                    geometry_revision: body.geometry_revision.checked_add(1).ok_or(Error::Overflow("Pavé prong revision"))?,
+                    geometry_snapshot: geometry.clone(), source_stamps: recipe.inputs.iter().map(|input| input.source).collect(),
+                    conversion: ConversionReport::identity(geometry.kind()), recipe: Some(recipe.id), status: ResultStatus::Current }));
+                recipes.push(Box::new(recipe));
+            }
+        }
+        mutations.extend(prong_edits);
+        if !recipes.is_empty() {
+            mutations.push(Mutation::HistoryUpdate { document: document.id, expected_revision: document.revision, recipes, published });
         }
         Ok(())
     }
@@ -2166,6 +2545,20 @@ impl Controller {
         self.gem_pave.as_ref().map(GemPaveSession::shared_world_preview).unwrap_or_default()
     }
 
+    pub(crate) fn gem_springs_preview_delta(&self, id: ObjectId, preview: &GemInstance) -> Result<Transform> {
+        let session = self.gem_pave.as_ref().ok_or(Error::Missing("spring session"))?;
+        if let Some(stamp) = &session.surface_stamp { self.document().resolve(stamp)?; }
+        let stamp = session.gem_stamps.iter().find(|stamp| stamp.object == id)
+            .ok_or(Error::Stale("spring gem"))?;
+        let entity = self.document().resolve(stamp)?;
+        super::gem_placement::check_object_pattern_definitions(self.document(), &session.gem_definitions)?;
+        let (record, frame) = super::gem_placement::guide_gem_source(self, entity)?
+            .ok_or(Error::Invalid("spring needs a gem"))?;
+        let factor = preview.spec.length_mm / record.spec.length_mm;
+        preview.placement.compose(Transform::scale([factor; 3])?)?
+            .compose(om9_core::top11::inverse_affine(frame)?)
+    }
+
     pub fn gem_pave_world_framework(&self) -> Vec<[Point3; 2]> {
         self.gem_pave
             .as_ref()
@@ -2194,11 +2587,59 @@ impl Controller {
     }
 }
 
-fn spring_gem_pave_owners(document: &om9_core::model::Document, id: ObjectId) -> Result<Vec<SourceStamp>> {
+fn spring_has_pave_prong(controller: &Controller, id: ObjectId, gem: GemId) -> Result<bool> {
+    for body in controller.document().entities.values() {
+        if let Some(extension) = body.extension(om9_core::model::GEM_PAVE_PRONG_SLOT) {
+            let source = om9_core::gem_pave::PaveProngSource::from_extension(extension)?;
+            if source.site.gems.iter().any(|source| *source == gem || source.object() == id) { return Ok(true); }
+        }
+    }
+    Ok(false)
+}
+
+fn spring_removal_prongs(controller: &Controller, id: ObjectId) -> Result<Vec<SourceStamp>> {
+    let document = controller.document();
+    let record = gem_record_in(document, id).ok_or(Error::Stale("spring gem record"))?;
+    let mut prongs = Vec::new();
+    for body in document.entities.values() {
+        let Some(extension) = body.extension(om9_core::model::GEM_PAVE_PRONG_SLOT) else { continue };
+        let source = om9_core::gem_pave::PaveProngSource::from_extension(extension)?;
+        if !source.site.gems.iter().any(|gem| *gem == record.gem_id || gem.object() == id) { continue; }
+        controller.ensure_layer_writable(body.attributes.layer)?;
+        if document.history.recipes.values().any(|recipe| recipe.inputs.iter().any(|input| input.source.object == body.id)) {
+            return Err(Error::Unsupported("removing a spring prong with dependent History"));
+        }
+        if let Some(owner) = document.history.owner(body.id) {
+            let recipe = document.history.recipes.get(&owner).ok_or(Error::Stale("Pavé prong History"))?;
+            if recipe.command != om9_core::gem_pave::PAVE_PRONG_HISTORY_COMMAND || recipe.policy.lock
+                || recipe.outputs.as_slice() != [body.id] {
+                return Err(Error::Unsupported("removing a spring prong with incompatible History"));
+            }
+        }
+        prongs.push(document.stamp(body.id)?);
+    }
+    prongs.sort_unstable();
+    Ok(prongs)
+}
+
+fn spring_gem_pave_owners(controller: &Controller, id: ObjectId) -> Result<Vec<SourceStamp>> {
+    let document = controller.document();
     let entity = document.entities.get(&id).ok_or(Error::Stale("spring gem"))?;
-    if entity.extensions.contains_key(om9_core::model::GEM_PLACEMENT_EXTENSION_SLOT)
-        || entity.extensions.contains_key(om9_core::model::GEM_CURVE_ROW_SLOT) {
+    if entity.extensions.contains_key(om9_core::model::GEM_CURVE_ROW_SLOT) {
         return Err(Error::Unsupported("removing a linked spring gem requires updating its placement recipe"));
+    }
+    let record = gem_record_in(document, id).ok_or(Error::Stale("spring gem record"))?;
+    if document.history.owner(id).is_some()
+        || document.history.recipes.values().any(|recipe| recipe.command != om9_core::gem_pave::PAVE_PRONG_HISTORY_COMMAND
+            && recipe.inputs.iter().any(|input| input.source.object == id))
+        || !super::gem_edits::linked_setting_styles(controller, record.gem_id)?.is_empty() {
+        return Err(Error::Unsupported("removing a spring gem with dependent settings or History"));
+    }
+    if let Some(extension) = entity.extension(om9_core::model::GEM_PLACEMENT_EXTENSION_SLOT) {
+        let link = om9_core::gem_placement::PlacementLink::from_extension(extension)?;
+        if link.gem != record.gem_id || !matches!(link.source, om9_core::gem_placement::PlacementSource::Surface { .. }) {
+            return Err(Error::Unsupported("removing a linked spring gem requires updating its placement recipe"));
+        }
     }
     let mut owners = Vec::new();
     for owner in document.entities.values().filter(|owner| owner.extensions.contains_key(GEM_PAVE_EXTENSION_SLOT)) {
@@ -2214,6 +2655,159 @@ fn spring_gem_pave_owners(document: &om9_core::model::Document, id: ObjectId) ->
     }
     owners.sort_unstable();
     Ok(owners)
+}
+
+fn spring_scaled_bezel_payload(entity: &Entity, factor: f64) -> Result<super::head_commands::BezelPayload> {
+    let mut payload = entity.extension(om9_core::model::SETTINGS_BEZEL_SLOT)
+        .and_then(super::head_commands::BezelPayload::from_extension)
+        .ok_or(Error::Invalid("spring bezel payload"))?;
+    let p = &mut payload.params;
+    p.height_mm *= factor;
+    p.top_mm *= factor;
+    p.base_mm *= factor;
+    p.dome_mm *= factor;
+    p.seat_depth_mm *= factor;
+    p.seat_length_mm *= factor;
+    p.placement_mm *= factor;
+    p.chamfer_x_mm *= factor;
+    p.chamfer_z_mm *= factor;
+    p.finger_rail.size_mm *= factor;
+    p.finger_rail.offset_mm *= factor;
+    p.finger_rail.height_mm *= factor;
+    p.validate()?;
+    Ok(payload)
+}
+
+fn spring_scaled_scallop_payload(entity: &Entity, factor: f64) -> Result<super::head_commands::ScallopPayload> {
+    let mut payload = entity.extension(om9_core::model::SETTINGS_SCALLOP_SLOT)
+        .and_then(super::head_commands::ScallopPayload::from_extension)
+        .ok_or(Error::Invalid("spring scallop payload"))?;
+    let p = &mut payload.params;
+    p.offset_mm *= factor;
+    p.depth_mm *= factor;
+    if let Some(dims) = &mut p.dims {
+        dims.height_mm *= factor;
+        dims.length_mm *= factor;
+        dims.cutter_length_mm *= factor;
+        dims.x_inside_mm *= factor;
+        dims.x_outside_mm *= factor;
+        dims.y_inside_mm *= factor;
+        dims.y_outside_mm *= factor;
+        dims.x_offset_mm *= factor;
+        dims.y_offset_mm *= factor;
+        dims.z_offset_mm *= factor;
+    }
+    p.validate()?;
+    Ok(payload)
+}
+
+fn spring_scaled_head_payload(entity: &Entity, factor: f64) -> Result<super::head_commands::HeadPayload> {
+    let payload = entity.extension(om9_core::model::SETTINGS_HEAD_SLOT)
+        .and_then(super::head_commands::HeadPayload::from_extension)
+        .ok_or(Error::Invalid("spring head payload"))?;
+    spring_scale_head_payload(payload, factor)
+}
+
+fn spring_scale_head_payload(mut payload: super::head_commands::HeadPayload, factor: f64) -> Result<super::head_commands::HeadPayload> {
+    if payload.seat_count != 0 && payload.seat_params.as_ref().is_none_or(|seat| seat.count != payload.seat_count) {
+        return Err(Error::Unsupported("resizing spring head without seat parameters"));
+    }
+    payload.seat_cut_removed_mm3 *= factor.powi(3);
+    if !payload.seat_cut_removed_mm3.is_finite() { return Err(Error::Invalid("spring head seat volume")); }
+    let p = &mut payload.params;
+    p.height_above_girdle_mm *= factor;
+    p.head_drop_mm *= factor;
+    p.prong_size_mm *= factor;
+    p.rail_drop_mm *= factor;
+    p.rail_step_mm *= factor;
+    p.rail_x_offset_mm *= factor;
+    p.rail_size_mm *= factor;
+    p.half_bezel.thickness_mm *= factor;
+    p.half_bezel.height_mm *= factor;
+    p.validate()?;
+    if let Some(seat) = &mut payload.seat_params {
+        seat.depth_mm *= factor;
+        seat.offset_mm *= factor;
+        seat.validate()?;
+    }
+    Ok(payload)
+}
+
+fn spring_scaled_prong_payload(entity: &Entity, factor: f64) -> Result<super::settings_commands::ProngPayload> {
+    if !matches!(entity.geometry, Geometry::Mesh(_) | Geometry::Brep(_)) {
+        return Err(Error::Unsupported("resizing spring prong source"));
+    }
+    #[cfg(not(feature = "occt-brep"))]
+    if matches!(entity.geometry, Geometry::Brep(_)) { return Err(Error::Unsupported("resizing B-rep spring prong requires OCCT")); }
+    let mut payload = entity.extension(om9_core::model::SETTINGS_PRONG_SLOT)
+        .and_then(super::settings_commands::ProngPayload::from_extension)
+        .ok_or(Error::Invalid("spring prong payload"))?;
+    super::gem_edits::placed_prong_site(entity, payload.site.clone())?;
+    for value in &mut payload.site.frame.origin { *value *= factor; }
+    for value in &mut payload.site.anchor_center { *value *= factor; }
+    payload.site.diameter_mm *= factor;
+    payload.site.height_mm *= factor;
+    payload.site.placement_radius_mm *= factor;
+    let p = &mut payload.params;
+    p.large_diameter_mm *= factor;
+    p.small_diameter_mm *= factor;
+    p.large_height_mm *= factor;
+    p.small_height_mm *= factor;
+    p.drop_mm *= factor;
+    if let Some(spacing) = &mut p.spacing_mm { *spacing *= factor; }
+    p.validate()?;
+    Ok(payload)
+}
+
+fn spring_specs_match(a: &GemSpec, b: &GemSpec) -> bool {
+    let near = |x: f64, y: f64| (x - y).abs() <= 1e-9 * x.abs().max(y.abs()).max(1.);
+    a.shape == b.shape && a.cut == b.cut && a.facet_count == b.facet_count && a.pavilion_rows == b.pavilion_rows
+        && near(a.length_mm, b.length_mm) && near(a.width_mm, b.width_mm) && near(a.girdle_mm, b.girdle_mm)
+        && near(a.crown_height_mm, b.crown_height_mm) && near(a.pavilion_depth_mm, b.pavilion_depth_mm)
+        && near(a.crown_angle_deg, b.crown_angle_deg) && near(a.bulge, b.bulge) && near(a.corner_mm, b.corner_mm)
+        && match (&a.profile, &b.profile) {
+            (None, None) => true,
+            (Some(a), Some(b)) => a.len() == b.len() && a.iter().zip(b).all(|(a, b)| near(a[0], b[0]) && near(a[1], b[1])),
+            _ => false,
+        }
+}
+
+/// Retain an independent surface link when the spring result can be expressed
+/// by its UV and rotation. Otherwise the caller keeps the existing warning.
+fn spring_surface_link(controller: &Controller, surface_id: ObjectId, entity: &Entity,
+    instance: &GemInstance) -> Result<Option<om9_core::gem_placement::PlacementLink>> {
+    use om9_core::gem_placement::{LinkState, PlacementLink, PlacementSource};
+    let Some(extension) = entity.extension(om9_core::model::GEM_PLACEMENT_EXTENSION_SLOT) else { return Ok(None) };
+    let link = PlacementLink::from_extension(extension)?;
+    let Some(record) = gem_record_in(controller.document(), entity.id) else { return Ok(None) };
+    if link.gem != record.gem_id || link.source != (PlacementSource::Surface { id: surface_id }) || link.state != LinkState::Active
+        || link.surface_face.is_some() || link.surface_deformed
+        || entity.extension(om9_core::model::GEM_CURVE_ROW_SLOT).is_some() {
+        return Ok(None);
+    }
+    let source = controller.document().entities.get(&surface_id).ok_or(Error::Stale("spring surface link"))?;
+    if source.geometry_revision != link.source_revision { return Ok(None); }
+    if entity.placement == instance.placement { return Ok(Some(link)); }
+    let Geometry::Surface(surface) = &source.geometry else { return Ok(None) };
+    let limits = controller.coordinator.limits();
+    let Geometry::Surface(surface) = om9_core::top11::bake_geometry(&Geometry::Surface(surface.clone()), source.placement, limits)?
+        else { return Err(Error::Invalid("spring surface link")); };
+    let point = instance.placement.point([0.; 3])?;
+    let projection = om9_core::curve_surface_ops::closest_point_on_surface(&surface, point, limits)?;
+    let tolerance = controller.document().effective_tolerance()?.absolute_mm;
+    if projection.distance > tolerance { return Ok(None); }
+    let flipped = link.surface_flipped;
+    let mut updated = link.with_uv(projection.parameters)?.with_surface_frame(0., flipped)?;
+    updated.x_offset_mm = 0.; updated.y_offset_mm = 0.; updated.z_offset_mm = 0.;
+    let Some(baseline) = super::gem_placement::station_for_surface_link(controller, &updated, &instance.spec)? else { return Ok(None) };
+    let reversed = om9_core::rhino_semantics::trimmed_surface_of(source, limits)?.is_some_and(|trim| trim.reversed);
+    let angle = super::gem_placement::follow_frame_delta(baseline.transform, instance.placement)
+        * if reversed ^ updated.surface_flipped { -1. } else { 1. };
+    updated = updated.with_surface_frame(angle, flipped)?;
+    let Some(replayed) = super::gem_placement::station_for_surface_link(controller, &updated, &instance.spec)? else { return Ok(None) };
+    if (0..3).any(|i| (0..4).any(|j| (replayed.transform.0[i][j] - instance.placement.0[i][j]).abs()
+        > if j == 3 { tolerance } else { 1e-8 })) { return Ok(None); }
+    Ok(Some(updated))
 }
 
 #[cfg(test)]
