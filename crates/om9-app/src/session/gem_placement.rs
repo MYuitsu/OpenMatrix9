@@ -683,6 +683,11 @@ pub struct GemPlacementSession {
     pub splop: SplopParams,
     pub splop_copy: bool,
     pub flow_copy: bool,
+    pub flow_rigid: bool,
+    pub flow_stretch: bool,
+    pub flow_local: bool,
+    pub flow_line: bool,
+    pub flow_plane: bool,
     pub splop_rigid: bool,
     pub splop_radii: [f64; 2],
     pub splop_center_offset: [f64; 3],
@@ -2000,6 +2005,11 @@ impl GemPlacementSession {
             splop: SplopParams::default(),
             splop_copy: true,
             flow_copy: false,
+            flow_rigid: true,
+            flow_stretch: false,
+            flow_local: false,
+            flow_line: false,
+            flow_plane: false,
             splop_rigid: true,
             splop_radii: [1., 1.],
             splop_center_offset: [0.; 3],
@@ -3711,13 +3721,52 @@ impl GemPlacementSession {
                 }
                 let (frame, fraction, arc) = match (&self.flow_base_curve, &self.target, &self.flow_base_surface, &self.target_surface) {
                     (Some((_, base)), Some((_, target)), None, None) => {
-                        let (fraction, _, _) = om9_core::curve_surface_ops::closest_point_on_curve(base, origin, limits)?;
-                        let arc = om9_core::curve_ops::length_between(base, 0., fraction, limits)?;
-                        let mut station = station_at_arc(base, arc, spec, &CurveParams::spacing(spec.length_mm), limits)?;
-                        station.transform = *placement; station.point = origin;
+                        let line_base;
+                        let effective_base = if self.flow_line {
+                            let p0 = om9_core::curve_ops::point_at(base, 0.0, limits)?;
+                            let p1 = om9_core::curve_ops::point_at(base, 1.0, limits)?;
+                            line_base = Curve::Line {
+                                start: if self.flow_plane { [p0[0], p0[1], 0.0] } else { p0 },
+                                end: if self.flow_plane { [p1[0], p1[1], 0.0] } else { p1 },
+                                domain: [0.0, 1.0],
+                            };
+                            &line_base
+                        } else {
+                            base
+                        };
+                        let sample_origin = if self.flow_plane {
+                            [origin[0], origin[1], 0.0]
+                        } else {
+                            origin
+                        };
+                        let (fraction, _, _) = om9_core::curve_surface_ops::closest_point_on_curve(effective_base, sample_origin, limits)?;
+                        let arc = om9_core::curve_ops::length_between(effective_base, 0., fraction, limits)?;
+                        let base_station = station_at_arc(effective_base, arc, spec, &CurveParams::spacing(spec.length_mm), limits)?;
+                        let mut station = base_station.clone();
+                        station.transform = *placement;
+                        station.point = sample_origin;
                         station.axis = [placement.0[0][2], placement.0[1][2], placement.0[2][2]];
                         if !station.frame_is_orthonormal() { return Err(Error::Invalid("gem flow needs a rigid frame")); }
-                        let flowed = flow_station(base, target, &station, limits)?;
+                        let mut flowed = if self.flow_stretch {
+                            let base_len = om9_core::curve_ops::arc_length(effective_base, limits)?;
+                            let target_len = om9_core::curve_ops::arc_length(target, limits)?;
+                            let frac = if base_len > 1e-9 { (arc / base_len).clamp(0.0, 1.0) } else { 0.0 };
+                            let target_arc = frac * target_len;
+                            let mut s = station_at_arc(target, target_arc, spec, &CurveParams::spacing(spec.length_mm), limits)?;
+                            if !self.flow_rigid && base_len > 1e-9 {
+                                let ratio = (target_len / base_len).clamp(0.2, 5.0);
+                                s.spec = scale_gem_spec(spec, ratio)?;
+                            }
+                            s
+                        } else {
+                            flow_station(effective_base, target, &station, limits)?
+                        };
+                        if self.flow_local {
+                            let base_inv = om9_core::top11::inverse_affine(base_station.transform)?;
+                            let rel = base_inv.compose(*placement)?;
+                            flowed.transform = flowed.transform.compose(rel)?;
+                            flowed.point = flowed.transform.point([0.0, 0.0, 0.0])?;
+                        }
                         (flowed.transform, flowed.fraction, flowed.arc_length_mm)
                     }
                     (None, None, Some((base_id, base)), Some((target_id, target))) => {
@@ -4168,7 +4217,9 @@ pub fn prompt(session: &GemPlacementSession) -> String {
 /// Whether a tool consumes an option key. Advertised keys are enforced so a typed option is
 /// never accepted and silently ignored.
 fn option_used(tool: GemPlacementTool, key: &str) -> bool {
-    if tool == GemPlacementTool::Flow { return key == "copy"; }
+    if tool == GemPlacementTool::Flow {
+        return matches!(key, "copy" | "rigid" | "stretch" | "local" | "line" | "plane");
+    }
     if tool == GemPlacementTool::Splop && matches!(key, "copy" | "rigid" | "referenceradius" | "targetradius" | "centerx" | "centery" | "centerz") { return true; }
     if tool == GemPlacementTool::Follow { return key == "northaxis"; }
     if tool == GemPlacementTool::Profile && matches!(key,
@@ -5257,6 +5308,36 @@ impl Controller {
                 Ok(())
             })());
         }
+        if matches!(lower.as_str(), "gobaltoggle" | "globaltoggle" | "guidesoff")
+            && self
+                .gem_placement
+                .as_ref()
+                .is_some_and(|s| s.tool == GemPlacementTool::Guides)
+        {
+            return Some((|| {
+                let mut session = self.gem_placement.clone().expect("active gem placement");
+                session.check_source(self)?;
+                let any_on = session.guide_culet || session.guide_north || session.guide_information;
+                let enable = lower != "guidesoff" && !any_on;
+                session.guide_profile = false;
+                session.guide_prong_points = false;
+                session.guide_horizontal_lines = false;
+                session.guide_vertical_lines = false;
+                session.guide_culet = enable;
+                session.guide_north = enable;
+                session.guide_information = enable;
+                session.guide_flag_changes = GuideFlagChanges {
+                    culet: true,
+                    north: true,
+                    information: true,
+                    axes: [false; 3],
+                    weight: false,
+                };
+                session.recompute(self)?;
+                self.gem_placement = Some(session);
+                self.gem_placement_apply()
+            })());
+        }
         if lower == "reset" && self.gem_placement.as_ref().is_some_and(|s| s.tool == GemPlacementTool::Guides) {
             return Some((|| {
                 let mut session = self.gem_placement.clone().expect("active gem placement");
@@ -5658,6 +5739,11 @@ impl Controller {
                 }
             }
             "copy" if session.tool == GemPlacementTool::Flow => session.flow_copy = flag()?,
+            "rigid" if session.tool == GemPlacementTool::Flow => session.flow_rigid = flag()?,
+            "stretch" if session.tool == GemPlacementTool::Flow => session.flow_stretch = flag()?,
+            "local" if session.tool == GemPlacementTool::Flow => session.flow_local = flag()?,
+            "line" if session.tool == GemPlacementTool::Flow => session.flow_line = flag()?,
+            "plane" if session.tool == GemPlacementTool::Flow => session.flow_plane = flag()?,
             "rigid" if session.tool == GemPlacementTool::Splop => session.splop_rigid = flag()?,
             "referenceradius" | "targetradius" if session.tool == GemPlacementTool::Splop => {
                 let radius = number(value)?;

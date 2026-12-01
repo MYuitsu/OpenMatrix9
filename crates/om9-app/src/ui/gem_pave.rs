@@ -151,6 +151,70 @@ impl MatrixApp {
             }
         }
         if let Some(result) = action { self.feedback(result); ui.ctx().request_repaint(); }
+        // Live Gem Springs HUD: per-stone size tags + nearest neighbor clearance in mm.
+        let painter = ui.painter().with_clip_rect(rect);
+        let font = egui::FontId::monospace(10.0);
+        let mut centers = Vec::with_capacity(gems.len());
+        for gem in gems {
+            let Ok(c) = gem.placement.point([0., 0., 0.]) else { continue };
+            let screen = view
+                .camera
+                .project(c, viewport)
+                .ok()
+                .flatten()
+                .map(|p| egui::pos2(p.screen[0] as f32, p.screen[1] as f32));
+            if let Some(pos) = screen
+                && rect.contains(pos)
+                && gems.len() <= 64
+            {
+                painter.text(
+                    pos + egui::vec2(6.0, -10.0),
+                    egui::Align2::LEFT_BOTTOM,
+                    format!("{:.2}", gem.spec.length_mm),
+                    font.clone(),
+                    egui::Color32::from_rgb(230, 245, 255),
+                );
+            }
+            centers.push((c, gem.spec.length_mm * 0.5, screen));
+        }
+        let mut drawn_pairs = 0usize;
+        for a in 0..centers.len() {
+            let mut best: Option<(usize, f64)> = None;
+            for b in (a + 1)..centers.len() {
+                let dx = centers[b].0[0] - centers[a].0[0];
+                let dy = centers[b].0[1] - centers[a].0[1];
+                let dz = centers[b].0[2] - centers[a].0[2];
+                let dist = (dx * dx + dy * dy + dz * dz).sqrt();
+                let gap = dist - (centers[a].1 + centers[b].1);
+                if gap <= (centers[a].1 + centers[b].1) * 1.5
+                    && best.is_none_or(|(_, bg)| gap < bg)
+                {
+                    best = Some((b, gap));
+                }
+            }
+            if let Some((b, gap)) = best
+                && drawn_pairs < 32
+                && let (Some(pa), Some(pb)) = (centers[a].2, centers[b].2)
+            {
+                let mid = egui::pos2((pa.x + pb.x) * 0.5, (pa.y + pb.y) * 0.5);
+                if rect.contains(mid) {
+                    let color = if gap < 0.0 {
+                        egui::Color32::from_rgb(255, 110, 110)
+                    } else {
+                        egui::Color32::from_rgb(150, 240, 185)
+                    };
+                    painter.line_segment([pa, pb], egui::Stroke::new(0.8, color.gamma_multiply(0.55)));
+                    painter.text(
+                        mid,
+                        egui::Align2::CENTER_CENTER,
+                        format!("{gap:.2}mm"),
+                        font.clone(),
+                        color,
+                    );
+                    drawn_pairs += 1;
+                }
+            }
+        }
     }
 
     /// The live preview: stone wireframes plus azure/prong polylines.
@@ -288,7 +352,9 @@ impl MatrixApp {
         let mut apply = false;
         let mut cancel = false;
         let mut refresh = false;
+        let mut spring_undo_last = false;
         let mut pick_surface = false;
+        let mut pick_start_point = false;
         let mut pick_bottom = false;
         let mut pick_gems = false;
         let mut finish_gems = false;
@@ -355,33 +421,79 @@ impl MatrixApp {
                 }
                 match &mut session.kind {
                     PaveKind::Stone(params) => {
-                        dirty |= stone_ui(ui, params, session.tool, &mut session.quantity);
-                        ui.horizontal(|ui| {
-                            let label = if style_name.is_empty() {
-                                "Choose style".to_owned()
-                            } else {
-                                style_name.clone()
-                            };
-                            egui::ComboBox::from_id_salt("pave-style")
-                                .selected_text(label)
-                                .show_ui(ui, |ui| {
-                                    for name in &style_names {
-                                        ui.selectable_value(&mut style_name, name.clone(), name);
+                        egui::ScrollArea::vertical()
+                            .id_salt(("gem-pave-stone-params", session.tool.command()))
+                            .max_height(300.0)
+                            .show(ui, |ui| {
+                                if session.tool == PaveTool::Manual {
+                                    dirty |= manual_stone_ui(
+                                        ui,
+                                        params,
+                                        &mut session.quantity,
+                                        &mut session.manual_sizes,
+                                        session.start_point_pick,
+                                        session.surface_geometry.is_some(),
+                                        &mut pick_start_point,
+                                    );
+                                } else {
+                                    dirty |= stone_ui(ui, params, session.tool, &mut session.quantity);
+                                    if session.surface_geometry.is_some() {
+                                        ui.horizontal(|ui| {
+                                            if ui
+                                                .selectable_label(session.start_point_pick, "Get Start Point")
+                                                .clicked()
+                                            {
+                                                pick_start_point = true;
+                                            }
+                                            ui.small(format!(
+                                                "UV ({:.2}, {:.2})",
+                                                params.start_uv[0], params.start_uv[1]
+                                            ));
+                                        });
                                     }
+                                }
+                                ui.horizontal(|ui| {
+                                    let label = if style_name.is_empty() {
+                                        "Choose style".to_owned()
+                                    } else {
+                                        style_name.clone()
+                                    };
+                                    egui::ComboBox::from_id_salt("pave-style")
+                                        .selected_text(label)
+                                        .show_ui(ui, |ui| {
+                                            for name in &style_names {
+                                                ui.selectable_value(&mut style_name, name.clone(), name);
+                                            }
+                                        });
+                                    apply_style = ui.button("Apply style").clicked();
                                 });
-                            apply_style = ui.button("Apply style").clicked();
-                        });
-                        ui.horizontal(|ui| {
-                            ui.add(
-                                egui::TextEdit::singleline(&mut style_name)
-                                    .hint_text("Style name")
-                                    .desired_width(160.0),
-                            );
-                            save_style = ui.button("Save style").clicked();
-                        });
-                        if let Some(error) = &style_error {
-                            ui.colored_label(egui::Color32::from_rgb(255, 140, 120), error);
-                        }
+                                ui.horizontal(|ui| {
+                                    ui.add(
+                                        egui::TextEdit::singleline(&mut style_name)
+                                            .hint_text("Style name")
+                                            .desired_width(150.0),
+                                    );
+                                    save_style = ui.button("Save style").clicked();
+                                });
+                                if let Some(error) = &style_error {
+                                    ui.colored_label(egui::Color32::from_rgb(255, 140, 120), error);
+                                }
+                                let mut preview = session.preview;
+                                egui::ComboBox::from_label("Preview")
+                                    .selected_text(match preview {
+                                        PavePreview::Stones => "Stones",
+                                        PavePreview::Framework => "Framework",
+                                    })
+                                    .show_ui(ui, |ui| {
+                                        dirty |= ui
+                                            .selectable_value(&mut preview, PavePreview::Stones, "Stones")
+                                            .clicked();
+                                        dirty |= ui
+                                            .selectable_value(&mut preview, PavePreview::Framework, "Framework")
+                                            .clicked();
+                                    });
+                                session.preview = preview;
+                            });
                     }
                     PaveKind::Azure(params) => {
                         dirty |= ui
@@ -419,59 +531,90 @@ impl MatrixApp {
                             "Sphere radius",
                             " mm",
                         );
-                        let mut count = params.count.unwrap_or(0);
-                        if ui
-                            .add(egui::DragValue::new(&mut count).speed(1.0).range(0..=1024))
-                            .changed()
-                        {
-                            params.count = (count > 0).then_some(count);
-                            dirty = true;
-                        }
-                        dirty |= ui
-                            .checkbox(&mut params.count.is_some(), "Use explicit count")
-                            .changed();
-                        if params.count.is_some()
-                            && ui
-                                .add(
-                                    egui::DragValue::new(params.count.get_or_insert(60))
-                                        .speed(1.0)
-                                        .range(1..=1024),
-                                )
-                                .changed()
-                        {
-                            dirty = true;
-                        }
-                        if params.count.is_none() {
-                            let mut x = params.x as i32;
-                            if ui
-                                .add(egui::DragValue::new(&mut x).range(0..=128).prefix("X "))
-                                .changed()
-                            {
-                                params.x = x.max(0) as u32;
-                                dirty = true;
-                            }
-                            let mut t = params.t as i32;
-                            if ui
-                                .add(egui::DragValue::new(&mut t).range(0..=128).prefix("T "))
-                                .changed()
-                            {
-                                params.t = t.max(0) as u32;
-                                dirty = true;
-                            }
-                        }
-                        let mut no_removal = params.removal == RemovalPattern::None;
-                        if ui.checkbox(&mut no_removal, "No removal").changed() {
-                            params.removal = if no_removal {
-                                RemovalPattern::None
+                        let mut explicit = params.count.is_some();
+                        if ui.checkbox(&mut explicit, "Use explicit count").changed() {
+                            params.count = if explicit {
+                                Some((params.x * (params.t + 1)).clamp(4, 1024) as usize)
                             } else {
-                                RemovalPattern::PatternA
+                                None
                             };
                             dirty = true;
                         }
+                        if let Some(count) = &mut params.count {
+                            let mut value = *count as i32;
+                            if ui
+                                .add(egui::Slider::new(&mut value, 4..=1024).text("Count"))
+                                .changed()
+                            {
+                                *count = value.clamp(4, 1024) as usize;
+                                dirty = true;
+                            }
+                        } else {
+                            ui.horizontal(|ui| {
+                                let mut x = params.x as i32;
+                                if ui
+                                    .add(egui::DragValue::new(&mut x).range(2..=128).prefix("X "))
+                                    .changed()
+                                {
+                                    params.x = x.max(2) as u32;
+                                    if params.x * (params.t + 1) < 4 {
+                                        params.t = 1;
+                                    }
+                                    dirty = true;
+                                }
+                                let mut t = params.t as i32;
+                                if ui
+                                    .add(egui::DragValue::new(&mut t).range(0..=128).prefix("T "))
+                                    .changed()
+                                {
+                                    params.t = t.max(0) as u32;
+                                    if params.x * (params.t + 1) < 4 {
+                                        params.x = 4;
+                                    }
+                                    dirty = true;
+                                }
+                            });
+                        }
+                        let mut removal = params.removal;
+                        egui::ComboBox::from_label("Removal")
+                            .selected_text(match removal {
+                                RemovalPattern::None => "None",
+                                RemovalPattern::PatternA => "Pattern A",
+                                RemovalPattern::PatternB => "Pattern B",
+                            })
+                            .show_ui(ui, |ui| {
+                                for (candidate, label) in [
+                                    (RemovalPattern::None, "None"),
+                                    (RemovalPattern::PatternA, "Pattern A"),
+                                    (RemovalPattern::PatternB, "Pattern B"),
+                                ] {
+                                    if ui.selectable_value(&mut removal, candidate, label).clicked() {
+                                        dirty = true;
+                                    }
+                                }
+                            });
+                        params.removal = removal;
+                        let mut gem_size = params.spec.length_mm;
+                        if slider(ui, &mut gem_size, 0.4..=10.0, "Gem size", " mm") {
+                            let ratio = if params.spec.length_mm > 0.0 {
+                                params.spec.depth_mm() / params.spec.length_mm
+                            } else {
+                                0.62
+                            };
+                            if let Ok(spec) =
+                                om9_core::gem::GemSpec::round(gem_size, (gem_size * ratio).max(0.1))
+                            {
+                                params.spec = spec;
+                                params.min_size_mm = params.min_size_mm.min(gem_size);
+                                dirty = true;
+                            }
+                        }
+                        let min_upper = params.spec.length_mm.max(0.2);
+                        params.min_size_mm = params.min_size_mm.min(min_upper);
                         dirty |= slider(
                             ui,
                             &mut params.min_size_mm,
-                            0.2..=3.0,
+                            0.1..=min_upper,
                             "Minimum size",
                             " mm",
                         );
@@ -512,25 +655,8 @@ impl MatrixApp {
                         dirty |= slider(ui, &mut params.resize, 0.5..=2.0, "Resize", "×");
                     }
                 }
-                if matches!(session.kind, PaveKind::Stone(_)) {
-                    let mut preview = session.preview;
-                    egui::ComboBox::from_label("Preview")
-                        .selected_text(match preview {
-                            PavePreview::Stones => "Stones",
-                            PavePreview::Framework => "Framework",
-                        })
-                        .show_ui(ui, |ui| {
-                            dirty |= ui
-                                .selectable_value(&mut preview, PavePreview::Stones, "Stones")
-                                .clicked();
-                            dirty |= ui
-                                .selectable_value(&mut preview, PavePreview::Framework, "Framework")
-                                .clicked();
-                        });
-                    session.preview = preview;
-                }
                 ui.separator();
-                ui.label(session.summary());
+                ui.add(egui::Label::new(session.summary()).wrap());
                 ui.horizontal(|ui| {
                     apply = ui.add_enabled((session.preview_count() > 0 || !session.spring_removed.is_empty()) && !session.surface_pick && !session.bottom_pick && !session.gem_pick,
                         super::theme::primary_button("Apply")).clicked();
@@ -539,6 +665,13 @@ impl MatrixApp {
                     }
                     if session.edit.is_some() && ui.button("Refresh").clicked() {
                         refresh = true;
+                    }
+                    if session.tool == PaveTool::Springs
+                        && ui
+                            .add_enabled(session.spring_can_undo(), egui::Button::new("Undo Last"))
+                            .clicked()
+                    {
+                        spring_undo_last = true;
                     }
                     if ui.button("Reset").clicked() {
                         match crate::session::gem_pave::reset_session(&session, &limits) {
@@ -558,6 +691,14 @@ impl MatrixApp {
             }
             return;
         }
+        if pick_start_point {
+            if let Err(error) = self.controller.gem_pave_request_start_point() {
+                self.status.error(&error.to_string());
+            } else {
+                self.status.info("Click on the surface to set the pavé start point");
+            }
+            return;
+        }
         if pick_bottom {
             if let Err(error) = self.controller.gem_pave_request_bottom() { self.status.error(&error.to_string()); }
             return;
@@ -568,6 +709,17 @@ impl MatrixApp {
         }
         if finish_gems {
             if let Err(error) = self.controller.gem_springs_finish_gems() { self.status.error(&error.to_string()); }
+            return;
+        }
+        if spring_undo_last {
+            match self.controller.gem_springs_undo_last() {
+                Ok(()) => {
+                    self.status.info("Undid last Gem Springs edit");
+                }
+                Err(error) => {
+                    self.status.error(&error.to_string());
+                }
+            }
             return;
         }
         if cancel {
@@ -647,6 +799,191 @@ fn slider(
         .changed()
 }
 
+fn manual_pave_tile_picker(ui: &mut egui::Ui) -> usize {
+    let key = egui::Id::new("manual-pave-param-tile");
+    let mut selected = ui.ctx().data(|data| data.get_temp::<usize>(key)).unwrap_or(2).min(2);
+    let labels = ["Angle", "Min Space", "Spacing"];
+    ui.horizontal(|ui| {
+        for (index, label) in labels.iter().enumerate() {
+            let (rect, response) = ui.allocate_exact_size(egui::vec2(78., 54.), egui::Sense::click());
+            if response.clicked() {
+                selected = index;
+            }
+            if ui.is_rect_visible(rect) {
+                let state = ui.style().interact_selectable(&response, selected == index);
+                let border = if selected == index {
+                    egui::Stroke::new(1.5, super::theme::ACCENT)
+                } else {
+                    state.bg_stroke
+                };
+                let p = ui.painter().with_clip_rect(rect);
+                p.rect(rect, state.corner_radius, state.bg_fill, border, egui::StrokeKind::Inside);
+                let c = rect.center_top() + egui::vec2(0., 20.);
+                let ink = egui::Stroke::new(1.1, super::theme::INK);
+                let mark = egui::Stroke::new(1.6, super::theme::TITLE);
+                match index {
+                    0 => {
+                        p.circle_stroke(c, 10., ink);
+                        p.line_segment([c - egui::vec2(14., 0.), c + egui::vec2(14., 0.)], ink);
+                        p.line_segment([c, c + egui::vec2(10., -10.)], mark);
+                    }
+                    1 => {
+                        p.circle_stroke(c - egui::vec2(11., 0.), 7., ink);
+                        p.circle_stroke(c + egui::vec2(11., 0.), 7., ink);
+                        p.line_segment([c - egui::vec2(4., 0.), c + egui::vec2(4., 0.)], mark);
+                    }
+                    _ => {
+                        p.circle_stroke(c - egui::vec2(14., 0.), 7., ink);
+                        p.circle_stroke(c + egui::vec2(14., 0.), 7., ink);
+                        p.line_segment([c - egui::vec2(7., 0.), c + egui::vec2(7., 0.)], mark);
+                    }
+                }
+                p.text(
+                    rect.center_bottom() - egui::vec2(0., 7.),
+                    egui::Align2::CENTER_CENTER,
+                    *label,
+                    egui::TextStyle::Small.resolve(ui.style()),
+                    super::theme::INK,
+                );
+            }
+        }
+    });
+    ui.ctx().data_mut(|data| data.insert_temp(key, selected));
+    selected
+}
+
+fn manual_stone_ui(
+    ui: &mut egui::Ui,
+    params: &mut om9_core::gem_pave::PaveParams,
+    quantity: &mut Option<usize>,
+    manual_sizes: &mut Vec<crate::session::gem_pave::ManualPaveSizeEntry>,
+    start_point_pick: bool,
+    has_surface: bool,
+    pick_start_point: &mut bool,
+) -> bool {
+    let mut dirty = false;
+    ui.horizontal(|ui| {
+        if ui
+            .add_enabled(
+                has_surface,
+                egui::Button::selectable(start_point_pick, "Get Start Point"),
+            )
+            .clicked()
+        {
+            *pick_start_point = true;
+        }
+        if start_point_pick {
+            ui.colored_label(super::theme::TITLE, "Click surface…");
+        } else {
+            ui.small(format!("UV ({:.2}, {:.2})", params.start_uv[0], params.start_uv[1]));
+        }
+    });
+    let selected = manual_pave_tile_picker(ui);
+    dirty |= match selected {
+        0 => slider(ui, &mut params.angle_deg, -180.0..=180.0, "Angle", "°"),
+        1 => slider(ui, &mut params.min_spacing_mm, 0.0..=2.0, "Min spacing", " mm"),
+        _ => slider(ui, &mut params.spacing_mm, 0.2..=10.0, "Spacing", " mm"),
+    };
+    ui.separator();
+    ui.horizontal(|ui| {
+        ui.strong("Gem Sizes");
+        if ui.small_button("+ Add size").clicked() {
+            let next = manual_sizes
+                .last()
+                .map(|e| (e.size_mm - 0.2).max(0.6))
+                .unwrap_or(1.5);
+            manual_sizes.push(crate::session::gem_pave::ManualPaveSizeEntry {
+                size_mm: next,
+                quantity: Some(6),
+            });
+            dirty = true;
+        }
+    });
+    let mut remove_idx = None;
+    let total_entries = manual_sizes.len();
+    for (idx, entry) in manual_sizes.iter_mut().enumerate() {
+        ui.horizontal(|ui| {
+            ui.small(format!("#{}", idx + 1));
+            if ui
+                .add(
+                    egui::DragValue::new(&mut entry.size_mm)
+                        .speed(0.05)
+                        .range(0.4..=10.0)
+                        .suffix(" mm"),
+                )
+                .changed()
+            {
+                if idx == 0 {
+                    params.base_size_mm = entry.size_mm;
+                }
+                dirty = true;
+            }
+            let mut qty = entry.quantity.unwrap_or(0);
+            if ui
+                .add(
+                    egui::DragValue::new(&mut qty)
+                        .speed(1.0)
+                        .range(0..=512)
+                        .prefix("Qty "),
+                )
+                .on_hover_text("0 = fill remaining room")
+                .changed()
+            {
+                entry.quantity = (qty > 0).then_some(qty);
+                if total_entries == 1 {
+                    *quantity = entry.quantity;
+                }
+                dirty = true;
+            }
+            if total_entries > 1 && ui.small_button("×").clicked() {
+                remove_idx = Some(idx);
+            }
+        });
+    }
+    if let Some(idx) = remove_idx {
+        manual_sizes.remove(idx);
+        dirty = true;
+    }
+    ui.horizontal(|ui| {
+        let mut count = quantity.unwrap_or(0);
+        if ui
+            .add(
+                egui::DragValue::new(&mut count)
+                    .speed(1.0)
+                    .range(0..=1024)
+                    .prefix("Exact count "),
+            )
+            .changed()
+        {
+            *quantity = (count > 0).then_some(count);
+            dirty = true;
+        }
+        dirty |= ui.checkbox(&mut params.flip, "Flip").changed();
+    });
+    let mut pattern = params.pattern;
+    egui::ComboBox::from_label("Pattern")
+        .selected_text(pattern.label())
+        .show_ui(ui, |ui| {
+            for candidate in [
+                PavePattern::Hex,
+                PavePattern::Square,
+                PavePattern::Tri,
+                PavePattern::HexPent,
+                PavePattern::AllDirections,
+                PavePattern::HexReverse,
+            ] {
+                if ui
+                    .selectable_value(&mut pattern, candidate, candidate.label())
+                    .clicked()
+                {
+                    dirty = true;
+                }
+            }
+        });
+    params.pattern = pattern;
+    dirty
+}
+
 fn stone_ui(
     ui: &mut egui::Ui,
     params: &mut om9_core::gem_pave::PaveParams,
@@ -654,6 +991,21 @@ fn stone_ui(
     quantity: &mut Option<usize>,
 ) -> bool {
     let mut dirty = false;
+    if tool == PaveTool::Manual {
+        let mut count = quantity.unwrap_or(0);
+        if ui
+            .add(
+                egui::DragValue::new(&mut count)
+                    .speed(1.0)
+                    .range(0..=1024)
+                    .prefix("Exact count "),
+            )
+            .changed()
+        {
+            *quantity = (count > 0).then_some(count);
+            dirty = true;
+        }
+    }
     let mut pattern = params.pattern;
     egui::ComboBox::from_label("Pattern")
         .selected_text(pattern.label())
@@ -773,21 +1125,6 @@ fn stone_ui(
             }
         });
     params.post = post;
-    if tool == PaveTool::Manual {
-        let mut count = quantity.unwrap_or(0);
-        if ui
-            .add(
-                egui::DragValue::new(&mut count)
-                    .speed(1.0)
-                    .range(0..=1024)
-                    .prefix("Exact count "),
-            )
-            .changed()
-        {
-            *quantity = (count > 0).then_some(count);
-            dirty = true;
-        }
-    }
     dirty
 }
 

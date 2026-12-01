@@ -6059,8 +6059,13 @@ impl MatrixApp {
             self.object_info_label(ui, &view, viewport, rect);
             self.subselection_overlay(ui, &view, viewport, rect);
             self.top11_grip_overlay(ui, &view, viewport, rect);
-            if cage_paint.is_none() && (published_scene_current || self.gumball_session.is_some()) {
+            if cage_paint.is_none()
+                && !self.builder_owns_viewport_handles()
+                && (published_scene_current || self.gumball_session.is_some())
+            {
                 self.gumball_ui(ui, &response, &view, viewport, rect);
+            } else if self.builder_owns_viewport_handles() && self.gumball_session.is_some() {
+                self.cancel_gumball();
             }
             if cage_paint.is_none() && (published_scene_current || self.grip_drag.is_some()) {
                 self.top11_grip_drag_ui(ui, &response, &view, viewport);
@@ -6181,7 +6186,9 @@ impl MatrixApp {
         self.gem_placement_preview_ui(ui, &view, viewport, rect, gpu_object_preview);
         if published_scene_current {
             self.gem_positioner_handles_ui(ui, id, &view, viewport, rect);
+            self.gem_builder_handles_ui(ui, id, &view, viewport, rect);
             self.gem_curve_handles_ui(ui, id, &view, viewport, rect);
+            self.gem_cluster_handles_ui(ui, id, &view, viewport, rect);
         }
         // A profile grip is itself an interactive widget, so its press is not
         // an unobstructed viewport press. Keep an already captured grip alive
@@ -8619,6 +8626,40 @@ impl MatrixApp {
                 );
             }
         }
+    }
+
+    fn builder_owns_viewport_handles(&self) -> bool {
+        use crate::session::{
+            gem::GemTool, gem_cluster::ClusterTool, gem_edits::GemEditsTool, gem_pave::PaveTool,
+            gem_placement::GemPlacementTool,
+        };
+        self.controller.gem_session().is_some_and(|session| {
+            matches!(session.tool, GemTool::Emerald | GemTool::Baguette)
+                || (session.tool == GemTool::Positioner && session.target.is_some())
+        })
+            || self.controller.gem_cluster_session().is_some_and(|session| {
+                matches!(session.tool, ClusterTool::Halo | ClusterTool::Cluster)
+                    && !session.layout_pick
+            })
+            || self.controller.gem_placement_session().is_some_and(|session| {
+                matches!(
+                    session.tool,
+                    GemPlacementTool::OnCurve
+                        | GemPlacementTool::OnCurveAdvanced
+                        | GemPlacementTool::OnCurveMulti
+                        | GemPlacementTool::CountOnCurve
+                        | GemPlacementTool::ListOnCurve
+                        | GemPlacementTool::OnSurface
+                        | GemPlacementTool::Splop
+                        | GemPlacementTool::Profile
+                )
+            })
+            || self.controller.gem_pave_session().is_some_and(|session| {
+                matches!(session.tool, PaveTool::Springs | PaveTool::Sphere)
+            })
+            || self.controller.gem_edits_session().is_some_and(|session| {
+                session.tool == GemEditsTool::Control
+            })
     }
 
     fn gumball_ui(

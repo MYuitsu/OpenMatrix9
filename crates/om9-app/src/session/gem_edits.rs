@@ -304,6 +304,8 @@ pub struct GemEditsSession {
     /// Explicit legacy `Mask=` selects gem-attribute matching.
     match_attributes_only: bool,
     pub style_name: Option<String>,
+    pub style_category: String,
+    pub style_description: String,
     /// Styles from the selected native OM9 store, for graphical selection.
     pub style_choices: Vec<GemStyle>,
     pub style_path: PathBuf,
@@ -513,6 +515,8 @@ pub fn open(controller: &Controller, tool: GemEditsTool) -> Result<GemEditsSessi
         mask: MatchMask::ALL,
         match_attributes_only: false,
         style_name: None,
+        style_category: String::new(),
+        style_description: String::new(),
         style_choices: Vec::new(),
         style_path,
         style_path_selected: false,
@@ -718,6 +722,14 @@ fn save_style_snapshot(controller: &Controller, session: &mut GemEditsSession,
     let source = *session.targets.first().ok_or(Error::Missing("gem style source"))?;
     session.setting_sources.push(controller.document().stamp(source)?);
     let mut style = GemStyle::from_record(name, record);
+    let cat = session.style_category.trim();
+    if !cat.is_empty() {
+        style.category = Some(cat.to_owned());
+    }
+    let desc = session.style_description.trim();
+    if !desc.is_empty() {
+        style.description = Some(desc.to_owned());
+    }
     let Some(key) = session.selected_settings.iter().next() else { return Ok(style) };
     if session.selected_settings.len() != 1 { return Err(Error::Invalid("select one setting style")); }
     let choices = linked_setting_styles(controller, record.gem_id)?;
@@ -2743,6 +2755,7 @@ pub fn prompt(session: &GemEditsSession) -> String {
             Some(GemControlPick::Culet) => return "Gem Control: select a point or curve for Culet: ".to_owned(),
             Some(GemControlPick::North) => return "Gem Control: select a point or curve for North: ".to_owned(),
             None if !session.control_frames.is_empty() => return format!("Gem Control: {} in preview, Z=Flip Culet, X=Flip North, Enter=Apply, Esc=Cancel: ", session.control_frames.len()),
+            None if session.plans.is_empty() && !session.targets.is_empty() => return format!("Gem Control: {} gem(s) selected — pick Culet/North object (Z=Culet, X=North, Esc=Cancel): ", session.targets.len()),
             None => {}
         }
     }
@@ -2751,6 +2764,9 @@ pub fn prompt(session: &GemEditsSession) -> String {
     }
     if matches!(session.tool, GemEditsTool::SaveStyle | GemEditsTool::LoadStyle) && session.targets.is_empty() {
         return format!("{}: select a gem in the viewport, Esc=Cancel: ", session.tool.title());
+    }
+    if session.tool == GemEditsTool::LoadStyle && session.preview_count() == 0 {
+        return format!("Load Gem Style: {} gem(s) selected — choose a style or Name= File= (Enter=Apply, Esc=Cancel): ", session.targets.len());
     }
     if session.tool == GemEditsTool::Match {
         match session.match_stage {
@@ -2864,6 +2880,12 @@ pub fn option(controller: &Controller, session: &mut GemEditsSession, text: &str
             session.style_name = Some(value.to_owned());
             session.builtin_setting_style = None;
         }
+        "category" => {
+            session.style_category = value.to_owned();
+        }
+        "description" => {
+            session.style_description = value.to_owned();
+        }
         "file" => {
             if value.is_empty() {
                 return Err(Error::Invalid("gem report file"));
@@ -2908,6 +2930,7 @@ fn option_used(tool: GemEditsTool, key: &str) -> bool {
         | "material" | "color" | "colour" | "label" => tool == GemEditsTool::Control,
         "mask" => tool == GemEditsTool::Match,
         "feature" => tool == GemEditsTool::SaveStyle,
+        "category" | "description" => tool == GemEditsTool::SaveStyle,
         "name" => matches!(tool, GemEditsTool::SaveStyle | GemEditsTool::LoadStyle),
         "file" => matches!(
             tool,
@@ -4234,6 +4257,94 @@ impl Controller {
     /// Recalculate the original map scope after document edits.
     pub fn gem_map_refresh(&mut self) -> Result<()> {
         self.refresh_gem_report(GemEditsTool::Map)
+    }
+
+    /// Create a color-coded 2D Gem Map layout diagram in the document (one Undo transaction).
+    ///
+    /// Projects each mapped stone's girdle outline onto Z = 0, colored by size/shape group.
+    pub fn gem_map_create_layout(&mut self) -> Result<usize> {
+        const PALETTE: [[u8; 4]; 8] = [
+            [70, 180, 255, 255],
+            [255, 195, 75, 255],
+            [115, 225, 145, 255],
+            [245, 120, 155, 255],
+            [190, 140, 255, 255],
+            [255, 145, 85, 255],
+            [95, 225, 225, 255],
+            [225, 225, 120, 255],
+        ];
+        let session = self
+            .gem_edits
+            .as_ref()
+            .filter(|s| s.tool == GemEditsTool::Map)
+            .ok_or(Error::Missing("gem map session"))?
+            .clone();
+        if !session.report_is_current(self.document()) {
+            return Err(Error::Stale("gem map; update first"));
+        }
+        if session.map_rows.is_empty() {
+            return Err(Error::Missing("no gems in map"));
+        }
+        let layer = self.document().current_layer;
+        self.ensure_layer_writable(layer)?;
+        let mut group_color: std::collections::BTreeMap<String, [u8; 4]> =
+            std::collections::BTreeMap::new();
+        let document = self.document;
+        let mut mutations = Vec::new();
+        for (index, row) in session.map_rows.iter().enumerate() {
+            let key = format!(
+                "{}|{}|{:.2}x{:.2}",
+                row.shape.label(), row.cut.label(), row.length_mm, row.width_mm
+            );
+            let next_idx = group_color.len();
+            let color = *group_color
+                .entry(key)
+                .or_insert_with(|| PALETTE[next_idx % PALETTE.len()]);
+            let mut pts: Vec<[f64; 3]> = if let Some(spec) = session.map_specs.get(index)
+                && let Ok(outline) = om9_core::gem::girdle_outline(spec)
+            {
+                outline
+                    .into_iter()
+                    .map(|p| [row.point[0] + p[0], row.point[1] + p[1], 0.0])
+                    .collect()
+            } else {
+                let rx = (row.length_mm * 0.5).max(0.2);
+                let ry = (row.width_mm * 0.5).max(0.2);
+                (0..24)
+                    .map(|i| {
+                        let a = std::f64::consts::TAU * i as f64 / 24.0;
+                        [
+                            row.point[0] + rx * a.cos(),
+                            row.point[1] + ry * a.sin(),
+                            0.0,
+                        ]
+                    })
+                    .collect()
+            };
+            if pts.len() < 3 {
+                continue;
+            }
+            if let Some(&first) = pts.first() {
+                pts.push(first);
+            }
+            let curve = om9_core::curve_build::polyline(&pts)?;
+            let mut entity = Entity::new(
+                format!(
+                    "Gem Map #{} · {} {:.2}x{:.2} mm",
+                    row.number, row.shape.label(), row.length_mm, row.width_mm
+                ),
+                Geometry::Curve(curve),
+                layer,
+            );
+            entity.attributes.color = Some(color);
+            mutations.push(Mutation::Insert { document, entity });
+        }
+        let created = mutations.len();
+        if created == 0 {
+            return Err(Error::Missing("gem map layout curves"));
+        }
+        self.commit_gem("Create Gem Map Layout", mutations)?;
+        Ok(created)
     }
 
     fn refresh_gem_report(&mut self, tool: GemEditsTool) -> Result<()> {

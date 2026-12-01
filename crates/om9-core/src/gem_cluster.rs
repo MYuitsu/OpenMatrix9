@@ -219,6 +219,9 @@ pub struct HaloParams {
     pub even: bool,
     /// The halo follows the center silhouette. Off allows the accent shape override.
     pub match_shape: bool,
+    /// Build the halo under-rail channel and shared accent prongs alongside the stones.
+    #[serde(default)]
+    pub build_metal: bool,
 }
 
 impl HaloParams {
@@ -250,6 +253,7 @@ impl HaloParams {
             fix_position: false,
             even: true,
             match_shape: true,
+            build_metal: true,
         };
         params.validate()?;
         Ok(params)
@@ -487,6 +491,19 @@ impl ClusterStart {
     }
 }
 
+fn default_cluster_bezel_wall() -> f64 {
+    0.55
+}
+fn default_cluster_bezel_height() -> f64 {
+    1.5
+}
+fn default_cluster_prong_diameter() -> f64 {
+    0.75
+}
+fn default_cluster_prong_height() -> f64 {
+    1.6
+}
+
 /// Parameters of the Cluster Builder (`OM9-L3-04-11-002`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -496,7 +513,7 @@ pub struct ClusterParams {
     pub xy_offset_mm: f64,
     /// Distance between the center stone and the accent stones on Z, in mm; positive is down.
     pub z_offset_mm: f64,
-    /// Spin of every accent about its own table axis, in degrees.
+    /// Outward radial tilt of every accent table, in degrees.
     pub degree_deg: f64,
     /// Explicit accent count per ring; `None` derives the maximum.
     pub count: Option<usize>,
@@ -505,6 +522,24 @@ pub struct ClusterParams {
     pub rings: u32,
     /// Radial gap between two rings, in mm.
     pub ring_spacing_mm: f64,
+    /// Step 2: generate under-bezel seats beneath center and accent stones.
+    #[serde(default)]
+    pub build_under_bezels: bool,
+    /// Step 2: wall thickness of each under-bezel ring, in mm.
+    #[serde(default = "default_cluster_bezel_wall")]
+    pub bezel_wall_mm: f64,
+    /// Step 2: height of each under-bezel ring, in mm.
+    #[serde(default = "default_cluster_bezel_height")]
+    pub bezel_height_mm: f64,
+    /// Step 3: generate prong work for center and accent stones.
+    #[serde(default)]
+    pub build_prongs: bool,
+    /// Step 3: diameter of generated cluster prongs, in mm.
+    #[serde(default = "default_cluster_prong_diameter")]
+    pub prong_diameter_mm: f64,
+    /// Step 3: total height of generated cluster prongs, in mm.
+    #[serde(default = "default_cluster_prong_height")]
+    pub prong_height_mm: f64,
 }
 
 impl ClusterParams {
@@ -519,6 +554,12 @@ impl ClusterParams {
             start: ClusterStart::Bottom,
             rings: 1,
             ring_spacing_mm,
+            build_under_bezels: false,
+            bezel_wall_mm: default_cluster_bezel_wall(),
+            bezel_height_mm: default_cluster_bezel_height(),
+            build_prongs: false,
+            prong_diameter_mm: default_cluster_prong_diameter(),
+            prong_height_mm: default_cluster_prong_height(),
         };
         params.validate()?;
         Ok(params)
@@ -532,6 +573,10 @@ impl ClusterParams {
             return Err(Error::Invalid("cluster ring count"));
         }
         in_range(self.ring_spacing_mm, 0.0, 100.0, "cluster ring spacing")?;
+        in_range(self.bezel_wall_mm, 0.1, 10.0, "cluster bezel wall")?;
+        in_range(self.bezel_height_mm, 0.2, 20.0, "cluster bezel height")?;
+        in_range(self.prong_diameter_mm, 0.15, 6.0, "cluster prong diameter")?;
+        in_range(self.prong_height_mm, 0.3, 15.0, "cluster prong height")?;
         if self.rings > 1 && self.ring_spacing_mm <= 1.0e-9 {
             return Err(Error::Invalid("cluster second ring spacing"));
         }
@@ -606,14 +651,20 @@ pub fn cluster_layout(center: &GemInstance, params: &ClusterParams) -> Result<Cl
                 -params.z_offset_mm,
             ];
             let position = map_local(origin, basis, local);
+            let outward = unit(
+                map_local([0.0, 0.0, 0.0], basis, [angle.cos(), angle.sin(), 0.0]),
+                "cluster radial",
+            )?;
             let tangent = unit(
                 map_local([0.0, 0.0, 0.0], basis, [-angle.sin(), angle.cos(), 0.0]),
                 "cluster tangent",
             )?;
-            let (x0, y0, z) = frame_from(table, tangent)?;
-            let spin = params.degree_deg;
-            let x = rotate_about(z, x0, spin);
-            let y = rotate_about(z, y0, spin);
+            let (sin_tilt, cos_tilt) = params.degree_deg.to_radians().sin_cos();
+            let tilted_up = unit(
+                add(mul(outward, sin_tilt), mul(table, cos_tilt)),
+                "cluster accent axis",
+            )?;
+            let (x, y, z) = frame_from(tilted_up, tangent)?;
             let transform = frame_transform(position, x, y, z)?;
             if let Some(previous) = previous {
                 let gap = norm(sub(position, previous)) - params.accent.length_mm;
@@ -737,9 +788,6 @@ impl ChannelParams {
         in_range(self.taper, 0.05, 1.0, "channel taper")?;
         in_range(self.point_a, 0.0, 1.0, "channel point a")?;
         in_range(self.point_b, 0.0, 1.0, "channel point b")?;
-        if self.point_b <= self.point_a {
-            return Err(Error::Invalid("channel range"));
-        }
         Ok(())
     }
 }
@@ -885,6 +933,9 @@ pub fn baguette_channel(
     limits: &Limits,
 ) -> Result<ChannelLayout> {
     params.validate()?;
+    if params.point_b <= params.point_a {
+        return Err(Error::Invalid("channel range"));
+    }
     let (total_a, start_a, end_a) = curve_span(a, params.point_a, params.point_b, limits)?;
     let (total_b, start_b, end_b) = curve_span(b, params.point_a, params.point_b, limits)?;
     let usable = (end_a - start_a).min(end_b - start_b);
@@ -917,9 +968,10 @@ pub fn baguette_channel(
 
 /// One manually placed tapered baguette between two curves (`OM9-L3-04-11-004`).
 ///
-/// Point A and Point B are independent fractions along the two walls, so the two ends can be
-/// moved one at a time. The length is measured between them along the first wall and the two
-/// widths are the local wall gaps, which is what makes the baguette tapered and bent.
+/// Point A lies on curve `a` and Point B lies on curve `b` as independent arc-length fractions,
+/// so the baguette bridges directly across the two curves from `pa` to `pb`. Its length is the
+/// span `|pb - pa|`, its bottom width sits at `pa` (`params.section.width_mm`) and its top width
+/// sits at `pb` (`width_bottom * params.taper`, or equal when `params.straight`).
 pub fn tapered_baguette(
     a: &Curve,
     b: &Curve,
@@ -927,50 +979,62 @@ pub fn tapered_baguette(
     limits: &Limits,
 ) -> Result<ChannelGem> {
     params.validate()?;
-    let length = curve_ops::length_between(a, params.point_a, params.point_b, limits)?;
+    let total_a = curve_ops::arc_length(a, limits)?;
+    let total_b = curve_ops::arc_length(b, limits)?;
+    if !total_a.is_finite() || total_a <= 1.0e-9 || !total_b.is_finite() || total_b <= 1.0e-9 {
+        return Err(Error::Invalid("channel curve length"));
+    }
+    let fa = curve_ops::parameter_at_length(a, total_a * params.point_a, limits)?;
+    let fb = curve_ops::parameter_at_length(b, total_b * params.point_b, limits)?;
+    let pa = curve_ops::point_at(a, fa, limits)?;
+    let pb = curve_ops::point_at(b, fb, limits)?;
+    let ta = curve_ops::tangent_at(a, fa, limits)?;
+    let tb = curve_ops::tangent_at(b, fb, limits)?;
+    let span = sub(pb, pa);
+    let length = norm(span);
     if !length.is_finite() || length <= 1.0e-9 {
         return Err(Error::Invalid("tapered baguette length"));
     }
-    let (pa_a, pb_a, _, _, gap_a) = channel_point(a, b, params.point_a, limits)?;
-    let (pa_b, pb_b, _, _, gap_b) = channel_point(a, b, params.point_b, limits)?;
-    let middle = params.point_a + (params.point_b - params.point_a) * 0.5;
-    let (pa, pb, ta, tb, _) = channel_point(a, b, middle, limits)?;
     let center = mul(add(pa, pb), 0.5);
-    let tangent = unit(add(ta, tb), "tapered baguette direction")?;
-    let mut across = unit(sub(pb, pa), "tapered baguette wall direction")?;
-    if params.flip {
-        across = mul(across, -1.0);
+    let x = unit(span, "tapered baguette span")?;
+    let raw_tangent = add(ta, tb);
+    let hint = if norm(raw_tangent) > 1.0e-9 {
+        raw_tangent
+    } else if norm(ta) > 1.0e-9 {
+        ta
+    } else {
+        [0.0, 1.0, 0.0]
+    };
+    let mut z = cross(x, hint);
+    if norm(z) <= 1.0e-9 {
+        let fallback = if x[2].abs() < 0.9 {
+            [0.0, 0.0, 1.0]
+        } else {
+            [0.0, 1.0, 0.0]
+        };
+        z = cross(x, fallback);
     }
-    let mut x = tangent;
-    let y = across;
-    let mut z = unit(cross(x, y), "tapered baguette normal")?;
+    let mut z = unit(z, "tapered baguette normal")?;
     if z[2] < 0.0 {
-        x = mul(x, -1.0);
-        z = unit(cross(x, y), "tapered baguette normal")?;
+        z = mul(z, -1.0);
     }
-    let _ = (pa_a, pb_a, pa_b, pb_b);
-    let (width_start, width_end) = if params.flip {
-        (gap_b, gap_a)
+    if params.flip {
+        z = mul(z, -1.0);
+    }
+    let y = unit(cross(z, x), "tapered baguette width axis")?;
+    let width_bottom = params.section.width_mm;
+    let width_top = if params.straight {
+        width_bottom
     } else {
-        (gap_a, gap_b)
+        width_bottom * params.taper
     };
-    let width_start = if params.straight {
-        params.section.width_mm
-    } else {
-        width_start
-    };
-    let width_end = if params.straight {
-        params.section.width_mm
-    } else {
-        width_end
-    };
-    let spec = if params.straight {
+    let spec = if params.straight || (width_top - width_bottom).abs() <= 1.0e-6 {
         params
             .section
             .clone()
-            .set_girdle_mm(length, params.section.width_mm)?
+            .set_girdle_mm(length, width_bottom)?
     } else {
-        tapered_spec(&params.section, length, width_start, width_end)?
+        tapered_spec(&params.section, length, width_bottom, width_top)?
     };
     let table_z = params.section.girdle_mm * 0.5 + params.section.crown_height_mm;
     let origin = if params.gem_top {
@@ -985,25 +1049,169 @@ pub fn tapered_baguette(
             placement: transform,
             label: format!("Tapered {}", params.section.shape.label()),
         },
-        gap_mm: gap_a.max(gap_b),
-        station: middle,
+        gap_mm: length,
+        station: 0.5 * (params.point_a + params.point_b),
         length_mm: length,
     })
 }
 
 /// Lay stones that touch both bounding curves (`OM9-L3-04-11-005`).
 ///
-/// This is the same geometric construction as [`baguette_channel`]; the difference is the
-/// section (any cut) and that the stone width follows the wall gap so the stone always touches
-/// both walls. `Mode=Spacing/Shape` is represented by `auto_spacing`: on, the last stone ends at
-/// the end of the walls; off, the requested spacing is honoured exactly.
+/// For round stones following the wall gap (`!params.straight`), each stone's diameter equals the
+/// local wall gap and the step to the next stone advances by `0.5 * d_i + spacing + 0.5 * d_{i+1}`
+/// along the centerline so graduated stones never overlap on converging or diverging walls.
+/// `Mode=Spacing/Shape` is represented by `auto_spacing`: on (`Shape`), residual slack is
+/// distributed across gaps so the last stone ends at the end of the walls; off (`Spacing`), the
+/// requested spacing is honoured exactly.
 pub fn gems_between_curves(
     a: &Curve,
     b: &Curve,
     params: &ChannelParams,
     limits: &Limits,
 ) -> Result<ChannelLayout> {
-    baguette_channel(a, b, params, limits)
+    params.validate()?;
+    if params.point_b <= params.point_a {
+        return Err(Error::Invalid("channel range"));
+    }
+    if params.straight || !params.section.shape.is_round() {
+        return baguette_channel(a, b, params, limits);
+    }
+    const SAMPLES: usize = 128;
+    let mut fracs = Vec::with_capacity(SAMPLES + 1);
+    let mut gaps = Vec::with_capacity(SAMPLES + 1);
+    let mut arcs = Vec::with_capacity(SAMPLES + 1);
+    let mut prev_center: Option<Point3> = None;
+    let mut accum = 0.0;
+    for step in 0..=SAMPLES {
+        let f = params.point_a + (params.point_b - params.point_a) * step as f64 / SAMPLES as f64;
+        let (pa, pb, _, _, gap) = channel_point(a, b, f, limits)?;
+        let center = mul(add(pa, pb), 0.5);
+        if let Some(prev) = prev_center {
+            accum += norm(sub(center, prev));
+        }
+        prev_center = Some(center);
+        fracs.push(f);
+        gaps.push(gap);
+        arcs.push(accum);
+    }
+    let total = accum;
+    if !total.is_finite() || total <= 1.0e-9 {
+        return Err(Error::Invalid("channel curve length"));
+    }
+    let sample_at = |s: f64| -> (f64, f64) {
+        let s = s.clamp(0.0, total);
+        let idx = arcs.partition_point(|&v| v < s);
+        if idx == 0 {
+            return (fracs[0], gaps[0]);
+        }
+        if idx >= arcs.len() {
+            return (*fracs.last().unwrap(), *gaps.last().unwrap());
+        }
+        let s0 = arcs[idx - 1];
+        let s1 = arcs[idx];
+        let t = if s1 - s0 > 1.0e-12 {
+            (s - s0) / (s1 - s0)
+        } else {
+            0.0
+        };
+        (
+            fracs[idx - 1] + (fracs[idx] - fracs[idx - 1]) * t,
+            gaps[idx - 1] + (gaps[idx] - gaps[idx - 1]) * t,
+        )
+    };
+    let step_stations = |spacing: f64, limit: Option<usize>| -> Result<Vec<(f64, f64, f64)>> {
+        let mut s0 = if params.middle {
+            0.0
+        } else {
+            let mut s = 0.5 * sample_at(0.0).1;
+            for _ in 0..6 {
+                s = (0.5 * sample_at(s).1).clamp(0.0, total);
+            }
+            s
+        };
+        let (f0, d0) = sample_at(s0);
+        if !params.middle && s0 + 0.5 * d0 > total + 1.0e-6 {
+            return Err(Error::Invalid("channel is shorter than one stone"));
+        }
+        if s0 > total + 1.0e-6 {
+            return Err(Error::Invalid("channel is shorter than one stone"));
+        }
+        s0 = s0.clamp(0.0, total);
+        let mut out = vec![(s0, f0, d0)];
+        loop {
+            if let Some(max_count) = limit
+                && out.len() >= max_count
+            {
+                break;
+            }
+            let (s_curr, _, d_curr) = *out.last().unwrap();
+            let mut s_next = s_curr + d_curr + spacing;
+            for _ in 0..6 {
+                let d_est = sample_at(s_next.min(total)).1;
+                s_next = s_curr + 0.5 * d_curr + spacing + 0.5 * d_est;
+            }
+            if s_next <= s_curr + 1.0e-9 {
+                break;
+            }
+            let (f_next, d_next) = sample_at(s_next);
+            if limit.is_none() && s_next + 0.5 * d_next > total + 1.0e-6 {
+                break;
+            }
+            if s_next > total + 1.0e-6 {
+                break;
+            }
+            if out.len() >= MAX_ACCENTS {
+                return Err(Error::Budget("channel stone count"));
+            }
+            out.push((s_next, f_next, d_next));
+        }
+        Ok(out)
+    };
+    let mut stations = step_stations(params.spacing_mm, None)?;
+    if params.auto_spacing && stations.len() > 1 {
+        let count = stations.len();
+        let (s_last, _, d_last) = *stations.last().unwrap();
+        let slack = total - (s_last + 0.5 * d_last);
+        if slack > 1.0e-6 {
+            let mut lo = params.spacing_mm;
+            let mut hi = params.spacing_mm + (slack / (count - 1) as f64) * 2.0 + 1.0;
+            for _ in 0..18 {
+                let mid = 0.5 * (lo + hi);
+                let trial = step_stations(mid, Some(count))?;
+                let end_edge = if trial.len() < count {
+                    total + 1.0
+                } else {
+                    let (sl, _, dl) = *trial.last().unwrap();
+                    sl + 0.5 * dl
+                };
+                if end_edge > total {
+                    hi = mid;
+                } else {
+                    lo = mid;
+                }
+            }
+            let adjusted = step_stations(lo, Some(count))?;
+            if adjusted.len() == count {
+                stations = adjusted;
+            }
+        }
+    }
+    let mut gems = Vec::with_capacity(stations.len());
+    let mut min_gap = f64::INFINITY;
+    let mut max_gap = f64::NEG_INFINITY;
+    for (_, fraction, diameter) in stations {
+        let gem = channel_gem(params, fraction, a, b, diameter, limits)?;
+        min_gap = min_gap.min(gem.gap_mm);
+        max_gap = max_gap.max(gem.gap_mm);
+        gems.push(gem);
+    }
+    Ok(ChannelLayout {
+        params: params.clone(),
+        gems,
+        total_length_mm: total,
+        min_gap_mm: if min_gap.is_finite() { min_gap } else { 0.0 },
+        max_gap_mm: if max_gap.is_finite() { max_gap } else { 0.0 },
+    })
 }
 
 /* ------------------------------- orient to gem ---------------------------- */
@@ -1108,6 +1316,9 @@ pub struct ClusterFeature {
     pub curves: [Option<ObjectId>; 2],
     /// Ordered child gem ids, one per accent instance.
     pub accents: Vec<GemId>,
+    /// Optional generated metal entities (halo rail/prongs, cluster under-bezels/prongs).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub metal_objects: Vec<ObjectId>,
     pub kind: ClusterKind,
     /// Distinguishes the three channel commands that share the same parameters.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1121,6 +1332,7 @@ impl ClusterFeature {
             center,
             curves,
             accents: Vec::new(),
+            metal_objects: Vec::new(),
             kind,
             channel_builder: None,
         }
@@ -1170,6 +1382,262 @@ impl ClusterFeature {
             return Err(Error::Invalid("cluster feature extension version"));
         }
         Self::from_json(&extension.payload)
+    }
+}
+
+/* ------------------------- halo / cluster metalwork ----------------------- */
+
+fn append_mesh(target: &mut crate::geometry::Mesh, piece: &crate::geometry::Mesh) {
+    let base = target.vertices.len() as u32;
+    target.vertices.extend_from_slice(&piece.vertices);
+    for face in &piece.faces {
+        target
+            .faces
+            .push(face.iter().map(|&idx| idx + base).collect());
+    }
+}
+
+/// Build a closed domed prong along local +Z from `z_bottom` to `z_top`, transformed into `frame`.
+fn build_domed_prong(
+    position: Point3,
+    axis: Point3,
+    z_bottom: f64,
+    z_top: f64,
+    base_radius: f64,
+    top_radius: f64,
+    dome: f64,
+) -> Result<crate::geometry::Mesh> {
+    let base_r = base_radius.max(0.08);
+    let top_r = top_radius.max(0.08);
+    let cap = (dome.clamp(0.0, 1.0) * top_r).min((z_top - z_bottom) * 0.45);
+    let shoulder = (z_top - cap).max(z_bottom + 0.05);
+    let mut profile = vec![(0.0, z_bottom), (base_r, z_bottom), (top_r, shoulder)];
+    if cap > 1.0e-5 {
+        for step in 1..=5 {
+            let a = std::f64::consts::FRAC_PI_2 * step as f64 / 5.0;
+            profile.push((top_r * a.cos(), shoulder + cap * a.sin()));
+        }
+    } else {
+        profile.push((0.0, z_top));
+    }
+    let mut mesh = crate::settings::revolve_profile(&profile, 16)?;
+    let frame = crate::settings::Frame::from_axis(position, axis, [1.0, 0.0, 0.0])?;
+    for v in &mut mesh.vertices {
+        *v = frame.point(*v)?;
+    }
+    Ok(mesh)
+}
+
+/// Build a closed hollow rectangular-section elliptical ring in the center stone's local frame.
+fn build_closed_ring_tube(
+    origin: Point3,
+    basis: [Point3; 3],
+    inner_semi: [f64; 2],
+    outer_semi: [f64; 2],
+    z_bottom: f64,
+    z_top: f64,
+    segments: usize,
+) -> Result<crate::geometry::Mesh> {
+    if inner_semi[0] <= 0.05
+        || inner_semi[1] <= 0.05
+        || outer_semi[0] <= inner_semi[0] + 0.02
+        || outer_semi[1] <= inner_semi[1] + 0.02
+        || z_top <= z_bottom + 0.02
+    {
+        return Err(Error::Invalid("halo/cluster metal ring dimensions"));
+    }
+    let mut vertices = Vec::with_capacity(segments * 4);
+    for i in 0..segments {
+        let a = std::f64::consts::TAU * i as f64 / segments as f64;
+        let (s, c) = a.sin_cos();
+        let pts = [
+            [inner_semi[0] * c, inner_semi[1] * s, z_bottom],
+            [outer_semi[0] * c, outer_semi[1] * s, z_bottom],
+            [outer_semi[0] * c, outer_semi[1] * s, z_top],
+            [inner_semi[0] * c, inner_semi[1] * s, z_top],
+        ];
+        for p in pts {
+            vertices.push(map_local(origin, basis, p));
+        }
+    }
+    let mut faces = Vec::with_capacity(segments * 8);
+    for i in 0..segments {
+        let next = (i + 1) % segments;
+        let a = (i * 4) as u32;
+        let b = (next * 4) as u32;
+        for edge in 0..4u32 {
+            let e2 = (edge + 1) % 4;
+            let (v00, v01, v10, v11) = (a + edge, a + e2, b + edge, b + e2);
+            faces.push(vec![v00, v10, v11]);
+            faces.push(vec![v00, v11, v01]);
+        }
+    }
+    Ok(crate::geometry::Mesh {
+        vertices,
+        faces,
+        normals: Vec::new(),
+        colors: Vec::new(),
+        corner_uvs: Vec::new(),
+    })
+}
+
+/// Build closed halo rail and shared accent prong meshes from a computed [`HaloLayout`].
+pub fn halo_metal_meshes(
+    center: &GemInstance,
+    layout: &HaloLayout,
+) -> Result<Vec<(String, crate::geometry::Mesh)>> {
+    let params = &layout.params;
+    if !params.build_metal || layout.accents.is_empty() {
+        return Ok(Vec::new());
+    }
+    let origin = position_of(&center.placement);
+    let basis = center.basis();
+    let half_w = params.accent.width_mm * 0.5;
+    let inner_offset = half_w + params.channel_spacing_mm + params.inner_wall_mm.max(0.15);
+    let outer_offset = half_w + params.channel_spacing_mm + params.outer_wall_mm.max(0.15);
+    let inner_semi = [
+        (layout.radius_mm[0] - inner_offset).max(0.2),
+        (layout.radius_mm[1] - inner_offset).max(0.2),
+    ];
+    let outer_semi = [
+        (layout.radius_mm[0] + outer_offset).max(inner_semi[0] + 0.3),
+        (layout.radius_mm[1] + outer_offset).max(inner_semi[1] + 0.3),
+    ];
+    let z_ref = params.placement_mm + params.height_offset_mm;
+    let z_bottom = z_ref - params.profile_height_mm.max(0.45);
+    let z_top = z_ref + params.channel_wall_height_mm.max(0.12);
+    let rail = build_closed_ring_tube(origin, basis, inner_semi, outer_semi, z_bottom, z_top, 48)?;
+
+    let mut prongs = crate::geometry::Mesh {
+        vertices: Vec::new(),
+        faces: Vec::new(),
+        normals: Vec::new(),
+        colors: Vec::new(),
+        corner_uvs: Vec::new(),
+    };
+    let n = layout.accents.len();
+    let top_r = (params.spacing_mm * 0.45 + params.gem_nudge_mm * 0.25).clamp(0.16, 0.7);
+    let base_r = (top_r * (1.0 + params.prong_taper * 0.35)).clamp(0.12, 1.0);
+    let z_prong_top =
+        params.accent.girdle_mm * 0.5 + params.accent.crown_height_mm + params.prong_height_offset_mm;
+    let z_prong_bottom = -(params.accent.pavilion_depth_mm + params.prong_vertical_mm + 0.35);
+    for i in 0..n {
+        let a = &layout.accents[i];
+        let b = &layout.accents[(i + 1) % n];
+        let pa = position_of(&a.placement);
+        let pb = position_of(&b.placement);
+        let mid = mul(add(pa, pb), 0.5);
+        let avg_up = unit(add(a.basis()[2], b.basis()[2]), "halo prong axis")
+            .unwrap_or_else(|_| a.basis()[2]);
+        let radial = unit(add(a.basis()[0], b.basis()[0]), "halo prong radial")
+            .unwrap_or_else(|_| a.basis()[0]);
+        let spread = (half_w * 0.72 + params.edge_nudge_mm).max(0.15);
+        for sign in [-1.0, 1.0] {
+            let site = add(mid, mul(radial, sign * spread));
+            if let Ok(piece) = build_domed_prong(
+                site,
+                avg_up,
+                z_prong_bottom,
+                z_prong_top,
+                base_r,
+                top_r,
+                params.prong_dome,
+            ) {
+                append_mesh(&mut prongs, &piece);
+            }
+        }
+    }
+    let mut out = vec![("Halo Rail".to_owned(), rail)];
+    if !prongs.faces.is_empty() {
+        out.push(("Halo Prongs".to_owned(), prongs));
+    }
+    Ok(out)
+}
+
+/// Build Cluster Step 2 under-bezel seat rings beneath center and accent stones.
+pub fn cluster_under_bezel_meshes(
+    center: &GemInstance,
+    layout: &ClusterLayout,
+) -> Result<Vec<(String, crate::geometry::Mesh)>> {
+    let params = &layout.params;
+    if !params.build_under_bezels {
+        return Ok(Vec::new());
+    }
+    let mut combined = crate::geometry::Mesh {
+        vertices: Vec::new(),
+        faces: Vec::new(),
+        normals: Vec::new(),
+        colors: Vec::new(),
+        corner_uvs: Vec::new(),
+    };
+    for gem in std::iter::once(center).chain(layout.accents.iter()) {
+        let pos = position_of(&gem.placement);
+        let basis = gem.basis();
+        let rx = gem.spec.length_mm * 0.5;
+        let ry = gem.spec.width_mm * 0.5;
+        let inner = [(rx - 0.14).max(0.15), (ry - 0.14).max(0.15)];
+        let outer = [rx + params.bezel_wall_mm, ry + params.bezel_wall_mm];
+        let z_top = -gem.spec.girdle_mm * 0.5;
+        let z_bottom = z_top - params.bezel_height_mm;
+        if let Ok(ring) = build_closed_ring_tube(pos, basis, inner, outer, z_bottom, z_top, 24) {
+            append_mesh(&mut combined, &ring);
+        }
+    }
+    if combined.faces.is_empty() {
+        Ok(Vec::new())
+    } else {
+        Ok(vec![("Cluster Under Bezels".to_owned(), combined)])
+    }
+}
+
+/// Build Cluster Step 3 prong work around center and accent stones.
+pub fn cluster_prong_meshes(
+    center: &GemInstance,
+    layout: &ClusterLayout,
+) -> Result<Vec<(String, crate::geometry::Mesh)>> {
+    let params = &layout.params;
+    if !params.build_prongs {
+        return Ok(Vec::new());
+    }
+    let mut combined = crate::geometry::Mesh {
+        vertices: Vec::new(),
+        faces: Vec::new(),
+        normals: Vec::new(),
+        colors: Vec::new(),
+        corner_uvs: Vec::new(),
+    };
+    let radius = params.prong_diameter_mm * 0.5;
+    let center_pos = position_of(&center.placement);
+    let center_basis = center.basis();
+    let center_r = center.spec.length_mm.max(center.spec.width_mm) * 0.5 + radius * 0.45;
+    let center_top = center.spec.girdle_mm * 0.5 + center.spec.crown_height_mm + 0.25;
+    let center_bot = center_top - params.prong_height_mm.max(center.spec.depth_mm() * 0.8);
+    for corner in 0..4 {
+        let a = std::f64::consts::FRAC_PI_4 + std::f64::consts::FRAC_PI_2 * corner as f64;
+        let site = map_local(center_pos, center_basis, [center_r * a.cos(), center_r * a.sin(), 0.0]);
+        if let Ok(piece) = build_domed_prong(site, center_basis[2], center_bot, center_top, radius, radius * 0.9, 0.7) {
+            append_mesh(&mut combined, &piece);
+        }
+    }
+    let accent_r = params.accent.length_mm * 0.5 + radius * 0.4;
+    let accent_top = params.accent.girdle_mm * 0.5 + params.accent.crown_height_mm + 0.15;
+    let accent_bot = accent_top - params.prong_height_mm;
+    for gem in &layout.accents {
+        let pos = position_of(&gem.placement);
+        let basis = gem.basis();
+        for angle_deg in [-35.0_f64, 35.0_f64] {
+            let (s, c) = angle_deg.to_radians().sin_cos();
+            let offset = add(mul(basis[0], accent_r * c), mul(basis[1], accent_r * s));
+            let site = add(pos, offset);
+            if let Ok(piece) = build_domed_prong(site, basis[2], accent_bot, accent_top, radius * 0.85, radius * 0.75, 0.7) {
+                append_mesh(&mut combined, &piece);
+            }
+        }
+    }
+    if combined.faces.is_empty() {
+        Ok(Vec::new())
+    } else {
+        Ok(vec![("Cluster Prongs".to_owned(), combined)])
     }
 }
 

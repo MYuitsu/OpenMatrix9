@@ -23,6 +23,27 @@ const CATEGORY_COLORS: [Color32; 12] = [
     Color32::from_rgb(31, 185, 184),  // Render
 ];
 const TOP_MENUS: [&str; 5] = ["File", "View", "Utilities", "Measure", "Custom"];
+fn gem_menu_tooltip(name: &str) -> Option<&'static str> {
+    match name {
+        "BuilderGemProfile" => Some("Gem Profile"),
+        "BuilderHalo" => Some("Halo Builder"),
+        "BuilderCustomGem" => Some("Custom Gem Builder"),
+        "BuilderTaperBagBetweenTwoCurves" => Some("Tapered Baguette Between Two Curves"),
+        "BuilderGemBetweenTwoCurves" => Some("Gems Between 2 Curves"),
+        "BuilderClusterBuilderOld" => Some("Cluster Builder"),
+        "BuilderGemReporter" => Some("Gem Reporter"),
+        "BuilderPaveDialog" => Some("Auto Pavé Builder"),
+        "BuilderPaveBuilder" => Some("Pavé Builder"),
+        "BuilderPaveAzureBuilder" => Some("Pavé Azure Builder"),
+        "BuilderPaveProngBuilder" => Some("Pavé Prong Builder"),
+        "BuilderGemSprings" => Some("Gem Springs"),
+        "OthersSaveStyle" => Some("Save Styles"),
+        "OthersLoadStyle" => Some("Load Styles"),
+        "BuilderPaveSphere" => Some("Pavé Sphere"),
+        "BuilderGemUpdate" => Some("Gem Update"),
+        _ => None,
+    }
+}
 const CATEGORIES: [&str; 12] = [
     "Curve",
     "Surface",
@@ -814,7 +835,12 @@ impl MatrixApp {
         let actual = target.as_ref().map(|t| t.command.clone());
         let feature = actual
             .as_ref()
-            .and_then(|id| self.features.iter().find(|f| &f.id == id).cloned());
+            .and_then(|id| self.features.iter().find(|f| &f.id == id).cloned())
+            .or_else(|| {
+                fallback
+                    .as_deref()
+                    .and_then(|id| self.features.iter().find(|f| f.id == id).cloned())
+            });
         if let (Some(actual), Some(target)) = (actual, target) {
             let enabled = target.enabled;
             let help = if enabled {
@@ -823,11 +849,13 @@ impl MatrixApp {
                 } else {
                     feature
                         .as_ref()
-                        .map_or(
-                            if name == "SolidGVDMultiPipe" {
-                                "Solid Multi Pipe"
-                            } else {
-                                name
+                        .map_or_else(
+                            || {
+                                if name == "SolidGVDMultiPipe" {
+                                    "Solid Multi Pipe"
+                                } else {
+                                    gem_menu_tooltip(name).unwrap_or(name)
+                                }
                             },
                             |f| f.name.as_str(),
                         )

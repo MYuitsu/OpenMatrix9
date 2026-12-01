@@ -72,6 +72,144 @@ impl MatrixApp {
                 );
             }
         }
+        if let Some(session) = self.controller.gem_cluster_session()
+            && !session.metal_previews.is_empty()
+        {
+            let metal_color = egui::Color32::from_rgb(175, 225, 200);
+            let identity = om9_core::geometry::Transform::identity();
+            for (_, mesh) in &session.metal_previews {
+                for [a, b] in
+                    super::gem::gem_preview_segments(mesh, &identity, &view.camera, viewport)
+                {
+                    painter.line_segment([a, b], egui::Stroke::new(0.85, metal_color));
+                }
+            }
+        }
+        if let Some(session) = self.controller.gem_cluster_session()
+            && !session.accents.is_empty()
+        {
+            let total_cts: f64 = session
+                .accents
+                .iter()
+                .map(|g| super::gem::estimate_carats(&g.spec))
+                .sum();
+            let mut lines = Vec::new();
+            match &session.kind {
+                LayoutKind::Halo(params) => {
+                    lines.push(format!(
+                        "Halo · {} accents ({:.2} mm) · {total_cts:.2} Cts",
+                        session.accents.len(),
+                        params.accent.length_mm
+                    ));
+                    lines.push(format!(
+                        "Gap {:.2} mm · Center {:.2} mm · Angle {:.1}°",
+                        params.spacing_mm, params.spacing_from_center_mm, params.angle_deg
+                    ));
+                }
+                LayoutKind::Cluster(params) => {
+                    lines.push(format!(
+                        "Cluster · {} accents ({:.2} mm) · {total_cts:.2} Cts",
+                        session.accents.len(),
+                        params.accent.length_mm
+                    ));
+                    lines.push(format!(
+                        "XY {:.2} · Z {:.2} mm · Degree {:.1}°",
+                        params.xy_offset_mm, params.z_offset_mm, params.degree_deg
+                    ));
+                }
+                LayoutKind::Channel(params) => {
+                    lines.push(format!(
+                        "{} · {} gem(s) · {total_cts:.2} Cts",
+                        session.tool.title(),
+                        session.accents.len()
+                    ));
+                    lines.push(format!("Spacing {:.2} mm", params.spacing_mm));
+                }
+            }
+            super::gem::paint_viewport_hud(ui, rect, &lines);
+        }
+    }
+
+    /// 3D Viewport Control Handles (VCH) for Halo & Cluster builders.
+    pub(super) fn gem_cluster_handles_ui(
+        &mut self,
+        ui: &mut egui::Ui,
+        view_id: om9_scene::workspace::ViewId,
+        view: &om9_scene::workspace::ViewState,
+        viewport: Viewport,
+        rect: egui::Rect,
+    ) {
+        let Some(session) = self.controller.gem_cluster_session().cloned() else {
+            return;
+        };
+        if session.layout_pick || session.accents.is_empty() {
+            return;
+        }
+        let Some(first) = session.accents.first() else {
+            return;
+        };
+        let Ok(origin) = first.placement.point([0.0, 0.0, 0.0]) else {
+            return;
+        };
+        let m = first.placement.0;
+        let radial = [m[0][0], m[1][0], m[2][0]];
+        let tangent = [m[0][1], m[1][1], m[2][1]];
+        let up = [m[0][2], m[1][2], m[2][2]];
+        let project = |point| {
+            view.camera
+                .project(point, viewport)
+                .ok()
+                .flatten()
+                .map(|p| egui::pos2(p.screen[0] as f32, p.screen[1] as f32))
+        };
+        let radius = first.spec.length_mm.max(1.2);
+        let mut option = None;
+        match &session.kind {
+            LayoutKind::Halo(params) => {
+                if let Some(val) = super::gem::count_linear_handle_pub(
+                    ui, view_id, "FromCenter", origin, radial, radius * 0.75,
+                    params.spacing_from_center_mm, 1.0,
+                    egui::Color32::from_rgb(255, 130, 190), &project, rect,
+                ) {
+                    option = Some(val);
+                }
+                if let Some(val) = super::gem::count_linear_handle_pub(
+                    ui, view_id, "Height", origin, up, radius * 0.75,
+                    params.height_offset_mm, 1.0,
+                    egui::Color32::from_rgb(110, 165, 255), &project, rect,
+                ) {
+                    option = Some(val);
+                }
+                if let Some(val) = super::gem::count_angular_handle_pub(
+                    ui, view_id, "Angle", origin, radial, up, radius * 1.4,
+                    params.angle_deg, 0.4, &project, rect,
+                ) {
+                    option = Some(val);
+                }
+                let _ = tangent;
+            }
+            LayoutKind::Cluster(params) => {
+                if let Some(val) = super::gem::count_linear_handle_pub(
+                    ui, view_id, "XY", origin, radial, radius * 0.75,
+                    params.xy_offset_mm, 1.0,
+                    egui::Color32::from_rgb(255, 130, 190), &project, rect,
+                ) {
+                    option = Some(val);
+                }
+                if let Some(val) = super::gem::count_angular_handle_pub(
+                    ui, view_id, "Degree", origin, radial, up, radius * 1.4,
+                    params.degree_deg, 0.4, &project, rect,
+                ) {
+                    option = Some(val);
+                }
+            }
+            LayoutKind::Channel(_) => {}
+        }
+        if let Some(option) = option {
+            let result = self.controller.submit(&option);
+            self.feedback(result);
+            ui.ctx().request_repaint();
+        }
     }
 
     /// The builder window. Apply writes back the edited session first, so the transaction uses
@@ -172,19 +310,27 @@ impl MatrixApp {
                         if session.tool.uses_center() { ui.label("Select the center gem in the viewport."); }
                         else { ui.label(format!("Select curve {} of 2 in the viewport.", session.curves.len() + 1)); }
                     }
-                    match &mut session.kind {
-                    LayoutKind::Halo(params) => {
-                        dirty |= halo_ui(ui, params, session.tool);
-                    }
-                    LayoutKind::Cluster(params) => {
-                        dirty |= cluster_ui(ui, params, session.tool);
-                    }
-                    LayoutKind::Channel(params) => {
-                        dirty |= channel_ui(ui, params, session.tool);
-                    }
-                }}
+                    egui::ScrollArea::vertical()
+                        .id_salt(("gem-cluster-params", session.tool.command()))
+                        .max_height(300.0)
+                        .show(ui, |ui| {
+                            match &mut session.kind {
+                                LayoutKind::Halo(params) => {
+                                    dirty |= halo_ui(ui, params, session.tool);
+                                }
+                                LayoutKind::Cluster(params) => {
+                                    dirty |= cluster_ui(ui, params, &mut session.cluster_step);
+                                }
+                                LayoutKind::Channel(params) => {
+                                    dirty |= channel_ui(ui, params, session.tool);
+                                }
+                            }
+                        });
+                }
                 ui.separator();
-                if session.tool != ClusterTool::Orient { ui.label(session.summary()); }
+                if session.tool != ClusterTool::Orient {
+                    ui.add(egui::Label::new(session.summary()).wrap());
+                }
                 if let Some(error) = &session.status {
                     ui.colored_label(super::theme::TITLE, error);
                 }
@@ -262,36 +408,41 @@ fn accent_ui(ui: &mut egui::Ui, accent: &mut om9_core::gem::GemSpec) -> bool {
     let mut width = accent.width_mm;
     let mut depth = accent.depth_mm();
     let mut girdle = accent.girdle_mm;
-    ui.horizontal(|ui| {
-        ui.label("Accent L");
-        if ui
-            .add(egui::DragValue::new(&mut length).speed(0.05).suffix(" mm"))
-            .changed()
-        {
-            dirty = true;
-        }
-        ui.label("W");
-        if ui
-            .add(egui::DragValue::new(&mut width).speed(0.05).suffix(" mm"))
-            .changed()
-        {
-            dirty = true;
-        }
-        ui.label("Depth");
-        if ui
-            .add(egui::DragValue::new(&mut depth).speed(0.05).suffix(" mm"))
-            .changed()
-        {
-            dirty = true;
-        }
-        ui.label("Girdle");
-        if ui
-            .add(egui::DragValue::new(&mut girdle).speed(0.01).suffix(" mm"))
-            .changed()
-        {
-            dirty = true;
-        }
-    });
+    egui::Grid::new("gem-cluster-accent")
+        .num_columns(4)
+        .spacing([4.0, 4.0])
+        .show(ui, |ui| {
+            ui.label("Accent L");
+            if ui
+                .add(egui::DragValue::new(&mut length).speed(0.05).suffix(" mm"))
+                .changed()
+            {
+                dirty = true;
+            }
+            ui.label("W");
+            if ui
+                .add(egui::DragValue::new(&mut width).speed(0.05).suffix(" mm"))
+                .changed()
+            {
+                dirty = true;
+            }
+            ui.end_row();
+            ui.label("Depth");
+            if ui
+                .add(egui::DragValue::new(&mut depth).speed(0.05).suffix(" mm"))
+                .changed()
+            {
+                dirty = true;
+            }
+            ui.label("Girdle");
+            if ui
+                .add(egui::DragValue::new(&mut girdle).speed(0.01).suffix(" mm"))
+                .changed()
+            {
+                dirty = true;
+            }
+            ui.end_row();
+        });
     if dirty {
         let length = length.max(0.3);
         let width = width.clamp(0.2, length);
@@ -312,6 +463,9 @@ fn halo_ui(
 ) -> bool {
     let mut dirty = accent_ui(ui, &mut params.accent);
     dirty |= ui
+        .checkbox(&mut params.build_metal, "Build halo rail & prongs")
+        .changed();
+    dirty |= ui
         .add(
             egui::Slider::new(&mut params.spacing_mm, 0.0..=3.0)
                 .text("Spacing")
@@ -321,7 +475,7 @@ fn halo_ui(
     dirty |= ui
         .add(
             egui::Slider::new(&mut params.spacing_from_center_mm, 0.0..=5.0)
-                .text("Spacing from center")
+                .text("Center gap")
                 .suffix(" mm"),
         )
         .changed();
@@ -342,7 +496,7 @@ fn halo_ui(
     dirty |= ui
         .add(
             egui::Slider::new(&mut params.height_offset_mm, -3.0..=3.0)
-                .text("Gems height offset")
+                .text("Gem Z offset")
                 .suffix(" mm"),
         )
         .changed();
@@ -391,7 +545,7 @@ fn halo_ui(
     dirty |= ui
         .add(
             egui::Slider::new(&mut params.channel_wall_height_mm, 0.0..=4.0)
-                .text("Channel wall height")
+                .text("Channel wall H")
                 .suffix(" mm"),
         )
         .changed();
@@ -432,7 +586,7 @@ fn halo_ui(
             .changed();
         dirty |= ui
             .add(
-                egui::Slider::new(&mut params.prong_vertical_mm, -3.0..=3.0)
+                egui::Slider::new(&mut params.prong_vertical_mm, 0.0..=3.0)
                     .text("Prong vertical")
                     .suffix(" mm"),
             )
@@ -481,73 +635,127 @@ fn halo_ui(
 fn cluster_ui(
     ui: &mut egui::Ui,
     params: &mut om9_core::gem_cluster::ClusterParams,
-    _tool: ClusterTool,
+    step: &mut crate::session::gem_cluster::ClusterStep,
 ) -> bool {
-    let mut dirty = accent_ui(ui, &mut params.accent);
-    dirty |= ui
-        .add(
-            egui::Slider::new(&mut params.xy_offset_mm, 0.0..=5.0)
-                .text("XY offset")
-                .suffix(" mm"),
-        )
-        .changed();
-    dirty |= ui
-        .add(
-            egui::Slider::new(&mut params.z_offset_mm, -3.0..=3.0)
-                .text("Z offset")
-                .suffix(" mm"),
-        )
-        .changed();
-    dirty |= ui
-        .add(
-            egui::Slider::new(&mut params.degree_deg, -180.0..=180.0)
-                .text("Degree")
-                .suffix("°"),
-        )
-        .changed();
-    dirty |= ui
-        .add(
-            egui::Slider::new(&mut params.ring_spacing_mm, 0.0..=3.0)
-                .text("Ring spacing")
-                .suffix(" mm"),
-        )
-        .changed();
+    use crate::session::gem_cluster::ClusterStep;
+    let mut dirty = false;
     ui.horizontal(|ui| {
-        ui.label("Start");
-        for (label, start) in [
-            ("Bottom", ClusterStart::Bottom),
-            ("Top", ClusterStart::Top),
-            ("Left", ClusterStart::Left),
-            ("Right", ClusterStart::Right),
-        ] {
-            if ui.selectable_label(params.start == start, label).clicked() {
-                params.start = start;
-                dirty = true;
-            }
-        }
+        ui.selectable_value(step, ClusterStep::Gems, "1. Gems");
+        ui.selectable_value(step, ClusterStep::UnderBezels, "2. Bezels");
+        ui.selectable_value(step, ClusterStep::Prongs, "3. Prongs");
     });
-    ui.horizontal(|ui| {
-        ui.label("Rings");
-        if ui
-            .add(egui::DragValue::new(&mut params.rings).range(1..=2))
-            .changed()
-        {
-            dirty = true;
+    ui.separator();
+    match *step {
+        ClusterStep::Gems => {
+            dirty |= accent_ui(ui, &mut params.accent);
+            dirty |= ui
+                .add(
+                    egui::Slider::new(&mut params.xy_offset_mm, 0.0..=5.0)
+                        .text("XY offset")
+                        .suffix(" mm"),
+                )
+                .changed();
+            dirty |= ui
+                .add(
+                    egui::Slider::new(&mut params.z_offset_mm, -3.0..=3.0)
+                        .text("Z offset")
+                        .suffix(" mm"),
+                )
+                .changed();
+            dirty |= ui
+                .add(
+                    egui::Slider::new(&mut params.degree_deg, -180.0..=180.0)
+                        .text("Degree")
+                        .suffix("°"),
+                )
+                .changed();
+            dirty |= ui
+                .add(
+                    egui::Slider::new(&mut params.ring_spacing_mm, 0.0..=3.0)
+                        .text("Ring spacing")
+                        .suffix(" mm"),
+                )
+                .changed();
+            ui.horizontal(|ui| {
+                ui.label("Start");
+                for (label, start) in [
+                    ("Bottom", ClusterStart::Bottom),
+                    ("Top", ClusterStart::Top),
+                    ("Left", ClusterStart::Left),
+                    ("Right", ClusterStart::Right),
+                ] {
+                    if ui.selectable_label(params.start == start, label).clicked() {
+                        params.start = start;
+                        dirty = true;
+                    }
+                }
+            });
+            ui.horizontal(|ui| {
+                ui.label("Rings");
+                if ui
+                    .add(egui::DragValue::new(&mut params.rings).range(1..=2))
+                    .changed()
+                {
+                    dirty = true;
+                }
+            });
+            ui.horizontal(|ui| {
+                ui.label("Count");
+                let mut explicit = params.count.is_some();
+                if ui.checkbox(&mut explicit, "explicit").changed() {
+                    params.count = explicit.then_some(12);
+                    dirty = true;
+                }
+                if let Some(count) = &mut params.count
+                    && ui.add(egui::DragValue::new(count).range(3..=120)).changed()
+                {
+                    dirty = true;
+                }
+            });
         }
-    });
-    ui.horizontal(|ui| {
-        ui.label("Count");
-        let mut explicit = params.count.is_some();
-        if ui.checkbox(&mut explicit, "explicit").changed() {
-            params.count = explicit.then_some(12);
-            dirty = true;
+        ClusterStep::UnderBezels => {
+            dirty |= ui
+                .checkbox(&mut params.build_under_bezels, "Build under bezels")
+                .changed();
+            ui.add_enabled_ui(params.build_under_bezels, |ui| {
+                dirty |= ui
+                    .add(
+                        egui::Slider::new(&mut params.bezel_wall_mm, 0.2..=2.5)
+                            .text("Wall thickness")
+                            .suffix(" mm"),
+                    )
+                    .changed();
+                dirty |= ui
+                    .add(
+                        egui::Slider::new(&mut params.bezel_height_mm, 0.5..=6.0)
+                            .text("Bezel height")
+                            .suffix(" mm"),
+                    )
+                    .changed();
+            });
         }
-        if let Some(count) = &mut params.count
-            && ui.add(egui::DragValue::new(count).range(3..=120)).changed()
-        {
-            dirty = true;
+        ClusterStep::Prongs => {
+            dirty |= ui
+                .checkbox(&mut params.build_prongs, "Build cluster prongs")
+                .changed();
+            ui.add_enabled_ui(params.build_prongs, |ui| {
+                dirty |= ui
+                    .add(
+                        egui::Slider::new(&mut params.prong_diameter_mm, 0.3..=2.5)
+                            .text("Prong diameter")
+                            .suffix(" mm"),
+                    )
+                    .changed();
+                dirty |= ui
+                    .add(
+                        egui::Slider::new(&mut params.prong_height_mm, 0.6..=6.0)
+                            .text("Prong height")
+                            .suffix(" mm"),
+                    )
+                    .changed();
+            });
         }
-    });
+    }
     dirty
 }
 
@@ -556,57 +764,149 @@ fn channel_ui(
     params: &mut om9_core::gem_cluster::ChannelParams,
     tool: ClusterTool,
 ) -> bool {
-    let mut dirty = accent_ui(ui, &mut params.section);
-    dirty |= ui
-        .add(
-            egui::Slider::new(&mut params.spacing_mm, 0.0..=2.0)
-                .text("Spacing")
-                .suffix(" mm"),
-        )
-        .changed();
-    dirty |= ui
-        .add(
-            egui::Slider::new(&mut params.taper, 0.05..=1.0)
-                .text("Taper")
-                .suffix(" ×"),
-        )
-        .changed();
-    dirty |= ui
-        .add(
-            egui::Slider::new(&mut params.banking_deg, 0.0..=90.0)
-                .text("Banking")
-                .suffix("°"),
-        )
-        .changed();
-    if tool == ClusterTool::Tapered {
-        dirty |= ui
-            .add(egui::Slider::new(&mut params.point_a, 0.0..=1.0).text("Point A"))
-            .changed();
-        dirty |= ui
-            .add(egui::Slider::new(&mut params.point_b, 0.0..=1.0).text("Point B"))
-            .changed();
+    let mut dirty = false;
+    match tool {
+        ClusterTool::Tapered => {
+            let mut width_bottom = params.section.width_mm;
+            let mut width_top = (params.section.width_mm * params.taper).max(0.1);
+            let mut depth = params.section.depth_mm();
+            let mut girdle = params.section.girdle_mm;
+            let mut dims_dirty = false;
+            egui::Grid::new("gem-tapered-dims")
+                .num_columns(4)
+                .spacing([4.0, 4.0])
+                .show(ui, |ui| {
+                    ui.label("W bottom");
+                    if ui
+                        .add(
+                            egui::DragValue::new(&mut width_bottom)
+                                .speed(0.05)
+                                .range(0.2..=20.0)
+                                .suffix(" mm"),
+                        )
+                        .changed()
+                    {
+                        dims_dirty = true;
+                    }
+                    ui.label("W top");
+                    if ui
+                        .add(
+                            egui::DragValue::new(&mut width_top)
+                                .speed(0.05)
+                                .range(0.1..=width_bottom.max(0.2))
+                                .suffix(" mm"),
+                        )
+                        .changed()
+                    {
+                        params.taper = (width_top / width_bottom.max(0.2)).clamp(0.05, 1.0);
+                        dirty = true;
+                    }
+                    ui.end_row();
+                    ui.label("Depth");
+                    if ui
+                        .add(egui::DragValue::new(&mut depth).speed(0.05).suffix(" mm"))
+                        .changed()
+                    {
+                        dims_dirty = true;
+                    }
+                    ui.label("Girdle");
+                    if ui
+                        .add(egui::DragValue::new(&mut girdle).speed(0.01).suffix(" mm"))
+                        .changed()
+                    {
+                        dims_dirty = true;
+                    }
+                    ui.end_row();
+                });
+            if dims_dirty {
+                let wb = width_bottom.max(0.2);
+                let len = params.section.length_mm.max(wb);
+                if let Ok(spec) = params.section.clone().set_girdle_mm(len, wb)
+                    && let Ok(spec) = spec.set_girdle_mm_thickness(girdle.max(0.01))
+                    && let Ok(spec) = spec.set_depth_mm(depth.max(girdle + 0.05))
+                {
+                    params.section = spec;
+                }
+                dirty = true;
+            }
+            dirty |= ui
+                .add(egui::Slider::new(&mut params.point_a, 0.0..=1.0).text("Point A"))
+                .changed();
+            dirty |= ui
+                .add(egui::Slider::new(&mut params.point_b, 0.0..=1.0).text("Point B"))
+                .changed();
+            ui.horizontal(|ui| {
+                if ui.checkbox(&mut params.flip, "Flip").changed() {
+                    dirty = true;
+                }
+                if ui.checkbox(&mut params.straight, "Straight").changed() {
+                    dirty = true;
+                }
+            });
+        }
+        ClusterTool::Between => {
+            dirty |= ui
+                .add(
+                    egui::Slider::new(&mut params.spacing_mm, 0.0..=2.0)
+                        .text("Spacing")
+                        .suffix(" mm"),
+                )
+                .changed();
+            ui.horizontal(|ui| {
+                ui.label("Mode");
+                if ui.selectable_label(!params.auto_spacing, "Spacing").clicked() {
+                    params.auto_spacing = false;
+                    dirty = true;
+                }
+                if ui.selectable_label(params.auto_spacing, "Shape").clicked() {
+                    params.auto_spacing = true;
+                    dirty = true;
+                }
+            });
+            ui.horizontal(|ui| {
+                if ui.checkbox(&mut params.flip, "Flip").changed() {
+                    dirty = true;
+                }
+                if ui.checkbox(&mut params.gem_top, "Gem top").changed() {
+                    dirty = true;
+                }
+            });
+        }
+        _ => {
+            dirty |= accent_ui(ui, &mut params.section);
+            dirty |= ui
+                .add(
+                    egui::Slider::new(&mut params.spacing_mm, 0.0..=2.0)
+                        .text("Spacing")
+                        .suffix(" mm"),
+                )
+                .changed();
+            dirty |= ui
+                .add(
+                    egui::Slider::new(&mut params.taper, 0.05..=1.0)
+                        .text("Taper")
+                        .suffix(" ×"),
+                )
+                .changed();
+            dirty |= ui
+                .add(
+                    egui::Slider::new(&mut params.banking_deg, 0.0..=90.0)
+                        .text("Banking")
+                        .suffix("°"),
+                )
+                .changed();
+            ui.horizontal(|ui| {
+                if ui.checkbox(&mut params.flip, "Flip").changed() {
+                    dirty = true;
+                }
+                if ui.checkbox(&mut params.middle, "Middle").changed() {
+                    dirty = true;
+                }
+                if ui.checkbox(&mut params.straight, "Straight").changed() {
+                    dirty = true;
+                }
+            });
+        }
     }
-    ui.horizontal(|ui| {
-        if ui.checkbox(&mut params.flip, "Flip").changed() {
-            dirty = true;
-        }
-        if ui.checkbox(&mut params.middle, "Middle").changed() {
-            dirty = true;
-        }
-        if ui.checkbox(&mut params.straight, "Straight").changed() {
-            dirty = true;
-        }
-    });
-    ui.horizontal(|ui| {
-        if ui.checkbox(&mut params.gem_top, "Gem top").changed() {
-            dirty = true;
-        }
-        if ui
-            .checkbox(&mut params.auto_spacing, "Auto spacing")
-            .changed()
-        {
-            dirty = true;
-        }
-    });
     dirty
 }

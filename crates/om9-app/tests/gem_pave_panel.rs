@@ -3012,3 +3012,119 @@ fn sphere_handles_drag_radius_and_count_through_the_shared_builder_route() {
     assert_eq!(params.count, Some(140));
     assert!(session.preview_count() >= before);
 }
+
+#[test]
+fn auto_pave_flip_inverts_normal_and_springs_undo_last_and_reset_restore_stones() {
+    // 1. Auto Pave Flip inverts station surface normals (table <-> culet).
+    let mut document = base_document();
+    let surface = add_surface(&mut document, 12.0);
+    let mut controller = Controller::new(document, Limits::default()).unwrap();
+    controller.select_objects(&[surface]).unwrap();
+    controller
+        .dispatch(PaveTool::Auto.command(), InvocationOrigin::Cmd)
+        .unwrap();
+    let normal_up = controller
+        .gem_pave_session()
+        .unwrap()
+        .layout
+        .as_ref()
+        .unwrap()
+        .stations[0]
+        .normal[2];
+    controller.submit("Flip=On").unwrap();
+    let normal_flipped = controller
+        .gem_pave_session()
+        .unwrap()
+        .layout
+        .as_ref()
+        .unwrap()
+        .stations[0]
+        .normal[2];
+    assert!(
+        (normal_up + normal_flipped).abs() < 1e-6 && normal_up.abs() > 0.99,
+        "expected Flip=On to invert surface normal: {normal_up} vs {normal_flipped}"
+    );
+    controller.gem_pave_cancel();
+
+    // 2. Gem Springs Undo Last reverts interactive move/add/remove, and Reset reverts everything.
+    let mut document = base_document();
+    let surface = add_surface(&mut document, 12.0);
+    let a = add_gem(&mut document, [3.0, 3.0, 0.0]);
+    let b = add_gem(&mut document, [7.0, 3.0, 0.0]);
+    let mut controller = Controller::new(document, Limits::default()).unwrap();
+    controller.select_objects(&[surface, a, b]).unwrap();
+    controller
+        .dispatch(PaveTool::Springs.command(), InvocationOrigin::Cmd)
+        .unwrap();
+    assert!(!controller.gem_pave_session().unwrap().spring_can_undo());
+
+    controller.gem_springs_move_to(a, [4.0, 5.0, 0.0]).unwrap();
+    assert!(controller.gem_pave_session().unwrap().spring_can_undo());
+    let added = controller.gem_springs_add_at([9.0, 9.0, 0.0]).unwrap();
+    assert_eq!(controller.gem_pave_session().unwrap().gems.len(), 3);
+    assert!(controller.gem_pave_session().unwrap().spring_added.contains(&added));
+
+    // Undo Last removes the added stone while keeping the earlier move.
+    controller.gem_springs_undo_last().unwrap();
+    let session = controller.gem_pave_session().unwrap();
+    assert_eq!(session.gems.len(), 2);
+    assert!(!session.spring_added.contains(&added));
+    assert!(session.spring_locked.contains(&a));
+
+    // Remove b, then Reset should restore both initial stones, clear locks/removals, and clear undo stack.
+    controller.gem_springs_remove(b).unwrap();
+    assert_eq!(controller.gem_pave_session().unwrap().gems.len(), 1);
+    controller.submit("Reset").unwrap();
+    let reset = controller.gem_pave_session().unwrap();
+    assert_eq!(reset.gems.len(), 2);
+    assert!(reset.spring_locked.is_empty());
+    assert!(reset.spring_removed.is_empty());
+    assert!(reset.spring_added.is_empty());
+    assert!(!reset.spring_can_undo());
+    let pos_a = reset.springs.as_ref().unwrap()[0]
+        .placement
+        .point([0.0, 0.0, 0.0])
+        .unwrap();
+    assert!((pos_a[0] - 3.0).abs() < 1e-6 && (pos_a[1] - 3.0).abs() < 1e-6);
+}
+
+#[test]
+fn manual_pave_supports_multi_size_list_and_start_point_pick() {
+    let mut document = base_document();
+    let surface = add_surface(&mut document, 14.0);
+    let mut controller = Controller::new(document, Limits::default()).unwrap();
+    controller.select_objects(&[surface]).unwrap();
+    controller
+        .dispatch(PaveTool::Manual.command(), InvocationOrigin::Cmd)
+        .unwrap();
+    // Pick a custom start point on the surface.
+    controller.gem_pave_request_start_point().unwrap();
+    assert!(controller.gem_pave_needs_start_point());
+    controller.gem_pave_pick_start_point([4.0, 4.0, 0.0]).unwrap();
+    assert!(!controller.gem_pave_needs_start_point());
+    // Configure two distinct gem sizes (2.0 mm × 3, then 1.2 mm × 4).
+    {
+        let session = controller.gem_pave_session_mut().unwrap();
+        session.manual_sizes = vec![
+            om9_app::session::gem_pave::ManualPaveSizeEntry { size_mm: 2.0, quantity: Some(3) },
+            om9_app::session::gem_pave::ManualPaveSizeEntry { size_mm: 1.2, quantity: Some(4) },
+        ];
+    }
+    let cloned = controller.gem_pave_session().unwrap().clone();
+    controller.gem_pave_set(cloned).unwrap();
+    let layout = controller
+        .gem_pave_session()
+        .unwrap()
+        .layout
+        .as_ref()
+        .unwrap();
+    assert_eq!(layout.stations.len(), 7);
+    assert!((layout.stations[0].spec.length_mm - 2.0).abs() < 1e-5);
+    assert!((layout.stations[2].spec.length_mm - 2.0).abs() < 1e-5);
+    assert!((layout.stations[3].spec.length_mm - 1.2).abs() < 1e-5);
+    assert!((layout.stations[6].spec.length_mm - 1.2).abs() < 1e-5);
+    controller.gem_pave_apply().unwrap();
+    assert_eq!(gem_count(&controller), 7);
+    controller.undo().unwrap();
+    assert_eq!(gem_count(&controller), 0);
+}

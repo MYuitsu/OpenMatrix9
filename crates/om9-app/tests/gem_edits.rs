@@ -4336,3 +4336,90 @@ fn match_picker_can_deselect_an_incompatible_style_and_apply_the_rest() {
     controller.undo().unwrap();
     assert_eq!(controller.document().entities, before);
 }
+
+#[test]
+fn gem_map_create_layout_style_metadata_and_flow_options_work() {
+    // 1. Gem Map Create Layout creates 2D color-coded girdle curves in one Undo step.
+    let g1 = gem_entity(round(6.0), "center");
+    let mut g2 = gem_entity(round(2.0), "accent");
+    g2.placement = om9_core::geometry::Transform::translation([5.0, 0.0, 0.0]);
+    let base = Entity::new(
+        "base",
+        Geometry::Curve(om9_core::geometry::Curve::Line {
+            start: [0.0, 0.0, 0.0],
+            end: [10.0, 0.0, 0.0],
+            domain: [0.0, 1.0],
+        }),
+        None,
+    );
+    let target = Entity::new(
+        "target",
+        Geometry::Curve(om9_core::geometry::Curve::Line {
+            start: [0.0, 10.0, 0.0],
+            end: [20.0, 10.0, 0.0],
+            domain: [0.0, 1.0],
+        }),
+        None,
+    );
+    let (id1, id2, base_id, target_id) = (g1.id, g2.id, base.id, target.id);
+    let mut doc = Document::with_template_tolerance("nhom3 map style flow");
+    for entity in [g1, g2, base, target] {
+        doc.entities.insert(entity.id, entity);
+    }
+    let mut controller = Controller::new(doc, Limits::default()).unwrap();
+    let before_count = controller.document().entities.len();
+    controller.dispatch(MAP, InvocationOrigin::Cmd).unwrap();
+    let created = controller.gem_map_create_layout().unwrap();
+    assert_eq!(created, 2);
+    assert_eq!(controller.document().entities.len(), before_count + 2);
+    controller.gem_edits_cancel();
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities.len(), before_count);
+
+    // 2. SaveStyle persists Matrix 9 Category & Description in .om9s.
+    let path = style_file("m9-category-desc").with_extension("om9s");
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    controller.select_objects(&[id1]).unwrap();
+    controller.dispatch(SAVE_STYLE, InvocationOrigin::Cmd).unwrap();
+    controller.submit(&format!("File={}", path.display())).unwrap();
+    controller.submit("Name=Solitaire6").unwrap();
+    controller.submit("Category=Solitaires").unwrap();
+    controller.submit("Description=Classic6mmRound").unwrap();
+    controller.submit("").unwrap();
+    let store = om9_core::gem_edits::GemStyleStore::load_or_empty(&path).unwrap();
+    let saved = store
+        .styles
+        .iter()
+        .find(|s| s.name == "Solitaire6")
+        .expect("saved style");
+    assert_eq!(saved.category.as_deref(), Some("Solitaires"));
+    assert_eq!(saved.description.as_deref(), Some("Classic6mmRound"));
+    let _ = std::fs::remove_file(&path);
+
+    // 3. Gem Flow accepts Rigid/Stretch/Local/Line/Plane options and stretches proportionally.
+    controller.clear_selection();
+    controller
+        .dispatch(om9_app::session::gem_placement::FLOW, InvocationOrigin::Cmd)
+        .unwrap();
+    controller.gem_placement_pick_target(id2).unwrap();
+    controller.submit("").unwrap();
+    controller.gem_placement_pick_target(base_id).unwrap();
+    controller.gem_placement_pick_target(target_id).unwrap();
+    controller.submit("Copy=Yes").unwrap();
+    controller.submit("Stretch=Yes").unwrap();
+    controller.submit("Rigid=Yes").unwrap();
+    controller.submit("Local=No").unwrap();
+    controller.submit("Line=Yes").unwrap();
+    controller.submit("Plane=Yes").unwrap();
+    controller.submit("").unwrap();
+    // g2 was at x=5 on [0..10] (fraction 0.5) -> stretched onto [0..20] at y=10 => x=10, y=10!
+    let flowed = controller
+        .document()
+        .entities
+        .values()
+        .find(|e| gem_record(e).is_some() && e.id != id1 && e.id != id2)
+        .expect("copied flowed gem");
+    let pos = flowed.placement.point([0.0, 0.0, 0.0]).unwrap();
+    assert!((pos[0] - 10.0).abs() < 1e-4 && (pos[1] - 10.0).abs() < 1e-4, "got {pos:?}");
+    controller.undo().unwrap();
+}

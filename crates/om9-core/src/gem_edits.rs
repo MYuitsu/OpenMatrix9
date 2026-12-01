@@ -388,6 +388,12 @@ pub struct GemStyle {
     pub schema: String,
     pub version: u32,
     pub name: String,
+    /// Optional Matrix 9 style category (e.g. "Gems", "Bezels", "Prongs", "Rings").
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub category: Option<String>,
+    /// Optional human-readable description shown in the Style Library browser.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
     pub edit: GemEdit,
     /// OM9-authored linked setting recipe; absent in older gem-attribute styles.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -424,6 +430,8 @@ impl GemStyle {
             schema: GEM_STYLE_SCHEMA.to_owned(),
             version: GEM_STYLE_VERSION,
             name: name.into(),
+            category: None,
+            description: None,
             edit: GemEdit {
                 cut: Some(record.spec.cut),
                 shape: Some(record.spec.shape),
@@ -450,6 +458,12 @@ impl GemStyle {
             return Err(Error::Invalid("gem style version"));
         }
         validate_style_name(&self.name)?;
+        if self.category.as_ref().is_some_and(|c| c.len() > 128) {
+            return Err(Error::Invalid("gem style category"));
+        }
+        if self.description.as_ref().is_some_and(|d| d.len() > 512) {
+            return Err(Error::Invalid("gem style description"));
+        }
         if self.edit.is_empty() && self.setting.is_none() {
             return Err(Error::Invalid("gem style attributes"));
         }

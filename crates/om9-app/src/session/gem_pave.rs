@@ -109,6 +109,26 @@ impl PaveKind {
     }
 }
 
+/// One gem size & quantity row in the Manual Pavé builder.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ManualPaveSizeEntry {
+    pub size_mm: f64,
+    /// `None` fills remaining room with this size; `Some(n)` places `n` stones of this size.
+    pub quantity: Option<usize>,
+}
+
+/// Snapshot of the interactive Gem Springs stone set for Undo Last and Reset.
+#[derive(Debug, Clone)]
+struct SpringEditSnapshot {
+    gems: Vec<ObjectId>,
+    gem_instances: Vec<GemInstance>,
+    spring_locked: std::collections::BTreeSet<ObjectId>,
+    spring_added: std::collections::BTreeSet<ObjectId>,
+    spring_removed: std::collections::BTreeSet<ObjectId>,
+    spring_removed_pave_owners: std::collections::BTreeMap<ObjectId, Vec<SourceStamp>>,
+    spring_removed_prongs: std::collections::BTreeMap<ObjectId, Vec<SourceStamp>>,
+}
+
 /// One live pavé/azure/prong builder.
 #[derive(Debug, Clone)]
 pub struct GemPaveSession {
@@ -134,6 +154,8 @@ pub struct GemPaveSession {
     pub spring_removed: std::collections::BTreeSet<ObjectId>,
     spring_removed_pave_owners: std::collections::BTreeMap<ObjectId, Vec<SourceStamp>>,
     spring_removed_prongs: std::collections::BTreeMap<ObjectId, Vec<SourceStamp>>,
+    spring_initial: Option<SpringEditSnapshot>,
+    spring_undo: Vec<SpringEditSnapshot>,
     spring_template: Option<GemInstance>,
     spring_visibility_id: uuid::Uuid,
     pub(crate) spring_prong_preview: Vec<(SourceStamp, Transform, Option<std::sync::Arc<om9_core::geometry::Mesh>>)>,
@@ -158,6 +180,10 @@ pub struct GemPaveSession {
     pub conflicts: Vec<GemId>,
     /// Manual Pavé exact quantity; `None` fills the region.
     pub quantity: Option<usize>,
+    /// Multi-size stone list for Manual Pavé (diameter mm + optional per-size count).
+    pub manual_sizes: Vec<ManualPaveSizeEntry>,
+    /// True while waiting for the user to click a start point on the pavé surface.
+    pub start_point_pick: bool,
     /// Name shown in the style browser; edits are local to the window.
     pub style_name: String,
     pub preview: om9_core::gem_pave::PavePreview,
@@ -689,6 +715,18 @@ impl GemPaveSession {
             guides.1.iter().map(|(id, _)| *id).collect()
         };
         let quantity = edit.as_ref().and_then(|feature| feature.quantity);
+        let manual_sizes = if tool == PaveTool::Manual {
+            let base_size = match &kind {
+                PaveKind::Stone(params) => params.base_size_mm,
+                _ => 1.5,
+            };
+            vec![ManualPaveSizeEntry {
+                size_mm: base_size,
+                quantity,
+            }]
+        } else {
+            Vec::new()
+        };
         let mut session = Self {
             tool,
             surface,
@@ -719,6 +757,8 @@ impl GemPaveSession {
             spring_removed: Default::default(),
             spring_removed_pave_owners: Default::default(),
             spring_removed_prongs: Default::default(),
+            spring_initial: None,
+            spring_undo: Vec::new(),
             kind,
             layout: None,
             azures: None,
@@ -733,14 +773,53 @@ impl GemPaveSession {
             edge_sources,
             conflicts: Vec::new(),
             quantity,
+            manual_sizes,
+            start_point_pick: false,
             style_name: "Classic Hex".to_owned(),
             preview: om9_core::gem_pave::PavePreview::Stones,
             brep: cfg!(feature = "occt-brep"),
             preview_meshes: std::sync::OnceLock::new(),
         };
+        if tool == PaveTool::Springs && !session.gem_pick && !session.gems.is_empty() {
+            session.spring_initial = Some(session.capture_spring_snapshot());
+        }
         session.recompute(controller.coordinator.limits())?;
         controller.spring_update_prong_preview(&mut session)?;
         Ok(session)
+    }
+
+    fn capture_spring_snapshot(&self) -> SpringEditSnapshot {
+        SpringEditSnapshot {
+            gems: self.gems.clone(),
+            gem_instances: self.gem_instances.clone(),
+            spring_locked: self.spring_locked.clone(),
+            spring_added: self.spring_added.clone(),
+            spring_removed: self.spring_removed.clone(),
+            spring_removed_pave_owners: self.spring_removed_pave_owners.clone(),
+            spring_removed_prongs: self.spring_removed_prongs.clone(),
+        }
+    }
+
+    fn push_spring_undo(&mut self) {
+        if self.spring_undo.len() >= 128 {
+            self.spring_undo.remove(0);
+        }
+        self.spring_undo.push(self.capture_spring_snapshot());
+    }
+
+    fn restore_spring_snapshot(&mut self, snapshot: SpringEditSnapshot) {
+        self.gems = snapshot.gems;
+        self.gem_instances = snapshot.gem_instances;
+        self.spring_locked = snapshot.spring_locked;
+        self.spring_added = snapshot.spring_added;
+        self.spring_removed = snapshot.spring_removed;
+        self.spring_removed_pave_owners = snapshot.spring_removed_pave_owners;
+        self.spring_removed_prongs = snapshot.spring_removed_prongs;
+        self.spring_visibility_id = uuid::Uuid::new_v4();
+    }
+
+    pub fn spring_can_undo(&self) -> bool {
+        !self.spring_undo.is_empty()
     }
 
     pub fn recompute(&mut self, limits: &Limits) -> Result<()> {
@@ -767,6 +846,47 @@ impl GemPaveSession {
                 }
                 if let Some(quantity) = self.quantity {
                     layout.stations.truncate(quantity.max(1));
+                }
+                if self.tool == PaveTool::Manual && !self.manual_sizes.is_empty() {
+                    let multi_or_custom = self.manual_sizes.len() > 1
+                        || self.manual_sizes.first().is_some_and(|e| {
+                            (e.size_mm - params.base_size_mm).abs() > 1e-6 || e.quantity.is_some()
+                        });
+                    if multi_or_custom {
+                        let ratio = if params.spec.length_mm > 1e-6 {
+                            params.spec.depth_mm() / params.spec.length_mm
+                        } else {
+                            0.65
+                        };
+                        let mut station_idx = 0usize;
+                        let mut all_bounded = true;
+                        for entry in &self.manual_sizes {
+                            let size = entry.size_mm.clamp(0.3, 15.0);
+                            let spec = GemSpec::round(size, (size * ratio).max(0.1))?;
+                            match entry.quantity {
+                                Some(count) => {
+                                    for _ in 0..count {
+                                        if station_idx >= layout.stations.len() {
+                                            break;
+                                        }
+                                        layout.stations[station_idx].spec = spec.clone();
+                                        station_idx += 1;
+                                    }
+                                }
+                                None => {
+                                    all_bounded = false;
+                                    while station_idx < layout.stations.len() {
+                                        layout.stations[station_idx].spec = spec.clone();
+                                        station_idx += 1;
+                                    }
+                                    break;
+                                }
+                            }
+                        }
+                        if all_bounded && self.quantity.is_none() && station_idx > 0 {
+                            layout.stations.truncate(station_idx);
+                        }
+                    }
                 }
                 self.layout = Some(layout);
                 self.azures = None;
@@ -1033,6 +1153,48 @@ impl Controller {
         self.gem_pave.as_ref().is_some_and(|session| session.surface_pick || session.bottom_pick)
     }
 
+    pub fn gem_pave_needs_start_point(&self) -> bool {
+        self.gem_pave
+            .as_ref()
+            .is_some_and(|session| session.start_point_pick && !session.surface_pick && !session.bottom_pick)
+    }
+
+    pub fn gem_pave_request_start_point(&mut self) -> Result<()> {
+        let session = self.gem_pave.as_mut().ok_or(Error::Missing("pave session"))?;
+        if !matches!(session.tool, PaveTool::Auto | PaveTool::Manual) {
+            return Err(Error::Invalid("pave start point picker"));
+        }
+        if session.surface_geometry.is_none() {
+            return Err(Error::Missing("select a pave surface first"));
+        }
+        session.start_point_pick = true;
+        session.surface_pick = false;
+        Ok(())
+    }
+
+    pub fn gem_pave_pick_start_point(&mut self, point: Point3) -> Result<()> {
+        let mut session = self.gem_pave.clone().ok_or(Error::Missing("pave session"))?;
+        let surface = session
+            .surface_geometry
+            .as_ref()
+            .ok_or(Error::Missing("pave surface"))?
+            .clone();
+        let limits = *self.coordinator.limits();
+        let projection =
+            om9_core::curve_surface_ops::closest_point_on_surface(&surface, point, &limits)?;
+        if let Some(trim) = &session.surface_trim
+            && om9_core::rhino_semantics::classify_trim_uv(trim, projection.parameters)? != Some(true)
+        {
+            return Err(Error::Invalid("pave start outside trimmed surface"));
+        }
+        if let PaveKind::Stone(params) = &mut session.kind {
+            params.start_uv = projection.parameters;
+            params.start = PaveStart::BaseDirection;
+        }
+        session.start_point_pick = false;
+        self.gem_pave_set(session)
+    }
+
     pub fn gem_springs_needs_gems(&self) -> bool {
         self.gem_pave.as_ref().is_some_and(|session| matches!(session.tool, PaveTool::Springs | PaveTool::Azure | PaveTool::Prong)
             && session.gem_pick && !session.surface_pick && !session.bottom_pick)
@@ -1059,6 +1221,8 @@ impl Controller {
         session.gem_definitions.clear();
         session.gem_instances.clear();
         session.spring_locked.clear();
+        session.spring_initial = None;
+        session.spring_undo.clear();
         session.spring_template = None;
         session.springs = None;
         session.spring_prong_preview.clear();
@@ -1107,6 +1271,10 @@ impl Controller {
         }
         session.gem_pick = false;
         session.spring_template = session.gem_instances.first().cloned();
+        if session.tool == PaveTool::Springs {
+            session.spring_initial = Some(session.capture_spring_snapshot());
+            session.spring_undo.clear();
+        }
         session.spring_visibility_id = uuid::Uuid::new_v4();
         session.surface_pick = session.surface.is_none();
         session.recompute(self.coordinator.limits())?;
@@ -1147,6 +1315,7 @@ impl Controller {
     pub fn gem_springs_toggle_lock(&mut self, id: ObjectId) -> Result<()> {
         let mut session = self.gem_springs_working_session()?;
         if !session.gems.contains(&id) { return Err(Error::Invalid("spring gem")); }
+        session.push_spring_undo();
         if !session.spring_locked.remove(&id) { session.spring_locked.insert(id); }
         self.gem_pave_set(session)
     }
@@ -1161,6 +1330,7 @@ impl Controller {
             && om9_core::rhino_semantics::classify_trim_uv(trim, projection.parameters)? != Some(true) {
             return Err(Error::Invalid("spring gem outside trimmed surface"));
         }
+        session.push_spring_undo();
         for axis in 0..3 { session.gem_instances[index].placement.0[axis][3] = projection.point[axis]; }
         session.spring_locked.insert(id);
         self.gem_pave_set(session)
@@ -1173,6 +1343,7 @@ impl Controller {
         let index = session.gems.iter().position(|current| *current == id).ok_or(Error::Invalid("spring gem"))?;
         let preview_length = session.springs.as_ref().ok_or(Error::Missing("spring preview"))?[index].spec.length_mm;
         let scale = length_mm / preview_length;
+        session.push_spring_undo();
         session.gem_instances[index].spec = om9_core::gem_placement::scale_gem_spec(&session.gem_instances[index].spec, scale)?;
         session.recompute(self.coordinator.limits())?;
         let actual = session.springs.as_ref().ok_or(Error::Missing("spring preview"))?[index].spec.length_mm;
@@ -1198,6 +1369,7 @@ impl Controller {
         }).or(session.spring_template.as_ref()).ok_or(Error::Missing("spring gem template"))?;
         let mut gem = nearest.clone();
         for axis in 0..3 { gem.placement.0[axis][3] = projection.point[axis]; }
+        session.push_spring_undo();
         let id = ObjectId::new();
         session.gems.push(id);
         session.gem_instances.push(gem);
@@ -1250,6 +1422,7 @@ impl Controller {
     pub fn gem_springs_remove(&mut self, id: ObjectId) -> Result<()> {
         let mut session = self.gem_springs_working_session()?;
         let index = session.gems.iter().position(|current| *current == id).ok_or(Error::Invalid("spring gem"))?;
+        let snapshot = session.capture_spring_snapshot();
         if !session.spring_added.remove(&id) {
             let entity = self.document().entities.get(&id).ok_or(Error::Stale("spring gem"))?;
             self.ensure_layer_writable(entity.attributes.layer)?;
@@ -1264,9 +1437,24 @@ impl Controller {
             session.spring_removed_prongs.insert(id, prongs);
             session.spring_removed.insert(id);
         }
+        if session.spring_undo.len() >= 128 {
+            session.spring_undo.remove(0);
+        }
+        session.spring_undo.push(snapshot);
         session.gems.remove(index);
         session.gem_instances.remove(index);
         session.spring_locked.remove(&id);
+        self.gem_pave_set(session)
+    }
+
+    /// Undo the last interactive stone edit (move, lock, resize, add, remove) in Gem Springs.
+    pub fn gem_springs_undo_last(&mut self) -> Result<()> {
+        let mut session = self.gem_springs_working_session()?;
+        let snapshot = session
+            .spring_undo
+            .pop()
+            .ok_or(Error::Missing("no spring edit to undo"))?;
+        session.restore_spring_snapshot(snapshot);
         self.gem_pave_set(session)
     }
 
@@ -1680,7 +1868,8 @@ impl Controller {
                                 if control_owner.is_some() {
                                     let surface = session.surface_geometry.as_ref().ok_or(Error::Missing("pave surface"))?;
                                     let base = om9_core::gem_pave::pave_surface_frame(surface, station.uv,
-                                        session.surface_trim.as_ref().is_some_and(|trim| trim.reversed), self.coordinator.limits())?;
+                                        session.surface_trim.as_ref().is_some_and(|trim| trim.reversed) ^ layout.params.flip,
+                                        self.coordinator.limits())?;
                                     frame.local = relative_to_rigid_frame(base, station.transform)?;
                                 }
                                 frame.recorded = station.transform;
@@ -2390,6 +2579,11 @@ impl Controller {
                 if lower.trim_start_matches('_') == "gems" && session.tool == PaveTool::Springs {
                     return self.gem_springs_request_gems();
                 }
+                if matches!(lower.as_str(), "undo" | "undolast" | "undo_last")
+                    && session.tool == PaveTool::Springs
+                {
+                    return self.gem_springs_undo_last();
+                }
                 if lower == "reset" {
                     session = reset_session(&session, self.coordinator.limits())?;
                     options = true;
@@ -2451,6 +2645,31 @@ impl Controller {
                             }
                             session.quantity = (count > 0.0).then_some(count as usize);
                         }
+                        "startuv" | "startpoint" => {
+                            let (u, v) =
+                                value.split_once(',').ok_or(Error::Invalid("pave start uv"))?;
+                            params.start_uv = [
+                                u.parse::<f64>().map_err(|_| Error::Invalid("pave start uv"))?,
+                                v.parse::<f64>().map_err(|_| Error::Invalid("pave start uv"))?,
+                            ];
+                            params.start = PaveStart::BaseDirection;
+                        }
+                        "addsize" if session.tool == PaveTool::Manual => {
+                            let (size_str, qty) = match value.split_once(':') {
+                                Some((s, q)) => (
+                                    s,
+                                    Some(q.parse::<usize>().map_err(|_| Error::Invalid("pave count"))?),
+                                ),
+                                None => (value, None),
+                            };
+                            let size_mm = size_str
+                                .parse::<f64>()
+                                .map_err(|_| Error::Invalid("pave size"))?;
+                            if !size_mm.is_finite() || !(0.3..=15.0).contains(&size_mm) {
+                                return Err(Error::Invalid("pave size"));
+                            }
+                            session.manual_sizes.push(ManualPaveSizeEntry { size_mm, quantity: qty });
+                        }
                         "seed" => {
                             let (u, v) =
                                 value.split_once(',').ok_or(Error::Invalid("pave seed"))?;
@@ -2501,7 +2720,18 @@ impl Controller {
                                 _ => return Err(Error::Invalid("pave removal")),
                             }
                         }
+                        "size" | "gemsize" => {
+                            let size = number()?;
+                            let ratio = if params.spec.length_mm > 0.0 {
+                                params.spec.depth_mm() / params.spec.length_mm
+                            } else {
+                                0.62
+                            };
+                            params.spec = om9_core::gem::GemSpec::round(size, (size * ratio).max(0.1))?;
+                            params.min_size_mm = params.min_size_mm.min(size);
+                        }
                         "min" => params.min_size_mm = number()?,
+                        "relax" | "relaxamount" => params.relax_amount = number()?.max(0.0) as u32,
                         "strength" => params.relax_strength = number()?,
                         _ => return Err(Error::Invalid("sphere option")),
                     },
@@ -2865,6 +3095,7 @@ fn correction(value: &str) -> Result<PaveCorrection> {
 pub fn reset_session(session: &GemPaveSession, limits: &Limits) -> Result<GemPaveSession> {
     let mut session = session.clone();
     session.quantity = None;
+    session.start_point_pick = false;
     session.kind = match &session.kind {
         PaveKind::Stone(params) => PaveKind::Stone(PaveParams::new(params.spec.clone())?),
         PaveKind::Azure(_) => PaveKind::Azure(AzureParams::new()?),
@@ -2872,8 +3103,24 @@ pub fn reset_session(session: &GemPaveSession, limits: &Limits) -> Result<GemPav
         PaveKind::Sphere(params) => PaveKind::Sphere(SphereParams::new(params.spec.clone())?),
         PaveKind::Spring(_) => PaveKind::Spring(SpringParams::new()?),
     };
+    if session.tool == PaveTool::Manual {
+        let base_size = match &session.kind {
+            PaveKind::Stone(params) => params.base_size_mm,
+            _ => 1.5,
+        };
+        session.manual_sizes = vec![ManualPaveSizeEntry {
+            size_mm: base_size,
+            quantity: None,
+        }];
+    }
     if let (PaveKind::Stone(params), Some(surface)) = (&mut session.kind, &session.surface_geometry) {
         params.start_uv = surface_domain_center(surface);
+    }
+    if matches!(session.kind, PaveKind::Spring(_)) {
+        if let Some(initial) = session.spring_initial.clone() {
+            session.restore_spring_snapshot(initial);
+        }
+        session.spring_undo.clear();
     }
     session.recompute(limits)?;
     Ok(session)

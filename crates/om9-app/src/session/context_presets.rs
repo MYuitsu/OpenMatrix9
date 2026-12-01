@@ -47,6 +47,9 @@ pub enum ContextPreset {
     Cutter(&'static str),
     Split(&'static str),
     GemRow,
+    GemGuidesToggle,
+    GemGuidesInfo,
+    GemGuidesOff,
 }
 
 impl ContextPreset {
@@ -62,6 +65,13 @@ impl ContextPreset {
             Self::Bezel(_) if !controller.selected().iter().any(|id| {
                 om9_core::gem::gem_record_in(controller.document(), *id).is_some()
             }) => Some("Select a gemstone for the bezel"),
+            Self::GemGuidesToggle | Self::GemGuidesInfo | Self::GemGuidesOff
+                if !controller.selected().iter().any(|id| {
+                    om9_core::gem::gem_record_in(controller.document(), *id).is_some()
+                }) =>
+            {
+                Some("Select a gemstone for Gem Guides")
+            }
             Self::TsplinePaint if controller.cage_paint_mode().is_none() && controller.tspline_component_kind().is_none() => Some("Select T-Spline components to paint"),
             Self::TsplineSelection(op) => controller.cage_selection_reason(op),
             Self::TsplinePivot | Self::TsplineManipulator(_, _) if !controller.cage_object_manipulator_ready() => Some("Select a T-Spline cage or its components"),
@@ -236,6 +246,9 @@ impl ContextPreset {
                 "culetdir=_down" | "culetdir=_object" | "culetdir=_f4",
                 Some("spacingmethod=_fixed"),
             ) => Some(Self::GemRow),
+            ("gvgemguides", "gobaltoggle" | "globaltoggle", None) => Some(Self::GemGuidesToggle),
+            ("gvgemguides", "information=_on", Some("enter")) => Some(Self::GemGuidesInfo),
+            ("gvgemguides", "reset", Some("enter")) => Some(Self::GemGuidesOff),
             _ => None,
         }
     }
@@ -372,6 +385,30 @@ impl ContextPreset {
                 controller
                     .dispatch_shared_gem(script)
                     .ok_or(Error::Invalid("gem row preset"))??;
+                return Ok(DispatchOutcome::Command);
+            }
+            Self::GemGuidesToggle | Self::GemGuidesInfo | Self::GemGuidesOff => {
+                controller.dispatch(super::gem_placement::GUIDES, origin)?;
+                let step = match self {
+                    Self::GemGuidesToggle => "GobalToggle",
+                    Self::GemGuidesInfo => "Information=On",
+                    Self::GemGuidesOff => "GuidesOff",
+                    _ => unreachable!(),
+                };
+                if let Err(error) = controller
+                    .gem_placement_text(step)
+                    .unwrap_or(Err(Error::Invalid("gem guides preset")))
+                {
+                    controller.gem_placement_cancel();
+                    return Err(error);
+                }
+                if matches!(self, Self::GemGuidesInfo) {
+                    let _ = controller.gem_placement_text("BezelProfile=Off");
+                    if let Err(error) = controller.gem_placement_apply() {
+                        controller.gem_placement_cancel();
+                        return Err(error);
+                    }
+                }
                 return Ok(DispatchOutcome::Command);
             }
             Self::Cutter(option) => {

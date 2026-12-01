@@ -113,7 +113,7 @@ pub fn command_name(text: &str) -> Option<&'static str> {
         "gvbuildergemloader" | "gvloader" | "gemloader" | "gem loader" | "loadgem" | "gem" => Some(LOADER),
         "gvemerald" | "builderemerald" | "emeraldbuilder" | "emerald builder" => Some(EMERALD),
         "gvbaguette" | "baguettebuilder" | "baguette builder" => Some(BAGUETTE),
-        "gvgempositioner" | "gempositioner" | "gem positioner" | "positiongem" => Some(POSITIONER),
+        "gvgempositioner" | "gempositioner" | "gem positioner" | "positiongem" | "msr" => Some(POSITIONER),
         "gvcustomgem" | "customgem" | "custom gem" | "customgembuilder" => Some(CUSTOM),
         "gemproperties" | "gem properties" => Some(PROPERTIES),
         _ => [LOADER, PALETTE_LOADER, EMERALD, PALETTE_EMERALD, BAGUETTE,
@@ -168,11 +168,20 @@ pub(crate) fn gem_library() -> &'static GemLibrary {
     LIBRARY.get_or_init(GemLibrary::canonical)
 }
 
+/// Sub-mode for the Emerald and Baguette builders (Size / Move / Rotate).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GemBuilderMode {
+    Size,
+    Move,
+    Rotate,
+}
+
 /// One open gem tool session. A session is the whole preview: no document object exists until
 /// Apply commits one transaction.
 #[derive(Debug, Clone)]
 pub struct GemSession {
     pub tool: GemTool,
+    pub builder_mode: GemBuilderMode,
     pub cut: GemCut,
     pub shape: GemShape,
     /// Selected index in the asset's size ladder.
@@ -183,8 +192,10 @@ pub struct GemSession {
     pub(crate) loader_corner_to_corner: bool,
     /// Keep the selected gem's original size while changing shape/cut.
     pub keep_original: bool,
-    /// Length, width and total depth in millimetres (the manual's custom controls).
+    /// Length, width (or bottom width for Baguette) and total depth in millimetres.
     pub dimensions: [f64; 3],
+    /// Top width in millimetres for tapered baguettes in Baguette Builder.
+    pub baguette_width_top_mm: f64,
     pub girdle_mm: f64,
     pub corner_mm: f64,
     pub custom: CustomGemParams,
@@ -239,6 +250,7 @@ impl GemSession {
         };
         let mut session = Self {
             tool,
+            builder_mode: GemBuilderMode::Size,
             cut: GemCut::Diamond,
             shape: GemShape::Round,
             size_index: 22,
@@ -247,6 +259,7 @@ impl GemSession {
             loader_corner_to_corner: false,
             keep_original: false,
             dimensions: [6.0, 6.0, 3.9],
+            baguette_width_top_mm: 3.5,
             girdle_mm: 0.15,
             corner_mm: 0.0,
             custom: CustomGemParams::default(),
@@ -327,67 +340,89 @@ impl GemSession {
                 session.shape = GemShape::Baguette;
                 session.cut = GemCut::Gem;
                 session.dimensions = [7.0, 3.5, 2.8];
+                session.baguette_width_top_mm = 3.5;
                 session.corner_mm = 0.0;
                 session.girdle_mm = 0.12;
                 session.size_index = 0;
             }
             GemTool::Custom => {
-                let profile = controller.selected_profile()?;
-                session.profile = Some(profile.clone());
                 session.cut = GemCut::Gem;
-                let spec = GemSpec::from_profile(&profile, GemCut::Gem, &session.custom)?;
-                session.dimensions = [spec.length_mm, spec.width_mm, spec.depth_mm()];
                 session.corner_mm = 0.0;
-                session.girdle_mm = spec.girdle_mm;
-                session.custom = CustomGemParams {
-                    facet_count: spec.facet_count,
-                    crown_angle_deg: spec.crown_angle_deg,
-                    crown_height_mm: spec.crown_height_mm,
-                    girdle_mm: spec.girdle_mm,
-                    pavilion_depth_mm: spec.pavilion_depth_mm,
-                    pavilion_rows: spec.pavilion_rows,
-                    bulge: spec.bulge,
-                };
                 session.size_index = 0;
+                if !selection.is_empty() {
+                    let profile = controller.selected_profile()?;
+                    session.load_custom_profile(profile)?;
+                }
             }
             GemTool::Positioner => {
-                if selection.is_empty() { return Err(Error::Invalid("gem positioner needs one gem")); }
-                let mut centers = Vec::with_capacity(selection.len());
-                let mut first_record = None;
-                for id in &selection {
-                    let entity = controller.document().entities.get(id).ok_or(Error::Stale("gem positioner target"))?;
-                    let (record, placement) = super::gem_placement::guide_gem_source(controller, entity)?
-                        .ok_or(Error::Invalid("gem positioner needs one gem"))?;
-                    if first_record.is_none() { first_record = Some(record); }
-                    centers.push(placement.point([0.; 3])?);
-                    controller.ensure_layer_writable(entity.attributes.layer)?;
-                    session.positioner_targets.push(controller.document().stamp(*id)?);
-                }
-                let id = selection[0];
-                let record = first_record.ok_or(Error::Invalid("gem positioner needs one gem"))?;
-                let entity = controller
-                    .document()
-                    .entities
-                    .get(&id)
-                    .ok_or(Error::Stale("gem positioner target"))?;
-                session.target = Some(id);
-                session.target_record = Some(record.clone());
-                session.shape = record.spec.shape;
-                session.cut = record.spec.cut;
-                session.dimensions = [
-                    record.spec.length_mm,
-                    record.spec.width_mm,
-                    record.spec.depth_mm(),
-                ];
-                session.girdle_mm = record.spec.girdle_mm;
-                session.corner_mm = record.spec.corner_mm;
-                session.material = record.material.clone();
-                session.layer = entity.attributes.layer;
-                session.origin = std::array::from_fn(|axis| centers.iter().map(|center| center[axis]).sum::<f64>() / centers.len() as f64);
                 session.size_index = 0;
+                if !selection.is_empty() {
+                    session.load_positioner_targets(controller, &selection)?;
+                }
             }
         }
         Ok(session)
+    }
+
+    pub(crate) fn load_custom_profile(&mut self, profile: Vec<[f64; 2]>) -> Result<()> {
+        let spec = GemSpec::from_profile(&profile, self.cut, &self.custom)?;
+        self.profile = Some(profile);
+        self.dimensions = [spec.length_mm, spec.width_mm, spec.depth_mm()];
+        self.corner_mm = 0.0;
+        self.girdle_mm = spec.girdle_mm;
+        self.custom = CustomGemParams {
+            facet_count: spec.facet_count,
+            crown_angle_deg: spec.crown_angle_deg,
+            crown_height_mm: spec.crown_height_mm,
+            girdle_mm: spec.girdle_mm,
+            pavilion_depth_mm: spec.pavilion_depth_mm,
+            pavilion_rows: spec.pavilion_rows,
+            bulge: spec.bulge,
+        };
+        Ok(())
+    }
+
+    pub(crate) fn load_positioner_targets(&mut self, controller: &Controller, selection: &[ObjectId]) -> Result<()> {
+        if selection.is_empty() {
+            return Err(Error::Invalid("gem positioner needs one gem"));
+        }
+        let mut centers = Vec::with_capacity(selection.len());
+        let mut first_record = None;
+        let mut targets = Vec::with_capacity(selection.len());
+        for id in selection {
+            let entity = controller.document().entities.get(id).ok_or(Error::Stale("gem positioner target"))?;
+            let (record, placement) = super::gem_placement::guide_gem_source(controller, entity)?
+                .ok_or(Error::Invalid("gem positioner needs one gem"))?;
+            if first_record.is_none() {
+                first_record = Some(record);
+            }
+            centers.push(placement.point([0.; 3])?);
+            controller.ensure_layer_writable(entity.attributes.layer)?;
+            targets.push(controller.document().stamp(*id)?);
+        }
+        let id = selection[0];
+        let record = first_record.ok_or(Error::Invalid("gem positioner needs one gem"))?;
+        let entity = controller
+            .document()
+            .entities
+            .get(&id)
+            .ok_or(Error::Stale("gem positioner target"))?;
+        self.positioner_targets = targets;
+        self.target = Some(id);
+        self.target_record = Some(record.clone());
+        self.shape = record.spec.shape;
+        self.cut = record.spec.cut;
+        self.dimensions = [
+            record.spec.length_mm,
+            record.spec.width_mm,
+            record.spec.depth_mm(),
+        ];
+        self.girdle_mm = record.spec.girdle_mm;
+        self.corner_mm = record.spec.corner_mm;
+        self.material = record.material.clone();
+        self.layer = entity.attributes.layer;
+        self.origin = std::array::from_fn(|axis| centers.iter().map(|center| center[axis]).sum::<f64>() / centers.len() as f64);
+        Ok(())
     }
 
     pub(crate) fn select_loader_asset(&mut self, cut: GemCut, shape: GemShape) {
@@ -464,6 +499,26 @@ impl GemSession {
         sizes.get(index).copied()
     }
 
+    pub fn reset_builder(&mut self) {
+        self.builder_mode = GemBuilderMode::Size;
+        self.moved = [0.0; 3];
+        self.rotation_deg = [0.0; 3];
+        match self.tool {
+            GemTool::Emerald => {
+                self.dimensions = [8.0, 6.0, 4.2];
+                self.corner_mm = 1.2;
+                self.girdle_mm = 0.15;
+            }
+            GemTool::Baguette => {
+                self.dimensions = [7.0, 3.5, 2.8];
+                self.baguette_width_top_mm = 3.5;
+                self.corner_mm = 0.0;
+                self.girdle_mm = 0.12;
+            }
+            _ => {}
+        }
+    }
+
     /// The typed gem the session would commit. This is also the preview: computing it does not
     /// touch the document.
     pub fn spec(&self) -> Result<GemSpec> {
@@ -473,6 +528,58 @@ impl GemSession {
                 .as_ref()
                 .map(|record| record.spec.clone())
                 .ok_or(Error::Invalid("gem positioner target is not a gem"));
+        }
+        if self.tool == GemTool::Custom && self.profile.is_none() {
+            return Err(Error::Invalid("custom gem needs one closed curve"));
+        }
+        if self.tool == GemTool::Baguette
+            && self.profile.is_none()
+            && (self.baguette_width_top_mm - self.dimensions[1]).abs() > 1.0e-6
+        {
+            let [length, width_bottom, depth] = self.dimensions;
+            let width_top = self.baguette_width_top_mm;
+            if !length.is_finite()
+                || !width_bottom.is_finite()
+                || !width_top.is_finite()
+                || !depth.is_finite()
+                || length <= 0.05
+                || width_bottom <= 0.05
+                || width_top <= 0.05
+                || width_bottom > length + 1.0e-9
+                || width_top > length + 1.0e-9
+            {
+                return Err(Error::Invalid("tapered baguette dimensions"));
+            }
+            let half_length = length * 0.5;
+            let profile = vec![
+                [half_length, width_top * 0.5],
+                [-half_length, width_bottom * 0.5],
+                [-half_length, -width_bottom * 0.5],
+                [half_length, -width_top * 0.5],
+            ];
+            let base = GemSpec::from_outer_dimensions(
+                GemShape::Baguette,
+                self.cut,
+                length,
+                width_bottom.max(width_top),
+                depth,
+            )?;
+            let params = CustomGemParams {
+                facet_count: base.facet_count.max(4),
+                crown_angle_deg: base.crown_angle_deg,
+                crown_height_mm: base.crown_height_mm,
+                girdle_mm: self.girdle_mm,
+                pavilion_depth_mm: base.pavilion_depth_mm,
+                pavilion_rows: base.pavilion_rows,
+                bulge: base.bulge,
+            };
+            let mut spec = GemSpec::from_profile(&profile, self.cut, &params)?;
+            spec.shape = GemShape::Baguette;
+            spec.cut = self.cut;
+            spec.girdle_mm = self.girdle_mm;
+            spec = spec.set_depth_mm(depth)?;
+            spec.validate()?;
+            return Ok(spec);
         }
         if let Some(profile) = &self.profile {
             let mut params = self.custom;
@@ -542,6 +649,12 @@ impl GemSession {
 
     /// One line describing the preview for the window.
     pub fn summary(&self) -> String {
+        if self.tool == GemTool::Custom && self.profile.is_none() {
+            return "Waiting for closed planar curve".to_owned();
+        }
+        if self.tool == GemTool::Positioner && self.target.is_none() {
+            return "Waiting for gem selection".to_owned();
+        }
         match self.preview() {
             Ok(mesh) => format!(
                 "{:.2} x {:.2} x {:.2} mm · {:.2} mm3 · {}",
@@ -664,8 +777,13 @@ impl Controller {
             return Err(Error::Busy);
         }
         let session = GemSession::new(tool, self)?;
-        // The session is the preview; building it once proves the initial parameters are legal.
-        let _ = session.preview()?;
+        // The session is the preview; building it once proves the initial parameters are legal
+        // when the tool already has its required source object.
+        let waiting_for_pick = (tool == GemTool::Custom && session.profile.is_none())
+            || (tool == GemTool::Positioner && session.target.is_none());
+        if !waiting_for_pick {
+            let _ = session.preview()?;
+        }
         self.gem_session = Some(session);
         self.events.emit(
             crate::command_events::EventKind::Started,
@@ -831,7 +949,7 @@ impl Controller {
                 let mut entity = Entity::new(
                     format!("{} {}", spec.shape.label(), spec.cut.label()), geometry, layer,
                 );
-                entity.placement = Transform::translation(*point);
+                entity.placement = builder_placement(*point, session)?;
                 record.gem_id = GemId(entity.id);
                 entity.extensions.insert(GEM_EXTENSION_SLOT.to_owned(), record.as_extension()?);
                 #[cfg(feature = "occt-brep")]
@@ -1181,7 +1299,7 @@ impl Controller {
         } else if let Some(replace) = session.replace {
             self.document().entities.get(&replace)?.placement
         } else {
-            Transform::translation(session.origin)
+            builder_placement(session.origin, session).ok()?
         };
         Some(GemPreview { mesh, placement })
     }
@@ -1268,13 +1386,8 @@ impl Controller {
         Ok(())
     }
 
-    /// Sample the single selected closed planar curve into the custom builder's profile.
-    pub(super) fn selected_profile(&self) -> Result<Vec<[f64; 2]>> {
-        let selection = self.selected_ordered();
-        let id = match selection.as_slice() {
-            [id] => *id,
-            _ => return Err(Error::Invalid("custom gem needs one closed curve")),
-        };
+    /// Sample a closed planar curve entity into the custom builder's profile.
+    pub(super) fn profile_from_entity(&self, id: ObjectId) -> Result<Vec<[f64; 2]>> {
         let entity = self
             .document()
             .entities
@@ -1306,6 +1419,46 @@ impl Controller {
         profile.pop();
         om9_core::gem::validate_profile(&profile)?;
         Ok(profile)
+    }
+
+    /// Sample the single selected closed planar curve into the custom builder's profile.
+    pub(super) fn selected_profile(&self) -> Result<Vec<[f64; 2]>> {
+        let selection = self.selected_ordered();
+        let id = match selection.as_slice() {
+            [id] => *id,
+            _ => return Err(Error::Invalid("custom gem needs one closed curve")),
+        };
+        self.profile_from_entity(id)
+    }
+
+    pub fn gem_needs_viewport_pick(&self) -> Option<GemTool> {
+        let session = self.gem_session.as_ref()?;
+        match session.tool {
+            GemTool::Custom if session.profile.is_none() => Some(GemTool::Custom),
+            GemTool::Positioner if session.target.is_none() => Some(GemTool::Positioner),
+            _ => None,
+        }
+    }
+
+    pub fn gem_custom_pick_curve(&mut self, id: ObjectId) -> Result<()> {
+        let profile = self.profile_from_entity(id)?;
+        let session = self
+            .gem_session
+            .as_mut()
+            .filter(|s| s.tool == GemTool::Custom)
+            .ok_or(Error::Missing("custom gem session"))?;
+        session.load_custom_profile(profile)
+    }
+
+    pub fn gem_positioner_pick_gem(&mut self, id: ObjectId) -> Result<()> {
+        let mut session = self
+            .gem_session
+            .clone()
+            .filter(|s| s.tool == GemTool::Positioner)
+            .ok_or(Error::Missing("gem positioner session"))?;
+        session.load_positioner_targets(self, &[id])?;
+        self.gem_session = Some(session);
+        Ok(())
     }
 
     /// Open the F6 Gem Properties editor for the single selected gem.
@@ -1458,6 +1611,17 @@ impl Controller {
             self.gem_cancel();
             return Some(Ok(()));
         }
+        if lower == "reset"
+            && matches!(
+                self.gem_session.as_ref().map(|s| s.tool),
+                Some(GemTool::Emerald | GemTool::Baguette)
+            )
+        {
+            if let Some(session) = self.gem_session.as_mut() {
+                session.reset_builder();
+            }
+            return Some(Ok(()));
+        }
         if matches!(lower.as_str(), "+" | "add") && self.gem_session.as_ref()?.tool == GemTool::Positioner {
             return Some(self.gem_positioner_add_copy());
         }
@@ -1587,9 +1751,20 @@ impl Controller {
                 }
                 "width" => {
                     let width = parse_mm(value)?;
+                    let was_straight = session.tool == GemTool::Baguette
+                        && (session.baguette_width_top_mm - session.dimensions[1]).abs() <= 1.0e-6;
                     session.dimensions[1] = if width == 0.0 && session.tool == GemTool::Loader {
                         session.dimensions[0] / session.shape.default_aspect()
                     } else { width };
+                    if was_straight {
+                        session.baguette_width_top_mm = session.dimensions[1];
+                    }
+                }
+                "widthbottom" | "width_bottom" if session.tool == GemTool::Baguette => {
+                    session.dimensions[1] = parse_mm(value)?;
+                }
+                "widthtop" | "width_top" if session.tool == GemTool::Baguette => {
+                    session.baguette_width_top_mm = parse_mm(value)?;
                 }
                 "depth" => {
                     session.dimensions[2] = parse_mm(value)?;
@@ -1703,23 +1878,42 @@ impl Controller {
                 suffix,
                 session.size().map(|size| size.label()).unwrap_or_default()
             ),
+            GemTool::Custom if session.profile.is_none() => {
+                "Custom Gem: select a closed planar curve in the viewport (Esc=Cancel): ".to_owned()
+            }
             GemTool::Custom => format!(
                 "Custom Gem [{} · {} facets] (Enter=Apply, CrownAngle=, FacetCount=, Bulge=): ",
                 suffix, session.custom.facet_count
             ),
             GemTool::Emerald => format!(
-                "Emerald Builder [{}] (Enter=Apply, Length=, Width=, Corner=, Depth=, Girdle=): ",
+                "Emerald Builder [{}] (Enter=Apply, Length=, Width=, Corner=, Depth=, Girdle=, Move=x,y,z, Rotate=x,y,z, Reset): ",
                 suffix
             ),
             GemTool::Baguette => format!(
-                "Baguette Builder [{}] (Enter=Apply, Length=, Width=, Corner=, Depth=, Girdle=): ",
+                "Baguette Builder [{}] (Enter=Apply, Length=, WidthBottom=, WidthTop=, Depth=, Girdle=, Move=x,y,z, Rotate=x,y,z, Reset): ",
                 suffix
             ),
+            GemTool::Positioner if session.target.is_none() => {
+                "Gem Positioner (MSR): select a gem in the viewport (Esc=Cancel): ".to_owned()
+            }
             GemTool::Positioner => format!(
                 "Gem Positioner [move {:?} rotate {:?}] (Enter=Apply, +=Add copy, Move=x,y,z, Rotate=x,y,z, Scale=, Duplicate=Yes): ",
                 session.moved, session.rotation_deg
             ),
         })
+    }
+}
+
+fn builder_placement(point: Point3, session: &GemSession) -> Result<Transform> {
+    if matches!(session.tool, GemTool::Emerald | GemTool::Baguette) {
+        let position = [
+            point[0] + session.moved[0],
+            point[1] + session.moved[1],
+            point[2] + session.moved[2],
+        ];
+        GemInstance::transform(position, session.rotation_deg, 1.0)
+    } else {
+        Ok(Transform::translation(point))
     }
 }
 

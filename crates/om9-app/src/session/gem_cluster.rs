@@ -163,12 +163,21 @@ impl LayoutKind {
     }
 }
 
+/// Active step in the Matrix-style Cluster Builder (Step 1: Gems, Step 2: Under Bezels, Step 3: Prongs).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ClusterStep {
+    Gems,
+    UnderBezels,
+    Prongs,
+}
+
 /// One open halo/cluster/baguette builder. The session is the whole preview: no document object
 /// exists until Apply commits one transaction.
 #[derive(Debug, Clone)]
 pub struct GemClusterSession {
     pub tool: ClusterTool,
     pub kind: LayoutKind,
+    pub cluster_step: ClusterStep,
     /// The center gem (`-001`, `-002` and `-006`).
     pub center: Option<ObjectId>,
     pub center_instance: Option<GemInstance>,
@@ -176,6 +185,8 @@ pub struct GemClusterSession {
     pub curves: Vec<(ObjectId, Curve)>,
     /// The current preview accents; this is never written to the document before Apply.
     pub accents: Vec<GemInstance>,
+    /// Optional generated metal preview meshes (halo rail/prongs, cluster under-bezels/prongs).
+    pub metal_previews: Vec<(String, om9_core::geometry::Mesh)>,
     /// The entity that stores the `om9.gem.cluster` feature: the center gem or the first curve.
     pub host: Option<ObjectId>,
     /// The existing feature when the builder was opened for an edit (`-007`).
@@ -324,13 +335,23 @@ impl GemClusterSession {
                 self.tool.typed_name()
             ),
             LayoutKind::Cluster(_) => format!(
-                "{}: XY=0 Z=0 count=auto start=bottom | Apply/Cancel",
+                "{}: XY=0 Z=0 Degree=0 count=auto start=bottom | Apply/Cancel",
                 self.tool.typed_name()
             ),
-            LayoutKind::Channel(_) => format!(
-                "{}: spacing=0.2 taper=100 banking=0 points=0..100 | Apply/Cancel",
-                self.tool.typed_name()
-            ),
+            LayoutKind::Channel(_) => match self.tool {
+                ClusterTool::Tapered => format!(
+                    "{}: PointA=0.5 PointB=0.5 WidthBottom= WidthTop= Flip=Off | Apply/Cancel",
+                    self.tool.typed_name()
+                ),
+                ClusterTool::Between => format!(
+                    "{}: Spacing=0.2 Mode=Spacing|Shape GemTop=Off Flip=Off | Apply/Cancel",
+                    self.tool.typed_name()
+                ),
+                _ => format!(
+                    "{}: spacing=0.2 taper=1.0 banking=0 flip=off | Apply/Cancel",
+                    self.tool.typed_name()
+                ),
+            },
         }
     }
 }
@@ -418,10 +439,12 @@ impl GemClusterSession {
         let mut session = Self {
             tool,
             kind: LayoutKind::Halo(HaloParams::new(default_accent()?)?),
+            cluster_step: ClusterStep::Gems,
             center: None,
             center_instance: None,
             curves: Vec::new(),
             accents: Vec::new(),
+            metal_previews: Vec::new(),
             host: None,
             edit: None,
             layout_sources: Vec::new(),
@@ -488,8 +511,9 @@ impl GemClusterSession {
             } else {
                 let mut params = ChannelParams::new(default_section(tool)?)?;
                 if tool == ClusterTool::Tapered {
-                    params.point_a = 0.2;
-                    params.point_b = 0.8;
+                    params.point_a = 0.5;
+                    params.point_b = 0.5;
+                    params.taper = 0.65;
                     params.straight = false;
                 }
                 session.kind = LayoutKind::Channel(params);
@@ -499,7 +523,10 @@ impl GemClusterSession {
             let mut ids = std::collections::BTreeSet::new();
             ids.extend(session.center);
             ids.extend(session.curves.iter().map(|(id, _)| *id));
-            if let Some(edit) = &session.edit { ids.extend(edit.accents.iter().map(|id| id.object())); }
+            if let Some(edit) = &session.edit {
+                ids.extend(edit.accents.iter().map(|id| id.object()));
+                ids.extend(edit.metal_objects.iter().copied());
+            }
             session.layout_sources = ids.into_iter()
                 .map(|id| controller.document().stamp(id))
                 .collect::<Result<Vec<_>>>()?;
@@ -523,30 +550,40 @@ impl GemClusterSession {
                 Ok::<_, Error>(mesh)
             }).transpose()?
         } else { None };
-        self.accents = if self.tool == ClusterTool::Orient {
-            Vec::new()
+        let (accents, metal) = if self.tool == ClusterTool::Orient {
+            (Vec::new(), Vec::new())
         } else {
-            self.layout(limits)?
+            self.layout_with_metal(limits)?
         };
+        self.accents = accents;
+        self.metal_previews = metal;
         self.status = None;
         Ok(())
     }
 
-    fn layout(&self, limits: &om9_core::budget::Limits) -> Result<Vec<GemInstance>> {
+    fn layout_with_metal(
+        &self,
+        limits: &om9_core::budget::Limits,
+    ) -> Result<(Vec<GemInstance>, Vec<(String, om9_core::geometry::Mesh)>)> {
         match &self.kind {
             LayoutKind::Halo(params) => {
                 let center = self
                     .center_instance
                     .as_ref()
                     .ok_or(Error::Missing("halo center"))?;
-                Ok(halo_layout(center, params)?.accents)
+                let layout = halo_layout(center, params)?;
+                let metal = om9_core::gem_cluster::halo_metal_meshes(center, &layout)?;
+                Ok((layout.accents, metal))
             }
             LayoutKind::Cluster(params) => {
                 let center = self
                     .center_instance
                     .as_ref()
                     .ok_or(Error::Missing("cluster center"))?;
-                Ok(cluster_layout(center, params)?.accents)
+                let layout = cluster_layout(center, params)?;
+                let mut metal = om9_core::gem_cluster::cluster_under_bezel_meshes(center, &layout)?;
+                metal.extend(om9_core::gem_cluster::cluster_prong_meshes(center, &layout)?);
+                Ok((layout.accents, metal))
             }
             LayoutKind::Channel(params) => {
                 let [(_, a), (_, b)] = self.curves.as_slice() else {
@@ -565,7 +602,7 @@ impl GemClusterSession {
                         .map(|gem| gem.instance)
                         .collect(),
                 };
-                Ok(gems)
+                Ok((gems, Vec::new()))
             }
         }
     }
@@ -847,6 +884,11 @@ impl Controller {
         if let Some(feature) = &edit {
             session.kind = LayoutKind::from_feature(feature)?;
             for child in &feature.accents { sources.push(self.document().stamp(child.object())?); }
+            for metal in &feature.metal_objects {
+                if self.document().entities.contains_key(metal) {
+                    sources.push(self.document().stamp(*metal)?);
+                }
+            }
         }
         session.center = Some(id);
         session.center_instance = Some(instance);
@@ -1011,6 +1053,26 @@ impl Controller {
             let source = self.document().stamp(id.object())?;
             mutations.push(Mutation::Delete { source });
         }
+        // Replace any previous generated metal entities (halo rail/prongs, cluster under-bezels/prongs).
+        if let Some(previous) = &session.edit {
+            for id in &previous.metal_objects {
+                if self.document().entities.contains_key(id) {
+                    let source = self.document().stamp(*id)?;
+                    mutations.push(Mutation::Delete { source });
+                }
+            }
+        }
+        let metal_layer = om9_core::layers::PresetSlot::new(1)
+            .ok()
+            .and_then(|slot| self.layer_id(slot))
+            .or(self.document().current_layer);
+        let mut metal_ids = Vec::with_capacity(session.metal_previews.len());
+        for (label, mesh) in &session.metal_previews {
+            mesh.validate(self.coordinator.limits())?;
+            let entity = Entity::new(label.clone(), Geometry::Mesh(mesh.clone()), metal_layer);
+            metal_ids.push(entity.id);
+            mutations.push(Mutation::Insert { document, entity });
+        }
         let mut feature = session.kind.to_feature(
             session.center,
             [
@@ -1019,6 +1081,7 @@ impl Controller {
             ],
             gem_ids,
         );
+        feature.metal_objects = metal_ids;
         feature.channel_builder = channel_builder(session.tool);
         if let Some(previous) = &session.edit {
             feature.version = previous.version;
@@ -1331,6 +1394,34 @@ impl Controller {
                         LayoutKind::Halo(params) => params.prongs_meshed = flag,
                         _ => return Err(Error::Invalid("only halo meshes prongs")),
                     },
+                    "metal" | "buildmetal" => match &mut session.kind {
+                        LayoutKind::Halo(params) => params.build_metal = flag || value == "1",
+                        _ => return Err(Error::Invalid("only halo toggles metal")),
+                    },
+                    "underbezels" | "bezels" => match &mut session.kind {
+                        LayoutKind::Cluster(params) => params.build_under_bezels = flag || value == "1",
+                        _ => return Err(Error::Invalid("only cluster has under bezels")),
+                    },
+                    "bezelwall" => match &mut session.kind {
+                        LayoutKind::Cluster(params) => params.bezel_wall_mm = number()?,
+                        _ => return Err(Error::Invalid("only cluster has a bezel wall")),
+                    },
+                    "bezelheight" => match &mut session.kind {
+                        LayoutKind::Cluster(params) => params.bezel_height_mm = number()?,
+                        _ => return Err(Error::Invalid("only cluster has a bezel height")),
+                    },
+                    "prongs" | "buildprongs" => match &mut session.kind {
+                        LayoutKind::Cluster(params) => params.build_prongs = flag || value == "1",
+                        _ => return Err(Error::Invalid("only cluster toggles prongs")),
+                    },
+                    "prongdiameter" => match &mut session.kind {
+                        LayoutKind::Cluster(params) => params.prong_diameter_mm = number()?,
+                        _ => return Err(Error::Invalid("only cluster has a prong diameter")),
+                    },
+                    "clusterprongheight" => match &mut session.kind {
+                        LayoutKind::Cluster(params) => params.prong_height_mm = number()?,
+                        _ => return Err(Error::Invalid("only cluster has a prong height")),
+                    },
                     "count" => {
                         let count = value
                             .parse::<usize>()
@@ -1359,7 +1450,7 @@ impl Controller {
                         LayoutKind::Halo(params) => params.placement_mm = number()?,
                         _ => return Err(Error::Invalid("only halo has a placement")),
                     },
-                    "rotation" => match &mut session.kind {
+                    "rotation" | "degree" => match &mut session.kind {
                         LayoutKind::Halo(params) => params.rotation_deg = number()?,
                         LayoutKind::Cluster(params) => params.degree_deg = number()?,
                         LayoutKind::Channel(_) => {
@@ -1435,6 +1526,38 @@ impl Controller {
                     "autospacing" => match &mut session.kind {
                         LayoutKind::Channel(params) => params.auto_spacing = flag,
                         _ => return Err(Error::Invalid("only a channel auto-spaces")),
+                    },
+                    "mode" => match &mut session.kind {
+                        LayoutKind::Channel(params) => match value {
+                            "spacing" => params.auto_spacing = false,
+                            "shape" => params.auto_spacing = true,
+                            _ => return Err(Error::Invalid("channel mode (Spacing or Shape)")),
+                        },
+                        _ => return Err(Error::Invalid("only a channel has a spacing mode")),
+                    },
+                    "gemtop" | "gem_top" => match &mut session.kind {
+                        LayoutKind::Channel(params) => params.gem_top = flag || value == "1",
+                        _ => return Err(Error::Invalid("only a channel has gem top")),
+                    },
+                    "widthbottom" | "width_bottom" => match &mut session.kind {
+                        LayoutKind::Channel(params) => {
+                            let width = number()?;
+                            params.section = params
+                                .section
+                                .clone()
+                                .set_girdle_mm(params.section.length_mm.max(width), width)?;
+                        }
+                        _ => return Err(Error::Invalid("only a channel has width bottom")),
+                    },
+                    "widthtop" | "width_top" => match &mut session.kind {
+                        LayoutKind::Channel(params) => {
+                            let top = number()?;
+                            if !top.is_finite() || top <= 0.0 || params.section.width_mm <= 0.0 {
+                                return Err(Error::Invalid("channel width top"));
+                            }
+                            params.taper = (top / params.section.width_mm).clamp(0.05, 1.0);
+                        }
+                        _ => return Err(Error::Invalid("only a channel has width top")),
                     },
                     _ => return Err(Error::Invalid("gem layout option")),
                 }

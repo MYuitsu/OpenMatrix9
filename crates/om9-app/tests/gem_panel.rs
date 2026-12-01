@@ -1317,10 +1317,18 @@ fn the_typed_command_names_start_the_same_services() {
         assert_eq!(controller.gem_session().unwrap().tool.command(), tool);
         controller.submit("Cancel").expect("cancel");
     }
-    assert!(
-        controller.submit("gvGemPositioner").is_err(),
-        "needs one gem"
+    controller
+        .submit("gvGemPositioner")
+        .expect("positioner opens waiting for a gem pick");
+    assert_eq!(
+        controller.gem_needs_viewport_pick(),
+        Some(om9_app::session::gem::GemTool::Positioner)
     );
+    assert!(
+        controller.submit("").is_err(),
+        "apply without a picked gem is refused"
+    );
+    controller.submit("Cancel").expect("cancel");
     // The palette names resolve to the same owner even without a selection.
     assert!(om9_app::session::gem::handles("BuilderCustomGem"));
     assert!(om9_app::session::gem::handles("BuilderGemLoader"));
@@ -1500,4 +1508,152 @@ fn loader_inserts_two_independent_brep_bodies_in_one_undo_step() {
     assert!(controller.document().entities.is_empty());
     controller.redo().unwrap();
     assert_eq!(controller.document().entities.len(), 2);
+}
+
+#[test]
+fn custom_gem_and_positioner_open_without_selection_and_accept_pick() {
+    use om9_app::session::gem::{CUSTOM, GemTool};
+    let mut controller = controller();
+    let gem = add_round_gem(&mut controller);
+    controller.submit("Circle").unwrap();
+    controller.accept_world_point([0.0, 0.0, 0.0]).unwrap();
+    controller.accept_world_point([4.0, 0.0, 0.0]).unwrap();
+    let curve_id = *controller
+        .document()
+        .entities
+        .iter()
+        .find_map(|(id, entity)| {
+            matches!(entity.geometry, om9_core::geometry::Geometry::Curve(_)).then_some(id)
+        })
+        .expect("circle curve");
+    controller.clear_selection();
+
+    controller.dispatch(CUSTOM, InvocationOrigin::Menu).unwrap();
+    assert_eq!(controller.gem_needs_viewport_pick(), Some(GemTool::Custom));
+    assert!(controller.gem_prompt().unwrap().contains("select a closed planar curve"));
+    controller.gem_custom_pick_curve(curve_id).unwrap();
+    assert_eq!(controller.gem_needs_viewport_pick(), None);
+    controller.gem_apply().unwrap();
+    assert_eq!(controller.document().entities.len(), 3);
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities.len(), 2);
+
+    controller.clear_selection();
+    controller.submit("MSR").unwrap();
+    assert_eq!(controller.gem_needs_viewport_pick(), Some(GemTool::Positioner));
+    assert!(controller.gem_prompt().unwrap().contains("select a gem"));
+    controller.gem_positioner_pick_gem(gem).unwrap();
+    assert_eq!(controller.gem_needs_viewport_pick(), None);
+    controller.submit("Move=3,0,0").unwrap();
+    controller.submit("").unwrap();
+    let moved = controller.document().entities[&gem]
+        .placement
+        .point([0.0, 0.0, 0.0])
+        .unwrap();
+    assert!((moved[0] - 3.0).abs() < 1e-6);
+    controller.undo().unwrap();
+}
+
+#[test]
+fn f6_gem_guides_presets_and_gem_edits_prompts_work() {
+    use om9_app::session::context_presets::ContextPreset;
+    let mut controller = controller();
+    let gem = add_round_gem(&mut controller);
+    controller.select_objects(&[gem]).unwrap();
+
+    for script in [
+        "_gvGemGuides GobalToggle",
+        "_gvGemGuides _Information=_On _Enter",
+        "_gvGemGuides _Reset _Enter",
+    ] {
+        let preset = ContextPreset::parse(script).expect(script);
+        assert!(preset.disabled_reason(&controller).is_none());
+        preset.start(&mut controller, script, InvocationOrigin::F6).unwrap();
+        assert!(!controller.is_running());
+    }
+
+    controller.dispatch("BuilderGemControl", InvocationOrigin::Menu).unwrap();
+    let control_prompt = controller.gem_edits_prompt().unwrap();
+    assert!(control_prompt.contains("1 gem(s) selected"), "got {control_prompt}");
+    controller.gem_edits_cancel();
+
+    controller.dispatch("OthersLoadStyle", InvocationOrigin::Menu).unwrap();
+    let load_prompt = controller.gem_edits_prompt().unwrap();
+    assert!(load_prompt.contains("1 gem(s) selected"), "got {load_prompt}");
+    controller.gem_edits_cancel();
+}
+
+#[test]
+fn pave_sphere_accepts_x4_t0_gem_size_and_pattern_b() {
+    let mut controller = controller();
+    controller.dispatch("BuilderPaveSphere", InvocationOrigin::Menu).unwrap();
+    controller.submit("Count=0").unwrap();
+    controller.submit("X=4").unwrap();
+    controller.submit("T=0").unwrap();
+    controller.submit("Size=2.0").unwrap();
+    controller.submit("Removal=B").unwrap();
+    let session = controller.gem_pave_session().unwrap();
+    assert!(session.preview_count() > 0);
+    controller.gem_pave_apply().unwrap();
+    assert!(!controller.document().entities.is_empty());
+    controller.undo().unwrap();
+    assert!(controller.document().entities.is_empty());
+}
+
+#[test]
+fn baguette_taper_and_emerald_move_rotate_commit_properly() {
+    use om9_core::gem::gem_record_in;
+    let mut controller = controller();
+    controller.submit("gvBaguette").unwrap();
+    controller.submit("Length=8").unwrap();
+    controller.submit("WidthBottom=4").unwrap();
+    controller.submit("WidthTop=2").unwrap();
+    controller.submit("Move=5,-2,1").unwrap();
+    controller.submit("Rotate=0,0,90").unwrap();
+    let preview = controller.gem_world_preview().unwrap();
+    let preview_center = preview.placement.point([0.0, 0.0, 0.0]).unwrap();
+    assert!((preview_center[0] - 5.0).abs() < 1e-6);
+    assert!((preview_center[1] + 2.0).abs() < 1e-6);
+    assert!((preview_center[2] - 1.0).abs() < 1e-6);
+    controller.submit("").unwrap();
+    let bag_id = last_entity(&controller);
+    let bag_entity = &controller.document().entities[&bag_id];
+    let bag_center = bag_entity.placement.point([0.0, 0.0, 0.0]).unwrap();
+    assert!((bag_center[0] - 5.0).abs() < 1e-6);
+    assert!((bag_center[1] + 2.0).abs() < 1e-6);
+    assert!((bag_center[2] - 1.0).abs() < 1e-6);
+    // 90 deg rotation about Z maps local +X to world +Y.
+    let x_dir = bag_entity.placement.point([1.0, 0.0, 0.0]).unwrap();
+    assert!((x_dir[0] - 5.0).abs() < 1e-6);
+    assert!((x_dir[1] - (-1.0)).abs() < 1e-6);
+    let record = gem_record_in(controller.document(), bag_id).unwrap();
+    assert_eq!(record.spec.shape, om9_core::gem::GemShape::Baguette);
+    let profile = record.spec.profile.as_ref().expect("tapered trapezoid profile");
+    assert_eq!(profile.len(), 4);
+    assert!((profile[0][1] - 1.0).abs() < 1e-6, "top half-width 1.0 mm");
+    assert!((profile[1][1] - 2.0).abs() < 1e-6, "bottom half-width 2.0 mm");
+
+    // Emerald Move + Rotate + Reset
+    controller.submit("gvEmerald").unwrap();
+    controller.submit("Move=3,4,5").unwrap();
+    controller.submit("Rotate=15,0,0").unwrap();
+    controller.submit("Reset").unwrap();
+    let session = controller.gem_session().unwrap();
+    assert_eq!(session.moved, [0.0, 0.0, 0.0]);
+    assert_eq!(session.rotation_deg, [0.0, 0.0, 0.0]);
+    controller.submit("Move=2,3,4").unwrap();
+    controller.submit("").unwrap();
+    let em_id = *controller
+        .document()
+        .entities
+        .keys()
+        .find(|id| **id != bag_id)
+        .unwrap();
+    let em_center = controller.document().entities[&em_id]
+        .placement
+        .point([0.0, 0.0, 0.0])
+        .unwrap();
+    assert!((em_center[0] - 2.0).abs() < 1e-6);
+    assert!((em_center[1] - 3.0).abs() < 1e-6);
+    assert!((em_center[2] - 4.0).abs() < 1e-6);
 }

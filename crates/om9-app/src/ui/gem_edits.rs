@@ -479,31 +479,13 @@ impl MatrixApp {
             return;
         }
         let mut request = None;
-        ui.horizontal(|ui| {
-            if let Some(record) = session.targets.first().and_then(|id|
-                self.controller.document().entities.get(id)).and_then(|entity|
-                crate::session::gem::entity_record(self.controller.document(), entity)) {
-                super::gem::paint_gem_thumbnail(ui, &record.spec, 54.);
-            }
-            ui.vertical(|ui| {
-                ui.label(format!("{} gem(s)", session.targets.len()));
-                if ui.selectable_label(session.control_pick == Some(GemControlPick::Gems), "Select gems…").clicked() {
-                    request = Some(GemControlPick::Gems);
-                }
-                if session.control_pick == Some(GemControlPick::Gems)
-                    && ui.add_enabled(!session.targets.is_empty(), egui::Button::new("Done selecting")).clicked()
-                    && let Err(error) = self.controller.gem_control_finish_gems() { self.feedback(Err(error)); }
-            });
-        });
-        if let Some(pick) = request
-            && let Err(error) = self.controller.gem_control_request_pick(pick) { self.feedback(Err(error)); }
-        ui.horizontal_wrapped(|ui| {
-            ui.colored_label(egui::Color32::YELLOW, "Culet · Z");
-            ui.colored_label(egui::Color32::LIGHT_RED, "North · X");
-        });
         let mut culet = session.control_culet;
         let mut north = session.control_north;
+        let mut axis = session.control_axis;
         let mut changed = false;
+        let mut finish_gems = false;
+        let mut pick_guide = None;
+        let mut cancel_pick = false;
         if session.control_pick.is_none() && !ui.ctx().egui_wants_keyboard_input() {
             let (z, x) = ui.input(|input| {
                 let plain = !input.modifiers.ctrl && !input.modifiers.alt && !input.modifiers.command;
@@ -512,61 +494,96 @@ impl MatrixApp {
             if z && let Some(guide) = &mut culet { guide.away = !guide.away; changed = true; }
             if x && let Some(guide) = &mut north { guide.away = !guide.away; changed = true; }
         }
-        for (label, pick, guide, color) in [
-            ("Culet", GemControlPick::Culet, &mut culet, egui::Color32::YELLOW),
-            ("North", GemControlPick::North, &mut north, egui::Color32::LIGHT_RED),
-        ] {
-            ui.separator();
-            let mut clear = false;
-            ui.horizontal(|ui| {
-                let (rect, _) = ui.allocate_exact_size(egui::vec2(38., 38.), egui::Sense::hover());
-                let painter = ui.painter_at(rect);
-                painter.circle_stroke(rect.center(), 13., egui::Stroke::new(1., super::theme::INK));
-                painter.arrow(rect.center(), egui::vec2(12., -12.), egui::Stroke::new(2., color));
-                ui.vertical(|ui| {
-                    if ui.add_enabled(!session.targets.is_empty(), egui::Button::new(format!("{label} object…"))).clicked()
-                        && let Err(error) = self.controller.gem_control_request_pick(pick) { self.feedback(Err(error)); }
-                    let text = guide.as_ref().and_then(|g| self.controller.document().entities.get(&g.object))
-                        .map(|entity| entity.label.as_str()).unwrap_or("Not selected");
-                    ui.small(text);
-                    if guide.is_some() && ui.small_button("Clear").clicked() { clear = true; }
-                });
-            });
-            if clear { *guide = None; changed = true; }
-            if let Some(guide) = guide {
-                ui.horizontal_wrapped(|ui| {
-                    if ui.selectable_label(!guide.away, "Toward").clicked() && guide.away { guide.away = false; changed = true; }
-                    if ui.selectable_label(guide.away, "Away").clicked() && !guide.away { guide.away = true; changed = true; }
-                    let curve = self.controller.document().entities.get(&guide.object)
-                        .is_some_and(|entity| matches!(entity.geometry, om9_core::geometry::Geometry::Curve(_)));
-                    if curve {
-                        if ui.selectable_label(guide.mode == GemControlDirection::Toward, "Closest").clicked()
-                            && guide.mode != GemControlDirection::Toward { guide.mode = GemControlDirection::Toward; changed = true; }
-                        if ui.selectable_label(guide.mode == GemControlDirection::Tangent, "Tangent").clicked()
-                            && guide.mode != GemControlDirection::Tangent { guide.mode = GemControlDirection::Tangent; changed = true; }
+        egui::ScrollArea::vertical()
+            .id_salt("gem-control-body")
+            .max_height((ui.available_height() - 42.).max(140.))
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    if let Some(record) = session.targets.first().and_then(|id|
+                        self.controller.document().entities.get(id)).and_then(|entity|
+                        crate::session::gem::entity_record(self.controller.document(), entity)) {
+                        super::gem::paint_gem_thumbnail(ui, &record.spec, 54.);
                     }
+                    ui.vertical(|ui| {
+                        ui.label(format!("{} gem(s)", session.targets.len()));
+                        if ui.selectable_label(session.control_pick == Some(GemControlPick::Gems), "Select gems…").clicked() {
+                            request = Some(GemControlPick::Gems);
+                        }
+                        if session.control_pick == Some(GemControlPick::Gems)
+                            && ui.add_enabled(!session.targets.is_empty(), egui::Button::new("Done selecting")).clicked()
+                        {
+                            finish_gems = true;
+                        }
+                    });
                 });
-            }
-        }
-        let mut axis = session.control_axis;
-        ui.add_enabled_ui(north.is_some(), |ui| { ui.horizontal_wrapped(|ui| {
-            ui.label("North axis");
-            for (value, label) in [(GemNorthAxis::XPositive, "X+"), (GemNorthAxis::XNegative, "X−"),
-                (GemNorthAxis::YPositive, "Y+"), (GemNorthAxis::YNegative, "Y−")] {
-                if ui.selectable_label(axis == value, label).clicked() && axis != value { axis = value; changed = true; }
-            }
-        }); });
+                ui.horizontal_wrapped(|ui| {
+                    ui.colored_label(egui::Color32::YELLOW, "Culet · Z");
+                    ui.colored_label(egui::Color32::LIGHT_RED, "North · X");
+                });
+                for (label, pick, guide, color) in [
+                    ("Culet", GemControlPick::Culet, &mut culet, egui::Color32::YELLOW),
+                    ("North", GemControlPick::North, &mut north, egui::Color32::LIGHT_RED),
+                ] {
+                    ui.separator();
+                    let mut clear = false;
+                    ui.horizontal(|ui| {
+                        let (rect, _) = ui.allocate_exact_size(egui::vec2(38., 38.), egui::Sense::hover());
+                        let painter = ui.painter_at(rect);
+                        painter.circle_stroke(rect.center(), 13., egui::Stroke::new(1., super::theme::INK));
+                        painter.arrow(rect.center(), egui::vec2(12., -12.), egui::Stroke::new(2., color));
+                        ui.vertical(|ui| {
+                            if ui.add_enabled(!session.targets.is_empty(), egui::Button::new(format!("{label} object…"))).clicked() {
+                                pick_guide = Some(pick);
+                            }
+                            let text = guide.as_ref().and_then(|g| self.controller.document().entities.get(&g.object))
+                                .map(|entity| entity.label.as_str()).unwrap_or("Not selected");
+                            ui.small(text);
+                            if guide.is_some() && ui.small_button("Clear").clicked() { clear = true; }
+                        });
+                    });
+                    if clear { *guide = None; changed = true; }
+                    if let Some(guide) = guide {
+                        ui.horizontal_wrapped(|ui| {
+                            if ui.selectable_label(!guide.away, "Toward").clicked() && guide.away { guide.away = false; changed = true; }
+                            if ui.selectable_label(guide.away, "Away").clicked() && !guide.away { guide.away = true; changed = true; }
+                            let curve = self.controller.document().entities.get(&guide.object)
+                                .is_some_and(|entity| matches!(entity.geometry, om9_core::geometry::Geometry::Curve(_)));
+                            if curve {
+                                if ui.selectable_label(guide.mode == GemControlDirection::Toward, "Closest").clicked()
+                                    && guide.mode != GemControlDirection::Toward { guide.mode = GemControlDirection::Toward; changed = true; }
+                                if ui.selectable_label(guide.mode == GemControlDirection::Tangent, "Tangent").clicked()
+                                    && guide.mode != GemControlDirection::Tangent { guide.mode = GemControlDirection::Tangent; changed = true; }
+                            }
+                        });
+                    }
+                }
+                ui.add_enabled_ui(north.is_some(), |ui| { ui.horizontal_wrapped(|ui| {
+                    ui.label("North axis");
+                    for (value, label) in [(GemNorthAxis::XPositive, "X+"), (GemNorthAxis::XNegative, "X−"),
+                        (GemNorthAxis::YPositive, "Y+"), (GemNorthAxis::YNegative, "Y−")] {
+                        if ui.selectable_label(axis == value, label).clicked() && axis != value { axis = value; changed = true; }
+                    }
+                }); });
+                if session.control_pick.is_some() {
+                    ui.horizontal(|ui| {
+                        ui.label("Pick an object in a viewport.");
+                        if !session.targets.is_empty() && ui.button("Back").clicked() {
+                            cancel_pick = true;
+                        }
+                    });
+                }
+                ui.small("Curve-linked gems and unsupported setting types cannot be controlled.");
+            });
+        if let Some(pick) = request.or(pick_guide)
+            && let Err(error) = self.controller.gem_control_request_pick(pick) { self.feedback(Err(error)); }
+        if finish_gems
+            && let Err(error) = self.controller.gem_control_finish_gems() { self.feedback(Err(error)); }
+        if cancel_pick
+            && let Err(error) = self.controller.gem_control_cancel_pick() { self.feedback(Err(error)); }
         if changed && let Err(error) = self.controller.gem_control_set_guides(culet, north, axis) {
             self.feedback(Err(error));
         }
-        if session.control_pick.is_some() {
-            ui.horizontal(|ui| {
-                ui.label("Pick an object in a viewport.");
-                if !session.targets.is_empty() && ui.button("Back").clicked()
-                    && let Err(error) = self.controller.gem_control_cancel_pick() { self.feedback(Err(error)); }
-            });
-        }
-        ui.small("Curve-linked gems and unsupported setting types cannot be controlled.");
+        ui.separator();
         ui.horizontal(|ui| {
             if ui.add_enabled(!session.control_frames.is_empty() && session.control_pick.is_none()
                 && session.preview_sources_current(self.controller.document()), super::theme::primary_button("Apply")).clicked()
@@ -719,41 +736,86 @@ impl MatrixApp {
                 self.matrix_style_picker_requested = true;
             }
         }
-        if session.tool == GemEditsTool::LoadStyle && shown_path == session.style_path.to_string_lossy() && !session.style_choices.is_empty() {
-            ui.label("Choose a saved style");
-            egui::ScrollArea::vertical().id_salt("om9-saved-style-choices").max_height(180.).show(ui, |ui| {
-                for style in &session.style_choices {
-                    ui.horizontal(|ui| {
-                        let selected = session.style_name.as_deref() == Some(style.name.as_str());
-                        let mut image_clicked = false;
-                        let target = session.targets.first().and_then(|id| om9_core::gem::gem_record_in(self.controller.document(), *id));
-                        let sample = target.or_else(|| om9_core::gem::GemSpec::round(3., 1.86).ok().map(om9_core::gem::GemRecord::new));
-                        if let Some(record) = sample {
-                            // Setting validation can rebuild prongs; do not do that on every UI frame.
-                            let preview = if style.setting.is_none() { style.apply(&record).unwrap_or(record) } else { record };
-                            let image = super::gem::select_gem_thumbnail(ui, &preview.spec, 44., selected);
-                            if let Some(setting) = &style.setting {
-                                use om9_core::gem_edits::GemSettingStyle;
-                                let painter = ui.painter_at(image.rect);
-                                let center = image.rect.center();
-                                let color = super::theme::ACCENT;
-                                let (ring, dots) = match setting {
-                                    GemSettingStyle::Bezel { .. } | GemSettingStyle::ImportedRoundBezel { .. } => (true, 0),
-                                    GemSettingStyle::Scallop { .. } => (true, 6),
-                                    GemSettingStyle::Head { .. } => (true, 4),
-                                    GemSettingStyle::Prong { sites, .. } => (false, sites.len().min(16)),
-                                    GemSettingStyle::ImportedRoundProng { .. } => (false, 4),
-                                };
-                                if ring { painter.circle_stroke(center, 19., egui::Stroke::new(1.5, color)); }
-                                for index in 0..dots {
-                                    let angle = std::f32::consts::TAU * index as f32 / dots as f32;
-                                    painter.circle_filled(center + egui::vec2(angle.cos(), angle.sin()) * 19., 2., color);
-                                }
-                            }
-                            image_clicked = image.on_hover_text(if style.setting.is_some() {
-                                "Setting type symbol; select to preview the actual setting"
-                            } else { "Select style" }).clicked();
+        if session.tool == GemEditsTool::LoadStyle {
+            // Matrix 9 Style Library browser controls: Category, Search, Sort, Zoom.
+            let lib_cat_id = egui::Id::new(("om9-style-lib-cat", session.id));
+            let lib_search_id = egui::Id::new(("om9-style-lib-search", session.id));
+            let lib_sort_id = egui::Id::new(("om9-style-lib-sort", session.id));
+            let lib_zoom_id = egui::Id::new(("om9-style-lib-zoom", session.id));
+            let mut cat_filter = ui
+                .data(|d| d.get_temp::<String>(lib_cat_id))
+                .unwrap_or_else(|| "All".to_owned());
+            let mut search = ui
+                .data(|d| d.get_temp::<String>(lib_search_id))
+                .unwrap_or_default();
+            let mut sort_mode = ui
+                .data(|d| d.get_temp::<u8>(lib_sort_id))
+                .unwrap_or(0);
+            let mut zoom = ui
+                .data(|d| d.get_temp::<f32>(lib_zoom_id))
+                .unwrap_or(44.0);
+            ui.horizontal_wrapped(|ui| {
+                egui::ComboBox::from_id_salt("om9-style-category")
+                    .width(86.0)
+                    .selected_text(&cat_filter)
+                    .show_ui(ui, |ui| {
+                        for c in ["All", "Gems", "Bezels", "Scallops", "Heads", "Prongs"] {
+                            ui.selectable_value(&mut cat_filter, c.to_owned(), c);
                         }
+                    });
+                ui.add(
+                    egui::TextEdit::singleline(&mut search)
+                        .hint_text("Search styles…")
+                        .desired_width(110.0),
+                );
+                egui::ComboBox::from_id_salt("om9-style-sort")
+                    .width(68.0)
+                    .selected_text(match sort_mode {
+                        1 => "Z→A",
+                        2 => "Kind",
+                        _ => "A→Z",
+                    })
+                    .show_ui(ui, |ui| {
+                        ui.selectable_value(&mut sort_mode, 0, "A→Z");
+                        ui.selectable_value(&mut sort_mode, 1, "Z→A");
+                        ui.selectable_value(&mut sort_mode, 2, "Kind");
+                    });
+            });
+            ui.horizontal(|ui| {
+                ui.small("Zoom");
+                ui.add(egui::Slider::new(&mut zoom, 32.0..=80.0).show_value(false));
+            });
+            ui.data_mut(|d| {
+                d.insert_temp(lib_cat_id, cat_filter.clone());
+                d.insert_temp(lib_search_id, search.clone());
+                d.insert_temp(lib_sort_id, sort_mode);
+                d.insert_temp(lib_zoom_id, zoom);
+            });
+            let search_lower = search.trim().to_ascii_lowercase();
+            let matches_filter = |name: &str, kind: &str, custom_cat: Option<&str>| -> bool {
+                let cat_ok = match cat_filter.as_str() {
+                    "All" => true,
+                    "Gems" => kind == "Gem",
+                    "Bezels" => kind.contains("Bezel"),
+                    "Scallops" => kind.contains("Scallop"),
+                    "Heads" => kind.contains("Head"),
+                    "Prongs" => kind.contains("Prong"),
+                    other => custom_cat.is_some_and(|c| c.eq_ignore_ascii_case(other)),
+                };
+                if !cat_ok {
+                    return false;
+                }
+                search_lower.is_empty()
+                    || name.to_ascii_lowercase().contains(&search_lower)
+                    || kind.to_ascii_lowercase().contains(&search_lower)
+                    || custom_cat.is_some_and(|c| c.to_ascii_lowercase().contains(&search_lower))
+            };
+            if shown_path == session.style_path.to_string_lossy() && !session.style_choices.is_empty() {
+                ui.label("Saved styles");
+                let mut filtered: Vec<&om9_core::gem_edits::GemStyle> = session
+                    .style_choices
+                    .iter()
+                    .filter(|style| {
                         let kind = match &style.setting {
                             Some(om9_core::gem_edits::GemSettingStyle::Bezel { .. }) => "Bezel",
                             Some(om9_core::gem_edits::GemSettingStyle::ImportedRoundBezel { .. }) => "Imported Bezel",
@@ -763,20 +825,84 @@ impl MatrixApp {
                             Some(om9_core::gem_edits::GemSettingStyle::ImportedRoundProng { .. }) => "Imported Prong",
                             None => "Gem",
                         };
-                        let text_clicked = ui.vertical(|ui| {
-                            let clicked = ui.selectable_label(selected, &style.name).clicked();
-                            ui.small(kind);
-                            clicked
-                        }).inner;
-                        if image_clicked || text_clicked {
-                            match self.controller.gem_load_select_style(&style.name) {
-                                Ok(()) => { ui.data_mut(|data| data.insert_temp(name_id, style.name.clone())); },
-                                Err(error) => self.feedback(Err(error)),
-                            }
-                        }
-                    });
+                        matches_filter(&style.name, kind, style.category.as_deref())
+                    })
+                    .collect();
+                match sort_mode {
+                    1 => filtered.sort_by(|a, b| b.name.cmp(&a.name)),
+                    2 => filtered.sort_by_key(|s| (s.setting.is_some(), s.name.as_str())),
+                    _ => filtered.sort_by(|a, b| a.name.cmp(&b.name)),
                 }
-            });
+                egui::ScrollArea::vertical().id_salt("om9-saved-style-choices").max_height(180.).show(ui, |ui| {
+                    for style in filtered {
+                        ui.horizontal(|ui| {
+                            let selected = session.style_name.as_deref() == Some(style.name.as_str());
+                            let mut image_clicked = false;
+                            let target = session.targets.first().and_then(|id| om9_core::gem::gem_record_in(self.controller.document(), *id));
+                            let sample = target.or_else(|| om9_core::gem::GemSpec::round(3., 1.86).ok().map(om9_core::gem::GemRecord::new));
+                            if let Some(record) = sample {
+                                let preview = if style.setting.is_none() { style.apply(&record).unwrap_or(record) } else { record };
+                                let image = super::gem::select_gem_thumbnail(ui, &preview.spec, zoom, selected);
+                                if let Some(setting) = &style.setting {
+                                    use om9_core::gem_edits::GemSettingStyle;
+                                    let painter = ui.painter_at(image.rect);
+                                    let center = image.rect.center();
+                                    let color = super::theme::ACCENT;
+                                    let r = zoom * (19.0 / 44.0);
+                                    let (ring, dots) = match setting {
+                                        GemSettingStyle::Bezel { .. } | GemSettingStyle::ImportedRoundBezel { .. } => (true, 0),
+                                        GemSettingStyle::Scallop { .. } => (true, 6),
+                                        GemSettingStyle::Head { .. } => (true, 4),
+                                        GemSettingStyle::Prong { sites, .. } => (false, sites.len().min(16)),
+                                        GemSettingStyle::ImportedRoundProng { .. } => (false, 4),
+                                    };
+                                    if ring { painter.circle_stroke(center, r, egui::Stroke::new(1.5, color)); }
+                                    for index in 0..dots {
+                                        let angle = std::f32::consts::TAU * index as f32 / dots as f32;
+                                        painter.circle_filled(center + egui::vec2(angle.cos(), angle.sin()) * r, 2., color);
+                                    }
+                                }
+                                let hover = style.description.as_deref().unwrap_or(if style.setting.is_some() {
+                                    "Setting style; click to preview"
+                                } else {
+                                    "Select gem style"
+                                });
+                                image_clicked = image.on_hover_text(hover).clicked();
+                            }
+                            let kind = match &style.setting {
+                                Some(om9_core::gem_edits::GemSettingStyle::Bezel { .. }) => "Bezel",
+                                Some(om9_core::gem_edits::GemSettingStyle::ImportedRoundBezel { .. }) => "Imported Bezel",
+                                Some(om9_core::gem_edits::GemSettingStyle::Scallop { .. }) => "Scallop",
+                                Some(om9_core::gem_edits::GemSettingStyle::Head { .. }) => "Head",
+                                Some(om9_core::gem_edits::GemSettingStyle::Prong { .. }) => "Prong",
+                                Some(om9_core::gem_edits::GemSettingStyle::ImportedRoundProng { .. }) => "Imported Prong",
+                                None => "Gem",
+                            };
+                            let text_clicked = ui.vertical(|ui| {
+                                let clicked = ui.selectable_label(selected, &style.name).clicked();
+                                let meta = match &style.category {
+                                    Some(cat) if !cat.is_empty() => format!("{kind} · {cat}"),
+                                    _ => kind.to_owned(),
+                                };
+                                ui.small(meta);
+                                if let Some(desc) = &style.description
+                                    && !desc.is_empty()
+                                {
+                                    ui.small(egui::RichText::new(desc).italics());
+                                }
+                                clicked
+                            }).inner;
+                            if image_clicked || text_clicked {
+                                match self.controller.gem_load_select_style(&style.name) {
+                                    Ok(()) => { ui.data_mut(|data| data.insert_temp(name_id, style.name.clone())); },
+                                    Err(error) => self.feedback(Err(error)),
+                                }
+                            }
+                        });
+                    }
+                });
+            }
+            let _ = matches_filter("", "", None);
         }
         #[cfg(feature = "occt-brep")]
         let finger_display = self.controller.finger_cut_display();
@@ -978,6 +1104,36 @@ impl MatrixApp {
             ui.label("Style name");
             if ui.text_edit_singleline(&mut name).changed() { ui.data_mut(|data| data.insert_temp(name_id, name.clone())); }
             if ui.button("Use name").clicked() && let Err(error) = self.controller.submit(&format!("Name={name}")) { self.feedback(Err(error)); }
+            if session.tool == GemEditsTool::SaveStyle {
+                let cat_id = egui::Id::new(("om9-gem-style-cat", session.id));
+                let desc_id = egui::Id::new(("om9-gem-style-desc", session.id));
+                let mut cat = ui.data(|d| d.get_temp::<String>(cat_id)).unwrap_or_else(|| {
+                    self.controller
+                        .gem_edits_session()
+                        .map(|s| s.style_category.clone())
+                        .unwrap_or_default()
+                });
+                let mut desc = ui.data(|d| d.get_temp::<String>(desc_id)).unwrap_or_else(|| {
+                    self.controller
+                        .gem_edits_session()
+                        .map(|s| s.style_description.clone())
+                        .unwrap_or_default()
+                });
+                ui.horizontal(|ui| {
+                    ui.label("Category");
+                    if ui.add(egui::TextEdit::singleline(&mut cat).hint_text("e.g. Gems, Rings").desired_width(140.0)).changed() {
+                        ui.data_mut(|d| d.insert_temp(cat_id, cat.clone()));
+                        let _ = self.controller.submit(&format!("Category={cat}"));
+                    }
+                });
+                ui.horizontal(|ui| {
+                    ui.label("Notes");
+                    if ui.add(egui::TextEdit::singleline(&mut desc).hint_text("Description").desired_width(160.0)).changed() {
+                        ui.data_mut(|d| d.insert_temp(desc_id, desc.clone()));
+                        let _ = self.controller.submit(&format!("Description={desc}"));
+                    }
+                });
+            }
             if let Some(status) = &session.status { ui.label(status); }
             let current = session.preview_current;
             if !current { ui.colored_label(super::theme::TITLE, "Source changed; choose the style again."); }
@@ -1078,7 +1234,22 @@ impl MatrixApp {
     }
 
     fn gem_map_window(&mut self, ui: &mut egui::Ui) {
+        const MAP_PALETTE: [egui::Color32; 8] = [
+            egui::Color32::from_rgb(70, 180, 255),
+            egui::Color32::from_rgb(255, 195, 75),
+            egui::Color32::from_rgb(115, 225, 145),
+            egui::Color32::from_rgb(245, 120, 155),
+            egui::Color32::from_rgb(190, 140, 255),
+            egui::Color32::from_rgb(255, 145, 85),
+            egui::Color32::from_rgb(95, 225, 225),
+            egui::Color32::from_rgb(225, 225, 120),
+        ];
         let rows = self.controller.gem_map_rows();
+        let specs = self
+            .controller
+            .gem_edits_session()
+            .map(|s| s.map_specs.clone())
+            .unwrap_or_default();
 
         let exporting = self.controller.gem_edits_session().is_some_and(|session| session.file.is_some());
         let current = self.controller.gem_edits_session().is_some_and(|session| session.report_is_current(self.controller.document()));
@@ -1086,53 +1257,148 @@ impl MatrixApp {
         let mut refresh = false;
         let mut save_image = false;
         let mut print = false;
+        let mut create_layout = false;
+        let paper_id = egui::Id::new("om9-gem-map-light-bg");
+        let mut light_paper = ui.data(|d| d.get_temp::<bool>(paper_id)).unwrap_or(true);
         ui.scope(|ui| {
                 if current && rows.is_empty() { ui.label("No gems found."); }
-                else if current { ui.label("Numbers match the viewport markers. Sizes are girdle L × W in mm."); }
+                else if current { ui.label("Color-coded 2D Gem Map & legend (girdle L × W in mm)."); }
                 else { ui.colored_label(super::theme::TITLE, "Document changed; update Gem Map for current data."); }
                 ui.horizontal_wrapped(|ui| {
                     if ui.button("Update").clicked() { refresh = true; }
+                    if ui.add_enabled(current && !rows.is_empty(), egui::Button::new("Create Layout")).clicked() {
+                        create_layout = true;
+                    }
                     if ui.add_enabled(current && !rows.is_empty(), egui::Button::new("Save image…")).clicked() { save_image = true; }
                     #[cfg(windows)]
                     if ui.add_enabled(current && !rows.is_empty(), egui::Button::new("Print…")).clicked() { print = true; }
                     if ui.add_enabled(!exporting || current, egui::Button::new(if exporting { "Export (Enter)" } else { "Close (Enter)" })).clicked() { close = true; }
                 });
                 if current && !rows.is_empty() {
-                    let id = self.controller.workspace.active;
-                    let image = self.gpu_viewports.get(&id).and_then(|port| {
-                        let scene = self.controller.scene()?;
-                        if !port.displays_scene(scene) { return None; }
-                        Some((port.published_image()?, port.displayed_camera()?.clone()))
-                    });
-                    if let (Some(((source_texture, [width, height]), camera)), Some(mut view), Some(gpu)) =
-                        (image, self.controller.workspace.views.get(&id).cloned(), self.gpu_state.as_ref()) {
-                        if self.gem_map_texture.is_none_or(|(source, _)| source != source_texture) {
-                            let Some(texture_view) = self.gpu_viewports.get(&id).and_then(|port| port.published_image_view()) else { return; };
-                            let texture = gpu.renderer.write().register_native_texture(&gpu.device, &texture_view, eframe::wgpu::FilterMode::Linear);
-                            if let Some((_, old)) = self.gem_map_texture.replace((source_texture, texture)) {
-                                self.gem_map_retired_textures.push((ui.ctx().cumulative_frame_nr(), old));
-                                ui.ctx().request_repaint();
-                            }
-                        }
-                        let texture = self.gem_map_texture.expect("registered map texture").1;
-                        let scale = (ui.available_width() / width as f32).min(110. / height as f32);
-                        let size = egui::vec2(width as f32 * scale, height as f32 * scale);
-                        let (rect, _) = ui.allocate_exact_size(size, egui::Sense::hover());
-                        ui.painter().image(texture, rect, egui::Rect::from_min_max(egui::Pos2::ZERO, egui::pos2(1., 1.)), egui::Color32::WHITE);
-                        view.camera = camera;
-                        self.gem_map_overlay_ui(ui, &view, Viewport { origin: [rect.min.x as f64, rect.min.y as f64],
-                            size: [rect.width() as f64, rect.height() as f64] }, rect, false);
+                    // Assign deterministic color per (shape, cut, L x W) group for the 2D diagram + legend.
+                    let mut group_order: Vec<(String, egui::Color32, String, usize, f64)> = Vec::new();
+                    let mut row_colors: Vec<egui::Color32> = Vec::with_capacity(rows.len());
+                    for (idx, row) in rows.iter().enumerate() {
+                        let key = format!("{}|{}|{:.2}x{:.2}", row.shape.label(), row.cut.label(), row.length_mm, row.width_mm);
+                        let cts = specs.get(idx).map_or(0.0, super::gem::estimate_carats);
+                        let color = if let Some(entry) = group_order.iter_mut().find(|g| g.0 == key) {
+                            entry.3 += 1;
+                            entry.4 += cts;
+                            entry.1
+                        } else {
+                            let c = MAP_PALETTE[group_order.len() % MAP_PALETTE.len()];
+                            let label = format!("{} ({:.2}×{:.2})", row.shape.label(), row.length_mm, row.width_mm);
+                            group_order.push((key, c, label, 1, cts));
+                            c
+                        };
+                        row_colors.push(color);
                     }
+                    ui.horizontal(|ui| {
+                        ui.strong("2D Gem Map Diagram");
+                        if ui.checkbox(&mut light_paper, "White paper").changed() {
+                            ui.data_mut(|d| d.insert_temp(paper_id, light_paper));
+                        }
+                    });
+                    let canvas_w = ui.available_width().max(220.0);
+                    let canvas_h = 190.0_f32;
+                    let (rect, _) = ui.allocate_exact_size(egui::vec2(canvas_w, canvas_h), egui::Sense::hover());
+                    let painter = ui.painter_at(rect);
+                    let bg = if light_paper {
+                        egui::Color32::from_rgb(248, 249, 250)
+                    } else {
+                        egui::Color32::from_rgb(22, 32, 28)
+                    };
+                    let outline_ink = if light_paper {
+                        egui::Color32::from_rgb(35, 38, 42)
+                    } else {
+                        egui::Color32::from_rgb(230, 238, 234)
+                    };
+                    painter.rect(
+                        rect,
+                        4.0,
+                        bg,
+                        egui::Stroke::new(1.0, super::theme::ACCENT.gamma_multiply(0.6)),
+                        egui::StrokeKind::Inside,
+                    );
+                    let mut min_x = f64::INFINITY;
+                    let mut max_x = f64::NEG_INFINITY;
+                    let mut min_y = f64::INFINITY;
+                    let mut max_y = f64::NEG_INFINITY;
+                    for row in &rows {
+                        let pad = row.length_mm.max(row.width_mm) * 0.65 + 0.5;
+                        min_x = min_x.min(row.point[0] - pad);
+                        max_x = max_x.max(row.point[0] + pad);
+                        min_y = min_y.min(row.point[1] - pad);
+                        max_y = max_y.max(row.point[1] + pad);
+                    }
+                    let span_x = (max_x - min_x).max(1.0);
+                    let span_y = (max_y - min_y).max(1.0);
+                    let scale = (((rect.width() - 24.0) as f64 / span_x)
+                        .min((rect.height() - 24.0) as f64 / span_y))
+                        .max(0.5);
+                    let cx_w = (min_x + max_x) * 0.5;
+                    let cy_w = (min_y + max_y) * 0.5;
+                    let to_2d = |x: f64, y: f64| {
+                        egui::pos2(
+                            rect.center().x + ((x - cx_w) * scale) as f32,
+                            rect.center().y - ((y - cy_w) * scale) as f32,
+                        )
+                    };
+                    for (idx, row) in rows.iter().enumerate() {
+                        let color = row_colors[idx];
+                        let poly: Vec<egui::Pos2> = if let Some(spec) = specs.get(idx)
+                            && let Ok(outline) = om9_core::gem::girdle_outline(spec)
+                        {
+                            outline
+                                .into_iter()
+                                .map(|p| to_2d(row.point[0] + p[0], row.point[1] + p[1]))
+                                .collect()
+                        } else {
+                            let rx = (row.length_mm * 0.5).max(0.3);
+                            let ry = (row.width_mm * 0.5).max(0.3);
+                            (0..24)
+                                .map(|i| {
+                                    let a = std::f64::consts::TAU * i as f64 / 24.0;
+                                    to_2d(row.point[0] + rx * a.cos(), row.point[1] + ry * a.sin())
+                                })
+                                .collect()
+                        };
+                        if poly.len() >= 3 {
+                            painter.add(egui::Shape::convex_polygon(
+                                poly,
+                                color.gamma_multiply(0.65),
+                                egui::Stroke::new(1.2, outline_ink),
+                            ));
+                        }
+                        let center = to_2d(row.point[0], row.point[1]);
+                        painter.text(
+                            center,
+                            egui::Align2::CENTER_CENTER,
+                            format!("{}", row.number),
+                            egui::FontId::monospace(10.0),
+                            outline_ink,
+                        );
+                    }
+                    ui.separator();
+                    let total_cts: f64 = group_order.iter().map(|g| g.4).sum();
+                    ui.strong(format!("Legend · {} stone(s) · {total_cts:.2} Cts", rows.len()));
+                    for (_, color, label, count, cts) in &group_order {
+                        ui.horizontal(|ui| {
+                            let (swatch, _) = ui.allocate_exact_size(egui::vec2(12., 12.), egui::Sense::hover());
+                            ui.painter().rect_filled(swatch, 2.0, *color);
+                            ui.add(egui::Label::new(format!("{count}× {label} · {cts:.2} Cts")).wrap());
+                        });
+                    }
+                    ui.separator();
                 }
-                let list_height = ui.available_height().clamp(40., 260.);
+                let list_height = ui.available_height().clamp(40., 180.);
                 egui::ScrollArea::vertical()
                     .max_height(list_height)
                     .show(ui, |ui| {
                         for (index, row) in rows.iter().enumerate() {
                             ui.horizontal(|ui| {
-                                if let Some(spec) = self.controller.gem_edits_session()
-                                    .and_then(|session| session.map_specs.get(index)) {
-                                    super::gem::paint_gem_thumbnail(ui, spec, 40.);
+                                if let Some(spec) = specs.get(index) {
+                                    super::gem::paint_gem_thumbnail(ui, spec, 36.);
                                 }
                                 ui.add_sized([ui.available_width(), 0.], egui::Label::new(
                                     egui::RichText::new(om9_core::gem_edits::map_line(row)).monospace(),
@@ -1142,6 +1408,12 @@ impl MatrixApp {
                     });
             });
         if refresh { if let Err(error) = self.controller.gem_map_refresh() { self.feedback(Err(error)); } }
+        if create_layout {
+            match self.controller.gem_map_create_layout() {
+                Ok(n) => { self.status.info(&format!("Created 2D Gem Map layout ({n} curves)")); }
+                Err(error) => self.feedback(Err(error)),
+            }
+        }
         if save_image { if let Err(error) = self.controller.start_gem_map_capture() { self.feedback(Err(error)); } }
         if print { if let Err(error) = self.controller.start_gem_map_print() { self.feedback(Err(error)); } }
         if close {

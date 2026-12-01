@@ -716,10 +716,7 @@ pub fn pave_surface(
             0.866_025_4
         };
     let base_u = rotate_uv([step_uv[0], 0.0], params.angle_deg);
-    let base_v = rotate_uv(
-        [0.0, row * if params.flip { -1.0 } else { 1.0 }],
-        params.angle_deg,
-    );
+    let base_v = rotate_uv([0.0, row], params.angle_deg);
     let count_u = ((span[0] / step_uv[0]).ceil() as i64 + 3).min(256);
     let count_v = ((span[1] / row).ceil() as i64 + 3).min(256);
 
@@ -836,7 +833,12 @@ pub fn pave_surface(
     let mean = params.base_size_mm;
     for (index, uv) in candidates.iter().enumerate() {
         let derivatives = crate::surface_kernel::derivatives(surface, uv[0], uv[1], limits)?;
-        let normal = crate::surface_kernel::normal(surface, uv[0], uv[1], limits)?;
+        let raw_normal = crate::surface_kernel::normal(surface, uv[0], uv[1], limits)?;
+        let normal = if params.flip {
+            [-raw_normal[0], -raw_normal[1], -raw_normal[2]]
+        } else {
+            raw_normal
+        };
         let tangent = unit(derivatives.du, "pave surface tangent")?;
         let edge = (0..2).filter(|axis| !closed[*axis]).map(|axis| {
             (uv[axis] - domain[axis][0]).min(domain[axis][1] - uv[axis]) / span[axis].max(1.0e-12)
@@ -1714,8 +1716,11 @@ impl SphereParams {
             if !(4..=MAX_PAVE_GEMS).contains(&count) {
                 return Err(Error::Budget("pave sphere count"));
             }
-        } else if self.x < 2 || self.t < 1 || self.x * self.t > MAX_PAVE_GEMS as u32 {
-            return Err(Error::Budget("pave sphere grid"));
+        } else {
+            let grid = self.x.checked_mul(self.t.saturating_add(1));
+            if self.x < 2 || grid.is_none_or(|n| n < 4 || n > MAX_PAVE_GEMS as u32) {
+                return Err(Error::Budget("pave sphere grid"));
+            }
         }
         in_range(
             self.min_size_mm,
@@ -2155,7 +2160,12 @@ pub fn refresh_pave_layout(
             continue;
         }
         let derivatives = crate::surface_kernel::derivatives(surface, uv[0], uv[1], limits)?;
-        let normal = crate::surface_kernel::normal(surface, uv[0], uv[1], limits)?;
+        let raw_normal = crate::surface_kernel::normal(surface, uv[0], uv[1], limits)?;
+        let normal = if feature.params.flip {
+            [-raw_normal[0], -raw_normal[1], -raw_normal[2]]
+        } else {
+            raw_normal
+        };
         let tangent = unit(derivatives.du, "pave refresh tangent")?;
         let spec = feature.params.spec.clone();
         stations.push(PaveStation {

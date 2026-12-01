@@ -1175,3 +1175,108 @@ fn a_bad_selection_is_refused_explicitly() {
     assert!(controller.gem_cluster_pick_curve(gem).is_err(), "a gem is not a curve");
     let _ = gem_ids(&controller);
 }
+
+#[test]
+fn cluster_degree_tilts_outward_tapered_bridges_and_between_steps_by_diameter() {
+    // 1. Cluster Degree tilts accent table normals radially outward (not spinning about Z).
+    let mut document = base_document();
+    let center = add_gem(&mut document, [0.0, 0.0, 0.0]);
+    let mut controller = Controller::new(document, Limits::default()).unwrap();
+    controller.select_objects(&[center]).unwrap();
+    controller.dispatch(CLUSTER, InvocationOrigin::Cmd).unwrap();
+    controller.submit("Degree=30 Count=8").unwrap();
+    let session = controller.gem_cluster_session().unwrap();
+    assert_eq!(session.accents.len(), 8);
+    for accent in &session.accents {
+        let pos = accent.placement.point([0.0, 0.0, 0.0]).unwrap();
+        let radial_len = pos[0].hypot(pos[1]);
+        let radial = [pos[0] / radial_len, pos[1] / radial_len, 0.0];
+        let z_axis = accent.basis()[2];
+        let dot_radial = radial[0] * z_axis[0] + radial[1] * z_axis[1];
+        assert!(
+            (dot_radial - 30.0_f64.to_radians().sin()).abs() < 1e-6,
+            "expected outward radial tilt sin(30deg), got {dot_radial}"
+        );
+        assert!((z_axis[2] - 30.0_f64.to_radians().cos()).abs() < 1e-6);
+    }
+    controller.gem_cluster_cancel();
+
+    // 2. Tapered Baguette Between Two Curves bridges directly across from pa (Curve A) to pb (Curve B).
+    let mut document = base_document();
+    let a = add_line(&mut document, [0.0, 0.0, 0.0], [10.0, 0.0, 0.0]);
+    let b = add_line(&mut document, [0.0, 4.0, 0.0], [10.0, 4.0, 0.0]);
+    let mut controller = Controller::new(document, Limits::default()).unwrap();
+    controller.select_objects(&[a, b]).unwrap();
+    controller.dispatch(TAPERED, InvocationOrigin::Cmd).unwrap();
+    controller.submit("PointA=0.5 PointB=0.5 WidthBottom=2.0 WidthTop=1.0").unwrap();
+    let session = controller.gem_cluster_session().unwrap();
+    assert_eq!(session.accents.len(), 1);
+    let stone = &session.accents[0];
+    let center = stone.placement.point([0.0, 0.0, 0.0]).unwrap();
+    assert!((center[0] - 5.0).abs() < 1e-6);
+    assert!((center[1] - 2.0).abs() < 1e-6);
+    assert!((stone.spec.length_mm - 4.0).abs() < 1e-5, "bridges 4 mm gap");
+    let x_axis = stone.basis()[0];
+    assert!(x_axis[1].abs() > 0.999, "length axis crosses between curves: {x_axis:?}");
+    controller.gem_cluster_cancel();
+
+    // 3. Gems Between 2 Curves steps by actual graduated diameters without overlap + supports Mode=/GemTop=.
+    let mut document = base_document();
+    let a = add_line(&mut document, [0.0, 0.0, 0.0], [20.0, 0.0, 0.0]);
+    let b = add_line(&mut document, [0.0, 1.5, 0.0], [20.0, 4.5, 0.0]);
+    let mut controller = Controller::new(document, Limits::default()).unwrap();
+    controller.select_objects(&[a, b]).unwrap();
+    controller.dispatch(BETWEEN, InvocationOrigin::Cmd).unwrap();
+    controller.submit("Spacing=0.2 Mode=Spacing GemTop=On").unwrap();
+    let session = controller.gem_cluster_session().unwrap();
+    assert!(session.accents.len() >= 4, "got {} stones", session.accents.len());
+    for pair in session.accents.windows(2) {
+        let p0 = pair[0].placement.point([0.0, 0.0, 0.0]).unwrap();
+        let p1 = pair[1].placement.point([0.0, 0.0, 0.0]).unwrap();
+        let dist = (p1[0] - p0[0]).hypot(p1[1] - p0[1]).hypot(p1[2] - p0[2]);
+        let min_clear = 0.5 * (pair[0].spec.length_mm + pair[1].spec.length_mm) + 0.15;
+        assert!(
+            dist >= min_clear,
+            "adjacent graduated stones overlapped: dist={dist:.3} < min={min_clear:.3}"
+        );
+    }
+    let first_z = session.accents[0].placement.point([0.0, 0.0, 0.0]).unwrap()[2];
+    assert!(first_z < -0.05, "GemTop=On lowers girdle below curve plane, got z={first_z}");
+    controller.submit("Mode=Shape").unwrap();
+    let shaped = controller.gem_cluster_session().unwrap();
+    assert!(shaped.accents.len() >= 4);
+    controller.gem_cluster_cancel();
+}
+
+#[test]
+fn halo_and_cluster_generate_real_metal_and_prongs_atomically() {
+    // 1. Halo builds both rail & prongs by default, records metal_objects, and cleans up on Undo.
+    let mut document = base_document();
+    let center = add_gem(&mut document, [0.0, 0.0, 0.0]);
+    let mut controller = Controller::new(document, Limits::default()).unwrap();
+    controller.select_objects(&[center]).unwrap();
+    controller.dispatch(HALO, InvocationOrigin::Cmd).unwrap();
+    let session = controller.gem_cluster_session().unwrap();
+    assert_eq!(session.metal_previews.len(), 2, "Halo Rail + Halo Prongs");
+    controller.submit("").unwrap();
+    let feature = controller.cluster_feature(center).unwrap().unwrap();
+    assert_eq!(feature.metal_objects.len(), 2);
+    for id in &feature.metal_objects {
+        assert!(controller.document().entities.contains_key(id));
+    }
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities.len(), 1);
+
+    // 2. Cluster Step 2 (Under Bezels) & Step 3 (Prongs) generate real meshes + atomic Undo.
+    controller.select_objects(&[center]).unwrap();
+    controller.dispatch(CLUSTER, InvocationOrigin::Cmd).unwrap();
+    controller.submit("Count=8 UnderBezels=On Prongs=On").unwrap();
+    let session = controller.gem_cluster_session().unwrap();
+    assert_eq!(session.accents.len(), 8);
+    assert_eq!(session.metal_previews.len(), 2, "Under Bezels + Prongs");
+    controller.submit("").unwrap();
+    let feature = controller.cluster_feature(center).unwrap().unwrap();
+    assert_eq!(feature.metal_objects.len(), 2);
+    controller.undo().unwrap();
+    assert_eq!(controller.document().entities.len(), 1);
+}
