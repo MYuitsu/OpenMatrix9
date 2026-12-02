@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Ghép catalog lệnh Matrix 9 cho OM9 từ ba nguồn trong repo OpenMatrix9:
 
-1. Resources/menu/MainMenu.ini          – nhóm menu (File, Curve, Gems, ...) và thứ tự icon
+1. Resources/menu/layout.json          – nhóm menu (File, Curve, Gems, ...) và thứ tự icon
 2. crates/om9-app/src/icons.rs          – icon!(mã_menu, tên, feature_id, svg)
 3. crates/om9-app/assets/features.json  – feature_id -> tên hiển thị, lệnh gõ (gvGemOnCrv), module
 
@@ -38,33 +38,8 @@ NON_COMMAND_MENUS = {"Custom", "Reset"}  # nút điều khiển sidebar, không 
 
 
 def parse_menu(path: Path):
-    groups: "OrderedDict[str, list[str]]" = OrderedDict()
-    cur_name, cur_icons, section = None, [], None
-    top: list[str] = []
-
-    def flush():
-        if section and section.startswith("Menu") and cur_name:
-            groups[cur_name] = list(cur_icons)
-
-    for raw in path.read_text(encoding="utf-8-sig").splitlines():
-        line = raw.strip()
-        m = re.match(r"^\[(.+)\]$", line)
-        if m:
-            flush()
-            section, cur_name, cur_icons = m.group(1), None, []
-            continue
-        if "=" not in line:
-            continue
-        k, v = (s.strip() for s in line.split("=", 1))
-        if section == "Top11" and k.startswith("Icon"):
-            top.append(v)
-        elif section and section.startswith("Menu"):
-            if k == "Name":
-                cur_name = v
-            elif re.match(r"^Icon\d+$", k):
-                cur_icons.append(v)
-    flush()
-    return top, groups
+    layout = json.loads(path.read_text(encoding="utf-8"))
+    return layout["quick"], {m["name"]: m["commands"] for m in layout["menus"]}
 
 
 def parse_icons(path: Path) -> dict[str, str]:
@@ -96,7 +71,7 @@ def norm_name(s: str) -> str:
 
 
 def build(root: Path) -> dict:
-    top, groups = parse_menu(root / "Resources/menu/MainMenu.ini")
+    top, groups = parse_menu(root / "Resources/menu/layout.json")
     icon_feature = parse_icons(root / "crates/om9-app/src/icons.rs")
     features = {f["id"]: f for f in json.loads((root / "crates/om9-app/assets/features.json").read_text(encoding="utf-8"))}
 

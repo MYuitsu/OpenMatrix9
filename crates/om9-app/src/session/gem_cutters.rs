@@ -77,19 +77,26 @@ impl CutterTool {
     }
 
     pub fn from_feature(feature: &str) -> Option<Self> {
-        Self::ALL
-            .into_iter()
-            .find(|(id, _)| *id == feature)
-            .map(|(_, tool)| tool)
+        if let Some((_, tool)) = Self::ALL.into_iter().find(|(id, _)| *id == feature) {
+            return Some(tool);
+        }
+        match feature {
+            "OM9-CUTTER-001" => Some(Self::GemCutter),
+            "OM9-CUTTER-002" => Some(Self::GemCutterLibrary),
+            _ => None,
+        }
     }
 
     /// Typed command names that reach the same handler.
     pub fn command_name(text: &str) -> Option<&'static str> {
-        match text.trim().to_ascii_lowercase().as_str() {
-            "azurecutter" | "azure cutter" | "gemcutter" | "gem cutter" | "gvazurecutter"
-            | "gvazure" | "gemcutters" => Some(GEM_CUTTER),
-            "gemcutterlibrary" | "gem cutter library" | "cutterslibrary" | "gvgemcutterlibrary"
-            | "cutterlibrary" => Some(GEM_CUTTER_LIBRARY),
+        let key = text.trim().trim_start_matches('_').to_ascii_lowercase();
+        match key.as_str() {
+            "buildergemcutter" | "azurecutter" | "azure cutter" | "gemcutter" | "gem cutter"
+            | "gvazurecutter" | "gvazure" | "gemcutters" | "om9-cutter-001" => Some(GEM_CUTTER),
+            "buildergemcutterlibrary" | "gemcutterlibrary" | "gem cutter library"
+            | "cutterslibrary" | "gvgemcutterlibrary" | "cutterlibrary" | "om9-cutter-002" => {
+                Some(GEM_CUTTER_LIBRARY)
+            }
             _ => None,
         }
     }
@@ -122,11 +129,17 @@ pub struct GemCutterSession {
     /// The metal body the Interactive Boolean cuts, when one is selected.
     pub target: Option<om9_core::identity::ObjectId>,
     pub target_mesh: Option<Mesh>,
+    pub target_placement: Transform,
     /// Built cutters, one plan per stone (Gem Cutter) or one cutter per stone (Library).
     pub gem_plans: Vec<GemCutterPlan>,
     pub library_cutters: Vec<LibraryCutter>,
     /// The target minus every cutter, when the Boolean is on.
     pub cut: Option<CutterCut>,
+    /// Active viewport pick flags (pick gems or pick Boolean surface).
+    pub pick_gems: bool,
+    pub pick_surface: bool,
+    /// Named quick-style label.
+    pub style_name: String,
     pub message: String,
 }
 
@@ -138,6 +151,7 @@ impl GemCutterSession {
         let mut stones = Vec::new();
         let mut target = None;
         let mut target_mesh = None;
+        let mut target_placement = Transform::identity();
         for id in &selection {
             let entity = controller
                 .document()
@@ -159,14 +173,20 @@ impl GemCutterSession {
                     if entity.extension(CUTTER_EXTENSION_SLOT).is_none() {
                         target = Some(*id);
                         target_mesh = Some(mesh.clone());
+                        target_placement = entity.placement;
                     }
                 }
             }
         }
-        if stones.is_empty() {
+        if stones.is_empty() && !selection.is_empty() {
             return Err(Error::Missing("cutter gems"));
         }
-        let params = GemCutterParams::for_gem(&stones[0].spec)?;
+        let pick_gems = stones.is_empty();
+        let params = if let Some(first) = stones.first() {
+            GemCutterParams::for_gem(&first.spec)?
+        } else {
+            GemCutterParams::default()
+        };
         let mut session = Self {
             tool,
             stones,
@@ -176,12 +196,20 @@ impl GemCutterSession {
             keep: CutterKeep::Preserve,
             target,
             target_mesh,
+            target_placement,
             gem_plans: Vec::new(),
             library_cutters: Vec::new(),
             cut: None,
+            pick_gems,
+            pick_surface: false,
+            style_name: "Default".to_owned(),
             message: String::new(),
         };
-        session.recompute()?;
+        if !pick_gems {
+            session.recompute()?;
+        } else {
+            session.message = format!("{}: select gem(s) in the viewport", tool.label());
+        }
         Ok(session)
     }
 
@@ -190,6 +218,10 @@ impl GemCutterSession {
         self.gem_plans.clear();
         self.library_cutters.clear();
         self.cut = None;
+        if self.stones.is_empty() {
+            self.message = format!("{}: select gem(s) in the viewport", self.tool.label());
+            return Ok(());
+        }
         let stones = self
             .stones
             .iter()
@@ -209,7 +241,12 @@ impl GemCutterSession {
                 }
             }
             CutterTool::GemCutterLibrary => {
-                for (label, spec, placement) in &stones {
+                let preview_stones = if !self.library.draw_all && stones.len() > 1 {
+                    &stones[..1]
+                } else {
+                    stones.as_slice()
+                };
+                for (label, spec, placement) in preview_stones {
                     self.library_cutters.push(build_library_cutter(
                         spec,
                         placement,
@@ -224,14 +261,21 @@ impl GemCutterSession {
                 .target_mesh
                 .as_ref()
                 .ok_or(Error::Missing("cutter boolean surface"))?;
-            let bodies = self.body_meshes();
-            self.cut = Some(apply_boolean(
+            let inv = om9_core::cutters::invert_transform(&self.target_placement)?;
+            let bodies: Vec<Mesh> = self
+                .body_meshes()
+                .into_iter()
+                .map(|m| om9_core::cutters::place(&m, &inv))
+                .collect::<Result<Vec<_>>>()?;
+            let mut cut = apply_boolean(
                 target,
                 &bodies,
                 self.boolean,
                 self.keep,
                 CsgOptions::default(),
-            )?);
+            )?;
+            cut.result = om9_core::cutters::place(&cut.result, &self.target_placement)?;
+            self.cut = Some(cut);
         }
         self.message = self.summary();
         Ok(())
@@ -326,10 +370,10 @@ impl GemCutterSession {
     pub fn prompt(&self) -> &'static str {
         match self.tool {
             CutterTool::GemCutter => {
-                "Mode=, GirdleScale=, LowerSeatSize=, LowerDepth=, EdgeProfile=, Boolean=, Preserve=, or Enter"
+                "Mode=, Style=, GirdleScale=, LowerSeatSize=, LowerDepth=, EdgeProfile=, Rebuild=, Boolean=, Preserve=, or Enter"
             }
             CutterTool::GemCutterLibrary => {
-                "Preset=, ScaleX=, ScaleY=, ZScale=, ZOffset=, Boolean=, Preserve=, or Enter"
+                "Preset=, ScaleX=, ScaleY=, ZScale=, ZOffset=, DrawAll=, Boolean=, Preserve=, or Enter"
             }
         }
     }
@@ -338,7 +382,7 @@ impl GemCutterSession {
     pub fn options(&self) -> Vec<(&'static str, &'static str)> {
         match self.tool {
             CutterTool::GemCutter => {
-                let mut options = vec![("Mode=", "Mode=")];
+                let mut options = vec![("Mode=", "Mode="), ("Style=", "Style=")];
                 options.extend(
                     self.params
                         .mode
@@ -347,6 +391,7 @@ impl GemCutterSession {
                         .map(|option| (*option, *option)),
                 );
                 options.extend([
+                    ("Rebuild=", "Rebuild="),
                     ("Boolean=", "Boolean="),
                     ("Preserve=", "Preserve="),
                     ("Reset", ""),
@@ -361,6 +406,7 @@ impl GemCutterSession {
                 ("ScaleY=", "ScaleY="),
                 ("ZScale=", "ZScale="),
                 ("ZOffset=", "ZOffset="),
+                ("DrawAll=", "DrawAll="),
                 ("Boolean=", "Boolean="),
                 ("Preserve=", "Preserve="),
                 ("Reset", ""),
@@ -383,15 +429,70 @@ impl GemCutterSession {
         })
     }
 
+    pub fn apply_style_preset(&mut self, style: &str) -> Result<()> {
+        let base = if let Some(first) = self.stones.first() {
+            GemCutterParams::for_gem(&first.spec)?
+        } else {
+            GemCutterParams::default()
+        };
+        let mut p = base;
+        let name = match style.trim().to_ascii_lowercase().replace([' ', '-', '_'], "").as_str() {
+            "default" | "standard" => "Default",
+            "deepazure" | "azure" => {
+                p.mode = CutterMode::Azure;
+                p.lower_depth_percent = 180.0;
+                p.lower_seat_depth_percent = 30.0;
+                "Deep Azure"
+            }
+            "flushseat" | "flush" => {
+                p.mode = CutterMode::Gem;
+                p.girdle_scale_percent = 102.0;
+                p.upper_height_percent = 5.0;
+                p.lower_depth_percent = 110.0;
+                "Flush Seat"
+            }
+            "prongseat" | "prong" => {
+                p.mode = CutterMode::Gem;
+                p.girdle_scale_percent = 104.0;
+                p.lower_seat_size_percent = 82.0;
+                p.lower_depth_percent = 125.0;
+                "Prong Seat"
+            }
+            "highcrown" | "crown" => {
+                p.mode = CutterMode::Advanced;
+                p.upper_seat_height_percent = 18.0;
+                p.upper_height_percent = 45.0;
+                "High Crown"
+            }
+            _ => return Err(Error::Invalid("cutter style")),
+        };
+        p.validate()?;
+        self.params = p;
+        self.style_name = name.to_owned();
+        Ok(())
+    }
+
+    pub fn reset(&mut self) -> Result<()> {
+        self.params = if let Some(first) = self.stones.first() {
+            GemCutterParams::for_gem(&first.spec)?
+        } else {
+            GemCutterParams::default()
+        };
+        self.library = LibraryParams::default();
+        self.boolean = BooleanMode::Off;
+        self.keep = CutterKeep::Preserve;
+        self.style_name = "Default".to_owned();
+        Ok(())
+    }
+
     fn apply_option(&mut self, text: &str) -> Result<()> {
         let trimmed = text.trim();
         let lower = trimmed.to_ascii_lowercase();
         if lower == "reset" {
-            let first = self.stones.first().ok_or(Error::Missing("cutter gems"))?;
-            self.params = GemCutterParams::for_gem(&first.spec)?;
-            self.library = LibraryParams::default();
-            self.boolean = BooleanMode::Off;
-            self.keep = CutterKeep::Preserve;
+            return self.reset();
+        }
+        if lower == "surface" {
+            self.pick_surface = true;
             return Ok(());
         }
         let Some((name, value)) = trimmed.split_once('=') else {
@@ -406,11 +507,21 @@ impl GemCutterSession {
                 .filter(|number| number.is_finite())
                 .ok_or(Error::Invalid(what))
         };
+        let toggle = |what: &'static str| -> Result<bool> {
+            match value.to_ascii_lowercase().as_str() {
+                "on" | "yes" | "true" | "1" => Ok(true),
+                "off" | "no" | "false" | "0" => Ok(false),
+                _ => Err(Error::Invalid(what)),
+            }
+        };
         match name.as_str() {
-            "mode" => {
+            "mode" | "cuttermode" => {
                 let mode = CutterMode::from_tag(value)?;
                 self.params = self.params.with_mode(mode);
             }
+            "style" => self.apply_style_preset(value)?,
+            "rebuild" => self.params.rebuild = toggle("cutter rebuild")?,
+            "drawall" => self.library.draw_all = toggle("cutter draw all")?,
             "preset" => {
                 self.library.preset = CutterPreset::from_tag(value)?;
             }
@@ -582,6 +693,119 @@ impl Controller {
         self.gem_cutters.take().is_some()
     }
 
+    pub fn gem_cutter_needs_pick(&self) -> bool {
+        self.gem_cutters
+            .as_ref()
+            .is_some_and(|s| s.pick_gems || s.pick_surface)
+    }
+
+    pub fn gem_cutter_pick_object(&mut self, id: om9_core::identity::ObjectId) -> Result<()> {
+        let Some(mut session) = self.gem_cutters.clone() else {
+            return Err(Error::Missing("cutter session"));
+        };
+        let entity = self
+            .document()
+            .entities
+            .get(&id)
+            .ok_or(Error::Stale("cutter pick"))?;
+        if session.pick_gems {
+            let record = gem_record_in(self.document(), id)
+                .ok_or(Error::Invalid("select a gem object"))?;
+            if !session.stones.iter().any(|s| s.id == id) {
+                session.stones.push(CutterStone {
+                    id,
+                    label: record.asset.clone(),
+                    spec: record.spec.clone(),
+                    placement: entity.placement,
+                });
+                if session.stones.len() == 1 {
+                    session.params = GemCutterParams::for_gem(&record.spec)?;
+                }
+            }
+            session.pick_gems = false;
+        } else if session.pick_surface {
+            let Geometry::Mesh(mesh) = &entity.geometry else {
+                return Err(Error::Invalid("select a mesh body for Boolean"));
+            };
+            if entity.extension(CUTTER_EXTENSION_SLOT).is_some() {
+                return Err(Error::Invalid("cannot cut a cutter body"));
+            }
+            session.target = Some(id);
+            session.target_mesh = Some(mesh.clone());
+            session.target_placement = entity.placement;
+            session.pick_surface = false;
+            if !session.boolean.cuts() {
+                session.boolean = BooleanMode::On;
+            }
+        } else {
+            return Err(Error::Invalid("cutter picker inactive"));
+        }
+        session.recompute()?;
+        self.gem_cutters = Some(session);
+        Ok(())
+    }
+
+    pub fn gem_cutter_load_selected_surface(&mut self) -> Result<()> {
+        let mut found = None;
+        for id in self.selected_ordered() {
+            let Some(entity) = self.document().entities.get(&id) else {
+                continue;
+            };
+            if gem_record_in(self.document(), id).is_some()
+                || entity.extension(CUTTER_EXTENSION_SLOT).is_some()
+            {
+                continue;
+            }
+            if let Geometry::Mesh(mesh) = &entity.geometry {
+                found = Some((id, mesh.clone(), entity.placement));
+                break;
+            }
+        }
+        let (id, mesh, placement) = found.ok_or(Error::Missing("select a mesh body"))?;
+        let Some(mut session) = self.gem_cutters.clone() else {
+            return Err(Error::Missing("cutter session"));
+        };
+        session.target = Some(id);
+        session.target_mesh = Some(mesh);
+        session.target_placement = placement;
+        session.pick_surface = false;
+        if !session.boolean.cuts() {
+            session.boolean = BooleanMode::On;
+        }
+        session.recompute()?;
+        self.gem_cutters = Some(session);
+        Ok(())
+    }
+
+    pub fn gem_cutter_load_selected_gems(&mut self) -> Result<()> {
+        let mut stones = Vec::new();
+        for id in self.selected_ordered() {
+            let Some(entity) = self.document().entities.get(&id) else {
+                continue;
+            };
+            if let Some(record) = gem_record_in(self.document(), id) {
+                stones.push(CutterStone {
+                    id,
+                    label: record.asset.clone(),
+                    spec: record.spec.clone(),
+                    placement: entity.placement,
+                });
+            }
+        }
+        if stones.is_empty() {
+            return Err(Error::Missing("select gem(s)"));
+        }
+        let Some(mut session) = self.gem_cutters.clone() else {
+            return Err(Error::Missing("cutter session"));
+        };
+        session.stones = stones;
+        session.pick_gems = false;
+        session.params = GemCutterParams::for_gem(&session.stones[0].spec)?;
+        session.recompute()?;
+        self.gem_cutters = Some(session);
+        Ok(())
+    }
+
     /// A typed option, Enter or Cancel. `None` when no builder is open.
     pub fn gem_cutter_text(&mut self, text: &str) -> Option<Result<()>> {
         let feature = self
@@ -627,10 +851,18 @@ impl Controller {
     /// Commit the open builder through one host transaction: the Boolean cut of the target,
     /// then the cutter bodies (kept, or removed when the Preserve answer says so).
     pub fn gem_cutter_commit(&mut self) -> Result<()> {
-        let session = self
+        let mut session = self
             .gem_cutters
             .take()
             .ok_or(Error::Missing("cutter session"))?;
+        if session.stones.is_empty() {
+            self.gem_cutters = Some(session);
+            return Err(Error::Missing("cutter gems"));
+        }
+        if session.tool == CutterTool::GemCutterLibrary && !session.library.draw_all {
+            session.library.draw_all = true;
+            session.recompute()?;
+        }
         let bodies = session.body_meshes();
         if bodies.is_empty() {
             return Err(Error::Invalid("cutter bodies"));
@@ -651,6 +883,8 @@ impl Controller {
                 return Err(Error::Invalid("cutter boolean surface"));
             };
             let source = self.document().stamp(target)?;
+            let inv = om9_core::cutters::invert_transform(&entity.placement)?;
+            let local_result = om9_core::cutters::place(&cut.result, &inv)?;
             let mut extensions = entity.extensions.clone();
             let record = serde_json::json!({
                 "version": CUTTER_PAYLOAD_VERSION,
@@ -670,7 +904,7 @@ impl Controller {
             );
             mutations.push(Mutation::Geometry {
                 source,
-                geometry: Geometry::Mesh(cut.result.clone()),
+                geometry: Geometry::Mesh(local_result),
             });
             mutations.push(Mutation::Extensions { source, extensions });
         }

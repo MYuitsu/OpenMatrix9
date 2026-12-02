@@ -40,6 +40,10 @@ mod gem;
 mod gem_curve_gpu;
 mod gem_cluster;
 mod gem_cutters;
+mod ring_cutters;
+mod clay_bezel;
+mod setting_handles;
+mod prongs;
 mod gem_edits;
 mod gem_pave;
 mod icon_resize_audit;
@@ -490,6 +494,7 @@ pub struct MatrixApp {
     cmd_horizontal_offset: f32,
     cmd_ime_composing: bool,
     pub view_rects: BTreeMap<ViewId, Rect>,
+    gem_map_page: Option<(om9_core::identity::ResourceId, crate::session::gem_edits::GemMapLayout)>,
     advanced_layers: bool,
     layer_rects: BTreeMap<(u8, LayerControl), Rect>,
     layer_action_rects: BTreeMap<&'static str, Rect>,
@@ -1221,6 +1226,7 @@ impl MatrixApp {
             cmd_horizontal_offset: 0.,
             cmd_ime_composing: false,
             view_rects: BTreeMap::new(),
+            gem_map_page: None,
             advanced_layers: false,
             layer_rects: BTreeMap::new(),
             layer_action_rects: BTreeMap::new(),
@@ -4689,6 +4695,33 @@ impl MatrixApp {
             self.top11_action("ControlPoints");
         }
         if !self.viewport_menu_owns_frame && !self.focus_cmd && !ui.ctx().egui_wants_keyboard_input()
+            && self.controller.prong_surface_ready()
+        {
+            for (key, option) in [
+                (Key::Q, "Q"),
+                (Key::E, "E"),
+                (Key::W, "W"),
+                (Key::S, "S"),
+                (Key::A, "A"),
+                (Key::D, "D"),
+                (Key::Z, "Z"),
+                (Key::X, "X"),
+                (Key::F, "F"),
+                (Key::V, "V"),
+            ] {
+                if ui.input_mut(|input| input.consume_key(Modifiers::NONE, key)) {
+                    ui.input_mut(|input| {
+                        input.events.retain(|event| {
+                            !matches!(event, egui::Event::Text(text) if text.eq_ignore_ascii_case(option))
+                        })
+                    });
+                    let result = self.controller.submit(option);
+                    self.feedback(result);
+                    self.release_command_editor_focus(ui.ctx());
+                }
+            }
+        }
+        if !self.viewport_menu_owns_frame && !self.focus_cmd && !ui.ctx().egui_wants_keyboard_input()
             && self.controller.gem_surface_manual()
         {
             for (key, option) in [(Key::A, "A"), (Key::D, "D"), (Key::W, "W"),
@@ -4714,6 +4747,16 @@ impl MatrixApp {
             let result = self.controller.submit("Z");
             self.feedback(result);
             self.release_command_editor_focus(ui.ctx());
+        }
+        if !self.viewport_menu_owns_frame && !self.focus_cmd && !ui.ctx().egui_wants_keyboard_input()
+            && self.controller.settings_pending().is_some_and(|p| matches!(p.draft,crate::session::settings_commands::SettingsDraft::Metal {..})) {
+            for (key,option) in [(Key::Z,"z"),(Key::X,"x")] {
+                if ui.input_mut(|i|i.consume_key(Modifiers::NONE,key)) {
+                    ui.input_mut(|i|i.events.retain(|e|!matches!(e,egui::Event::Text(s) if s.eq_ignore_ascii_case(option))));
+                    let result=self.controller.submit(option);
+                    self.feedback(result);
+                }
+            }
         }
         let point_input = self.picking_points();
         let idle = !self.controller.is_running() && self.controller.addon_session().is_none();
@@ -5287,6 +5330,10 @@ impl MatrixApp {
         egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(Color32::BLACK).inner_margin(0))
             .show(ui, |ui| {
+                if self.gem_map_page_ui(ui) {
+                    self.view_rects.clear();
+                    return;
+                }
                 let rect = ui
                     .available_rect_before_wrap()
                     .intersect(ui.clip_rect())
@@ -6199,8 +6246,17 @@ impl MatrixApp {
         self.gem_pave_preview_ui(ui, &view, viewport, rect);
         if published_scene_current { self.gem_springs_handles_ui(ui, &view, viewport, rect); }
         self.gem_cutters_preview_ui(ui, &view, viewport, rect);
+        self.gem_cutters_handles_ui(ui, &view, viewport, rect);
         self.gem_edits_preview_ui(ui, &view, viewport, rect);
         self.row_cutters_preview_ui(ui, &view, viewport, rect);
+        self.row_cutters_handles_ui(ui, &view, viewport, rect);
+        self.bezel_cutter_preview_ui(ui, &view, viewport, rect);
+        self.clay_bezel_handles_ui(ui, &view, viewport, rect);
+        self.setting_handles_ui(ui, &view, viewport, rect);
+        self.prongs_surface_hover_ui(ui, &response, &view, viewport);
+        self.prongs_preview_ui(ui, &view, viewport, rect);
+        self.prongs_handles_ui(ui, &view, viewport, rect);
+        self.ring_cutters_preview_ui(ui, &view, viewport, rect);
         self.gem_map_overlay_ui(ui, &view, viewport, rect, false);
         // Annotation text is derived from the typed record, never parsed from line geometry.
         for entity in self.controller.document().entities.values() {
@@ -8660,6 +8716,24 @@ impl MatrixApp {
             || self.controller.gem_edits_session().is_some_and(|session| {
                 session.tool == GemEditsTool::Control
             })
+            || self.controller.gem_cutter_session().is_some_and(|session| {
+                !session.pick_gems && !session.pick_surface
+            })
+            || self.controller.row_cutter_session().is_some_and(|session| {
+                !session.pick_gems && !session.pick_surface
+            })
+            || (self.controller.bezel_cutter_active()
+                && !self.controller.bezel_cutter_needs_pick())
+            || self.controller.head_pending().is_some_and(|p|!matches!(p.draft,crate::session::head_commands::HeadDraft::Scallop{..}))
+            || self.controller.settings_pending().is_some_and(|p|matches!(p.draft,
+                crate::session::settings_commands::SettingsDraft::Beads{..}|crate::session::settings_commands::SettingsDraft::Metal{..}|
+                crate::session::settings_commands::SettingsDraft::Border{..}|crate::session::settings_commands::SettingsDraft::SurfaceBead{..}))
+            || self.controller.addon_session().is_some_and(|s|s.code=="ClayooCreationClayooBezel")
+            || self.controller.ring_cutter_session().is_some_and(|session| {
+                !session.needs_pick()
+            })
+            || (self.controller.prong_tool_active().is_some()
+                && !self.controller.prong_needs_pick())
     }
 
     fn gumball_ui(

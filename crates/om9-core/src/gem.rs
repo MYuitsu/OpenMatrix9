@@ -1082,6 +1082,8 @@ mod matrix_sizes;
 mod dust_marquire;
 mod round_brilliant;
 mod facet_isocurves;
+mod display_wires;
+pub use display_wires::{dome_shading_groups, gem_surface_wires, GemWires};
 pub use facet_isocurves::round_facet_isocurves;
 
 impl Default for GemLibrary {
@@ -1198,7 +1200,7 @@ impl GemLibrary {
 #[derive(Debug, Clone, PartialEq)]
 pub struct GemMesh {
     pub mesh: Mesh,
-    /// Planar authored facet loops when a facet exceeds the mesh's quad limit.
+    /// Planar facets of a cut stone before conversion to portable mesh faces.
     authored_faces: Option<Vec<Vec<u32>>>,
     /// Every undirected edge is shared by exactly two faces.
     pub closed: bool,
@@ -1218,7 +1220,8 @@ impl GemMesh {
             if face.len() <= 4 {
                 mesh_faces.next() == Some(face.as_slice())
             } else {
-                face[1..].windows(2).all(|edge| mesh_faces.next() == Some(&[face[0], edge[0], edge[1]]))
+                portable_facet(&self.mesh.vertices, face).is_ok_and(|triangles|
+                    triangles.iter().all(|triangle| mesh_faces.next() == Some(triangle.as_slice())))
             }
         });
         (matches && mesh_faces.next().is_none()).then_some(facets)
@@ -1249,7 +1252,6 @@ pub fn build_mesh(spec: &GemSpec) -> Result<GemMesh> {
         .iter()
         .map(|p| [p[0] * table_ratio, p[1] * table_ratio])
         .collect();
-    let table_center = [0.0, 0.0];
 
     let mut vertices: Vec<Point3> = Vec::new();
     let mut faces: Vec<Vec<u32>> = Vec::new();
@@ -1291,13 +1293,7 @@ pub fn build_mesh(spec: &GemSpec) -> Result<GemMesh> {
         if spec.cut == GemCut::Pearl {
             dome(girdle_bottom_ring, -girdle_top, -spec.pavilion_depth_mm);
         } else {
-            for index in 1..points - 1 {
-                faces.push(vec![
-                    girdle_bottom_ring[0],
-                    girdle_bottom_ring[index + 1],
-                    girdle_bottom_ring[index],
-                ]);
-            }
+            faces.push(girdle_bottom_ring.into_iter().rev().collect());
         }
     } else {
         // Table ring and table face.
@@ -1305,13 +1301,9 @@ pub fn build_mesh(spec: &GemSpec) -> Result<GemMesh> {
         for p in &table_outline {
             table_ring.push(push([p[0], p[1], top], &mut vertices));
         }
-        for index in 1..points - 1 {
-            faces.push(vec![
-                table_ring[0],
-                table_ring[index],
-                table_ring[index + 1],
-            ]);
-        }
+        // Preserve the table as a single CAD facet. finish_mesh derives the
+        // portable triangles, while the B-rep builder uses this boundary.
+        faces.push(table_ring.clone());
         // Crown side faces.
         ring_faces(&mut faces, &girdle_top_ring, &table_ring);
         // Pavilion: rows of shrinking rings, then the culet point.
@@ -1342,11 +1334,28 @@ pub fn build_mesh(spec: &GemSpec) -> Result<GemMesh> {
             let b = previous[(index + 1) % points];
             faces.push(vec![a, b, culet]);
         }
-        // `table_center` exists so the table polygon keeps one stable vertex convention.
-        let _ = table_center;
     }
 
     finish_mesh(spec, vertices, faces)
+}
+
+fn portable_facet(vertices: &[Point3], face: &[u32]) -> Result<Vec<[u32;3]>> {
+    if face.iter().any(|&i| i as usize >= vertices.len()) { return Err(Error::Invalid("gem facet index")); }
+    let p = |i: usize| vertices[face[i % face.len()] as usize];
+    if face.iter().all(|&i| vertices[i as usize][2] == p(0)[2]) {
+        let mut left = false;
+        let mut right = false;
+        for i in 0..face.len() {
+            let (a,b,c) = (p(i),p(i+1),p(i+2));
+            let turn = (b[0]-a[0])*(c[1]-b[1]) - (b[1]-a[1])*(c[0]-b[0]);
+            left |= turn > 0.;
+            right |= turn < 0.;
+        }
+        if left && right {
+            return crate::mesh_triangulation::triangulate_face(vertices,face,1e-10,&mut 0,8_000_000);
+        }
+    }
+    Ok(face[1..].windows(2).map(|pair| [face[0],pair[0],pair[1]]).collect())
 }
 
 fn finish_mesh(spec: &GemSpec, vertices: Vec<Point3>, mut faces: Vec<Vec<u32>>) -> Result<GemMesh> {
@@ -1367,15 +1376,18 @@ fn finish_mesh(spec: &GemSpec, vertices: Vec<Point3>, mut faces: Vec<Vec<u32>>) 
     if !volume.is_finite() || volume <= 0.0 {
         return Err(Error::Invalid("gem mesh volume"));
     }
-    let authored_faces = faces.iter().any(|face| face.len() > 4).then(|| faces.clone());
-    if authored_faces.is_some() {
-        faces = faces.into_iter().flat_map(|face| {
+    let authored_faces = (!matches!(spec.cut, GemCut::Cabochon | GemCut::Pearl)
+        || faces.iter().any(|face| face.len() > 4)).then(|| faces.clone());
+    if faces.iter().any(|face| face.len() > 4) {
+        let mut portable = Vec::new();
+        for face in faces {
             if face.len() > 4 {
-                (1..face.len() - 1).map(|i| vec![face[0], face[i], face[i + 1]]).collect()
+                portable.extend(portable_facet(&vertices,&face)?.into_iter().map(Vec::from));
             } else {
-                vec![face]
+                portable.push(face);
             }
-        }).collect();
+        }
+        faces = portable;
     }
     let mesh = Mesh {
         vertices,
@@ -1421,9 +1433,32 @@ pub fn round_table_tessellation_edge(mesh: &Mesh, a: u32, b: u32) -> bool {
 
 /// Internal table diagonals in the portable gem mesh, excluded from wireframe.
 pub fn gem_tessellation_edge(mesh: &Mesh, a: u32, b: u32) -> bool {
-    round_table_tessellation_edge(mesh, a, b) || dust_marquire::table_diagonal(mesh, a, b)
+    round_table_tessellation_edge(mesh, a, b)
+        || dust_marquire::table_diagonal(mesh, a, b)
+        || ring_table_diagonal(mesh, a, b)
 }
 
+// The first girdle quad identifies the two indexed perimeter rings. A cap
+// diagonal has two coplanar incident triangles and skips a perimeter vertex.
+// This also handles clockwise custom outlines and concave, ear-clipped caps.
+fn ring_table_diagonal(mesh: &Mesh, a: u32, b: u32) -> bool {
+    let Some(first) = mesh.faces.first() else {return false};
+    if first.len()!=4 {return false;}
+    let n = first.iter().copied().max().unwrap().saturating_sub(1);
+    if !(4..=128).contains(&n) || n as usize > mesh.vertices.len()/3
+        || (first.as_slice()!=[n,n+1,1,0] && first.as_slice()!=[0,1,n+1,n]) {return false;}
+    let (lo,hi)=(a.min(b),a.max(b));
+    let cap = lo/n;
+    if !(1..=2).contains(&cap) || hi/n!=cap || !(2..n-1).contains(&(hi-lo)) {return false;}
+    let start = if cap==2 {n as usize} else {
+        let Some(start)=mesh.faces.len().checked_sub(n as usize-2) else {return false}; start
+    };
+    let Some(faces)=mesh.faces.get(start..start+n as usize-2) else {return false};
+    let z=mesh.vertices[lo as usize][2];
+    faces.iter().filter(|face| face.len()==3 && face.contains(&lo) && face.contains(&hi)
+        && face.iter().all(|&i| i/n==cap && mesh.vertices.get(i as usize).is_some_and(|p|p[2]==z)))
+        .count()==2
+}
 /// Make every face traverse each shared edge opposite to its neighbour. The input is a closed
 /// manifold, so one breadth-first pass fixes inconsistent ring/fan winding without moving a vertex.
 fn orient_faces_consistently(faces: &mut [Vec<u32>]) -> Result<()> {
@@ -1573,6 +1608,20 @@ pub fn table_outline(spec: &GemSpec) -> Result<Vec<Point3>> {
 }
 
 const DOME_ROWS: usize = 6;
+
+/// Quick layout check for placement previews which carry the procedural mesh
+/// without its GemSpec. The display pass additionally checks the dome levels.
+pub fn sampled_dome_cut(mesh: &Mesh) -> Option<GemCut> {
+    let f = mesh.faces.first()?;
+    let n = f.iter().copied().max()?.checked_sub(1)?;
+    if !(3..=128).contains(&n) || (f.as_slice()!=[n,n+1,1,0] && f.as_slice()!=[0,1,n+1,n]) {return None;}
+    let n=n as usize;
+    match mesh.vertices.len() {
+        len if len==(DOME_ROWS+1)*n+1 => Some(GemCut::Cabochon),
+        len if len==2*DOME_ROWS*n+2 => Some(GemCut::Pearl),
+        _=>None,
+    }
+}
 
 fn dome_profile(row: usize) -> (f64, f64) {
     let phi = std::f64::consts::FRAC_PI_2 * row as f64 / DOME_ROWS as f64;

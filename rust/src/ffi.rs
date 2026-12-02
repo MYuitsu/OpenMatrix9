@@ -45,7 +45,7 @@ fn native(icon: &str) -> Option<&'static str> {
 }
 fn data() -> Option<&'static Bundle> {
     DATA.get_or_init(|| {
-        let catalog = MenuCatalog::parse(include_str!("../../Resources/menu/MainMenu.ini")).ok()?;
+        let catalog = MenuCatalog::builtin().ok()?;
         let mut commands = Vec::new();
         let mut index = HashMap::new();
         for icon in catalog

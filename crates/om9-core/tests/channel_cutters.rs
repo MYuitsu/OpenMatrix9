@@ -361,3 +361,77 @@ fn the_sweep_helper_refuses_a_degenerate_section() {
     let error = sweep(&mismatched).expect_err("sections must share a corner count");
     assert!(format!("{error:?}").contains("cutter sweep"), "{error:?}");
 }
+
+
+#[test]
+fn channel_supports_sharp_flat_caps_extensions_and_closed_loop() {
+    use om9_core::cutters::channel::{ChannelEnd, ChannelExtType, ChannelParams, build_row};
+    let spec = round_brilliant();
+    let stones = vec![
+        ("s0".into(), spec.clone(), Transform::translation([0.0, 0.0, 0.0])),
+        ("s1".into(), spec.clone(), Transform::translation([3.0, 0.0, 0.0])),
+        ("s2".into(), spec.clone(), Transform::translation([3.0, 3.0, 0.0])),
+        ("s3".into(), spec, Transform::translation([0.0, 3.0, 0.0])),
+    ];
+    let mut params = ChannelParams::for_row(&stone_specs(&stones)).unwrap();
+    params.start = ChannelEnd::Sharp;
+    params.end = ChannelEnd::Flat;
+    params.ext_type_a = ChannelExtType::Arc;
+    params.ext_type_b = ChannelExtType::Smooth;
+    params.extension_a_mm = 0.4;
+    params.extension_b_mm = 0.4;
+    params.cap_length_a_mm = 0.5;
+    params.cap_length_b_mm = 0.5;
+    params.cap_scale_a_percent = 80.0;
+    params.cap_scale_b_percent = 120.0;
+    params.corner_angle = 0.4;
+    params.tweak_corners = true;
+    params.closed = false;
+
+    let open = build_row(&stones, &params).expect("open sharp/flat channel");
+    assert!(open.volume_mm3 > 0.5);
+
+    params.closed = true;
+    let ring = build_row(&stones, &params).expect("closed ring channel");
+    assert!(ring.volume_mm3 > 0.5);
+    assert_closed(&ring.mesh, "closed loop channel");
+}
+
+#[test]
+fn microprong_standard_and_basic_and_bright_extended_params_build_cleanly() {
+    use om9_core::cutters::{
+        brightcut::{BrightParams, build_channel as build_bright_ch, build_single as build_bright_one},
+        microprong::{MicroProngMode, MicroProngParams, build_row as build_mp_row},
+    };
+    let stones = row(3, 2.6);
+    let specs = stone_specs(&stones);
+
+    for mode in [MicroProngMode::Standard, MicroProngMode::Middle, MicroProngMode::Basic] {
+        let mut mp = MicroProngParams::for_row(&specs).unwrap();
+        mp.mode = mode;
+        mp.drop_mm = 0.8;
+        mp.middle_width_mm = 0.45;
+        mp.width_adjustment_mm = 0.1;
+        mp.bend = 0.3;
+        let m = build_mp_row(&stones, &mp).expect(mode.label());
+        assert!(!m.cutters.is_empty());
+        assert!(m.total_volume_mm3 > 0.05);
+    }
+
+    let mut bp = BrightParams::default();
+    bp.rotation_deg = 30.0;
+    bp.depth_mm = -0.5;
+    let single = build_bright_one(&stones[0].1, &stones[0].2, &stones[0].0, &bp)
+        .expect("bright single shallow rotated");
+    assert!(single.total_volume_mm3 > 0.01);
+
+    let mut chp = BrightParams::default();
+    chp.outside_mm = 0.4;
+    chp.spacing_mm = 0.25;
+    chp.taper_mm = 0.2;
+    chp.start_mm = 0.3;
+    chp.end_mm = 0.3;
+    chp.flip = true;
+    let ch = build_bright_ch(&stones, &chp).expect("bright channel extended");
+    assert!(ch.total_volume_mm3 > 0.05);
+}

@@ -3,7 +3,7 @@
 //! Conversion preserves provenance; it does not grant rights to redistribute
 //! the original data or imply that every builder can apply the resulting style.
 
-use om9_core::{budget::Limits, Error, Result};
+use om9_core::{budget::Limits, gem_edits::StyleFileMetadata, Error, Result};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use crate::matrix_style::MatrixStyle;
@@ -13,6 +13,8 @@ const SCHEMA: &str = "om9.converted_matrix_style.v1";
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct ConvertedStyle {
+    #[serde(default = "StyleFileMetadata::converted_mss")]
+    metadata: StyleFileMetadata,
     schema: String,
     source_sha256: [u8; 32],
     fields: MatrixStyle,
@@ -23,7 +25,12 @@ struct ConvertedStyle {
 pub fn convert_matrix_style(input: &[u8], limits: &Limits) -> Result<Vec<u8>> {
     let style = MatrixStyle::read(input, limits)?;
     if style.write(limits)? != input { return Err(Error::Invalid("Matrix style is not losslessly convertible")); }
-    let converted = ConvertedStyle { schema: SCHEMA.to_owned(), source_sha256: Sha256::digest(input).into(), fields: style };
+    let converted = ConvertedStyle {
+        metadata: StyleFileMetadata::converted_mss(),
+        schema: SCHEMA.to_owned(),
+        source_sha256: Sha256::digest(input).into(),
+        fields: style,
+    };
     let mut out = BoundedOutput { bytes: Vec::new(), max: limits.max_bytes };
     serde_json::to_writer(&mut out, &converted).map_err(|_| Error::Budget("OM9 style output"))?;
     Ok(out.bytes)
@@ -35,6 +42,9 @@ pub fn read_converted_style(input: &[u8], limits: &Limits) -> Result<MatrixStyle
     om9_archive::admit_json(input, limits)?;
     let converted: ConvertedStyle = serde_json::from_slice(input).map_err(|_| Error::Invalid("OM9 converted style"))?;
     if converted.schema != SCHEMA { return Err(Error::Invalid("OM9 converted style schema")); }
+    if converted.metadata != StyleFileMetadata::converted_mss() {
+        return Err(Error::Invalid("OM9 converted style metadata"));
+    }
     let reconstructed = converted.fields.write(limits)?;
     let digest: [u8; 32] = Sha256::digest(&reconstructed).into();
     if digest != converted.source_sha256 { return Err(Error::Invalid("OM9 converted style checksum")); }

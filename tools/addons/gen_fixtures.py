@@ -85,7 +85,7 @@ def package_fixtures():
     shutil.rmtree(out, ignore_errors=True)
     (out / "good").mkdir(parents=True)
     (out / "bad").mkdir(parents=True)
-    cat = P.load_catalog(Path("/tmp/OpenMatrix9/Resources/menu/MainMenu.ini")) if Path("/tmp/OpenMatrix9").exists() else None
+    cat = P.load_catalog(Path("/tmp/OpenMatrix9/Resources/menu/layout.json")) if Path("/tmp/OpenMatrix9").exists() else None
     gem = P.cmd_build(ROOT / "examples/gem_on_curve", out / "good/gem_on_curve.zip", cat)
     P.cmd_build(ROOT / "examples/ring_sizes", out / "good/ring_sizes.zip", cat)
     src = zipfile.ZipFile(gem)

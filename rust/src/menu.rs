@@ -1,22 +1,27 @@
 use std::{collections::BTreeMap, fmt};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize)]
 pub enum MenuKind {
     IconList,
     Custom,
     Reset,
 }
-#[derive(Debug)]
+#[derive(Debug, serde::Deserialize)]
 pub struct MenuGroup {
+    #[serde(skip)]
     pub id: usize,
+    #[serde(rename = "name")]
     pub title: String,
     pub kind: MenuKind,
     pub color: String,
+    #[serde(rename = "commands")]
     pub icons: Vec<String>,
 }
-#[derive(Debug)]
+#[derive(Debug, serde::Deserialize)]
 pub struct MenuCatalog {
+    #[serde(rename = "menus")]
     pub groups: Vec<MenuGroup>,
+    #[serde(rename = "quick")]
     pub quick_icons: Vec<String>,
 }
 #[derive(Debug)]
@@ -67,6 +72,15 @@ fn icons(sections: &Sections, section: &str, n: usize) -> Result<Vec<String>, Me
         .collect()
 }
 impl MenuCatalog {
+    pub fn builtin() -> Result<Self, MenuError> {
+        let mut layout: Self = serde_json::from_str(include_str!("../../Resources/menu/layout.json"))
+            .map_err(|e| MenuError(e.to_string()))?;
+        for (id, group) in layout.groups.iter_mut().enumerate() {
+            group.id = id;
+        }
+        Ok(layout)
+    }
+
     pub fn parse(text: &str) -> Result<Self, MenuError> {
         let mut sections = Sections::new();
         let mut current = String::new();

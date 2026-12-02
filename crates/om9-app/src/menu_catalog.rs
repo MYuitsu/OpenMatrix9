@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Full authored Matrix main-menu icon lists, generated from Resources/menu/MainMenu.ini.
+//! Full authored Matrix main-menu icon lists, checked against the OM9 layout in Resources/menu/layout.json.
 
 pub const FILE: &[&str] = &[
     "FileNew",
@@ -538,12 +538,9 @@ mod tests {
     }
 
     #[test]
-    fn every_palette_matches_the_authored_menu_ini_order() {
-        // Resources/menu/MainMenu.ini is the authored Matrix menu: one section per
-        // menu, IconN entries in the visible order. The palette arrays are the compiled
-        // form of that same document, so a row may never be added, dropped or reordered
-        // in only one of the two.
-        let authored = authored_menus();
+    fn every_palette_matches_the_om9_layout_order() {
+        let layout: om9_addons::catalog::MenuLayout =
+            serde_json::from_str(om9_addons::catalog::BUILTIN_LAYOUT).unwrap();
         let aliases = [
             ("SubD", "Clayoo"),
             ("Art", "Emboss"),
@@ -568,50 +565,23 @@ mod tests {
             "Cutters",
             "Render",
         ] {
-            let ini_name = aliases
+            let layout_name = aliases
                 .iter()
                 .find_map(|(ours, ini)| (*ours == name).then_some(*ini))
                 .unwrap_or(name);
-            let expected = authored
+            let expected = &layout
+                .menus
                 .iter()
-                .find(|(menu, _)| menu == ini_name)
-                .unwrap_or_else(|| panic!("{ini_name} is not authored in MainMenu.ini"))
-                .1
-                .clone();
+                .find(|menu| menu.name == layout_name)
+                .unwrap()
+                .commands;
             let actual: Vec<String> = category(name)
                 .unwrap_or_else(|| panic!("{name} menu"))
                 .iter()
                 .map(|icon| (*icon).to_owned())
                 .collect();
-            assert_eq!(actual, expected, "{name} menu order");
+            assert_eq!(&actual, expected, "{name} menu order");
         }
-    }
-
-    fn authored_menus() -> Vec<(String, Vec<String>)> {
-        let text = include_str!("../../../Resources/menu/MainMenu.ini");
-        let mut menus = Vec::new();
-        let mut name: Option<String> = None;
-        let mut icons: Vec<String> = Vec::new();
-        for raw in text.lines() {
-            let line = raw.trim();
-            if line.starts_with('[') {
-                if let Some(previous) = name.take() {
-                    menus.push((previous, std::mem::take(&mut icons)));
-                }
-                icons.clear();
-            } else if let Some(value) = line.strip_prefix("Name=") {
-                name = Some(value.to_owned());
-            } else if let Some((key, value)) = line.split_once('=')
-                && key.starts_with("Icon")
-                && key[4..].chars().all(|character| character.is_ascii_digit())
-            {
-                icons.push(value.to_owned());
-            }
-        }
-        if let Some(previous) = name {
-            menus.push((previous, icons));
-        }
-        menus
     }
 
     #[test]

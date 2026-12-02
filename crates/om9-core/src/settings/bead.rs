@@ -69,6 +69,13 @@ pub struct BeadOnCurveParams {
     /// The Girdle/Size toggle: `true` keeps the size as a girdle offset, `false` as an absolute
     /// millimetre size. The caller decides which number it feeds; both are reported.
     pub size_is_offset: bool,
+    /// When `true` and `count` is `None`, interpret `spacing_mm` as surface-to-surface gap
+    /// (`diameter + spacing_mm`) rather than centre-to-centre pitch.
+    pub gap_spacing: bool,
+    /// Reverse the placement normal direction.
+    pub flip: bool,
+    /// Align top of bead flush with the guide curve (`origin -= axis * (diameter * 0.5)`).
+    pub gem_tops: bool,
 }
 
 impl Default for BeadOnCurveParams {
@@ -86,6 +93,9 @@ impl Default for BeadOnCurveParams {
             mirror: false,
             direction: BeadDirection::F4,
             size_is_offset: false,
+            gap_spacing: false,
+            flip: false,
+            gem_tops: false,
         }
     }
 }
@@ -100,7 +110,12 @@ impl BeadOnCurveParams {
         {
             return Err(Error::Invalid("bead start/end position"));
         }
-        if !self.spacing_mm.is_finite() || self.spacing_mm <= 0.0 || self.spacing_mm > 100.0 {
+        let min_ok = if self.gap_spacing {
+            self.spacing_mm >= 0.0
+        } else {
+            self.spacing_mm > 0.0
+        };
+        if !self.spacing_mm.is_finite() || !min_ok || self.spacing_mm > 100.0 {
             return Err(Error::Invalid("bead spacing"));
         }
         if let Some(count) = self.count
@@ -194,7 +209,24 @@ pub fn bead_on_curve(
         if distances.len() > MAX_INSTANCES {
             return Err(Error::Budget("bead count"));
         }
-        distance += spacing;
+        let step = if params.count.is_none() && params.gap_spacing {
+            let t = (distance / span).clamp(0.0, 1.0);
+            let dia = if params.taper_gems {
+                params.start_size_mm + (params.end_size_mm - params.start_size_mm) * t
+            } else {
+                params.start_size_mm
+            };
+            let approx_next_t = ((distance + dia + params.spacing_mm) / span).clamp(0.0, 1.0);
+            let next_dia = if params.taper_gems {
+                params.start_size_mm + (params.end_size_mm - params.start_size_mm) * approx_next_t
+            } else {
+                dia
+            };
+            (0.5 * (dia + next_dia) + params.spacing_mm).max(1.0e-3)
+        } else {
+            spacing
+        };
+        distance += step;
     }
     if params.mirror {
         let mirrored: Vec<f64> = distances.iter().map(|value| span - value).collect();
@@ -206,7 +238,10 @@ pub fn bead_on_curve(
     for (index, distance) in distances.iter().enumerate() {
         let fraction = curve_ops::parameter_at_length(curve, start_length + distance, limits)?;
         let center = curve_ops::point_at(curve, fraction, limits)?;
-        let axis = params.direction.axis(center)?;
+        let mut axis = params.direction.axis(center)?;
+        if params.flip {
+            axis = mul(axis, -1.0);
+        }
         let tangent = curve_ops::tangent_at(curve, fraction, limits)?;
         let diameter = if params.taper_gems && span > 0.0 {
             let t = (*distance / span).clamp(0.0, 1.0);
@@ -217,7 +252,8 @@ pub fn bead_on_curve(
         if !diameter.is_finite() || diameter <= 0.0 {
             return Err(Error::Invalid("bead size"));
         }
-        let origin = add(center, mul(axis, params.z_offset_mm));
+        let top_shift = if params.gem_tops { -diameter * 0.5 } else { 0.0 };
+        let origin = add(center, mul(axis, params.z_offset_mm + top_shift));
         let frame = bead_frame(origin, axis, tangent, params.roll_deg)?;
         beads.push(Bead {
             index,
@@ -328,6 +364,18 @@ pub fn bead_on_surface(
         .map_err(|_| Error::Invalid("surface evaluation"))?;
     let normal = surface_kernel::normal(surface, uv[0], uv[1], limits)
         .map_err(|_| Error::Invalid("surface normal"))?;
+    bead_at_point_normal(point, normal, uv, params)
+}
+
+/// Place and build one bead on any picked surface point + outward normal.
+pub fn bead_at_point_normal(
+    point: Point3,
+    normal: Point3,
+    uv: [f64; 2],
+    params: &BeadOnSurfaceParams,
+) -> Result<(SurfaceBead, Mesh)> {
+    params.validate()?;
+    crate::geometry::finite(point)?;
     let normal = if params.flip {
         mul(unit(normal)?, -1.0)
     } else {
@@ -590,5 +638,33 @@ mod tests {
         for bead in &row.beads {
             assert!(bead_on_curve_distance(&curve, bead, &limits).unwrap() < 1.0e-9);
         }
+    }
+
+    #[test]
+    fn phase1_bead_on_curve_gap_spacing_flip_and_gem_tops() {
+        let limits = Limits::default();
+        let curve = line_curve(&limits);
+        let mut params = BeadOnCurveParams::default();
+        params.start_size_mm = 1.0;
+        params.end_size_mm = 2.0;
+        params.taper_gems = true;
+        params.spacing_mm = 0.2;
+        params.gap_spacing = true;
+        params.direction = BeadDirection::Down;
+        params.flip = true;
+        params.gem_tops = true;
+        let row = bead_on_curve(&curve, &params, &limits).unwrap();
+        assert!(row.beads.len() >= 3);
+        // Gap spacing guarantees consecutive beads never overlap.
+        for pair in row.beads.windows(2) {
+            let dist = ((pair[1].center[0] - pair[0].center[0]).powi(2)
+                + (pair[1].center[1] - pair[0].center[1]).powi(2)
+                + (pair[1].center[2] - pair[0].center[2]).powi(2))
+            .sqrt();
+            let min_allowed = pair[0].diameter_mm * 0.5 + pair[1].diameter_mm * 0.5;
+            assert!(dist + 0.05 >= min_allowed, "overlap: dist={dist} min={min_allowed}");
+        }
+        // Flip negates normal axis and gem_tops shifts by -axis * radius (away from curve along -normal).
+        assert!(row.beads[0].frame.z[2] > 0.9);
     }
 }

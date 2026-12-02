@@ -277,3 +277,59 @@ fn the_dimensional_bezel_cutter_options_reach_the_shared_scallop_command() {
     assert!(format!("{error:?}").contains("bezel cutter"));
     assert!(controller.head_pending().is_some());
 }
+
+
+#[test]
+fn gem_cutter_supports_empty_open_pick_rebuild_style_and_draw_all() {
+    let mut c = Controller::new(
+        Document::new("empty gem cutter"),
+        om9_core::budget::Limits::default(),
+    )
+    .unwrap();
+    // Empty selection opens builder in pick mode instead of failing
+    c.dispatch(GEM_CUTTER, InvocationOrigin::Menu).unwrap();
+    assert!(c.gem_cutter_needs_pick());
+    c.cancel();
+
+    // Test Rebuild, Style preset, and DrawAll gating on multi-stone library
+    let mut doc = Document::new("multi gem cutter");
+    let spec = om9_core::gem::GemSpec::from_outer_dimensions(
+        om9_core::gem::GemShape::Round,
+        om9_core::gem::GemCut::Diamond,
+        4.0,
+        4.0,
+        2.48,
+    )
+    .unwrap();
+    let mut first = om9_core::gem::GemRecord::new(spec.clone())
+        .entity(doc.current_layer)
+        .unwrap();
+    place(&mut first, [0.0, 0.0, 0.0]);
+    let gem_a = first.id;
+    doc.entities.insert(gem_a, first);
+
+    let mut second = om9_core::gem::GemRecord::new(spec)
+        .entity(doc.current_layer)
+        .unwrap();
+    place(&mut second, [5.0, 0.0, 0.0]);
+    let gem_b = second.id;
+    doc.entities.insert(gem_b, second);
+
+    let mut c = Controller::new(doc, om9_core::budget::Limits::default()).unwrap();
+    c.select_objects(&[gem_a, gem_b]).unwrap();
+    c.submit("gvAzureCutter").unwrap();
+    c.submit("Style=Azure").unwrap();
+    c.submit("Rebuild=Yes").unwrap();
+    assert!(c.gem_cutter_session().unwrap().params.rebuild);
+    c.submit("Reset").unwrap();
+    assert!(!c.gem_cutter_session().unwrap().params.rebuild);
+    c.cancel();
+
+    c.select_objects(&[gem_a, gem_b]).unwrap();
+    c.submit("gvGemCutterLibrary").unwrap();
+    c.submit("DrawAll=No").unwrap();
+    assert_eq!(c.gem_cutter_session().unwrap().library_cutters.len(), 1);
+    c.submit("Enter").unwrap();
+    // Commit still generates cutters for all selected stones
+    assert!(c.gem_cutter_session().is_none());
+}

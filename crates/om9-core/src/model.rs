@@ -195,6 +195,8 @@ pub const GEM_PAVE_PRONG_SLOT: &str = "om9.gem.pave_prong";
 pub const RAIL_EXTENSION_SLOT: &str = "om9.rail";
 /// A setting part (prong, bead, metal piece) and the row/parameters it was built from.
 pub const SETTINGS_PRONG_SLOT: &str = "om9.settings.prong";
+/// Settings add-on recipes keyed by command, kept alongside the gem's typed source record.
+pub const SETTING_STYLES_SLOT: &str = "om9.settings.addon_styles";
 /// The head/bezel settings bodies of `OM9-L2-04-14`; their payload is the typed builder state.
 pub const SETTINGS_HEAD_SLOT: &str = "om9.settings.head";
 pub const SETTINGS_BEZEL_SLOT: &str = "om9.settings.bezel";
@@ -263,6 +265,7 @@ pub fn extension_slot_known(slot: &str) -> bool {
             | CAGE_EXTENSION_SLOT
             | FLOW_EXTENSION_SLOT
             | SETTINGS_PRONG_SLOT
+            | SETTING_STYLES_SLOT
     | SETTINGS_HEAD_SLOT
     | SETTINGS_BEZEL_SLOT
     | SETTINGS_SCALLOP_SLOT

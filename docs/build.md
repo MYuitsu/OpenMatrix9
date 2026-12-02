@@ -15,13 +15,14 @@ Requires Rust with edition 2024 support and Python 3.10 or newer:
 ```text
 cargo test --manifest-path rust/Cargo.toml
 python -m unittest discover -s tools/tests
-python tools/export_menu_assets.py
+python tools/export_menu_assets.py --help
 python tools/public_source_audit.py
 ```
 
-The exporter uses `Resources/menu/MainMenu.ini` and authored icon catalogs.
-Its legacy flags cannot enable bitmap import. Unknown commands fail instead of
-receiving a misleading generic symbol.
+The runtime and icon catalog tools use `Resources/menu/layout.json`.
+The offline reference exporter can also read an explicitly supplied legacy INI.
+Use the authored SVG catalog for distribution. Legacy reference-export modes
+can write original or recolored bitmaps to the chosen output directory.
 
 ## FreeCAD integration
 

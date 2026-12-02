@@ -1,4 +1,88 @@
 {
+  "settings_mouse_audit_2026_12_02": {
+    "stage": "ui-viewports",
+    "status": "viewport_regressions_verified_desktop_comparison_open",
+    "scope": "12 Settings commands. Mouse regression coverage includes component picking, dimensional drags, surface exclusion, active-prong editing, guide placement and F6.",
+    "evidence": "docs/validation/2026-12-02-settings-mouse-audit.md",
+    "tests": ["crates/om9-app/tests/settings_pointer/handles.rs", "crates/om9-app/tests/settings_commands.rs", "crates/om9-app/tests/addon_session.rs", "addons/setting_tools/src/tests.rs"],
+    "boundary_probe": "Clicking 1 mm beyond the planar NURBS clears the preview and adds no prong. A translated trimmed NURBS with an inner loop rejects hits in the hole for both surface tools, including Enter after a miss.",
+    "next_document": "docs/validation/2026-12-02-settings-mouse-audit.md",
+    "next_action": "Compare with the original desktop on identical camera and stone fixtures, including curved trimmed faces and a smoothed Clayoo bezel."
+  },
+  "skill_family_references_2026_12_02": {
+    "stage": "inventory",
+    "status": "documentation_validated",
+    "scope": "Preserve the 11 skill owners. Route feature-specific evidence, viewport interactions, Project Manager and Windows operations to focused references.",
+    "evidence": ["skills/openmatrix9-feature-port/SKILL.md", "skills/openmatrix9-workflow/references/stages.json", "skills/openmatrix9-ui/references/project-manager.md", "tools/tests/test_skill_reference_index.py"],
+    "observed": "Feature entry shrank from 47724 to 6239 bytes. Checked 85 relocated notes at their destinations. Independent read-only tasks found the Oval depth axis and M05 owner, FitPoints retry boundary, pending import during an Info draft, and the separate Layers styling, behavior and artwork owners. The Project Manager discoverability issue led to a dedicated route and updated selection metadata.",
+    "tests": "12 Python tests passed. Source and installed route audits covered 14 stages and 3651 milestone records. All 11 skill entrypoints and 120 local Markdown links passed in each copy. The 24 synchronized files matched byte-for-byte. Installed CLI checks resolved Gem Loader, AFTER Clayoo, M02 Snap and Project Manager. The installed icon audit checked 58 Curve entries. Public-source audit reported no errors.",
+    "uncertainties": "The four forward-test scenarios exercise representative requests. They do not measure automatic selection accuracy across all phrasings.",
+    "next_document": "skills/openmatrix9-feature-port/SKILL.md",
+    "next_action": "When another command family gains verified behavior, add its evidence to the relevant reference and keep the entrypoint focused on choosing it."
+  },
+  "gem_catalog_wires_2026_12_02": {
+    "feature_ids": ["OM9-L3-04-09-003", "OM9-L2-01-06"],
+    "status": "partial",
+    "evidence": "docs/validation/2026-12-02-gem-catalog-wires.md",
+    "scope": "59 procedural cut/shape combinations, one preset each, mesh and editable OCCT solid. Perimeter-only faceted tables, clipped wire guides, sampled dome and pearl shading. Topology inventory of 57 installed reference assets.",
+    "next_document": "docs/validation/2026-11-22-round-wire-palette.md",
+    "next_action": "Compare matched size, camera and viewport screenshots for the other factory cuts using the Round image-comparison procedure."
+  },
+  "skill_routing_review_2026_12_02": {
+    "stage": "inventory",
+    "status": "validated",
+    "scope": "Shared working principle and task routing for the 11 OpenMatrix9 skills.",
+    "evidence": ["docs/openmatrix9-skills.md", "skills/openmatrix9-workflow/references/nguyen-tac-lam-viec.md", "skills/openmatrix9-workflow/references/stages.json", "tools/tests/test_skill_reference_index.py"],
+    "tests": "11 Python tests passed. Source and installed routers audited 13 stages and 3651 milestone records with no missing route documents. All 22 source/installed entrypoints passed quick_validate and resolved the shared principle. SHA-256 matched for the 13 synchronized files. Public source audit returned zero errors.",
+    "uncertainties": "Explicit route coverage is verified. Automatic skill selection for arbitrary chat prompts was not measured.",
+    "next_document": "skills/openmatrix9-feature-port/SKILL.md",
+    "next_action": "When maintaining a feature family, review whether its detailed regressions belong in the existing family reference."
+  },
+  "rhino5_matrix9_source_review_2026_12_02": {
+    "follow_up": {
+      "menu": "The Rust host uses Resources/menu/layout.json. All 441 ordered command slots across 18 menus and all 11 quick positions match the previous layout. The Windows debug executable embeds this JSON and F6, and excludes the old INI bytes.",
+      "styles": "Six built-in recipes and 886 ignored local converted styles carry a typed payload marker. The conversion test reproduced all 443 installed MSS files byte for byte. Original local OM9S files are backed up under build/rhino-matrix-ip-20261202/styles-before-metadata.zip.",
+      "checks": "Standalone command catalog, command shortcuts, F6 context, Transform menu, legacy menu state, style exchange, gem edits, add-on integration and Python menu tooling passed. The Matrix package suite passed 4 of 5. Its generated help alias for Gem Loader already differs from HEAD documentation. No release package produced."
+    },
+    "stage": "inventory",
+    "scope": "Local source, Git index and relevant history, installed factory catalogs, manual figures and text, standalone and historical FreeCAD packaging.",
+    "evidence": "docs/validation/2026-12-02-rhino5-matrix9-copyright-audit.md",
+    "observed": "5,877 tracked reference PNG paths match PDF pixels. 1,129 of 1,130 reference text paths have a normalized text match. One local Windows all-in-one executable at the initial inventory contained both the former main-menu INI and F6 JSON byte-for-byte. All 886 ignored converted style files record a source digest present in the installed Matrix factory styles.",
+    "uncertainties": "Distribution permissions, applicable purchase terms, independently rewritten code and other published binaries require separate evidence.",
+    "next_document": "docs/validation/2026-12-02-rhino5-matrix9-copyright-audit.md",
+    "next_action": "Resolve rights to tracked manual material and embedded catalogs against the intended release and rights-holder permissions."
+  },
+  "clayoo_bezel_section_2026_12_02": {
+    "feature_ids": ["OM9-L3-09-09-003"],
+    "status": "partial",
+    "evidence": "docs/validation/2026-12-02-clayoo-bezel.md",
+    "scope": "Seat Length, Seat Angle and Dome Height traced to the Clayoo 2.0 view model and kernel control points. OM9 provides builder fields, CMD, a shared seat disc and a dome arrow.",
+    "uncertainties": "Original smoothed SubD surface, sharp corners and desktop interaction comparison remain open.",
+    "next_document": "docs/validation/2026-12-02-clayoo-bezel.md",
+    "next_action": "Compare corresponding meridians on a Clayoo surface exported by Rhino 5 and the OM9 oval fixture."
+  },
+  "settings_menu_2026_12_02": {
+    "stage": "ui-menu",
+    "oval_table_validation": {
+      "views": "build/settings-recording-20261202/oval-fixed/Oval-Wireframe-Shaded.png",
+      "tests": ["oval_table_draws_its_perimeter_without_fan_spokes", "oval_diamond_has_one_planar_table_in_the_editable_solid"],
+      "result": "Gem Loader creates one planar CAD table. Native perimeter and solid volume verified at 4, 16 and 128 stations. The local Matrix oval has an eight-edge table. OM9's default procedural oval uses 16."
+    },
+    "recording": {
+      "path": "build/settings-recording-20261202/OM9-Settings-12-lenh-v2.mp4",
+      "chapters": 12,
+      "frames": 2882,
+      "sha256": "f37e4e64e2ae2b6af244f860787203d509a35ab3d8db17cefb373be3ac83de8c",
+      "scope": "GPU-rendered OM9 widget and viewport replay of all 12 Settings icons. Each example commits a document change. Clayoo Bezel includes both viewport handles and three numeric entries. The revised clip shows the oval table perimeter in shaded plan and side views. Stone and bezel XY bounding-box centers coincide after commit. Fixture preselection uses the controller. Original Matrix 9 surface parity remains open."
+    },
+    "feature_ids": ["OM9-L2-04-14", "OM9-L2-04-15", "OM9-L3-09-09-003"],
+    "status": "partial",
+    "scope": "Menu16 matches the installed Matrix 9 configuration in all 12 positions. Eleven commands resolve without the package, twelve with it enabled. The Windows DLL fixture creates and undoes Clayoo Bezel through both the icon and CMD on a translated and rotated native oval gem, preserving its typed record.",
+    "evidence": "docs/validation/2026-12-02-settings-menu.md",
+    "uncertainties": "Per-command limits, desktop comparison and exact source geometry remain open.",
+    "next_document": "OM9_Milestones/ZAFTER - Extensions/L2-09-09 - 09-febe-clayoo-jewelry-subd-builders/L3-003 - Clayoo Bezel Around Gem/reference/text/m9addendum__p20-22__clayoo-bezel.md",
+    "next_action": "Compare seat, dome and wall cross sections against the same oval gemstone in Matrix."
+  },
   "matrix_prong_style_inspection_2026_11_29": {
     "stage": "native-mapping",
     "feature_ids": ["OM9-L3-04-13-005"],

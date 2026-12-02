@@ -15,7 +15,7 @@ class IconSkillAuditTests(unittest.TestCase):
         (resources / 'menu').mkdir(parents=True)
         (resources / 'icons').mkdir()
         (resources / 'icons/test.svg').write_text(svg, encoding='utf-8')
-        (resources / 'menu/MainMenu.ini').write_text('[Menu1]\nName=Example\nIconCount=1\nIcon1=Test\n')
+        (resources / 'menu/layout.json').write_text(json.dumps({'menus': [{'name': 'Example', 'commands': ['Test']}]}))
         (resources / 'menu/icons.ini').write_text('[Test]\nimage=icons/test.svg\nsource=OpenMatrix9-authored-svg\nstatus=resolved\n')
         (resources / 'menu/source-manifest.json').write_text(json.dumps({
             'authored_symbols': {'Test': {'sha256': digest or hashlib.sha256(svg.encode()).hexdigest()}}}))

@@ -1,5 +1,9 @@
 # OpenMatrix9
 
+The standalone Main Menu reads its built-in layout from `Resources/menu/layout.json`. OM9 style files identify stored gem recipes and converted Matrix styles in their metadata. [Menu and style validation](docs/validation/2026-12-02-rhino5-matrix9-copyright-audit.md)
+
+The Settings palette follows the 12 slots in the installed Matrix 9 menu. Eleven commands are available in OM9 with add-ons disabled. Enable OM9 Matrix to use Clayoo Bezel. Its two discs and four arrows control eight dimensions in the viewport. [Mouse controls for all 12 commands](docs/validation/2026-12-02-settings-mouse-audit.md). [Settings results](docs/validation/2026-12-02-settings-menu.md) · [Clayoo Bezel measurements](docs/validation/2026-12-02-clayoo-bezel.md)
+
 One GitHub Release carries the all-in-one archives for Windows x64, macOS 15 Apple Silicon and Ubuntu 24.04 x86_64. Each archive includes the native runtime, 3DM and BRep workers, OM9 Matrix and Ring Sizes. Use Tools → Add-ons to enable the supplied add-ons in a new profile. [GitHub Release](https://github.com/MYuitsu/OpenMatrix9/releases/tag/preview-v0.3.6-202610211407-cross-platform.8) · [Build verification](docs/validation/2026-11-23-cross-platform-release.md)
 
 Extract the complete archive. On Windows, open `Start-OM9.cmd`. On Apple Silicon, open `OpenMatrix9.app`. On Ubuntu, run `OpenMatrix9/om9` from a graphical session with a hardware GPU. Linux uses Zenity for file dialogs.
@@ -15,6 +19,8 @@ View → Layout Profiles saves named workspaces and the startup layout. Snaps, I
 Gem panels use larger labels, a visible selection border and a mint Apply button in both docks and when floating. Gem Loader opens a five-column shape gallery and uses the Matrix9 factory dimensions and tab boundaries in its size dial. Gem on Curve and Gem on Surface use illustrated source and parameter buttons. Round Diamond Wireframe draws the crown, girdle, pavilion and trimmed facet isocurves. New gem groups receive Gem 01–04 and then User layers. [Gem workflow](docs/validation/2026-11-22-gem-placement.md) · [Round Diamond comparison and palette](docs/validation/2026-11-22-round-wire-palette.md)
 
 Gem Loader includes **Dust Marquire** under Diamond Cut with a six-sided table, a closed mesh body and an OM9 preset measured from the supplied sample. [Dust Marquire](docs/features/OM9-L3-04-09-003.md)
+
+Gem Loader draws facet boundaries and clipped surface guides in Wireframe. Cabochons and pearls use sparse sections and smooth dome shading. The catalog comparison covers 59 OM9 cut and shape combinations. [Wireframe and Shaded gallery](docs/validation/2026-12-02-gem-catalog-wires.md)
 
 Top11 Ring Rail opens below Projects at USA size 7. Its region picker includes VNM and the main green arrow places the rail. [Windows screenshots and test results](docs/validation/2026-11-22-ring-rail-toolbar.md).
 

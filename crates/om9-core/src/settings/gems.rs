@@ -31,6 +31,9 @@ pub struct GemStone {
     pub diameter_mm: f64,
     /// Girdle plane normal (unit), pointing to the table side.
     pub axis: Point3,
+    /// Optional per-stone "north" axis in the girdle plane (used by Gem North prong modes).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub north: Option<Point3>,
 }
 
 impl GemStone {
@@ -45,9 +48,18 @@ impl GemStone {
             center,
             diameter_mm,
             axis,
+            north: None,
         };
         stone.validate()?;
         Ok(stone)
+    }
+
+    /// Attach a per-stone "north" direction projected onto the girdle plane.
+    pub fn with_north(mut self, north: Point3) -> Result<Self> {
+        finite(north)?;
+        let projected = sub(north, mul(self.axis, dot(north, self.axis)));
+        self.north = Some(unit(projected)?);
+        Ok(self)
     }
 
     pub fn radius_mm(&self) -> f64 {
@@ -223,6 +235,27 @@ impl GemRow {
     /// In-plane "north" direction at a stone: `normal x tangent`, i.e. to the left of travel.
     pub fn side_at(&self, index: usize) -> Result<Point3> {
         unit(cross(self.normal_at(index)?, self.tangent_at(index)?))
+    }
+
+    /// Explicit per-stone north direction if provided, otherwise falls back to `side_at`
+    /// (or an arbitrary axis-orthogonal vector for a 1-stone row).
+    pub fn north_at(&self, index: usize) -> Result<Point3> {
+        let stone = self.stone(index)?;
+        let normal = self.normal_at(index)?;
+        if let Some(north) = stone.north {
+            let projected = sub(north, mul(normal, dot(north, normal)));
+            return unit(projected);
+        }
+        if self.stones.len() < 2 {
+            let fallback = if normal[1].abs() < 0.9 {
+                [0.0, 1.0, 0.0]
+            } else {
+                [1.0, 0.0, 0.0]
+            };
+            let projected = sub(fallback, mul(normal, dot(fallback, normal)));
+            return unit(projected);
+        }
+        self.side_at(index)
     }
 
     /// Junctions between consecutive stones, in row order.

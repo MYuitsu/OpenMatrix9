@@ -113,7 +113,7 @@ impl Controller {
         }
         Some(code)
     }
-    /// The add-on command an OM9 icon names: by the icon's catalog code (MainMenu.ini key),
+    /// The add-on command an OM9 icon names: by the icon's catalog code (OM9 layout ID),
     /// else by its name as a manifest alias (`Circle`).
     pub fn icon_addon(&self, icon: &str) -> Option<String> {
         crate::icons::command_key_for(icon)
@@ -139,7 +139,15 @@ impl Controller {
             .map(|binding| binding.feature)
             .or_else(|| surface.map(|binding| binding.feature))
             .or_else(|| crate::icons::feature_for(icon))
-            .or(fallback)?;
+            .or(fallback)
+            .or_else(|| {
+                let candidate = crate::icons::command_key_for(icon).unwrap_or(icon);
+                (super::gem_cutters::CutterTool::handles(candidate)
+                    || super::channel_cutters::RowTool::handles(candidate)
+                    || super::ring_cutters::RingCutterTool::handles(candidate)
+                    || candidate == super::head_commands::BEZEL_CUTTER)
+                    .then_some(candidate)
+            })?;
         let catalog_enabled = curve.is_none_or(crate::curve_menu::CurveMenuBinding::enabled)
             && surface.is_none_or(crate::surface_menu::SurfaceMenuBinding::enabled);
         Some(IconTarget::builtin(
@@ -168,6 +176,31 @@ impl Controller {
         std::mem::take(&mut self.addon_messages)
     }
 
+    /// Use the same interactive geometry owner for the packaged menu and the standalone CMD.
+    /// The add-on still handles its multi-guide, multi-head and untagged mesh inputs.
+    pub(super) fn start_settings_with_handles(&mut self, code:&str) -> Result<bool> {
+        use super::{head_commands as head,settings_commands as setting};
+        let ids=self.selected_ordered();
+        let ready=match code {
+            head::HEAD_BUILDER | head::BEZEL_BUILDER => ids.len()==1 && om9_core::gem::gem_record_in(self.document(),ids[0]).is_some(),
+            head::BEZEL_CUTTER | setting::PRONG_BUILDER | setting::PRONG_ON_SURFACE=>true,
+            setting::PRONG_EDITOR=>ids.iter().all(|id| self.document().entities.get(id).is_some_and(|e|e.extension(setting::PRONG_SLOT).is_some())),
+            setting::CHANNEL_BORDER | setting::METAL_PIECE=>ids.iter().filter(|id|om9_core::gem::gem_record_in(self.document(),**id).is_some()).count()>=2,
+            setting::PULL_TO_RAIL=>!ids.is_empty() && self.document().entities.values().any(|e|{
+                let label=e.label.to_ascii_lowercase();
+                (label.contains("ring rail") || label.contains("finger rail") || e.extensions.keys().any(|k|k.contains("ring_rail")))
+                    && matches!(e.geometry,om9_core::geometry::Geometry::Curve(om9_core::geometry::Curve::Circle{..}))
+            }),
+            setting::BEAD_ON_CURVE=>ids.len()==1 && self.document().entities.get(&ids[0]).is_some_and(|e|matches!(e.geometry,Geometry::Curve(_))),
+            _=>false,
+        };
+        if !ready {return Ok(false);}
+        if head::handles_command(code) {self.dispatch_head_tool(code)?;} else {self.dispatch_settings_tool(code)?;}
+        self.cancel_addon_builder();
+        self.cancel_addon_session();
+        Ok(true)
+    }
+
     /// Run an add-on command: a builder command opens its builder, any other runs at once
     /// with the add-on's remembered values.
     pub fn run_addon_command(&mut self, code: &str) -> Result<()> {
@@ -193,6 +226,10 @@ impl Controller {
             .lock()
             .map_err(|_| Error::Io("add-on host poisoned".into()))?
             .command_info(code);
+        if info.as_ref().is_some_and(|i|matches!(i.owner.as_str(),"om9_matrix"|"om9_settings"|"om9_setting_tools"))
+            && self.start_settings_with_handles(code)? {
+            return Ok(());
+        }
         if let Some(i) = info.as_ref().filter(|i| i.command.interactive) {
             let label = i.command.label.clone();
             let panel = i.command.builder;
@@ -203,6 +240,9 @@ impl Controller {
                 self.start_addon_builder(code)?;
                 if let Some(b) = self.addon_builder.as_mut() {
                     b.interactive = true;
+                }
+                if code == "ClayooCreationClayooBezel" {
+                    self.session_step(om9_addon_abi::session::Input::Selection)?;
                 }
             }
             return Ok(());

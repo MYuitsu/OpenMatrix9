@@ -14,6 +14,9 @@ use om9_core::model::Document;
 
 const PRONG_SLOT: &str = "om9.settings.prong";
 
+#[path="settings_pointer/handles.rs"]
+mod pointer_handles;
+
 fn place(entity: &mut om9_core::model::Entity, position: [f64; 3]) {
     entity.placement = Transform([
         [1.0, 0.0, 0.0, position[0]],
@@ -135,8 +138,10 @@ fn f6_drop_preset_builds_prongs_from_selected_gems_in_one_undo() {
 fn the_icon_stages_a_prong_set_and_enter_commits_one_body_per_prong() {
     let mut controller = gem_controller(&[[0.0, 0.0, 0.0], [2.5, 0.0, 0.0], [5.0, 0.0, 0.0]]);
     let before = controller.document().entities.len();
+    let icon = controller.icon_target(PRONG_BUILDER, None).expect("prong icon");
+    assert!(icon.enabled && !icon.addon);
     controller
-        .dispatch(PRONG_BUILDER, InvocationOrigin::Menu)
+        .dispatch(&icon.command, InvocationOrigin::Menu)
         .expect("icon starts the builder");
     let staged = controller.settings_pending().expect("staged command");
     assert!(staged.message.starts_with("Prong Builder:"), "{}", staged.message);
@@ -626,12 +631,486 @@ fn every_icon_alias_resolves_to_its_own_feature() {
 fn a_command_without_a_gem_selection_is_refused() {
     let (document, _) = gem_document(&[[0.0, 0.0, 0.0]]);
     let mut controller = Controller::new(document, Default::default()).expect("controller");
+    // Prong Builder opens in viewport-pick mode when nothing is selected, and refuses Enter
+    // until at least 2 gems are picked.
+    controller
+        .dispatch(PRONG_BUILDER, InvocationOrigin::Menu)
+        .expect("opens in pick mode");
+    assert!(controller.prong_needs_pick());
     assert_eq!(
-        controller.dispatch(PRONG_BUILDER, InvocationOrigin::Menu).err(),
+        controller.submit("Enter").err(),
         Some(om9_core::Error::Missing("gem row selection"))
     );
+    controller.submit("Cancel").expect("cancel");
+
     assert_eq!(
         controller.dispatch(METAL_PIECE, InvocationOrigin::Menu).err(),
         Some(om9_core::Error::Missing("gem row selection"))
     );
+}
+
+#[test]
+fn prong_builder_empty_pick_modes_dimensions_styles_and_undo_redo() {
+    let (document, gem_ids) = gem_document(&[
+        [0.0, 0.0, 0.0],
+        [2.5, 0.0, 0.0],
+        [5.0, 0.0, 0.0],
+    ]);
+    let mut controller = Controller::new(document, Default::default()).expect("controller");
+
+    // Empty selection opens Prong Builder in pick mode.
+    controller
+        .dispatch(PRONG_BUILDER, InvocationOrigin::Menu)
+        .expect("open empty");
+    assert!(controller.prong_needs_pick());
+    controller.prong_pick_object(gem_ids[0]).unwrap();
+    assert!(controller.prong_needs_pick());
+    controller.prong_pick_object(gem_ids[1]).unwrap();
+    controller.prong_pick_object(gem_ids[2]).unwrap();
+
+    // Test new Gem Flow modes + "1 Left 2 Right" alias + Gem North "6 Prongs 90 Degrees".
+    for (mode_name, expected_count) in [
+        ("2 Prongs 90", 6),
+        ("2 Prongs 45", 6),
+        ("4 Prongs", 12),
+        ("1 Left 2 Right", 12),
+    ] {
+        controller.submit(&format!("Mode={mode_name}")).unwrap();
+        let om9_app::session::settings_commands::SettingsDraft::Prongs { set, .. } =
+            &controller.settings_pending().unwrap().draft
+        else {
+            panic!("expected prong builder");
+        };
+        assert_eq!(set.count(), expected_count, "mode {mode_name}");
+    }
+
+    controller.submit("Mode=6 Prongs 90 Degrees").unwrap();
+    controller.submit("Diameter=0.7").unwrap();
+    controller.submit("SmallDiameter=0.5").unwrap();
+    controller.submit("Height=1.2").unwrap();
+    controller.submit("SmallHeight=0.9").unwrap();
+    controller.submit("Drop=0.4").unwrap();
+    controller.submit("Nudge=15%").unwrap();
+    controller.submit("Fillet=60%").unwrap();
+    controller.submit("Taper=10%").unwrap();
+    controller.submit("Rotate=5").unwrap();
+    controller.submit("Ends=Follow Mode").unwrap();
+    controller.submit("Spacing=Auto").unwrap();
+
+    // Save custom style, Reset, then re-apply custom style.
+    controller.prong_save_style("MyTestStyle").unwrap();
+    controller.submit("Reset").unwrap();
+    let om9_app::session::settings_commands::SettingsDraft::Prongs { params, .. } =
+        &controller.settings_pending().unwrap().draft
+    else {
+        panic!("expected prong builder");
+    };
+    assert!((params.large_diameter_mm - 1.0).abs() < 1e-9);
+    controller.submit("Style=MyTestStyle").unwrap();
+    let om9_app::session::settings_commands::SettingsDraft::Prongs { params, .. } =
+        &controller.settings_pending().unwrap().draft
+    else {
+        panic!("expected prong builder");
+    };
+    assert!((params.large_diameter_mm - 0.7).abs() < 1e-9);
+    assert!((params.fillet - 0.6).abs() < 1e-9);
+
+    controller.submit("Enter").unwrap();
+    let committed = labels(&controller, "Prong").len();
+    assert!(committed > 0);
+    controller.undo().unwrap();
+    assert_eq!(labels(&controller, "Prong").len(), 0);
+    controller.redo().unwrap();
+    assert_eq!(labels(&controller, "Prong").len(), committed);
+}
+
+#[test]
+fn prong_editor_empty_pick_all_dimensions_add_prong_set_gem_and_undo() {
+    let mut controller = gem_controller(&[[0.0, 0.0, 0.0], [2.5, 0.0, 0.0], [5.0, 0.0, 0.0]]);
+    let gem_ids: Vec<ObjectId> = controller.selected_ordered();
+    controller.dispatch(PRONG_BUILDER, InvocationOrigin::Menu).unwrap();
+    controller.submit("Mode=4 Prongs 0 Degrees").unwrap();
+    controller.submit("Enter").unwrap();
+    let prong_ids = labels(&controller, "Prong");
+    let initial_count = prong_ids.len();
+    assert!(initial_count >= 12);
+
+    // Open Prong Editor with empty selection -> pick mode.
+    controller.clear_selection();
+    controller.dispatch(PRONG_EDITOR, InvocationOrigin::Menu).unwrap();
+    assert!(controller.prong_needs_pick());
+    controller.prong_pick_object(prong_ids[0]).unwrap();
+    assert!(!controller.prong_needs_pick());
+
+    // Edit parameters including Nudge (must shift origin even without Angle) + Fillet/Taper/Drop/Rotate.
+    let before_payload = ProngPayload::from_extension(
+        controller.document().entities[&prong_ids[0]].extension(PRONG_SLOT).unwrap(),
+    )
+    .unwrap();
+    controller.submit("Diameter=1.4").unwrap();
+    controller.submit("Height=1.8").unwrap();
+    controller.submit("Drop=0.7").unwrap();
+    controller.submit("Nudge=30%").unwrap();
+    controller.submit("Fillet=80%").unwrap();
+    controller.submit("Taper=15%").unwrap();
+    controller.submit("Rotate=10").unwrap();
+    controller.submit("Angle=45").unwrap();
+
+    // Add a duplicate prong inside the same editor session.
+    controller.prong_editor_add_prong().unwrap();
+    controller.submit("Enter").unwrap();
+
+    assert_eq!(labels(&controller, "Prong").len(), initial_count + 1);
+    let after_payload = ProngPayload::from_extension(
+        controller.document().entities[&prong_ids[0]].extension(PRONG_SLOT).unwrap(),
+    )
+    .unwrap();
+    assert_ne!(after_payload.site.frame.origin, before_payload.site.frame.origin);
+    assert!((after_payload.params.drop_mm - 0.7).abs() < 1e-9);
+    assert!((after_payload.params.fillet - 0.8).abs() < 1e-9);
+    assert!((after_payload.params.taper - 0.15).abs() < 1e-9);
+    assert!((after_payload.params.rotate_deg - 10.0).abs() < 1e-9);
+    assert!((after_payload.params.nudge - 0.30).abs() < 1e-9);
+
+    // Re-open editor on the same prong and test Set Gem onto gem_ids[2].
+    controller.select_objects(&[prong_ids[0]]).unwrap();
+    controller.dispatch(PRONG_EDITOR, InvocationOrigin::Menu).unwrap();
+    if let Some(pending) = controller.settings_pending_mut()
+        && let om9_app::session::settings_commands::SettingsDraft::Editor { pick_gem, .. } = &mut pending.draft
+    {
+        *pick_gem = true;
+    }
+    controller.prong_pick_object(gem_ids[2]).unwrap();
+    controller.submit("Enter").unwrap();
+    let reanchored = ProngPayload::from_extension(
+        controller.document().entities[&prong_ids[0]].extension(PRONG_SLOT).unwrap(),
+    )
+    .unwrap();
+    assert!((reanchored.site.anchor_center[0] - 5.0).abs() < 1e-6);
+
+    controller.undo().unwrap();
+    let undone = ProngPayload::from_extension(
+        controller.document().entities[&prong_ids[0]].extension(PRONG_SLOT).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(undone.site.anchor_center, after_payload.site.anchor_center);
+}
+
+#[test]
+fn prong_on_surface_pick_shortcuts_multi_place_undo_and_f6_preset() {
+    use om9_app::session::context_presets::ContextPreset;
+    use om9_scene::camera::Ray;
+
+    let (document, _) = gem_document(&[[20.0, 20.0, 0.0]]);
+    let mut controller = Controller::new(document, Default::default()).expect("controller");
+    let surface_id = plane_entity(&mut controller);
+
+    // 1. Open with empty selection -> pick surface -> shortcuts -> multi-place -> Undo Last -> commit.
+    controller.clear_selection();
+    controller.dispatch(PRONG_ON_SURFACE, InvocationOrigin::Menu).unwrap();
+    assert!(controller.prong_needs_pick());
+    controller.prong_pick_object(surface_id).unwrap();
+    assert!(controller.prong_surface_ready());
+
+    for key in ["E", "Q", "W", "S", "D", "A", "X", "Z", "F", "V", "Keys", "Flip"] {
+        controller.submit(key).unwrap();
+    }
+    controller.submit("Reset").unwrap();
+
+    let ray1 = Ray { origin: [2.0, 2.0, 10.0], direction: [0.0, 0.0, -1.0] };
+    let ray2 = Ray { origin: [7.0, 6.0, 10.0], direction: [0.0, 0.0, -1.0] };
+    controller.prong_surface_hover(ray1);
+    controller.prong_surface_click(ray1).unwrap();
+    controller.prong_surface_click(ray2).unwrap();
+    assert!(controller.prong_surface_undo_last());
+    controller.prong_surface_click(ray2).unwrap();
+    controller.submit("Enter").unwrap();
+    assert_eq!(labels(&controller, "Prong").len(), 2);
+
+    controller.undo().unwrap();
+    assert_eq!(labels(&controller, "Prong").len(), 0);
+    controller.redo().unwrap();
+    assert_eq!(labels(&controller, "Prong").len(), 2);
+
+    // 2. Test F6 macro from f6_actions.json line 189.
+    let f6_script = "_gvProngonSurface _diameter=.55 _drop=.25 _height=.55 _taper=0  _fillet=70";
+    let preset = ContextPreset::parse(f6_script).expect("F6 ProngOnSurface preset parses");
+    controller.select_objects(&[surface_id]).unwrap();
+    preset.start(&mut controller, f6_script, InvocationOrigin::F6).unwrap();
+    let om9_app::session::settings_commands::SettingsDraft::ProngSurface { params, .. } =
+        &controller.settings_pending().unwrap().draft
+    else {
+        panic!("expected ProngSurface draft");
+    };
+    assert!((params.diameter_mm - 0.55).abs() < 1e-9);
+    assert!((params.drop_mm - 0.25).abs() < 1e-9);
+    assert!((params.height_mm - 0.55).abs() < 1e-9);
+    assert!((params.fillet - 0.70).abs() < 1e-9);
+    controller.submit("Enter").unwrap();
+    assert_eq!(labels(&controller, "Prong").len(), 3);
+}
+
+#[test]
+fn surface_prongs_follow_viewport_hover_and_two_left_clicks() {
+    use eframe::egui::{self, Event};
+    use om9_app::{session::settings_commands::SettingsDraft, ui::MatrixApp};
+    use om9_scene::{camera::{Camera, Viewport}, workspace::ViewId};
+
+    let mut app = MatrixApp::new(Document::with_template_tolerance("Surface pointer audit")).unwrap();
+    let target = plane_entity(&mut app.controller);
+    app.controller.clear_selection();
+    app.controller.submit("gvProngOnSurface").unwrap();
+    let id = ViewId::LookingDown;
+    app.controller.workspace.toggle_maximize(id).unwrap();
+    let camera = Camera::orthographic([5.,5.,100.],[5.,5.,0.],[0.,1.,0.],16.).unwrap();
+    app.controller.workspace.views.get_mut(&id).unwrap().camera = camera.clone();
+    let ctx = egui::Context::default();
+    let frame = |app: &mut MatrixApp, events| {
+        let input = egui::RawInput { events, screen_rect: Some(egui::Rect::from_min_size(
+            egui::Pos2::ZERO, egui::vec2(1600.,1000.))), ..Default::default() };
+        let mut frame = ctx.run_ui(input, |ui| app.show(ui));
+        frame.textures_delta.clear();
+    };
+    for _ in 0..3 { frame(&mut app, vec![]); }
+    let rect = app.view_rects[&id];
+    let vp = Viewport { origin: [rect.left() as f64,rect.top() as f64],
+        size: [rect.width() as f64,rect.height() as f64] };
+    let at = |point| {
+        let p=camera.project(point,vp).unwrap().unwrap().screen;
+        egui::pos2(p[0] as f32,p[1] as f32)
+    };
+    let click = |app: &mut MatrixApp, pos| {
+        frame(app, vec![Event::PointerMoved(pos)]);
+        for pressed in [true,false] {
+            frame(app,vec![Event::PointerButton { pos,button:egui::PointerButton::Primary,
+                pressed,modifiers:egui::Modifiers::NONE }]);
+        }
+    };
+    click(&mut app,at([6.,4.,0.]));
+    assert!(app.controller.prong_surface_ready(),"first click must select the surface");
+    let points = [[6.,3.,0.],[8.,4.,0.]];
+    for (i,&point) in points.iter().enumerate() {
+        frame(&mut app,vec![Event::PointerMoved(at(point))]);
+        let SettingsDraft::ProngSurface { surface_id, preview, placed, .. } =
+            &app.controller.settings_pending().unwrap().draft else {panic!("surface tool")};
+        assert_eq!(*surface_id,Some(target));
+        assert_eq!(placed.len(),i);
+        let hit = preview.as_ref().expect("hover preview").0.frame.origin;
+        assert!((hit[0]-point[0]).abs()<0.02 && (hit[1]-point[1]).abs()<0.02,"hover {hit:?} vs {point:?}");
+        click(&mut app,at(point));
+        let SettingsDraft::ProngSurface { placed, .. } =
+            &app.controller.settings_pending().unwrap().draft else { panic!("surface tool") };
+        assert_eq!(placed.len(), i + 1);
+        let center = placed[i].0.frame.origin;
+        assert!((center[0]-point[0]).abs()<0.02 && (center[1]-point[1]).abs()<0.02,
+            "placed at {center:?}, expected {point:?}");
+    }
+    click(&mut app, at([11., 4., 0.]));
+    let SettingsDraft::ProngSurface { preview, placed, .. } =
+        &app.controller.settings_pending().unwrap().draft else { panic!("surface tool") };
+    assert_eq!(placed.len(), 2, "click one mm outside must not queue a prong");
+    assert!(preview.is_none(), "clear hover when the pointer leaves the face");
+    assert!(labels(&app.controller,"Prong").is_empty());
+    app.controller.submit("Enter").unwrap();
+    assert_eq!(labels(&app.controller,"Prong").len(),2);
+    app.controller.undo().unwrap();
+    assert!(labels(&app.controller,"Prong").is_empty());
+}
+
+#[test]
+fn prong_ui_panels_register_and_render_full_matrix_app_frames() {
+    use eframe::egui::{self, Pos2, Rect, Vec2};
+    use om9_app::{
+        session::settings_commands::ProngTool,
+        tool_panel::ToolPanel,
+        ui::MatrixApp,
+    };
+
+    for tool in [ProngTool::Builder, ProngTool::Editor, ProngTool::OnSurface] {
+        let panel = ToolPanel::Prong(tool);
+        assert!(ToolPanel::ALL.contains(&panel));
+        assert_eq!(ToolPanel::from_key(panel.key()), Some(panel));
+    }
+
+    let (mut doc, gem_ids) = gem_document(&[[0.0, 0.0, 0.0], [2.5, 0.0, 0.0], [5.0, 0.0, 0.0]]);
+    let plane = om9_core::surface_kernel::plane(
+        [0.0; 3],
+        [1.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0],
+        10.0,
+        10.0,
+        &Default::default(),
+    )
+    .unwrap();
+    let srf = om9_core::model::Entity::new("Plane", Geometry::Surface(plane), None);
+    let srf_id = srf.id;
+    doc.entities.insert(srf_id, srf);
+
+    let mut app = MatrixApp::new(doc).expect("app");
+    let ctx = egui::Context::default();
+    let run_frame = |app: &mut MatrixApp| {
+        let mut out = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(1280.0, 900.0))),
+                ..Default::default()
+            },
+            |ui| app.show(ui),
+        );
+        out.textures_delta.clear();
+    };
+
+    // 1. Prong Builder (Gem Flow + Gem North)
+    app.controller.select_objects(&gem_ids).unwrap();
+    app.controller.submit("gvProngAdder").unwrap();
+    run_frame(&mut app);
+    app.controller.submit("Mode=4 Prongs 0 Degrees").unwrap();
+    run_frame(&mut app);
+    app.controller.submit("Enter").unwrap();
+    let prong_id = *app
+        .controller
+        .document()
+        .entities
+        .iter()
+        .find_map(|(id, e)| (e.label == "Prong").then_some(id))
+        .unwrap();
+
+    // 2. Prong Editor
+    app.controller.select_objects(&[prong_id]).unwrap();
+    app.controller.submit("gvProngEditor").unwrap();
+    run_frame(&mut app);
+    app.controller.prong_cancel();
+
+    // 3. Prong on Surface
+    app.controller.select_objects(&[srf_id]).unwrap();
+    app.controller.submit("gvProngOnSurface").unwrap();
+    run_frame(&mut app);
+    app.controller.prong_cancel();
+}
+
+#[test]
+fn phase1_prong_editor_independent_multi_prong_and_added_editing() {
+    let mut controller = gem_controller(&[[0.0, 0.0, 0.0], [3.0, 0.0, 0.0]]);
+    let g0 = labels(&controller, "Gem 0")[0];
+    let g1 = labels(&controller, "Gem 1")[0];
+    controller.select_objects(&[g0, g1]).unwrap();
+    controller.submit("gvProngAdder").unwrap();
+    controller.submit("Enter").unwrap();
+
+    let prongs = labels(&controller, "Prong");
+    assert!(prongs.len() >= 2);
+    let p0 = prongs[0];
+    let p1 = prongs[1];
+    let p1_before = ProngPayload::from_extension(
+        controller.document().entities[&p1].extension(PRONG_SLOT).unwrap(),
+    )
+    .unwrap();
+
+    // Edit only prong 0 (active_index = 0), then AddProng and edit the added prong too.
+    controller.select_objects(&[p0, p1]).unwrap();
+    controller.submit("gvProngEditor").unwrap();
+    controller.submit("Diameter=1.75").unwrap();
+    controller.submit("AddProng").unwrap();
+    controller.submit("Height=1.90").unwrap();
+    controller.submit("Enter").unwrap();
+
+    let p0_after = ProngPayload::from_extension(
+        controller.document().entities[&p0].extension(PRONG_SLOT).unwrap(),
+    )
+    .unwrap();
+    let p1_after = ProngPayload::from_extension(
+        controller.document().entities[&p1].extension(PRONG_SLOT).unwrap(),
+    )
+    .unwrap();
+    assert!((p0_after.site.diameter_mm - 1.75).abs() < 1.0e-9);
+    assert_eq!(p1_after.site.diameter_mm, p1_before.site.diameter_mm);
+    assert_eq!(labels(&controller, "Prong").len(), prongs.len() + 1);
+}
+
+#[test]
+fn phase1_surface_tools_accept_mesh_targets_and_aliases() {
+    let mut controller = gem_controller(&[[0.0, 0.0, 0.0]]);
+    let box_mesh = om9_core::settings::sphere([0.0, 0.0, 0.0], 4.0, 16).unwrap();
+    let mesh_id = insert(
+        &mut controller,
+        om9_core::model::Entity::new("TargetMesh", Geometry::Mesh(box_mesh), None),
+    );
+    controller.select_objects(&[mesh_id]).unwrap();
+    controller.submit("gvProngOnSurface").unwrap();
+    controller.submit("Rotate=35").unwrap();
+    controller.submit("Enter").unwrap();
+    assert_eq!(labels(&controller, "Prong").len(), 1);
+
+    controller.select_objects(&[mesh_id]).unwrap();
+    controller.submit("gvBeadOnSurface").unwrap();
+    controller.submit("Flip=On").unwrap();
+    controller.submit("Enter").unwrap();
+    assert_eq!(labels(&controller, "Bead").len(), 1);
+}
+
+#[test]
+fn phase1_metal_bead_border_and_pull_to_rail_phase1_options() {
+    let mut controller = gem_controller(&[[0.0, 0.0, 0.0], [3.0, 0.0, 0.0], [3.0, 3.0, 0.0]]);
+    let g0 = labels(&controller, "Gem 0")[0];
+    let g1 = labels(&controller, "Gem 1")[0];
+    let g2 = labels(&controller, "Gem 2")[0];
+
+    // Metal Piece ClosedOutside auto-switches row to Closed and accepts EndOffset/TweakCorners.
+    controller.select_objects(&[g0, g1, g2]).unwrap();
+    controller.submit("gvMetalPiece").unwrap();
+    controller.submit("Mode=ClosedOutside").unwrap();
+    controller.submit("EndOffset=0.3").unwrap();
+    controller.submit("TweakCorners=On").unwrap();
+    controller.submit("Enter").unwrap();
+    assert!(!labels(&controller, "Metal Piece").is_empty());
+
+    // Channel Border with gvChannelBorderCurve alias, Spacing=, TweakCorners=, Closed=.
+    controller.select_objects(&[g0, g1, g2]).unwrap();
+    controller.submit("gvChannelBorderCurve").unwrap();
+    controller.submit("Spacing=0.6").unwrap();
+    controller.submit("TweakCorners=On").unwrap();
+    controller.submit("Closed=On").unwrap();
+    controller.submit("Enter").unwrap();
+    assert_eq!(labels(&controller, "Channel Border Left").len(), 1);
+
+    // Bead on Curve with EndSize=, Gap=, Flip=On, GemTops=On.
+    let curve_id = insert(
+        &mut controller,
+        om9_core::model::Entity::new("GuideCrv", Geometry::Curve(line_curve(10.0)), None),
+    );
+    controller.select_objects(&[curve_id]).unwrap();
+    controller.submit("gvBeadOnCrv").unwrap();
+    controller.submit("Size=1.0").unwrap();
+    controller.submit("EndSize=1.8").unwrap();
+    controller.submit("Gap=0.2").unwrap();
+    controller.submit("Flip=On").unwrap();
+    controller.submit("GemTops=On").unwrap();
+    controller.submit("Enter").unwrap();
+    assert!(!labels(&controller, "Bead").is_empty());
+
+    // Pull to Rail auto-resolves "Ring Rail" and supports Mode=Conform Zone=/Gap=.
+    insert(
+        &mut controller,
+        om9_core::model::Entity::new(
+            "Ring Rail",
+            Geometry::Curve(Curve::Circle {
+                center: [0.0, 0.0, 0.0],
+                x: [1.0, 0.0, 0.0],
+                y: [0.0, 1.0, 0.0],
+                radius: 10.0,
+                domain: [0.0, 1.0],
+                angle_domain: None,
+            }),
+            None,
+        ),
+    );
+    let head_mesh = om9_core::settings::sphere([0.0, 0.0, 0.0], 4.0, 16).unwrap();
+    let mut part = om9_core::model::Entity::new("HeadPart", Geometry::Mesh(head_mesh), None);
+    place(&mut part, [14.0, 0.0, 0.0]);
+    let part_id = insert(&mut controller, part);
+    controller.select_objects(&[part_id]).unwrap();
+    controller.submit("gvPullToRail").unwrap();
+    controller.submit("Mode=Conform").unwrap();
+    controller.submit("Zone=35").unwrap();
+    controller.submit("Gap=0.1").unwrap();
+    controller.submit("Enter").unwrap();
 }

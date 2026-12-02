@@ -50,6 +50,16 @@ impl Controller {
     pub fn accept_world_point(&mut self, point: Point3) -> Result<()> {
         self.input_revision = self.input_revision.wrapping_add(1);
         finite(point)?;
+        if self.gem_loader_accepts_point() {
+            self.gem_loader_point(point)?;
+            self.last_point = Some(om9_core::coords::WorldPoint::try_new(point)?);
+            return Ok(());
+        }
+        if !self.is_running() && self.addon_session.is_some() {
+            self.session_point(point)?;
+            self.last_point = Some(om9_core::coords::WorldPoint::try_new(point)?);
+            return Ok(());
+        }
         #[cfg(feature = "occt-brep")]
         if self
             .solid_pending

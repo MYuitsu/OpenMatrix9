@@ -407,3 +407,13 @@ fn loading_a_domed_cut_style_rebuilds_the_depth_split() {
         assert!(build_mesh(&spec).unwrap().closed);
     }
 }
+
+#[test]
+fn legacy_recipe_store_acquires_container_metadata_on_save() {
+    let text = r#"{"schema":"om9.gem_style_file.v1","version":1,"styles":[]}"#;
+    let store = om9_core::gem_edits::GemStyleStore::from_json(text).unwrap();
+    let mut json: serde_json::Value = serde_json::from_str(&store.to_json().unwrap()).unwrap();
+    assert_eq!(json["metadata"]["payload"], "gem_recipes");
+    json["metadata"]["payload"] = "converted_matrix_mss".into();
+    assert!(om9_core::gem_edits::GemStyleStore::from_json(&json.to_string()).is_err());
+}

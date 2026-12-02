@@ -44,8 +44,15 @@ phải Matrix gốc đã chứng minh; gate M06-UI vẫn mở nên dashboard gi�
   `missing metal piece curve`. `Border=On` thắng khi cả hai cùng bật.
 - Mode `Top` là **cutter**: commit thành body riêng nhưng không bao giờ vào mass.
 
+## Clayoo Bezel
+
+Seat Angle đo từ phương ngang của tiết diện. Seat Length và Seat Angle dùng chung đĩa ở đầu bệ. Dome Height dùng mũi tên riêng và giữ nguyên hai vai mép.
+
+Người dùng duyệt ngày 2026-12-02. Bằng chứng ở `docs/validation/2026-12-02-clayoo-bezel.md` (OM9-L3-09-09-003).
+
 ## Bead và mass
 
+- Trong Bead on Surface ở chế độ Object, preview và bản sao khi xác nhận phải dùng cùng vật thể nguồn, điểm đặt, góc xoay và hướng Flip. Người dùng duyệt ngày 2026-12-02. Bằng chứng ở `docs/validation/2026-12-02-settings-menu.md`.
 - `Bead On Curve`: `Spacing=` **hoặc** `Count=` (đặt cái này xoá cái kia); bead cuối nằm trên end
   fraction; đường kính gốc 1.0 mm là default kỹ thuật của OM9 (sheet chỉ cho scale).
 - `SettingsMass`: chỉ cân feature settings đã commit trong phiên, **loại cutter** và báo

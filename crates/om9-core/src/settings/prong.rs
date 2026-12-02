@@ -22,7 +22,7 @@ use crate::{
     geometry::{Mesh, NurbsSurface, Point3},
     settings::{
         DEFAULT_NUDGE, Frame, MAX_INSTANCES, MIN_PRONG_DIAMETER_MM, MIN_PRONG_HEIGHT_MM,
-        REVOLVE_SEGMENTS, add, inspect_solid, mul, norm, revolve_profile, sub, unit,
+        REVOLVE_SEGMENTS, add, cross, dot, inspect_solid, mul, norm, revolve_profile, sub, unit,
     },
     settings::gems::GemRow,
     surface_kernel,
@@ -88,6 +88,9 @@ pub enum ProngMode {
     OneShared,
     TwoShared,
     TwoProngs,
+    TwoProngs90,
+    TwoProngs45,
+    FourProngs,
     EndsOnly,
     OneSharedOneSide,
     OneSharedTwoSide,
@@ -112,6 +115,9 @@ impl ProngMode {
             Self::OneShared
             | Self::TwoShared
             | Self::TwoProngs
+            | Self::TwoProngs90
+            | Self::TwoProngs45
+            | Self::FourProngs
             | Self::EndsOnly
             | Self::OneSharedOneSide
             | Self::OneSharedTwoSide
@@ -130,6 +136,9 @@ impl ProngMode {
             Self::OneShared => "1 Shared Prongs".to_owned(),
             Self::TwoShared => "2 Shared Prongs".to_owned(),
             Self::TwoProngs => "2 Prongs".to_owned(),
+            Self::TwoProngs90 => "2 Prongs 90".to_owned(),
+            Self::TwoProngs45 => "2 Prongs 45".to_owned(),
+            Self::FourProngs => "4 Prongs".to_owned(),
             Self::EndsOnly => "Ends Only".to_owned(),
             Self::OneSharedOneSide => "1 Shared 1 Side".to_owned(),
             Self::OneSharedTwoSide => "1 Shared 2 Side".to_owned(),
@@ -145,12 +154,51 @@ impl ProngMode {
         }
     }
 
+    /// The 10 Gem Flow modes shown in the manual's 2x5 icon grid (p. 257-258).
+    pub fn gem_flow_presets() -> Vec<Self> {
+        vec![
+            Self::EndsOnly,
+            Self::TwoProngs,
+            Self::TwoProngs90,
+            Self::TwoProngs45,
+            Self::FourProngs,
+            Self::OneShared,
+            Self::TwoShared,
+            Self::OneSharedOneSide,
+            Self::OneSharedTwoSide,
+            Self::LeftTwoRight,
+        ]
+    }
+
+    /// The 14 Gem North modes shown in the manual's 2x7 icon grid (p. 258-259).
+    pub fn gem_north_presets() -> Vec<Self> {
+        vec![
+            Self::TwoProngsAt(0.0),
+            Self::TwoProngsAt(30.0),
+            Self::TwoProngsAt(60.0),
+            Self::TwoProngsAt(90.0),
+            Self::TwoProngsAt(120.0),
+            Self::TwoProngsAt(150.0),
+            Self::ThreeProngsAt(0.0),
+            Self::ThreeProngsAt(180.0),
+            Self::FourProngsAt(0.0),
+            Self::FourProngsAt(45.0),
+            Self::FourProngsAt(-45.0),
+            Self::FourProngsClose,
+            Self::SixProngsAt(0.0),
+            Self::SixProngsAt(90.0),
+        ]
+    }
+
     /// Every documented style, in the order the sheet lists the families.
     pub fn presets() -> Vec<Self> {
         vec![
             Self::OneShared,
             Self::TwoShared,
             Self::TwoProngs,
+            Self::TwoProngs90,
+            Self::TwoProngs45,
+            Self::FourProngs,
             Self::EndsOnly,
             Self::OneSharedOneSide,
             Self::OneSharedTwoSide,
@@ -177,6 +225,9 @@ impl ProngMode {
     pub fn from_name(text: &str) -> Option<Self> {
         let wanted = text.trim().to_ascii_lowercase().replace(['_', '-'], " ");
         let wanted = wanted.split_whitespace().collect::<Vec<_>>().join(" ");
+        if wanted == "1 left 2 right" {
+            return Some(Self::LeftTwoRight);
+        }
         Self::presets()
             .into_iter()
             .find(|mode| mode.name().to_ascii_lowercase() == wanted)
@@ -195,6 +246,39 @@ impl ProngMode {
             Self::OneShared => flow([1, 1], 1, [0, 0]),
             Self::TwoShared => flow([2, 2], 2, [0, 0]),
             Self::TwoProngs => flow([1, 1], 2, [0, 0]),
+            Self::TwoProngs90 => flow([0, 0], 0, [1, 1]),
+            Self::TwoProngs45 => LayoutSpec {
+                family: ProngFamily::GemFlow,
+                ends: [0, 0],
+                junctions: 0,
+                sides: [0, 0],
+                pairs: vec![
+                    PairSpec {
+                        base_deg: 45.0,
+                        spread: Spread::Single,
+                    },
+                    PairSpec {
+                        base_deg: 225.0,
+                        spread: Spread::Single,
+                    },
+                ],
+            },
+            Self::FourProngs => LayoutSpec {
+                family: ProngFamily::GemFlow,
+                ends: [0, 0],
+                junctions: 0,
+                sides: [0, 0],
+                pairs: vec![
+                    PairSpec {
+                        base_deg: 0.0,
+                        spread: Spread::Delta,
+                    },
+                    PairSpec {
+                        base_deg: 180.0,
+                        spread: Spread::Delta,
+                    },
+                ],
+            },
             Self::EndsOnly => flow([2, 2], 0, [0, 0]),
             Self::OneSharedOneSide => flow([1, 1], 1, [0, 1]),
             Self::OneSharedTwoSide => flow([1, 1], 1, [0, 2]),
@@ -292,19 +376,28 @@ impl ProngMode {
                 ],
             },
             Self::SixProngsAt(_) => LayoutSpec {
-                // "two prongs at 2 Prongs 0 Degrees and a set of two prongs next to each".
+                // "two prongs at 2 Prongs 0 Degrees (one is directly North and one is 180° from
+                // North) and a set of two prongs next to each of those."
                 family: ProngFamily::GemNorth,
                 ends: [0, 0],
                 junctions: 0,
                 sides: [0, 0],
                 pairs: vec![
                     PairSpec {
+                        base_deg: 0.0,
+                        spread: Spread::Single,
+                    },
+                    PairSpec {
+                        base_deg: 180.0,
+                        spread: Spread::Single,
+                    },
+                    PairSpec {
                         base_deg: 90.0,
-                        spread: Spread::Delta,
+                        spread: Spread::HalfDelta,
                     },
                     PairSpec {
                         base_deg: 270.0,
-                        spread: Spread::Delta,
+                        spread: Spread::HalfDelta,
                     },
                 ],
             },
@@ -605,12 +698,16 @@ pub fn place_prongs_with_report(
 fn place_prongs_with_blend(row: &GemRow, params: &ProngParams, blend: bool) -> Result<(Vec<ProngSite>, usize)> {
     params.validate()?;
     row.validate()?;
-    if row.len() < 2 {
-        // "0/1 gem ở mode không hỗ trợ": a single stone has no row direction.
+    let spec = params.mode.layout();
+    if row.is_empty() || (row.len() < 2 && spec.family != ProngFamily::GemNorth) {
+        // Flow modes need at least 2 stones to establish a row direction; GemNorth supports 1+.
         return Err(Error::Invalid("prong gem row"));
     }
-    let spec = params.mode.layout();
-    let ends = end_counts(row, params, &spec)?;
+    let ends = if row.len() >= 2 {
+        end_counts(row, params, &spec)?
+    } else {
+        [0, 0]
+    };
     let largest = row
         .stones
         .iter()
@@ -621,7 +718,9 @@ fn place_prongs_with_blend(row: &GemRow, params: &ProngParams, blend: bool) -> R
     let mut sites: Vec<ProngSite> = Vec::new();
 
     // Start end prongs (row order).
-    if let Some(first) = row.ends().first().copied() {
+    if row.len() >= 2
+        && let Some(first) = row.ends().first().copied()
+    {
         push_end(&mut sites, row, params, first, 0, ends[0], blend, smallest, largest)?;
     }
 
@@ -630,8 +729,13 @@ fn place_prongs_with_blend(row: &GemRow, params: &ProngParams, blend: bool) -> R
         let (diameter, height) = if blend { params.at_tapered_stone(stone.diameter_mm, smallest, largest) }
             else { params.at_stone(stone.diameter_mm, largest) };
         let normal = row.normal_at(index)?;
-        let side = row.side_at(index)?;
-        let tangent = row.tangent_at(index)?;
+        let (side, tangent) = if spec.family == ProngFamily::GemNorth {
+            let side = row.north_at(index)?;
+            let tangent = unit(cross(side, normal))?;
+            (side, tangent)
+        } else {
+            (row.side_at(index)?, row.tangent_at(index)?)
+        };
         let radius = prong_half_width_deg(stone.radius_mm(), diameter * 0.5);
         let mut angles: Vec<f64> = Vec::new();
         for pair in &spec.pairs {
@@ -708,7 +812,8 @@ fn place_prongs_with_blend(row: &GemRow, params: &ProngParams, blend: bool) -> R
             } else { (params.large_diameter_mm, params.large_height_mm) };
             push_junction(&mut sites, params, junction, spec.junctions, dimensions)?;
         }
-        if let Some(last) = row.ends().last().copied()
+        if row.len() >= 2
+            && let Some(last) = row.ends().last().copied()
             && index == last
         {
             push_end(&mut sites, row, params, index, 1, ends[1], blend, smallest, largest)?;
@@ -975,6 +1080,32 @@ impl ProngEdit {
             && self.angle_deg.is_none()
             && self.nudge.is_none()
     }
+
+    /// Persist touched prong parameters back into `ProngParams`.
+    pub fn apply_to_params(&self, params: &mut ProngParams) {
+        if let Some(diameter) = self.diameter_mm {
+            params.large_diameter_mm = diameter;
+            params.small_diameter_mm = params.small_diameter_mm.min(diameter);
+        }
+        if let Some(height) = self.height_mm {
+            params.large_height_mm = height;
+        }
+        if let Some(drop) = self.drop_mm {
+            params.drop_mm = drop;
+        }
+        if let Some(fillet) = self.fillet {
+            params.fillet = fillet;
+        }
+        if let Some(taper) = self.taper {
+            params.taper = taper;
+        }
+        if let Some(rotate) = self.rotate_deg {
+            params.rotate_deg = rotate;
+        }
+        if let Some(nudge) = self.nudge {
+            params.nudge = nudge;
+        }
+    }
 }
 
 /// Apply an edit to one prong of a set. The other prongs are untouched, so the caller's
@@ -1042,8 +1173,44 @@ pub fn edit_prong(
         )?;
         edited.angle_deg = Some(angle);
         edited.nudge = params.nudge;
+    } else if (edit.nudge.is_some() || edit.diameter_mm.is_some())
+        && edited.placement_radius_mm > 0.0
+    {
+        let old_placement = edited.placement_radius_mm;
+        let gem_radius =
+            old_placement - old_diameter * 0.5 * (1.0 - 2.0 * edited.nudge);
+        if !gem_radius.is_finite() || gem_radius <= 0.0 {
+            return Err(Error::Invalid("prong placement"));
+        }
+        let new_placement =
+            gem_radius + edited.diameter_mm * 0.5 * (1.0 - 2.0 * params.nudge);
+        let radial = sub(edited.frame.origin, edited.anchor_center);
+        let in_plane = sub(
+            radial,
+            mul(edited.anchor_normal, dot(radial, edited.anchor_normal)),
+        );
+        let direction = if let Some(angle) = edited.angle_deg {
+            polar(angle, edited.anchor_side, edited.anchor_tangent)
+        } else {
+            let along = sub(
+                in_plane,
+                mul(edited.anchor_side, dot(in_plane, edited.anchor_side)),
+            );
+            unit(along).or_else(|_| unit(in_plane)).unwrap_or(edited.anchor_side)
+        };
+        let delta = new_placement - old_placement;
+        edited.placement_radius_mm = new_placement;
+        edited.nudge = params.nudge;
+        let new_origin = add(edited.frame.origin, mul(direction, delta));
+        edited.frame = prong_frame(
+            new_origin,
+            edited.anchor_normal,
+            direction,
+            params.rotate_deg,
+        )?;
     } else if edit.rotate_deg.is_some() {
-        let direction = unit(sub(edited.frame.origin, edited.anchor_center))?;
+        let direction = unit(sub(edited.frame.origin, edited.anchor_center))
+            .unwrap_or(edited.frame.x);
         edited.frame = prong_frame(
             edited.frame.origin,
             edited.anchor_normal,
@@ -1063,6 +1230,44 @@ pub fn edit_prong(
     let body = build_prong(&edited, &params)?;
     sites[index] = edited;
     Ok(body)
+}
+
+/// Re-orient an existing prong site onto a newly picked gem (`Prong Editor > Set Gem`).
+pub fn reanchor_to_gem(
+    site: &mut ProngSite,
+    gem_center: Point3,
+    gem_radius_mm: f64,
+    gem_normal: Point3,
+    gem_north: Point3,
+    params: &ProngParams,
+) -> Result<()> {
+    if !gem_radius_mm.is_finite() || gem_radius_mm <= 0.0 {
+        return Err(Error::Invalid("gem radius"));
+    }
+    params.validate()?;
+    let normal = unit(gem_normal)?;
+    let north_proj = sub(gem_north, mul(normal, dot(gem_north, normal)));
+    let side = unit(north_proj).or_else(|_| {
+        let fallback = if normal[0].abs() < 0.9 { [1.0, 0.0, 0.0] } else { [0.0, 1.0, 0.0] };
+        unit(cross(normal, fallback))
+    })?;
+    let tangent = unit(cross(side, normal))?;
+    let offset = sub(site.frame.origin, gem_center);
+    let in_plane = sub(offset, mul(normal, dot(offset, normal)));
+    let direction = unit(in_plane).unwrap_or(side);
+    let angle_deg = dot(direction, tangent).atan2(dot(direction, side)).to_degrees();
+    let placement_radius = gem_radius_mm + site.diameter_mm * 0.5 * (1.0 - 2.0 * params.nudge);
+    let origin = add(gem_center, mul(direction, placement_radius));
+    site.kind = ProngSiteKind::Gem { stone: 0 };
+    site.anchor_center = gem_center;
+    site.anchor_normal = normal;
+    site.anchor_side = side;
+    site.anchor_tangent = tangent;
+    site.placement_radius_mm = placement_radius;
+    site.angle_deg = Some(angle_deg);
+    site.nudge = params.nudge;
+    site.frame = prong_frame(origin, normal, direction, params.rotate_deg)?;
+    Ok(())
 }
 
 /// Typed parameters of Prong on Surface.
@@ -1094,7 +1299,7 @@ impl Default for SurfaceProngParams {
 }
 
 impl SurfaceProngParams {
-    fn as_prong_params(&self) -> ProngParams {
+    pub fn to_prong_params(&self) -> ProngParams {
         ProngParams {
             mode: ProngMode::TwoShared,
             large_diameter_mm: self.diameter_mm,
@@ -1114,7 +1319,7 @@ impl SurfaceProngParams {
     }
 
     pub fn validate(&self) -> Result<()> {
-        let params = self.as_prong_params();
+        let params = self.to_prong_params();
         params.validate()?;
         if !self.drop_mm.is_finite() || !(-50.0..=50.0).contains(&self.drop_mm) {
             return Err(Error::Invalid("prong drop"));
@@ -1147,6 +1352,17 @@ pub fn prong_on_surface(
         .map_err(|_| Error::Invalid("surface evaluation"))?;
     let normal = surface_kernel::normal(surface, uv[0], uv[1], limits)
         .map_err(|_| Error::Invalid("surface normal"))?;
+    prong_at_point_normal(point, normal, params)
+}
+
+/// Place and build a single prong on any picked surface point + outward normal.
+pub fn prong_at_point_normal(
+    point: Point3,
+    normal: Point3,
+    params: &SurfaceProngParams,
+) -> Result<(ProngSite, Mesh)> {
+    params.validate()?;
+    crate::geometry::finite(point)?;
     let normal = unit(normal).map_err(|_| Error::Invalid("surface normal"))?;
     let normal = if params.flip { mul(normal, -1.0) } else { normal };
     // "When set to 0 mm the prong is flush with the surface. A positive value will intersect
@@ -1157,7 +1373,7 @@ pub fn prong_on_surface(
     } else {
         [0.0, 1.0, 0.0]
     };
-    let frame = Frame::from_axis(origin, normal, hint)?;
+    let frame = prong_frame(origin, normal, hint, params.rotate_deg)?;
     let site = ProngSite {
         kind: ProngSiteKind::Gem { stone: 0 },
         ordinal: 0,
@@ -1174,7 +1390,7 @@ pub fn prong_on_surface(
         slot: 0,
         anchor_id: "surface".to_owned(),
     };
-    let body = build_prong(&site, &params.as_prong_params())?;
+    let body = build_prong(&site, &params.to_prong_params())?;
     Ok((site, body))
 }
 
@@ -1586,5 +1802,119 @@ mod tests {
     fn closed_row_predicate_matches_the_row_shape() {
         assert!(!row_is_closed(&row()));
         assert!(row_is_closed(&closed_row()));
+    }
+
+    #[test]
+    fn new_gem_flow_modes_and_six_prongs_90_match_manual_counts() {
+        assert_eq!(ProngMode::gem_flow_presets().len(), 10);
+        assert_eq!(ProngMode::gem_north_presets().len(), 14);
+        assert_eq!(
+            ProngMode::from_name("1 Left 2 Right"),
+            Some(ProngMode::LeftTwoRight)
+        );
+        let r = row();
+        assert_eq!(
+            place_prongs(&r, &ProngParams { mode: ProngMode::TwoProngs90, ..Default::default() })
+                .unwrap()
+                .len(),
+            6
+        );
+        assert_eq!(
+            place_prongs(&r, &ProngParams { mode: ProngMode::TwoProngs45, ..Default::default() })
+                .unwrap()
+                .len(),
+            6
+        );
+        assert_eq!(
+            place_prongs(&r, &ProngParams { mode: ProngMode::FourProngs, ..Default::default() })
+                .unwrap()
+                .len(),
+            12
+        );
+        // SixProngsAt(90) emits 6 prongs per stone (18 across 3 well-spaced stones).
+        let spaced = straight_row(&[2.0, 2.0, 2.0], 2.0, [0.0; 3], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]).unwrap();
+        let six90 = build_prong_set(
+            &spaced,
+            &ProngParams { mode: ProngMode::SixProngsAt(90.0), ..Default::default() },
+        )
+        .unwrap();
+        assert_eq!(six90.count(), 18);
+    }
+
+    #[test]
+    fn gem_stone_north_orients_gem_north_prongs() {
+        let s0 = GemStone::round("a", [0.0, 0.0, 0.0], 2.0, [0.0, 0.0, 1.0])
+            .unwrap()
+            .with_north([1.0, 0.0, 0.0])
+            .unwrap();
+        let s1 = GemStone::round("b", [4.0, 0.0, 0.0], 2.0, [0.0, 0.0, 1.0])
+            .unwrap()
+            .with_north([1.0, 0.0, 0.0])
+            .unwrap();
+        let r = GemRow::open(vec![s0, s1]).unwrap();
+        let sites = place_prongs(
+            &r,
+            &ProngParams { mode: ProngMode::TwoProngsAt(0.0), ..Default::default() },
+        )
+        .unwrap();
+        // North is +X, so prongs sit at +X and -X instead of +Y and -Y.
+        assert!(sites[0].frame.origin[1].abs() < 1.0e-6);
+        assert!(sites[0].frame.origin[0].abs() > 1.0);
+    }
+
+    #[test]
+    fn editing_nudge_without_angle_moves_the_prong_and_reanchor_sets_gem() {
+        let mut sites = place_prongs(
+            &row(),
+            &ProngParams { mode: ProngMode::FourProngsAt(0.0), ..Default::default() },
+        )
+        .unwrap();
+        let before = sites[0].frame.origin;
+        let mut params = ProngParams { mode: ProngMode::FourProngsAt(0.0), ..Default::default() };
+        let edit = ProngEdit {
+            nudge: Some(0.4),
+            fillet: Some(0.5),
+            ..ProngEdit::default()
+        };
+        edit_prong(&mut sites, 0, &params, &edit).unwrap();
+        assert_ne!(sites[0].frame.origin, before);
+        edit.apply_to_params(&mut params);
+        assert!((params.nudge - 0.4).abs() < 1.0e-9);
+        assert!((params.fillet - 0.5).abs() < 1.0e-9);
+
+        reanchor_to_gem(
+            &mut sites[0],
+            [10.0, 0.0, 0.0],
+            1.5,
+            [0.0, 0.0, 1.0],
+            [0.0, 1.0, 0.0],
+            &params,
+        )
+        .unwrap();
+        assert!((sites[0].anchor_center[0] - 10.0).abs() < 1.0e-9);
+        assert!(sites[0].angle_deg.is_some());
+    }
+
+    #[test]
+    fn phase1_single_stone_gem_north_and_surface_rotate_work() {
+        let stone = GemStone::round("solo", [0.0, 0.0, 0.0], 4.0, [0.0, 0.0, 1.0]).unwrap();
+        let solo = GemRow::open(vec![stone]).unwrap();
+        let north_set = build_prong_set(
+            &solo,
+            &ProngParams {
+                mode: ProngMode::FourProngsAt(0.0),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(north_set.count(), 4);
+
+        let p0 = SurfaceProngParams::default();
+        let mut p1 = p0.clone();
+        p1.rotate_deg = 45.0;
+        let (s0, m0) = prong_at_point_normal([0.0, 0.0, 0.0], [0.0, 0.0, 1.0], &p0).unwrap();
+        let (s1, m1) = prong_at_point_normal([0.0, 0.0, 0.0], [0.0, 0.0, 1.0], &p1).unwrap();
+        assert_ne!(s0.frame.x, s1.frame.x);
+        assert_ne!(m0.vertices, m1.vertices);
     }
 }

@@ -216,7 +216,7 @@ fn every_documented_curve_menu_row_has_one_stable_id_and_icon() {
             format!("OM9-L3-03-16-{:03}", index + 1),
             "L3 order"
         );
-        // The Curve top menu is the authored MainMenu.ini list, in that exact order.
+        // The Curve top menu is the authored layout.json list, in that exact order.
         assert_eq!(menu_catalog::CURVE[index], binding.icon, "menu order");
         assert!(
             menu_catalog::CURVE.contains(&binding.icon),

@@ -34,3 +34,15 @@ Các kết quả Phase1/FreeCAD và flatten-only limits kể trên là historica
 Quy tắc OM9 được người dùng duyệt ghi vào skill ngày 2026-11-21, áp dụng cho các cặp Line thiếu thứ tự tạo khi bật giao biểu kiến. Khi các điểm giao trùng vị trí chiếu, Int ưu tiên ứng viên có Line nguồn gần con trỏ hơn trên màn hình. Giao biểu kiến dùng khoảng cách tới Line nguồn đã chọn. Giao thật dùng khoảng cách tới Line gần hơn trong cặp. Khi khoảng cách bằng nhau, ưu tiên giao thật. Project chiếu điểm đã chọn lên CPlane sau bước chọn nguồn.
 
 Khi kiểm hồi quy, nhập cả hai mẫu Rhino 5 ba Line có thứ tự lưu ngang–dọc và dọc–ngang. Trong Looking Down, giữ cả ba Line hiển thị và tắt Project. Cả hai mẫu phải lưu World `(0,0,2)` mm khi click đúng tâm, `(0,0,8)` khi lệch 4 pixel về Line dọc, và `(0,0,2)` khi lệch 4 pixel về Line ngang. Bật Project rồi click đúng tâm phải lưu `(0,0,0)`. Kiểm tra nguồn của Int, điểm Line đã lưu và một lần Undo. Xem bằng chứng và đường dẫn hai tệp trong checkout OM9 tại `docs/validation/2026-11-17-snaps-p07.md#om9-int-after-repeated-import-of-the-two-rhino-5-archives`.
+
+## Xuất mặt trim nhiều cạnh
+
+- Xuất mặt trim nhiều cạnh: trong fixture đã lưu/mở, mặt phẳng và trụ có lỗ với tổng 1.024 cạnh xuất STL theo nguồn; mặt phẳng 1.024 cạnh xuất/nhập lại 3DM. Mẫu STL 1.025 cạnh hoặc thiếu bộ nhớ mô phỏng bị từ chối và giữ tệp đích, bản vẽ, Redo. Người dùng duyệt ghi đúng phạm vi đã kiểm; không suy rộng sang mọi trim, Rhino hay desktop. Bằng chứng: `docs/validation/2026-11-12-trimmed-surface-stl-gap.md#export-up-to-1024-polygon-edges`.
+
+- Xuất STL/3DM mặt trim trên 128 cạnh: trong fixture đã kiểm, bộ chuyển xin dự phòng bộ nhớ ước tính trước khi gọi OCCT; thiếu ngân sách mô phỏng thì từ chối, giữ tệp đích, bản vẽ và Redo. Dự phòng không phải giới hạn cứng bộ nhớ native. Người dùng duyệt ghi phạm vi đã kiểm; không suy rộng sang mọi hình học hoặc OOM thật. Bằng chứng: `docs/validation/2026-11-12-trimmed-surface-stl-gap.md#estimated-native-headroom-for-large-trim-export`.
+
+## Xuất mặt trim nhiều cạnh
+
+- Xuất mặt trim nhiều cạnh: trong fixture đã lưu/mở, mặt phẳng và trụ có lỗ với tổng 1.024 cạnh xuất STL theo nguồn; mặt phẳng 1.024 cạnh xuất/nhập lại 3DM. Mẫu STL 1.025 cạnh hoặc thiếu bộ nhớ mô phỏng bị từ chối và giữ tệp đích, bản vẽ, Redo. Người dùng duyệt ghi đúng phạm vi đã kiểm; không suy rộng sang mọi trim, Rhino hay desktop. Bằng chứng: `docs/validation/2026-11-12-trimmed-surface-stl-gap.md#export-up-to-1024-polygon-edges`.
+
+- Xuất STL/3DM mặt trim trên 128 cạnh: trong fixture đã kiểm, bộ chuyển xin dự phòng bộ nhớ ước tính trước khi gọi OCCT; thiếu ngân sách mô phỏng thì từ chối, giữ tệp đích, bản vẽ và Redo. Dự phòng không phải giới hạn cứng bộ nhớ native. Người dùng duyệt ghi phạm vi đã kiểm; không suy rộng sang mọi hình học hoặc OOM thật. Bằng chứng: `docs/validation/2026-11-12-trimmed-surface-stl-gap.md#estimated-native-headroom-for-large-trim-export`.

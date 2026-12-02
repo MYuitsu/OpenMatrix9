@@ -5,7 +5,7 @@ Tạo ổ bezel (vành ôm) quanh mỗi viên đá.
 - **Mã lệnh:** `BuilderBezel`
 - **Vị trí:** menu Settings, ô số 2
 - **Icon:** `Resources/icons/settings-minimal/BuilderBezel.svg`
-- **Gọi bằng dòng lệnh:** `BuilderBezel`, `gvBezelBuilder`, `Bezel`
+- **Gọi bằng dòng lệnh:** `BuilderBezel`, `gvBezelBuilder`, `Bezel`, `gvBezel`
 - **Cách chạy:** từng bước trên dòng lệnh, kèm bảng BUILDERS; Enter để tạo, Esc để huỷ
 
 ## Cách dùng

@@ -663,7 +663,7 @@ fn m03_04_01_042_every_catalogued_row_is_enabled_or_refused_with_a_reason() {
     );
 }
 
-/// The authored artwork and the catalog must agree: `MainMenu.ini [Menu10]` lays out the
+/// The authored artwork and the catalog must agree: `layout.json, Transform` lays out the
 /// Transform menu, `icons.rs` binds each authored key to a feature id, and
 /// `transform_menu::BINDINGS` is what the command layer answers. A row whose key is not in
 /// the authored menu, or an authored icon bound to the wrong feature, is a defect even when
@@ -671,28 +671,10 @@ fn m03_04_01_042_every_catalogued_row_is_enabled_or_refused_with_a_reason() {
 #[test]
 fn m03_04_01_042_catalog_matches_the_authored_menu_features_and_icons() {
     let manifest = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let repo = manifest
-        .parent()
-        .and_then(|path| path.parent())
-        .expect("repo root");
-    let ini =
-        std::fs::read_to_string(repo.join("Resources/menu/MainMenu.ini")).expect("MainMenu.ini");
-    let block = ini
-        .split("[Menu10]")
-        .nth(1)
-        .and_then(|rest| rest.split("[Menu11]").next())
-        .expect("the Transform menu block");
-    let authored: Vec<&str> = block
-        .lines()
-        .filter_map(|line| {
-            let line = line.trim();
-            // `IconCount=40` is a count, not an icon row: only `Icon<number>=` names one.
-            let (index, name) = line.split_once('=')?;
-            let index = index.strip_prefix("Icon")?;
-            index.parse::<usize>().ok()?;
-            Some(name.trim())
-        })
-        .collect();
+    let layout: om9_addons::catalog::MenuLayout =
+        serde_json::from_str(om9_addons::catalog::BUILTIN_LAYOUT).unwrap();
+    let group = layout.menus.iter().find(|m| m.name == "Transform").unwrap();
+    let authored: Vec<&str> = group.commands.iter().map(String::as_str).collect();
     assert_eq!(
         authored.len(),
         40,

@@ -46,6 +46,7 @@ struct PresentationObject {
     color: [u8; 4],
     gem_wire_color: Option<[u8; 4]>,
     round_topology_edges: Option<usize>,
+    procedural_cut: Option<om9_core::gem::GemCut>,
     visible: bool,
     buffers: om9_scene::scene::SceneBuffers,
 }
@@ -143,18 +144,20 @@ fn presentation_snapshot(
         let gem_wire_color = profile.map(|_| root.attributes.color.or_else(||
             root.attributes.layer.and_then(|id| scene.document.layers.get(&id).map(|layer| layer.color))
         ).unwrap_or(object.color));
-        let round_topology_edges = if profile == Some(true) {
+        let round_topology_edges = if profile == Some(crate::session::gem::GemWireStyle::Round) {
             Some(object.pick_brep_display(leaf)?.map_or(usize::MAX, |d| d.segments.len()))
         } else { None };
         objects.push(PresentationObject { source: object.source, leaf_generation: object.leaf_generation,
             leaf_geometry_revision: object.leaf_geometry_revision, root: object.root, leaf: object.leaf, transform: object.transform,
-            color: object.color, gem_wire_color, round_topology_edges, visible: object.visible, buffers: object.buffers.clone() });
+            color: object.color, gem_wire_color, round_topology_edges,
+            procedural_cut: match profile { Some(crate::session::gem::GemWireStyle::Procedural(cut)) => Some(cut), _ => None },
+            visible: object.visible, buffers: object.buffers.clone() });
     }
     if let Some((buffers, stamps, _)) = temporary {
         let root = stamps[0].object;
         objects.push(PresentationObject { source: stamps[0], leaf_generation: 0, leaf_geometry_revision: 0,
             root, leaf: root, transform: om9_core::geometry::Transform::identity(),
-            color: [40, 200, 150, 255], gem_wire_color: None, round_topology_edges: None, visible: true, buffers: buffers.clone() });
+            color: [40, 200, 150, 255], gem_wire_color: None, round_topology_edges: None, procedural_cut: None, visible: true, buffers: buffers.clone() });
     }
     let scene = PresentationScene { document: scene.document.id, epoch: scene.epoch,
         publication: scene.publication_id(), objects };
@@ -2014,7 +2017,7 @@ impl GpuViewport {
                     let local = local_meshes
                         .entry((object.leaf, target))
                         .or_insert_with(|| {
-                            std::sync::Arc::new(local_display_mesh(vertices, triangles, target))
+                            std::sync::Arc::new(local_display_mesh(vertices, triangles, target, object.procedural_cut))
                         })
                         .clone();
                     if local.positions.is_empty() || local.indices.is_empty() {
@@ -3261,6 +3264,7 @@ fn local_display_mesh(
     vertices: &[[f64; 3]],
     triangles: &[([u32; 3], u32)],
     lod_target: Option<usize>,
+    cut: Option<om9_core::gem::GemCut>,
 ) -> om9_render::MeshData {
     let positions: Vec<[f32; 3]> = vertices
         .iter()
@@ -3285,6 +3289,9 @@ fn local_display_mesh(
         let faces: Vec<_> = simplified.indices.chunks_exact(3)
             .map(|t|([t[0],t[1],t[2]],0)).collect();
         return om9_render::normals::smooth_faces(simplified.positions, &faces);
+    }
+    if let Some(groups) = cut.and_then(|cut| om9_core::gem::dome_shading_groups(vertices, triangles, cut)) {
+        return om9_render::normals::smooth_faces(positions, &groups);
     }
     om9_render::normals::smooth_faces(positions, triangles)
 }
@@ -3326,12 +3333,24 @@ impl PresentationObject {
         object_line_color(selected)
     }
 
-    fn draw_gem_isocurves(&self, out: &mut om9_render::overlay::OverlayBatch, color: [f32;4]) {
+    fn draw_gem_isocurves(&self, out: &mut om9_render::overlay::OverlayBatch, color: [f32;4]) -> bool {
+        if let Some(cut) = self.procedural_cut
+            && let om9_scene::scene::RenderBuffers::Mesh {vertices,triangles,..} = self.buffers.as_ref()
+            && let Some(wires) = om9_core::gem::gem_surface_wires(vertices,triangles,cut) {
+            for [a,b] in wires.boundaries {
+                if let (Ok(a),Ok(b))=(self.transform.point(a),self.transform.point(b)) {out.wire(a,b,color);}
+            }
+            for [a,b] in wires.guides {
+                if let (Ok(a),Ok(b))=(self.transform.point(a),self.transform.point(b)) {out.isocurve(a,b,color);}
+            }
+            return matches!(cut,om9_core::gem::GemCut::Cabochon | om9_core::gem::GemCut::Pearl);
+        }
         if self.round_topology_edges.is_some() && let om9_scene::scene::RenderBuffers::Mesh {vertices, triangles, ..} = self.buffers.as_ref() {
             for [a,b] in om9_core::gem::round_facet_isocurves(vertices,triangles) {
                 if let (Ok(a), Ok(b)) = (self.transform.point(a),self.transform.point(b)) { out.isocurve(a,b,color); }
             }
         }
+        false
     }
 
     fn draw_mesh_edge(&self, out: &mut om9_render::overlay::OverlayBatch, index: usize,
@@ -3475,7 +3494,10 @@ fn build_shared_world_lines(
         let picked = selected.contains(&object.root);
         let color = object.wire_color(picked);
         let out = if picked { &mut world.moving } else { &mut world.fixed };
-        object.draw_gem_isocurves(out,color);
+        if object.draw_gem_isocurves(out,color) {
+            if picked {object.draw_gem_isocurves(&mut world.ghost,[0.5,0.5,0.5,1.]);}
+            continue;
+        }
         match object.buffers.as_ref() {
             RenderBuffers::Curve { points, .. } => {
                 for pair in points.windows(2) {
@@ -3565,7 +3587,10 @@ fn build_lines(
             };
             let tint = object.wire_color(picked);
             let out = if picked { &mut moving } else { &mut fixed };
-            object.draw_gem_isocurves(out,tint);
+            if object.draw_gem_isocurves(out,tint) {
+                if picked {object.draw_gem_isocurves(&mut ghost,[0.5,0.5,0.5,1.]);}
+                continue;
+            }
             let draw = |batch: &mut om9_render::overlay::OverlayBatch, color| match object
                 .buffers
                 .as_ref()
@@ -3672,7 +3697,11 @@ fn build_ghost(
         if !selected.contains(&object.root) {
             continue;
         }
-        if let Some(mesh) = world_mesh_at(&object.buffers, object.transform) {
+        if matches!(object.procedural_cut,Some(om9_core::gem::GemCut::Cabochon|om9_core::gem::GemCut::Pearl))
+            && let om9_scene::scene::RenderBuffers::Mesh {vertices,triangles,..}=object.buffers.as_ref() {
+            let mesh=local_display_mesh(vertices,triangles,None,object.procedural_cut);
+            ghost.add_mesh(&mesh,preview_model(&object.transform),[0.45,0.45,0.45,0.55]);
+        } else if let Some(mesh) = world_mesh_at(&object.buffers, object.transform) {
             // Grey and translucent: readable as "the old position", never mistaken for geometry.
             ghost.add_mesh(&mesh, identity_model(), [0.45, 0.45, 0.45, 0.55]);
         }
@@ -3974,7 +4003,7 @@ mod display_lod_tests {
             .collect();
         let full = triangles.len();
 
-        let mesh = local_display_mesh(&vertices, &triangles, Some(64));
+        let mesh = local_display_mesh(&vertices, &triangles, Some(64), None);
         let (positions, indices) = (&mesh.positions, &mesh.indices);
         assert!(!positions.is_empty());
         assert!(
@@ -3988,7 +4017,7 @@ mod display_lod_tests {
             indices.len() / 3
         );
 
-        let untouched = local_display_mesh(&vertices, &triangles, None).indices;
+        let untouched = local_display_mesh(&vertices, &triangles, None, None).indices;
         assert_eq!(
             untouched.len(),
             full * 3,

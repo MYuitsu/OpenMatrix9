@@ -36,7 +36,7 @@
         "skills/openmatrix9-workflow/references/milestones-target.md",
         "OM9_Milestones/M01 - CAD Shell, Viewport/L2-03-07 - Febe Matrix Main Menu Iconhistory And Docking/L2.json",
         "OM9_Milestones/M01 - CAD Shell, Viewport/L2-03-10 - Febe Matrix Commandline Feedback Adapter/L2.json",
-        "Resources/menu/MainMenu.ini"
+        "Resources/menu/layout.json"
       ],
       "read_if": [],
       "exit_criteria": "Record target-scoped code/test/runtime evidence and remaining gaps; source/planning presence is not completion. Preserve Matrix9 UI and shared owners."
@@ -52,6 +52,63 @@
       ],
       "read_if": [],
       "exit_criteria": "Record target-scoped code/test/runtime evidence and remaining gaps; source/planning presence is not completion. Preserve Matrix9 UI and shared owners."
+    },
+    "project-manager": {
+      "skill": "openmatrix9-ui",
+      "read_now": [
+        "OM9_Milestones/M01 - CAD Shell, Viewport/L2-03-15 - Febe Matrix File Project And Jobbags/L2.json",
+        "skills/openmatrix9-ui/references/project-manager.md"
+      ],
+      "read_if": [],
+      "exit_criteria": "Verify the affected catalog, Info draft or Job Bag action, including the document state when a pending operation returns."
+    },
+    "ui-theme": {
+      "skill": "openmatrix9-ui-theme",
+      "read_now": [
+        "skills/openmatrix9-ui-theme/SKILL.md"
+      ],
+      "read_if": [],
+      "exit_criteria": "Verify panel presentation and control readability in the affected layouts."
+    },
+    "icons": {
+      "skill": "openmatrix9-icons",
+      "read_now": [
+        "skills/openmatrix9-icons/SKILL.md"
+      ],
+      "read_if": [],
+      "exit_criteria": "Check the authored symbol at menu size against the meaning of the command."
+    },
+    "workspace-contract": {
+      "skill": "openmatrix9-workspace-contract",
+      "read_now": [
+        "skills/openmatrix9-workspace-contract/SKILL.md"
+      ],
+      "read_if": [],
+      "exit_criteria": "Check the affected workspace interaction against its approved contract."
+    },
+    "layers-contract": {
+      "skill": "openmatrix9-layers-contract",
+      "read_now": [
+        "skills/openmatrix9-layers-contract/SKILL.md"
+      ],
+      "read_if": [],
+      "exit_criteria": "Verify the affected layer action and resulting document and selection state."
+    },
+    "plugin-port": {
+      "skill": "openmatrix9-plugin-port",
+      "read_now": [
+        "skills/openmatrix9-plugin-port/SKILL.md"
+      ],
+      "read_if": [],
+      "exit_criteria": "Record the mapped SDK capability, package or migration gap for the selected plugin."
+    },
+    "headless-testing": {
+      "skill": "openmatrix9-headless-testing",
+      "read_now": [
+        "skills/openmatrix9-headless-testing/SKILL.md"
+      ],
+      "read_if": [],
+      "exit_criteria": "Report the observed input, state, geometry or pixels and the limits of the headless test."
     },
     "native-mapping": {
       "skill": "openmatrix9-native-mapping",

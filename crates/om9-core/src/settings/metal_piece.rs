@@ -67,11 +67,19 @@ impl MetalPieceMode {
 
     pub fn from_name(text: &str) -> Option<Self> {
         let wanted = text.trim().to_ascii_lowercase().replace(['_', '-'], " ");
-        let wanted = wanted.split_whitespace().collect::<Vec<_>>().join(" ");
+        let compact: String = wanted.chars().filter(|c| !c.is_whitespace()).collect();
         Self::OPEN
             .into_iter()
             .chain(Self::CLOSED)
-            .find(|mode| mode.name().to_ascii_lowercase() == wanted)
+            .find(|mode| {
+                let candidate: String = mode
+                    .name()
+                    .to_ascii_lowercase()
+                    .chars()
+                    .filter(|c| !c.is_whitespace())
+                    .collect();
+                candidate == compact
+            })
     }
 
     /// Closed-loop modes are only valid on a closed row, and vice versa.
@@ -85,9 +93,25 @@ impl MetalPieceMode {
     }
 }
 
+/// Cross section of the cap above the side wall.
+#[derive(Debug, Copy, Clone, PartialEq, Eq)]
+pub enum MetalCap {
+    Flat,
+    Round,
+    Bevel,
+}
+
+impl MetalCap {
+    pub const CHOICES: [(Self, &'static str); 3] = [(Self::Flat, "Flat"), (Self::Round, "Round"), (Self::Bevel, "Bevel")];
+}
+
 /// Typed parameters of one metal piece.
 #[derive(Debug, Clone, PartialEq)]
 pub struct MetalPieceParams {
+    /// Local radial and vertical offsets, including intermediate vertices of a crowned cap.
+    pub profile_edits: [[f64; 2]; 16],
+    /// End, wall, corner, then radial/vertical/along-row displacement in mm.
+    pub end_edits: Box<[[[[f64; 3]; 16]; 2]; 2]>,
     pub mode: MetalPieceMode,
     /// Offset of the profile from the girdle: positive moves away from the stone, negative
     /// overlaps the girdle.
@@ -104,8 +128,13 @@ pub struct MetalPieceParams {
     pub floor_mm: f64,
     /// Width of the profile at a rounded/pinched end.
     pub profile_end_width_mm: f64,
-    /// Build one body per side instead of a single body.
+    pub top_profile: MetalCap,
+    pub profile_offset_mm: f64,
+    pub end_curvature_mm: f64,
+    /// Emit the second side wall for callers constructing a single-sided sweep.
     pub mirror: bool,
+    /// Apply the first end edits symmetrically to the far end of an open row.
+    pub mirror_ends:bool,
     /// Thicken a sharp corner so the sweep does not pinch.
     pub tweak_corners: bool,
     /// The sheet's optional channel border input: build the walls on the committed border
@@ -117,6 +146,8 @@ impl Default for MetalPieceParams {
     fn default() -> Self {
         Self {
             mode: MetalPieceMode::Outside,
+            profile_edits: Default::default(),
+            end_edits: Default::default(),
             gem_offset_mm: 0.0,
             gem_end_offset_mm: 0.0,
             wall_mm: 0.8,
@@ -125,6 +156,10 @@ impl Default for MetalPieceParams {
             floor_mm: 0.6,
             profile_end_width_mm: 0.0,
             mirror: true,
+            mirror_ends:true,
+            top_profile: MetalCap::Flat,
+            profile_offset_mm: 0.,
+            end_curvature_mm: 0.,
             tweak_corners: false,
             use_border: false,
         }
@@ -155,6 +190,7 @@ impl MetalPieceParams {
         if self.floor_mm >= self.depth_mm && !matches!(self.mode, MetalPieceMode::Outside) {
             return Err(Error::Invalid("metal piece floor"));
         }
+        if !self.profile_offset_mm.is_finite() || !self.end_curvature_mm.is_finite() {return Err(Error::Invalid("metal profile position"));}
         if !self.profile_end_width_mm.is_finite()
             || !(0.0..=self.wall_mm).contains(&self.profile_end_width_mm)
         {
@@ -167,6 +203,7 @@ impl MetalPieceParams {
 /// A built metal piece.
 #[derive(Debug, Clone, PartialEq)]
 pub struct MetalPiece {
+    pub section_vertices: usize,
     pub mode: MetalPieceMode,
     pub bodies: Vec<Mesh>,
     pub volume_mm3: f64,
@@ -244,7 +281,7 @@ fn section(mode: MetalPieceMode, params: &MetalPieceParams, gem_radius: f64) -> 
     let height = params.height_mm;
     let depth = params.depth_mm;
     let floor = params.floor_mm.min(depth * 0.9);
-    match mode {
+    let outline = match mode {
         MetalPieceMode::Outside
         | MetalPieceMode::Top
         | MetalPieceMode::RoundCorners
@@ -278,7 +315,25 @@ fn section(mode: MetalPieceMode, params: &MetalPieceParams, gem_radius: f64) -> 
         ],
         // Curve mode is refused before a section is built.
         MetalPieceMode::Curve => Vec::new(),
+    };
+    cap_section(&outline,params)
+}
+
+/// Insert the top contour on each wall before sweeping. U sections have two top edges.
+fn cap_section(outline: &[(f64, f64)], params: &MetalPieceParams) -> Vec<(f64, f64)> {
+    let mut result = Vec::new();
+    for (i, &(x, z)) in outline.iter().enumerate() {
+        result.push((x,z-params.profile_offset_mm));
+        if i != 2 && !(i == 6 && outline.len() == 8) {continue;}
+        let (next, _) = outline[(i+1)%outline.len()];
+        let samples: &[(f64,f64)]=match params.top_profile {
+            MetalCap::Flat=>&[],
+            MetalCap::Round=>&[(0.14645,0.35355),(0.5,0.5),(0.85355,0.35355)],
+            MetalCap::Bevel=>&[(0.25,0.25),(0.75,0.25)],
+        };
+        result.extend(samples.iter().map(|&(t,h)| (x+(next-x)*t,z-params.profile_offset_mm+(next-x).abs()*h)));
     }
+    result
 }
 
 fn end_taper(mode: MetalPieceMode, params: &MetalPieceParams) -> f64 {
@@ -338,16 +393,8 @@ pub fn build(row: &GemRow, params: &MetalPieceParams) -> Result<MetalPiece> {
     if row.is_closed() != params.mode.wants_closed_row() {
         return Err(Error::Invalid("metal piece mode on row shape"));
     }
-    let gem_radius = row
-        .stones
-        .iter()
-        .map(|stone| stone.radius_mm())
-        .fold(0.0_f64, f64::max);
-    let base = section(params.mode, params, gem_radius);
-    if base.len() < 3 {
-        return Err(Error::Invalid("metal piece section"));
-    }
     let stations = stations(row, params)?;
+    let has_end_caps = !row.is_closed() && params.gem_end_offset_mm != 0.0;
     let taper = end_taper(params.mode, params);
     let mirrored = matches!(
         params.mode,
@@ -368,7 +415,16 @@ pub fn build(row: &GemRow, params: &MetalPieceParams) -> Result<MetalPiece> {
     for sign in sides {
         let mut shaped: Vec<Vec<(f64, f64)>> = Vec::with_capacity(stations.len());
         for index in 0..stations.len() {
-            let mut section = base.clone();
+            let stone_idx = if has_end_caps {
+                index.saturating_sub(1).min(row.len() - 1)
+            } else {
+                index.min(row.len() - 1)
+            };
+            let stone_radius = row.stone(stone_idx)?.radius_mm();
+            let mut section = section(params.mode, params, stone_radius);
+            if section.len() < 3 {
+                return Err(Error::Invalid("metal piece section"));
+            }
             let mut corner = 1.0;
             if params.tweak_corners {
                 let turn = turn_deg(&stations, index, row.is_closed());
@@ -400,12 +456,13 @@ pub fn build(row: &GemRow, params: &MetalPieceParams) -> Result<MetalPiece> {
             }
             shaped.push(section);
         }
-        let body = sweep_section_varying(&stations, &shaped, row.is_closed())?;
+        let body = sweep_section_varying(&stations, &shaped, row.is_closed(), params, bodies.len(), sign)?;
         let report = inspect_solid(&body)?;
         volume += report.volume_mm3;
         bodies.push(body);
     }
     Ok(MetalPiece {
+        section_vertices: section(params.mode,params,1.).len(),
         mode: params.mode,
         bodies,
         volume_mm3: volume,
@@ -443,18 +500,18 @@ pub fn build_with_border(
         return Err(Error::Invalid("metal piece border row shape"));
     }
     let normal = row.normal_at(0)?;
-    let section = vec![
+    let section = cap_section(&[
         (0.0, -params.depth_mm),
         (params.wall_mm, -params.depth_mm),
         (params.wall_mm, params.height_mm),
         (0.0, params.height_mm),
-    ];
+    ], params);
     let mut bodies = Vec::new();
     let mut volume = 0.0;
     for (sign, points) in [(1.0, &border.left_points), (-1.0, &border.right_points)] {
         let stations = border_stations(points, sign, normal, border.closed)?;
         let sections = vec![section.clone(); stations.len()];
-        let body = sweep_section_varying(&stations, &sections, border.closed)?;
+        let body = sweep_section_varying(&stations, &sections, border.closed, params, bodies.len(), 1.)?;
         volume += inspect_solid(&body)?.volume_mm3;
         bodies.push(body);
     }
@@ -465,6 +522,7 @@ pub fn build_with_border(
         is_cutter: params.mode.is_cutter(),
         closed_row: row.is_closed(),
         on_border: true,
+        section_vertices: section.len(),
         on_curve: false,
     })
 }
@@ -503,12 +561,12 @@ pub fn build_along_curve(
         .fold(0.0_f64, f64::max)
         .max(0.2);
     let count = ((length / step).ceil() as usize).clamp(2, MAX_INSTANCES);
-    let section = vec![
+    let section = cap_section(&[
         (0.0, -params.depth_mm),
         (params.wall_mm, -params.depth_mm),
         (params.wall_mm, params.height_mm),
         (0.0, params.height_mm),
-    ];
+    ], params);
     let mut left = Vec::with_capacity(count);
     let mut right = Vec::with_capacity(count);
     for index in 0..count {
@@ -529,7 +587,7 @@ pub fn build_along_curve(
     let mut volume = 0.0;
     for stations in [left, right] {
         let sections = vec![section.clone(); stations.len()];
-        let body = sweep_section_varying(&stations, &sections, closed)?;
+        let body = sweep_section_varying(&stations, &sections, closed, params, bodies.len(), 1.)?;
         volume += inspect_solid(&body)?.volume_mm3;
         bodies.push(body);
     }
@@ -541,6 +599,7 @@ pub fn build_along_curve(
         closed_row: row.is_closed(),
         on_border: false,
         on_curve: true,
+        section_vertices: section.len(),
     })
 }
 
@@ -594,6 +653,9 @@ fn sweep_section_varying(
     stations: &[Station],
     sections: &[Vec<(f64, f64)>],
     closed_path: bool,
+    params: &MetalPieceParams,
+    wall: usize,
+    sign: f64,
 ) -> Result<Mesh> {
     if stations.len() != sections.len() || stations.len() < 2 {
         return Err(Error::Invalid("metal piece sweep"));
@@ -603,11 +665,24 @@ fn sweep_section_varying(
         return Err(Error::Invalid("metal piece sweep section"));
     }
     let mut vertices: Vec<Point3> = Vec::with_capacity(stations.len() * ring);
-    for (station, section) in stations.iter().zip(sections) {
-        for point in section {
+    for (i,(station, section)) in stations.iter().zip(sections).enumerate() {
+        let last=i+1==stations.len();
+        let end=usize::from(last && !params.mirror_ends);
+        let neighbor=if last {i-1} else {i+1};
+        let along=unit(sub(station.origin,stations[neighbor].origin))?;
+        for (corner, point) in section.iter().enumerate() {
+            let [r,z]=params.profile_edits[corner];
+            let [er,ez,mut et]=if !closed_path && (i==0 || last) {
+                params.end_edits[end][wall][corner]
+            } else {[0.;3]};
+            if !closed_path && (last || i==0) && params.mode==MetalPieceMode::RoundCorners {
+                let local_width=section.iter().map(|v|v.0).fold((f64::INFINITY,f64::NEG_INFINITY),|(lo,hi),x|(lo.min(x),hi.max(x)));
+                let u=(point.0-local_width.0)/(local_width.1-local_width.0).max(1e-9);
+                et+=params.end_curvature_mm*(2.*u-1.);
+            }
             vertices.push(add(
-                station.origin,
-                add(mul(station.x, point.0), mul(station.y, point.1)),
+                add(station.origin,mul(along,et)),
+                add(mul(station.x, point.0+sign*(r+er)), mul(station.y, point.1+z+ez)),
             ));
         }
     }
@@ -631,19 +706,9 @@ fn sweep_section_varying(
     }
     if !closed_path {
         for (station, forward) in [(0usize, false), (stations.len() - 1, true)] {
-            let section = &sections[station];
-            let centroid = section.iter().fold([0.0, 0.0], |acc, point| {
-                [acc[0] + point.0, acc[1] + point.1]
-            });
-            let centroid = (centroid[0] / ring as f64, centroid[1] / ring as f64);
             let center = vertices.len() as u32;
-            vertices.push(add(
-                stations[station].origin,
-                add(
-                    mul(stations[station].x, centroid.0),
-                    mul(stations[station].y, centroid.1),
-                ),
-            ));
+            let sum=vertices[station*ring..(station+1)*ring].iter().copied().fold([0.;3],add);
+            vertices.push(mul(sum,1./ring as f64));
             for index in 0..ring {
                 let following = (index + 1) % ring;
                 let a = (station * ring + index) as u32;
@@ -996,5 +1061,32 @@ mod tests {
         let offset = wall_offset_mm(&row, 0, &params).unwrap();
         assert!((offset - (1.0 + params.wall_mm * 0.5)).abs() < 1.0e-9);
         assert!((norm(wall_side(&row, 0).unwrap()) - 1.0).abs() < 1.0e-9);
+    }
+
+    #[test]
+    fn phase1_tapered_row_varies_wall_offset_per_stone() {
+        let row = GemRow::open(vec![
+            GemStone::round("s0", [0.0, 0.0, 0.0], 4.0, [0.0, 0.0, 1.0]).unwrap(),
+            GemStone::round("s1", [3.0, 0.0, 0.0], 2.0, [0.0, 0.0, 1.0]).unwrap(),
+            GemStone::round("s2", [5.2, 0.0, 0.0], 1.2, [0.0, 0.0, 1.0]).unwrap(),
+        ])
+        .unwrap();
+        let mut params = MetalPieceParams::default();
+        params.mode = MetalPieceMode::Inside;
+        params.gem_end_offset_mm = 0.0;
+        let piece = build(&row, &params).unwrap();
+        let large_y = piece.bodies[0]
+            .vertices
+            .iter()
+            .filter(|v| v[0] < 0.5)
+            .map(|v| v[1].abs())
+            .fold(0.0_f64, f64::max);
+        let small_y = piece.bodies[0]
+            .vertices
+            .iter()
+            .filter(|v| v[0] > 4.7)
+            .map(|v| v[1].abs())
+            .fold(0.0_f64, f64::max);
+        assert!(large_y > small_y + 0.8, "large={large_y} small={small_y}");
     }
 }

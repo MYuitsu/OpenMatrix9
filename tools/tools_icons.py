@@ -1,5 +1,6 @@
 """Authored Tools SVGs with per-command reference colors and semantic mapping."""
 import argparse
+from menu_layout import menu_commands
 import configparser
 import hashlib
 import html
@@ -209,15 +210,8 @@ def write_asset(output_root, key, tooltip=None):
 
 
 def tools_keys(resources):
-    menu = configparser.ConfigParser(interpolation=None)
-    menu.optionxform = str
-    menu.read(Path(resources) / 'menu/MainMenu.ini', encoding='utf-8')
-    groups = [s for s in menu.values() if s.get('Name') == 'Tools']
-    if len(groups) != 1:
-        raise ValueError('Expected one Tools group')
-    group = groups[0]
-    keys = [v for k,v in group.items() if re.fullmatch(r'Icon\d+', k)]
-    if len(keys) != int(group['IconCount']) or set(keys) != set(TOOLS_ICONS):
+    keys = menu_commands(resources, 'Tools')
+    if len(keys) != len(set(keys)) or set(keys) != set(TOOLS_ICONS):
         raise ValueError('Tools menu and authored catalog disagree')
     return keys
 

@@ -100,7 +100,47 @@ fn subd_bezel_is_a_closed_ring_around_the_stone() {
     assert!(m.volume() > 0.0, "{}", m.volume());
     let b = m.bbox();
     assert!(b[1][0] > 2.5 && b[1][0] < 4.0, "{b:?}");
+    // A crossed wall can be watertight and still have positive signed volume. Follow one
+    // meridian from the seat over the dome to the outside and back across the base.
+    let section: Vec<_> = m.vertices.iter().step_by(64).collect();
+    assert!(section[..9].windows(2).all(|pair| pair[0][0] < pair[1][0]));
+    assert!(section[9][0] > section[10][0]);
+    assert!((section[9][2] - section[10][2]).abs() < 1e-9);
+    assert!(section[9][2] < section[0][2]);
     assert_eq!(r.records.len(), 1, "the stone remembers the bezel style");
+}
+
+#[test]
+fn clay_bezel_seat_and_dome_follow_the_local_section() {
+    for (length, angle, dome, radial, drop) in [
+        (0.6, 0., 0.4, 0.6, 0.), (0.6, 30., 0.4, 0.3 * 3f64.sqrt(), 0.3),
+        (0.6, 90., 0., 0., 0.6), (0., 45., 0.75, 0., 0.),
+    ] {
+        let mut e = event(SUBD_BEZEL, Input::Start, vec![gem_sel("g", [8., -2., 3.], 5.)],
+            json!({"sdb_seat_length":length, "sdb_seat_angle":angle, "sdb_dome_height":dome}));
+        let preview = SettingTools::step(&e).unwrap();
+        let mesh = mesh_of(&preview.preview[0]);
+        assert!(mesh.is_closed() && mesh.volume() > 0.);
+        let nearly = |a: f64, b: f64| assert!((a-b).abs() < 1e-8, "{a} vs {b}");
+        // First station of each ring is on the gemstone's positive X meridian.
+        let rings: Vec<_> = mesh.vertices.iter().step_by(64).collect();
+        nearly(rings[4][0], 10.75);
+        nearly(rings[4][2], 3.3 + dome);
+        nearly(rings[0][2], 3.3);
+        nearly(rings[8][2], 3.3);
+        nearly(rings[11][0], 10.5 - radial);
+        nearly(rings[11][2], 3. - drop);
+        e.input = Input::Enter;
+        let commit = SettingTools::step(&e).unwrap();
+        assert_eq!(preview.preview, commit.create);
+        assert_eq!(commit.records.len(), 1);
+    }
+    for (length, angle) in [(4., 90.), (4., 0.), (0.6, 180.)] {
+        let e = event(SUBD_BEZEL, Input::Enter, vec![gem_sel("g", [0.; 3], 5.)],
+            json!({"sdb_seat_length":length, "sdb_seat_angle":angle}));
+        let r = SettingTools::step(&e).unwrap();
+        assert!(r.error.is_some() && r.create.is_empty() && r.records.is_empty());
+    }
 }
 
 #[test]
@@ -143,6 +183,55 @@ fn prong_editor_measures_and_rebuilds() {
         (b[1][0] - 0.5).abs() < 0.02 && (b[1][2] - 3.0).abs() < 1e-6,
         "{b:?}"
     );
+}
+
+#[test]
+fn bead_object_tracks_the_selected_surface_curve_tangent() {
+    let surface=solid("face",cuboid([-5.,-5.,0.],[5.,5.,2.]));
+    let object=solid("model",cuboid([0.;3],[2.,1.,3.]));
+    let mut e=event(BEAD_ON_SURFACE,Input::Start,vec![surface,object],json!({"bos_curve":true,"bos_mode":"object"}));
+    assert_eq!(SettingTools::step(&e).unwrap().want,Want::Objects);
+    let mut guide=Selected {kind:"curve".into(), points:vec![[1.,-3.,4.],[1.,3.,4.]],..Default::default()};
+    e.selection.push(guide.clone());
+    assert_eq!(SettingTools::step(&e).unwrap().want,Want::Objects);
+    for p in &mut guide.points {p[2]=2.;}
+    e.selection[2]=guide;
+    let q=[3.,1.,0.];
+    let result=step_all(&mut e,vec![(Input::Point{point:q},None),(Input::Enter,None)]);
+    let op=result.transform.unwrap();
+    let m=&op.per_object[0].matrix;
+    assert!(dist(om9_addon_abi::session::apply(m,[0.;3]),[1.,1.,2.])<1e-7);
+    assert!(dist(om9_addon_abi::session::apply(m,[1.,0.,0.]),[1.,2.,2.])<1e-7);
+}
+
+#[test]
+fn object_on_surface_previews_the_same_oriented_copy_it_commits() {
+    let surface = solid("surface", cuboid([-5., -5., 0.], [5., 5., 2.]));
+    let source = cuboid([0.; 3], [2., 1., 3.]);
+    let mut e = event(BEAD_ON_SURFACE, Input::Start, vec![surface],
+        json!({"bos_mode":"object", "bos_flip":true, "bos_angle":90., "bos_vertical_offset":0.5}));
+    let waiting = SettingTools::step(&e).unwrap();
+    assert_eq!(waiting.want, Want::Objects);
+    e.selection.push(solid("source", source.clone()));
+    let point = [1., 2., 0.];
+    e.input = Input::Hover { point };
+    let preview = SettingTools::step(&e).unwrap().preview;
+    let result = step_all(&mut e, vec![(Input::Point { point }, None), (Input::Enter, None)]);
+    let copies = result.transform.unwrap();
+    assert!(copies.keep_original);
+    assert_eq!(copies.per_object.len(), 1);
+    let copy = &copies.per_object[0];
+    assert_eq!(copy.id, "source");
+    let apply = |p| om9_addon_abi::session::apply(&copy.matrix, p);
+    assert!(dist(apply([0.; 3]), [1., 2., 2.5]) < 1e-8);
+    assert!(dist(apply([1., 0., 0.]), [1., 1., 2.5]) < 1e-8);
+    assert!(dist(apply([0., 0., 1.]), [1., 2., 1.5]) < 1e-8);
+    let mut expected = source;
+    for p in &mut expected.vertices { *p = apply(*p); }
+    assert_eq!(preview.len(), 1);
+    let staged = mesh_of(&preview[0]);
+    assert_eq!(staged.vertices, expected.vertices);
+    assert_eq!(staged.triangles, expected.triangles);
 }
 
 #[test]

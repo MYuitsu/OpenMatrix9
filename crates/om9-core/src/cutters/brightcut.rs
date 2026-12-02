@@ -54,6 +54,27 @@ pub struct BrightParams {
     pub mirror: bool,
     /// Ring segments of the inner edge (the facet is a block, so this only shapes its inner arc).
     pub segments: usize,
+    /// Rotation of the single-stone pattern around the stone axis, degrees (`Angle`, p. 285).
+    #[serde(default)]
+    pub rotation_deg: f64,
+    /// Extra outward distance from the stone girdle, mm (`Outside`, p. 284).
+    #[serde(default)]
+    pub outside_mm: f64,
+    /// Gap trimmed between adjacent bright cutters along a channel, mm (`Spacing`, p. 284).
+    #[serde(default)]
+    pub spacing_mm: f64,
+    /// Taper focal distance: positive values narrow the outer end of the channel facets, mm (`Taper`, p. 284).
+    #[serde(default)]
+    pub taper_mm: f64,
+    /// Start width adjustment along the channel row, mm (`Start`, p. 284).
+    #[serde(default)]
+    pub start_mm: f64,
+    /// End width adjustment along the channel row, mm (`End`, p. 284).
+    #[serde(default)]
+    pub end_mm: f64,
+    /// Flip A/B side when `mirror` is off (`Flip AB`, p. 285).
+    #[serde(default)]
+    pub flip: bool,
 }
 
 impl Default for BrightParams {
@@ -67,6 +88,13 @@ impl Default for BrightParams {
             depth_mm: 0.25,
             mirror: true,
             segments: 6,
+            rotation_deg: 0.0,
+            outside_mm: 0.0,
+            spacing_mm: 0.0,
+            taper_mm: 0.0,
+            start_mm: 0.0,
+            end_mm: 0.0,
+            flip: false,
         }
     }
 }
@@ -98,12 +126,21 @@ impl BrightParams {
             self.scale_2d_percent,
             self.angle_deg,
             self.depth_mm,
+            self.rotation_deg,
+            self.outside_mm,
+            self.spacing_mm,
+            self.taper_mm,
+            self.start_mm,
+            self.end_mm,
         ];
         if values.iter().any(|value| !value.is_finite()) {
             return Err(Error::Invalid("bright cutter size"));
         }
-        if self.height_mm < 0.0 || self.depth_mm < MIN_CUTTER_MM {
+        if self.height_mm < 0.0 || self.depth_mm < -5.0 || self.depth_mm > 20.0 {
             return Err(Error::Invalid("bright cutter height"));
+        }
+        if self.outside_mm < -1.0 || self.spacing_mm < 0.0 || self.taper_mm < 0.0 {
+            return Err(Error::Invalid("bright cutter outside"));
         }
         if self.length_mm < MIN_CUTTER_MM * 2.0 {
             return Err(Error::Invalid("bright cutter length"));
@@ -165,7 +202,7 @@ pub fn build_single(
     if radius < MIN_CUTTER_MM {
         return Err(Error::Invalid("bright cutter gem"));
     }
-    let r0 = radius + 0.02;
+    let r0 = (radius + 0.02 + params.outside_mm).max(MIN_CUTTER_MM);
     let scale = params.scale();
     let r1 = r0 + params.length_mm * scale;
     let half_width = (std::f64::consts::TAU * r0 / params.count as f64) * 0.34;
@@ -175,13 +212,14 @@ pub fn build_single(
     let girdle_half = spec.girdle_mm * 0.5;
     let z_inner = girdle_half + params.height_mm * scale;
     let z_outer = z_inner - params.slope_mm() * scale;
-    // The facet sinks below the girdle by Depth and, when the bright angle is steep, reaches
-    // deeper still: the cutter has to contain its own facet.
+    // The facet sinks below the girdle by Depth (negative Depth makes a shallower cut above
+    // the girdle base while still keeping a valid closed cutter beneath `z_outer`).
     let z_bottom = (z_outer - MIN_CUTTER_MM).min(-params.depth_mm);
     let mut bodies = Vec::with_capacity(params.count);
     let mut volumes = Vec::with_capacity(params.count);
+    let rot_offset = params.rotation_deg.to_radians();
     for index in 0..params.count {
-        let theta = std::f64::consts::TAU * index as f64 / params.count as f64;
+        let theta = rot_offset + std::f64::consts::TAU * index as f64 / params.count as f64;
         let (sin, cos) = theta.sin_cos();
         let radial = [cos, sin, 0.0];
         let tangential = [-sin, cos, 0.0];
@@ -231,26 +269,56 @@ pub fn build_channel(
         .map(|(_, _, placement)| placement.point([0.0, 0.0, 0.0]))
         .collect::<Result<Vec<_>>>()?;
     let count = centres.len();
-    let tangent = if count >= 2 {
+    let chord_tangent = if count >= 2 {
         crate::settings::unit(crate::settings::sub(centres[count - 1], centres[0]))?
     } else {
         [1.0, 0.0, 0.0]
     };
-    let mut across = crate::settings::cross([0.0, 0.0, 1.0], tangent);
-    if crate::settings::norm(across) < 1.0e-9 {
-        across = [1.0, 0.0, 0.0];
-    }
-    let across = crate::settings::unit(across)?;
-    let sides: &[f64] = if params.mirror { &[1.0, -1.0] } else { &[1.0] };
+    let sides: &[f64] = if params.mirror {
+        &[1.0, -1.0]
+    } else if params.flip {
+        &[-1.0]
+    } else {
+        &[1.0]
+    };
     let scale = params.scale();
     let mut bodies = Vec::with_capacity(count * sides.len());
     let mut volumes = Vec::with_capacity(count * sides.len());
     for (index, (_, spec, _)) in stones.iter().enumerate() {
         let centre = centres[index];
+        let tan = if count < 2 {
+            chord_tangent
+        } else {
+            let delta = if index == 0 {
+                crate::settings::sub(centres[1], centres[0])
+            } else if index + 1 == count {
+                crate::settings::sub(centres[count - 1], centres[count - 2])
+            } else {
+                crate::settings::sub(centres[index + 1], centres[index - 1])
+            };
+            crate::settings::unit(delta).unwrap_or(chord_tangent)
+        };
+        let mut across = crate::settings::cross([0.0, 0.0, 1.0], tan);
+        if crate::settings::norm(across) < 1.0e-9 {
+            across = [1.0, 0.0, 0.0];
+        }
+        let across = crate::settings::unit(across)?;
         let radius = spec.length_mm.max(spec.width_mm) * 0.5;
-        let r0 = radius + 0.02;
-        let r1 = r0 + params.length_mm * scale;
-        let half_width = (spec.length_mm * 0.5).max(MIN_CUTTER_MM);
+        let r0 = (radius + 0.02 + params.outside_mm).max(MIN_CUTTER_MM);
+        let taper_factor = if params.taper_mm > 0.0 {
+            (params.taper_mm / (params.taper_mm + params.length_mm * scale)).clamp(0.2, 1.0)
+        } else {
+            1.0
+        };
+        let r1 = r0 + params.length_mm * scale * taper_factor;
+        let extra = if index == 0 {
+            params.start_mm
+        } else if index + 1 == count {
+            params.end_mm
+        } else {
+            0.0
+        };
+        let half_width = ((spec.length_mm * 0.5) - params.spacing_mm * 0.5 + extra).max(MIN_CUTTER_MM);
         let girdle_half = spec.girdle_mm * 0.5;
         let z_inner = girdle_half + params.height_mm * scale;
         let z_outer = z_inner - params.slope_mm() * scale;
@@ -260,7 +328,7 @@ pub fn build_channel(
             let mesh = block(
                 centre,
                 radial,
-                tangent,
+                tan,
                 r0,
                 r1,
                 half_width,

@@ -1,11 +1,13 @@
 ---
 name: openmatrix9-ui-theme
-description: Use when creating, changing, or reviewing an OpenMatrix9 popup, dock or floating panel, Builder, dialog, menu, tooltip, or the theme and readability of its controls. Covers shared egui styling and panel presentation. Use openmatrix9-ui for broader workspace and CAD interaction changes.
+description: Design or review the layout, shared egui styling, contrast and readability of OpenMatrix9 panels, dialogs, menus and tooltips in docked or floating layouts.
 ---
 
 # Theme popup và dock OpenMatrix9
 
-Dùng skill này ngay khi công việc OM9 liên quan đến popup, cửa sổ nổi, khung dock hoặc khả năng đọc của điều khiển. Khi thêm hoặc sửa hành vi lệnh, đọc thêm hợp đồng của [openmatrix9-ui](../openmatrix9-ui/SKILL.md).
+Áp dụng [nguyên tắc làm việc của bộ skill OpenMatrix9](../openmatrix9-workflow/references/nguyen-tac-lam-viec.md).
+
+Dùng skill này khi kết quả cần bàn giao là cách trình bày bảng hoặc khả năng đọc của điều khiển. Khi sửa cách UI nhận thao tác và chuyển đến lệnh, dùng [openmatrix9-ui](../openmatrix9-ui/SKILL.md).
 
 ## Điểm vào
 

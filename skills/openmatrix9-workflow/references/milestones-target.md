@@ -1,6 +1,6 @@
 # Nguồn đích: milestones và giao diện Matrix9
 
-Theo chỉ dẫn người dùng ngày 2026-10-19, nguồn nền tảng hiện hành là `OM9_Milestones/M01 - CAD Shell, Viewport/` trong checkout `H:/OpenMatrix9`. Đọc `L1.json`, sau đó L2/L3/L4 đúng owner; với tính năng M02 và các milestone sau, đọc cây milestone tương ứng. Không yêu cầu package đặc tả cũ đã vắng mặt hoặc tự tạo các file policy tương đương không tồn tại.
+Theo chỉ dẫn người dùng ngày 2026-10-19, nguồn nền tảng hiện hành là `OM9_Milestones/M01 - CAD Shell, Viewport/` trong checkout đang làm việc. Đọc `L1.json`, sau đó L2/L3/L4 đúng owner; với tính năng M02 và các milestone sau, đọc cây milestone tương ứng. Không yêu cầu package đặc tả cũ đã vắng mặt hoặc tự tạo các file policy tương đương không tồn tại.
 
 - Root `AGENTS.md` và chỉ dẫn trực tiếp của người dùng quyết định target: standalone Rust OM9. Safe Rust sở hữu document/model/IDs/session/history/Undo/transactions/UI/scene/cache/workers. C++ giới hạn ở adapter OCCT/openNURBS bắt buộc; GPU mesh là dữ liệu dẫn xuất, không phải canonical BRep.
 - M01 `L2-01-03` sở hữu document/entity/geometry; `L2-01-05` sở hữu OCCT BRep/lifetime/topology/tessellation; `L2-01-12` sở hữu codec/persistence. Đọc L3 chính xác trước thay đổi API/FFI; lưu quyết định kỹ thuật riêng thay vì sửa nguyên bản nguồn nhập.

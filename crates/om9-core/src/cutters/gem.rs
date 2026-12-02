@@ -199,6 +199,9 @@ pub struct GemCutterParams {
     pub clearance_mm: f64,
     pub bottom: BottomDirection,
     pub segments: usize,
+    /// Rebuild curves/rings with higher segment density when Boolean cuts fail (manual p. 275).
+    #[serde(default)]
+    pub rebuild: bool,
 }
 
 impl Default for GemCutterParams {
@@ -222,6 +225,7 @@ impl Default for GemCutterParams {
             clearance_mm: 0.05,
             bottom: BottomDirection::Down,
             segments: crate::cutters::CUTTER_SEGMENTS,
+            rebuild: false,
         }
     }
 }
@@ -484,7 +488,12 @@ pub fn build(spec: &GemSpec, placement: &Transform, gem_id: &str, params: &GemCu
         return Err(Error::Budget("cutter size"));
     }
 
-    let mesh = loft(&rings, params.segments)?;
+    let segments = if params.rebuild {
+        params.segments.max(64)
+    } else {
+        params.segments
+    };
+    let mesh = loft(&rings, segments)?;
     let volume = volume_mm3(&mesh)?;
     if volume <= 1.0e-9 {
         return Err(Error::Invalid("cutter volume"));

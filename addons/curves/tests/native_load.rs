@@ -42,8 +42,7 @@ fn install_and_run_interactive_steps() {
         .replace("@ENTRY@", &entry);
     fs::write(stage.join("om9_addon.toml"), manifest).unwrap();
     fs::copy(&lib, stage.join(&entry)).unwrap();
-    let ini = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../Resources/menu/MainMenu.ini");
-    let catalog = Catalog::from_main_menu_ini(&fs::read_to_string(ini).unwrap()).unwrap();
+    let catalog = Catalog::builtin().unwrap();
     let (m, zip) = build_package(&stage, Some(&catalog)).unwrap_or_else(|e| panic!("{e:?}"));
     assert_eq!(m.runtime, RuntimeKind::Native);
     assert!(m.commands.iter().all(|c| c.interactive));

@@ -34,6 +34,29 @@ fn controller() -> Controller {
 }
 
 #[test]
+fn pearl_shading_shares_dome_normals_without_moving_triangle_corners() {
+    let mut app = controller();
+    for token in ["GemLoader", "Cut=Pearl", "BRep=No", ""] {
+        app.submit(token).unwrap();
+    }
+    let entity = app.document().entities.values().next().unwrap();
+    let Geometry::Mesh(mesh) = &entity.geometry else { panic!("expected a mesh pearl") };
+    let triangles: Vec<_> = mesh.faces.iter().enumerate().flat_map(|(i,f)|
+        f[1..].windows(2).map(move |p|([f[0],p[0],p[1]],i as u32))).collect();
+    let positions: Vec<_> = mesh.vertices.iter().map(|p|p.map(|x|x as f32)).collect();
+    let groups = om9_core::gem::dome_shading_groups(&mesh.vertices,&triangles,GemCut::Pearl).unwrap();
+    let flat = om9_render::normals::smooth_faces(positions.clone(),&triangles);
+    let smooth = om9_render::normals::smooth_faces(positions,&groups);
+    assert!(smooth.positions.len()<flat.positions.len());
+    assert_eq!(smooth.indices.len(),flat.indices.len());
+    for (&a,&b) in smooth.indices.iter().zip(&flat.indices) {
+        assert_eq!(smooth.positions[a as usize],flat.positions[b as usize]);
+        let n=smooth.normals[a as usize];
+        assert!((n.iter().map(|x|x*x).sum::<f32>()-1.).abs()<1e-4);
+    }
+}
+
+#[test]
 fn loader_restores_saved_custom_profile_and_builder_parameters() {
     use om9_core::{gem::{CustomGemParams, GemRecord, GemSpec}, gem_edits::{GemStyle, GemStyleStore}};
     let params = CustomGemParams { facet_count: 12, crown_angle_deg: 32., crown_height_mm: 0.8,
@@ -1656,4 +1679,64 @@ fn baguette_taper_and_emerald_move_rotate_commit_properly() {
     assert!((em_center[0] - 2.0).abs() < 1e-6);
     assert!((em_center[1] - 3.0).abs() < 1e-6);
     assert!((em_center[2] - 4.0).abs() < 1e-6);
+}
+
+#[cfg(feature = "test-fixtures")]
+#[test]
+fn emerald_corner_and_builder_girdles_drag_the_preview_and_commit_mm() {
+    use eframe::egui;
+    use om9_app::ui::MatrixApp;
+    use om9_scene::{camera::Viewport, workspace::ViewId};
+    for tool in [EMERALD, BAGUETTE] {
+        let mut app = MatrixApp::new(Document::with_template_tolerance("builder gestures")).unwrap();
+        app.controller.dispatch(tool, InvocationOrigin::Menu).unwrap();
+        for option in ["Length=10", "Width=6", "Depth=4", "Girdle=0.4", "BRep=Off"] {
+            app.controller.submit(option).unwrap();
+        }
+        let ctx = egui::Context::default();
+        let frame = |app: &mut MatrixApp, events| {
+            let mut out = ctx.run_ui(egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1280., 800.))),
+                focused: true, events, ..Default::default()
+            }, |ui| app.show(ui));
+            out.textures_delta.clear();
+        };
+        for _ in 0..10 { frame(&mut app, vec![]); }
+        for (key, view_id, axis, gain) in [
+            ("Corner", ViewId::LookingDown, [-0.5, -0.5, 0.], 1.0),
+            ("Girdle", ViewId::ThroughFinger, [0., 0., 0.5], 1.0),
+        ] {
+            if key == "Corner" && tool == BAGUETTE { continue; }
+            let handle = ctx.data(|d| d.get_temp::<egui::Rect>(egui::Id::new(
+                ("gem-count-linear-rect", view_id as u8, key)))).expect("visible builder control").center();
+            let rect = app.view_rects[&view_id];
+            let viewport = Viewport { origin: [rect.min.x.into(), rect.min.y.into()], size: [rect.width().into(), rect.height().into()] };
+            let camera = &app.controller.workspace.views[&view_id].camera;
+            let project = |point| {
+                let s = camera.project(point, viewport).unwrap().unwrap().screen;
+                egui::pos2(s[0] as f32, s[1] as f32)
+            };
+            let target = handle + (project(axis) - project([0.; 3]));
+            let read = |app: &MatrixApp| {
+                let spec = app.controller.gem_session().unwrap().spec().unwrap();
+                if key == "Corner" { spec.corner_mm } else { spec.girdle_mm }
+            };
+            let before = read(&app);
+            let button = |pos, pressed| egui::Event::PointerButton {
+                pos, pressed, button: egui::PointerButton::Primary, modifiers: egui::Modifiers::NONE,
+            };
+            frame(&mut app, vec![egui::Event::PointerMoved(handle)]);
+            frame(&mut app, vec![button(handle, true)]);
+            frame(&mut app, vec![egui::Event::PointerMoved(target)]);
+            frame(&mut app, vec![button(target, false)]);
+            assert!((read(&app) - before - gain).abs() < 0.02, "{tool}: {key} started at {before}, now {}", read(&app));
+            assert!(app.controller.document().entities.is_empty());
+        }
+        let expected = app.controller.gem_session().unwrap().spec().unwrap();
+        app.controller.submit("").unwrap();
+        let id = only_gem(&app.controller);
+        assert_eq!(gem_record_in(app.controller.document(), id).unwrap().spec, expected);
+        app.controller.undo().unwrap();
+        assert!(app.controller.document().entities.is_empty());
+    }
 }

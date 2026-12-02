@@ -1398,16 +1398,36 @@ impl Controller {
     }
     fn insert_placed_solid(&mut self, feature: &'static str, name: &'static str,
         brep: om9_core::brep::Brep, placement: om9_core::geometry::Transform) -> Result<()> {
-        let held = self.scene_cache_usage()?;
-        let bytes = brep.storage_usage(self.coordinator.limits())?.bytes;
-        let physical = om9_native_owner::physical_memory().map(|sample| (sample.total_bytes, sample.available_bytes));
-        let mut reservation = self.coordinator.reserve_external_memory_with_held(
-            om9_core::budget::memory::MemoryClass::Kernel, bytes, physical, held)?;
-        reservation.set_allocated_bytes(bytes)?;
-        let source = self.coordinator.register_reserved_brep_candidate(brep, &mut reservation, held)?;
-        let mut entity = Entity::new(name, Geometry::Brep(source), self.document().current_layer);
-        entity.placement = placement;
-        self.commit_entity_reserved_brep(feature, name, entity, &mut reservation)
+        #[cfg(feature = "occt-brep")]
+        {
+            let (source, mut reservation, proof, storage) = self.reserve_attested_brep_candidate(brep)?;
+            let mut entity = Entity::new(name, Geometry::Brep(source), self.document().current_layer);
+            let id = entity.id;
+            entity.placement = placement;
+            self.commit_entity_reserved_brep(feature, name, entity, &mut reservation)?;
+            if let Err(error) = self.retain_published_brep_proof(id, proof, storage) {
+                self.events.emit(
+                    crate::command_events::EventKind::Warn,
+                    feature,
+                    &format!("Could not retain BRep save evidence: {error}"),
+                    None,
+                );
+            }
+            return Ok(());
+        }
+        #[cfg(not(feature = "occt-brep"))]
+        {
+            let held = self.scene_cache_usage()?;
+            let bytes = brep.storage_usage(self.coordinator.limits())?.bytes;
+            let physical = om9_native_owner::physical_memory().map(|sample| (sample.total_bytes, sample.available_bytes));
+            let mut reservation = self.coordinator.reserve_external_memory_with_held(
+                om9_core::budget::memory::MemoryClass::Kernel, bytes, physical, held)?;
+            reservation.set_allocated_bytes(bytes)?;
+            let source = self.coordinator.register_reserved_brep_candidate(brep, &mut reservation, held)?;
+            let mut entity = Entity::new(name, Geometry::Brep(source), self.document().current_layer);
+            entity.placement = placement;
+            self.commit_entity_reserved_brep(feature, name, entity, &mut reservation)
+        }
     }
 }
 

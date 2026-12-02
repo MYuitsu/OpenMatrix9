@@ -159,7 +159,7 @@ Tổng cộng: 338 lệnh.
 | `BuilderHead` | [Head Builder](commands/Settings/BuilderHead.md) | Settings #1 |
 | `BuilderBeadOnCrv` | [Bead on Curve](commands/Settings/BuilderBeadOnCrv.md) | Settings #11 |
 | `BuilderChannelBorderCurve` | [Channel Border Curve](commands/Settings/BuilderChannelBorderCurve.md) | Settings #12 |
-| `ClayooCreationClayooBezel` | [SubD Bezel](commands/Settings/ClayooCreationClayooBezel.md) | Clayoo #11 |
+| `ClayooCreationClayooBezel` | [Clayoo Bezel](commands/Settings/ClayooCreationClayooBezel.md) | Clayoo #11 |
 | `BuilderPullToRail` | [Pull Object to Rail](commands/Settings/BuilderPullToRail.md) | Settings #4 |
 | `BuilderProngEditor` | [Prong Editor](commands/Settings/BuilderProngEditor.md) | Settings #7 |
 | `BuilderProngOnSurface` | [Prong on Surface](commands/Settings/BuilderProngOnSurface.md) | Settings #8 |

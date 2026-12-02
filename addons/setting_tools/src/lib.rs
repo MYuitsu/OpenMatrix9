@@ -124,32 +124,135 @@ pub fn subd_bezel_for(
     seat: f64,
     lip: f64,
 ) -> Mesh {
-    let o = mesh::scaled(&g.gem.outline(64), seat, seat);
-    let (gt, _) = g.gem.girdle();
-    let z_top = gt + lip + placement;
-    let z_bottom = z_top - lip - height;
+    clay_bezel_mesh(g, height, top, base, angle, placement, seat, lip,
+        BezelSeat::default()).map(|(mesh, _)| mesh).unwrap_or_default()
+}
+
+#[derive(Clone, Copy)]
+struct BezelSeat {
+    length: f64,
+    angle_deg: f64,
+    dome: f64,
+}
+
+impl Default for BezelSeat {
+    fn default() -> Self {
+        Self { length: 0.4, angle_deg: 45.0, dome: 0.25 }
+    }
+}
+
+fn clay_bezel_mesh(
+    g: &PlacedGem, height: f64, top: f64, base: f64, angle: f64, placement: f64,
+    scale_xy: f64, lip: f64, seat: BezelSeat,
+) -> Result<(Mesh, serde_json::Value), String> {
+    // Preserve the vertices of faceted girdles. Inserting samples on either side of a
+    // corner creates two spurious short edges that can fold during an inward offset.
+    let mut outline = match &g.gem.custom {
+        Some(points) if points.len() <= 128 => points.clone(),
+        Some(_) => g.gem.outline(128),
+        None => g.gem.outline(64),
+    };
+    outline.dedup();
+    if outline.len() > 1 && outline.first() == outline.last() { outline.pop(); }
+    if outline.len() < 3 { return Err("invalid girdle outline".into()); }
+    let area: f64 = outline.iter().zip(outline.iter().cycle().skip(1))
+        .map(|(a,b)| a[0] * b[1] - b[0] * a[1]).sum();
+    if area < 0. { outline.reverse(); }
+    let o = mesh::scaled(&outline, scale_xy, scale_xy);
+    // The kernel measures lengths along a unit section axis at smooth stations.
+    // At a sharp corner retain the miter so the two neighboring walls meet.
+    let directions: Vec<_> = mesh::offset_outline(&o, 1.).into_iter().zip(&o)
+        .map(|(p, q)| {
+            let (dx, dy) = (p[0] - q[0], p[1] - q[1]);
+            let length = dx.hypot(dy);
+            if length > 1. && length < 1. / (10f64.to_radians().cos()) {
+                [dx / length, dy / length]
+            } else { [dx, dy] }
+        }).collect();
+    let offset = |d: f64| o.iter().zip(&directions)
+        .map(|(p, n)| [p[0] + d * n[0], p[1] + d * n[1]]).collect::<Vec<_>>();
+    let z_top = placement + lip;
+    let z_bottom = placement - height;
     let lean = height * angle.to_radians().tan();
-    // The wall section: (offset from the seat outline, z), around from the inside top,
-    // rounded at the top with a half circle, straight down outside, across the base.
+    let (sin, cos) = seat.angle_deg.to_radians().sin_cos();
+    let foot = (-seat.length * cos, placement - seat.length * sin);
+    if seat.length < 0.0 || seat.dome < 0.0 || foot.1 <= z_bottom {
+        return Err("seat must remain above the base; lengths must be nonnegative".into());
+    }
+    // Traverse the section from the inside shoulder, over the dome and back up the seat.
     let mut section: Vec<(f64, f64)> = Vec::new();
     let r = top / 2.0;
     for k in 0..=8 {
         let a = PI * k as f64 / 8.0;
-        section.push((r - r * a.cos(), z_top - r + r * a.sin()));
+        section.push((r - r * a.cos(), z_top + seat.dome * a.sin()));
     }
-    section.reverse();
     section.push((base + lean, z_bottom));
-    section.push((-0.05 * base, z_bottom));
+    section.push((lean, z_bottom));
+    if seat.length > 0.0 {
+        section.push(foot);
+    }
+    if lip > 0.0 {
+        section.push((0.0, placement));
+    }
+    // Reject a folded section even when its loft would still have positive volume.
+    if !simple_bezel_section(&section) {
+        return Err("seat crosses the bezel wall".into());
+    }
+    let inset = offset(foot.0);
+    om9_core::gem::validate_profile(&inset).map_err(|_| "seat crosses the gem outline")?;
+    for i in 0..o.len() {
+        let j = (i + 1) % o.len();
+        let alignment = (inset[j][0] - inset[i][0]) * (o[j][0] - o[i][0])
+            + (inset[j][1] - inset[i][1]) * (o[j][1] - o[i][1]);
+        if alignment <= 0.0 {
+            return Err("seat collapses the gem outline".into());
+        }
+    }
     let rings: Vec<Vec<Vec3>> = section
         .iter()
         .map(|&(d, z)| {
-            mesh::offset_outline(&o, d)
+            offset(d)
                 .iter()
                 .map(|p| g.frame.point([p[0], p[1], z]))
                 .collect()
         })
         .collect();
-    mesh::loft_rings(&rings, true).unwrap_or_default()
+    let mesh = mesh::loft_rings(&rings, true).ok_or("invalid bezel section")?;
+    // The viewport uses the same station and units as the generated rings.
+    let origin = g.frame.point([o[0][0], o[0][1], placement]);
+    let outward = g.frame.vector([directions[0][0], directions[0][1], 0.]);
+    let station = |index: usize, radial: f64, z: f64| {
+        let i = index * o.len() / 4;
+        let n = directions[i];
+        (g.frame.point([o[i][0] + radial*n[0], o[i][1] + radial*n[1], z]),
+         g.frame.vector([n[0], n[1], 0.]))
+    };
+    let handles = json!({ "origin": origin, "outward": outward, "up": g.frame.z,
+        "shoulder": add(add(origin, scale(outward, r)), scale(g.frame.z, lip)),
+        "dimensions": {"seat_height_tip": station(2, 0., z_top).0,
+        "top_tip": station(1, top, z_top), "base_tip": station(3, base + lean, z_bottom),
+        "bottom_disc": station(0, lean, z_bottom).0,
+        "height": height, "lip": lip, "top": top, "base": base, "lean_angle": angle},
+        "length": seat.length, "angle": seat.angle_deg, "dome": seat.dome });
+    Ok((mesh, handles))
+}
+
+fn simple_bezel_section(p: &[(f64, f64)]) -> bool {
+    let side = |a: (f64, f64), b: (f64, f64), c: (f64, f64)|
+        (b.0 - a.0) * (c.1 - a.1) - (b.1 - a.1) * (c.0 - a.0);
+    for i in 0..p.len() {
+        let (a, b) = (p[i], p[(i + 1) % p.len()]);
+        for j in i + 2..p.len() {
+            if (j + 1) % p.len() == i { continue; }
+            let (c, d) = (p[j], p[(j + 1) % p.len()]);
+            if a.0.min(b.0) <= c.0.max(d.0) && c.0.min(d.0) <= a.0.max(b.0)
+                && a.1.min(b.1) <= c.1.max(d.1) && c.1.min(d.1) <= a.1.max(b.1)
+                && side(a,b,c) * side(a,b,d) <= 0. && side(c,d,a) * side(c,d,b) <= 0. {
+                return false;
+            }
+        }
+    }
+    true
 }
 
 fn subd_bezel(e: &Event) -> Reply {
@@ -160,10 +263,18 @@ fn subd_bezel(e: &Event) -> Reply {
     let placement = e.number("sdb_placement", 0.0);
     let seat = e.number("sdb_scale", 100.0) / 100.0;
     let lip = e.number("sdb_lip", 0.3);
+    let defaults = BezelSeat::default();
+    let profile = BezelSeat {
+        length: e.number("sdb_seat_length", defaults.length),
+        angle_deg: e.number("sdb_seat_angle", defaults.angle_deg),
+        dome: e.number("sdb_dome_height", defaults.dome),
+    };
     let cut_rail = e.flag("sdb_boolean", true);
-    built(
+    let mut handles = None;
+    let mut profile_error = None;
+    let mut reply = built(
         e,
-        "SubD Bezel",
+        "Clayoo Bezel",
         "select stones (and the finger rail to trim against), Enter",
         || {
             let (gems, _) = selected_gems(e);
@@ -171,20 +282,26 @@ fn subd_bezel(e: &Event) -> Reply {
                 return Err("select a stone".into());
             }
             let rail: Option<Mesh> = solids(e).first().map(|s| to_mesh(s.mesh.as_ref().unwrap()));
-            let out: Vec<Geo> = gems
-                .iter()
-                .map(|g| {
-                    let mut b = subd_bezel_for(g, h, top, base, angle, placement, seat, lip);
-                    if cut_rail && let Some(r) = &rail {
-                        b = csg::boolean(&b, r, Op::Difference);
-                    }
-                    b.geo("SubD bezel", None, None)
-                })
-                .collect();
+            let mut out = Vec::with_capacity(gems.len());
+            for g in &gems {
+                let (mut b, station) = clay_bezel_mesh(g, h, top, base, angle, placement, seat, lip, profile)
+                    .inspect_err(|error| profile_error = Some(error.clone()))?;
+                handles.get_or_insert(station);
+                if cut_rail && let Some(r) = &rail {
+                    b = csg::boolean(&b, r, Op::Difference);
+                }
+                out.push(b.geo("SubD bezel", None, None));
+            }
             let n = out.len();
             Ok((out, format!("{n} bezels")))
         },
-    )
+    );
+    if !reply.preview.is_empty() {
+        reply.state = json!({ "clay_bezel_handles": handles });
+    } else if let Some(error) = profile_error {
+        reply.prompt = format!("Clayoo Bezel: {error}");
+    }
+    reply
 }
 
 // ---- Pull Object to Rail ---------------------------------------------------------------------
@@ -439,7 +556,7 @@ fn on_surface(e: &Event) -> Reply {
     let object_mode = bead && e.text("bos_mode", "bead") == "object";
     let surfaces: Vec<&Selected> = solids(e);
     // In Object mode the second solid is the object to copy (modelled at the CPlane origin).
-    let Some(srf) = surfaces.first() else {
+    let Some((srf, objects)) = surfaces.split_first() else {
         return Reply::ask(
             format!(
                 "{label}: select the surface first{}",
@@ -453,9 +570,29 @@ fn on_surface(e: &Event) -> Reply {
         )
         .want(Want::Objects);
     };
+    if object_mode && objects.is_empty() {
+        return Reply::ask(format!("{label}: select the object to orient"), save(&st))
+            .want(Want::Objects);
+    }
     let n = e.plane.normal();
     let target = Target::new(srf.mesh.as_ref().unwrap(), n);
-    let hit = |q: Vec3| target.as_ref().and_then(|t| t.drop(add(q, scale(n, 1e6))));
+    let surface_hit = |q: Vec3| target.as_ref().and_then(|t| t.drop(add(q, scale(n, 1e6))));
+    let guide = if bead && e.flag("bos_curve", false) {
+        let path = e.selection.iter().filter(|s| s.kind == "curve")
+            .find_map(|s| Path::new(&s.points, s.closed));
+        let Some(path) = path.filter(|path| path.points.iter().all(|&q|
+            surface_hit(q).is_some_and(|(p,_)| dist(p,q) <= 0.01))) else {
+            return Reply::ask("Bead on Surface: select a curve on the target surface", save(&st)).want(Want::Objects);
+        };
+        Some(path)
+    } else { None };
+    let hit = |q| {
+        let (p, normal) = surface_hit(q)?;
+        if let Some(path) = &guide {
+            let q = path.at(path.closest(p));
+            surface_hit(q).filter(|(p,_)|dist(*p,q)<=0.01)
+        } else { Some((p,normal)) }
+    };
     let make = |h: &(Vec3, Vec3)| -> Mesh {
         if bead {
             mesh::sphere(size / 2.0, 16).placed(&Frame::new(
@@ -470,19 +607,22 @@ fn on_surface(e: &Event) -> Reply {
                 .placed(&Frame::new(f.origin, z, f.x))
         }
     };
+    let from = Frame::new(e.plane.origin, n, e.plane.x);
+    let object_matrix = |&(point, normal): &(Vec3, Vec3)| {
+        let origin = add(point, scale(normal, v_off));
+        let axis = if e.flag("bos_flip", false) { scale(normal, -1.0) } else { normal };
+        let x = guide.as_ref().map_or(e.plane.x, |path|path.tangent(path.closest(point)));
+        let frame = Frame::new(origin, axis, x)
+            .rotated(e.number("bos_angle", 0.0).to_radians());
+        frame_matrix(&from, &frame, size / 0.8)
+    };
     let object_frames = |hits: &[(Vec3, Vec3)]| -> Vec<ObjectMatrix> {
-        let from = Frame::new(e.plane.origin, n, e.plane.x);
-        surfaces
+        objects
             .iter()
-            .skip(1)
             .flat_map(|o| {
                 hits.iter().map(|h| ObjectMatrix {
                     id: o.id.clone(),
-                    matrix: frame_matrix(
-                        &from,
-                        &Frame::new(add(h.0, scale(h.1, v_off)), h.1, e.plane.x),
-                        size / 0.8,
-                    ),
+                    matrix: object_matrix(h),
                 })
             })
             .collect()
@@ -506,11 +646,26 @@ fn on_surface(e: &Event) -> Reply {
         }
         _ => {}
     }
-    let mut preview: Vec<Geo> = st.hits.iter().flat_map(|h| make(h).wire()).collect();
-    if let Input::Hover { point } = &e.input
-        && let Some(h) = hit(*point)
-    {
-        preview.extend(make(&h).wire());
+    let hover = match &e.input {
+        Input::Hover { point } => hit(*point),
+        _ => None,
+    };
+    let mut preview = Vec::new();
+    for h in st.hits.iter().chain(hover.iter()) {
+        if object_mode {
+            let matrix = object_matrix(h);
+            for object in objects {
+                if let Some(source) = &object.mesh {
+                    let mut mesh = to_mesh(source);
+                    for p in &mut mesh.vertices {
+                        *p = om9_addon_abi::session::apply(&matrix, *p);
+                    }
+                    preview.push(mesh.geo("Object preview", None, None));
+                }
+            }
+        } else {
+            preview.extend(make(h).wire());
+        }
     }
     let r = Reply::ask(
         format!(

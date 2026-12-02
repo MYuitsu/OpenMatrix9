@@ -1,4 +1,5 @@
 {
+  "metadata": {"container": "OpenMatrix9 Style", "payload": "gem_recipes"},
   "schema": "om9.gem_style_file.v1",
   "version": 1,
   "styles": [

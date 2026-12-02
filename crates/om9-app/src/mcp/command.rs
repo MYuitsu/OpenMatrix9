@@ -75,12 +75,51 @@ impl Server {
     }
 
     pub(super) fn select(&mut self, args: &Value) -> Result<Value, String> {
-        if args.get("clear").and_then(Value::as_bool).unwrap_or(false) {
-            self.controller()?.clear_selection();
+        let clear = args.get("clear").and_then(Value::as_bool).unwrap_or(false);
+        let clear_sub = args
+            .get("clear_subobjects")
+            .and_then(Value::as_bool)
+            .unwrap_or(false);
+        let has_object_target = args.get("ids").is_some()
+            || args.get("labels").is_some()
+            || args.get("all").and_then(Value::as_bool).unwrap_or(false);
+        let subobjects = args.get("subobjects").and_then(Value::as_array);
+        if clear {
+            let controller = self.controller()?;
+            controller.clear_selection();
+            controller.clear_subselection();
             return Ok(self.snapshot(50));
         }
-        let ids = self.selection_ids(args)?;
-        self.controller()?.select_objects(&ids).map_err(message)?;
+        if !has_object_target && !clear_sub && subobjects.is_none() {
+            return Err("give `ids`, `labels`, `all: true`, `clear: true`, `clear_subobjects: true` or `subobjects`".into());
+        }
+        if clear_sub {
+            self.controller()?.clear_subselection();
+        }
+        if has_object_target {
+            let ids = self.selection_ids(args)?;
+            self.controller()?.select_objects(&ids).map_err(message)?;
+        }
+        if let Some(items) = subobjects {
+            let append = args
+                .get("append_subobjects")
+                .and_then(Value::as_bool)
+                .unwrap_or(false);
+            let mut resolved = Vec::with_capacity(items.len());
+            {
+                let controller = self.controller.as_ref().ok_or(NO_DOCUMENT)?;
+                for item in items {
+                    resolved.push(resolve_subobject(controller, item)?);
+                }
+            }
+            let controller = self.controller()?;
+            if !append {
+                controller.clear_subselection();
+            }
+            for (root, subset) in resolved {
+                controller.select_subobject(root, subset).map_err(message)?;
+            }
+        }
         Ok(self.snapshot(50))
     }
 
@@ -159,4 +198,84 @@ fn parse_id(text: &str) -> Result<ObjectId, String> {
     uuid::Uuid::parse_str(text.trim())
         .map(ObjectId)
         .map_err(|_| format!("invalid object id `{text}`"))
+}
+
+fn resolve_subobject(
+    controller: &Controller,
+    item: &Value,
+) -> Result<(ObjectId, om9_scene::scene::Subelement), String> {
+    use om9_core::geometry::Geometry;
+    use om9_scene::scene::Subelement;
+
+    let document = controller.document();
+    let root = if let Some(id) = item.get("id").and_then(Value::as_str) {
+        parse_id(id)?
+    } else if let Some(label) = item.get("label").and_then(Value::as_str) {
+        let matches: Vec<ObjectId> = document
+            .entities
+            .values()
+            .filter(|entity| entity.label == label)
+            .map(|entity| entity.id)
+            .collect();
+        match matches.as_slice() {
+            [] => return Err(format!("no object labelled `{label}`")),
+            [id] => *id,
+            _ => return Err(format!("label `{label}` is ambiguous; pass `id`")),
+        }
+    } else {
+        return Err("subobject entry requires `id` or `label`".into());
+    };
+
+    let entity = document
+        .entities
+        .get(&root)
+        .ok_or_else(|| format!("unknown object `{root}`"))?;
+    let kind = required_str(item, "kind")?;
+
+    let subset = match kind {
+        "brep_edge" | "brep_face" | "brep_vertex" => {
+            let uuid = if let Some(sub_id) = item.get("sub_id").and_then(Value::as_str) {
+                uuid::Uuid::parse_str(sub_id.trim())
+                    .map_err(|_| format!("invalid `sub_id` `{sub_id}`"))?
+            } else if let Some(index) = item.get("index").and_then(Value::as_u64) {
+                let Geometry::Brep(brep) = &entity.geometry else {
+                    return Err(format!("object `{root}` is not a B-rep"));
+                };
+                let topo = brep.topology();
+                let list = match kind {
+                    "brep_face" => &topo.faces,
+                    "brep_edge" => &topo.edges,
+                    _ => &topo.vertex_ids,
+                };
+                let idx = usize::try_from(index).map_err(|_| "subobject index out of range")?;
+                *list
+                    .get(idx)
+                    .ok_or_else(|| format!("{kind} index {index} out of bounds (len {})", list.len()))?
+            } else {
+                return Err(format!("{kind} requires `sub_id` or `index`"));
+            };
+            match kind {
+                "brep_face" => Subelement::BrepFace(uuid),
+                "brep_edge" => Subelement::BrepEdge(uuid),
+                _ => Subelement::BrepVertex(uuid),
+            }
+        }
+        "mesh_face" => Subelement::MeshFace(required_u32(item, "index")?),
+        "mesh_vertex" => Subelement::MeshVertex(required_u32(item, "index")?),
+        "cloud_point" => Subelement::CloudPoint(required_u32(item, "index")?),
+        "mesh_edge" => Subelement::MeshEdge {
+            a: required_u32(item, "a")?,
+            b: required_u32(item, "b")?,
+        },
+        other => return Err(format!("unsupported subobject kind `{other}`")),
+    };
+    Ok((root, subset))
+}
+
+fn required_u32(item: &Value, key: &str) -> Result<u32, String> {
+    let value = item
+        .get(key)
+        .and_then(Value::as_u64)
+        .ok_or_else(|| format!("missing non-negative integer `{key}`"))?;
+    u32::try_from(value).map_err(|_| format!("`{key}` exceeds u32 range"))
 }

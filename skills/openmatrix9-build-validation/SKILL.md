@@ -5,6 +5,8 @@ description: Build and validate OpenMatrix9 standalone Rust, selected OCCT/openN
 
 # Kiểm chứng đúng target OM9
 
+Áp dụng [nguyên tắc làm việc của bộ skill OpenMatrix9](../openmatrix9-workflow/references/nguyen-tac-lam-viec.md).
+
 Với thay đổi CAD, kiểm theo [hợp đồng nguồn và viewport](../openmatrix9-workflow/references/source-and-viewport-contract.md): bằng chứng phải bao gồm hình học nguồn, viewport chịu ảnh hưởng và binding chọn nguồn; phân biệt semantic/scene với GPU/desktop. Hai profile display khi liên quan phải giữ cùng nguồn và dung sai tính toán, ngoại trừ thay đổi mà hợp đồng lệnh cho phép.
 
 Kiểm tra một lệnh còn phải áp dụng mục “Kiểm tra từng lệnh” của hợp đồng: ghi phần nguồn/representation/preview sớm/commit-Undo đã có và còn thiếu vào `docs/validation/command-source-viewport-checklist.md` của checkout, bổ sung trong phạm vi được giao. Khi đo preview, phân biệt thời gian thấy hình tạm với exact commit và publish cuối; không gộp chúng thành một FPS hay suy ra tất cả đã đạt từ build pass. Yêu cầu chỉ chạy test hoặc chỉ đọc không tự mở triển khai.

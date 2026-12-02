@@ -10,9 +10,33 @@ import re
 import struct
 import xml.etree.ElementTree as ET
 import zlib
+import builder_icons
+import curve_icons
+import cutters_icons
+import emboss_icons
+import gems_icons
+import render_icons
+import subd_icons
+import surface_icons
+import tools_icons
+import transform_icons
 from modern_icons import symbol_for_key, svg
 from core_icons import write_asset as write_core_asset
+from settings_icons import SETTINGS_ICONS, describe_style as describe_settings_style, write_asset as write_settings_asset
 from solid_icons import SOLID_ICONS, describe_style as describe_solid_style, write_asset as write_solid_asset
+
+AUTHORED_MENU_ART = (
+    (builder_icons.BUILDER_ICONS, builder_icons.write_asset),
+    (curve_icons.CURVE_ICONS, curve_icons.write_asset),
+    (cutters_icons.CUTTERS_ICONS, cutters_icons.write_asset),
+    (emboss_icons.EMBOSS_ICONS, emboss_icons.write_asset),
+    (gems_icons.GEMS_ICONS, gems_icons.write_asset),
+    (render_icons.RENDER_ICONS, render_icons.write_asset),
+    (subd_icons.SUBD_ICONS, subd_icons.write_asset),
+    (surface_icons.SURFACE_ICONS, surface_icons.write_asset),
+    (tools_icons.TOOLS_ICONS, tools_icons.write_asset),
+    (transform_icons.TRANSFORM_ICONS, transform_icons.write_asset),
+)
 
 SCRIPT_BINDINGS = {
     'FileNew': '! _New', 'FileOpen': '! _Open', 'FileSave': '! _Save',
@@ -194,9 +218,18 @@ def read_shifted_icons(root):
 def export_assets(ref_root,output_root,named_root=None,named_bindings=None,button_icons=None,slider_icons=None,allow_original=False,shifted_root=None):
     ref_root=Path(ref_root); output_root=Path(output_root)
     ini=ref_root/'MainMenu.ini'; rui=ref_root/'Matrix.rui'
-    text=ini.read_text(encoding='utf-8-sig')
-    source=configparser.ConfigParser(interpolation=None); source.optionxform=str; source.read_string(text)
-    names=list(dict.fromkeys(value.strip() for section in source for key,value in source[section].items() if re.fullmatch(r'Icon\d+',key)))
+    if ini.is_file():
+        source = configparser.ConfigParser(interpolation=None)
+        source.optionxform = str
+        source.read(ini, encoding='utf-8-sig')
+        command_ids = (value.strip() for section in source.values() for key, value in section.items()
+                       if re.fullmatch(r'Icon\d+', key))
+        catalog_path = ini
+    else:
+        catalog_path = Path(__file__).resolve().parents[1] / 'Resources/menu/layout.json'
+        layout = json.loads(catalog_path.read_text(encoding='utf-8'))
+        command_ids = layout['quick'] + [code for menu in layout['menus'] for code in menu['commands']]
+    names = list(dict.fromkeys(command_ids))
     data=read_rui(rui)
     named=read_named_icons(named_root,named_bindings)
     shifted=read_shifted_icons(shifted_root)
@@ -213,8 +246,7 @@ def export_assets(ref_root,output_root,named_root=None,named_bindings=None,butto
     previous=configparser.ConfigParser(interpolation=None)
     previous.read(output_root/'menu/icons.ini',encoding='utf-8')
     legacy_paths={s.get('image',s.get('atlas','')) for s in previous.values()}
-    (output_root/'menu/MainMenu.ini').write_text('\n'.join(line.rstrip() for line in text.splitlines())+'\n',encoding='utf-8')
-    result={'source_sha256':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in (ini,rui)},'resolved':[],'missing':{},'named_crops':{},'mapping_note':'Reviewed user-authored named crops take precedence. Newly authored SVGs supply command symbols or explicitly marked category fallbacks. Original artwork is excluded by default; archive/RUI matching is available only with --allow-original. Source files are preserved.'}
+    result={'source_sha256':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in (catalog_path,rui)},'resolved':[],'missing':{},'named_crops':{},'mapping_note':'Reviewed user-authored named crops take precedence. Newly authored SVGs supply command symbols or explicitly marked category fallbacks. Original artwork is excluded by default; archive/RUI matching is available only with --allow-original. Source files are preserved.'}
     if named_bindings: result['source_sha256']['named-icon-bindings.json']=hashlib.sha256(Path(named_bindings).read_bytes()).hexdigest()
     result['original_buttons']={};result['auxiliary_resolved']=[];result['auxiliary_missing']={}
     result['asset_policy']='modern-first; original artwork excluded' if not allow_original else 'modern-first; explicit original fallback allowed'
@@ -235,6 +267,10 @@ def export_assets(ref_root,output_root,named_root=None,named_bindings=None,butto
     auxiliary=[name for name in dict.fromkeys(list(BUTTON_ALIASES)+SIDEBAR_BUTTONS+DISPLAY_BUTTONS+list(named)) if name not in names]
     for name in names+auxiliary:
         resolution_key='resolved' if name in names else 'auxiliary_resolved'
+        if name in SETTINGS_ICONS:
+            dest[name], result['authored_symbols'][name] = write_settings_asset(output_root, name)
+            result[resolution_key].append(name)
+            continue
         if name == 'SnapObjectMaster':
             dest[name], result['authored_symbols'][name] = write_core_asset(output_root, name)
             result[resolution_key].append(name)
@@ -243,6 +279,11 @@ def export_assets(ref_root,output_root,named_root=None,named_bindings=None,butto
             metadata, record = write_solid_asset(output_root, name)
             dest[name] = metadata
             result['authored_symbols'][name] = record
+            result[resolution_key].append(name)
+            continue
+        writer = next((write for codes, write in AUTHORED_MENU_ART if name in codes), None)
+        if writer is not None:
+            dest[name], result['authored_symbols'][name] = writer(output_root, name)
             result[resolution_key].append(name)
             continue
         shifted_alias=SHIFTED_ALIASES.get(name,BUTTON_ALIASES.get(name,name))
@@ -297,6 +338,9 @@ def export_assets(ref_root,output_root,named_root=None,named_bindings=None,butto
             if exact:result[resolution_key].append(name)
             else:result['missing' if name in names else 'auxiliary_missing'][name]='No matching modern crop; authored category symbol supplied'
     solid_count = sum(name in SOLID_ICONS for name in result['authored_symbols'])
+    settings_count = sum(name in SETTINGS_ICONS for name in result['authored_symbols'])
+    if settings_count:
+        describe_settings_style(result, settings_count)
     if solid_count:
         describe_solid_style(result, solid_count)
     # F6 mode buttons select a panel mode and have no MainMenu command ID.
@@ -315,7 +359,7 @@ def export_assets(ref_root,output_root,named_root=None,named_bindings=None,butto
         result['authored_symbols'][key] = {'symbol': key, 'mapping': 'authored-panel-symbol',
                                           'sha256': hashlib.sha256(svg_bytes).hexdigest()}
     # Standalone toolbar artwork has its own generators and must survive a
-    # main-menu export even though it is not listed in MainMenu.ini.
+    # main-menu export even though it is outside the command layout.
     for section in previous.sections():
         if section.startswith(('ToolbarSculpt', 'ToolbarEmboss', 'ToolbarSubD', 'ToolbarStandard', 'ToolbarVisibility', 'ToolbarDisplay')):
             entry = previous[section]

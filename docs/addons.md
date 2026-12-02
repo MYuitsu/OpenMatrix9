@@ -123,7 +123,7 @@ boundary. The host checks every returned mesh before it touches the document.
 
 ## Building packages
 
-- `cargo run -p om9-addons --features native --bin om9-addon -- --catalog Resources/menu/MainMenu.ini build <dir> -o <pkg>.zip`
+- `cargo run -p om9-addons --features native --bin om9-addon -- --catalog Resources/menu/layout.json build <dir> -o <pkg>.zip`
   packages a directory deterministically. `validate`, `install`, `enable`, `list`, `menu` and
   `settings` cover the rest of the lifecycle.
 - On Windows CI, `tools/ci/build-addons-windows.ps1` builds **one** native package, the OM9

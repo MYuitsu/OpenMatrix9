@@ -28,7 +28,7 @@ try {
 } finally { Pop-Location }
 
 $tool = Join-Path $release 'om9-addon.exe'
-$catalog = Join-Path $source 'Resources/menu/MainMenu.ini'
+$catalog = Join-Path $source 'Resources/menu/layout.json'
 $stage = Join-Path $OutDir 'stage'
 Remove-Item -Recurse -Force $OutDir -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $stage | Out-Null

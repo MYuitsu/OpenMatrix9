@@ -56,6 +56,17 @@
     "completion_rule": "SDK-eligible feature delivery includes public DTO/wrapper, host dispatch/capability, shared service, atomicity/limits and external plugin evidence for each advertised target, alongside the existing owner acceptance contract."
   },
   "runtime_implementation": {
+    "settings_mouse_2026_12_02": {
+      "status": "automated_viewport_evidence_recorded_desktop_comparison_open",
+      "evidence": "docs/validation/2026-12-02-settings-mouse-audit.md",
+      "replay": "crates/om9-app/tests/settings_pointer/handles.rs"
+    },
+    "settings_menu_2026_12_02": {
+      "status": "menu_routing_verified_geometry_and_desktop_comparison_open",
+      "groups": ["OM9-L2-04-14", "OM9-L2-04-15"],
+      "shared_addon_feature": "OM9-L3-09-09-003",
+      "evidence": "docs/validation/2026-12-02-settings-menu.md"
+    },
     "settings_parts_2026_10_27": {
       "date": "2026-10-27",
       "status": "implemented_automated_evidence_recorded_ui_review_open",

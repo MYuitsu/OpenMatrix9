@@ -2804,7 +2804,7 @@ fn match_surfaces_accepts_the_documented_continuity_option() {
     assert!(controller.submit("U1,U0").is_err(), "no active match");
 }
 
-/// The authored Surface menu (`[Menu8]` of `Resources/menu/MainMenu.ini`) carries 40 icons while
+/// The authored Surface menu (`Surface` in `Resources/menu/layout.json`) carries 40 icons while
 /// the milestone plans 38 L3 rows: 36 menu commands plus the Sweep 1/2 History sub-commands. Every
 /// one of the 40 icons must reach a command: the catalog rows for the 38 L3 commands plus the four
 /// menu-only commands with their own owner sessions (Revolve, Heightfield from Image, Smash and

@@ -15,12 +15,20 @@ dẫn về quy tắc chung này.
 | Khi làm việc này | Skill | Tài liệu được chọn |
 |---|---|---|
 | Bắt đầu, tiếp tục, hỏi đã làm tới đâu | `openmatrix9-workflow` | Ledger tiến độ, bằng chứng code/test, bản đồ giai đoạn |
-| Menu, sidebar, icon, màn hình khởi động, viewport | `openmatrix9-ui` | Thiết kế/kế hoạch đã có, INI/RUI, đúng form VB6 và đặc tả UI |
+| Xử lý menu, F6, CMD, viewport hoặc Project Manager | `openmatrix9-ui` | [Tương tác UI, catalog, bản nháp Info và Job Bag](../skills/openmatrix9-ui/SKILL.md) |
+| Vẽ hoặc sửa biểu tượng lệnh | `openmatrix9-icons` | Ý nghĩa lệnh, SVG tự thiết kế và khả năng nhận diện ở kích thước menu |
 | Theme, popup, dock, bảng nổi và Builder | `openmatrix9-ui-theme` | Palette dùng chung, chữ và nút dễ đọc ở cả hai dock và dạng nổi |
 | Nghiệp vụ workspace đã duyệt: grid, Command, viewport | `openmatrix9-workspace-contract` | Quy tắc theo nhóm workspace và ảnh Matrix do người dùng cung cấp |
+| Ẩn, khóa, gán đối tượng hoặc đổi layer hiện hành | `openmatrix9-layers-contract` | Quy tắc Layers và trạng thái đối tượng sau thao tác |
 | Một event/hàm gốc chưa rõ | `openmatrix9-native-mapping` | Guide đối chiếu địa chỉ, đúng procedure VB6 và đúng hàm Ghidra |
-| Một chức năng trang sức/hình học | `openmatrix9-feature-port` | Mã `OM9-*`, milestone spec của chức năng, migration/backend requirements; manual chỉ cho unknown |
+| Triển khai hoặc sửa hình học, trạng thái, Undo của một lệnh | `openmatrix9-feature-port` | [Bảng tra theo họ lệnh](../skills/openmatrix9-feature-port/SKILL.md#nghiệp-vụ-đã-duyệt-cần-đọc-theo-feature) và bản ghi milestone của lệnh |
 | Build Rust OM9 độc lập + selective native backend và nghiệm thu | `openmatrix9-build-validation` | Cargo/CMake/ABI, cấu hình máy hiện tại, bằng chứng runtime |
+| Chuyển plugin Rhino sang SDK OM9 | `openmatrix9-plugin-port` | Đối chiếu API, khả năng SDK và gói `.om9p` |
+| Viết hoặc đánh giá test tương tác không mở cửa sổ | `openmatrix9-headless-testing` | Sự kiện đầu vào, trạng thái, hình học hoặc ảnh render offscreen |
+
+Chọn skill theo kết quả cần bàn giao. Ví dụ, nếu bấm biểu tượng gọi sai lệnh, bắt đầu ở UI. Nếu biểu tượng gọi đúng lệnh nhưng khó nhận ra, bắt đầu ở icons. Với lỗi chữ khó đọc trong Layers, chọn ui-theme. Với lỗi khóa layer mà đối tượng vẫn chọn được, chọn layers-contract.
+
+Cả 11 skill áp dụng [nguyên tắc làm việc do người dùng giao](../skills/openmatrix9-workflow/references/nguyen-tac-lam-viec.md).
 
 ## Cách gọi
 
@@ -38,14 +46,14 @@ Các description cũng hỗ trợ chọn skill tự động. Nếu catalog của
 Chạy ở thư mục OpenMatrix9:
 
 ```powershell
-rtk proxy python skills/openmatrix9-workflow/scripts/reference_index.py --project-root H:/OpenMatrix9 status
-rtk proxy python skills/openmatrix9-workflow/scripts/reference_index.py --project-root H:/OpenMatrix9 route ui-menu
-rtk proxy python skills/openmatrix9-workflow/scripts/reference_index.py --project-root H:/OpenMatrix9 search "Picking Selection"
-rtk proxy python skills/openmatrix9-workflow/scripts/reference_index.py --project-root H:/OpenMatrix9 feature OM9-L2-01-07
-rtk proxy python skills/openmatrix9-workflow/scripts/reference_index.py --project-root H:/OpenMatrix9 audit
+rtk proxy python skills/openmatrix9-workflow/scripts/reference_index.py --project-root . status
+rtk proxy python skills/openmatrix9-workflow/scripts/reference_index.py --project-root . route ui-menu
+rtk proxy python skills/openmatrix9-workflow/scripts/reference_index.py --project-root . search "Picking Selection"
+rtk proxy python skills/openmatrix9-workflow/scripts/reference_index.py --project-root . feature OM9-L2-01-07
+rtk proxy python skills/openmatrix9-workflow/scripts/reference_index.py --project-root . audit
 ```
 
-`route` trả về tài liệu phải đọc ngay, tài liệu chỉ đọc khi điều kiện phù hợp và tiêu chí kết thúc giai đoạn. Các giai đoạn gồm `inventory`, `standalone-foundation`, `ui-menu`, `ui-viewports`, `native-mapping`, `feature-port`, `build-validation`.
+`route` trả về tài liệu cần đọc và tiêu chí kết thúc giai đoạn. Bảng trong [workflow](../skills/openmatrix9-workflow/SKILL.md) liệt kê các tên giai đoạn dùng được.
 
 `search` chỉ trả tối đa 5 kết quả mặc định; xem `total`, tăng `--limit` và lọc `--domain` khi cần. `feature` tra exact ID và trả file JSON L1/L2/L3/L4 cùng các hướng dẫn target thực có. `audit` kiểm tra toàn bộ đường dẫn đặc tả và tài liệu định tuyến, không chứng minh code đã hoạt động.
 
@@ -76,4 +84,4 @@ Ngày 2026-10-26, người dùng yêu cầu lưu quy tắc chống tái diễn l
 
 Ngày 2026-11-02, người dùng yêu cầu lưu quy tắc hiển thị option vào skill: `openmatrix9-ui` có thêm mục "Option hiển thị theo stage", [command-option-visibility](../skills/openmatrix9-ui/references/command-option-visibility.md) và [command-options-by-menu](../skills/openmatrix9-ui/references/command-options-by-menu.md) — file tra theo đúng 12 menu (Curve, Surface, Solid, Transform, SubD, Art, Builder, Tools, Gems, Setting, Cutters, Render), 265 lệnh, mỗi lệnh có option Matrix + trạng thái verified/auto/pending + ref trang + token OM9 hiện tại. Luật: option chỉ inline trong prompt, mode/measure hiện tại là chữ prompt, option bước sau ẩn tới khi thao tác xảy ra, mode words giữ chữ trơn còn flag/giá trị giữ `Name=Value`, Cancel là Esc, ẩn token không bỏ đường gõ tay; nguồn hành vi là các extract Matrix trong `OM9_Milestones/**/L3-*/reference/text`, kèm workflow lập bảng stage trước khi sửa và chính sách không tự đè contract cục bộ đã duyệt. Index/diff đi kèm: [matrix-ref-command-options](validation/matrix-ref-command-options-2026-11-02.md), [matrix-ref-option-diff](validation/matrix-ref-option-diff-2026-11-02.md). Bản nguồn và bản cài `~/.codex/skills/openmatrix9-ui` đã đồng bộ, hash khớp; cập nhật skill này không thay đổi code hay gate M01-UI.
 
-Tất cả 8 skill nguồn và agents/openai.yaml dùng milestone specs và UI Matrix9; cả 8 skill được sync sang bản cài Codex để các liên kết chuyển giai đoạn hoạt động. Không fallback v1. Xem [quy tắc target chung](../skills/openmatrix9-workflow/references/milestones-target.md). Launcher/Box/Sphere và progress synchronization đã hợp nhất từ bản cài mới hơn, không làm mất nghiệp vụ đã duyệt.
+Trong đợt chuyển sang milestone specs tháng 10, bộ skill có 8 mục. Đợt đó đã hợp nhất các quy tắc Launcher, Box, Sphere và ghi tiến độ từ bản cài mới hơn. [Quy tắc target chung](../skills/openmatrix9-workflow/references/milestones-target.md).

@@ -293,3 +293,49 @@ fn every_row_command_resolves_from_the_typed_line_and_needs_a_gem() {
         assert!(format!("{error:?}").contains("cutter gems"), "{feature}");
     }
 }
+
+
+#[test]
+fn row_cutters_support_extended_options_empty_pick_and_reset() {
+    use om9_core::cutters::{channel::ChannelEnd, microprong::MicroProngMode};
+
+    let mut empty = Controller::new(
+        Document::new("empty row"),
+        om9_core::budget::Limits::default(),
+    )
+    .unwrap();
+    empty.submit("gvChannelBuilder").unwrap();
+    assert!(empty.row_cutter_needs_pick());
+    empty.cancel();
+
+    let (mut c, gems) = row_controller(3);
+    c.select_objects(&gems).unwrap();
+    c.submit("gvChannelBuilder").unwrap();
+    c.submit("CapA=Sharp").unwrap();
+    c.submit("CapB=Flat").unwrap();
+    c.submit("ZOffset=0.2").unwrap();
+    c.submit("ExtensionA=0.3").unwrap();
+    c.submit("ExtTypeA=Arc").unwrap();
+    c.submit("TweakCorners=Yes").unwrap();
+    assert_eq!(c.row_cutter_session().unwrap().channel.start, ChannelEnd::Sharp);
+    assert_eq!(c.row_cutter_session().unwrap().channel.end, ChannelEnd::Flat);
+    c.submit("Reset").unwrap();
+    assert_eq!(c.row_cutter_session().unwrap().channel.z_offset_mm, 0.0);
+    c.cancel();
+
+    c.select_objects(&gems).unwrap();
+    c.submit("gvMicroProngCutter").unwrap();
+    c.submit("Mode=Standard").unwrap();
+    c.submit("Drop=0.6").unwrap();
+    assert_eq!(c.row_cutter_session().unwrap().microprong.mode, MicroProngMode::Standard);
+    c.cancel();
+
+    c.select_objects(&gems).unwrap();
+    c.submit("gvBrightCutChannel").unwrap();
+    c.submit("Outside=0.3").unwrap();
+    c.submit("Spacing=0.2").unwrap();
+    c.submit("Taper=0.15").unwrap();
+    c.submit("FlipAB=Yes").unwrap();
+    assert!(c.row_cutter_session().unwrap().bright.flip);
+    c.cancel();
+}

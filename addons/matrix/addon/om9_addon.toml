@@ -7544,7 +7544,7 @@ label = "Bezel Builder"
 handler = "om9_addon_session"
 interactive = true
 builder = true
-aliases = ["gvBezelBuilder", "Bezel"]
+aliases = ["gvBezelBuilder", "Bezel", "gvBezel"]
 summary = "Tạo ổ bezel (vành ôm) quanh mỗi viên đá."
 steps = ["Chọn đá.", "Chọn Bezel Builder, chỉnh các thông số.", "Enter để tạo."]
 options = ["Thickness: dày vành ở gờ đá (mm).", "BaseThickness: dày vành ở đáy.", "Lip: vành cao hơn gờ đá.", "Height: sâu dưới gờ (0 = tự theo đáy đá).", "Seat: cỡ bậc đỡ đá, % gờ.", "Angle: nghiêng thành vành.", "Placement: nâng/hạ cả vành."]
@@ -7898,15 +7898,15 @@ commands = ["BuilderChannelBorderCurve"]
 
 [[commands]]
 id = "ClayooCreationClayooBezel"
-label = "SubD Bezel"
+label = "Clayoo Bezel"
 handler = "om9_addon_session"
 interactive = true
 builder = true
 mesh_data = true
-aliases = ["ClayooBezel", "SubDBezel"]
+aliases = ["ClayooBezel", "SubDBezel", "ClayBezel"]
 summary = "Tạo bezel mềm (thành bo tròn) quanh đá; tự cắt phần chạm finger rail nếu chọn rail."
 steps = ["Chọn đá (và finger rail nếu muốn cắt).", "Chỉnh cao, dày trên/dưới, góc, vị trí.", "Enter."]
-options = ["Boolean: cắt theo finger rail."]
+options = ["SeatLength, SeatAngle: kéo chung đĩa ở đầu bệ hoặc nhập chiều dài (mm) và góc (độ).", "DomeHeight: nâng đỉnh bo bằng mũi tên đỏ hoặc nhập chiều cao (mm).", "Giá trị khởi tạo SeatLength và DomeHeight trong bảng dưới ứng với đường chéo đường bao đá 3 mm.", "Boolean: cắt theo finger rail."]
 
 [[commands]]
 id = "BuilderPullToRail"
@@ -8042,6 +8042,37 @@ default = 0.3
 min = 0.0
 max = 3.0
 step = 0.02
+commands = ["ClayooCreationClayooBezel"]
+
+[[settings]]
+key = "sdb_seat_length"
+type = "length"
+option = "SeatLength"
+label = "Chiều dài bệ đỡ đá"
+default = 0.4
+min = 0
+step = 0.01
+commands = ["ClayooCreationClayooBezel"]
+
+[[settings]]
+key = "sdb_seat_angle"
+type = "angle"
+option = "SeatAngle"
+label = "Góc bệ đỡ tính từ phương ngang"
+default = 45
+min = -360
+max = 360
+step = 1.0
+commands = ["ClayooCreationClayooBezel"]
+
+[[settings]]
+key = "sdb_dome_height"
+type = "length"
+option = "DomeHeight"
+label = "Chiều cao mép bo"
+default = 0.25
+min = 0
+step = 0.01
 commands = ["ClayooCreationClayooBezel"]
 
 [[settings]]
@@ -8247,11 +8278,38 @@ default = "bead"
 commands = ["BuilderBeadOnSurface"]
 
 [[settings]]
+key = "bos_curve"
+type = "bool"
+option = "Curve"
+label = "Theo đường trên mặt"
+default = false
+commands = ["BuilderBeadOnSurface"]
+
+[[settings]]
 key = "bos_copy"
 type = "bool"
 option = "Copy"
 label = "Đặt liên tục"
 default = true
+commands = ["BuilderBeadOnSurface"]
+
+[[settings]]
+key = "bos_angle"
+type = "angle"
+option = "ObjectAngle"
+label = "Góc xoay vật thể"
+default = 0.0
+min = -180.0
+max = 180.0
+step = 5.0
+commands = ["BuilderBeadOnSurface"]
+
+[[settings]]
+key = "bos_flip"
+type = "bool"
+option = "Flip"
+label = "Đảo hướng vật thể"
+default = false
 commands = ["BuilderBeadOnSurface"]
 
 [[settings]]

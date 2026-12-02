@@ -19,7 +19,7 @@ def smoke(app, addon_tool, system_addons):
         environment["PATH"] = os.pathsep.join(map(str, [system / "System32", system]))
     else:
         environment["PATH"] = "/usr/bin:/bin"
-    catalog = Path(__file__).resolve().parents[2] / "Resources/menu/MainMenu.ini"
+    catalog = Path(__file__).resolve().parents[2] / "Resources/menu/layout.json"
     with tempfile.TemporaryDirectory(prefix="OM9 bundle smoke ") as temporary:
         workspace = Path(temporary)
         environment["OM9_CONFIG_DIR"] = str(workspace / "config")

@@ -12,9 +12,9 @@
 //! whole girdle for every gem shape.
 use crate::{
     Error, Result,
-    geometry::Mesh,
+    geometry::{Mesh, Point3},
     settings::{
-        MAX_INSTANCES, Station, inspect_solid,
+        MAX_INSTANCES, Station, add, dot, finite, inspect_solid, mul, outward,
         head::{GemGirdle, Profile, ProfileKind, profile_section},
         sub, unit,
     },
@@ -307,6 +307,103 @@ pub fn build(girdle: &GemGirdle, params: &BezelParams) -> Result<BezelSetting> {
     })
 }
 
+/// Trim an unnotched bezel ring cleanly against a circular document Ring Rail cylinder
+/// (`rail_center`, `rail_axis`, `rail_radius_mm`). Returns `Ok(Some((mesh, volume_mm3)))`
+/// when the cylinder actually removes metal from the bezel bottom; `Ok(None)` when they do
+/// not intersect or the bezel is entirely inside the bore.
+pub fn trim_to_finger_rail(
+    girdle: &GemGirdle,
+    params: &BezelParams,
+    rail_center: Point3,
+    rail_axis: Point3,
+    rail_radius_mm: f64,
+) -> Result<Option<(Mesh, f64)>> {
+    girdle.validate()?;
+    params.validate()?;
+    finite(rail_center)?;
+    let axis = unit(rail_axis)?;
+    if !rail_radius_mm.is_finite() || rail_radius_mm <= 0.0 {
+        return Err(Error::Invalid("finger rail radius"));
+    }
+    let plain_section = section_plain(girdle, params)?;
+    let stations = girdle.ring_stations(BEZEL_STATIONS, 0.0)?;
+    let plain_mesh = crate::settings::sweep_section(&stations, &plain_section, true)?;
+    let plain_vol = inspect_solid(&plain_mesh)?.volume_mm3;
+
+    let z_top = plain_section
+        .iter()
+        .map(|p| p.1)
+        .fold(f64::NEG_INFINITY, f64::max);
+    let z_bot = plain_section
+        .iter()
+        .map(|p| p.1)
+        .fold(f64::INFINITY, f64::min);
+    let span = z_top - z_bot;
+    if !span.is_finite() || span <= 1.0e-6 {
+        return Ok(None);
+    }
+
+    let perp = |v: Point3| sub(v, mul(axis, dot(v, axis)));
+    let ring = plain_section.len();
+    let mut vertices: Vec<Point3> = Vec::with_capacity(stations.len() * ring);
+    let mut touched = false;
+    for st in &stations {
+        let b = perp(st.y);
+        let bb = dot(b, b);
+        for &(r, z) in &plain_section {
+            let base_p = add(st.origin, mul(st.x, r));
+            let a = perp(sub(base_p, rail_center));
+            let ab = dot(a, b);
+            let cc = dot(a, a) - rail_radius_mm * rail_radius_mm;
+            let f_bot = bb * z_bot * z_bot + 2.0 * ab * z_bot + cc;
+            let f_top = bb * z_top * z_top + 2.0 * ab * z_top + cc;
+            let z_new = if bb > 1.0e-12 && f_bot < -1.0e-9 && f_top > 1.0e-9 {
+                let disc = (ab * ab - bb * cc).max(0.0).sqrt();
+                let z_cut = ((-ab + disc) / bb).clamp(z_bot, z_top - 0.1 * span);
+                if z_cut > z_bot + 1.0e-6 {
+                    touched = true;
+                    z_cut + ((z - z_bot) / span) * (z_top - z_cut)
+                } else {
+                    z
+                }
+            } else {
+                z
+            };
+            vertices.push(add(base_p, mul(st.y, z_new)));
+        }
+    }
+    if !touched {
+        return Ok(None);
+    }
+
+    let n_st = stations.len();
+    let mut faces: Vec<Vec<u32>> = Vec::with_capacity(n_st * ring);
+    for s in 0..n_st {
+        let next_s = (s + 1) % n_st;
+        for k in 0..ring {
+            let next_k = (k + 1) % ring;
+            faces.push(vec![
+                (s * ring + k) as u32,
+                (s * ring + next_k) as u32,
+                (next_s * ring + next_k) as u32,
+                (next_s * ring + k) as u32,
+            ]);
+        }
+    }
+    let mesh = outward(Mesh {
+        vertices,
+        faces,
+        normals: Vec::new(),
+        colors: Vec::new(),
+        corner_uvs: Vec::new(),
+    });
+    let report = inspect_solid(&mesh)?;
+    if !report.closed || report.volume_mm3 >= plain_vol - 1.0e-6 {
+        return Ok(None);
+    }
+    Ok(Some((mesh, report.volume_mm3)))
+}
+
 /// The closed finger rail ring the boolean subtracts: a rail profile riding the top outer edge.
 pub fn finger_rail(girdle: &GemGirdle, params: &BezelParams) -> Result<Mesh> {
     params.validate()?;
@@ -382,7 +479,7 @@ fn notch_for_finger_rail(points: &[(f64, f64)], params: &BezelParams) -> Result<
         points.reverse();
         index = corner(&points).ok_or(Error::Invalid("bezel boolean corner"))?;
     }
-    let size = rail.size_mm.min(edge - 1.0e-6);
+    let size = rail.size_mm.min(edge - 0.02_f64.min(edge * 0.5));
     let r0 = edge - size;
     if r0 <= 1.0e-6 {
         return Err(Error::Invalid("finger rail placement"));
@@ -412,8 +509,20 @@ fn notch_for_finger_rail(points: &[(f64, f64)], params: &BezelParams) -> Result<
         }
     }
     let next = (low + 1) % n;
-    let (ar, az) = points[low];
-    let (br, bz) = points[next];
+    let (mut ar, mut az) = points[low];
+    let (mut br, mut bz) = points[next];
+    let mut after_next = next;
+    // If `low -> next` is a horizontal step above `z0`, advance onto the descending wall.
+    for _ in 0..n {
+        if (az - bz).abs() <= 1.0e-9 && bz >= z0 - 1.0e-9 {
+            low = after_next;
+            after_next = (low + 1) % n;
+            (ar, az) = points[low];
+            (br, bz) = points[after_next];
+        } else {
+            break;
+        }
+    }
     let span = az - bz;
     if span <= 1.0e-9 {
         return Err(Error::Invalid("bezel boolean corner"));
@@ -429,7 +538,7 @@ fn notch_for_finger_rail(points: &[(f64, f64)], params: &BezelParams) -> Result<
     out.push((r0, top));
     out.push((r0, z0));
     out.push((outer, z0));
-    let mut cursor = next;
+    let mut cursor = after_next;
     while cursor != top_side {
         out.push(points[cursor]);
         cursor = (cursor + 1) % n;
@@ -445,6 +554,13 @@ pub fn section_plain(girdle: &GemGirdle, params: &BezelParams) -> Result<Vec<(f6
     let base = params.effective_base_mm();
     let seat = params.seat_length_mm.clamp(0.0, base * 0.5);
     let place = params.placement_mm;
+    let profile_key = params.edge_profile.trim().to_ascii_lowercase();
+    let seat_tilt = if params.seat_depth_mm > 1.0e-9 && params.seat_angle_deg > 1.0e-9 {
+        (seat + params.seat_depth_mm * params.seat_angle_deg.to_radians().tan() * 0.25)
+            .clamp(seat, base * 0.49)
+    } else {
+        seat
+    };
     let mut points: Vec<(f64, f64)> = match &params.section_points {
         // A profile section is half-width (`0..=0.5` radial, `0..=1` axial) like the library,
         // so it scales to the full top thickness.
@@ -453,47 +569,115 @@ pub fn section_plain(girdle: &GemGirdle, params: &BezelParams) -> Result<Vec<(f6
             .map(|(r, z)| (r * 2.0 * top, place - height + z * height))
             .collect(),
         _ => match params.mode {
-        BezelMode::Bezel => {
-            let mut points = vec![(0.0, place), (top - params.chamfer_x_mm * params.scale, place)];
-            if params.chamfer_x_mm > 1.0e-9 || params.chamfer_z_mm > 1.0e-9 {
-                points.push((
-                    top,
-                    place - params.chamfer_z_mm * params.scale,
-                ));
-            } else {
-                points.push((top, place));
+            BezelMode::Bezel => {
+                let slope = params.angle_deg.to_radians().tan();
+                let mut points = Vec::with_capacity(12);
+                match profile_key.as_str() {
+                    "round" => {
+                        let drop_h = (height * 0.35).min(top * 0.65);
+                        let bulge = params.dome_mm * params.scale;
+                        points.push((0.0, place));
+                        points.push((top * 0.45, place));
+                        points.push((top * 0.78, place - drop_h * 0.30));
+                        points.push((top * 0.96, place - drop_h * 0.68));
+                        points.push((top + bulge * 0.35, place - drop_h));
+                        if bulge > 1.0e-9 {
+                            points.push((top + bulge, place - height * 0.55));
+                        }
+                    }
+                    "step" => {
+                        let step_z = place - height * 0.42;
+                        points.push((0.0, place));
+                        points.push((top * 0.62, place));
+                        points.push((top * 0.62, step_z));
+                        points.push((top, step_z));
+                        if params.dome_mm > 1.0e-9 {
+                            points.push((top + params.dome_mm * params.scale, place - height * 0.70));
+                        }
+                    }
+                    "knife" => {
+                        points.push((0.0, place));
+                        points.push((top * 0.35, place));
+                        points.push((top + params.dome_mm * params.scale, place - height * 0.48));
+                        points.push((top * 0.92, place - height * 0.75));
+                    }
+                    _ => {
+                        points.push((0.0, place));
+                        points.push((top - params.chamfer_x_mm * params.scale, place));
+                        if params.chamfer_x_mm > 1.0e-9 || params.chamfer_z_mm > 1.0e-9 {
+                            points.push((top, place - params.chamfer_z_mm * params.scale));
+                        } else {
+                            points.push((top, place));
+                        }
+                        if params.dome_mm > 1.0e-9 {
+                            let d = params.dome_mm * params.scale;
+                            points.push((top + d * 0.70, place - height * 0.30));
+                            points.push((top + d, place - height * 0.50));
+                            points.push((top + d * 0.70, place - height * 0.70));
+                        }
+                    }
+                }
+                points.push((base + slope * height, place - height));
+                points.push((seat, place - height));
+                if (seat_tilt - seat).abs() > 1.0e-9 {
+                    points.push((seat_tilt, place - height + params.seat_depth_mm * 0.5));
+                }
+                points.push((0.0, place - height + params.seat_depth_mm));
+                points
             }
-            let slope = params.angle_deg.to_radians().tan();
-            if params.dome_mm > 1.0e-9 {
-                points.push((top + params.dome_mm * params.scale, place - height * 0.5));
+            BezelMode::UnderBezel => {
+                let shift = -girdle.girdle_bottom_mm;
+                let mut points = vec![(0.0, shift + place), (top, shift + place)];
+                if params.dome_mm > 1.0e-9 {
+                    let d = params.dome_mm * params.scale;
+                    points.push((top + d * 0.75, shift + place - height * 0.32));
+                    points.push((top + d, shift + place - height * 0.52));
+                    points.push((top + d * 0.75, shift + place - height * 0.72));
+                }
+                points.push((base, shift - height + place));
+                points.push((seat, shift - height + place));
+                if (seat_tilt - seat).abs() > 1.0e-9 {
+                    points.push((seat_tilt, shift - height + params.seat_depth_mm * 0.5 + place));
+                }
+                points.push((0.0, shift - height + params.seat_depth_mm + place));
+                points
             }
-            points.push((base + slope * height, place - height));
-            points.push((seat, place - height));
-            points.push((0.0, place - height + params.seat_depth_mm));
-            points
-        }
-        BezelMode::UnderBezel => {
-            let shift = -girdle.girdle_bottom_mm;
-            vec![
-                (0.0, shift + place),
-                (top, shift + place),
-                (base, shift - height + place),
-                (seat, shift - height + place),
-                (0.0, shift - height + params.seat_depth_mm + place),
-            ]
-        }
-        BezelMode::GalleryRail => {
-            // A rail band below the girdle: radial ring from the outline to `top`.
-            let rail = base.max(MIN_BEZEL_THICKNESS_MM);
-            let shift = -girdle.girdle_bottom_mm - height + place;
-            vec![
-                (0.0, shift),
-                (top, shift),
-                (top, shift + rail),
-                (0.0, shift + rail),
-            ]
-        }
-    },
+            BezelMode::GalleryRail => {
+                // A rail band below the girdle: radial ring shaped by edge/rail profile.
+                let rail = base.max(MIN_BEZEL_THICKNESS_MM);
+                let shift = -girdle.girdle_bottom_mm - height + place;
+                match profile_key.as_str() {
+                    "round" => vec![
+                        (0.0, shift),
+                        (top * 0.70, shift),
+                        (top, shift + rail * 0.5),
+                        (top * 0.70, shift + rail),
+                        (0.0, shift + rail),
+                    ],
+                    "step" => vec![
+                        (0.0, shift),
+                        (top, shift),
+                        (top, shift + rail * 0.55),
+                        (top * 0.65, shift + rail * 0.55),
+                        (top * 0.65, shift + rail),
+                        (0.0, shift + rail),
+                    ],
+                    "knife" => vec![
+                        (0.0, shift),
+                        (top * 0.65, shift + rail * 0.20),
+                        (top, shift + rail * 0.50),
+                        (top * 0.55, shift + rail),
+                        (0.0, shift + rail),
+                    ],
+                    _ => vec![
+                        (0.0, shift),
+                        (top, shift),
+                        (top, shift + rail),
+                        (0.0, shift + rail),
+                    ],
+                }
+            }
+        },
     };
     if params.shear_rails && params.angle_deg.abs() > 1.0e-9 {
         let shear = params.angle_deg.to_radians().tan();
@@ -607,24 +791,23 @@ impl ScallopSetting {
 pub fn build_scallop(girdle: &GemGirdle, params: &ScallopParams) -> Result<ScallopSetting> {
     girdle.validate()?;
     params.validate()?;
+    let profile = profile_section(
+        ProfileKind::Edge,
+        &params.profile,
+        params.section_points.as_deref(),
+    )?;
     if let Some(dims) = &params.dims {
-        // Dimensional Bezel Cutter Builder (`OM9-L3-04-16-004`): the same command, the block
-        // parameter contract instead of the swept edge profile.
-        let set = crate::cutters::bezel::build(girdle, dims)?;
+        // Dimensional Bezel Cutter Builder (`OM9-L3-04-16-004`): uses the shared Edge Profile.
+        let set = crate::cutters::bezel::build_with_profile(girdle, dims, Some(&profile.points))?;
         return Ok(ScallopSetting {
             gem_id: girdle.gem_id.clone(),
-            profile: format!("Bezel Cutter {}", dims.position.label()),
+            profile: format!("Bezel Cutter {} ({})", dims.position.label(), profile.name),
             offset_mm: dims.y_offset_mm,
             cutters: set.cutters,
             volumes_mm3: set.volumes_mm3,
             total_volume_mm3: set.total_volume_mm3,
         });
     }
-    let profile = profile_section(
-        ProfileKind::Edge,
-        &params.profile,
-        params.section_points.as_deref(),
-    )?;
     let count = params.count as usize;
     let mut cutters = Vec::with_capacity(count);
     let mut volumes = Vec::with_capacity(count);
@@ -838,5 +1021,29 @@ mod tests {
         let shallow = clearance(&girdle, 0.1);
         assert!(deep > shallow);
         assert!(deep > 0.5);
+    }
+
+    #[test]
+    fn phase1_bezel_profiles_seat_angle_and_under_dome_shape_section() {
+        let girdle = round_gem();
+        let chamfer = build(&girdle, &BezelParams::default()).expect("chamfer");
+        for profile in ["Round", "Step", "Knife"] {
+            let mut p = BezelParams::default();
+            p.edge_profile = profile.to_owned();
+            p.seat_angle_deg = 45.0;
+            let built = build(&girdle, &p).expect(profile);
+            assert!(inspect_solid(&built.mesh).expect("closed").volume_mm3 > 0.0);
+            assert!((built.volume_mm3 - chamfer.volume_mm3).abs() > 1.0e-4);
+
+            let mut gr = BezelParams::mode(BezelMode::GalleryRail);
+            gr.edge_profile = profile.to_owned();
+            let gr_built = build(&girdle, &gr).expect("gallery rail");
+            assert!(inspect_solid(&gr_built.mesh).expect("closed").volume_mm3 > 0.0);
+        }
+        let mut under = BezelParams::mode(BezelMode::UnderBezel);
+        let plain_under = build(&girdle, &under).expect("plain under");
+        under.dome_mm = 0.25;
+        let domed_under = build(&girdle, &under).expect("domed under");
+        assert!(domed_under.volume_mm3 > plain_under.volume_mm3);
     }
 }

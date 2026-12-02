@@ -305,3 +305,72 @@ fn cancel_discards_the_preview_without_touching_the_document() {
     assert_eq!(controller.document().entities.len(), before);
     assert!(labels(&controller, "Prong").is_empty());
 }
+
+#[test]
+fn phase1_head_new_cli_options_and_reset_work() {
+    let (mut controller, _gem) = gem_controller(6.0);
+    controller
+        .dispatch(HEAD_BUILDER, InvocationOrigin::Menu)
+        .expect("head builder");
+    controller.submit("Drop=0.65").expect("drop");
+    controller.submit("HeadAngleX=18").expect("headanglex");
+    controller.submit("TopAngle=65").expect("topangle");
+    controller.submit("Dome=50").expect("dome ratio");
+    controller.submit("Shear=Off").expect("shear off");
+    let HeadDraft::Head { feature, .. } = &staged(&controller).draft else {
+        panic!("head draft");
+    };
+    assert!((feature.params.head_drop_mm - 0.65).abs() < 1.0e-9);
+    assert!((feature.params.head_angle_x_deg - 18.0).abs() < 1.0e-9);
+    assert!((feature.params.top_angle_deg - 65.0).abs() < 1.0e-9);
+    assert_eq!(feature.params.dome_ratio, Some(0.5));
+    assert!(!feature.params.shear_rails);
+
+    controller.submit("Reset").expect("reset");
+    let HeadDraft::Head { feature, .. } = &staged(&controller).draft else {
+        panic!("head draft");
+    };
+    assert_eq!(feature.params, om9_core::settings::head::HeadParams::default());
+    controller.submit("Enter").expect("commit");
+    assert_eq!(labels(&controller, "Prong").len(), 4);
+}
+
+#[test]
+fn phase1_bezel_profiles_seat_angle_reset_and_document_ring_rail_boolean() {
+    let mut doc = Document::new("bezel_ring_rail");
+    let rail = om9_core::model::Entity::new(
+        "Ring Rail",
+        Geometry::Curve(om9_core::geometry::Curve::Circle {
+            center: [0.0, 0.0, 0.0],
+            x: [1.0, 0.0, 0.0],
+            y: [0.0, 0.0, 1.0],
+            radius: 8.5,
+            domain: [0.0, 1.0],
+            angle_domain: None,
+        }),
+        doc.current_layer,
+    );
+    doc.entities.insert(rail.id, rail);
+    let mut gem = gem_entity("Gem", &GemSpec::round(6.0, 3.72).unwrap(), doc.current_layer).unwrap();
+    place(&mut gem, [0.0, 0.0, 8.8]);
+    let gem_id = gem.id;
+    doc.entities.insert(gem_id, gem);
+
+    let mut controller = Controller::new(doc, Default::default()).expect("controller");
+    controller.select_objects(&[gem_id]).unwrap();
+    controller.dispatch(BEZEL_BUILDER, InvocationOrigin::Menu).unwrap();
+    controller.submit("Profile=Round").unwrap();
+    controller.submit("SeatAngle=35").unwrap();
+    let HeadDraft::Bezel { params, .. } = &staged(&controller).draft else {
+        panic!("bezel");
+    };
+    assert_eq!(params.edge_profile, "Round");
+    assert!((params.seat_angle_deg - 35.0).abs() < 1.0e-9);
+    controller.submit("Reset").unwrap();
+    controller.submit("Profile=Round").unwrap();
+    controller.submit("Enter").unwrap();
+
+    // Document ring rail intersects bezel bottom, so CSG subtracts it without synthetic "Finger Rail".
+    assert_eq!(labels(&controller, "Bezel").len(), 1);
+    assert!(labels(&controller, "Finger Rail").is_empty());
+}

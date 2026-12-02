@@ -5,6 +5,7 @@ bindings. Only Curve bindings are changed; no reference images are removed.
 The generator needs Python's standard library only.
 """
 import argparse
+from menu_layout import menu_commands
 import configparser
 import hashlib
 import html
@@ -283,15 +284,8 @@ def write_asset(output_root, key, tooltip=None):
 
 
 def curve_keys(resources):
-    menu = configparser.ConfigParser(interpolation=None)
-    menu.optionxform = str
-    menu.read(Path(resources) / 'menu/MainMenu.ini', encoding='utf-8')
-    groups = [s for s in menu.values() if s.get('Name') == 'Curve']
-    if len(groups) != 1:
-        raise ValueError('Expected exactly one Curve menu')
-    group = groups[0]
-    keys = [value for name, value in group.items() if re.fullmatch(r'Icon\d+', name)]
-    if len(keys) != int(group['IconCount']) or set(keys) != set(CURVE_ICONS):
+    keys = menu_commands(resources, 'Curve')
+    if len(keys) != len(set(keys)) or set(keys) != set(CURVE_ICONS):
         raise ValueError('Curve menu and authored icon catalog disagree')
     return keys
 

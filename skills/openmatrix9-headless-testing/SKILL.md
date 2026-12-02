@@ -5,6 +5,8 @@ description: Design, run, or assess precise headless tests for OpenMatrix9 egui 
 
 # OpenMatrix9 headless testing
 
+Áp dụng [nguyên tắc làm việc của bộ skill OpenMatrix9](../openmatrix9-workflow/references/nguyen-tac-lam-viec.md).
+
 Use for OM9 testing without opening its desktop window. Start with `openmatrix9-workflow` and `openmatrix9-build-validation`, root AGENTS.md, the relevant milestone/contract and current code. Select tests for the requested behavior, not a generic full suite. For a CAD-command check, follow the user's 2026-11-16 per-command source/viewport contract, including filling missing implementation in that command's scope. An explicit test-only/read-only request remains limited to testing and reporting gaps; do not change unrelated business rules.
 
 ## Choose independent evidence

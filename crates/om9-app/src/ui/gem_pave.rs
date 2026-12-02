@@ -244,7 +244,7 @@ impl MatrixApp {
                     if let Ok(delta) = self.controller.gem_springs_preview_delta(*id, gem) {
                         for object in scene.objects.iter().filter(|object| object.root == *id) {
                             if let Ok(transform) = delta.compose(object.transform) {
-                                super::gem::draw_pattern_occurrence(&painter, object, transform, &project, color);
+                                super::gem::draw_pattern_occurrence(&painter, scene, object, transform, &project, color);
                             }
                         }
                     }
@@ -259,7 +259,7 @@ impl MatrixApp {
                         && let Ok(delta) = placement.compose(inverse) {
                         for object in scene.objects.iter().filter(|object| object.root == stamp.object) {
                             if let Ok(transform) = delta.compose(object.transform) {
-                                super::gem::draw_pattern_occurrence(&painter, object, transform, &project, color);
+                                super::gem::draw_pattern_occurrence(&painter, scene, object, transform, &project, color);
                             }
                         }
                     }
@@ -270,7 +270,7 @@ impl MatrixApp {
                         && let Ok(delta) = placement.compose(inverse) {
                         for object in scene.objects.iter().filter(|object| object.root == stamp.object) {
                             if let Ok(transform) = delta.compose(object.transform) {
-                                super::gem::draw_pattern_occurrence(&painter, object, transform, &project, color);
+                                super::gem::draw_pattern_occurrence(&painter, scene, object, transform, &project, color);
                             }
                         }
                     }
@@ -342,6 +342,9 @@ impl MatrixApp {
             }
         }
     }
+
+    #[cfg(feature = "test-fixtures")]
+    pub fn test_gem_pave_panel_ui(&mut self, ui: &mut egui::Ui) { self.gem_pave_panel_ui(ui); }
 
     pub(super) fn gem_pave_panel_ui(&mut self, ui: &mut egui::Ui) {
         let Some(session) = self.controller.gem_pave_session().cloned() else {
@@ -887,20 +890,48 @@ fn manual_stone_ui(
     ui.separator();
     ui.horizontal(|ui| {
         ui.strong("Gem Sizes");
-        if ui.small_button("+ Add size").clicked() {
-            let next = manual_sizes
-                .last()
-                .map(|e| (e.size_mm - 0.2).max(0.6))
-                .unwrap_or(1.5);
-            manual_sizes.push(crate::session::gem_pave::ManualPaveSizeEntry {
-                size_mm: next,
-                quantity: Some(6),
+        let button = ui.button("Add Gems");
+        #[cfg(any(test, feature = "test-fixtures"))]
+        ui.ctx().data_mut(|data| data.insert_temp(egui::Id::new("pave-add-gems-hit"), button.rect));
+        super::theme::menu(&button)
+            .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
+            .show(|ui| {
+                use om9_core::gem::{GemCut, GemShape};
+                let Some(asset) = crate::session::gem::gem_library().asset(GemShape::Round, GemCut::Diamond) else { return; };
+                ui.set_width(224.0);
+                super::theme::readable_tool_style(ui);
+                let id = ui.id().with("manual-pave-size-page");
+                let mut page = ui.data(|d| d.get_temp::<usize>(id)).unwrap_or(1);
+                ui.horizontal(|ui| {
+                    ui.strong("Gem Loader · Round");
+                    for tab in 1..=asset.size_page_count() {
+                        ui.selectable_value(&mut page, tab, tab.to_string());
+                    }
+                    if ui.button("×").on_hover_text("Close Gem Loader").clicked() { ui.close(); }
+                });
+                ui.data_mut(|d| d.insert_temp(id, page));
+                let selected = manual_sizes.last().and_then(|entry| asset.sizes.iter()
+                    .find(|size| (size.length_mm - entry.size_mm).abs() < 1.0e-8));
+                let dims = selected.map_or([0.; 3], |s| [s.length_mm, s.width_mm, s.depth_mm]);
+                let (pick, _) = super::gem::catalog_size_dial(ui, asset, page, false, dims,
+                    selected.and_then(|size| asset.spec_for(size).ok()), false, "Diamond");
+                if let Some(index) = pick {
+                    let size_mm = asset.sizes[index].length_mm;
+                    if manual_sizes.len() == 1 && manual_sizes[0].quantity.is_none() && quantity.is_none() {
+                        manual_sizes.clear();
+                    }
+                    let insert = manual_sizes.iter().position(|entry| entry.quantity.is_none()).unwrap_or(manual_sizes.len());
+                    manual_sizes.insert(insert, crate::session::gem_pave::ManualPaveSizeEntry { size_mm, quantity: Some(1) });
+                    if manual_sizes.iter().all(|e| e.quantity.is_some()) {
+                        *quantity = Some(manual_sizes.iter().filter_map(|e| e.quantity).sum());
+                    }
+                    dirty = true;
+                }
             });
-            dirty = true;
-        }
     });
     let mut remove_idx = None;
     let total_entries = manual_sizes.len();
+    let mut quantities_changed = false;
     for (idx, entry) in manual_sizes.iter_mut().enumerate() {
         ui.horizontal(|ui| {
             ui.small(format!("#{}", idx + 1));
@@ -930,9 +961,7 @@ fn manual_stone_ui(
                 .changed()
             {
                 entry.quantity = (qty > 0).then_some(qty);
-                if total_entries == 1 {
-                    *quantity = entry.quantity;
-                }
+                quantities_changed = true;
                 dirty = true;
             }
             if total_entries > 1 && ui.small_button("×").clicked() {
@@ -942,7 +971,11 @@ fn manual_stone_ui(
     }
     if let Some(idx) = remove_idx {
         manual_sizes.remove(idx);
+        quantities_changed = true;
         dirty = true;
+    }
+    if quantities_changed {
+        *quantity = manual_sizes.iter().map(|entry| entry.quantity).sum();
     }
     ui.horizontal(|ui| {
         let mut count = quantity.unwrap_or(0);

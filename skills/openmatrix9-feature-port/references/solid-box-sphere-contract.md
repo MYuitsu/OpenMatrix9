@@ -6,12 +6,12 @@
 
 Trong checkout đang làm việc, tra exact ID qua workflow router. Nền tảng document/BRep/tessellation theo M01 L2-01-03/01-05/01-06; đọc exact feature trong milestone sở hữu. Phân biệt supported slice với hợp đồng mục tiêu và tài liệu code mẫu.
 
-- Box: `specs/04-solid/om9-solid-012-box.md`.
-- Sphere: `specs/04-solid/om9-solid-014-sphere.md`.
+- Box, binding menu M03 và định danh lệnh dùng `feature OM9-L3-03-18-012`.
+- Sphere, binding menu M03 và định danh lệnh dùng `feature OM9-L3-03-18-013`.
 - Bằng chứng: `docs/validation/2026-10-09-solid-box-sphere-options.md`, ledger `docs/openmatrix9-progress.json`; fixtures `rust/tests/solid_options.rs`, `tests/solid_options_smoke.FCMacro` cùng các test core.
 - Box hiện hành: `docs/validation/2026-10-12-box-documented-workflow.md` và `.json`; `rust/tests/box_documented_workflow.rs`, `tests/box_documented_workflow_smoke.FCMacro`. Nội dung chọn phương pháp bắt buộc của báo cáo này đã được supersede bởi correction Box mặc định theo video; xem báo cáo hiện hành dưới đây.
 
-Trước khi thay đổi hoặc tuyên bố thêm capability, đối chiếu code/spec và chạy fixture liên quan trên đúng native module. Kết quả validator/code mẫu không thay thế nghiệm thu hình học trên OM9 standalone. Những status/supported families dưới đây là scope FreeCAD lịch sử; catalog v2 vẫn not_implemented_on_standalone_om9 cho đến evidence mới.
+Dùng bản ghi M03 cho binding menu, hợp đồng BRep M01 và các mục bên dưới cho nghiệp vụ hình học. Các fixture FreeCAD ghi lại hành vi lịch sử. Đối chiếu code, fixture standalone và ledger trước khi kết luận một mode đã hoạt động.
 
 ## Box: luồng mặc định, các option và frame
 

@@ -59,6 +59,52 @@ pub const REPORTER: &str = "BuilderGemReporter";
 /// Attribute-history report of the selected stones (`OM9-L3-04-13-009`).
 pub const HISTORY: &str = "GemAttributeHistory";
 
+pub(crate) fn estimate_carats(spec: &GemSpec) -> f64 {
+    let k = match spec.shape {
+        GemShape::Emerald | GemShape::Baguette | GemShape::Princess | GemShape::Octagon => 0.0082,
+        _ => 0.0061,
+    };
+    (spec.length_mm * spec.width_mm * spec.depth_mm() * k).max(0.0)
+}
+
+const GEM_MAP_LAYOUT_PREFIX: &str = "om9.gem-map.layout.v1.";
+
+/// A paper-space snapshot stays readable after its source gems move or are removed.
+#[derive(serde::Serialize, serde::Deserialize)]
+pub(crate) struct GemMapLayout {
+    pub rows: Vec<GemMapEntry>,
+    pub estimated_carats: Vec<f64>,
+    pub outlines: Vec<Vec<[f64; 2]>>,
+    pub white_paper: bool,
+    pub aspect: f32,
+}
+
+impl GemMapLayout {
+    pub(crate) fn page_number(resource: &om9_core::resource::Resource) -> Option<u32> {
+        use om9_core::resource::ResourceKind;
+        if resource.kind != ResourceKind::OpaqueBinary { return None; }
+        resource.name.strip_prefix(GEM_MAP_LAYOUT_PREFIX)?.parse().ok().filter(|n| *n > 0)
+    }
+
+    pub(crate) fn read(resource: &om9_core::resource::Resource) -> Result<Self> {
+        let layout: Self = serde_json::from_slice(resource.payload()?)
+            .map_err(|_| Error::Invalid("gem map layout data"))?;
+        if !layout.aspect.is_finite() || layout.aspect <= 0.0 || layout.rows.is_empty() || layout.rows.len() > om9_core::gem_edits::MAX_REPORT_ROWS
+            || layout.rows.len() != layout.estimated_carats.len() || layout.rows.len() != layout.outlines.len() {
+            return Err(Error::Invalid("gem map layout rows"));
+        }
+        for (i, row) in layout.rows.iter().enumerate() {
+            if row.number != i + 1 || !row.point.iter().all(|n| n.is_finite())
+                || ![row.length_mm, row.width_mm].iter().all(|n| n.is_finite() && *n > 0.0)
+                || layout.outlines[i].len() < 3 || !layout.outlines[i].iter().flatten().all(|v| v.is_finite())
+                || !layout.estimated_carats[i].is_finite() || layout.estimated_carats[i] < 0.0 {
+                return Err(Error::Invalid("gem map layout entry"));
+            }
+        }
+        Ok(layout)
+    }
+}
+
 /// The default style store file; `OM9_GEM_STYLE_FILE` overrides it.
 const DEFAULT_STYLE_FILE: &str = "gem-styles.om9s";
 
@@ -342,6 +388,8 @@ pub struct GemEditsSession {
     /// The typed rows of an open Gem Map, for the viewport overlay.
     pub map_rows: Vec<GemMapEntry>,
     pub map_specs: Vec<GemSpec>,
+    pub(crate) map_estimated_carats: Vec<f64>,
+    pub(crate) map_outlines: Vec<Vec<[f64; 2]>>,
     /// The typed report of an open Gem Reporter.
     pub report: Option<GemReport>,
     /// Representative source shape for each displayed report row.
@@ -540,6 +588,8 @@ pub fn open(controller: &Controller, tool: GemEditsTool) -> Result<GemEditsSessi
         setting_sources: Vec::new(),
         map_rows: Vec::new(),
         map_specs: Vec::new(),
+        map_outlines: Vec::new(),
+        map_estimated_carats: Vec::new(),
         report: None,
         report_specs: Vec::new(),
         report_members: Vec::new(),
@@ -1958,6 +2008,8 @@ fn recompute_with_style_input(controller: &Controller, session: &mut GemEditsSes
         GemEditsTool::Map => {
             let mut entries = Vec::new();
             let mut specs = Vec::new();
+            let mut outlines = Vec::new();
+            let mut estimated_carats = Vec::new();
             let mut paths = Vec::new();
             let mut dimensions = Vec::new();
             let mut path_bytes = 0_u64;
@@ -1975,8 +2027,20 @@ fn recompute_with_style_input(controller: &Controller, session: &mut GemEditsSes
                     let path = source.2.clone();
                     path_bytes = path_bytes.checked_add((path.len() * std::mem::size_of::<ObjectId>()) as u64).ok_or(Error::Overflow("gem map paths"))?;
                     if path_bytes > controller.coordinator.limits().max_bytes { return Err(Error::Budget("gem map paths")); }
-                    let size = report_girdle_dimensions(&source.0, source.1)?;
+                    let scales = report_orthogonal_scales(source.1)?;
+                    let size = [source.0.spec.length_mm * scales[0], source.0.spec.width_mm * scales[1]];
+                    let carats = estimate_carats(&source.0.spec) * scales.into_iter().product::<f64>();
+                    if !carats.is_finite() || size.iter().any(|n| !n.is_finite() || *n <= 0.) {
+                        return Err(Error::Invalid("gem map occurrence size"));
+                    }
+                    estimated_carats.push(carats);
                     let point = source.1.point([0.; 3])?;
+                    let outline = om9_core::gem::girdle_outline(&source.0.spec)?.into_iter()
+                        .map(|point| source.1.point(point).map(|world| [world[0], world[1]]))
+                        .collect::<Result<Vec<_>>>()?;
+                    spec_bytes = spec_bytes.checked_add((outline.len() * std::mem::size_of::<[f64; 2]>()) as u64)
+                        .ok_or(Error::Overflow("gem map outlines"))?;
+                    outlines.push(outline);
                     let profile_points = source.0.spec.profile.as_ref().map_or(0, Vec::len);
                     let bytes = (profile_points as u64).checked_mul(std::mem::size_of::<[f64; 2]>() as u64)
                         .and_then(|value| value.checked_add(std::mem::size_of::<GemSpec>() as u64))
@@ -1999,6 +2063,8 @@ fn recompute_with_style_input(controller: &Controller, session: &mut GemEditsSes
             session.lines = rows.iter().map(map_line).collect();
             session.map_rows = rows;
             session.map_specs = specs;
+            session.map_outlines = outlines;
+            session.map_estimated_carats = estimated_carats;
         }
         GemEditsTool::Reporter => {
             let mut records = Vec::new();
@@ -4259,92 +4325,37 @@ impl Controller {
         self.refresh_gem_report(GemEditsTool::Map)
     }
 
-    /// Create a color-coded 2D Gem Map layout diagram in the document (one Undo transaction).
-    ///
-    /// Projects each mapped stone's girdle outline onto Z = 0, colored by size/shape group.
+    /// Create a numbered Gem Map page without adding objects to model space.
     pub fn gem_map_create_layout(&mut self) -> Result<usize> {
-        const PALETTE: [[u8; 4]; 8] = [
-            [70, 180, 255, 255],
-            [255, 195, 75, 255],
-            [115, 225, 145, 255],
-            [245, 120, 155, 255],
-            [190, 140, 255, 255],
-            [255, 145, 85, 255],
-            [95, 225, 225, 255],
-            [225, 225, 120, 255],
-        ];
-        let session = self
-            .gem_edits
-            .as_ref()
-            .filter(|s| s.tool == GemEditsTool::Map)
-            .ok_or(Error::Missing("gem map session"))?
-            .clone();
-        if !session.report_is_current(self.document()) {
-            return Err(Error::Stale("gem map; update first"));
-        }
-        if session.map_rows.is_empty() {
-            return Err(Error::Missing("no gems in map"));
-        }
-        let layer = self.document().current_layer;
-        self.ensure_layer_writable(layer)?;
-        let mut group_color: std::collections::BTreeMap<String, [u8; 4]> =
-            std::collections::BTreeMap::new();
-        let document = self.document;
-        let mut mutations = Vec::new();
-        for (index, row) in session.map_rows.iter().enumerate() {
-            let key = format!(
-                "{}|{}|{:.2}x{:.2}",
-                row.shape.label(), row.cut.label(), row.length_mm, row.width_mm
-            );
-            let next_idx = group_color.len();
-            let color = *group_color
-                .entry(key)
-                .or_insert_with(|| PALETTE[next_idx % PALETTE.len()]);
-            let mut pts: Vec<[f64; 3]> = if let Some(spec) = session.map_specs.get(index)
-                && let Ok(outline) = om9_core::gem::girdle_outline(spec)
-            {
-                outline
-                    .into_iter()
-                    .map(|p| [row.point[0] + p[0], row.point[1] + p[1], 0.0])
-                    .collect()
-            } else {
-                let rx = (row.length_mm * 0.5).max(0.2);
-                let ry = (row.width_mm * 0.5).max(0.2);
-                (0..24)
-                    .map(|i| {
-                        let a = std::f64::consts::TAU * i as f64 / 24.0;
-                        [
-                            row.point[0] + rx * a.cos(),
-                            row.point[1] + ry * a.sin(),
-                            0.0,
-                        ]
-                    })
-                    .collect()
-            };
-            if pts.len() < 3 {
-                continue;
-            }
-            if let Some(&first) = pts.first() {
-                pts.push(first);
-            }
-            let curve = om9_core::curve_build::polyline(&pts)?;
-            let mut entity = Entity::new(
-                format!(
-                    "Gem Map #{} · {} {:.2}x{:.2} mm",
-                    row.number, row.shape.label(), row.length_mm, row.width_mm
-                ),
-                Geometry::Curve(curve),
-                layer,
-            );
-            entity.attributes.color = Some(color);
-            mutations.push(Mutation::Insert { document, entity });
-        }
-        let created = mutations.len();
-        if created == 0 {
-            return Err(Error::Missing("gem map layout curves"));
-        }
-        self.commit_gem("Create Gem Map Layout", mutations)?;
-        Ok(created)
+        self.create_gem_map_page(true, 1.0).map(|(_, count)| count)
+    }
+
+    pub(crate) fn create_gem_map_page(&mut self, white_paper: bool, aspect: f32) -> Result<(om9_core::identity::ResourceId, usize)> {
+        use om9_core::resource::{Resource, ResourceKind};
+        let session = self.gem_edits.as_ref().filter(|s| s.tool == GemEditsTool::Map)
+            .ok_or(Error::Missing("gem map session"))?;
+        let doc = self.document();
+        if !session.report_is_current(doc) { return Err(Error::Stale("gem map; update first")); }
+        let count = session.map_rows.len();
+        if count == 0 { return Err(Error::Missing("no gems in map")); }
+        let page = doc.resources.values().filter_map(GemMapLayout::page_number).max()
+            .unwrap_or(0).checked_add(1).ok_or(Error::Overflow("gem map page number"))?;
+        let snapshot = GemMapLayout {
+            rows: session.map_rows.clone(), estimated_carats: session.map_estimated_carats.clone(),
+            outlines: session.map_outlines.clone(),
+            white_paper, aspect,
+        };
+        let bytes = serde_json::to_vec(&snapshot).map_err(|_| Error::Invalid("gem map layout data"))?;
+        let resource = Resource::from_bytes(&format!("{GEM_MAP_LAYOUT_PREFIX}{page}"),
+            ResourceKind::OpaqueBinary, &bytes, self.coordinator.limits())?;
+        let id = resource.id;
+        self.commit_gem("Create Gem Map Layout", vec![Mutation::ResourceInsert {
+            document: doc.id, expected_revision: doc.revision, resource,
+        }])?;
+        // Only a paper-space page was added. The live report still describes the model.
+        let revision = self.document().revision;
+        if let Some(session) = &mut self.gem_edits { session.report_revision = Some(revision); }
+        Ok((id, count))
     }
 
     fn refresh_gem_report(&mut self, tool: GemEditsTool) -> Result<()> {

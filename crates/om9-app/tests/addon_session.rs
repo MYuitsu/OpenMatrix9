@@ -94,6 +94,235 @@ fn host(tmp: &Path) -> Arc<Mutex<Host>> {
 }
 
 #[test]
+fn settings_menu_and_matrix_command_names_resolve_with_and_without_the_package() {
+    check_settings_menu(host);
+}
+
+#[cfg(all(feature = "occt-brep", windows))]
+#[test]
+#[ignore = "requires OM9_TEST_MATRIX_DLL pointing to the freshly built native add-on"]
+fn settings_menu_with_installed_matrix_dll() {
+    check_settings_menu(native_matrix_host);
+}
+
+#[test]
+fn settings_menu_clay_bezel_viewport_disc_and_arrow_edit_the_builder() {
+    use eframe::egui::{self, Event, Pos2};
+    use om9_scene::{camera::{Camera, Viewport}, workspace::ViewId};
+    let tmp = std::env::temp_dir().join(format!("om9-clay-vch-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let mut doc = Document::new("Clayoo handles");
+    let gem = om9_core::gem::GemRecord::new(om9_core::gem::GemSpec::oval(5., 5., 2.).unwrap()).entity(None).unwrap();
+    let gem_id = gem.id;
+    doc.entities.insert(gem_id, gem);
+    let mut app = om9_app::ui::MatrixApp::new(doc).unwrap();
+    let features = features();
+    let names: Vec<_> = features.iter().map(|(id, c)| FeatureName {id, command: c.as_deref()}).collect();
+    app.controller.attach_addons(host(&tmp), &names);
+    app.controller.select_objects(&[gem_id]).unwrap();
+    app.controller.submit("ClayBezel").unwrap();
+    app.controller.submit("SeatLength=0.8").unwrap();
+    app.controller.submit("SeatAngle=0").unwrap();
+    app.controller.submit("DomeHeight=0.25").unwrap();
+    let view = ViewId::ThroughFinger;
+    app.controller.workspace.active = view;
+    let camera = Camera::orthographic([0., -100., 0.], [0.;3], [0.,0.,1.], 6.).unwrap();
+    app.controller.workspace.views.get_mut(&view).unwrap().camera = camera.clone();
+    let ctx = egui::Context::default();
+    let frame = |app: &mut om9_app::ui::MatrixApp, events| {
+        let mut output = ctx.run_ui(egui::RawInput { events, screen_rect: Some(egui::Rect::from_min_size(
+            Pos2::ZERO, egui::vec2(1440., 960.))), ..Default::default() }, |ui| app.show(ui));
+        output.textures_delta.clear();
+    };
+    frame(&mut app, vec![]);
+    frame(&mut app, vec![]);
+    let rect = app.view_rects[&view];
+    let vp = Viewport { origin: [rect.min.x as f64, rect.min.y as f64],
+        size: [rect.width() as f64, rect.height() as f64] };
+    let project = |p| { let s = camera.project(p, vp).unwrap().unwrap().screen; Pos2::new(s[0] as f32, s[1] as f32) };
+    for seat in [true, false] {
+        let state = &app.controller.addon_session().unwrap().reply.state["clay_bezel_handles"];
+        let vector = |key: &str| serde_json::from_value::<[f64; 3]>(state[key].clone()).unwrap();
+        let origin = vector("origin");
+        let axis = vector("outward");
+        let shoulder = vector("shoulder");
+        let at = |r: f64, z: f64| std::array::from_fn(|i| origin[i] + r*axis[i] + if i==2 {z} else {0.});
+        let (from, to) = if seat { (at(-0.8,0.), at(-0.6,-0.8)) } else {
+            ([shoulder[0], shoulder[1], shoulder[2]+0.25], [shoulder[0], shoulder[1], shoulder[2]+0.75])
+        };
+        let (start, end) = (project(from), project(to));
+        assert!(rect.contains(start) && rect.contains(end));
+        let button = |pos, pressed| Event::PointerButton {pos, pressed, button: egui::PointerButton::Primary,
+            modifiers: egui::Modifiers::NONE};
+        frame(&mut app, vec![Event::PointerMoved(start)]);
+        frame(&mut app, vec![button(start, true)]);
+        frame(&mut app, vec![Event::PointerMoved(end)]);
+        frame(&mut app, vec![button(end, false)]);
+        let s = &app.controller.addon_session().unwrap().reply.state["clay_bezel_handles"];
+        assert!((s["angle"].as_f64().unwrap() - 53.130102).abs() < 0.01, "{s}");
+        assert!((s["length"].as_f64().unwrap() - 1.).abs() < 0.001);
+        assert!((s["dome"].as_f64().unwrap() - if seat {0.25} else {0.75}).abs() < 0.001);
+    }
+    let state = &app.controller.addon_session().unwrap().reply.state["clay_bezel_handles"];
+    let mut crest: [f64; 3] = serde_json::from_value(state["shoulder"].clone()).unwrap();
+    crest[2] += state["dome"].as_f64().unwrap();
+    let pos = project(crest);
+    frame(&mut app, vec![Event::PointerMoved(pos)]);
+    for pressed in [true, false, true, false] {
+        frame(&mut app, vec![Event::PointerButton {pos, pressed, button: egui::PointerButton::Primary,
+            modifiers: egui::Modifiers::NONE}]);
+    }
+    assert!(egui::Popup::is_any_open(&ctx), "double-click opens the handle editor");
+    frame(&mut app, vec![]);
+    frame(&mut app, vec![Event::Text("0.58".into())]);
+    let editing = &app.controller.addon_session().expect("typing edits the field").reply.state;
+    assert!((editing["clay_bezel_handles"]["dome"].as_f64().unwrap() - 0.58).abs() < 1e-6,
+        "dome input did not reach the field: {editing}, draft {}", app.transcript.draft());
+    frame(&mut app, vec![Event::Key { key: egui::Key::Enter, physical_key: None, pressed: true,
+        repeat: false, modifiers: egui::Modifiers::NONE }]);
+    let state = &app.controller.addon_session().expect("editing a handle keeps the builder open").reply.state;
+    assert!((state["clay_bezel_handles"]["dome"].as_f64().unwrap() - 0.58).abs() < 1e-6, "{state}");
+    let oblique=Camera::orthographic([7.,-14.,8.],[0.;3],[0.,0.,1.],8.).unwrap();
+    app.controller.workspace.views.get_mut(&view).unwrap().camera=oblique.clone();
+    for (tip,name,other) in [("seat_height_tip","lip",None),("top_tip","top",None),
+        ("base_tip","base",None),("bottom_disc","height",Some("lean_angle"))] {
+        frame(&mut app,vec![]);frame(&mut app,vec![]);
+        let h=&app.controller.addon_session().unwrap().reply.state["clay_bezel_handles"];
+        let d=&h["dimensions"];
+        let point:[f64;3]=serde_json::from_value(if matches!(tip,"top_tip"|"base_tip"){d[tip][0].clone()}else{d[tip].clone()}).unwrap();
+        let axis:[f64;3]=serde_json::from_value(if matches!(tip,"top_tip"|"base_tip"){d[tip][1].clone()}else{h["up"].clone()}).unwrap();
+        let before=d[name].as_f64().unwrap();
+        let other_before=other.map(|key|d[key].as_f64().unwrap());
+        let screen=|p|{let s=oblique.project(p,vp).unwrap().unwrap().screen;Pos2::new(s[0] as f32,s[1] as f32)};
+        let from=screen(point);
+        let to=screen(std::array::from_fn(|i|point[i]+axis[i]*0.3));
+        let button=|pos,pressed|Event::PointerButton{pos,pressed,button:egui::PointerButton::Primary,modifiers:egui::Modifiers::NONE};
+        frame(&mut app,vec![Event::PointerMoved(from)]);frame(&mut app,vec![button(from,true)]);
+        frame(&mut app,vec![Event::PointerMoved(to)]);frame(&mut app,vec![button(to,false)]);
+        let next=&app.controller.addon_session().unwrap().reply.state["clay_bezel_handles"]["dimensions"];
+        let expected=if name=="height"{before-0.3}else{before+0.3};
+        assert!((next[name].as_f64().unwrap()-expected).abs()<0.004,"{name} {next}");
+        if let Some(key)=other {assert_ne!(next[key].as_f64(),other_before);}
+    }
+    app.controller.cancel();
+    assert_eq!(app.controller.document().entities.len(), 1);
+    drop(app);
+    fs::remove_dir_all(tmp).unwrap();
+}
+
+fn check_settings_menu(open: fn(&Path) -> Arc<Mutex<Host>>) {
+    let tmp = std::env::temp_dir().join(format!("om9-settings-menu-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let mut document = Document::new("Settings");
+    let mut gem = om9_core::gem::GemRecord::new(om9_core::gem::GemSpec::oval(6., 3., 2.).unwrap())
+        .entity(None).unwrap();
+    gem.placement = om9_core::geometry::Transform([
+        [0., -1., 0., 20.], [1., 0., 0., 5.], [0., 0., 1., 2.], [0., 0., 0., 1.],
+    ]);
+    let gem_id = gem.id;
+    document.entities.insert(gem_id, gem);
+    let mut controller = Controller::new(document, Limits::default()).unwrap();
+    let features = features();
+    let names: Vec<_> = features.iter().map(|(id, command)| FeatureName {
+        id, command: command.as_deref(),
+    }).collect();
+    let commands = [
+        "gvHeadBuilder", "gvBezelBuilder", "ClayBezel", "gvPullToRail", "gvBezelCutter",
+        "gvProngAdder", "gvProngEditor", "gvProngOnSurface", "gvOrientOnSurface",
+        "gvMetalPiece", "gvBeadOnCrv", "gvChannelBorder",
+    ];
+    let menu = om9_app::menu_catalog::SETTING;
+    assert_eq!(menu.len(), commands.len());
+    for (&icon, name) in menu.iter().zip(commands) {
+        let target = controller.icon_target(icon, None).unwrap();
+        assert_eq!(target.enabled, name != "ClayBezel", "{icon}");
+        if target.enabled {
+            assert_eq!(Controller::resolve_alias(name), Some(icon), "{name}");
+        }
+    }
+    controller.attach_addons(open(&tmp), &names);
+    {
+        let host = controller.addon_host().unwrap().lock().unwrap();
+        assert!(host.command_info("ClayooCreationClayooBezel").is_some(), "installed commands: {:?}",
+            host.list().iter().map(|row| (&row.id, &row.status, row.commands.len(), row.commands.first())).collect::<Vec<_>>());
+    }
+    let bezel = controller.icon_target("BuilderBezel", None).unwrap();
+    assert!(bezel.enabled);
+    if bezel.addon {
+        assert_eq!(controller.addon_code("gvBezel").as_deref(), Some("BuilderBezel"));
+    } else {
+        assert_eq!(Controller::resolve_alias("gvBezel"), Some("BuilderBezel"));
+    }
+    for (&icon, name) in menu.iter().zip(commands) {
+        let target = controller.icon_target(icon, None).unwrap();
+        assert!(target.enabled, "{icon}: {:?}", controller.addon_host().unwrap().lock().unwrap().log);
+        if target.addon {
+            assert_eq!(controller.addon_code(name).as_deref(), Some(icon), "{name}");
+        } else {
+            assert_eq!(Controller::resolve_alias(name), Some(icon), "{name}");
+        }
+    }
+    let before = controller.document().entities.clone();
+    for origin in [InvocationOrigin::Menu, InvocationOrigin::Cmd] {
+        controller.select_objects(&[gem_id]).unwrap();
+        match origin {
+            InvocationOrigin::Menu => {
+                let icon = controller.icon_target("ClayooCreationClayooBezel", None).unwrap();
+                controller.dispatch(&icon.command, origin).unwrap();
+            }
+            _ => { controller.submit("ClayBezel").unwrap(); }
+        }
+        let session = controller.addon_session().expect("Clayoo Bezel");
+        assert!(!session.lines.is_empty(), "{}", session.reply.prompt);
+        let state = &controller.addon_session().unwrap().reply.state["clay_bezel_handles"];
+        let scale = 6f64.hypot(3.) / 3.;
+        if origin == InvocationOrigin::Menu {
+            assert!((state["length"].as_f64().unwrap() - 0.4 * scale).abs() < 1e-7);
+            assert!((state["dome"].as_f64().unwrap() - 0.25 * scale).abs() < 1e-7);
+        }
+        controller.submit("SeatLength=0.5").unwrap();
+        controller.submit("SeatAngle=30").unwrap();
+        controller.submit("DomeHeight=0.65").unwrap();
+        let state = &controller.addon_session().unwrap().reply.state["clay_bezel_handles"];
+        assert_eq!((state["length"].as_f64(), state["angle"].as_f64(), state["dome"].as_f64()),
+            (Some(0.5), Some(30.), Some(0.65)));
+        assert_eq!(controller.document().entities, before);
+        controller.submit("").unwrap();
+        assert_eq!(controller.document().entities.len(), before.len() + 1);
+        let bezel = controller.document().entities.values().find(|e| e.id != gem_id).unwrap();
+        let Geometry::Mesh(mesh) = &bezel.geometry else { panic!("expected a bezel mesh") };
+        let extent = |i: usize| mesh.vertices.iter().map(|p| p[i])
+            .fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), v| (lo.min(v), hi.max(v)));
+        let (xmin, xmax) = extent(0);
+        let (ymin, ymax) = extent(1);
+        assert!(((xmin + xmax) * 0.5 - 20.).abs() < 1e-6);
+        assert!(((ymin + ymax) * 0.5 - 5.).abs() < 1e-6);
+        assert!(ymax - ymin > xmax - xmin + 2.);
+        assert!((extent(2).1 - (2. + 0.3 + 0.65)).abs() < 1e-7);
+        assert_eq!(om9_core::gem::gem_record(&controller.document().entities[&gem_id]),
+            om9_core::gem::gem_record(&before[&gem_id]));
+        let style = controller.document().entities[&gem_id]
+            .extension(om9_core::model::SETTING_STYLES_SLOT).unwrap();
+        let styles: serde_json::Value = serde_json::from_str(&style.payload).unwrap();
+        assert!(styles["ClayooCreationClayooBezel"].is_object());
+        controller.undo().unwrap();
+        assert_eq!(controller.document().entities, before);
+    }
+    controller.select_objects(&[]).unwrap();
+    controller.submit("ClayBezel").unwrap();
+    controller.submit("DomeHeight=0.42").unwrap();
+    controller.select_objects(&[gem_id]).unwrap();
+    controller.refresh_addon_session();
+    let state = &controller.addon_session().unwrap().reply.state["clay_bezel_handles"];
+    assert!((state["length"].as_f64().unwrap() - 0.5).abs() < 1e-7);
+    assert_eq!(state["dome"].as_f64(), Some(0.42));
+    controller.cancel();
+    assert_eq!(controller.document().entities, before);
+    drop(controller);
+    fs::remove_dir_all(tmp).unwrap();
+}
+
+#[test]
 fn matrix_addon_gem_menu_routes_to_host_builders() {
     use om9_app::session::{gem_cluster::ClusterTool, gem_edits::GemEditsTool,
         gem_pave::PaveTool, gem_placement::GemPlacementTool};

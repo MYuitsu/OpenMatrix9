@@ -22,6 +22,7 @@ use om9_core::{
 use om9_core::geometry::{Geometry, Mesh, Transform};
 use om9_scene::camera::{Camera, Viewport};
 
+mod advanced_handles;
 pub(super) mod placement_art;
 use placement_art::Illustration;
 
@@ -38,7 +39,28 @@ pub(crate) fn gem_preview_segments(
     gem_preview_segments_with_edges(mesh, placement, &projector, &gem_preview_edges(mesh))
 }
 
-pub(crate) fn gem_preview_edges(mesh: &Mesh) -> Vec<(u32, u32)> {
+pub(crate) enum PreviewEdges {
+    Indexed(Vec<(u32,u32)>),
+    Surface(Vec<[[f64;3];2]>),
+}
+
+fn preview_triangles(mesh: &Mesh) -> Vec<([u32;3],u32)> {
+    let mut triangles=Vec::new();
+    for (face_id,face) in mesh.faces.iter().enumerate() {
+        if let Some((&anchor,rest))=face.split_first() {
+            triangles.extend(rest.windows(2).map(|p|([anchor,p[0],p[1]],face_id as u32)));
+        }
+    }
+    triangles
+}
+
+pub(crate) fn gem_preview_edges(mesh: &Mesh) -> PreviewEdges {
+    if let Some(cut) = om9_core::gem::sampled_dome_cut(mesh) {
+        let tris = preview_triangles(mesh);
+        if let Some(wires) = om9_core::gem::gem_surface_wires(&mesh.vertices,&tris,cut) {
+            return PreviewEdges::Surface(wires.boundaries.into_iter().chain(wires.guides).collect());
+        }
+    }
     let mut edges = std::collections::BTreeSet::new();
     for face in &mesh.faces {
         for index in 0..face.len() {
@@ -49,14 +71,14 @@ pub(crate) fn gem_preview_edges(mesh: &Mesh) -> Vec<(u32, u32)> {
             }
         }
     }
-    edges.into_iter().collect()
+    PreviewEdges::Indexed(edges.into_iter().collect())
 }
 
 pub(crate) fn gem_preview_segments_with_edges(
     mesh: &Mesh,
     placement: &Transform,
     projector: &om9_scene::camera::PointProjector<'_>,
-    edges: &[(u32, u32)],
+    edges: &PreviewEdges,
 ) -> Vec<[egui::Pos2; 2]> {
     let project = |point: [f64; 3]| -> Option<egui::Pos2> {
         let world = placement.point(point).ok()?;
@@ -65,6 +87,10 @@ pub(crate) fn gem_preview_segments_with_edges(
             projected.screen[0] as f32,
             projected.screen[1] as f32,
         ))
+    };
+    let edges = match edges {
+        PreviewEdges::Indexed(edges) => edges,
+        PreviewEdges::Surface(lines) => return lines.iter().filter_map(|&[a,b]| Some([project(a)?,project(b)?])).collect(),
     };
     let projected: Vec<_> = mesh.vertices.iter().copied().map(project).collect();
     let mut segments = Vec::with_capacity(edges.len());
@@ -142,7 +168,7 @@ impl MatrixApp {
                     for (index, object, local) in &objects {
                         if let Some(placement) = snapshot.get(*index)
                             && let Ok(transform) = placement.compose(*local) {
-                            draw_pattern_occurrence(&painter, object, transform, &project, color);
+                            draw_pattern_occurrence(&painter, scene, object, transform, &project, color);
                         }
                     }
                 } else {
@@ -168,7 +194,7 @@ impl MatrixApp {
                 let targets: std::collections::BTreeSet<_> = active.positioner_targets.iter().map(|stamp| stamp.object).collect();
                 for object in scene.objects.iter().filter(|object| targets.contains(&object.root)) {
                     if let Ok(transform) = delta.compose(object.transform) {
-                        draw_pattern_occurrence(&painter, object, transform, &project, color);
+                        draw_pattern_occurrence(&painter, scene, object, transform, &project, color);
                     }
                 }
             }
@@ -184,21 +210,23 @@ impl MatrixApp {
                     .map(|p| egui::pos2(p.screen[0] as f32, p.screen[1] as f32));
                 for object in scene.objects.iter().filter(|object| object.root == target) {
                     if let Ok(transform) = delta.compose(object.transform) {
-                        draw_pattern_occurrence(&painter, object, transform, &project, color);
+                        draw_pattern_occurrence(&painter, scene, object, transform, &project, color);
                     }
                 }
             }
             // A missing scene is not evidence for a procedural replacement.
             return;
         }
-        if view.mode == om9_scene::workspace::DisplayMode::Wireframe
-            && active.shape == GemShape::Round && active.cut == GemCut::Diamond
-            && preview.mesh.authored_faces().is_some() {
+        let dome = matches!(active.cut,GemCut::Pearl|GemCut::Cabochon);
+        if view.mode == om9_scene::workspace::DisplayMode::Wireframe || dome {
             let mesh = &preview.mesh.mesh;
-            let triangles: Vec<_> = mesh.faces.iter().enumerate().flat_map(|(i, face)|
-                face[1..].windows(2).map(move |pair| ([face[0],pair[0],pair[1]], i as u32))
-            ).collect();
-            let guides = om9_core::gem::round_facet_isocurves(&mesh.vertices,&triangles);
+            let triangles = preview_triangles(mesh);
+            let round = active.shape == GemShape::Round && active.cut == GemCut::Diamond
+                && active.spec().is_ok_and(|s| s.profile.is_none() && s.facet_count==s.cut.default_facet_count());
+            let wires = if round {None} else {om9_core::gem::gem_surface_wires(&mesh.vertices,&triangles,active.cut)};
+            let replaces_mesh = dome && wires.is_some();
+            let guides = if round {om9_core::gem::round_facet_isocurves(&mesh.vertices,&triangles)}
+                else {wires.into_iter().flat_map(|w| w.boundaries.into_iter().chain(w.guides)).collect()};
             let draw = |placement: Transform| {
                 let project = |p| {
                     let screen = view.camera.project(placement.point(p).ok()?, viewport).ok()??.screen;
@@ -210,6 +238,7 @@ impl MatrixApp {
             };
             if active.points.is_empty() { draw(preview.placement); }
             else { for &point in active.points.iter().take(128) {draw(Transform::translation(point));} }
+            if replaces_mesh {return;}
         }
         if let Some(session) = self.controller.gem_session() {
             for point in session.points.iter().take(128) {
@@ -289,19 +318,39 @@ impl MatrixApp {
                 }
             })());
         }
+        if let Some(session) = self.controller.gem_cluster_session().filter(|s| s.picking_channel_start) {
+            let picked = (|| {
+                use om9_scene::scene::{PickIntent, PickKind};
+                let scene = self.controller.scene().ok_or(Error::Missing("viewport scene"))?;
+                let hits = scene.pick_kind_all(screen, &view.camera, viewport,
+                    super::pick_tolerance(ui), PickIntent::Select, PickKind::Object)?;
+                let (hit, rail) = hits.iter().filter(|hit| hit.path.is_empty()).find_map(|hit| {
+                    session.curves.iter().find(|(id, _)| *id == hit.root).map(|(_, rail)| (hit, rail))
+                }).ok_or(Error::Missing("pick a point on either channel wall"))?;
+                hit.revalidate_in_scene(self.controller.coordinator(), Some(scene), &view.camera, viewport)?;
+                let limits = self.controller.coordinator().limits();
+                let length = om9_core::curve_ops::arc_length(rail, limits)?;
+                let project = |world| view.camera.project(world, viewport).ok().flatten()
+                    .map(|p| egui::pos2(p.screen[0] as f32, p.screen[1] as f32));
+                pointer_curve_fraction(rail, limits, length, &project, pos)
+                    .ok_or(Error::Missing("channel start position"))
+            })();
+            return Some(picked.and_then(|fraction| self.controller.submit(&format!("ChangeStart={}", fraction * 100.0))));
+        }
         if let Some(session) = self.controller.gem_cluster_session().filter(|session| session.layout_pick) {
             let center = session.tool.uses_center();
+            let cluster = session.tool == crate::session::gem_cluster::ClusterTool::Cluster;
             return Some((|| {
                 use om9_scene::scene::{PickIntent, PickKind};
                 let scene = self.controller.scene().ok_or(Error::Missing("viewport scene"))?;
                 let hits = scene.pick_kind_all(screen, &view.camera, viewport,
                     super::pick_tolerance(ui), PickIntent::Select, PickKind::Object)?;
-                let hit = hits.iter().find(|hit| hit.path.is_empty() && if center {
-                    om9_core::gem::gem_record_in(self.controller.document(), hit.root).is_some()
-                } else {
-                    self.controller.document().entities.get(&hit.root)
+                let hit = hits.iter().find(|hit| hit.path.is_empty() && (
+                    center && om9_core::gem::gem_record_in(self.controller.document(), hit.root).is_some()
+                    || (!center || cluster) && self.controller.document().entities.get(&hit.root)
                         .is_some_and(|entity| matches!(entity.geometry, om9_core::geometry::Geometry::Curve(_)))
-                }).ok_or(Error::Missing(if center { "select a center gem" } else { "select a curve" }))?;
+                )).ok_or(Error::Missing(if cluster { "select a center gem or closed construction curve" }
+                    else if center { "select a center gem" } else { "select a curve" }))?;
                 hit.revalidate_in_scene(self.controller.coordinator(), Some(scene), &view.camera, viewport)?;
                 if center { self.controller.gem_cluster_pick_center(hit.root) }
                 else { self.controller.gem_cluster_pick_curve(hit.root) }
@@ -397,6 +446,85 @@ impl MatrixApp {
                     self.controller.gem_match_pick_gem(hit.root)
                 }
             })());
+        }
+        if self.controller.gem_cutter_needs_pick()
+            || self.controller.row_cutter_needs_pick()
+            || self.controller.bezel_cutter_needs_pick()
+            || self.controller.ring_cutter_needs_pick()
+        {
+            return Some((|| {
+                use om9_scene::scene::{PickIntent, PickKind};
+                let scene = self.controller.scene().ok_or(Error::Missing("viewport scene"))?;
+                let hits = scene.pick_kind_all(
+                    screen,
+                    &view.camera,
+                    viewport,
+                    super::pick_tolerance(ui),
+                    PickIntent::Select,
+                    PickKind::Object,
+                )?;
+                let hit = hits
+                    .iter()
+                    .find(|hit| hit.path.is_empty())
+                    .ok_or(Error::Missing("pick an object in viewport"))?;
+                hit.revalidate_in_scene(
+                    self.controller.coordinator(),
+                    Some(scene),
+                    &view.camera,
+                    viewport,
+                )?;
+                if self.controller.gem_cutter_needs_pick() {
+                    self.controller.gem_cutter_pick_object(hit.root)
+                } else if self.controller.row_cutter_needs_pick() {
+                    self.controller.row_cutter_pick_object(hit.root)
+                } else if self.controller.bezel_cutter_needs_pick() {
+                    self.controller.bezel_cutter_pick_object(hit.root)
+                } else {
+                    self.controller.ring_cutter_pick_object(hit.root)
+                }
+            })());
+        }
+        if self.controller.prong_needs_pick() || self.controller.bead_model_needs_pick() {
+            return Some((|| {
+                use crate::session::settings_commands::ProngTool;
+                use om9_scene::scene::{PickIntent, PickKind};
+                let scene = self.controller.scene().ok_or(Error::Missing("viewport scene"))?;
+                let kind = if self.controller.prong_tool_active() == Some(ProngTool::OnSurface) {
+                    PickKind::Face
+                } else {
+                    PickKind::Object
+                };
+                let hits = scene.pick_kind_all(
+                    screen,
+                    &view.camera,
+                    viewport,
+                    super::pick_tolerance(ui),
+                    PickIntent::Select,
+                    kind,
+                )?;
+                let hit = hits
+                    .iter()
+                    .find(|hit| hit.path.is_empty() && self.controller.accepts_settings_pick(hit.root))
+                    .ok_or(Error::Missing("pick an object in viewport"))?;
+                hit.revalidate_in_scene(
+                    self.controller.coordinator(),
+                    Some(scene),
+                    &view.camera,
+                    viewport,
+                )?;
+                if self.controller.bead_model_needs_pick() {self.controller.bead_pick_model(hit.root)}
+                else {self.controller.prong_pick_object(hit.root)}
+            })());
+        }
+        if self.controller.prong_surface_ready() {
+            return Some(
+                view.camera
+                    .visible_ray(screen, viewport)
+                    .and_then(|ray| self.controller.prong_surface_click(ray)),
+            );
+        }
+        if self.controller.bead_surface_ready() {
+            return Some(view.camera.visible_ray(screen,viewport).and_then(|ray|self.controller.bead_surface_pointer(ray,true)));
         }
         if self.controller.gem_pave_needs_surface() {
             return Some((|| {
@@ -694,7 +822,7 @@ impl MatrixApp {
                 for (index, station) in browser_plans.iter().flat_map(|plan| &plan.stations).enumerate() {
                     if index < detail_limit {
                         for (object, transform) in preview.placements(station, width).flatten() {
-                            draw_pattern_occurrence(&painter, object, transform, &project, color);
+                            draw_pattern_occurrence(&painter, &preview.scene, object, transform, &project, color);
                         }
                     } else if let Some(point) = project(station.point) {
                         painter.circle_filled(point, 2.0, color);
@@ -709,7 +837,7 @@ impl MatrixApp {
                     if index < detail_limit {
                         for object in scene.objects.iter().filter(|object| session.curve_row.object_sources.contains(&object.root)) {
                             let Ok(transform) = crate::session::gem_placement::object_pattern_occurrence(station, session.curve_row.object_width, object.transform) else { continue; };
-                            draw_pattern_occurrence(&painter, object, transform, &project, color);
+                            draw_pattern_occurrence(&painter, scene, object, transform, &project, color);
                         }
                     } else if let Some(point) = project(station.point) {
                         painter.circle_filled(point, 2.0, color);
@@ -1026,8 +1154,8 @@ impl MatrixApp {
                 (0..3).map(|i| basis[i][row] * matrix[i][column]).sum())))
         };
         let Some(axes) = oriented(session.rotation_deg) else { return; };
-        let colors = [egui::Color32::from_rgb(255, 110, 110), egui::Color32::from_rgb(110, 225, 150),
-            egui::Color32::from_rgb(110, 165, 255)];
+        let colors = [egui::Color32::from_rgb(100, 190, 255), egui::Color32::from_rgb(92, 115, 220),
+            egui::Color32::from_rgb(255, 208, 64)];
         let move_keys = ["PositionerMoveX", "PositionerMoveY", "PositionerMoveZ"];
         let rotate_keys = ["PositionerRotateX", "PositionerRotateY", "PositionerRotateZ"];
         let project = |point| view.camera.project(point, viewport).ok().flatten()
@@ -1156,7 +1284,8 @@ impl MatrixApp {
                 .flatten()
                 .map(|p| egui::pos2(p.screen[0] as f32, p.screen[1] as f32))
         };
-        let pink = egui::Color32::from_rgb(255, 130, 190);
+        let yellow = egui::Color32::from_rgb(255, 220, 80);
+        let orange = egui::Color32::from_rgb(255, 157, 66);
         let colors = [
             egui::Color32::from_rgb(255, 110, 110),
             egui::Color32::from_rgb(110, 225, 150),
@@ -1168,7 +1297,7 @@ impl MatrixApp {
                 let half_l = session.dimensions[0] * 0.5;
                 let half_w = session.dimensions[1] * 0.5;
                 if let Some(val) = count_linear_handle(
-                    ui, view_id, "Length", origin, axes[0], half_l, session.dimensions[0], 2.0, pink, &project, rect,
+                    ui, view_id, "Length", origin, axes[0], half_l, session.dimensions[0], 2.0, yellow, &project, rect,
                 ) {
                     option = Some(val);
                 }
@@ -1177,27 +1306,41 @@ impl MatrixApp {
                     let top_anchor = std::array::from_fn(|i| origin[i] + axes[0][i] * half_l);
                     if let Some(val) = count_linear_handle(
                         ui, view_id, "WidthBottom", bottom_anchor, axes[1], half_w, session.dimensions[1], 2.0,
-                        egui::Color32::from_rgb(120, 210, 255), &project, rect,
+                        yellow, &project, rect,
                     ) {
                         option = Some(val);
                     }
                     if let Some(val) = count_linear_handle(
                         ui, view_id, "WidthTop", top_anchor, axes[1], session.baguette_width_top_mm * 0.5,
-                        session.baguette_width_top_mm, 2.0, egui::Color32::from_rgb(255, 210, 110), &project, rect,
+                        session.baguette_width_top_mm, 2.0, yellow, &project, rect,
                     ) {
                         option = Some(val);
                     }
                 } else if let Some(val) = count_linear_handle(
                     ui, view_id, "Width", origin, axes[1], half_w, session.dimensions[1], 2.0,
-                    egui::Color32::from_rgb(120, 210, 255), &project, rect,
+                    yellow, &project, rect,
                 ) {
                     option = Some(val);
                 }
                 if let Some(val) = count_linear_handle(
                     ui, view_id, "Depth", origin, axes[2], session.dimensions[2] * 0.5, session.dimensions[2], 2.0,
-                    egui::Color32::from_rgb(255, 110, 110), &project, rect,
+                    yellow, &project, rect,
                 ) {
                     option = Some(val);
+                }
+                let side = std::array::from_fn(|i| origin[i] - axes[0][i] * half_l);
+                if let Some(val) = count_linear_handle(ui, view_id, "Girdle", side, axes[2],
+                    session.girdle_mm * 0.5, session.girdle_mm, 2.0, orange, &project, rect) {
+                    option = Some(val);
+                }
+                if session.tool == GemTool::Emerald {
+                    let corner = std::array::from_fn(|i| origin[i] + axes[0][i] * half_l + axes[1][i] * half_w);
+                    let inward = std::array::from_fn(|i| -(axes[0][i] + axes[1][i]) * std::f64::consts::FRAC_1_SQRT_2);
+                    if let Some(val) = count_linear_handle(ui, view_id, "Corner", corner, inward,
+                        session.corner_mm * std::f64::consts::FRAC_1_SQRT_2, session.corner_mm, std::f64::consts::SQRT_2,
+                        orange, &project, rect) {
+                        option = Some(val);
+                    }
                 }
             }
             GemBuilderMode::Move => {
@@ -1283,7 +1426,7 @@ impl MatrixApp {
         let advanced = matches!(session.tool, GemPlacementTool::OnCurveAdvanced | GemPlacementTool::OnCurveMulti);
         let Some(plan) = session.plans.first() else { return; };
         let Some((_, curve)) = session.curves.first() else { return; };
-        use om9_core::curve_ops::{length_between, parameter_at_length, point_at};
+        use om9_core::curve_ops::{parameter_at_length, point_at};
         let limits = self.controller.coordinator().limits();
         let project = |point| view.camera.project(point, viewport).ok().flatten()
             .map(|p| egui::pos2(p.screen[0] as f32, p.screen[1] as f32));
@@ -1300,27 +1443,15 @@ impl MatrixApp {
             else { continue; };
             let response = ui.interact(egui::Rect::from_center_size(handle, egui::Vec2::splat(14.0)),
                 ui.id().with(("gem-row-limit", view_id as u8, index)), egui::Sense::drag());
-            #[cfg(test)]
+            #[cfg(any(test, feature = "test-fixtures"))]
             ui.ctx().data_mut(|data| data.insert_temp(egui::Id::new(("gem-row-limit-rect", view_id as u8, index)), response.rect));
-            ui.painter().with_clip_rect(rect).circle_filled(handle, 4.5, color);
+            ui.painter().with_clip_rect(rect).circle_filled(handle, 4.5,
+                if session.tool == GemPlacementTool::OnCurveAdvanced { egui::Color32::WHITE } else { color });
             ui.painter().with_clip_rect(rect).circle_stroke(handle, 6.0,
                 egui::Stroke::new(1.0, egui::Color32::BLACK));
             if response.dragged() && let Some(pointer) = response.interact_pointer_pos() {
-                let screen_error = |fraction| point_at(curve, fraction, limits).ok()
-                    .and_then(project).map_or(f32::INFINITY, |p| p.distance_sq(pointer));
-                let Some(sample) = (0..=64).map(|step| step as f64 / 64.0)
-                    .min_by(|&a, &b| screen_error(a).total_cmp(&screen_error(b)))
-                else { continue; };
-                let mut lo = (sample - 1.0 / 64.0).max(0.0);
-                let mut hi = (sample + 1.0 / 64.0).min(1.0);
-                for _ in 0..14 {
-                    let left = (2.0 * lo + hi) / 3.0;
-                    let right = (lo + 2.0 * hi) / 3.0;
-                    if screen_error(left) < screen_error(right) { hi = right; } else { lo = left; }
-                }
-                if let Ok(arc) = length_between(curve, 0.0, (lo + hi) * 0.5, limits) {
-                    let percent = (100.0 * arc / plan.total_length_mm).clamp(0.0, 100.0);
-                    option = Some(format!("{name}={percent}"));
+                if let Some(fraction) = pointer_curve_fraction(curve, limits, plan.total_length_mm, &project, pointer) {
+                    option = Some(format!("{name}={}", 100.0 * fraction));
                 }
             }
         }
@@ -1371,11 +1502,19 @@ impl MatrixApp {
         &mut self, ui: &mut egui::Ui, view_id: om9_scene::workspace::ViewId,
         view: &om9_scene::workspace::ViewState, viewport: Viewport, rect: egui::Rect,
     ) {
-        use om9_core::curve_ops::{length_between, point_at};
+        use om9_core::curve_ops::point_at;
         let Some(session) = self.controller.gem_placement_session() else { return; };
         if session.builder_pick.is_some() || (session.tool == GemPlacementTool::CountOnCurve && session.count.is_none()) { return; }
         let (Some(plan), Some((_, curve))) = (session.plans.first(), session.curves.first()) else { return; };
         let Some(first) = plan.stations.first() else { return; };
+        if session.tool == GemPlacementTool::OnCurveAdvanced {
+            if let Some(option) = advanced_handles::draw(ui, view_id, &view.camera, viewport, rect, session, plan) {
+                let result = self.controller.submit(&option);
+                self.feedback(result);
+                ui.ctx().request_repaint();
+            }
+            return;
+        }
         let limits = self.controller.coordinator().limits();
         let project = |point| view.camera.project(point, viewport).ok().flatten()
             .map(|p| egui::pos2(p.screen[0] as f32, p.screen[1] as f32));
@@ -1388,23 +1527,11 @@ impl MatrixApp {
             let painter = ui.painter().with_clip_rect(rect);
             painter.circle_filled(handle, 5.0, egui::Color32::WHITE);
             painter.circle_stroke(handle, 6.5, egui::Stroke::new(1.0, egui::Color32::BLACK));
-            #[cfg(test)]
+            #[cfg(any(test, feature = "test-fixtures"))]
             ui.ctx().data_mut(|data| data.insert_temp(egui::Id::new(("gem-count-position-rect", view_id as u8)), response.rect));
             if response.dragged() && let Some(pointer) = response.interact_pointer_pos() {
-                let error = |fraction| point_at(curve, fraction, limits).ok().and_then(project)
-                    .map_or(f32::INFINITY, |p| p.distance_sq(pointer));
-                if let Some(sample) = (0..=64).map(|step| step as f64 / 64.0)
-                    .min_by(|&a, &b| error(a).total_cmp(&error(b))) {
-                    let mut lo = (sample - 1.0 / 64.0).max(0.0);
-                    let mut hi = (sample + 1.0 / 64.0).min(1.0);
-                    for _ in 0..14 {
-                        let a = (2.0 * lo + hi) / 3.0;
-                        let b = (lo + 2.0 * hi) / 3.0;
-                        if error(a) < error(b) { hi = b; } else { lo = a; }
-                    }
-                    if let Ok(arc) = length_between(curve, 0.0, (lo + hi) * 0.5, limits) {
-                        option = Some(format!("Position={}", (100.0 * arc / plan.total_length_mm).clamp(0.0, 100.0)));
-                    }
+                if let Some(fraction) = pointer_curve_fraction(curve, limits, plan.total_length_mm, &project, pointer) {
+                    option = Some(format!("Position={}", 100.0 * fraction));
                 }
             }
         }
@@ -2088,7 +2215,7 @@ impl MatrixApp {
 }
 
 pub(super) fn draw_pattern_occurrence(
-    painter: &egui::Painter, object: &om9_scene::scene::SceneObject, transform: Transform,
+    painter: &egui::Painter, scene: &om9_scene::scene::Scene, object: &om9_scene::scene::SceneObject, transform: Transform,
     project: &impl Fn([f64;3]) -> Option<egui::Pos2>, color: egui::Color32,
 ) {
     let vertex = |point| transform.point(point).ok().and_then(project);
@@ -2102,6 +2229,24 @@ pub(super) fn draw_pattern_occurrence(
             }
         }
         om9_scene::scene::RenderBuffers::Mesh { vertices, edges, triangles } => {
+            if let Ok(leaf) = scene.entity_for(&scene.document,object)
+                && let Some(crate::session::gem::GemWireStyle::Procedural(cut)) = crate::session::gem::gem_wire_profile(leaf) {
+                let key = egui::Id::new((scene.publication_id(),object.leaf));
+                let wires = painter.ctx().data_mut(|data| {
+                    let slot=egui::Id::new("gem pattern surface wires");
+                    if let Some((old,lines))=data.get_temp::<(egui::Id,Option<std::sync::Arc<om9_core::gem::GemWires>>)>(slot)
+                        && old==key {return lines;}
+                    let lines=om9_core::gem::gem_surface_wires(vertices,triangles,cut).map(std::sync::Arc::new);
+                    data.insert_temp(slot,(key,lines.clone()));
+                    lines
+                });
+                if let Some(wires)=wires {
+                    for &[a,b] in wires.boundaries.iter().chain(&wires.guides) {
+                        if let (Some(a),Some(b))=(vertex(a),vertex(b)) {painter.line_segment([a,b],egui::Stroke::new(1.,color));}
+                    }
+                    if matches!(cut,GemCut::Cabochon|GemCut::Pearl) {return;}
+                }
+            }
             let triangle_edges = triangles.iter().flat_map(|(triangle, _)| [[triangle[0], triangle[1]], [triangle[1], triangle[2]], [triangle[2], triangle[0]]]);
             for edge in edges.iter().copied().chain(triangle_edges.filter(|_| edges.is_empty())).take(10_000) {
                 if let (Some(a), Some(b)) = (vertices.get(edge[0] as usize).and_then(|p| vertex(*p)), vertices.get(edge[1] as usize).and_then(|p| vertex(*p))) {
@@ -2163,6 +2308,35 @@ enum GemBuilderAction {
     ResetGemView,
 }
 
+/// Project onto the source curve in the current view and return the fraction of its arc length.
+pub(super) fn pointer_curve_fraction(
+    curve: &om9_core::geometry::Curve,
+    limits: &om9_core::budget::Limits,
+    total_length: f64,
+    project: &impl Fn([f64; 3]) -> Option<egui::Pos2>,
+    pointer: egui::Pos2,
+) -> Option<f64> {
+    use om9_core::curve_ops::{length_between, point_at};
+    if !total_length.is_finite() || total_length <= 0.0 { return None; }
+    let error = |parameter| point_at(curve, parameter, limits).ok().and_then(project)
+        .map_or(f32::INFINITY, |p| p.distance_sq(pointer));
+    let (best, best_error) = (0..=64).map(|i| {
+        let parameter = f64::from(i) / 64.0;
+        (parameter, error(parameter))
+    }).min_by(|a, b| a.1.total_cmp(&b.1))?;
+    if !best_error.is_finite() { return None; }
+    let mut lo = (best - 1.0 / 64.0).max(0.0);
+    let mut hi = (best + 1.0 / 64.0).min(1.0);
+    for _ in 0..14 {
+        let left = (2.0 * lo + hi) / 3.0;
+        let right = (lo + 2.0 * hi) / 3.0;
+        if error(left) < error(right) { hi = right; } else { lo = left; }
+    }
+    let refined = (lo + hi) * 0.5;
+    let parameter = if best_error <= error(refined) { best } else { refined };
+    Some((length_between(curve, 0.0, parameter, limits).ok()? / total_length).clamp(0.0, 1.0))
+}
+
 fn count_linear_handle(
     ui: &mut egui::Ui,
     view_id: om9_scene::workspace::ViewId,
@@ -2198,12 +2372,22 @@ fn count_linear_handle(
     let response = ui.interact(egui::Rect::from_center_size(handle, egui::Vec2::splat(14.0)), id, egui::Sense::drag())
         .on_hover_text(label);
     let painter = ui.painter().with_clip_rect(viewport);
-    if handle.distance_sq(anchor) > 1.0 {
-        painter.line_segment([anchor, handle], egui::Stroke::new(1.0, color));
+    if key.starts_with("Positioner") {
+        let color = if response.hovered() || response.dragged() { egui::Color32::RED } else { color };
+        let tail = if key == "PositionerScale" { handle - direction * 14.0 } else { center };
+        painter.line_segment([tail, handle], egui::Stroke::new(1.5, color));
+        let base = handle - direction * 9.0;
+        let normal = egui::vec2(-direction.y, direction.x) * 4.0;
+        painter.add(egui::Shape::convex_polygon(vec![handle, base + normal, base - normal],
+            color, egui::Stroke::new(0.75, egui::Color32::BLACK)));
+    } else {
+        if handle.distance_sq(anchor) > 1.0 {
+            painter.line_segment([anchor, handle], egui::Stroke::new(1.0, color));
+        }
+        painter.rect_filled(egui::Rect::from_center_size(handle, egui::Vec2::splat(9.0)), 1.0, color);
+        painter.rect_stroke(egui::Rect::from_center_size(handle, egui::Vec2::splat(10.0)), 1.0,
+            egui::Stroke::new(1.0, egui::Color32::BLACK), egui::StrokeKind::Inside);
     }
-    painter.rect_filled(egui::Rect::from_center_size(handle, egui::Vec2::splat(9.0)), 1.0, color);
-    painter.rect_stroke(egui::Rect::from_center_size(handle, egui::Vec2::splat(10.0)), 1.0,
-        egui::Stroke::new(1.0, egui::Color32::BLACK), egui::StrokeKind::Inside);
     #[cfg(any(test, feature = "test-fixtures"))]
     ui.ctx().data_mut(|data| data.insert_temp(egui::Id::new(("gem-count-linear-rect", view_id as u8, key)), response.rect));
     let drag_id = id.with("drag-origin");
@@ -2243,10 +2427,22 @@ fn count_angular_handle(
     let response = ui.interact(egui::Rect::from_center_size(handle, egui::Vec2::splat(14.0)), id, egui::Sense::drag())
         .on_hover_text(label);
     let painter = ui.painter().with_clip_rect(viewport);
-    let ring: Vec<_> = (0..=32).filter_map(|step| project(at(std::f64::consts::TAU * step as f64 / 32.0))).collect();
-    if ring.len() == 33 { painter.add(egui::Shape::line(ring, egui::Stroke::new(1.0, egui::Color32::LIGHT_GRAY))); }
-    painter.circle_filled(handle, 4.5, egui::Color32::WHITE);
-    painter.circle_stroke(handle, 5.5, egui::Stroke::new(1.0, egui::Color32::BLACK));
+    let positioner = key.starts_with("PositionerRotate");
+    let highlight = positioner && (response.hovered() || response.dragged());
+    if !positioner || highlight {
+        let ring: Vec<_> = (0..=48).filter_map(|step| project(at(std::f64::consts::TAU * step as f64 / 48.0))).collect();
+        if ring.len() == 49 {
+            let color = if highlight { egui::Color32::from_rgba_unmultiplied(255, 50, 50, 180) } else { egui::Color32::LIGHT_GRAY };
+            painter.add(egui::Shape::line(ring, egui::Stroke::new(1.0, color)));
+        }
+    }
+    if positioner {
+        let color = if highlight { egui::Color32::RED } else { egui::Color32::LIGHT_GRAY };
+        painter.circle_stroke(handle, 4.5, egui::Stroke::new(2.5, color));
+    } else {
+        painter.circle_filled(handle, 4.5, egui::Color32::WHITE);
+        painter.circle_stroke(handle, 5.5, egui::Stroke::new(1.0, egui::Color32::BLACK));
+    }
     #[cfg(any(test, feature = "test-fixtures"))]
     ui.ctx().data_mut(|data| data.insert_temp(egui::Id::new(("gem-count-angle-rect", view_id as u8, key)), response.rect));
     let angle = |point: egui::Pos2, center: egui::Pos2, u: egui::Vec2, v: egui::Vec2| {
@@ -2722,21 +2918,21 @@ fn advanced_curve_builder_ui(ui: &mut egui::Ui, document: &Document, session: &G
     });
     let mut fields = vec![
         field(Illustration::Start, "Start", "Start", session.curve_row.start, 0.0..=100.0, " %"),
-        field(Illustration::Gap, "Spacing", "Spacing", session.curve_row.gap, 0.0..=5.0, " mm"),
-        field(Illustration::Offset, "Z Offset", "ZOffset", session.params.z_offset_mm, -5.0..=5.0, " mm"),
-        field(Illustration::Offset, "Y Offset", "YOffset", session.count_start_y, -5.0..=5.0, " mm"),
+        field(Illustration::Gap, "Spacing", "Spacing", session.curve_row.gap, 0.0..=10.0, " mm"),
+        field(Illustration::Offset, "Start Z Offset", "ZOffset", session.params.z_offset_mm, -10.0..=10.0, " mm"),
+        field(Illustration::Offset, "Start Y Offset", "YOffset", session.count_start_y, -10.0..=10.0, " mm"),
         field(Illustration::Tilt, "Tilt", "Tilt", session.count_tilt_deg, -180.0..=180.0, "°"),
-        field(Illustration::Roll, "Rotate", "Rotate", session.params.rotation_deg, -180.0..=180.0, "°"),
-        field(Illustration::Size, "Start Size", "Size", session.spec.length_mm, 0.3..=15.0, " mm"),
+        field(Illustration::Roll, "Roll", "Roll", session.params.rotation_deg, -180.0..=180.0, "°"),
+        field(Illustration::Size, "Start Diameter", "Size", session.spec.length_mm, 0.1..=10.0, " mm"),
     ];
     if !session.curve_row.close {
         fields.insert(1, field(Illustration::End, "End", "End", session.curve_row.end, 0.0..=100.0, " %"));
     }
     if let Some(end) = &session.end_spec {
-        fields.push(field(Illustration::Size, "End Size", "EndSize", end.length_mm, 0.3..=15.0, " mm"));
+        fields.push(field(Illustration::Size, "End Diameter", "EndSize", end.length_mm, 0.1..=10.0, " mm"));
     }
-    if let Some(value) = session.count_end_y { fields.push(field(Illustration::Offset, "End Y", "EndYOffset", value, -5.0..=5.0, " mm")); }
-    if let Some(value) = session.count_end_z { fields.push(field(Illustration::Offset, "End Z", "EndZOffset", value, -5.0..=5.0, " mm")); }
+    if let Some(value) = session.count_end_y { fields.push(field(Illustration::Offset, "End Y Offset", "EndYOffset", value, -10.0..=10.0, " mm")); }
+    if let Some(value) = session.count_end_z { fields.push(field(Illustration::Offset, "End Z Offset", "EndZOffset", value, -10.0..=10.0, " mm")); }
     builder_field_selector(ui, &fields, 3, action);
     ui.horizontal_wrapped(|ui| {
         for (mode, command, label) in [(RowFit::Spacing, "Spacing", "Spacing"),
@@ -3400,12 +3596,25 @@ fn loader_ui(ui: &mut egui::Ui, session: &mut GemSession) {
 }
 
 fn loader_size_dial(ui: &mut egui::Ui, session: &mut GemSession, asset: &GemAsset) {
+    let (picked, toggle_axis) = catalog_size_dial(ui, asset, session.size_page,
+        asset.has_corner_to_corner_sizes() && session.loader_corner_to_corner,
+        session.dimensions, session.spec().ok(), session.keep_original, &session.material);
+    if let Some(index) = picked { session.select_loader_size(asset, index); }
+    if toggle_axis {
+        session.toggle_loader_size_axis(asset);
+        ui.ctx().request_repaint();
+    }
+}
+
+pub(super) fn catalog_size_dial(
+    ui: &mut egui::Ui, asset: &GemAsset, page: usize, corner_to_corner: bool,
+    dimensions: [f64; 3], current_spec: Option<GemSpec>, keep_original: bool, material: &str,
+) -> (Option<usize>, bool) {
     use super::theme::{ACCENT, EDGE, INK, SELECTED, TITLE, TOOL_FIELD};
     const MAX_DIAMETER: f32 = 224.0;
 
-    let range = asset.size_page_range(session.size_page);
+    let range = asset.size_page_range(page);
     let start = range.start;
-    let corner_to_corner = asset.has_corner_to_corner_sizes() && session.loader_corner_to_corner;
     let sizes = &asset.sizes_for_axis(corner_to_corner)[range];
     let longest = sizes.iter()
         .map(|size| size.length_mm.max(size.width_mm))
@@ -3439,6 +3648,7 @@ fn loader_size_dial(ui: &mut egui::Ui, session: &mut GemSession, asset: &GemAsse
     }).unwrap_or(false);
 
     let mut hovered_size = None;
+    let mut picked = None;
     for (offset, size) in sizes.iter().enumerate() {
         let index = start + offset;
         let angle = std::f32::consts::TAU * offset as f32 / sizes.len() as f32 - 1.8;
@@ -3447,7 +3657,9 @@ fn loader_size_dial(ui: &mut egui::Ui, session: &mut GemSession, asset: &GemAsse
         let hit = egui::Rect::from_center_size(point, egui::Vec2::splat(target_width));
         let id = ui.make_persistent_id(("loader-dial-preset", &asset.key, index));
         let response = ui.interact(hit, id, egui::Sense::click());
-        let selected = session.dimensions == [size.length_mm, size.width_mm, size.depth_mm];
+        #[cfg(any(test, feature = "test-fixtures"))]
+        ui.ctx().data_mut(|data| data.insert_temp(egui::Id::new(("gem-dial-test-hit", index)), hit));
+        let selected = dimensions == [size.length_mm, size.width_mm, size.depth_mm];
         let label = size.label();
         response.widget_info(|| egui::WidgetInfo::selected(
             egui::WidgetType::Button, ui.is_enabled(), selected, &label,
@@ -3474,12 +3686,12 @@ fn loader_size_dial(ui: &mut egui::Ui, session: &mut GemSession, asset: &GemAsse
             hovered_size = Some(size);
         }
         if response.on_hover_text(format!("{} · {label}", asset.name)).clicked() {
-            session.select_loader_size(asset, index);
+            picked = Some(index);
         }
     }
 
-    let hover_spec = hovered_size.filter(|_| !session.keep_original).and_then(|size| asset.spec_for(size).ok());
-    if let Some(spec) = hover_spec.or_else(|| session.spec().ok()) {
+    let hover_spec = hovered_size.filter(|_| !keep_original).and_then(|size| asset.spec_for(size).ok());
+    if let Some(spec) = hover_spec.or_else(|| picked.and_then(|index| asset.spec_for(&asset.sizes_for_axis(corner_to_corner)[index]).ok())).or(current_spec) {
         let span = spec.length_mm.max(spec.width_mm) as f32;
         let glyph_center = center - egui::vec2(0.0, face_radius * 0.32);
         paint_loader_outline(&painter, &loader_outline(&spec), glyph_center, face_radius * 0.8 / span, true);
@@ -3494,7 +3706,7 @@ fn loader_size_dial(ui: &mut egui::Ui, session: &mut GemSession, asset: &GemAsse
             dimensions, egui::FontId::proportional((diameter / 20.0).clamp(9.0, 13.0)), INK);
         let preview_size = GemSize { length_mm: spec.length_mm, width_mm: spec.width_mm, depth_mm: spec.depth_mm() };
         let carat = asset.factory_carat(preview_size, corner_to_corner).or_else(|| {
-            let density = material_density(&session.material).unwrap_or(DIAMOND_DENSITY_G_CM3);
+            let density = material_density(material).unwrap_or(DIAMOND_DENSITY_G_CM3);
             gem_weight(&spec, density).ok().map(|weight| weight.carat)
         });
         if let Some(carat) = carat {
@@ -3503,10 +3715,7 @@ fn loader_size_dial(ui: &mut egui::Ui, session: &mut GemSession, asset: &GemAsse
                 format!("≈ {carat:.digits$} ct"), egui::FontId::proportional(12.0), ACCENT);
         }
     }
-    if toggle_axis {
-        session.toggle_loader_size_axis(asset);
-        ui.ctx().request_repaint();
-    }
+    (picked, toggle_axis)
 }
 
 fn loader_gem_tile(
@@ -3685,13 +3894,7 @@ fn custom_ui(ui: &mut egui::Ui, session: &mut GemSession) {
 }
 
 /// Fast diamond carat estimate (girdle L × W × depth × shape factor) for live viewport HUDs.
-pub(super) fn estimate_carats(spec: &GemSpec) -> f64 {
-    let k = match spec.shape {
-        GemShape::Emerald | GemShape::Baguette | GemShape::Princess | GemShape::Octagon => 0.0082,
-        _ => 0.0061,
-    };
-    (spec.length_mm * spec.width_mm * spec.depth_mm() * k).max(0.0)
-}
+pub(super) use crate::session::gem_edits::estimate_carats;
 
 /// Paint a compact, non-interactive live readout HUD badge at the bottom-left of a viewport.
 pub(super) fn paint_viewport_hud(ui: &egui::Ui, rect: egui::Rect, lines: &[String]) {
@@ -4121,110 +4324,6 @@ mod preview_tests {
         output.textures_delta.clear();
     }
 
-    #[test]
-    fn basic_curve_size_and_spacing_handles_change_preview_and_undo() {
-        use om9_core::{geometry::{Curve, Geometry}, model::{Document, Entity}};
-        use crate::session::{InvocationOrigin, gem_placement::ON_CURVE};
-        use om9_scene::workspace::ViewId;
-        let curve = Entity::new("curve", Geometry::Curve(Curve::Line {
-            start: [-10., 0., 0.], end: [10., 0., 0.], domain: [0., 1.],
-        }), None);
-        let id = curve.id;
-        let mut document = Document::with_template_tolerance("basic gem handles");
-        document.entities.insert(id, curve);
-        let mut app = MatrixApp::new(document).unwrap();
-        app.controller.select_objects(&[id]).unwrap();
-        app.controller.dispatch(ON_CURVE, InvocationOrigin::Cmd).unwrap();
-        let app = std::cell::RefCell::new(app);
-        let ctx = egui::Context::default();
-        let frame = |events: Vec<egui::Event>| {
-            let raw = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO,
-                egui::vec2(1280., 800.))), focused: true, events, ..Default::default() };
-            let mut output = ctx.run_ui(raw, |ui| app.borrow_mut().show(ui));
-            output.textures_delta.clear();
-        };
-        let button = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary,
-            pressed, modifiers: egui::Modifiers::NONE };
-        frame(vec![]); frame(vec![]);
-        let view_id = ViewId::LookingDown;
-        for key in ["Size", "Spacing", "EndSize"] {
-            if key == "EndSize" { app.borrow_mut().controller.submit("TaperGems=Yes").unwrap(); }
-            frame(vec![]);
-            let handle = ctx.data(|data| data.get_temp::<egui::Rect>(egui::Id::new(("gem-count-linear-rect", view_id as u8, key)))).unwrap().center();
-            let before = {
-                let app = app.borrow();
-                let session = app.controller.gem_placement_session().unwrap();
-                match key { "Size" => session.spec.length_mm, "Spacing" => session.curve_row.gap,
-                    _ => session.end_spec.as_ref().unwrap().length_mm }
-            };
-            let direction = {
-                let app = app.borrow();
-                let station = &app.controller.gem_placement_session().unwrap().plans[0].stations[0];
-                let rect = app.view_rects[&view_id];
-                let viewport = Viewport { origin: [rect.min.x as f64, rect.min.y as f64], size: [rect.width() as f64, rect.height() as f64] };
-                let camera = &app.controller.workspace.views[&view_id].camera;
-                let point = station.point;
-                let next = std::array::from_fn(|i| point[i] + station.transform.0[i][0]);
-                let a = camera.project(point, viewport).unwrap().unwrap().screen;
-                let b = camera.project(next, viewport).unwrap().unwrap().screen;
-                egui::vec2((b[0] - a[0]) as f32, (b[1] - a[1]) as f32).normalized()
-            };
-            let target = handle + direction * 6.0;
-            frame(vec![egui::Event::PointerMoved(handle), button(handle, true)]);
-            frame(vec![egui::Event::PointerMoved(target)]);
-            frame(vec![button(target, false)]);
-            let app = app.borrow();
-            let session = app.controller.gem_placement_session().unwrap();
-            let after = match key { "Size" => session.spec.length_mm, "Spacing" => session.curve_row.gap,
-                _ => session.end_spec.as_ref().unwrap().length_mm };
-            assert!(after > before, "{key}: {before} -> {after}");
-        }
-        frame(vec![]);
-        let roll = ctx.data(|data| data.get_temp::<egui::Rect>(egui::Id::new(("gem-count-angle-rect", view_id as u8, "Roll")))).unwrap().center();
-        let center = {
-            let app = app.borrow();
-            let station = &app.controller.gem_placement_session().unwrap().plans[0].stations[0];
-            let rect = app.view_rects[&view_id];
-            let viewport = Viewport { origin: [rect.min.x as f64, rect.min.y as f64], size: [rect.width() as f64, rect.height() as f64] };
-            let p = app.controller.workspace.views[&view_id].camera.project(station.point, viewport).unwrap().unwrap().screen;
-            egui::pos2(p[0] as f32, p[1] as f32)
-        };
-        let d = roll - center;
-        let target = center + egui::vec2(-d.y, d.x);
-        frame(vec![egui::Event::PointerMoved(roll), button(roll, true)]);
-        frame(vec![egui::Event::PointerMoved(target)]);
-        frame(vec![button(target, false)]);
-        assert!(app.borrow().controller.gem_placement_session().unwrap().params.rotation_deg.abs() > 45.0);
-        frame(vec![]);
-        let side = ViewId::ThroughFinger;
-        let z_handle = ctx.data(|data| data.get_temp::<egui::Rect>(egui::Id::new(("gem-count-linear-rect", side as u8, "ZOffset")))).unwrap().center();
-        let (before_z, z_target) = {
-            let app = app.borrow();
-            let session = app.controller.gem_placement_session().unwrap();
-            let station = &session.plans[0].stations[0];
-            let rect = app.view_rects[&side];
-            let viewport = Viewport { origin: [rect.min.x as f64, rect.min.y as f64], size: [rect.width() as f64, rect.height() as f64] };
-            let camera = &app.controller.workspace.views[&side].camera;
-            let next = std::array::from_fn(|i| station.point[i] + station.axis[i]);
-            let a = camera.project(station.point, viewport).unwrap().unwrap().screen;
-            let b = camera.project(next, viewport).unwrap().unwrap().screen;
-            let direction = egui::vec2((b[0] - a[0]) as f32, (b[1] - a[1]) as f32).normalized();
-            (session.params.z_offset_mm, z_handle + direction * 6.0)
-        };
-        frame(vec![egui::Event::PointerMoved(z_handle), button(z_handle, true)]);
-        frame(vec![egui::Event::PointerMoved(z_target)]);
-        frame(vec![button(z_target, false)]);
-        assert!(app.borrow().controller.gem_placement_session().unwrap().params.z_offset_mm > before_z);
-        let mut app = app.borrow_mut();
-        let preview: Vec<_> = app.controller.gem_placement_session().unwrap().plans[0].stations.iter().map(|s| s.transform).collect();
-        app.controller.submit("").unwrap();
-        assert!(app.controller.document().entities.len() > 1);
-        for transform in preview {
-            assert!(app.controller.document().entities.values().any(|entity| entity.id != id && entity.placement == transform));
-        }
-        app.controller.undo().unwrap();
-        assert_eq!(app.controller.document().entities.len(), 1);
-    }
 
     #[test]
     fn multi_builder_is_mounted_before_curve_selection() {
@@ -4245,148 +4344,7 @@ mod preview_tests {
         assert!(app.controller.gem_placement_needs_target().is_some());
     }
 
-    #[test]
-    fn multi_start_handle_drag_updates_preview_and_undo() {
-        use om9_core::{geometry::{Curve, Geometry}, model::{Document, Entity}};
-        use crate::session::{InvocationOrigin, gem_placement::ON_CURVE_MULTI};
-        use om9_scene::workspace::ViewId;
-        let line = |y| Entity::new("curve", Geometry::Curve(Curve::Line {
-            start: [-5., y, 0.], end: [5., y, 0.], domain: [0., 1.],
-        }), None);
-        let a = line(0.);
-        let b = line(3.);
-        let ids = [a.id, b.id];
-        let mut document = Document::with_template_tolerance("multi handles");
-        document.entities.insert(a.id, a);
-        document.entities.insert(b.id, b);
-        let mut app = MatrixApp::new(document).unwrap();
-        app.controller.select_objects(&ids).unwrap();
-        app.controller.dispatch(ON_CURVE_MULTI, InvocationOrigin::Cmd).unwrap();
-        app.controller.submit("CuletDir=Down").unwrap();
-        let app = std::cell::RefCell::new(app);
-        let ctx = egui::Context::default();
-        let frame = |events: Vec<egui::Event>| {
-            let raw = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO,
-                egui::vec2(1280., 800.))), focused: true, events, ..Default::default() };
-            let mut output = ctx.run_ui(raw, |ui| app.borrow_mut().show(ui));
-            output.textures_delta.clear();
-        };
-        frame(vec![]); frame(vec![]);
-        let view_id = ViewId::LookingDown;
-        let start = ctx.data(|data| data.get_temp::<egui::Rect>(egui::Id::new(("gem-row-limit-rect", view_id as u8, 0usize)))).unwrap().center();
-        let target = {
-            let app = app.borrow();
-            let rect = app.view_rects[&view_id];
-            let viewport = Viewport { origin: [rect.min.x as f64, rect.min.y as f64], size: [rect.width() as f64, rect.height() as f64] };
-            let p = app.controller.workspace.views[&view_id].camera.project([-2., 0., 0.], viewport).unwrap().unwrap().screen;
-            egui::pos2(p[0] as f32, p[1] as f32)
-        };
-        let button = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary,
-            pressed, modifiers: egui::Modifiers::NONE };
-        frame(vec![egui::Event::PointerMoved(start), button(start, true)]);
-        frame(vec![egui::Event::PointerMoved(target)]);
-        frame(vec![button(target, false)]);
-        frame(vec![]);
-        let size_handle = ctx.data(|data| data.get_temp::<egui::Rect>(egui::Id::new(("gem-count-linear-rect", view_id as u8, "Size")))).unwrap().center();
-        let (before_size, size_target) = {
-            let app = app.borrow();
-            let station = &app.controller.gem_placement_session().unwrap().plans[0].stations[0];
-            let rect = app.view_rects[&view_id];
-            let viewport = Viewport { origin: [rect.min.x as f64, rect.min.y as f64], size: [rect.width() as f64, rect.height() as f64] };
-            let camera = &app.controller.workspace.views[&view_id].camera;
-            let point = station.point;
-            let next = std::array::from_fn(|i| point[i] + station.transform.0[i][0]);
-            let a = camera.project(point, viewport).unwrap().unwrap().screen;
-            let b = camera.project(next, viewport).unwrap().unwrap().screen;
-            let direction = egui::vec2((b[0] - a[0]) as f32, (b[1] - a[1]) as f32).normalized();
-            (station.spec.length_mm, size_handle + direction * 8.0)
-        };
-        frame(vec![egui::Event::PointerMoved(size_handle), button(size_handle, true)]);
-        frame(vec![egui::Event::PointerMoved(size_target)]);
-        frame(vec![button(size_target, false)]);
-        frame(vec![]);
-        let row_handle = ctx.data(|data| data.get_temp::<egui::Rect>(egui::Id::new(("gem-count-linear-rect", view_id as u8, "RowSpacing")))).unwrap().center();
-        let (before_spacing, row_target) = {
-            let app = app.borrow();
-            let session = app.controller.gem_placement_session().unwrap();
-            let first = &session.plans[0].stations[0];
-            let other = &session.plans[1].stations[0];
-            let separation: [f64; 3] = std::array::from_fn(|i| other.point[i] - first.point[i]);
-            let along = (0..3).map(|i| separation[i] * first.tangent[i]).sum::<f64>();
-            let delta: [f64; 3] = std::array::from_fn(|i| separation[i] - along * first.tangent[i]);
-            let length = delta.iter().map(|v| v * v).sum::<f64>().sqrt();
-            let point = first.point;
-            let next = std::array::from_fn(|i| point[i] + delta[i] / length);
-            let rect = app.view_rects[&view_id];
-            let viewport = Viewport { origin: [rect.min.x as f64, rect.min.y as f64], size: [rect.width() as f64, rect.height() as f64] };
-            let camera = &app.controller.workspace.views[&view_id].camera;
-            let a = camera.project(point, viewport).unwrap().unwrap().screen;
-            let b = camera.project(next, viewport).unwrap().unwrap().screen;
-            let direction = egui::vec2((b[0] - a[0]) as f32, (b[1] - a[1]) as f32).normalized();
-            (session.multi_row_spacing, row_handle + direction * 6.0)
-        };
-        frame(vec![egui::Event::PointerMoved(row_handle), button(row_handle, true)]);
-        frame(vec![egui::Event::PointerMoved(row_target)]);
-        frame(vec![button(row_target, false)]);
-        let mut app = app.borrow_mut();
-        let session = app.controller.gem_placement_session().unwrap();
-        assert!((session.curve_row.start - 30.0).abs() < 0.1);
-        assert!((session.plans[0].range[0] - 3.0).abs() < 0.02);
-        assert!(session.spec.length_mm > before_size);
-        assert!(session.multi_row_spacing > before_spacing);
-        app.controller.submit("").unwrap();
-        assert!(app.controller.document().entities.len() > 2);
-        app.controller.undo().unwrap();
-        assert_eq!(app.controller.document().entities.len(), 2);
-    }
 
-    #[test]
-    fn advanced_start_handle_drag_updates_preview_and_undo() {
-        use om9_core::{geometry::{Curve, Geometry}, model::{Document, Entity}};
-        use crate::session::{InvocationOrigin, gem_placement::ON_CURVE_ADVANCED};
-        use om9_scene::workspace::ViewId;
-        let path = Entity::new("curve", Geometry::Curve(Curve::Line {
-            start: [-5., 0., 0.], end: [5., 0., 0.], domain: [0., 1.],
-        }), None);
-        let id = path.id;
-        let mut document = Document::with_template_tolerance("advanced handles");
-        document.entities.insert(id, path);
-        let mut app = MatrixApp::new(document).unwrap();
-        app.controller.select_objects(&[id]).unwrap();
-        app.controller.dispatch(ON_CURVE_ADVANCED, InvocationOrigin::Cmd).unwrap();
-        app.controller.submit("CuletDir=Down").unwrap();
-        let app = std::cell::RefCell::new(app);
-        let ctx = egui::Context::default();
-        let frame = |events: Vec<egui::Event>| {
-            let raw = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO,
-                egui::vec2(1280., 800.))), focused: true, events, ..Default::default() };
-            let mut output = ctx.run_ui(raw, |ui| app.borrow_mut().show(ui));
-            output.textures_delta.clear();
-        };
-        frame(vec![]); frame(vec![]);
-        let view_id = ViewId::LookingDown;
-        let start = ctx.data(|data| data.get_temp::<egui::Rect>(egui::Id::new(("gem-row-limit-rect", view_id as u8, 0usize)))).unwrap().center();
-        let target = {
-            let app = app.borrow();
-            let rect = app.view_rects[&view_id];
-            let viewport = Viewport { origin: [rect.min.x as f64, rect.min.y as f64], size: [rect.width() as f64, rect.height() as f64] };
-            let p = app.controller.workspace.views[&view_id].camera.project([-2., 0., 0.], viewport).unwrap().unwrap().screen;
-            egui::pos2(p[0] as f32, p[1] as f32)
-        };
-        let button = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary,
-            pressed, modifiers: egui::Modifiers::NONE };
-        frame(vec![egui::Event::PointerMoved(start), button(start, true)]);
-        frame(vec![egui::Event::PointerMoved(target)]);
-        frame(vec![button(target, false)]);
-        let mut app = app.borrow_mut();
-        let session = app.controller.gem_placement_session().unwrap();
-        assert!((session.curve_row.start - 30.0).abs() < 0.1);
-        assert!((session.plans[0].range[0] - 3.0).abs() < 0.02);
-        app.controller.submit("").unwrap();
-        assert!(app.controller.document().entities.len() > 1);
-        app.controller.undo().unwrap();
-        assert_eq!(app.controller.document().entities.len(), 1);
-    }
 
     #[test]
     fn gem_control_pave_refresh_then_guide_move_updates_all_children() {
@@ -4677,128 +4635,7 @@ mod preview_tests {
         assert!(app.controller.gem_placement_needs_target().is_some());
     }
 
-    #[test]
-    fn list_position_handle_drag_routes_through_full_workbench() {
-        use om9_core::{geometry::{Curve, Geometry}, model::{Document, Entity}};
-        use crate::session::{InvocationOrigin, gem_placement::LIST_ON_CURVE};
-        use om9_scene::workspace::ViewId;
-        let path = Entity::new("curve", Geometry::Curve(Curve::Line {
-            start: [-5.0, 0.0, 0.0], end: [5.0, 0.0, 0.0], domain: [0.0, 1.0],
-        }), None);
-        let id = path.id;
-        let mut document = Document::with_template_tolerance("list workbench");
-        document.entities.insert(id, path);
-        let mut app = MatrixApp::new(document).unwrap();
-        app.controller.select_objects(&[id]).unwrap();
-        app.controller.dispatch(LIST_ON_CURVE, InvocationOrigin::Cmd).unwrap();
-        app.controller.submit("Sizes=2,1").unwrap();
-        app.controller.submit("CuletDir=Down").unwrap();
-        let app = std::cell::RefCell::new(app);
-        let ctx = egui::Context::default();
-        let frame = |events: Vec<egui::Event>| {
-            let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1280.0, 800.0));
-            let raw = egui::RawInput { screen_rect: Some(screen), focused: true, events, ..Default::default() };
-            let mut output = ctx.run_ui(raw, |ui| app.borrow_mut().show(ui));
-            output.textures_delta.clear();
-        };
-        frame(vec![]);
-        frame(vec![]);
-        let view_id = ViewId::LookingDown;
-        let start = ctx.data(|data| data.get_temp::<egui::Rect>(egui::Id::new(("gem-count-position-rect", view_id as u8)))).unwrap().center();
-        let target = {
-            let app = app.borrow();
-            let rect = app.view_rects[&view_id];
-            let viewport = Viewport { origin: [rect.min.x as f64, rect.min.y as f64], size: [rect.width() as f64, rect.height() as f64] };
-            let p = app.controller.workspace.views[&view_id].camera.project([-2.0, 0.0, 0.0], viewport).unwrap().unwrap().screen;
-            egui::pos2(p[0] as f32, p[1] as f32)
-        };
-        let button = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary,
-            pressed, modifiers: egui::Modifiers::NONE };
-        frame(vec![egui::Event::PointerMoved(start), button(start, true)]);
-        frame(vec![egui::Event::PointerMoved(target)]);
-        frame(vec![button(target, false)]);
-        let mut app = app.borrow_mut();
-        let session = app.controller.gem_placement_session().unwrap();
-        assert!((session.list_position - 30.0).abs() < 0.1);
-        assert!((session.plans[0].stations[0].point[0] + 2.0).abs() < 0.02);
-        app.controller.submit("").unwrap();
-        assert_eq!(app.controller.document().entities.len(), 3);
-        app.controller.undo().unwrap();
-        assert_eq!(app.controller.document().entities.len(), 1);
-    }
 
-    #[test]
-    fn count_position_drag_routes_through_full_workbench() {
-        use om9_core::{geometry::{Curve, Geometry}, model::{Document, Entity}};
-        use crate::session::{InvocationOrigin, gem_placement::COUNT_ON_CURVE};
-        use om9_scene::workspace::ViewId;
-        let path = Entity::new("curve", Geometry::Curve(Curve::Line {
-            start: [-5.0, 0.0, 0.0], end: [5.0, 0.0, 0.0], domain: [0.0, 1.0],
-        }), None);
-        let id = path.id;
-        let mut document = Document::with_template_tolerance("count workbench");
-        document.entities.insert(id, path);
-        let mut app = MatrixApp::new(document).unwrap();
-        app.controller.select_objects(&[id]).unwrap();
-        app.controller.dispatch(COUNT_ON_CURVE, InvocationOrigin::Cmd).unwrap();
-        app.controller.submit("CuletDir=Down").unwrap();
-        let app = std::cell::RefCell::new(app);
-        let ctx = egui::Context::default();
-        let frame = |events: Vec<egui::Event>| {
-            let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1280.0, 800.0));
-            let raw = egui::RawInput { screen_rect: Some(screen), focused: true, events, ..Default::default() };
-            let mut output = ctx.run_ui(raw, |ui| app.borrow_mut().show(ui));
-            output.textures_delta.clear();
-        };
-        frame(vec![]);
-        frame(vec![]);
-        let view_id = ViewId::LookingDown;
-        let start = ctx.data(|data| data.get_temp::<egui::Rect>(egui::Id::new(("gem-count-position-rect", view_id as u8))))
-            .expect("position handle on the workbench").center();
-        let target = {
-            let app = app.borrow();
-            let rect = app.view_rects[&view_id];
-            let viewport = Viewport { origin: [rect.min.x as f64, rect.min.y as f64], size: [rect.width() as f64, rect.height() as f64] };
-            let view = &app.controller.workspace.views[&view_id];
-            let p = view.camera.project([3.0, 0.0, 0.0], viewport).unwrap().unwrap().screen;
-            egui::pos2(p[0] as f32, p[1] as f32)
-        };
-        let button = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary,
-            pressed, modifiers: egui::Modifiers::NONE };
-        frame(vec![egui::Event::PointerMoved(start), button(start, true)]);
-        frame(vec![egui::Event::PointerMoved(target)]);
-        frame(vec![button(target, false)]);
-        frame(vec![]);
-        let size = ctx.data(|data| data.get_temp::<egui::Rect>(egui::Id::new(("gem-count-linear-rect", view_id as u8, "Size"))))
-            .expect("size handle on the workbench").center();
-        let delta = {
-            let app = app.borrow();
-            let rect = app.view_rects[&view_id];
-            let viewport = Viewport { origin: [rect.min.x as f64, rect.min.y as f64], size: [rect.width() as f64, rect.height() as f64] };
-            let camera = &app.controller.workspace.views[&view_id].camera;
-            let a = camera.project([0.0, 0.0, 0.0], viewport).unwrap().unwrap().screen;
-            let b = camera.project([0.5, 0.0, 0.0], viewport).unwrap().unwrap().screen;
-            egui::vec2((b[0] - a[0]) as f32, (b[1] - a[1]) as f32)
-        };
-        frame(vec![egui::Event::PointerMoved(size), button(size, true)]);
-        frame(vec![egui::Event::PointerMoved(size + delta)]);
-        frame(vec![button(size + delta, false)]);
-        {
-            let app = app.borrow();
-            let session = app.controller.gem_placement_session().expect("builder remains open");
-            assert!((session.count_position - 80.0).abs() < 0.1, "position: {}", session.count_position);
-            assert!((session.plans[0].stations[0].point[0] - 3.0).abs() < 0.02);
-            assert!((session.spec.length_mm - 3.0).abs() < 0.05, "size: {}", session.spec.length_mm);
-        }
-        let mut app = app.borrow_mut();
-        app.controller.submit("").unwrap();
-        let gem = app.controller.document().entities.values().find_map(|entity|
-            om9_core::gem::gem_record(entity).map(|record| (entity, record))).unwrap();
-        assert!((gem.0.placement.point([0.0; 3]).unwrap()[0] - 3.0).abs() < 0.02);
-        assert!((gem.1.spec.length_mm - 3.0).abs() < 0.05);
-        app.controller.undo().unwrap();
-        assert_eq!(app.controller.document().entities.len(), 1);
-    }
 
     #[test]
     fn count_position_handle_drag_updates_preview_and_commit() {

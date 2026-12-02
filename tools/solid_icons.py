@@ -3,6 +3,7 @@
 Run python tools/solid_icons.py. Only the Solid menu bindings are replaced.
 """
 import argparse
+from menu_layout import menu_commands
 import configparser
 import hashlib
 import html
@@ -218,15 +219,8 @@ def write_asset(output_root, key, tooltip=None):
 
 
 def solid_keys(resources):
-    menu = configparser.ConfigParser(interpolation=None)
-    menu.optionxform = str
-    menu.read(Path(resources) / 'menu/MainMenu.ini', encoding='utf-8')
-    groups = [s for s in menu.values() if s.get('Name') == 'Solid']
-    if len(groups) != 1:
-        raise ValueError('Expected one Solid group')
-    group = groups[0]
-    keys = [v for k,v in group.items() if re.fullmatch(r'Icon\d+', k)]
-    if len(keys) != int(group['IconCount']) or set(keys) != set(SOLID_ICONS):
+    keys = menu_commands(resources, 'Solid')
+    if len(keys) != len(set(keys)) or set(keys) != set(SOLID_ICONS):
         raise ValueError('Solid menu and authored catalog disagree')
     return keys
 

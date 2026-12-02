@@ -233,6 +233,36 @@ impl CommandOptionInterface for Controller {
             }
             return options;
         }
+        if self.gem_cutters.is_some() {
+            return self.gem_cutter_command_options();
+        }
+        if self.row_cutters.is_some() {
+            return self.row_cutter_command_options();
+        }
+        if self.ring_cutters.is_some() {
+            return self.ring_cutter_command_options();
+        }
+        if self.bezel_cutter_active() {
+            return self.bezel_cutter_command_options();
+        }
+        if self.head_pending.is_some() {
+            return self.head_command_options();
+        }
+        if self.gem_session.is_some() {
+            return self.gem_session_command_options();
+        }
+        if self.gem_placement.is_some() {
+            return self.gem_placement_command_options();
+        }
+        if self.gem_cluster.is_some() {
+            return self.gem_cluster_command_options();
+        }
+        if self.gem_pave.is_some() {
+            return self.gem_pave_command_options();
+        }
+        if self.gem_edits.is_some() {
+            return self.gem_edits_command_options();
+        }
         for &(owner, provider) in PROVIDERS {
             let tokens = provider(self);
             if tokens.is_empty() {
@@ -1317,5 +1347,897 @@ impl Controller {
             }
             _ => {}
         }
+    }
+}
+
+impl Controller {
+    fn cutter_number_opt(
+        &self,
+        owner: &'static str,
+        name: &'static str,
+        draft: &'static str,
+        value: f64,
+    ) -> CommandOption {
+        let mut opt = descriptor(owner, name, draft);
+        opt.kind = Kind::Number;
+        opt.label = format!("{name}={value:.2}");
+        opt.value = crate::command_options::CommandValue::Number(Some(value));
+        opt.id.run = self.command_run;
+        opt
+    }
+
+    fn cutter_toggle_opt(
+        &self,
+        owner: &'static str,
+        name: &'static str,
+        flag: bool,
+        on_cmd: &'static str,
+        off_cmd: &'static str,
+    ) -> CommandOption {
+        let mut opt = descriptor(owner, name, if flag { off_cmd } else { on_cmd });
+        opt.kind = Kind::Toggle;
+        opt.label = format!("{name}={}", yes_no(flag));
+        opt.value = crate::command_options::CommandValue::Flag(flag);
+        opt.id.run = self.command_run;
+        opt
+    }
+
+    fn cutter_choice_opt(
+        &self,
+        owner: &'static str,
+        name: &'static str,
+        current: &'static str,
+        next_cmd: &'static str,
+    ) -> CommandOption {
+        let mut opt = descriptor(owner, name, next_cmd);
+        opt.kind = Kind::Choice;
+        opt.label = format!("{name}={current}");
+        opt.value = crate::command_options::CommandValue::Choice(current);
+        opt.id.run = self.command_run;
+        opt
+    }
+
+    fn cutter_action_opt(
+        &self,
+        owner: &'static str,
+        name: &'static str,
+        cmd: &'static str,
+    ) -> CommandOption {
+        let mut opt = descriptor(owner, name, cmd);
+        opt.kind = Kind::Action;
+        opt.id.run = self.command_run;
+        opt
+    }
+
+    fn gem_cutter_command_options(&self) -> Vec<CommandOption> {
+        let Some(s) = &self.gem_cutters else {
+            return Vec::new();
+        };
+        let owner = "gem_cutters";
+        let mut opts = Vec::new();
+        match s.tool {
+            super::gem_cutters::CutterTool::GemCutter => {
+                let next_mode = match s.params.mode {
+                    om9_core::cutters::gem::CutterMode::Gem => "Mode=Azure",
+                    om9_core::cutters::gem::CutterMode::Azure => "Mode=Advanced",
+                    om9_core::cutters::gem::CutterMode::Advanced => "Mode=Gem",
+                };
+                opts.push(self.cutter_choice_opt(owner, "Mode", s.params.mode.label(), next_mode));
+                opts.push(self.cutter_number_opt(
+                    owner,
+                    "LowerSeatDepth",
+                    "LowerSeatDepth=",
+                    s.params.lower_seat_depth_percent,
+                ));
+                opts.push(self.cutter_number_opt(
+                    owner,
+                    "LowerTaper",
+                    "LowerTaper=",
+                    s.params.lower_taper_percent,
+                ));
+                opts.push(self.cutter_number_opt(
+                    owner,
+                    "GirdleWidth",
+                    "GirdleWidth=",
+                    s.params.girdle_width_percent,
+                ));
+                opts.push(self.cutter_number_opt(
+                    owner,
+                    "UpperHeight",
+                    "UpperHeight=",
+                    s.params.upper_height_percent,
+                ));
+                opts.push(self.cutter_number_opt(
+                    owner,
+                    "ZOffset",
+                    "ZOffset=",
+                    s.params.z_offset_percent,
+                ));
+                opts.push(self.cutter_number_opt(
+                    owner,
+                    "Clearance",
+                    "Clearance=",
+                    s.params.clearance_mm,
+                ));
+                opts.push(self.cutter_toggle_opt(
+                    owner,
+                    "Rebuild",
+                    s.params.rebuild,
+                    "Rebuild=Yes",
+                    "Rebuild=No",
+                ));
+            }
+            super::gem_cutters::CutterTool::GemCutterLibrary => {
+                opts.push(self.cutter_choice_opt(
+                    owner,
+                    "Preset",
+                    s.library.preset.label(),
+                    "Preset=",
+                ));
+                opts.push(self.cutter_number_opt(
+                    owner,
+                    "ScaleX",
+                    "ScaleX=",
+                    s.library.scale_x_percent,
+                ));
+                opts.push(self.cutter_number_opt(
+                    owner,
+                    "ScaleY",
+                    "ScaleY=",
+                    s.library.scale_y_percent,
+                ));
+                opts.push(self.cutter_number_opt(
+                    owner,
+                    "ZScale",
+                    "ZScale=",
+                    s.library.z_scale_percent,
+                ));
+                opts.push(self.cutter_number_opt(
+                    owner,
+                    "ZOffset",
+                    "ZOffset=",
+                    s.library.z_offset_mm,
+                ));
+                opts.push(self.cutter_toggle_opt(
+                    owner,
+                    "DrawAll",
+                    s.library.draw_all,
+                    "DrawAll=Yes",
+                    "DrawAll=No",
+                ));
+            }
+        }
+        opts.push(self.cutter_choice_opt(
+            owner,
+            "Boolean",
+            s.boolean.label(),
+            if s.boolean.cuts() {
+                "Boolean=Off"
+            } else {
+                "Boolean=On"
+            },
+        ));
+        opts.push(self.cutter_choice_opt(
+            owner,
+            "Preserve",
+            s.keep.label(),
+            if s.keep.keeps() {
+                "Preserve=No"
+            } else {
+                "Preserve=Yes"
+            },
+        ));
+        opts.push(self.cutter_action_opt(owner, "Surface", "Surface"));
+        opts.push(self.cutter_action_opt(owner, "Reset", "Reset"));
+        opts.push(self.cutter_action_opt(owner, "Apply", "Enter"));
+        assign_shortcuts(&mut opts);
+        opts
+    }
+
+    fn row_cutter_command_options(&self) -> Vec<CommandOption> {
+        let Some(s) = &self.row_cutters else {
+            return Vec::new();
+        };
+        let owner = "row_cutters";
+        let mut opts = Vec::new();
+        match s.tool {
+            super::channel_cutters::RowTool::ChannelBuilder => {
+                opts.push(self.cutter_number_opt(owner, "Width", "Width=", s.channel.width_mm));
+                opts.push(self.cutter_number_opt(owner, "Depth", "Depth=", s.channel.depth_mm));
+                opts.push(self.cutter_number_opt(owner, "Height", "Height=", s.channel.height_mm));
+                opts.push(self.cutter_number_opt(
+                    owner,
+                    "ZOffset",
+                    "ZOffset=",
+                    s.channel.z_offset_mm,
+                ));
+                opts.push(self.cutter_choice_opt(
+                    owner,
+                    "CapA",
+                    s.channel.start.label(),
+                    "CapA=",
+                ));
+                opts.push(self.cutter_choice_opt(
+                    owner,
+                    "CapB",
+                    s.channel.end.label(),
+                    "CapB=",
+                ));
+                opts.push(self.cutter_toggle_opt(
+                    owner,
+                    "Closed",
+                    s.channel.closed,
+                    "Closed=Yes",
+                    "Closed=No",
+                ));
+            }
+            super::channel_cutters::RowTool::MicroProng => {
+                let next_mode = match s.microprong.mode {
+                    om9_core::cutters::microprong::MicroProngMode::Standard => "Mode=Middle",
+                    om9_core::cutters::microprong::MicroProngMode::Middle => "Mode=Basic",
+                    om9_core::cutters::microprong::MicroProngMode::Basic => "Mode=Standard",
+                };
+                opts.push(self.cutter_choice_opt(
+                    owner,
+                    "Mode",
+                    s.microprong.mode.label(),
+                    next_mode,
+                ));
+                opts.push(self.cutter_number_opt(owner, "Drop", "Drop=", s.microprong.drop_mm));
+                opts.push(self.cutter_number_opt(
+                    owner,
+                    "MiddleWidth",
+                    "MiddleWidth=",
+                    s.microprong.middle_width_mm,
+                ));
+                opts.push(self.cutter_number_opt(
+                    owner,
+                    "Length",
+                    "Length=",
+                    s.microprong.length_mm,
+                ));
+                opts.push(self.cutter_number_opt(
+                    owner,
+                    "Start",
+                    "Start=",
+                    s.microprong.start_width_mm,
+                ));
+                opts.push(self.cutter_number_opt(owner, "End", "End=", s.microprong.end_width_mm));
+            }
+            super::channel_cutters::RowTool::BrightCutChannel => {
+                opts.push(self.cutter_number_opt(owner, "Depth", "Depth=", s.bright.depth_mm));
+                opts.push(self.cutter_number_opt(
+                    owner,
+                    "CutHeight",
+                    "CutHeight=",
+                    s.bright.height_mm,
+                ));
+                opts.push(self.cutter_number_opt(
+                    owner,
+                    "Outside",
+                    "Outside=",
+                    s.bright.outside_mm,
+                ));
+                opts.push(self.cutter_number_opt(
+                    owner,
+                    "Spacing",
+                    "Spacing=",
+                    s.bright.spacing_mm,
+                ));
+                opts.push(self.cutter_number_opt(owner, "Taper", "Taper=", s.bright.taper_mm));
+            }
+            super::channel_cutters::RowTool::BrightCutter => {
+                opts.push(self.cutter_number_opt(
+                    owner,
+                    "Rotation",
+                    "Rotation=",
+                    s.bright.rotation_deg,
+                ));
+                opts.push(self.cutter_number_opt(
+                    owner,
+                    "CutAngle",
+                    "CutAngle=",
+                    s.bright.angle_deg,
+                ));
+                opts.push(self.cutter_number_opt(owner, "Depth", "Depth=", s.bright.depth_mm));
+                opts.push(self.cutter_number_opt(
+                    owner,
+                    "CutHeight",
+                    "CutHeight=",
+                    s.bright.height_mm,
+                ));
+                opts.push(self.cutter_number_opt(owner, "Length", "Length=", s.bright.length_mm));
+                opts.push(self.cutter_number_opt(
+                    owner,
+                    "Scale2D",
+                    "Scale2D=",
+                    s.bright.scale_2d_percent,
+                ));
+            }
+        }
+        opts.push(self.cutter_choice_opt(
+            owner,
+            "Boolean",
+            s.boolean.label(),
+            if s.boolean.cuts() {
+                "Boolean=Off"
+            } else {
+                "Boolean=On"
+            },
+        ));
+        opts.push(self.cutter_choice_opt(
+            owner,
+            "Preserve",
+            s.keep.label(),
+            if s.keep.keeps() {
+                "Preserve=No"
+            } else {
+                "Preserve=Yes"
+            },
+        ));
+        opts.push(self.cutter_action_opt(owner, "Surface", "Surface"));
+        opts.push(self.cutter_action_opt(owner, "Reset", "Reset"));
+        opts.push(self.cutter_action_opt(owner, "Apply", "Enter"));
+        assign_shortcuts(&mut opts);
+        opts
+    }
+
+    fn ring_cutter_command_options(&self) -> Vec<CommandOption> {
+        let Some(s) = &self.ring_cutters else {
+            return Vec::new();
+        };
+        let owner = "ring_cutters";
+        let mut opts = Vec::new();
+        match s.tool {
+            super::ring_cutters::RingCutterTool::CutToFingerRail => {
+                opts.push(self.cutter_number_opt(
+                    owner,
+                    "Length",
+                    "Length=",
+                    s.finger.params.extrude_length_mm,
+                ));
+                opts.push(self.cutter_number_opt(
+                    owner,
+                    "Clearance",
+                    "Clearance=",
+                    s.finger.params.clearance_mm,
+                ));
+                opts.push(self.cutter_toggle_opt(
+                    owner,
+                    "KeepCutter",
+                    s.finger.params.keep_cutter,
+                    "KeepCutter=Yes",
+                    "KeepCutter=No",
+                ));
+                opts.push(self.cutter_action_opt(owner, "Reset", "Reset"));
+                opts.push(self.cutter_action_opt(owner, "Apply", "Enter"));
+            }
+            super::ring_cutters::RingCutterTool::PlaneAndCube => {
+                opts.push(self.cutter_choice_opt(
+                    owner,
+                    "Kind",
+                    s.plane_cube.params.kind.label(),
+                    "Kind=",
+                ));
+                opts.push(self.cutter_number_opt(
+                    owner,
+                    "Size",
+                    "Size=",
+                    s.plane_cube.params.size_mm,
+                ));
+                opts.push(self.cutter_number_opt(
+                    owner,
+                    "Thickness",
+                    "Thickness=",
+                    s.plane_cube.params.plane_thickness_mm,
+                ));
+                opts.push(self.cutter_toggle_opt(
+                    owner,
+                    "Boolean",
+                    s.plane_cube.boolean_cut,
+                    "Boolean=Yes",
+                    "Boolean=No",
+                ));
+                opts.push(self.cutter_toggle_opt(
+                    owner,
+                    "KeepCutter",
+                    s.plane_cube.keep_cutter,
+                    "KeepCutter=Yes",
+                    "KeepCutter=No",
+                ));
+                opts.push(self.cutter_action_opt(owner, "Reset", "Reset"));
+                opts.push(self.cutter_action_opt(owner, "Apply", "Enter"));
+            }
+            super::ring_cutters::RingCutterTool::QuadFlip => {
+                let next_q = match s.quad_flip.params.quadrant {
+                    om9_core::cutters::plane_cube::CutterQuad::Q1 => "Quad=Q2",
+                    om9_core::cutters::plane_cube::CutterQuad::Q2 => "Quad=Q3",
+                    om9_core::cutters::plane_cube::CutterQuad::Q3 => "Quad=Q4",
+                    om9_core::cutters::plane_cube::CutterQuad::Q4 => "Quad=Q1",
+                };
+                opts.push(self.cutter_choice_opt(
+                    owner,
+                    "Quad",
+                    s.quad_flip.params.quadrant.short_label(),
+                    next_q,
+                ));
+                opts.push(self.cutter_toggle_opt(
+                    owner,
+                    "SplitAtF4",
+                    s.quad_flip.params.split_at_f4,
+                    "SplitAtF4=Yes",
+                    "SplitAtF4=No",
+                ));
+                opts.push(self.cutter_toggle_opt(
+                    owner,
+                    "JoinSolid",
+                    s.quad_flip.params.join_solid,
+                    "JoinSolid=Yes",
+                    "JoinSolid=No",
+                ));
+                opts.push(self.cutter_action_opt(owner, "Apply", "Apply"));
+                if !s.last_committed_ids.is_empty() {
+                    opts.push(self.cutter_action_opt(owner, "Select", "Select"));
+                }
+                if s.undo_len_at_commit.is_some() {
+                    opts.push(self.cutter_action_opt(owner, "Undo", "Undo"));
+                }
+                opts.push(self.cutter_action_opt(owner, "Reset", "Reset"));
+            }
+            super::ring_cutters::RingCutterTool::BooleanBuilder => {
+                let next_op = match s.boolean_builder.params.op {
+                    om9_core::cutters::boolean_builder::BooleanBuilderOp::Difference => "Op=Union",
+                    om9_core::cutters::boolean_builder::BooleanBuilderOp::Union => {
+                        "Op=Intersection"
+                    }
+                    om9_core::cutters::boolean_builder::BooleanBuilderOp::Intersection => {
+                        "Op=Difference"
+                    }
+                };
+                opts.push(self.cutter_choice_opt(
+                    owner,
+                    "Op",
+                    s.boolean_builder.params.op.label(),
+                    next_op,
+                ));
+                opts.push(self.cutter_toggle_opt(
+                    owner,
+                    "KeepCutter",
+                    s.boolean_builder.params.keep_cutter,
+                    "KeepCutter=Yes",
+                    "KeepCutter=No",
+                ));
+                opts.push(self.cutter_toggle_opt(
+                    owner,
+                    "OneByOne",
+                    s.boolean_builder.params.one_by_one,
+                    "OneByOne=Yes",
+                    "OneByOne=No",
+                ));
+                opts.push(self.cutter_toggle_opt(
+                    owner,
+                    "ForceBoolean",
+                    s.boolean_builder.params.force_boolean,
+                    "ForceBoolean=Yes",
+                    "ForceBoolean=No",
+                ));
+                opts.push(self.cutter_action_opt(owner, "DoBoolean", "Apply"));
+                if s.undo_len_at_commit.is_some() {
+                    opts.push(self.cutter_action_opt(owner, "UndoBoolean", "Undo"));
+                }
+                opts.push(self.cutter_action_opt(owner, "Reset", "Reset"));
+            }
+        }
+        assign_shortcuts(&mut opts);
+        opts
+    }
+
+    fn bezel_cutter_command_options(&self) -> Vec<CommandOption> {
+        let Some(pending) = &self.head_pending else {
+            return Vec::new();
+        };
+        let super::head_commands::HeadDraft::Scallop {
+            params,
+            boolean,
+            keep,
+            ..
+        } = &pending.draft
+        else {
+            return Vec::new();
+        };
+        let owner = "bezel_cutter";
+        let mut opts = vec![
+            self.cutter_number_opt(owner, "Count", "Count=", params.count as f64),
+            self.cutter_number_opt(owner, "Depth", "Depth=", params.depth_mm),
+            self.cutter_number_opt(owner, "Offset", "Offset=", params.offset_mm),
+            self.cutter_number_opt(owner, "Angle", "Angle=", params.angle_deg),
+            self.cutter_choice_opt(
+                owner,
+                "Boolean",
+                boolean.label(),
+                if boolean.cuts() {
+                    "Boolean=Off"
+                } else {
+                    "Boolean=On"
+                },
+            ),
+            self.cutter_choice_opt(
+                owner,
+                "Preserve",
+                keep.label(),
+                if keep.keeps() {
+                    "Preserve=No"
+                } else {
+                    "Preserve=Yes"
+                },
+            ),
+            self.cutter_action_opt(owner, "Surface", "Surface"),
+            self.cutter_action_opt(owner, "Reset", "Reset"),
+            self.cutter_action_opt(owner, "Apply", "Enter"),
+        ];
+        assign_shortcuts(&mut opts);
+        opts
+    }
+
+    fn head_command_options(&self) -> Vec<CommandOption> {
+        let mut options: Vec<CommandOption> = self
+            .head_option_tokens()
+            .into_iter()
+            .map(|(label, command)| {
+                let submit = if command.is_empty() && label.eq_ignore_ascii_case("Cancel") {
+                    "Cancel"
+                } else {
+                    command
+                };
+                let mut option = descriptor("head", label, submit);
+                option.id.run = self.command_run;
+                option
+            })
+            .collect();
+        assign_shortcuts(&mut options);
+        options
+    }
+
+    fn gem_session_command_options(&self) -> Vec<CommandOption> {
+        use super::gem::GemTool;
+        let Some(session) = &self.gem_session else {
+            return Vec::new();
+        };
+        let tokens: &[(&str, &str)] = match session.tool {
+            GemTool::Loader => &[
+                ("Shape=", "Shape="),
+                ("Cut=", "Cut="),
+                ("Size=", "Size="),
+                ("Length=", "Length="),
+                ("Width=", "Width="),
+                ("Depth=", "Depth="),
+                ("Origin=", "Origin="),
+                ("Material=", "Material="),
+                ("BRep=", "BRep="),
+                ("OnSurface", "OnSurface"),
+                ("Enter", ""),
+                ("Cancel", "Cancel"),
+            ],
+            GemTool::Emerald | GemTool::Baguette => &[
+                ("Length=", "Length="),
+                ("Width=", "Width="),
+                ("Depth=", "Depth="),
+                ("Girdle=", "Girdle="),
+                ("Origin=", "Origin="),
+                ("Material=", "Material="),
+                ("BRep=", "BRep="),
+                ("Reset", "Reset"),
+                ("Enter", ""),
+                ("Cancel", "Cancel"),
+            ],
+            GemTool::Custom => &[
+                ("Cut=", "Cut="),
+                ("Facets=", "Facets="),
+                ("CrownAngle=", "CrownAngle="),
+                ("CrownHeight=", "CrownHeight="),
+                ("PavilionDepth=", "PavilionDepth="),
+                ("Origin=", "Origin="),
+                ("Material=", "Material="),
+                ("BRep=", "BRep="),
+                ("Enter", ""),
+                ("Cancel", "Cancel"),
+            ],
+            GemTool::Positioner => &[
+                ("Move=", "Move="),
+                ("Rotate=", "Rotate="),
+                ("Scale=", "Scale="),
+                ("Duplicate=", "Duplicate="),
+                ("+", "+"),
+                ("Enter", ""),
+                ("Cancel", "Cancel"),
+            ],
+        };
+        self.build_token_options("gem", tokens)
+    }
+
+    fn gem_placement_command_options(&self) -> Vec<CommandOption> {
+        use super::gem_placement::GemPlacementTool;
+        let Some(session) = &self.gem_placement else {
+            return Vec::new();
+        };
+        let tokens: &[(&str, &str)] = match session.tool {
+            GemPlacementTool::OnCurve => &[
+                ("Size=", "Size="),
+                ("Spacing=", "Spacing="),
+                ("Start=", "Start="),
+                ("End=", "End="),
+                ("Count=", "Count="),
+                ("CuletDir=", "CuletDir="),
+                ("ShowProngs=", "ShowProngs="),
+                ("ProngMode=", "ProngMode="),
+                ("Enter", ""),
+                ("Cancel", "Cancel"),
+            ],
+            GemPlacementTool::OnCurveAdvanced
+            | GemPlacementTool::CountOnCurve
+            | GemPlacementTool::ListOnCurve
+            | GemPlacementTool::OnCurveMulti => &[
+                ("Size=", "Size="),
+                ("Spacing=", "Spacing="),
+                ("Start=", "Start="),
+                ("End=", "End="),
+                ("Count=", "Count="),
+                ("CuletDir=", "CuletDir="),
+                ("Mirror=", "Mirror="),
+                ("Close=", "Close="),
+                ("Reset", "Reset"),
+                ("Enter", ""),
+                ("Cancel", "Cancel"),
+            ],
+            GemPlacementTool::OnSurface => &[
+                ("Size=", "Size="),
+                ("Spacing=", "Spacing="),
+                ("Angle=", "Angle="),
+                ("VerticalOffset=", "VerticalOffset="),
+                ("Flip=", "Flip="),
+                ("Reset", "Reset"),
+                ("Enter", ""),
+                ("Cancel", "Cancel"),
+            ],
+            GemPlacementTool::Follow => &[
+                ("NorthAxis=", "NorthAxis="),
+                ("Z", "Z"),
+                ("Enter", ""),
+                ("Cancel", "Cancel"),
+            ],
+            GemPlacementTool::Flow => &[
+                ("Copy=", "Copy="),
+                ("Rigid=", "Rigid="),
+                ("Stretch=", "Stretch="),
+                ("Enter", ""),
+                ("Cancel", "Cancel"),
+            ],
+            GemPlacementTool::Splop => &[
+                ("Copy=", "Copy="),
+                ("Rigid=", "Rigid="),
+                ("ReferenceRadius=", "ReferenceRadius="),
+                ("TargetRadius=", "TargetRadius="),
+                ("Enter", ""),
+                ("Cancel", "Cancel"),
+            ],
+            GemPlacementTool::Profile => &[
+                ("Width=", "Width="),
+                ("Height=", "Height="),
+                ("Add", "Add"),
+                ("Reset", "Reset"),
+                ("Enter", ""),
+                ("Cancel", "Cancel"),
+            ],
+            GemPlacementTool::Guides => &[
+                ("BezelProfile=", "BezelProfile="),
+                ("ProngPoints=", "ProngPoints="),
+                ("Culet=", "Culet="),
+                ("North=", "North="),
+                ("Reset", "Reset"),
+                ("Enter", ""),
+                ("Cancel", "Cancel"),
+            ],
+            GemPlacementTool::RefreshLinks => &[("Enter", ""), ("Cancel", "Cancel")],
+        };
+        let mut options = self.build_token_options("gem_placement", tokens);
+        // Follow handles Z in the viewport. The CMD token stays clickable and a typed Z
+        // is submitted with Enter, like other text in the focused editor.
+        if session.tool == GemPlacementTool::Follow
+            && let Some(cycle) = options.iter_mut().find(|option| option.id.name == "Z")
+        {
+            cycle.shortcut = None;
+        }
+        options
+    }
+
+    fn gem_cluster_command_options(&self) -> Vec<CommandOption> {
+        use super::gem_cluster::ClusterTool;
+        let Some(session) = &self.gem_cluster else {
+            return Vec::new();
+        };
+        let tokens: &[(&str, &str)] = match session.tool {
+            ClusterTool::Halo => &[
+                ("Length=", "Length="),
+                ("Width=", "Width="),
+                ("Spacing=", "Spacing="),
+                ("Count=", "Count="),
+                ("FromCenter=", "FromCenter="),
+                ("Height=", "Height="),
+                ("Angle=", "Angle="),
+                ("Metal=", "Metal="),
+                ("ProngsMeshed=", "ProngsMeshed="),
+                ("BRep=", "BRep="),
+                ("Reset", "Reset"),
+                ("Apply", "Apply"),
+                ("Cancel", "Cancel"),
+            ],
+            ClusterTool::Cluster => &[
+                ("Length=", "Length="),
+                ("Width=", "Width="),
+                ("Count=", "Count="),
+                ("XY=", "XY="),
+                ("Z=", "Z="),
+                ("Start=", "Start="),
+                ("Bezels=", "Bezels="),
+                ("AddGems", "AddGems"),
+                ("AddBezels", "AddBezels"),
+                ("AddProngs", "AddProngs"),
+                ("SelectStage", "SelectStage"),
+                ("UndoStage", "UndoStage"),
+                ("EdgeProfile=", "EdgeProfile="),
+                ("BezelHeightPercent=", "BezelHeightPercent="),
+                ("BezelDiameterPercent=", "BezelDiameterPercent="),
+                ("GirdleDistance=", "GirdleDistance="),
+                ("Prongs=", "Prongs="),
+                ("BRep=", "BRep="),
+                ("Reset", "Reset"),
+                ("Apply", "Apply"),
+                ("Cancel", "Cancel"),
+            ],
+            ClusterTool::Channel | ClusterTool::Tapered | ClusterTool::Between => &[
+                ("Length=", "Length="),
+                ("Width=", "Width="),
+                ("Spacing=", "Spacing="),
+                ("Taper=", "Taper="),
+                ("Banking=", "Banking="),
+                ("Flip=", "Flip="),
+                ("BRep=", "BRep="),
+                ("Reset", "Reset"),
+                ("Apply", "Apply"),
+                ("Cancel", "Cancel"),
+            ],
+            ClusterTool::Orient => &[
+                ("ScaleToGem=", "ScaleToGem="),
+                ("Apply", "Apply"),
+                ("Cancel", "Cancel"),
+            ],
+        };
+        if session.tool == ClusterTool::Channel {
+            let mut tokens = tokens.to_vec();
+            let apply = tokens.iter().position(|(label, _)| *label == "Apply").unwrap_or(tokens.len());
+            tokens.splice(apply..apply, [
+                ("Lengths=", "Lengths="), ("Aspect=", "Aspect="), ("Angles=", "Angles="), ("ChangeStart", "ChangeStart"),
+            ]);
+            return self.build_token_options("gem_cluster", &tokens);
+        }
+        self.build_token_options("gem_cluster", tokens)
+    }
+
+    fn gem_pave_command_options(&self) -> Vec<CommandOption> {
+        use super::gem_pave::PaveTool;
+        let Some(session) = &self.gem_pave else {
+            return Vec::new();
+        };
+        let tokens: &[(&str, &str)] = match session.tool {
+            PaveTool::Auto | PaveTool::Manual => &[
+                ("Pattern=", "Pattern="),
+                ("Base=", "Base="),
+                ("Min=", "Min="),
+                ("Max=", "Max="),
+                ("Spacing=", "Spacing="),
+                ("Count=", "Count="),
+                ("Flip=", "Flip="),
+                ("Reset", "Reset"),
+                ("Apply", "Apply"),
+                ("Cancel", "Cancel"),
+            ],
+            PaveTool::Azure => &[
+                ("Depth=", "Depth="),
+                ("Size=", "Size="),
+                ("Through=", "Through="),
+                ("Seat=", "Seat="),
+                ("Reset", "Reset"),
+                ("Apply", "Apply"),
+                ("Cancel", "Cancel"),
+            ],
+            PaveTool::Prong => &[
+                ("Height=", "Height="),
+                ("Drop=", "Drop="),
+                ("Fillet=", "Fillet="),
+                ("Taper=", "Taper="),
+                ("Shared=", "Shared="),
+                ("Unshared=", "Unshared="),
+                ("Reset", "Reset"),
+                ("Apply", "Apply"),
+                ("Cancel", "Cancel"),
+            ],
+            PaveTool::Sphere => &[
+                ("Radius=", "Radius="),
+                ("Size=", "Size="),
+                ("Count=", "Count="),
+                ("Removal=", "Removal="),
+                ("Reset", "Reset"),
+                ("Apply", "Apply"),
+                ("Cancel", "Cancel"),
+            ],
+            PaveTool::Springs => &[
+                ("Spacing=", "Spacing="),
+                ("Iterations=", "Iterations="),
+                ("Strength=", "Strength="),
+                ("Resize=", "Resize="),
+                ("Reset", "Reset"),
+                ("Apply", "Apply"),
+                ("Cancel", "Cancel"),
+            ],
+        };
+        self.build_token_options("gem_pave", tokens)
+    }
+
+    fn gem_edits_command_options(&self) -> Vec<CommandOption> {
+        use super::gem_edits::GemEditsTool;
+        let Some(session) = &self.gem_edits else {
+            return Vec::new();
+        };
+        let tokens: &[(&str, &str)] = match session.tool {
+            GemEditsTool::Control => &[
+                ("Cut=", "Cut="),
+                ("Shape=", "Shape="),
+                ("Size=", "Size="),
+                ("Material=", "Material="),
+                ("Apply", "Apply"),
+                ("Cancel", "Cancel"),
+            ],
+            GemEditsTool::Match => &[("Mask=", "Mask="), ("Apply", "Apply"), ("Cancel", "Cancel")],
+            GemEditsTool::SaveStyle => &[
+                ("Name=", "Name="),
+                ("Feature=", "Feature="),
+                ("Apply", "Apply"),
+                ("Cancel", "Cancel"),
+            ],
+            GemEditsTool::LoadStyle => &[
+                ("Name=", "Name="),
+                ("File=", "File="),
+                ("Apply", "Apply"),
+                ("Cancel", "Cancel"),
+            ],
+            GemEditsTool::Reporter => &[
+                ("Density=", "Density="),
+                ("File=", "File="),
+                ("Apply", "Apply"),
+                ("Cancel", "Cancel"),
+            ],
+            GemEditsTool::Map | GemEditsTool::History | GemEditsTool::Links => {
+                &[("File=", "File="), ("Apply", "Apply"), ("Cancel", "Cancel")]
+            }
+            GemEditsTool::Update => &[("Apply", "Apply"), ("Cancel", "Cancel")],
+        };
+        self.build_token_options("gem_edits", tokens)
+    }
+
+    fn build_token_options(
+        &self,
+        owner: &'static str,
+        tokens: &[(&'static str, &'static str)],
+    ) -> Vec<CommandOption> {
+        let mut options: Vec<CommandOption> = tokens
+            .iter()
+            .map(|&(label, command)| {
+                let mut option = descriptor(owner, label, command);
+                option.id.run = self.command_run;
+                option
+            })
+            .collect();
+        assign_shortcuts(&mut options);
+        options
     }
 }

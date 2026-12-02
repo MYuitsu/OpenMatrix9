@@ -15,7 +15,7 @@ use om9_addon_abi::session::{self as s, Event, Geo, Input, Reply, Selected, SubP
 use om9_core::{
     Error, Result,
     geometry::{Curve, Geometry, Mesh, NurbsCurve, Point3, Transform},
-    model::{Entity, Extension, GEM_EXTENSION_SLOT},
+    model::{Entity, Extension, GEM_EXTENSION_SLOT, SETTING_STYLES_SLOT},
     transaction::{Mutation, TransactionRequest},
 };
 use serde_json::Value;
@@ -141,6 +141,11 @@ pub struct AddonSession {
 }
 
 impl AddonSession {
+    fn uses_setting_gems(&self) -> bool {
+        matches!(self.owner.as_str(), "om9_matrix" | "om9_settings" | "om9_setting_tools" | "om9_cutters")
+            && crate::menu_catalog::SETTING.contains(&self.code.as_str())
+    }
+
     /// Identity of the current advancing input state, excluding ordinary hover previews.
     pub fn prompt_token(&self) -> (uuid::Uuid, u64) {
         (self.prompt_session, self.prompt_revision)
@@ -644,6 +649,36 @@ fn gem_in_world(mut g: Value, placement: &Transform, k: f64) -> Value {
         }
     }
     g
+}
+
+/// Project the native girdle into the add-on's oriented outline, in world millimetres.
+/// The document keeps the original GemRecord and its identity.
+fn setting_gem_input(entity: &Entity, spec: &om9_core::gem::GemSpec, k: f64) -> Result<Value> {
+    let place = |p: Point3| entity.placement.point(doc(p, k)).map(|w| mm(w, k));
+    let center = place([0.; 3])?;
+    let x = s::sub(place([1., 0., 0.])?, center);
+    let y = s::sub(place([0., 1., 0.])?, center);
+    let z = s::sub(place([0., 0., 1.])?, center);
+    let mut normal = s::unit(s::cross(x, y));
+    let height = s::dot(normal, z);
+    if height == 0. || !height.is_finite() {
+        return Err(Error::Invalid("gem placement"));
+    }
+    if height < 0. { normal = s::scale(normal, -1.); }
+    let frame = om9_addon_geom::mesh::Frame::new(center, normal, x);
+    let mut outline = Vec::new();
+    for p in om9_core::gem::girdle_outline(spec)? {
+        let local = frame.local(place(p)?);
+        outline.push([local[0], local[1]]);
+    }
+    if height < 0. { outline.reverse(); }
+    let length = spec.length_mm * s::norm(x);
+    let width = spec.width_mm * s::norm(y);
+    Ok(serde_json::json!({
+        "cut": "custom", "outline": outline, "center": center, "axis": normal, "x": frame.x,
+        "length_mm": length, "width_mm": width, "diameter_mm": length.min(width),
+        "depth_mm": spec.depth_mm() * height.abs(),
+    }))
 }
 
 /// Inverse of an object placement (3×4, row-major), for world → local.
@@ -1170,8 +1205,10 @@ impl Controller {
     }
 
     /// The selection as add-ons see it (world millimetres).
-    fn session_selection(&self, k: f64, mesh_data: bool, brep_data: bool, boolean_source: bool) -> Result<Vec<Selected>> {
+    fn session_selection(&self, k: f64, session: &AddonSession) -> Result<Vec<Selected>> {
         use om9_scene::scene::RenderBuffers;
+        let boolean_source = session.code == "BuilderBooleanBuilder";
+        let (mesh_data, brep_data) = (session.mesh_data, session.brep_data);
         let mut out: Vec<Selected> = Vec::new();
         let mut triangles_sent = 0usize;
         // Nothing picked: nothing to walk (the scene can hold a whole large file).
@@ -1266,6 +1303,20 @@ impl Controller {
                 }
                 if is_curve && sel.points.len() < 4096 {
                     sel.points.push(w);
+                }
+            }
+        }
+        if session.uses_setting_gems() {
+            for (id, slot) in &index {
+                let entity = &self.document().entities[id];
+                if let Some(record) = om9_core::gem::gem_record(entity) {
+                    let mut input = setting_gem_input(entity, &record.spec, k)?;
+                    input["material"] = Value::String(record.material);
+                    if let Some(styles) = entity.extension(SETTING_STYLES_SLOT) {
+                        input["styles"] = serde_json::from_str(&styles.payload)
+                            .map_err(|_| Error::Invalid("setting styles"))?;
+                    }
+                    out[*slot].gem = Some(input);
                 }
             }
         }
@@ -1462,6 +1513,10 @@ impl Controller {
     pub(super) fn session_step(&mut self, input: Input) -> Result<()> {
         if self.boolean_builder_worker_pending() { return Err(Error::Busy); }
         if matches!(input, Input::Enter) && self.request_ring_rail_confirmation()? { return Ok(()); }
+        if matches!(input, Input::Enter) && let Some(code)=self.addon_session.as_ref()
+            .filter(|s|s.reply.want==Want::Objects && matches!(s.owner.as_str(),"om9_matrix"|"om9_settings"|"om9_setting_tools"))
+            .map(|s|s.code.clone())
+            && self.start_settings_with_handles(&code)? { return Ok(()); }
         let Some(session) = self.addon_session.as_ref() else {
             return Err(Error::Missing("interactive command"));
         };
@@ -1566,7 +1621,7 @@ impl Controller {
         } else if worker || mesh_op.is_some() || reduce || extrude_point || extrude_lines || from_lines || split_curves || outline || ts_plane || ts_pivot || extract_edges.is_some() || pick_edges || ts_axis.is_some() {
             Vec::new()
         } else {
-            self.session_selection(k, session.mesh_data, session.brep_data, session.code == "BuilderBooleanBuilder")?
+            self.session_selection(k, session)?
         };
         let mut event = Event {
             command: session.code.clone(),
@@ -1581,6 +1636,12 @@ impl Controller {
             pick: session.pick.map(|p| mm(p, k)),
             settings,
         };
+        if event.command == "ClayooCreationClayooBezel"
+            && matches!(session.owner.as_str(), "om9_matrix" | "om9_setting_tools")
+            && let Some(builder) = self.addon_builder.as_mut()
+        {
+            builder.size_clay_bezel(&mut event);
+        }
         if worker {
                 let preview = matches!(event.input, Input::Selection);
                 return self.request_boolean_builder_worker(event, preview, Some(worker_roots), k);
@@ -1693,6 +1754,7 @@ impl Controller {
                 && self.addon_session.as_ref().is_some_and(|session| matches!(session.owner.as_str(), "om9_matrix" | "om9_tools" | "om9_top11"));
             let replacing_ring = canonical_ring && self.ring_rail_replacing();
             let before_revision = self.document().revision;
+            let setting_records = self.addon_session.as_ref().is_some_and(AddonSession::uses_setting_gems);
             if !canonical_ring { self.addon_session = None; }
             self.addon_last = Some(code.clone());
             let created = if extrude_point || extrude_lines { reply.state.as_u64().unwrap_or_default() as usize } else if from_lines { 1 } else if split_curves { 0 } else if let Some(extract) = center_edges {
@@ -1710,7 +1772,7 @@ impl Controller {
                 self.commit_tspline_plane(&reply)?;
                 1
             } else {
-                self.commit_session_result(&code, &label, &reply, &seen)?
+                self.commit_session_result(&code, &label, &reply, &seen, setting_records)?
             };
             self.addon_session = None;
             // The command's panel closes with it, however it was finished (Enter in the
@@ -2110,6 +2172,7 @@ impl Controller {
         label: &str,
         reply: &Reply,
         seen: &std::collections::BTreeSet<om9_core::identity::ObjectId>,
+        setting_records: bool,
     ) -> Result<usize> {
         if matches!(code, "BuilderRingRail" | "TopIconRingRail")
             && self.addon_session.as_ref().is_some_and(|session| matches!(session.owner.as_str(), "om9_matrix" | "om9_tools" | "om9_top11")) {
@@ -2228,10 +2291,16 @@ impl Controller {
                 .entities
                 .get(&id)
                 .ok_or(Error::Missing("object"))?;
-            let local = record_in_local(u.record.clone(), &entity.placement, k)?;
+            let (slot, local) = if setting_records && om9_core::gem::gem_record(entity).is_some() {
+                let styles = u.record.get("styles").filter(|s| s.is_object())
+                    .ok_or(Error::Invalid("setting styles"))?;
+                (SETTING_STYLES_SLOT, styles.clone())
+            } else {
+                (GEM_EXTENSION_SLOT, record_in_local(u.record.clone(), &entity.placement, k)?)
+            };
             let mut extensions = entity.extensions.clone();
             extensions.insert(
-                GEM_EXTENSION_SLOT.to_owned(),
+                slot.to_owned(),
                 Extension::new(1, local.to_string())?,
             );
             mutations.push(Mutation::Extensions {

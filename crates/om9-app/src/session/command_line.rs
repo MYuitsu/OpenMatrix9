@@ -57,6 +57,9 @@ impl Controller {
         if let Some(prompt) = self.row_cutter_prompt() {
             return prompt;
         }
+        if let Some(prompt) = self.ring_cutter_prompt() {
+            return prompt;
+        }
         if self.solid_pipe_needs_curve() {
             if self.solid_pending.as_ref().is_some_and(|p| {
                 matches!(

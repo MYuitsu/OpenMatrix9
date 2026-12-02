@@ -78,6 +78,9 @@ impl MatrixApp {
             c.gem_pave_session().map(|s| Pave(s.tool)),
             c.gem_cutter_session().map(|s| Cutter(s.tool)),
             c.row_cutter_session().map(|s| Row(s.tool)),
+            c.prong_tool_active().map(Prong),
+            c.bezel_cutter_active().then_some(BezelCutter),
+            c.ring_cutter_session().map(|s| RingCutter(s.tool)),
             c.gem_edits_session().and_then(|s| match s.tool {
                 GemEditsTool::Map => Some(GemMap),
                 GemEditsTool::Reporter => Some(GemReport),
@@ -172,6 +175,15 @@ impl MatrixApp {
             Row(_) => {
                 self.controller.row_cutter_cancel();
             }
+            Prong(_) => {
+                self.controller.prong_cancel();
+            }
+            BezelCutter => {
+                self.controller.bezel_cutter_cancel();
+            }
+            RingCutter(_) => {
+                self.controller.ring_cutter_cancel();
+            }
             Properties => {
                 self.controller.gem_properties_close();
             }
@@ -244,6 +256,9 @@ impl MatrixApp {
             Pave(_) => self.gem_pave_panel_ui(ui),
             Cutter(_) => self.gem_cutters_panel_ui(ui),
             Row(_) => self.row_cutters_panel_ui(ui),
+            Prong(_) => self.prongs_panel_ui(ui),
+            BezelCutter => self.bezel_cutter_panel_ui(ui),
+            RingCutter(_) => self.ring_cutters_panel_ui(ui),
             GemMap | GemReport | GemHistory | GemLinks | GemMatch | GemStyle | GemUpdate | GemControl => self.gem_edits_panel_ui(ui),
             ObjectBrowser => self.object_browser_panel_ui(ui),
             Builder(_) | HostedBuilder | Metal => self.builder_slot_ui(ui),
@@ -276,6 +291,9 @@ impl MatrixApp {
                 | ToolPanel::Pave(_)
                 | ToolPanel::Cutter(_)
                 | ToolPanel::Row(_)
+                | ToolPanel::Prong(_)
+                | ToolPanel::BezelCutter
+                | ToolPanel::RingCutter(_)
                 | ToolPanel::Properties
                 | ToolPanel::GemMap
                 | ToolPanel::GemReport

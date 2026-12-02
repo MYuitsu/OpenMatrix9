@@ -387,6 +387,306 @@ fn channel_builders_pick_two_curves_through_the_viewport() {
 }
 
 #[test]
+fn tapered_baguette_dragging_either_wall_point_moves_its_end_in_preview_and_commit() {
+    use eframe::egui;
+    use om9_app::ui::MatrixApp;
+    use om9_scene::{camera::Viewport, workspace::ViewId};
+    let mut doc = base_document();
+    let a = add_line(&mut doc, [-8., -3., 0.], [8., -3., 0.]);
+    let b = add_line(&mut doc, [-8., 3., 0.], [8., 3., 0.]);
+    let mut app = MatrixApp::new(doc).unwrap();
+    app.controller.select_objects(&[a, b]).unwrap();
+    app.controller.dispatch(TAPERED, InvocationOrigin::Menu).unwrap();
+    app.controller.submit("PointA=0.5 PointB=0.5 BRep=Off").unwrap();
+    let before = app.controller.document().entities.clone();
+    let ctx = egui::Context::default();
+    let frame = |app: &mut MatrixApp, events| {
+        let mut output = ctx.run_ui(egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1280., 800.))),
+            focused: true, events, ..Default::default()
+        }, |ui| app.show(ui));
+        output.textures_delta.clear();
+    };
+    for _ in 0..16 { frame(&mut app, vec![]); }
+    let view_id = ViewId::LookingDown;
+    let rect = app.view_rects[&view_id];
+    let viewport = Viewport { origin: [rect.min.x.into(), rect.min.y.into()], size: [rect.width().into(), rect.height().into()] };
+    let camera = app.controller.workspace.views[&view_id].camera.clone();
+    let project = |point| {
+        let screen = camera.project(point, viewport).unwrap().unwrap().screen;
+        egui::pos2(screen[0] as f32, screen[1] as f32)
+    };
+    let button = |pos, pressed| egui::Event::PointerButton {
+        pos, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE
+    };
+    for (y, x, expected) in [(-3., 4., [0.75, 0.5]), (3., -4., [0.75, 0.25])] {
+        let from = project([0., y, 0.]);
+        let to = project([x, y, 0.]);
+        frame(&mut app, vec![egui::Event::PointerMoved(from)]);
+        frame(&mut app, vec![button(from, true)]);
+        frame(&mut app, vec![egui::Event::PointerMoved(to)]);
+        frame(&mut app, vec![button(to, false)]);
+        let session = app.controller.gem_cluster_session().unwrap();
+        let LayoutKind::Channel(p) = &session.kind else { panic!("expected channel parameters"); };
+        assert!((p.point_a - expected[0]).abs() < 0.001 && (p.point_b - expected[1]).abs() < 0.001,
+            "after dragging to {x},{y}: A {}, B {}", p.point_a, p.point_b);
+        assert_eq!(app.controller.document().entities, before);
+    }
+    let instance = app.controller.gem_cluster_session().unwrap().accents[0].clone();
+    assert!((instance.spec.length_mm - 10.0).abs() < 0.02);
+    app.controller.submit("").unwrap();
+    let feature = app.controller.cluster_feature(a).unwrap().unwrap();
+    assert_eq!(feature.accents.len(), 1);
+    let placed = &app.controller.document().entities[&feature.accents[0].object()];
+    assert_eq!(placed.placement, instance.placement);
+    app.controller.undo().unwrap();
+    assert_eq!(app.controller.document().entities, before);
+}
+
+#[test]
+fn channel_change_start_picks_either_rail_drags_and_commits_the_preview() {
+    use eframe::egui;
+    use om9_app::ui::MatrixApp;
+    use om9_scene::{camera::Viewport, workspace::ViewId};
+
+    let mut document = base_document();
+    let a = add_line(&mut document, [-10., -1.5, 0.], [10., -1.5, 0.]);
+    let b = add_line(&mut document, [-10., 1.5, 0.], [10., 1.5, 0.]);
+    let before = document.entities.clone();
+    let mut app = MatrixApp::new(document).unwrap();
+    app.controller.select_objects(&[a, b]).unwrap();
+    app.controller.dispatch(CHANNEL, InvocationOrigin::Menu).unwrap();
+    app.controller.submit("Middle=On BRep=Off").unwrap();
+    let ctx = egui::Context::default();
+    let frame = |app: &mut MatrixApp, events| {
+        let mut output = ctx.run_ui(egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1280., 800.))),
+            focused: true, events, ..Default::default()
+        }, |ui| app.show(ui));
+        output.textures_delta.clear();
+        output.shapes.iter().find_map(|item| {
+            let egui::Shape::Text(text) = &item.shape else { return None; };
+            let center = text.pos + text.galley.size() * 0.5;
+            (text.galley.text() == "Change Start" && item.clip_rect.contains(center)).then_some(center)
+        })
+    };
+    for _ in 0..16 { frame(&mut app, vec![]); }
+    let id = ViewId::LookingDown;
+    let rect = app.view_rects[&id];
+    let viewport = Viewport { origin: [rect.min.x.into(), rect.min.y.into()], size: [rect.width().into(), rect.height().into()] };
+    let camera = app.controller.workspace.views[&id].camera.clone();
+    let project = |x, y| {
+        let p = camera.project([x, y, 0.], viewport).unwrap().unwrap().screen;
+        egui::pos2(p[0] as f32, p[1] as f32)
+    };
+    let button = |pos, pressed| egui::Event::PointerButton {
+        pos, pressed, button: egui::PointerButton::Primary, modifiers: egui::Modifiers::NONE,
+    };
+    let change_start = frame(&mut app, vec![]).expect("visible Change Start button");
+    frame(&mut app, vec![egui::Event::PointerMoved(change_start)]);
+    frame(&mut app, vec![button(change_start, true)]);
+    frame(&mut app, vec![button(change_start, false)]);
+    assert!(app.controller.gem_cluster_session().unwrap().picking_channel_start);
+    assert!(app.controller.gem_cluster_apply().is_err());
+    let on_second = project(-5., 1.5);
+    frame(&mut app, vec![egui::Event::PointerMoved(on_second)]);
+    frame(&mut app, vec![button(on_second, true)]);
+    frame(&mut app, vec![button(on_second, false)]);
+    let first_center = |app: &MatrixApp| app.controller.gem_cluster_session().unwrap()
+        .accents[0].placement.point([0.; 3]).unwrap();
+    assert!((first_center(&app)[0] + 5.).abs() < 0.03);
+    assert!(!app.controller.gem_cluster_session().unwrap().picking_channel_start);
+
+    let from = project(-5., -1.5);
+    let to = project(0., -1.5);
+    frame(&mut app, vec![egui::Event::PointerMoved(from)]);
+    frame(&mut app, vec![button(from, true)]);
+    frame(&mut app, vec![egui::Event::PointerMoved(to)]);
+    frame(&mut app, vec![button(to, false)]);
+    assert!(first_center(&app)[0].abs() < 0.03);
+    // The Matrix form also sends _ChangeStart. A missed pick must keep the prompt active.
+    app.controller.submit("_ChangeStart").unwrap();
+    let miss = project(0., 7.);
+    frame(&mut app, vec![egui::Event::PointerMoved(miss)]);
+    frame(&mut app, vec![button(miss, true)]);
+    frame(&mut app, vec![button(miss, false)]);
+    assert!(app.controller.gem_cluster_session().unwrap().picking_channel_start);
+    assert!(first_center(&app)[0].abs() < 0.03);
+    app.controller.submit("_ChangeStart=50").unwrap();
+    assert_eq!(app.controller.document().entities, before);
+    let preview = app.controller.gem_cluster_session().unwrap().accents[0].placement;
+    app.controller.submit("").unwrap();
+    let stored = app.controller.cluster_feature(a).unwrap().unwrap();
+    assert_eq!(app.controller.document().entities[&stored.accents[0].object()].placement, preview);
+    let ClusterKind::Channel { params } = stored.kind else { panic!("channel feature"); };
+    assert!((params.start_fraction.unwrap() - 0.5).abs() < 0.001);
+    app.controller.undo().unwrap();
+    assert_eq!(app.controller.document().entities, before);
+}
+
+#[test]
+fn channel_catalog_panel_adds_selects_and_removes_candidates_before_apply() {
+    use eframe::egui;
+    use om9_app::ui::MatrixApp;
+    let mut doc = base_document();
+    let a = add_line(&mut doc, [0., 0., 0.], [11., 0., 0.]);
+    let b = add_line(&mut doc, [0., 2., 0.], [11., 2., 0.]);
+    let before = doc.entities.clone();
+    let mut app = MatrixApp::new(doc).unwrap();
+    app.controller.select_objects(&[a, b]).unwrap();
+    app.controller.dispatch(CHANNEL, InvocationOrigin::Menu).unwrap();
+    app.controller.submit("Spacing=0 BRep=Off").unwrap();
+    let ctx = egui::Context::default();
+    let frame = |app: &mut MatrixApp, events| {
+        let mut out = ctx.run_ui(egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1280., 900.))),
+            events, focused: true, ..Default::default()
+        }, |ui| app.show(ui));
+        out.textures_delta.clear();
+        out.shapes
+    };
+    for _ in 0..16 { frame(&mut app, vec![]); }
+    let click = |app: &mut MatrixApp, column: &str, label: &str| {
+        let shapes = frame(app, vec![]);
+        let positions = |target: &str| shapes.iter().filter_map(|s| {
+            let egui::Shape::Text(t) = &s.shape else { return None; };
+            let center = t.pos + t.galley.size() * 0.5;
+            (t.galley.text() == target && s.clip_rect.contains(center)).then_some(center)
+        }).collect::<Vec<_>>();
+        let columns = ["Size", "Aspect", "Banking"].map(|name| shapes.iter().find_map(|s| {
+            let egui::Shape::Text(t) = &s.shape else { return None; };
+            (t.galley.text() == name && s.clip_rect.contains(t.pos)).then_some(t.pos)
+        }).unwrap_or_else(|| panic!("visible {name} heading")));
+        let index = ["Size", "Aspect", "Banking"].iter().position(|&name| name == column).unwrap();
+        let heading = columns[index];
+        let width = columns[1].x - columns[0].x;
+        let candidates = positions(label);
+        let pos = candidates.iter().copied().find(|p| p.y > heading.y + 8. && p.y < heading.y + 185.
+            && p.x >= heading.x - 3. && p.x < heading.x + width - 2.)
+            .unwrap_or_else(|| panic!("{label} in {column} not visible: headings {columns:?}; text {candidates:?}"));
+        frame(app, vec![egui::Event::PointerMoved(pos)]);
+        for pressed in [true, false] {
+            frame(app, vec![egui::Event::PointerButton {
+                pos, pressed, button: egui::PointerButton::Primary, modifiers: egui::Modifiers::NONE,
+            }]);
+        }
+    };
+    let insert = |app: &mut MatrixApp, column, units, value: &str| {
+        click(app, column, units);
+        frame(app, vec![egui::Event::Text(value.to_owned())]);
+        click(app, column, "▶");
+    };
+    let sizes = |app: &MatrixApp| app.controller.gem_cluster_session().unwrap().accents.iter()
+        .map(|gem| gem.spec.length_mm).collect::<Vec<_>>();
+    insert(&mut app, "Size", "mm", "3");
+    assert_eq!(sizes(&app), [4., 4., 3.]);
+    click(&mut app, "Size", "4 mm");
+    click(&mut app, "Size", "Remove");
+    assert_eq!(sizes(&app), [3., 3., 3.]);
+    click(&mut app, "Size", "3 mm");
+    click(&mut app, "Size", "Remove");
+    assert!(sizes(&app).is_empty());
+    assert!(app.controller.gem_cluster_apply().is_err());
+    insert(&mut app, "Size", "mm", "3");
+    insert(&mut app, "Aspect", "%", "80");
+    click(&mut app, "Aspect", "100 %");
+    click(&mut app, "Aspect", "Remove");
+    insert(&mut app, "Banking", "°", "30");
+    click(&mut app, "Banking", "Remove");
+    let LayoutKind::Channel(params) = &app.controller.gem_cluster_session().unwrap().kind else { panic!("channel"); };
+    assert_eq!(params.angles_deg.as_deref(), Some([0.].as_slice()));
+    insert(&mut app, "Banking", "°", "30");
+    assert_eq!(app.controller.document().entities, before);
+    if let Some(dir) = std::env::var_os("OM9_SHOT_DIR") {
+        let out = std::path::Path::new(&dir).join("baguette-channel-catalog.png");
+        om9_app::ui_replay::screenshot(&mut app, [1280., 900.], 1., 12, &out).unwrap();
+    }
+    let preview = app.controller.gem_cluster_session().unwrap().accents.clone();
+    assert!(preview[0].spec.profile.is_some());
+    app.controller.submit("").unwrap();
+    let stored = app.controller.cluster_feature(a).unwrap().unwrap();
+    let ClusterKind::Channel { params } = stored.kind else { panic!("channel"); };
+    assert_eq!(params.lengths_mm.as_deref(), Some([3.].as_slice()));
+    assert_eq!(params.aspects_pct.as_deref(), Some([80.].as_slice()));
+    assert_eq!(params.angles_deg.as_deref(), Some([0., 30.].as_slice()));
+    for (id, gem) in stored.accents.iter().zip(preview) {
+        let id = id.object();
+        assert_eq!(gem_record_in(app.controller.document(), id).unwrap().spec, gem.spec);
+        assert_eq!(app.controller.document().entities[&id].placement, gem.placement);
+    }
+    app.controller.undo().unwrap();
+    assert_eq!(app.controller.document().entities, before);
+}
+
+#[test]
+fn channel_native_lists_choose_local_aspect_and_bank_and_reopen_for_edit() {
+    let mut doc = base_document();
+    let a = add_line(&mut doc, [0., 0., 0.], [11., 0., 0.]);
+    // The walls narrow to half their initial span, in a plane banked by 30 degrees.
+    let y = 30_f64.to_radians().cos();
+    let b = add_line(&mut doc, [0., 2. * y, 1.], [11., y, 0.5]);
+    let mut controller = Controller::new(doc, Limits::default()).unwrap();
+    controller.select_objects(&[a,b]).unwrap();
+    controller.dispatch(CHANNEL, InvocationOrigin::Cmd).unwrap();
+    controller.submit("BRep=Off _Lengths 4 3 _Enter _Aspect 50 80 100 _Enter _Angles 0 30 _Enter _Spacing 0 _Enter _Enter").unwrap();
+    let stored = controller.cluster_feature(a).unwrap().unwrap();
+    let id = stored.accents[0].object();
+    let record = gem_record_in(controller.document(), id).unwrap();
+    let profile = record.spec.profile.as_ref().unwrap();
+    assert!((profile[0][1] / profile[1][1] - 0.8).abs() < 1e-6);
+    let basis = controller.document().entities[&id].placement.0;
+    assert!((basis[2][1] - 0.5).abs() < 0.03);
+    controller.select_objects(&[a,b]).unwrap();
+    controller.dispatch(CHANNEL, InvocationOrigin::Cmd).unwrap();
+    let session = controller.gem_cluster_session().unwrap();
+    assert_eq!(session.accents.len(), 3);
+    // The half-millimetre candidate fits in the tail longitudinally but cannot bridge the walls.
+    controller.submit("Lengths=4,0.5").unwrap();
+    assert_eq!(controller.gem_cluster_session().unwrap().accents.len(), 2);
+    controller.submit("Angles=0 Aspect=100 Lengths=3").unwrap();
+    let changed = &controller.gem_cluster_session().unwrap().accents[0];
+    assert_eq!(changed.spec.length_mm, 3.);
+    assert!(changed.spec.profile.is_none());
+    assert!(changed.placement.0[2][1].abs() < 1e-8);
+    assert!(controller.submit("Angles=-1").is_err());
+    assert!(controller.gem_cluster_session().unwrap().accents[0].placement.0[2][1].abs() < 1e-8);
+}
+
+#[test]
+fn moving_a_closed_channel_start_rotates_the_complete_row_through_the_seam() {
+    use om9_core::gem_cluster::{ChannelParams, baguette_channel};
+    let circle = |radius| Curve::Circle {
+        center: [0.; 3], x: [1., 0., 0.], y: [0., 1., 0.], radius,
+        domain: [0., std::f64::consts::TAU], angle_domain: None,
+    };
+    let a = circle(10.);
+    let b = circle(12.);
+    let mut params = ChannelParams::new(GemSpec::baguette(4., 2., 0., 1.2, 0.15).unwrap()).unwrap();
+    params.middle = true;
+    let limits = Limits::default();
+    let original = baguette_channel(&a, &b, &params, &limits).unwrap();
+    // Older feature payloads omit the optional station and retain their original start.
+    let legacy = serde_json::to_value(&params).unwrap();
+    assert!(legacy.get("start_fraction").is_none());
+    assert_eq!(serde_json::from_value::<ChannelParams>(legacy).unwrap(), params);
+    params.start_fraction = Some(0.75);
+    let moved = baguette_channel(&a, &b, &params, &limits).unwrap();
+    assert_eq!(original.gems.len(), 14);
+    assert_eq!(moved.gems.len(), original.gems.len());
+    assert!((moved.total_length_mm - 10. * std::f64::consts::TAU).abs() < 1e-6);
+    for (before, after) in original.gems.iter().zip(&moved.gems) {
+        let expected = (before.station + 0.75).rem_euclid(1.);
+        assert!((after.station - expected).abs() < 1e-9);
+        let [x,y,_] = before.instance.placement.point([0.; 3]).unwrap();
+        let rotated = after.instance.placement.point([0.; 3]).unwrap();
+        assert!((rotated[0] - y).abs() < 1e-6 && (rotated[1] + x).abs() < 1e-6);
+    }
+    let closing_pitch = (moved.gems[0].station - moved.gems.last().unwrap().station)
+        .rem_euclid(1.) * moved.total_length_mm;
+    assert!(closing_pitch >= params.section.length_mm + params.spacing_mm - 1e-8);
+}
+
+#[test]
 fn halo_and_cluster_pick_center_through_the_viewport() {
     use eframe::egui;
     use om9_app::ui::MatrixApp;
@@ -414,6 +714,116 @@ fn halo_and_cluster_pick_center_through_the_viewport() {
     assert_eq!(app.controller.gem_cluster_session().unwrap().center, Some(center));
     assert!(!app.controller.gem_cluster_world_preview().is_empty());
     }
+}
+
+#[test]
+fn cluster_construction_curve_viewport_pick_commits_and_reopens_for_edit() {
+    use eframe::egui;
+    use om9_app::ui::MatrixApp;
+    use om9_scene::{camera::Viewport, workspace::ViewId};
+
+    let mut doc = base_document();
+    doc.tolerance = Some(om9_core::history::Tolerance::om9_template());
+    let rectangle = om9_core::curve_build::polyline(&[
+        [-6.,-2.,0.], [-6.,2.,0.], [6.,2.,0.], [6.,-2.,0.], [-6.,-2.,0.],
+    ]).unwrap();
+    let mut entity = Entity::new("construction", Geometry::Curve(rectangle), doc.current_layer);
+    entity.placement = Transform::translation([1., 3., 2.]);
+    let host = entity.id;
+    doc.entities.insert(host, entity);
+    let line = add_line(&mut doc, [-8.,-6.,0.], [8.,-6.,0.]);
+    let before = doc.entities.clone();
+    let mut app = MatrixApp::new(doc).unwrap();
+    app.controller.dispatch(CLUSTER, InvocationOrigin::Menu).unwrap();
+    assert!(app.controller.gem_cluster_pick_center(line).is_err());
+    assert!(app.controller.gem_cluster_session().unwrap().layout_pick);
+    let ctx = egui::Context::default();
+    let frame = |app: &mut MatrixApp, events| {
+        let mut output = ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(
+            egui::Pos2::ZERO, egui::vec2(1280., 900.))), focused: true, events, ..Default::default() }, |ui| app.show(ui));
+        output.textures_delta.clear();
+        output
+    };
+    for _ in 0..4 { frame(&mut app, vec![]); }
+    let rect = app.view_rects[&ViewId::LookingDown];
+    let viewport = Viewport { origin: [rect.min.x.into(), rect.min.y.into()], size: [rect.width().into(), rect.height().into()] };
+    let at = app.controller.workspace.views[&ViewId::LookingDown].camera.project([1.,5.,2.], viewport).unwrap().unwrap().screen;
+    let pos = egui::pos2(at[0] as f32, at[1] as f32);
+    for pressed in [true, false] {
+        frame(&mut app, vec![egui::Event::PointerMoved(pos), egui::Event::PointerButton {
+            pos, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE,
+        }]);
+    }
+    let preview = app.controller.gem_cluster_session().unwrap();
+    assert_eq!(preview.center, Some(host));
+    assert!(preview.center_instance.is_none() && preview.construction.is_some() && !preview.accents.is_empty());
+    app.controller.submit("BRep=Off xy=0.4 z=0.5 count=8 start=top").unwrap();
+    frame(&mut app, vec![]);
+    let handle = ctx.data(|d| d.get_temp::<egui::Rect>(
+        egui::Id::new(("gem-count-linear-rect", ViewId::LookingDown as u8, "XY"))
+    )).expect("XY drag handle").center();
+    let drag_to = handle - egui::vec2(0., 12.);
+    let button = |pos, pressed| egui::Event::PointerButton {
+        pos, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE,
+    };
+    frame(&mut app, vec![egui::Event::PointerMoved(handle), button(handle,true)]);
+    frame(&mut app, vec![egui::Event::PointerMoved(drag_to)]);
+    frame(&mut app, vec![button(drag_to,false)]);
+    let session = app.controller.gem_cluster_session().unwrap();
+    let LayoutKind::Cluster(params) = &session.kind else { panic!("cluster params"); };
+    assert!(params.xy_offset_mm > 0.4, "outward drag changes XY offset");
+    let gap = params.xy_offset_mm + session.accents[0].spec.width_mm / 2.;
+    let sites: Vec<_> = session.accents.iter().map(|s| s.placement.point([0.;3]).unwrap()).collect();
+    assert!((sites[0][0]-1.).abs() < 0.005 && (sites[0][1]-5.-gap).abs() < 0.005);
+    for [x,y,z] in &sites {
+        let dx = ((x-1.).abs()-6.).max(0.);
+        let dy = ((y-3.).abs()-2.).max(0.);
+        assert!((dx.hypot(dy)-gap).abs() < 0.005 && (z-1.5).abs() < 1e-8);
+    }
+    if let Some(dir) = std::env::var_os("OM9_SHOT_DIR") {
+        let path = std::path::PathBuf::from(dir).join("cluster-construction-curve.png");
+        om9_app::ui_replay::screenshot(&mut app, [1280.,900.], 1., 16, &path).unwrap();
+    }
+    use om9_app::session::gem_cluster::ClusterStep;
+    let click_label = |app: &mut MatrixApp, label: &str| {
+        let output = frame(app, vec![]);
+        let p = output.shapes.iter().find_map(|shape| match &shape.shape {
+            egui::Shape::Text(text) if text.galley.job.text == label &&
+                shape.clip_rect.contains(text.visual_bounding_rect().center()) => Some(text.visual_bounding_rect().center()),
+            _ => None,
+        }).unwrap_or_else(|| panic!("visible {label}"));
+        frame(app, vec![egui::Event::PointerMoved(p), button(p,true)]);
+        frame(app, vec![button(p,false)]);
+        frame(app, vec![]);
+    };
+    for (label, step) in [("Next", ClusterStep::UnderBezels), ("Next", ClusterStep::Prongs),
+        ("Back", ClusterStep::UnderBezels), ("1. Gems", ClusterStep::Gems)] {
+        click_label(&mut app, label);
+        assert_eq!(app.controller.gem_cluster_session().unwrap().cluster_step, step);
+    }
+    app.controller.submit("").unwrap();
+    let feature = app.controller.cluster_feature(host).unwrap().unwrap();
+    assert_eq!(feature.center, Some(host));
+    assert_eq!(feature.accents.len(), 8);
+    assert!(gem_record_in(app.controller.document(), host).is_none());
+    for (id, point) in feature.accents.iter().zip(&sites) {
+        assert_eq!(&app.controller.document().entities[&id.object()].placement.point([0.;3]).unwrap(), point);
+    }
+    app.controller.undo().unwrap();
+    assert_eq!(app.controller.document().entities, before);
+    app.controller.redo().unwrap();
+    let path = std::env::temp_dir().join(format!("cluster-boundary-{}.om9", ObjectId::new()));
+    app.controller.save_archive_for_batch(&path).unwrap();
+    let mut reopened = Controller::from_file(&path, Limits::default()).unwrap();
+    std::fs::remove_file(&path).unwrap();
+    reopened.select_objects(&[host]).unwrap();
+    reopened.dispatch(CLUSTER, InvocationOrigin::Cmd).unwrap();
+    assert!(reopened.gem_cluster_session().unwrap().edit.is_some());
+    reopened.submit("BRep=Off start=right count=7").unwrap();
+    let first = reopened.gem_cluster_session().unwrap().accents[0].placement.point([0.;3]).unwrap();
+    assert!((first[0]-7.-gap).abs() < 0.005 && (first[1]-3.).abs() < 0.005);
+    reopened.submit("").unwrap();
+    assert_eq!(reopened.cluster_feature(host).unwrap().unwrap().accents, feature.accents[..7]);
 }
 
 #[test]
@@ -1279,4 +1689,135 @@ fn halo_and_cluster_generate_real_metal_and_prongs_atomically() {
     assert_eq!(feature.metal_objects.len(), 2);
     controller.undo().unwrap();
     assert_eq!(controller.document().entities.len(), 1);
+}
+
+#[test]
+fn cluster_under_bezel_graphic_picker_changes_committed_section() {
+    use eframe::egui;
+    use om9_app::ui::MatrixApp;
+    let mut document = base_document();
+    let center = add_gem(&mut document, [0.; 3]);
+    let mut app = MatrixApp::new(document).unwrap();
+    app.controller.select_objects(&[center]).unwrap();
+    app.controller.dispatch(CLUSTER, InvocationOrigin::Menu).unwrap();
+    app.controller.submit("Count=4 BRep=Off UnderBezels=On").unwrap();
+    let ctx = egui::Context::default();
+    for _ in 0..4 { cluster_test_frame(&ctx, &mut app, vec![]); }
+    cluster_click(&ctx, &mut app, "2. Bezels");
+    cluster_click(&ctx, &mut app, "Circle");
+    cluster_click(&ctx, &mut app, "Chamfer");
+    let first = app.controller.gem_cluster_session().unwrap().metal_previews[0].1.clone();
+    cluster_click(&ctx, &mut app, "Chamfer");
+    cluster_click(&ctx, &mut app, "Step");
+    let session = app.controller.gem_cluster_session().unwrap();
+    let LayoutKind::Cluster(params) = &session.kind else { panic!("cluster") };
+    assert_eq!(params.bezel_section.as_ref().unwrap().profile, "Step");
+    assert_ne!(session.metal_previews[0].1, first);
+    app.controller.submit("EdgeProfile=Step BezelHeightPercent=65 BezelDiameterPercent=80 GirdleDistance=0.2").unwrap();
+    let preview = app.controller.gem_cluster_session().unwrap().metal_previews[0].1.clone();
+    app.controller.submit("").unwrap();
+    let feature = app.controller.cluster_feature(center).unwrap().unwrap();
+    assert_eq!(feature.metal_objects.len(), 1);
+    assert_eq!(app.controller.document().entities[&feature.metal_objects[0]].geometry, Geometry::Mesh(preview));
+    app.controller.undo().unwrap();
+    assert_eq!(app.controller.document().entities.len(), 1);
+    app.controller.redo().unwrap();
+    assert_eq!(app.controller.cluster_feature(center).unwrap().unwrap(), feature);
+}
+
+fn cluster_test_frame(ctx: &eframe::egui::Context, app: &mut om9_app::ui::MatrixApp,
+    events: Vec<eframe::egui::Event>) -> eframe::egui::FullOutput {
+    use eframe::egui;
+    let mut out = ctx.run_ui(egui::RawInput {
+        screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1280., 900.))),
+        focused: true, events, ..Default::default()
+    }, |ui| app.show(ui));
+    out.textures_delta.clear();
+    out
+}
+
+fn cluster_click(ctx: &eframe::egui::Context, app: &mut om9_app::ui::MatrixApp, label: &str) {
+    use eframe::egui;
+    let output = cluster_test_frame(ctx, app, vec![]);
+    let pos = output.shapes.iter().rev().find_map(|shape| match &shape.shape {
+        egui::Shape::Text(text) if text.galley.job.text == label &&
+            shape.clip_rect.contains(text.visual_bounding_rect().center()) =>
+                Some(text.visual_bounding_rect().center()),
+        _ => None,
+     }).unwrap_or_else(|| {
+        let labels: Vec<_> = output.shapes.iter().filter_map(|shape| match &shape.shape {
+            egui::Shape::Text(text) if shape.clip_rect.contains(text.visual_bounding_rect().center()) =>
+                Some(text.galley.job.text.as_str()),
+            _ => None,
+        }).collect();
+        panic!("missing {label}, stage {:?}, labels {labels:?}", app.controller.gem_cluster_session().map(|s| s.cluster_step))
+    });
+    for pressed in [true, false] {
+        cluster_test_frame(ctx, app, vec![egui::Event::PointerMoved(pos), egui::Event::PointerButton {
+            pos, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE,
+        }]);
+    }
+    cluster_test_frame(ctx, app, vec![]);
+}
+
+#[test]
+fn cluster_stage_buttons_publish_select_and_undo_only_their_own_objects() {
+    use om9_app::ui::MatrixApp;
+    let mut doc = base_document();
+    let center = add_gem(&mut doc, [5., 3., 1.]);
+    let unrelated = add_line(&mut doc, [-9., 2., 1.], [-8., 3., 1.]);
+    let mut app = MatrixApp::new(doc).unwrap();
+    app.controller.select_objects(&[center]).unwrap();
+    app.controller.dispatch(CLUSTER, InvocationOrigin::Menu).unwrap();
+    app.controller.submit("Count=4 BRep=Off").unwrap();
+    let ctx = eframe::egui::Context::default();
+    for _ in 0..4 { cluster_test_frame(&ctx, &mut app, vec![]); }
+    cluster_click(&ctx, &mut app, "Add Gems");
+    let edge = app.controller.cluster_feature(center).unwrap().unwrap();
+    let profile = edge.edge_profile_object.unwrap();
+    let Geometry::Curve(curve) = &app.controller.document().entities[&profile].geometry else { panic!("edge profile"); };
+    let first = om9_core::curve_ops::point_at(curve, 0., &Limits::default()).unwrap();
+    assert_eq!(first, om9_core::curve_ops::point_at(curve, 1., &Limits::default()).unwrap());
+    assert!((first[2] - 1.).abs() < 1e-8);
+    assert_eq!(edge.accents.len(), 4);
+    cluster_click(&ctx, &mut app, "Select");
+    let stones: Vec<_> = edge.accents.iter().map(|id| id.object()).collect();
+    assert_eq!(app.controller.selected_ordered(), stones.iter().copied().chain([profile]).collect::<Vec<_>>());
+    let unchanged: Vec<_> = stones.iter().chain([&profile]).map(|id| app.controller.document().stamp(*id).unwrap()).collect();
+    cluster_click(&ctx, &mut app, "Next");
+    cluster_click(&ctx, &mut app, "Add Bezels");
+    let with_bezels = app.controller.cluster_feature(center).unwrap().unwrap();
+    assert_eq!(with_bezels.metal_objects.len(), 4);
+    cluster_click(&ctx, &mut app, "Select");
+    assert_eq!(app.controller.selected_ordered(), with_bezels.metal_objects);
+    cluster_click(&ctx, &mut app, "Next");
+    cluster_click(&ctx, &mut app, "Add Prongs");
+    let all = app.controller.cluster_feature(center).unwrap().unwrap();
+    assert_eq!(&all.metal_objects[..4], &with_bezels.metal_objects);
+    let prongs = app.controller.document().stamp(all.metal_objects[4]).unwrap();
+    cluster_click(&ctx, &mut app, "Back");
+    cluster_click(&ctx, &mut app, "Undo");
+    assert_eq!(app.controller.cluster_feature(center).unwrap().unwrap().metal_objects, vec![prongs.object]);
+    for stamp in &unchanged { app.controller.document().resolve(stamp).unwrap(); }
+    assert!(with_bezels.metal_objects.iter().all(|id| !app.controller.document().entities.contains_key(id)));
+    cluster_click(&ctx, &mut app, "Done");
+    assert!(app.controller.gem_cluster_session().is_none());
+    app.controller.undo().unwrap();
+    assert_eq!(app.controller.cluster_feature(center).unwrap().unwrap(), all);
+    app.controller.redo().unwrap();
+    let path = std::env::temp_dir().join(format!("cluster-stages-{}.om9", ObjectId::new()));
+    app.controller.save_archive_for_batch(&path).unwrap();
+    let mut reopen = Controller::from_file(&path, Limits::default()).unwrap();
+    std::fs::remove_file(&path).unwrap();
+    reopen.select_objects(&[center]).unwrap();
+    reopen.dispatch(CLUSTER, InvocationOrigin::Cmd).unwrap();
+    reopen.submit("SelectStage").unwrap();
+    assert!(reopen.selected_ordered().contains(&profile));
+    reopen.submit("UndoStage").unwrap();
+    let left = reopen.cluster_feature(center).unwrap().unwrap();
+    assert!(left.accents.is_empty() && left.edge_profile_object.is_none());
+    assert_eq!(left.metal_objects, vec![prongs.object]);
+    for id in [center, unrelated, prongs.object] { assert!(reopen.document().entities.contains_key(&id)); }
+    reopen.submit("").unwrap();
+    assert_eq!(reopen.document().entities.len(), 3);
 }

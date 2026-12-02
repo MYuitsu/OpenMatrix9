@@ -1,10 +1,10 @@
-# Build và runtime theo target v2
+# Build và kiểm chứng OM9 standalone
 
 Đọc [target](../../openmatrix9-workflow/references/milestones-target.md), M01 L1 và L2/L3 owner liên quan. Resolve checkout và actual manifests/targets; chưa có standalone executable thì ghi not_implemented, không invent build command hoặc dùng FreeCAD module thay nó.
 
 ## Standalone
 
-1. Semantic Rust tests phù hợp change. Existing rust/Cargo.toml là nguồn portable/legacy components; examples/rust chỉ request planners. Chọn crate thực được sửa; fmt/Clippy/release theo actual build policy.
+1. Chạy Cargo từ thư mục gốc chứa `Cargo.toml`. Trên máy này đặt `$env:CARGO_TARGET_DIR = 'L:\om9-target'`, tái dùng target hiện có và dùng `-j 2` khi build hoặc test. Ví dụ, khi sửa `om9-core`, chạy `rtk cargo test -j 2 -p om9-core` hoặc chọn test đích trong crate đó. `rust/Cargo.toml` thuộc phần legacy.
 2. Native adapters cần compiler/toolchain/architecture/ABI matching, headers/exports/dependency closure/version/license manifest. Qym kernel build.rs full OCAF/XCAF/STEP links không là subset mặc định. Error/exception không qua ABI, handle ownership/lifetime/threads/cancel/budgets rõ.
 3. Actual OM9 executable/package không link/load/launch FreeCAD, SDK host hoặc Python workbench. Test standalone document/global atomic publication/old Redo/Undo/cold .om9/3DM và source-stale/permissions/failure/no partial writes theo feature.
 4. UI thực giữ Matrix9 như mô tả: menu/labels/options, CMD, panels, F6, Layers/Builder, bốn camera/view và Gumball. Nine visible recent commands theo contract v2; old menu capacity20 chỉ là legacy implementation. Screenshot/pointer/DPI/resize/focus/lifecycle, không mock canvases hoặc inferred parity.

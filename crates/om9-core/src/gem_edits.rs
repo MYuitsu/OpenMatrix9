@@ -527,10 +527,42 @@ impl GemStyle {
     }
 }
 
+/// Describes the payload stored in an OM9S JSON container.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StyleFileMetadata {
+    pub container: StyleContainer,
+    pub payload: StylePayload,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum StyleContainer {
+    #[serde(rename = "OpenMatrix9 Style")]
+    Om9s,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum StylePayload {
+    GemRecipes,
+    ConvertedMatrixMss,
+}
+
+impl StyleFileMetadata {
+    pub fn gem_recipes() -> Self {
+        Self { container: StyleContainer::Om9s, payload: StylePayload::GemRecipes }
+    }
+
+    pub fn converted_mss() -> Self {
+        Self { container: StyleContainer::Om9s, payload: StylePayload::ConvertedMatrixMss }
+    }
+}
+
 /// The persisted store of gem styles.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct GemStyleStore {
+    #[serde(default = "StyleFileMetadata::gem_recipes")]
+    pub metadata: StyleFileMetadata,
     pub schema: String,
     pub version: u32,
     pub styles: Vec<GemStyle>,
@@ -539,6 +571,7 @@ pub struct GemStyleStore {
 impl Default for GemStyleStore {
     fn default() -> Self {
         Self {
+            metadata: StyleFileMetadata::gem_recipes(),
             schema: GEM_STYLE_FILE_SCHEMA.to_owned(),
             version: GEM_STYLE_VERSION,
             styles: Vec::new(),
@@ -599,6 +632,9 @@ impl GemStyleStore {
     }
 
     pub fn validate(&self) -> Result<()> {
+        if self.metadata != StyleFileMetadata::gem_recipes() {
+            return Err(Error::Invalid("gem style file metadata"));
+        }
         if self.schema != GEM_STYLE_FILE_SCHEMA {
             return Err(Error::Invalid("gem style file schema"));
         }

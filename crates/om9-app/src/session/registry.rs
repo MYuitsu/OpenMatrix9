@@ -6,6 +6,15 @@
 //! constants; this file owns only the lookup order.
 use super::*;
 
+/// Settings icons carry milestone IDs while their sessions and saved recipes use Builder codes.
+pub(super) fn setting_command_key(feature: &str) -> &str {
+    match feature {
+        "OM9-SETTING-006" => super::head_commands::BEZEL_CUTTER,
+        id if id.starts_with("OM9-SETTING-") => crate::icons::command_key_for(id).unwrap_or(id),
+        other => other,
+    }
+}
+
 impl Controller {
     /// Resolves a typed command name through the declared aliases of the implemented commands.
     /// Registry aliases such as `Ln` are part of the record, so typing them must reach the same command.
@@ -42,6 +51,9 @@ impl Controller {
             return Some(command);
         }
         if let Some(command) = super::channel_cutters::RowTool::command_name(text) {
+            return Some(command);
+        }
+        if let Some(command) = super::ring_cutters::RingCutterTool::command_name(text) {
             return Some(command);
         }
         if text.eq_ignore_ascii_case("circle") || text.eq_ignore_ascii_case(super::circle::CIRCLE) {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! Compile-time palette of existing authored OpenMatrix9 SVGs. Source identity
-//! follows Resources/menu/icons.ini and MainMenu.ini, with feature aliases from
+//! follows Resources/menu/icons.ini and layout.json, with feature aliases from
 //! the v2 FEATURES.json and tools/named-icon-bindings.json. No screenshot pixels,
 //! manual/reference files, filesystem loading, or command dispatch live here.
 use eframe::egui;
@@ -3432,7 +3432,7 @@ pub fn feature_for(name: &str) -> Option<&'static str> {
         .filter(|feature| !feature.is_empty())
 }
 
-/// The catalog command code (MainMenu.ini key) an icon stands for, e.g. `Circle` →
+/// The catalog command code (OM9 layout ID) an icon stands for, e.g. `Circle` →
 /// `CurveCircleCenterRadius`. Add-ons register commands under these codes.
 pub fn command_key_for(name: &str) -> Option<&'static str> {
     lookup(name)

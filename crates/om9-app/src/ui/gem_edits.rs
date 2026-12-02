@@ -14,6 +14,109 @@ use crate::session::gem_edits::GemEditsTool;
 use om9_core::gem_edits::GemMapEntry;
 use om9_scene::camera::{Camera, Viewport};
 
+fn gem_map_diagram(ui: &mut egui::Ui, rows: &[GemMapEntry], estimated_carats: &[f64], outlines: &[Vec<[f64; 2]>], size: egui::Vec2, light_paper: bool) {
+    const MAP_PALETTE: [egui::Color32; 8] = [
+        egui::Color32::from_rgb(70, 180, 255),
+        egui::Color32::from_rgb(255, 195, 75),
+        egui::Color32::from_rgb(115, 225, 145),
+        egui::Color32::from_rgb(245, 120, 155),
+        egui::Color32::from_rgb(190, 140, 255),
+        egui::Color32::from_rgb(255, 145, 85),
+        egui::Color32::from_rgb(95, 225, 225),
+        egui::Color32::from_rgb(225, 225, 120),
+    ];
+    // Assign deterministic color per (shape, cut, L x W) group for the 2D diagram + legend.
+    let mut group_order: Vec<(String, egui::Color32, String, usize, f64)> = Vec::new();
+    let mut row_colors: Vec<egui::Color32> = Vec::with_capacity(rows.len());
+    for (idx, row) in rows.iter().enumerate() {
+        let key = format!("{}|{}|{:.2}x{:.2}", row.shape.label(), row.cut.label(), row.length_mm, row.width_mm);
+        let cts = estimated_carats[idx];
+        let color = if let Some(entry) = group_order.iter_mut().find(|g| g.0 == key) {
+            entry.3 += 1;
+            entry.4 += cts;
+            entry.1
+        } else {
+            let c = MAP_PALETTE[group_order.len() % MAP_PALETTE.len()];
+            let label = format!("{} ({:.2}×{:.2})", row.shape.label(), row.length_mm, row.width_mm);
+            group_order.push((key, c, label, 1, cts));
+            c
+        };
+        row_colors.push(color);
+    }
+    let (rect, _) = ui.allocate_exact_size(size, egui::Sense::hover());
+    let painter = ui.painter_at(rect);
+    let bg = if light_paper {
+        egui::Color32::from_rgb(248, 249, 250)
+    } else {
+        egui::Color32::from_rgb(22, 32, 28)
+    };
+    let outline_ink = if light_paper {
+        egui::Color32::from_rgb(35, 38, 42)
+    } else {
+        egui::Color32::from_rgb(230, 238, 234)
+    };
+    painter.rect(
+        rect,
+        4.0,
+        bg,
+        egui::Stroke::new(1.0, super::theme::ACCENT.gamma_multiply(0.6)),
+        egui::StrokeKind::Inside,
+    );
+    let mut min_x = f64::INFINITY;
+    let mut max_x = f64::NEG_INFINITY;
+    let mut min_y = f64::INFINITY;
+    let mut max_y = f64::NEG_INFINITY;
+    for &[x, y] in outlines.iter().flatten() {
+        min_x = min_x.min(x);
+        max_x = max_x.max(x);
+        min_y = min_y.min(y);
+        max_y = max_y.max(y);
+    }
+    let span_x = (max_x - min_x).max(1.0);
+    let span_y = (max_y - min_y).max(1.0);
+    let scale = (((rect.width() - 24.0) as f64 / span_x)
+        .min((rect.height() - 24.0) as f64 / span_y))
+        .max(f64::EPSILON);
+    let cx_w = (min_x + max_x) * 0.5;
+    let cy_w = (min_y + max_y) * 0.5;
+    let to_2d = |x: f64, y: f64| {
+        egui::pos2(
+            rect.center().x + ((x - cx_w) * scale) as f32,
+            rect.center().y - ((y - cy_w) * scale) as f32,
+        )
+    };
+    for (idx, row) in rows.iter().enumerate() {
+        let color = row_colors[idx];
+        let poly: Vec<_> = outlines[idx].iter().map(|&[x, y]| to_2d(x, y)).collect();
+        if poly.len() >= 3 {
+            painter.add(egui::Shape::convex_polygon(
+                poly,
+                color.gamma_multiply(0.65),
+                egui::Stroke::new(1.2, outline_ink),
+            ));
+        }
+        let center = to_2d(row.point[0], row.point[1]);
+        painter.text(
+            center,
+            egui::Align2::CENTER_CENTER,
+            format!("{}", row.number),
+            egui::FontId::monospace(10.0),
+            outline_ink,
+        );
+    }
+    ui.separator();
+    let total_cts: f64 = group_order.iter().map(|g| g.4).sum();
+    ui.strong(format!("Legend · {} stone(s) · {total_cts:.2} Cts", rows.len()));
+    for (_, color, label, count, cts) in &group_order {
+        ui.horizontal(|ui| {
+            let (swatch, _) = ui.allocate_exact_size(egui::vec2(12., 12.), egui::Sense::hover());
+            ui.painter().rect_filled(swatch, 2.0, *color);
+            ui.add(egui::Label::new(format!("{count}× {label} · {cts:.2} Cts")).wrap());
+        });
+    }
+    ui.separator();
+}
+
 /// Small snapshot for a style-panel frame. Preview meshes stay in the session.
 struct GemStylePanelState {
     id: uuid::Uuid,
@@ -1233,23 +1336,58 @@ impl MatrixApp {
         if cancel { self.controller.gem_edits_cancel(); }
     }
 
+    fn open_gem_map_page(&mut self, id: om9_core::identity::ResourceId) {
+        use crate::session::gem_edits::GemMapLayout;
+        if let Some(resource) = self.controller.document().resources.get(&id) {
+            match GemMapLayout::read(resource) {
+                Ok(snapshot) => self.gem_map_page = Some((id, snapshot)),
+                Err(error) => self.feedback(Err(error)),
+            }
+        }
+    }
+
+    /// The tab strip exists as long as this document owns a layout. Model cameras keep their state.
+    pub(super) fn gem_map_page_ui(&mut self, ui: &mut egui::Ui) -> bool {
+        use crate::session::gem_edits::GemMapLayout;
+        let mut pages: Vec<_> = self.controller.document().resources.values()
+            .filter_map(|r| GemMapLayout::page_number(r).map(|n| (n, r.id))).collect();
+        if let Some((id, _)) = &self.gem_map_page && !pages.iter().any(|(_, page)| page == id) {
+            self.gem_map_page = None;
+        }
+        if pages.is_empty() { return false; }
+        pages.sort_unstable();
+        ui.horizontal_wrapped(|ui| {
+            if ui.selectable_label(self.gem_map_page.is_none(), "Model").clicked() {
+                self.gem_map_page = None;
+            }
+            for (number, id) in pages {
+                let title = if number == 1 { "Gem Map".to_owned() } else { format!("Gem Map {number}") };
+                let active = self.gem_map_page.as_ref().is_some_and(|(page, _)| *page == id);
+                if ui.selectable_label(active, title).clicked() && !active {
+                    self.open_gem_map_page(id);
+                }
+            }
+        });
+        let Some((id, layout)) = &self.gem_map_page else { return false; };
+        let height = (ui.available_height() * 0.73).max(80.0);
+        egui::ScrollArea::vertical().id_salt(("gem map layout", id)).show(ui, |ui| {
+            let width = ui.available_width().min(height * layout.aspect).max(1.0);
+            let size = egui::vec2(width, width / layout.aspect);
+            ui.vertical_centered(|ui| {
+                gem_map_diagram(ui, &layout.rows, &layout.estimated_carats, &layout.outlines, size, layout.white_paper);
+            });
+        });
+        true
+    }
+
     fn gem_map_window(&mut self, ui: &mut egui::Ui) {
-        const MAP_PALETTE: [egui::Color32; 8] = [
-            egui::Color32::from_rgb(70, 180, 255),
-            egui::Color32::from_rgb(255, 195, 75),
-            egui::Color32::from_rgb(115, 225, 145),
-            egui::Color32::from_rgb(245, 120, 155),
-            egui::Color32::from_rgb(190, 140, 255),
-            egui::Color32::from_rgb(255, 145, 85),
-            egui::Color32::from_rgb(95, 225, 225),
-            egui::Color32::from_rgb(225, 225, 120),
-        ];
         let rows = self.controller.gem_map_rows();
-        let specs = self
-            .controller
-            .gem_edits_session()
-            .map(|s| s.map_specs.clone())
-            .unwrap_or_default();
+        let paper_id = egui::Id::new("om9-gem-map-light-bg");
+        let mut light_paper = ui.data(|d| d.get_temp::<bool>(paper_id)).unwrap_or(true);
+        let mut aspect = 1.0;
+        let Some(session) = self.controller.gem_edits_session() else { return; };
+        let specs = &session.map_specs;
+        let outlines = &session.map_outlines;
 
         let exporting = self.controller.gem_edits_session().is_some_and(|session| session.file.is_some());
         let current = self.controller.gem_edits_session().is_some_and(|session| session.report_is_current(self.controller.document()));
@@ -1258,8 +1396,6 @@ impl MatrixApp {
         let mut save_image = false;
         let mut print = false;
         let mut create_layout = false;
-        let paper_id = egui::Id::new("om9-gem-map-light-bg");
-        let mut light_paper = ui.data(|d| d.get_temp::<bool>(paper_id)).unwrap_or(true);
         ui.scope(|ui| {
                 if current && rows.is_empty() { ui.label("No gems found."); }
                 else if current { ui.label("Color-coded 2D Gem Map & legend (girdle L × W in mm)."); }
@@ -1275,121 +1411,15 @@ impl MatrixApp {
                     if ui.add_enabled(!exporting || current, egui::Button::new(if exporting { "Export (Enter)" } else { "Close (Enter)" })).clicked() { close = true; }
                 });
                 if current && !rows.is_empty() {
-                    // Assign deterministic color per (shape, cut, L x W) group for the 2D diagram + legend.
-                    let mut group_order: Vec<(String, egui::Color32, String, usize, f64)> = Vec::new();
-                    let mut row_colors: Vec<egui::Color32> = Vec::with_capacity(rows.len());
-                    for (idx, row) in rows.iter().enumerate() {
-                        let key = format!("{}|{}|{:.2}x{:.2}", row.shape.label(), row.cut.label(), row.length_mm, row.width_mm);
-                        let cts = specs.get(idx).map_or(0.0, super::gem::estimate_carats);
-                        let color = if let Some(entry) = group_order.iter_mut().find(|g| g.0 == key) {
-                            entry.3 += 1;
-                            entry.4 += cts;
-                            entry.1
-                        } else {
-                            let c = MAP_PALETTE[group_order.len() % MAP_PALETTE.len()];
-                            let label = format!("{} ({:.2}×{:.2})", row.shape.label(), row.length_mm, row.width_mm);
-                            group_order.push((key, c, label, 1, cts));
-                            c
-                        };
-                        row_colors.push(color);
-                    }
                     ui.horizontal(|ui| {
                         ui.strong("2D Gem Map Diagram");
                         if ui.checkbox(&mut light_paper, "White paper").changed() {
                             ui.data_mut(|d| d.insert_temp(paper_id, light_paper));
                         }
                     });
-                    let canvas_w = ui.available_width().max(220.0);
-                    let canvas_h = 190.0_f32;
-                    let (rect, _) = ui.allocate_exact_size(egui::vec2(canvas_w, canvas_h), egui::Sense::hover());
-                    let painter = ui.painter_at(rect);
-                    let bg = if light_paper {
-                        egui::Color32::from_rgb(248, 249, 250)
-                    } else {
-                        egui::Color32::from_rgb(22, 32, 28)
-                    };
-                    let outline_ink = if light_paper {
-                        egui::Color32::from_rgb(35, 38, 42)
-                    } else {
-                        egui::Color32::from_rgb(230, 238, 234)
-                    };
-                    painter.rect(
-                        rect,
-                        4.0,
-                        bg,
-                        egui::Stroke::new(1.0, super::theme::ACCENT.gamma_multiply(0.6)),
-                        egui::StrokeKind::Inside,
-                    );
-                    let mut min_x = f64::INFINITY;
-                    let mut max_x = f64::NEG_INFINITY;
-                    let mut min_y = f64::INFINITY;
-                    let mut max_y = f64::NEG_INFINITY;
-                    for row in &rows {
-                        let pad = row.length_mm.max(row.width_mm) * 0.65 + 0.5;
-                        min_x = min_x.min(row.point[0] - pad);
-                        max_x = max_x.max(row.point[0] + pad);
-                        min_y = min_y.min(row.point[1] - pad);
-                        max_y = max_y.max(row.point[1] + pad);
-                    }
-                    let span_x = (max_x - min_x).max(1.0);
-                    let span_y = (max_y - min_y).max(1.0);
-                    let scale = (((rect.width() - 24.0) as f64 / span_x)
-                        .min((rect.height() - 24.0) as f64 / span_y))
-                        .max(0.5);
-                    let cx_w = (min_x + max_x) * 0.5;
-                    let cy_w = (min_y + max_y) * 0.5;
-                    let to_2d = |x: f64, y: f64| {
-                        egui::pos2(
-                            rect.center().x + ((x - cx_w) * scale) as f32,
-                            rect.center().y - ((y - cy_w) * scale) as f32,
-                        )
-                    };
-                    for (idx, row) in rows.iter().enumerate() {
-                        let color = row_colors[idx];
-                        let poly: Vec<egui::Pos2> = if let Some(spec) = specs.get(idx)
-                            && let Ok(outline) = om9_core::gem::girdle_outline(spec)
-                        {
-                            outline
-                                .into_iter()
-                                .map(|p| to_2d(row.point[0] + p[0], row.point[1] + p[1]))
-                                .collect()
-                        } else {
-                            let rx = (row.length_mm * 0.5).max(0.3);
-                            let ry = (row.width_mm * 0.5).max(0.3);
-                            (0..24)
-                                .map(|i| {
-                                    let a = std::f64::consts::TAU * i as f64 / 24.0;
-                                    to_2d(row.point[0] + rx * a.cos(), row.point[1] + ry * a.sin())
-                                })
-                                .collect()
-                        };
-                        if poly.len() >= 3 {
-                            painter.add(egui::Shape::convex_polygon(
-                                poly,
-                                color.gamma_multiply(0.65),
-                                egui::Stroke::new(1.2, outline_ink),
-                            ));
-                        }
-                        let center = to_2d(row.point[0], row.point[1]);
-                        painter.text(
-                            center,
-                            egui::Align2::CENTER_CENTER,
-                            format!("{}", row.number),
-                            egui::FontId::monospace(10.0),
-                            outline_ink,
-                        );
-                    }
-                    ui.separator();
-                    let total_cts: f64 = group_order.iter().map(|g| g.4).sum();
-                    ui.strong(format!("Legend · {} stone(s) · {total_cts:.2} Cts", rows.len()));
-                    for (_, color, label, count, cts) in &group_order {
-                        ui.horizontal(|ui| {
-                            let (swatch, _) = ui.allocate_exact_size(egui::vec2(12., 12.), egui::Sense::hover());
-                            ui.painter().rect_filled(swatch, 2.0, *color);
-                            ui.add(egui::Label::new(format!("{count}× {label} · {cts:.2} Cts")).wrap());
-                        });
-                    }
-                    ui.separator();
+                    let size = egui::vec2(ui.available_width().max(1.), 190.0);
+                    aspect = size.x / size.y;
+                    gem_map_diagram(ui, &rows, &session.map_estimated_carats, outlines, size, light_paper);
                 }
                 let list_height = ui.available_height().clamp(40., 180.);
                 egui::ScrollArea::vertical()
@@ -1409,8 +1439,8 @@ impl MatrixApp {
             });
         if refresh { if let Err(error) = self.controller.gem_map_refresh() { self.feedback(Err(error)); } }
         if create_layout {
-            match self.controller.gem_map_create_layout() {
-                Ok(n) => { self.status.info(&format!("Created 2D Gem Map layout ({n} curves)")); }
+            match self.controller.create_gem_map_page(light_paper, aspect) {
+                Ok((id, _)) => self.open_gem_map_page(id),
                 Err(error) => self.feedback(Err(error)),
             }
         }

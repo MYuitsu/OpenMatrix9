@@ -1,4 +1,4 @@
-//! Catalog lệnh OM9 (đọc `Resources/menu/MainMenu.ini`): mã lệnh → nhóm menu.
+//! Catalog lệnh OM9 (đọc `Resources/menu/layout.json`): mã lệnh → nhóm menu.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -9,7 +9,42 @@ pub struct Catalog {
     pub groups: BTreeMap<String, Vec<String>>,
 }
 
+#[derive(serde::Deserialize)]
+pub struct MenuLayout {
+    pub quick: Vec<String>,
+    pub menus: Vec<MenuSection>,
+}
+
+#[derive(serde::Deserialize)]
+pub struct MenuSection {
+    pub name: String,
+    pub color: String,
+    pub kind: String,
+    pub commands: Vec<String>,
+}
+
+pub const BUILTIN_LAYOUT: &str = include_str!("../../../Resources/menu/layout.json");
+
 impl Catalog {
+    pub fn from_layout(text: &str) -> Result<Self, String> {
+        let layout: MenuLayout = serde_json::from_str(text).map_err(|e| e.to_string())?;
+        let mut groups = BTreeMap::from([("Quick".to_owned(), layout.quick)]);
+        for menu in layout.menus {
+            if !menu.commands.is_empty() && groups.insert(menu.name, menu.commands).is_some() {
+                return Err("duplicate menu group".into());
+            }
+        }
+        let codes: BTreeSet<_> = groups.values().flatten().cloned().collect();
+        if codes.is_empty() || codes.contains("") {
+            return Err("empty menu catalog or command".into());
+        }
+        Ok(Self { codes, groups })
+    }
+
+    pub fn builtin() -> Result<Self, String> {
+        Self::from_layout(BUILTIN_LAYOUT)
+    }
+
     pub fn from_main_menu_ini(text: &str) -> Result<Catalog, String> {
         let mut c = Catalog::default();
         let mut section = String::new();

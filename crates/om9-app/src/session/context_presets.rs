@@ -17,6 +17,13 @@ pub enum ContextPreset {
     PointsOffSelected,
     SetGripAxis(Axis),
     ProngDrop(f64),
+    ProngOnSurface {
+        diameter: Option<f64>,
+        drop: Option<f64>,
+        height: Option<f64>,
+        taper: Option<f64>,
+        fillet: Option<f64>,
+    },
     Bezel(&'static str),
     MeshBoolean(super::mesh_boolean::MeshBoolean),
     TsplineFaces(om9_core::top11::MeshFaceSide),
@@ -182,6 +189,37 @@ impl ContextPreset {
                 .find(|axis| flags[axis.index()] == Some(true))
                 .map(Self::SetGripAxis);
         }
+        if command == "gvprongonsurface" {
+            let mut diameter = None;
+            let mut drop = None;
+            let mut height = None;
+            let mut taper = None;
+            let mut fillet = None;
+            let mut count = 0usize;
+            for word in words {
+                let (key, val) = word.split_once('=')?;
+                let parsed = val.parse::<f64>().ok().filter(|v| v.is_finite())?;
+                match key {
+                    "diameter" => diameter = Some(parsed),
+                    "drop" => drop = Some(parsed),
+                    "height" => height = Some(parsed),
+                    "taper" => taper = Some(parsed),
+                    "fillet" => fillet = Some(parsed),
+                    _ => return None,
+                }
+                count += 1;
+            }
+            if count > 0 {
+                return Some(Self::ProngOnSurface {
+                    diameter,
+                    drop,
+                    height,
+                    taper,
+                    fillet,
+                });
+            }
+            return None;
+        }
         let Some(option) = words.next() else {
             return match command.as_str() {
                 "tsextrudelines" | "om9-tspline-073" => Some(Self::TsplineExtrudeLines),
@@ -313,6 +351,31 @@ impl ContextPreset {
                 {
                     controller.submit_settings_text("Cancel");
                     return Err(error);
+                }
+            }
+            Self::ProngOnSurface {
+                diameter,
+                drop,
+                height,
+                taper,
+                fillet,
+            } => {
+                controller.dispatch_settings_tool(super::settings_commands::PRONG_ON_SURFACE)?;
+                for (key, value) in [
+                    ("Diameter", diameter),
+                    ("Drop", drop),
+                    ("Height", height),
+                    ("Taper", taper),
+                    ("Fillet", fillet),
+                ] {
+                    if let Some(val) = value
+                        && let Err(error) = controller
+                            .submit_settings_text(&format!("{key}={val}"))
+                            .unwrap_or(Err(Error::Invalid("prong on surface preset")))
+                    {
+                        controller.submit_settings_text("Cancel");
+                        return Err(error);
+                    }
                 }
             }
             Self::Ungroup => controller.ungroup_selection()?,

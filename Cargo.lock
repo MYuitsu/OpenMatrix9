@@ -2035,6 +2035,8 @@ version = "0.1.0"
 dependencies = [
  "libloading",
  "om9-addon-abi",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -2095,6 +2097,7 @@ dependencies = [
 name = "om9-core"
 version = "0.1.0"
 dependencies = [
+ "i_overlay",
  "serde",
  "serde_json",
  "sha2",

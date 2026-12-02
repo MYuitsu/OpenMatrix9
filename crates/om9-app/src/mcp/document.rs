@@ -21,6 +21,7 @@ impl Server {
         if args.get("benchmark_no_undo").and_then(Value::as_bool) == Some(true) {
             controller.disable_undo_for_benchmark().map_err(message)?;
         }
+        maybe_attach_addons(&mut controller, args)?;
         controller.record_changes();
         self.controller = Some(controller);
         self.path = None;
@@ -31,6 +32,7 @@ impl Server {
     pub(super) fn open_document(&mut self, args: &Value) -> Result<Value, String> {
         let path = path_arg(args, "path")?;
         let mut controller = Controller::open_archive_for_batch(&path, self.limits).map_err(message)?;
+        maybe_attach_addons(&mut controller, args)?;
         controller.record_changes();
         self.controller = Some(controller);
         self.path = Some(path);
@@ -122,6 +124,35 @@ fn path_arg(args: &Value, key: &str) -> Result<PathBuf, String> {
     required_str(args, key)
         .map(Path::new)
         .map(Path::to_path_buf)
+}
+
+fn maybe_attach_addons(controller: &mut Controller, args: &Value) -> Result<(), String> {
+    let env_enabled = std::env::var("OM9_MCP_ADDONS").is_ok_and(|value| value.trim() == "1");
+    let requested = args
+        .get("load_addons")
+        .and_then(Value::as_bool)
+        .unwrap_or(env_enabled);
+    let addons_dir = args
+        .get("addons_dir")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(PathBuf::from);
+    if !requested && addons_dir.is_none() {
+        return Ok(());
+    }
+    let (host, _log) = crate::addons::open_host_in(addons_dir)?;
+    let features: Vec<crate::ui::Feature> =
+        serde_json::from_str(include_str!("../../assets/features.json")).map_err(message)?;
+    let names: Vec<crate::addons::FeatureName<'_>> = features
+        .iter()
+        .map(|feature| crate::addons::FeatureName {
+            id: &feature.id,
+            command: feature.command.as_deref(),
+        })
+        .collect();
+    controller.attach_addons(host, &names);
+    Ok(())
 }
 
 #[cfg(test)]

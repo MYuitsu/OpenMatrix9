@@ -5,9 +5,11 @@ description: Analyze and port Rhino plugin source or authorized .rhp inputs into
 
 # Port a plugin to OM9
 
+Áp dụng [nguyên tắc làm việc của bộ skill OpenMatrix9](../openmatrix9-workflow/references/nguyen-tac-lam-viec.md).
+
 Target standalone OM9 with its public Rust SDK. Keep one portable source project and build each native target separately; combine real Windows/macOS libraries in one `.om9p`. No Rhino runtime or Rhino bridge is part of this workflow.
 
-Start with repository `AGENTS.md`, `openmatrix9-workflow`, `docs/openmatrix9-progress.json` and the task's M01 owner contracts. Read `sdk/README.md`, `sdk/API-INVENTORY.md` and the actual public crate `crates/om9-sdk`; the inventory separates exported services, future candidates and fixture-only functions. For Rhino API analysis, read [the mapping reference](references/rhino-api-map.md). Resolve this checkout from the user/context; the local default is `H:/OpenMatrix9`.
+Start with repository `AGENTS.md`, `openmatrix9-workflow`, `docs/openmatrix9-progress.json` and the task's M01 owner contracts. Read `sdk/README.md`, `sdk/API-INVENTORY.md` and the actual public crate `crates/om9-sdk`; the inventory separates exported services, future candidates and fixture-only functions. For Rhino API analysis, read [the mapping reference](references/rhino-api-map.md). Resolve all paths from the active OpenMatrix9 checkout.
 
 ## Inspect the input
 

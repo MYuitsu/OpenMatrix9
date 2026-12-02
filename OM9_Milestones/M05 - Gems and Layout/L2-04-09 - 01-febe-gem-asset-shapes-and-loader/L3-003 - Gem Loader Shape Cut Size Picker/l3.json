@@ -186,6 +186,11 @@
       "scope": "Compact five-column Gem Shape gallery and a size dial with original cut–shape presets, depth ratio and inclusive tab boundaries. Metadata comparison covers 51 regular and six corner-to-corner catalogs.",
       "evidence": "docs/validation/2026-11-22-dock-popup-theme.md#matrix9-size-catalog-and-tabs"
     },
+    "catalog_wires_2026_12_02": {
+      "status": "PARTIAL_VALIDATED",
+      "scope": "Mesh and native wire fixtures cover all 59 procedural cut-shape combinations, including flat caps, trimmed facet guides and curved stone display. Per-shape Rhino screenshot matching remains open.",
+      "evidence": "docs/validation/2026-12-02-gem-catalog-wires.md"
+    },
     "gem_workflow_2026_11_22": {
       "status": "PARTIAL_VALIDATED_M05_UI_OPEN",
       "scope": "Clickable shape thumbnails and paginated size presets for Diamond, Simple, Gem, Cabochon and round Pearl. F4 world placement, multi-point BRep ownership, percentage and transfer to Surface.",

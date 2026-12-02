@@ -50,9 +50,52 @@ pub struct AddonBuilder {
     pub preview: BuilderPreview,
     /// The panel of an interactive command: the session previews and Enter goes to it.
     pub interactive: bool,
+    // Clayoo stores seat/dome lengths relative to a reference girdle with a 3 mm diagonal.
+    clay_bezel_scale: Option<f64>,
+    clay_length_entered: [bool; 2],
 }
 
 impl AddonBuilder {
+    const CLAY_LENGTHS: [&'static str; 2] = ["sdb_seat_length", "sdb_dome_height"];
+
+    fn remember_clay_input(&mut self, key: &str) {
+        if self.clay_bezel_scale.is_none()
+            && let Some(i) = Self::CLAY_LENGTHS.iter().position(|k| *k == key)
+        {
+            self.clay_length_entered[i] = true;
+        }
+    }
+
+    pub(super) fn size_clay_bezel(&mut self, event: &mut om9_addon_abi::session::Event) {
+        if self.clay_bezel_scale.is_some() || !self.values.contains_key("sdb_dome_height") {
+            return;
+        }
+        let Some(gem) = event.selection.iter().find_map(|s|
+            om9_addon_geom::gems::PlacedGem::from_selected(s, event.plane.normal())) else { return };
+        let mut lo = [f64::INFINITY; 3];
+        let mut hi = [f64::NEG_INFINITY; 3];
+        let outline = gem.gem.custom.clone().unwrap_or_else(|| gem.gem.outline(64));
+        for p in outline {
+            let p = gem.frame.point([p[0], p[1], 0.]);
+            for i in 0..3 {
+                lo[i] = lo[i].min(p[i]);
+                hi[i] = hi[i].max(p[i]);
+            }
+        }
+        let scale = om9_addon_abi::session::dist(lo, hi) / 3.;
+        if scale.is_finite() && scale > 0. {
+            self.clay_bezel_scale = Some(scale);
+            // Explicit values entered before picking the stone are already in world mm.
+            for (i, key) in Self::CLAY_LENGTHS.iter().copied().enumerate() {
+                if !self.clay_length_entered[i]
+                    && let Some(SettingValue::Float(v)) = self.values.get_mut(key)
+                {
+                    *v *= scale;
+                    event.settings.insert(key.into(), serde_json::Value::from(*v));
+                }
+            }
+        }
+    }
     /// Ring Rail adapters keep the physical size while switching input systems.
     fn adjust_ring_size(&mut self, key: &str, value: &SettingValue) -> Result<()> {
         let size_key = match (self.code.as_str(), key) {
@@ -223,6 +266,8 @@ impl Controller {
             preview_key: None,
             preview: BuilderPreview::default(),
             interactive: false,
+            clay_bezel_scale: None,
+            clay_length_entered: [false; 2],
         });
         self.events.emit(
             crate::command_events::EventKind::Started,
@@ -265,6 +310,7 @@ impl Controller {
             .parse_user(&raw)
             .map_err(|e| Error::Io(format!("{}: {e}", spec.label)))?;
         b.adjust_ring_size(key, &value)?;
+        b.remember_clay_input(key);
         b.values.insert(key.to_owned(), value);
         b.revision += 1;
         Ok(())
@@ -284,6 +330,7 @@ impl Controller {
         let value = spec
             .validate(&value)
             .map_err(|e| Error::Io(format!("{}: {e}", spec.label)))?;
+        b.remember_clay_input(key);
         if b.values.get(key) != Some(&value) {
             b.adjust_ring_size(key, &value)?;
             b.values.insert(key.to_owned(), value);
@@ -317,11 +364,17 @@ impl Controller {
     /// Back to the values the add-on ships with.
     pub fn reset_builder_defaults(&mut self) {
         if let Some(b) = self.addon_builder.as_mut() {
+            b.clay_length_entered = [false; 2];
             b.values = b
                 .specs
                 .iter()
                 .map(|s| (s.key.clone(), s.default.clone()))
                 .collect();
+            if let Some(scale) = b.clay_bezel_scale {
+                for key in AddonBuilder::CLAY_LENGTHS {
+                    if let Some(SettingValue::Float(v)) = b.values.get_mut(key) { *v *= scale; }
+                }
+            }
             b.revision += 1;
         }
     }
@@ -424,9 +477,19 @@ impl Controller {
     }
 
     pub(super) fn store_builder_values(&mut self, b: &AddonBuilder) {
+        let mut normalized;
+        let values = if let Some(scale) = b.clay_bezel_scale {
+            normalized = b.values.clone();
+            for key in AddonBuilder::CLAY_LENGTHS {
+                if let Some(SettingValue::Float(v)) = normalized.get_mut(key) { *v /= scale; }
+            }
+            &normalized
+        } else {
+            &b.values
+        };
         if let Some(host) = self.addons.clone()
             && let Ok(mut h) = host.lock()
-            && let Err(e) = h.store_settings(&b.owner, &b.values)
+            && let Err(e) = h.store_settings(&b.owner, values)
         {
             self.addon_messages
                 .push(format!("Không lưu được thông số mặc định: {e}"));

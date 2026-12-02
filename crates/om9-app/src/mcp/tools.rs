@@ -7,14 +7,26 @@ pub(super) fn schema() -> Value {
         {
             "name": "om9_new",
             "description": "Start an empty OM9 document. benchmark_no_undo is for isolated benchmarks only and disables Undo for the entire new session.",
-            "inputSchema": {"type": "object", "properties": {"name": {"type": "string"}, "benchmark_no_undo": {"type": "boolean", "default": false}}}
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string"},
+                    "benchmark_no_undo": {"type": "boolean", "default": false},
+                    "load_addons": {"type": "boolean", "default": false},
+                    "addons_dir": {"type": "string"}
+                }
+            }
         },
         {
             "name": "om9_open",
             "description": "Open an .om9 project through the same file path the application uses; returns typed state.",
             "inputSchema": {
                 "type": "object",
-                "properties": {"path": {"type": "string"}},
+                "properties": {
+                    "path": {"type": "string"},
+                    "load_addons": {"type": "boolean", "default": false},
+                    "addons_dir": {"type": "string"}
+                },
                 "required": ["path"]
             }
         },
@@ -67,14 +79,32 @@ pub(super) fn schema() -> Value {
         },
         {
             "name": "om9_select",
-            "description": "Set the selection by object ids, by exact labels, every selectable object, or clear it.",
+            "description": "Set the selection by object ids, exact labels, every selectable object, subobjects (B-Rep edges/faces/vertices, mesh faces/edges/vertices, cloud points), or clear.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
                     "ids": {"type": "array", "items": {"type": "string"}},
                     "labels": {"type": "array", "items": {"type": "string"}},
                     "all": {"type": "boolean"},
-                    "clear": {"type": "boolean"}
+                    "clear": {"type": "boolean"},
+                    "clear_subobjects": {"type": "boolean"},
+                    "append_subobjects": {"type": "boolean", "default": false},
+                    "subobjects": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {"type": "string"},
+                                "label": {"type": "string"},
+                                "kind": {"type": "string", "enum": ["brep_edge", "brep_face", "brep_vertex", "mesh_face", "mesh_edge", "mesh_vertex", "cloud_point"]},
+                                "sub_id": {"type": "string"},
+                                "index": {"type": "integer", "minimum": 0},
+                                "a": {"type": "integer", "minimum": 0},
+                                "b": {"type": "integer", "minimum": 0}
+                            },
+                            "required": ["kind"]
+                        }
+                    }
                 }
             }
         },
