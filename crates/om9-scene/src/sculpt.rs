@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! A mesh stroke is evaluated in world units using the displayed camera.
 use crate::{
-    camera::{Camera, Ray, Viewport, add, cross, dot, mul, sub, unit},
+    camera::{CPlane, CPlanePreset, Camera, Projection, Ray, Viewport, add, cross, dot, mul, sub, unit},
     picking::triangle,
     scene::RenderBuffers,
+    workspace::ViewState,
 };
 use om9_core::{
     Error, Result,
     geometry::{Mesh, Point3, Transform},
+    gumball::Axis,
 };
 use std::{
     collections::HashMap,
@@ -268,14 +270,43 @@ struct Dynamic {
     axes: [bool; 3],
 }
 
+fn local_axis(placement: Transform, axis: Axis) -> Result<Point3> {
+    unit(std::array::from_fn(|row| placement.0[row][axis.index()]))
+}
+
+/// Align the camera and its grid to a standard world plane at the current framing.
+pub fn focus_world_view(view: &mut ViewState, preset: CPlanePreset) -> Result<()> {
+    let mut plane = CPlane::preset(preset);
+    let camera = &view.camera;
+    let offset = sub(camera.eye, camera.target);
+    let distance = offset[0].hypot(offset[1]).hypot(offset[2]);
+    let mut next = camera.clone();
+    next.eye = add(camera.target, mul(plane.normal(), distance));
+    next.up = plane.y;
+    if let Projection::Perspective { vertical_fov_rad } = camera.projection {
+        next.projection = Projection::Orthographic {
+            vertical_span_mm: 2. * distance * (vertical_fov_rad / 2.).tan(),
+        };
+    }
+    next.revision = camera
+        .revision
+        .checked_add(1)
+        .ok_or(Error::Overflow("camera revision"))?;
+    next.validate()?;
+    plane.revision = view.cplane.revision.checked_add(1).ok_or(Error::Overflow("CPlane revision"))?;
+    view.camera = next;
+    view.cplane = plane;
+    Ok(())
+}
+
 /// Positive mesh axes in screen-right, screen-down and camera-forward coordinates.
 /// Translation, pan, object scale and the location of the world origin do not affect this compass.
 pub fn compass_axes(camera: &Camera, placement: Transform) -> Result<[Point3; 3]> {
     let [right, up, forward] = camera.basis()?;
     let mut axes = [[0.; 3]; 3];
-    for (i, axis) in axes.iter_mut().enumerate() {
-        let direction = unit(std::array::from_fn(|row| placement.0[row][i]))?;
-        *axis = [
+    for axis in [Axis::X, Axis::Y, Axis::Z] {
+        let direction = local_axis(placement, axis)?;
+        axes[axis.index()] = [
             dot(direction, right),
             -dot(direction, up),
             dot(direction, forward),

@@ -5,6 +5,7 @@
   "parent_l2_id": "OM9-L2-09-14",
   "title": "Clayemboss Brush Settings And Preview",
   "runtime_implementation": {
+    "compass_navigation": "Clicking X/Y/Z selects the standard world Right, Front or Top orthographic view and grid. The compass arms show local Mirror axes. The viewport keeps its orbit target and scale at that target. See the compass interaction tests in sculpt_workspace.rs.",
     "sculpt_panel_and_worker_evidence": "docs/validation/2026-12-03-sculpt-panel-latency.md",
     "density_evidence": "docs/validation/2026-12-03-sculpt-density.md",
     "status": "partial_windows_mesh_stroke_preview",

@@ -19,6 +19,10 @@ Dùng [openmatrix9-ui-theme](../openmatrix9-ui-theme/SKILL.md) cho mọi yêu c�
 
 **Quyền bàn phím của viewport và CMD (2026-11-18, cập nhật 2026-11-23).** Viewport xử lý phím tắt trước. Khi cửa sổ có focus và không có ô nhập hoặc hộp thoại giữ bàn phím, văn bản từ phím chưa gán đi vào CMD. Ô nhập đang hoạt động giữ phím và dữ liệu ghép chữ IME. Bấm `E` gọi End Snap một lần cho điểm kế tiếp, kể cả khi End thường trực đang tắt. Đổi nhóm icon, chuyển viewport, đóng menu tiêu đề và chọn đối tượng thông thường vẫn giữ phím tắt. Icon hoặc phím tắt khởi động lệnh đưa focus vào CMD theo prompt. Nếu lệnh yêu cầu chọn đối tượng rồi nhập tham số, chuyển focus sang CMD khi chọn xong đối tượng và tới bước nhập. Sau click nhận điểm trong viewport, kể cả điểm trả từ worker, trả bàn phím cho viewport trừ bước đang yêu cầu nhập như Elevator height. Khi lệnh kết thúc hoặc bị hủy, trả bàn phím cho viewport. Người dùng vẫn có thể bấm trực tiếp vào ô CMD để chủ động nhập lệnh hoặc tham số.
 
+## La bàn Sculpt (người dùng duyệt 2026-12-03)
+
+Trong Sculpt, bấm **X** để chọn mặt **Right** (+X thế giới), **Y** để chọn **Front** (−Y thế giới) và **Z** để chọn **Top** (+Z thế giới). Dùng phép chiếu song song cho cả ba mặt, kể cả khi mesh đã xoay. Các nhánh của la bàn hiển thị trục cục bộ của mesh dùng cho Mirror.
+
 ## Kéo bảng và đổi profile bố cục (người dùng duyệt 2026-11-22)
 
 Khi kéo bảng giữa dock trái, dock phải và cửa sổ nổi, hoặc khi đổi profile bố cục, chỉ thay đổi cách sắp xếp giao diện. Lệnh đang chạy phải tiếp tục ở đúng bước với các điểm đã chọn. Giữ nguyên trạng thái làm việc của workspace, gồm các chế độ Snap, lớp hiện hành và dự án đang chọn.

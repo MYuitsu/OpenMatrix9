@@ -1,6 +1,6 @@
 # OpenMatrix9
 
-The Sculpt toolbar groups brush size, intensity and Mirror. The compass shows the working mesh’s local axes, including the axis pointing into or out of the screen. Mesh values align on the right and Undo/Redo stay at the foot of the panel. [Windows walkthrough with all eight brushes](docs/validation/2026-12-03-sculpt-panel-latency.md)
+The Sculpt toolbar groups brush size, intensity and Mirror. Click **X** for the world **Right** view, **Y** for **Front**, or **Z** for **Top** on the lower-left compass. Each view uses orthographic projection and its matching grid. The compass arms show the working mesh’s local Mirror axes. Right-drag to orbit again. [Sculpt controls and Windows walkthrough](docs/validation/2026-12-03-sculpt-panel-latency.md)
 
 In **Art → Sculpt**, use **+** to subdivide the mesh and **−** to work on a coarser level. The triangle count above the viewport shows the active geometry. Use **Create Dyntopo copy** and set the target edge length in millimeters to refine or simplify only the region under the brush. [Geometry checks, Windows recording and performance measurements](docs/validation/2026-12-03-sculpt-density.md)
 

@@ -86,11 +86,17 @@ impl Window {
 }
 
 fn label(output: &egui::FullOutput, text: &str) -> Pos2 {
+    label_in(output, text, egui::Rect::EVERYTHING)
+}
+
+fn label_in(output: &egui::FullOutput, text: &str, rect: egui::Rect) -> Pos2 {
     output
         .shapes
         .iter()
         .find_map(|s| match &s.shape {
-            egui::Shape::Text(t) if t.galley.text() == text => Some(t.pos + t.galley.size() * 0.5),
+            egui::Shape::Text(t) if t.galley.text() == text && rect.contains(t.pos) => {
+                Some(t.pos + t.galley.size() * 0.5)
+            }
             _ => None,
         })
         .unwrap_or_else(|| panic!("missing visible label {text}"))
@@ -155,19 +161,183 @@ fn check_local_compass() {
             (horizontal, egui::vec2(dx, 0.)),
             ("Z", egui::vec2(0., -30.)),
         ] {
-            let point = out
-                .shapes
-                .iter()
-                .find_map(|s| match &s.shape {
-                    egui::Shape::Text(t) if t.galley.text() == axis && canvas.contains(t.pos) => {
-                        Some(t.pos + t.galley.size() * 0.5)
-                    }
-                    _ => None,
-                })
-                .expect("axis letter in viewport");
+            let point = label_in(&out, axis, canvas);
             assert!(point.distance(origin + offset) < 2., "{axis} at {point:?}");
         }
     }
+}
+
+#[test]
+fn compass_clicks_choose_world_faces_over_a_rotated_mesh_without_sculpting() {
+    std::thread::Builder::new()
+        .stack_size(16 << 20)
+        .spawn(check_compass_clicks)
+        .unwrap()
+        .join()
+        .unwrap();
+}
+
+fn check_compass_clicks() {
+    use om9_core::{
+        geometry::{Geometry, Transform},
+        model::Entity,
+    };
+    use om9_scene::camera::{Projection, Viewport};
+    let (s, c) = 35_f64.to_radians().sin_cos();
+    let pivot = [4., 7., -2.];
+    let placement = Transform([
+        [1.2 * c, 0., 0.9 * s, pivot[0]],
+        [0., 1.1, 0., pivot[1]],
+        [-1.2 * s, 0., 0.9 * c, pivot[2]],
+        [0., 0., 0., 1.],
+    ]);
+    let geometry = Geometry::Mesh(om9_core::settings::sphere([0.; 3], 12., 64).unwrap());
+    let mut mesh = Entity::new("Tilted ellipsoid", geometry.clone(), None);
+    mesh.placement = placement;
+    let id = mesh.id;
+    let mut doc = Document::new("Compass focus");
+    doc.entities.insert(id, mesh);
+    let mut w = Window::with_document(doc);
+    let canvas = w.enter_sculpt();
+    let camera = &mut w.app.controller.workspace.views.get_mut(&ViewId::Perspective)
+        .unwrap().camera;
+    camera.target = pivot;
+    camera.eye = [pivot[0], pivot[1] - 45., pivot[2]];
+    camera.up = [0., 0., 1.];
+    // Zoom in so the ellipsoid covers the controls, including the lower left corner.
+    let projection = Projection::Orthographic { vertical_span_mm: 8. };
+    camera.projection = projection;
+    camera.revision += 1;
+    let out = w.frame(vec![]);
+    let x = label_in(&out, "X", canvas);
+    w.stroke(x, x + egui::vec2(45., -18.));
+    assert_eq!(w.app.controller.coordinator().undo_len(), 0);
+    assert_eq!(
+        w.app.controller.workspace.views[&ViewId::Perspective].camera.eye,
+        [4., -38., -2.]
+    );
+
+    let viewport = Viewport {
+        origin: [canvas.left() as f64, canvas.top() as f64],
+        size: [canvas.width() as f64, canvas.height() as f64],
+    };
+    for (axis, direction, right, up) in [
+        ("X", [1., 0., 0.], [0., 1., 0.], [0., 0., 1.]),
+        ("Y", [0., -1., 0.], [1., 0., 0.], [0., 0., 1.]),
+        ("Z", [0., 0., 1.], [1., 0., 0.], [0., 1., 0.]),
+    ] {
+        let p = label_in(&w.frame(vec![]), axis, canvas);
+        w.click(p);
+        let view = &w.app.controller.workspace.views[&ViewId::Perspective];
+        let camera = &view.camera;
+        assert_eq!(camera.target, pivot);
+        assert_eq!(camera.projection, projection);
+        assert_eq!((view.cplane.x, view.cplane.y), (right, up));
+        assert_eq!(camera.up, up);
+        for i in 0..3 {
+            assert!(
+                (camera.eye[i] - pivot[i] - 45. * direction[i]).abs() < 1e-8,
+                "{axis}: {camera:?}"
+            );
+        }
+        // Prove an off-center world-space corner has the same pixel position at
+        // two depths, and the grid lines actually project horizontally and vertically.
+        let pixel = |x: f64, y: f64, z: f64| {
+            camera.project(std::array::from_fn(|i| pivot[i] + x*right[i] + y*up[i] + z*direction[i]), viewport)
+                .unwrap().unwrap().screen
+        };
+        let [x, y] = pixel(1., 1., 0.);
+        assert_eq!(pixel(1., 1., 2.), [x, y]);
+        assert_eq!(pixel(2., 1., 0.)[1], y);
+        assert_eq!(pixel(1., 2., 0.)[0], x);
+        assert!(pixel(2., 1., 0.)[0] > x && pixel(1., 2., 0.)[1] < y);
+        assert_eq!(w.app.controller.coordinator().undo_len(), 0);
+        assert_eq!(w.app.controller.document().entities[&id].geometry, geometry);
+    }
+    let near_compass = canvas.left_bottom() + egui::vec2(100., -60.);
+    w.stroke(near_compass, near_compass + egui::vec2(40., -12.));
+    assert_eq!(w.app.controller.coordinator().undo_len(), 1);
+}
+
+#[test]
+fn snapped_sculpt_gpu_frames_match_the_three_standard_world_cameras() {
+    use om9_app::gpu_viewport::scene_camera;
+    use om9_render::{LayerPoint, Renderer};
+    use om9_scene::{
+        camera::{CPlanePreset, Camera},
+        sculpt::focus_world_view,
+        workspace::Workspace,
+    };
+    let Some(mut gpu) = Renderer::new() else {
+        eprintln!("SKIP: no offscreen GPU adapter");
+        return;
+    };
+    let markers = [
+        ([7., 2., 4.], [1., 0., 0., 1.]),
+        ([-5., -6., 3.], [0., 1., 0., 1.]),
+        ([2., 4., -7.], [0., 0., 1., 1.]),
+    ].map(|(point, colour)| LayerPoint { point, colour, size: 1. });
+    let mut render = |camera: &Camera| {
+        gpu.render_layers(&[], &[], &markers, scene_camera(camera), 128, 128).unwrap()
+    };
+    let mut workspace = Workspace::new();
+    let view = workspace.views.get_mut(&ViewId::Perspective).unwrap();
+    // Match the framing of OM9's three standard ortho views at the origin.
+    view.camera = Camera::perspective([60., -80., 0.], [0.; 3], [0., 0., 1.],
+        2. * (41_f64 / 200.).atan()).unwrap();
+    let mut previous_pixels = None;
+    for (preset, standard) in [
+        (CPlanePreset::Right, ViewId::SideView),
+        (CPlanePreset::Front, ViewId::ThroughFinger),
+        (CPlanePreset::Top, ViewId::LookingDown),
+    ] {
+        focus_world_view(view, preset).unwrap();
+        let actual = render(&view.camera);
+        let reference = render(&Workspace::default_camera(standard));
+        assert!(actual.painted_pixels() > 0);
+        assert!(actual.pixels == reference.pixels, "{preset:?} differs from the CAD view");
+        assert!(previous_pixels.as_ref() != Some(&actual.pixels));
+        previous_pixels = Some(actual.pixels);
+    }
+}
+
+#[test]
+fn sculpt_top_snap_converts_perspective_at_target_scale_and_allows_orbit() {
+    std::thread::Builder::new()
+        .stack_size(16 << 20)
+        .spawn(|| {
+            let mut w = Window::new();
+            let previous = w.app.controller.workspace.clone();
+            let canvas = w.enter_sculpt();
+            let out = w.frame(vec![]);
+            assert!(canvas.contains(label(&out, "World axes")));
+            let before = w.app.controller.workspace.views[&ViewId::Perspective].camera.clone();
+            w.click(label_in(&out, "Z", canvas));
+            let after = &w.app.controller.workspace.views[&ViewId::Perspective].camera;
+            assert_eq!(after.target, before.target);
+            assert_eq!(after.up, [0., 1., 0.]);
+            assert_eq!(after.eye[..2], before.target[..2]);
+            let distance = (0..3).map(|i| (before.eye[i] - before.target[i]).powi(2))
+                .sum::<f64>().sqrt();
+            assert!((after.eye[2] - before.target[2] - distance).abs() < 1e-8);
+            use om9_scene::camera::Projection;
+            let Projection::Perspective { vertical_fov_rad } = before.projection else { panic!("initial perspective") };
+            let Projection::Orthographic { vertical_span_mm } = after.projection else { panic!("expected top view") };
+            assert!((vertical_span_mm - 2. * distance * (vertical_fov_rad / 2.).tan()).abs() < 1e-8);
+            let snapped = after.clone();
+            let start = canvas.center();
+            let end = start + egui::vec2(40., 25.);
+            w.frame(vec![Event::PointerMoved(start)]);
+            w.button(start, PointerButton::Secondary, true);
+            w.frame(vec![Event::PointerMoved(end)]);
+            w.button(end, PointerButton::Secondary, false);
+            let orbited = &w.app.controller.workspace.views[&ViewId::Perspective].camera;
+            assert_ne!(orbited.eye, snapped.eye);
+            assert_eq!(orbited.target, snapped.target);
+            w.key(Key::Escape);
+            assert_eq!(w.app.controller.workspace, previous);
+        })
+        .unwrap().join().unwrap();
 }
 
 #[test]

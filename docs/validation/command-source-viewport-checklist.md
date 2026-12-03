@@ -1,5 +1,7 @@
 # Danh sách kiểm tra nguồn chính xác và viewport theo lệnh
 
+**La bàn Sculpt · 2026-12-03.** Bấm X, Y hoặc Z để chọn mặt thế giới Right, Front hoặc Top. Trên mesh xoay 35°, kiểm tra phép chiếu song song, hướng các đường lưới và lịch sử Undo khi kéo từ nhãn ra bề mặt. [Kiểm thử điều hướng](2026-12-03-sculpt-panel-latency.md#bấm-trục-để-đổi-góc-nhìn)
+
 **Bảng Sculpt · 2026-12-03.** Đối chiếu vị trí Undo, Redo và viewport khi chuyển giữa Multires và Dyntopo. Clip tám cọ dùng cầu 9 mm. Clip từ bản Release trong target bật Mirror X trên ellipsoid đã xoay 35°, giữ nguyên camera và đối chiếu la bàn góc dưới với hai vệt của một nét Brush. [Bảng công cụ, clip và số đo](2026-12-03-sculpt-panel-latency.md)
 
 **Sculpt, mật độ lưới · 2026-12-03.** Đã kiểm đổi cấp bằng nút −/+, lưu và mở lại chi tiết, xem trước lưới giảm của mesh nhập, chia/gộp cạnh theo vùng cọ trên bản sao Dyntopo và ghi GPU đúng vùng. Clip Windows ghi tám cọ với Mirror X trên cầu 9 mm. [Kết quả hình học và độ trễ viewport](2026-12-03-sculpt-density.md)

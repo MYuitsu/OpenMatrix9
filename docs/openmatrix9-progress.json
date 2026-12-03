@@ -1,6 +1,7 @@
 {
   "sculpt_panel_and_latency_2026_12_03": {
     "stage": "ui-viewports",
+    "compass_navigation": "13 Sculpt tests passed on Windows. On a translated and scaled ellipsoid rotated 35 degrees, X/Y/Z select orthographic world Right (+X), Front (-Y) and Top (+Z) with matching grids. Tests cover framing, grid projection, depth invariance, mesh and Undo isolation, orbit and workspace restoration. Offscreen GPU frames of an asymmetric three-marker fixture matched the standard CAD camera pixel-for-pixel for each view.",
     "feature": "OM9-L3-09-14-003 and OM9-L3-09-14-005",
     "evidence": "docs/validation/2026-12-03-sculpt-panel-latency.md",
     "verification": "10 Sculpt UI tests, 6 core tests and one targeted GPU test passed. Checkout target/release/om9.exe recorded a 19.36-second native run with Mirror X enabled on an ellipsoid rotated 35 degrees about Y. One stroke moved 17 vertices per side with one Undo entry. The projected deformation centers form a 35.0-degree line. Pixel fit of the 30-pixel local X compass gave 36.1 degrees. The saved archive reopened with the original placement and the edited mesh.",
