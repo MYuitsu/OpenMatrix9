@@ -8,7 +8,7 @@ Choose **Art → Sculpt** or enter `Sculpt`. Select a brush and drag the left mo
 
 In Sculpt, turn on **Mirror X**, **Y** or **Z** above the viewport to reflect the active brush about the object's local origin. Axes can be combined. Undo removes the whole stroke, including its reflected copies. [Round sphere and mirror verification](docs/validation/2026-12-03-sculpt-mirror.md)
 
-One GitHub Release carries the all-in-one archives for Windows x64, macOS 15 Apple Silicon and Ubuntu 24.04 x86_64. Each archive includes the native runtime, 3DM and BRep workers, OM9 Matrix and Ring Sizes. Use Tools → Add-ons to enable the supplied add-ons in a new profile. [GitHub Release](https://github.com/MYuitsu/OpenMatrix9/releases/tag/preview-v0.3.6-202610211407-cross-platform.8) · [Build verification](docs/validation/2026-11-23-cross-platform-release.md)
+One GitHub Release carries the all-in-one archives for Windows x64, macOS 15 Apple Silicon and Ubuntu 24.04 x86_64. Each archive includes the native runtime, 3DM and BRep workers, OM9 Matrix and Ring Sizes. Use Tools → Add-ons to enable the supplied add-ons in a new profile. [Download OpenMatrix9](https://github.com/MYuitsu/OpenMatrix9/releases) · [Build verification](docs/validation/2026-11-23-cross-platform-release.md)
 
 Extract the complete archive. On Windows, open `Start-OM9.cmd`. On Apple Silicon, open `OpenMatrix9.app`. On Ubuntu, run `OpenMatrix9/om9` from a graphical session with a hardware GPU. Linux uses Zenity for file dialogs.
 
