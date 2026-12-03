@@ -797,6 +797,13 @@ impl MatrixApp {
         response
     }
     fn feature_icon(&mut self, ui: &mut egui::Ui, id: &str, name: &str) {
+        if super::sculpt::is_command(name) {
+            let response = self.icon(ui, name, self.can_open_sculpt(), super::sculpt::brush_command(name).unwrap_or("Sculpt"));
+            if response.clicked() {
+                self.invoke(name, InvocationOrigin::Menu);
+            }
+            return;
+        }
         if let Some(action) = om9_core::top11::Top11Action::from_catalog(name)
             .or_else(|| om9_core::top11::Top11Action::from_icon(name))
         {
@@ -2211,7 +2218,7 @@ fn subd_label(icon: &str) -> String {
     }
     result
 }
-fn toolbar_palette(tab: &str) -> &'static [&'static str] {
+pub(super) fn toolbar_palette(tab: &str) -> &'static [&'static str] {
     match tab {
         "Standard" => &[
             "New",

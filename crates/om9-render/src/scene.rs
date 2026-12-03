@@ -60,6 +60,7 @@ struct StaticRange {
 /// every object remembers which chunk owns its range.
 #[derive(Clone)]
 struct Chunk {
+    dedicated: bool,
     vertices: wgpu::Buffer,
     indices: wgpu::Buffer,
     vertex_bytes: u64,
@@ -102,6 +103,7 @@ fn new_chunk(device: &wgpu::Device, vertex_capacity: u64, index_capacity: u64) -
         mapped_at_creation: false,
     });
     Chunk {
+        dedicated: false,
         vertices,
         indices,
         vertex_bytes: 0,
@@ -335,6 +337,7 @@ impl SceneBatch {
         let needed_v = bytes.len() as u64;
         let needed_i = (mesh.indices.len() * 4) as u64;
         let chunk_index = match self.chunks.iter().position(|chunk| {
+            !chunk.dedicated &&
             chunk.vertex_bytes + needed_v <= chunk.vertex_capacity
                 && chunk.index_bytes + needed_i <= chunk.index_capacity
         }) {
@@ -529,6 +532,12 @@ impl SceneBatch {
     /// that still has room, and a new chunk is opened when none does.
     /// Adds local geometry with a row-major core-style model transform.
     pub fn add_mesh(&mut self, mesh: &MeshData, model: [[f32; 4]; 4], tint: [f32; 4]) -> usize {
+        self.add_mesh_storage(mesh, model, tint, false)
+    }
+    pub fn add_sculpt_mesh(&mut self, mesh: &MeshData, model: [[f32; 4]; 4], tint: [f32; 4]) -> usize {
+        self.add_mesh_storage(mesh, model, tint, true)
+    }
+    fn add_mesh_storage(&mut self, mesh: &MeshData, model: [[f32; 4]; 4], tint: [f32; 4], dedicated:bool) -> usize {
         let (centre, radius) = bounds(mesh);
         let mut bytes = Vec::with_capacity(mesh.positions.len() * VERTEX_BYTES as usize);
         for (index, position) in mesh.positions.iter().enumerate() {
@@ -547,7 +556,7 @@ impl SceneBatch {
         let needed_v = bytes.len() as u64;
         let needed_i = index_bytes.len() as u64;
         let chunk_index = match self.chunks.iter().position(|chunk| {
-            chunk.vertex_bytes + needed_v <= chunk.vertex_capacity
+            !dedicated && !chunk.dedicated && chunk.vertex_bytes + needed_v <= chunk.vertex_capacity
                 && chunk.index_bytes + needed_i <= chunk.index_capacity
         }) {
             Some(index) => index,
@@ -562,6 +571,7 @@ impl SceneBatch {
             }
         };
         let chunk = &mut self.chunks[chunk_index];
+        chunk.dedicated=dedicated;
         let base_vertex = (chunk.vertex_bytes / VERTEX_BYTES) as u32;
         let index_start = (chunk.index_bytes / 4) as u32;
         let vertex_offset = chunk.vertex_bytes;
@@ -615,6 +625,65 @@ impl SceneBatch {
         let offset = (entry.base_vertex as u64 + first_vertex as u64) * VERTEX_BYTES;
         let chunk = &self.chunks[entry.chunk];
         self.queue.write_buffer(&chunk.vertices, offset, &bytes);
+    }
+
+    /// Dyntopo may change the index count. Replace the sculpt object's private
+    /// allocation in place so the rest of the scene stays resident.
+    pub fn replace_sculpt_mesh(&mut self, object:usize, mesh:&MeshData)->bool {
+        let Some(entry)=self.objects.get(object) else{return false};
+        let slot=entry.chunk;
+        if !self.chunks[slot].dedicated || entry.base_vertex!=0 || entry.index_start!=0 {return false;}
+        let vb=mesh.positions.len() as u64*VERTEX_BYTES;
+        let ib=mesh.indices.len() as u64*4;
+        if vb>self.max_buffer_size || ib>self.max_buffer_size{return false;}
+        self.flush_uploads();
+        let chunk=&mut self.chunks[slot];
+        if vb>chunk.vertex_capacity || ib>chunk.index_capacity {
+            *chunk=new_chunk(&self.device,chunk_capacity_for(vb,self.max_buffer_size),chunk_capacity_for(ib,self.max_buffer_size));
+            chunk.dedicated=true;
+        }
+        let mut bytes=Vec::with_capacity(vb as usize);
+        for (i,p) in mesh.positions.iter().enumerate(){
+            for value in p.iter().chain(&mesh.normals[i]){bytes.extend_from_slice(&value.to_le_bytes());}
+        }
+        self.queue.write_buffer(&chunk.vertices,0,&bytes);
+        let indices:Vec<u8>=mesh.indices.iter().flat_map(|i|i.to_le_bytes()).collect();
+        self.queue.write_buffer(&chunk.indices,0,&indices);
+        chunk.vertex_bytes=vb;chunk.index_bytes=ib;
+        let entry=&mut std::sync::Arc::make_mut(&mut self.objects)[object];
+        entry.vertex_count=mesh.positions.len();entry.index_count=mesh.indices.len() as u32;
+        (entry.centre,entry.radius)=bounds(mesh);
+        true
+    }
+
+    /// A sorted one-ring patch owns complete vertex records. Each consecutive
+    /// range needs one queue write and the existing index buffer stays valid.
+    pub fn update_sculpt_surface(&mut self, object: usize, patch: &[(u32, [f32; 6])]) {
+        let Some(entry) = self.objects.get(object) else { return };
+        let Some(&(last, _)) = patch.last() else { return };
+        if !self.chunks[entry.chunk].dedicated
+            || last as usize >= entry.vertex_count
+            || patch.windows(2).any(|pair| pair[0].0 >= pair[1].0)
+        {
+            return;
+        }
+        self.flush_uploads();
+        let entry = &mut std::sync::Arc::make_mut(&mut self.objects)[object];
+        let buffer = &self.chunks[entry.chunk].vertices;
+        let mut bytes = Vec::new();
+        for run in patch.chunk_by(|a, b| a.0.checked_add(1) == Some(b.0)) {
+            bytes.clear();
+            bytes.reserve(run.len() * VERTEX_BYTES as usize);
+            for &(_, values) in run {
+                let pos = [values[0], values[1], values[2]];
+                entry.radius = entry.radius.max(distance2(&pos, entry.centre).sqrt());
+                for value in values {
+                    bytes.extend_from_slice(&value.to_le_bytes());
+                }
+            }
+            let offset = (entry.base_vertex as u64 + u64::from(run[0].0)) * VERTEX_BYTES;
+            self.queue.write_buffer(buffer, offset, &bytes);
+        }
     }
 
     pub fn set_transform(&mut self, object: usize, model: [[f32; 4]; 4]) {

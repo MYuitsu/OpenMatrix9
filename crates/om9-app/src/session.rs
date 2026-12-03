@@ -4940,6 +4940,7 @@ mod addon_session;
 mod boolean_builder_worker;
 pub(crate) mod mesh_boolean;
 mod reduce_mesh;
+pub(crate) mod sculpt;
 mod split_curves;
 pub mod from_lines;
 pub(crate) mod extrude_lines;
@@ -5607,6 +5608,9 @@ pub struct Controller {
     sub_revision: u64,
     /// Bumped while a gumball drag previews, so every viewport redraws the moving object.
     preview_revision: u64,
+    sculpt_preview: Option<sculpt::Preview>,
+    sculpt_work: Option<sculpt::Working>,
+    sculpt_pending: Option<sculpt::Active>,
     document: DocumentId,
     /// Optional in-process proofs for attested roots. Document-changing scene
     /// publications invalidate them; verified display-only replacement retains them.
@@ -6125,6 +6129,9 @@ impl Controller {
             subselection_reservation: None,
             sub_revision: 1,
             preview_revision: 1,
+            sculpt_preview: None,
+            sculpt_work: None,
+            sculpt_pending: None,
             stl_session: stl::StlSessionOwner::new(),
             scene_buffer_owner: std::sync::Mutex::new(None),
             document: id,
@@ -6586,6 +6593,7 @@ impl Controller {
         &self.recent
     }
     pub fn is_running(&self) -> bool {
+        if self.sculpt_pending.is_some(){return true;}
         if self.view_capture.is_some() || self.curve_direction.is_some() { return true; }
         if self.isolated_selection.is_some() { return true; }
         if self.boolean_builder_worker.is_some() { return true; }

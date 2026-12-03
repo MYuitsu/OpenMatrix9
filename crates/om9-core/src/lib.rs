@@ -61,6 +61,7 @@ pub mod ring_size;
 pub mod ring_rail_shape;
 mod scope;
 pub mod selection;
+pub mod sculpt_levels;
 pub mod settings;
 pub mod slab;
 pub mod surface_kernel;

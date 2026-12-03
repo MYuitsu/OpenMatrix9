@@ -4,6 +4,16 @@
   "milestone": "AFTER",
   "parent_l2_id": "OM9-L2-09-14",
   "title": "Clayemboss Brush Settings And Preview",
+  "runtime_implementation": {
+    "sculpt_panel_and_worker_evidence": "docs/validation/2026-12-03-sculpt-panel-latency.md",
+    "density_evidence": "docs/validation/2026-12-03-sculpt-density.md",
+    "status": "partial_windows_mesh_stroke_preview",
+    "source": "crates/om9-app/src/ui/sculpt.rs",
+    "traceability": "crates/om9-app/tests/sculpt_workspace.rs",
+    "evidence": "docs/validation/2026-12-02-sculpt-workspace.md",
+    "mirror_evidence": "docs/validation/2026-12-03-sculpt-mirror.md",
+    "boundary": "Eight freeform mesh tools use diameter, signed intensity and a live deformed viewport preview. ClayEmboss-specific relief and SDK contracts remain open."
+  },
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "target_implementation_milestone": "AFTER",
   "execution_stage": "AFTER",

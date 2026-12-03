@@ -1,5 +1,13 @@
 # OpenMatrix9
 
+The Sculpt toolbar groups brush size, intensity and Mirror. The compass shows the working mesh’s local axes, including the axis pointing into or out of the screen. Mesh values align on the right and Undo/Redo stay at the foot of the panel. [Windows walkthrough with all eight brushes](docs/validation/2026-12-03-sculpt-panel-latency.md)
+
+In **Art → Sculpt**, use **+** to subdivide the mesh and **−** to work on a coarser level. The triangle count above the viewport shows the active geometry. Use **Create Dyntopo copy** and set the target edge length in millimeters to refine or simplify only the region under the brush. [Geometry checks, Windows recording and performance measurements](docs/validation/2026-12-03-sculpt-density.md)
+
+Choose **Art → Sculpt** or enter `Sculpt`. Select a brush and drag the left mouse button on a mesh. Each completed stroke edits its vertices and adds one Undo step. For a CAD solid, click the surface and choose **Create mesh copy**. The original remains in the document and is hidden. Right-drag to orbit. Esc cancels an active stroke, and **Exit Sculpt** restores the CAD layout. [Video and measurements for all eight brushes](docs/validation/2026-12-02-sculpt-workspace.md)
+
+In Sculpt, turn on **Mirror X**, **Y** or **Z** above the viewport to reflect the active brush about the object's local origin. Axes can be combined. Undo removes the whole stroke, including its reflected copies. [Round sphere and mirror verification](docs/validation/2026-12-03-sculpt-mirror.md)
+
 One GitHub Release carries the all-in-one archives for Windows x64, macOS 15 Apple Silicon and Ubuntu 24.04 x86_64. Each archive includes the native runtime, 3DM and BRep workers, OM9 Matrix and Ring Sizes. Use Tools → Add-ons to enable the supplied add-ons in a new profile. [GitHub Release](https://github.com/MYuitsu/OpenMatrix9/releases/tag/preview-v0.3.6-202610211407-cross-platform.8) · [Build verification](docs/validation/2026-11-23-cross-platform-release.md)
 
 Extract the complete archive. On Windows, open `Start-OM9.cmd`. On Apple Silicon, open `OpenMatrix9.app`. On Ubuntu, run `OpenMatrix9/om9` from a graphical session with a hardware GPU. Linux uses Zenity for file dialogs.

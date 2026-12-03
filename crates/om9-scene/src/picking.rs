@@ -131,7 +131,7 @@ fn distance(a: [f64; 2], b: [f64; 2]) -> f64 {
 /// along every quad diagonal in picking.
 const TRIANGLE_EPSILON: f64 = 1e-9;
 
-fn triangle(ray: Ray, a: Point3, b: Point3, c: Point3) -> Option<Point3> {
+pub(crate) fn triangle(ray: Ray, a: Point3, b: Point3, c: Point3) -> Option<Point3> {
     let e1 = sub(b, a);
     let e2 = sub(c, a);
     let p = cross(ray.direction, e2);

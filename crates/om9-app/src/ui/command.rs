@@ -111,6 +111,7 @@ impl MatrixApp {
                 || matches!(om9_core::top11::Top11Action::from_feature(&feature.id),
                     Some(om9_core::top11::Top11Action::Move | om9_core::top11::Top11Action::Rotate | om9_core::top11::Top11Action::Mirror)))
             .filter_map(|feature| feature.command.clone())
+            .chain(chrome::toolbar_palette("Sculpt").iter().filter(|_|self.can_open_sculpt()).map(|name|name.replace(' ', "")))
             .collect();
         let mut matches: Vec<(u8, String)> = names
             .into_iter()

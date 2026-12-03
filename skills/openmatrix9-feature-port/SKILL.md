@@ -22,6 +22,8 @@ Khi kiểm tra command, cũng áp dụng mục “Kiểm tra từng lệnh” c�
 
 Khi implement/port/sửa command, bắt buộc làm đồng bộ binding icon đúng feature/biến thể, thao tác mặc định khi gọi lệnh và tham số có phím tắt gạch chân theo mẫu Polyline. Đọc [hợp đồng icon/default/options](references/command-integration-contract.md) trước khi sửa handler hoặc UI command; chỉ kết luận command hoàn tất khi các trục này và kết quả thực đã được kiểm.
 
+**Sculpt trong OM9.** Nút **−/+** chuyển cấp lưới thật. **Dyntopo** chia hoặc gộp tam giác cục bộ trong vùng cọ trên một bản sao mesh. Mỗi nét hoàn tất tạo đúng một bước Undo, kể cả các phần phản chiếu bằng Mirror. Người dùng duyệt ngày 03/12/2026.
+
 ## Nghiệp vụ đã duyệt cần đọc theo feature
 
 - Khi tạo gem, áp dụng [quy tắc cấp màu theo nhóm đá](references/feature-contract.md#gem-layer-palette).

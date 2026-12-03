@@ -44,7 +44,7 @@ impl Location {
             (Self::Entity, "extensions") => Self::Extensions,
             (Self::Extensions, "om9.trim.surface") => Self::TrimExtension,
             (Self::TrimExtension, "payload") => Self::TrimPayload,
-            (Self::Extensions, om9_core::model::TSPLINE_FROM_LINES_SLOT) => Self::CageExtension,
+            (Self::Extensions, om9_core::model::TSPLINE_FROM_LINES_SLOT | om9_core::sculpt_levels::SLOT) => Self::CageExtension,
             (Self::CageExtension, "payload") => Self::CagePayload,
             (Self::Definitions, _) => Self::Definition,
             (Self::Definition, "members") => Self::Members,

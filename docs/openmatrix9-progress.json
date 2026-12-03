@@ -1,4 +1,54 @@
 {
+  "sculpt_panel_and_latency_2026_12_03": {
+    "stage": "ui-viewports",
+    "feature": "OM9-L3-09-14-003 and OM9-L3-09-14-005",
+    "evidence": "docs/validation/2026-12-03-sculpt-panel-latency.md",
+    "verification": "10 Sculpt UI tests, 6 core tests and one targeted GPU test passed. Checkout target/release/om9.exe recorded a 19.36-second native run with Mirror X enabled on an ellipsoid rotated 35 degrees about Y. One stroke moved 17 vertices per side with one Undo entry. The projected deformation centers form a 35.0-degree line. Pixel fit of the 30-pixel local X compass gave 36.1 degrees. The saved archive reopened with the original placement and the edited mesh.",
+    "next_document": "implementation/design/M01/SCULPT-PERFORMANCE.md",
+    "latency": "On the checkout Release the unpaced 100-stroke Dyntopo run matched 68 drag frames (p95 50.865 ms) and 88 committed release frames (p95 278.936 ms). Continuous drag-to-display below 33 ms remains open.",
+    "next_action": "Examine the recorded release and compositor traces offline to isolate the remaining latency."
+  },
+  "sculpt_density_2026_12_03": {
+    "stage": "ui-viewports",
+    "status": "geometry_gpu_and_native_recordings_verified_display_latency_above_target",
+    "implementation": "Rust mesh levels with tangent-frame detail, imported coarse-base preview, independent Dyntopo mesh with local split/collapse, versioned worker, sparse position Undo and persistent sculpt GPU buffers.",
+    "verification": "19 targeted tests passed across core, app, viewport and GPU. 4,800 native Release strokes completed across 48 brush/mirror/mode configurations. 42/48 met the 33 ms viewport-texture target. 3,259 dragging phases matched a displayed Windows Present. Two native videos verify all brushes and both directions of triangle density.",
+    "performance_matrix": "docs/validation/2026-12-03-sculpt-brush-matrix.csv",
+    "saved_multires_fixture": "Two saved levels, 25,600 and 102,400 triangles. 100 native Brush + Mirror X strokes at level 1: move-to-texture p95 16.971 ms, release-to-commit texture p95 200.120 ms. ETW matched 95 drag frames, p95 128.354 ms.",
+    "evidence": "docs/validation/2026-12-03-sculpt-density.md",
+    "next_document": "implementation/design/M01/SCULPT-PERFORMANCE.md",
+    "next_action": "Reduce displayed-frame latency and release-to-commit time on Dyntopo and saved Multires levels, then rerun the measured slow configurations."
+  },
+  "sculpt_performance_plan_2026_12_03": {
+    "stage": "ui-viewports",
+    "status": "historical_cpu_baseline_superseded_by_sculpt_density_2026_12_03",
+    "scope": "Reviewed the polygon mesh stroke path in Blender v5.3.0 at 02f0899d78e374b63e7181d9061e1f7ab03419cc, including input spacing, symmetry passes, PBVH ownership and normal updates, eight brush counterparts, viewport redraw and background position-undo compression.",
+    "measurement": "192 timed Draw strokes on two symmetric spheres, 32 per density and mirror mode, excluding warmups. On 101760 triangles, p95 CPU construction through first dab was 5.759 ms off, 13.353 ms X and 33.219 ms XYZ. XYZ mirror preparation alone was 27.105 ms p95.",
+    "uncertainty": "This original CPU baseline excludes scene picking, GPU, presentation and transaction. The later sculpt density record links to native ring measurements.",
+    "evidence": "implementation/design/M01/SCULPT-PERFORMANCE.md",
+    "next_document": "implementation/design/M01/SCULPT-PERFORMANCE.md",
+    "density_plan": "Original scope included reversible working levels, subdivision, real per-level triangle counts and a coarse base for imported meshes. See sculpt_density_2026_12_03 for implementation and tests.",
+    "next_action": "Trace press, drag, presentation and release on a 100k-triangle ring. Compare cached full mirror pairs with touched-vertex lookups against stroke-start coordinates, including cold preparation, XYZ warm latency, peak RAM, and geometric parity."
+  },
+  "sculpt_mirror_2026_12_03": {
+    "stage": "ui-viewports",
+    "status": "local_axis_mirror_verified",
+    "native_replay": "36.6-second Windows MP4, 4514 vertices at radius 9 mm before sculpt. Eight successive Mirror X edits, eight Undo entries, 23–79 affected vertices per side per stroke, maximum pair error below 1e-12 mm. Final native build reopened the sculpted archive.",
+    "scope": "All eight brushes support independent local X/Y/Z reflection through the mesh origin. A stroke averages overlapping influences before publishing.",
+    "evidence": "docs/validation/2026-12-03-sculpt-mirror.md",
+    "tests": "crates/om9-app/tests/sculpt_workspace.rs",
+    "next_document": "implementation/design/M01/SCULPT-READINESS.md",
+    "next_action": "Measure picking, stroke latency and peak memory on a production-density ring with multiple axes enabled."
+  },
+  "sculpt_workspace_2026_12_02": {
+    "brush_replay": "The first native recording reproduced zero edits. After the fix the same 4514-vertex fixture recorded 8 distinct mesh changes and 8 Undo steps. Per-stroke affected vertex counts: 120, 106, 120, 111, 86, 105, 93, 23. The 44-second MP4 pairs the native screen with before/after crops and displacement measurements.",
+    "stage": "ui-viewports",
+    "status": "eight_mesh_brushes_verified_windows",
+    "scope": "Perspective Sculpt workspace, eight local mesh deformations, GPU stroke preview, ZAdd/ZSub, size, intensity, per-stroke transactions, cancellation, Undo/Redo and persistence. CAD inputs offer an explicit mesh copy.",
+    "evidence": "docs/validation/2026-12-02-sculpt-workspace.md",
+    "next_document": "implementation/design/M01/SCULPT-READINESS.md",
+    "next_action": "See the 2026-12-03 local-axis symmetry record. Production-density ring measurements, pen pressure and masks remain open."
+  },
   "matrix_prong_style_inspection_2026_11_29": {
     "stage": "native-mapping",
     "feature_ids": ["OM9-L3-04-13-005"],
