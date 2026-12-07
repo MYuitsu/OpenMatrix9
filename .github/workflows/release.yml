@@ -99,15 +99,27 @@ jobs:
           if [[ "$PRERELEASE" == true ]]; then
             publish_flags=(--prerelease --latest=false)
           fi
-          cat > release-notes.md <<'NOTES'
-          The three all-in-one archives were built from the same commit and smoke-tested after extraction.
+          downloads="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME"
+          bundle="$downloads/OpenMatrix9-$VERSION-All-in-One"
+          cat > release-notes.md <<NOTES
+          ## Download OpenMatrix9
 
-          - **Windows x64** — extract the ZIP and run **Start-OM9.cmd**.
-          - **macOS 15+ Apple Silicon** — extract the ZIP and open **OpenMatrix9.app**. The app uses ad-hoc signing.
-          - **Ubuntu 24.04 x86_64** — extract the tar.gz and run **OpenMatrix9/om9** from a graphical session with a supported hardware GPU. Install the distribution's **zenity** package if needed for file dialogs.
-          - The standalone Windows ZIP remains available for existing launchers and workflows.
+          | Platform | Architecture | All-in-one download |
+          | --- | --- | --- |
+          | Windows | x86-64 | [Download ZIP]($bundle-Windows-x64.zip) |
+          | Linux · Ubuntu 24.04 | x86-64 | [Download tar.gz]($bundle-Linux-x64.tar.gz) |
+          | macOS 15+ | ARM64 · Apple Silicon | [Download ZIP]($bundle-macOS-arm64.zip) |
 
-          Verify the chosen archive against **SHA256SUMS.txt**.
+          <details>
+          <summary>How to start OpenMatrix9</summary>
+
+          - **Windows** — extract the archive and run **Start-OM9.cmd**.
+          - **Linux** — extract the archive and run **OpenMatrix9/om9** in a graphical session with a supported hardware GPU. File dialogs require **zenity**.
+          - **macOS** — extract the archive and open **OpenMatrix9.app**. The app uses ad-hoc signing.
+
+          </details>
+
+          [SHA-256 checksums]($downloads/SHA256SUMS.txt)
           NOTES
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
             --verify-tag --draft "${publish_flags[@]}" --title "OpenMatrix9 $GITHUB_REF_NAME" \

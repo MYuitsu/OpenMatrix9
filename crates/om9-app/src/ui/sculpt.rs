@@ -1,26 +1,31 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 use super::*;
 use crate::session::sculpt::{Active, DensityAction, Target};
+use om9_core::gumball::Axis;
 use om9_core::identity::SourceStamp;
-use om9_scene::camera::Projection;
+use om9_scene::camera::{CPlanePreset, Projection};
 use om9_scene::sculpt::Brush;
 use om9_scene::workspace::{DisplayMode, Workspace};
 mod toolbar;
 
-pub(super) fn paint_compass(
+fn compass_id(ui: &egui::Ui, axis: Axis) -> egui::Id {
+    ui.id().with(("sculpt-compass", axis))
+}
+
+pub(super) fn compass_ui(
+    ui: &egui::Ui,
     painter: &egui::Painter,
     camera: &Camera,
     placement: Option<om9_core::geometry::Transform>,
     mirror: [bool; 3],
     rect: Rect,
-) {
-    use om9_core::gumball::Axis;
-    let Ok(axes) = om9_scene::sculpt::compass_axes(camera, placement.unwrap_or_default()) else {
-        return;
-    };
+) -> Option<CPlanePreset> {
+    let axes = om9_scene::sculpt::compass_axes(camera, placement.unwrap_or_default()).ok()?;
+    let mut clicked = None;
     let origin = egui::pos2(rect.left() + 48., rect.bottom() - 53.);
     let labels = ["X", "Y", "Z"];
-    let colors = [Axis::X, Axis::Y, Axis::Z].map(axis_colour);
+    let local_axes = [Axis::X, Axis::Y, Axis::Z];
+    let colors = local_axes.map(axis_colour);
     let tips = axes.map(|v| origin + egui::vec2(v[0] as f32, v[1] as f32) * 30.);
     for (i, tip) in tips.iter().enumerate() {
         painter.line_segment(
@@ -58,10 +63,30 @@ pub(super) fn paint_compass(
             })
             .unwrap_or(label);
         label_positions[i] = label;
+        let axis = local_axes[i];
+        let response = ui
+            .interact(
+                Rect::from_center_size(label, Vec2::splat(17.)).intersect(rect),
+                compass_id(ui, axis),
+                Sense::click(),
+            )
+            .on_hover_cursor(egui::CursorIcon::PointingHand);
+        let (preset, name) = match axis {
+            Axis::X => (CPlanePreset::Right, "Right view (world +X)"),
+            Axis::Y => (CPlanePreset::Front, "Front view (world −Y)"),
+            Axis::Z => (CPlanePreset::Top, "Top view (world +Z)"),
+        };
+        if response.clicked() {
+            clicked = Some(preset);
+        }
+        let highlighted = response.hovered() || response.has_focus();
+        response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, name));
+        response.on_hover_text(name);
         if !end_on && label != tip {
             painter.line_segment([tip, label], Stroke::new(1., colors[i]));
         }
-        painter.circle_filled(label, 8., theme::TOOL_FIELD);
+        let fill = if highlighted { theme::SELECTED } else { theme::TOOL_FIELD };
+        painter.circle_filled(label, 8., fill);
         painter.circle_stroke(
             label,
             8.,
@@ -86,6 +111,7 @@ pub(super) fn paint_compass(
         egui::FontId::proportional(11.),
         theme::MUTED,
     );
+    clicked
 }
 
 fn shelf_button(ui: &mut egui::Ui, label: &str) -> egui::Response {
@@ -572,6 +598,14 @@ impl MatrixApp {
                         pressed: true,
                         ..
                     } if rect.contains(pos) && ui.ctx().layer_id_at(pos) == Some(ui.layer_id()) => {
+                        // Brush input reads raw events. Give the visible compass buttons their
+                        // original press, even when a move arrives in the same frame.
+                        if [Axis::X, Axis::Y, Axis::Z].iter().any(|&axis| {
+                            ui.ctx().read_response(compass_id(ui, axis))
+                                .is_some_and(|r| r.interact_rect.contains(pos))
+                        }) {
+                            continue;
+                        }
                         studio.cad = None;
                         if controller.sculpt_density_info().is_some_and(|s| s.6) {
                             continue;

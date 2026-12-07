@@ -103,4 +103,3 @@ Mỗi lần đặt cọ, tìm mặt đầu tiên bằng tia, duyệt vùng liên
 | 4 · Dyntopo | Tạo bản sao, chỉnh mm/cạnh, sculpt với Mirror và tạm dừng thay mật độ | Đếm tam giác ở từng nét, kiểm mặt đảo, vùng ngoài cọ, nguồn CAD và hình học của bản sao sau Undo/Redo. |
 | 5 · Hiệu năng native | Cùng đường kéo trên nhẫn khoảng 100 nghìn tam giác ở cả hai chế độ, khảo sát thêm một triệu | Cố định build, GPU, camera, độ phân giải và tần số màn hình. Ghi p50/p95 nhấn, kéo, thả, số mẫu, bộ nhớ, byte upload và trường hợp bị từ chối. Mục tiêu p95 khi kéo dưới 33 ms tính đến khung hình có biến dạng. |
 | 6 · Bàn giao | Clip Windows có tên cọ, trạng thái Mirror, lưới và ảnh trước/sau. Lưu fixture và số liệu thô để chạy lại. | Báo riêng kiểm thử hình học, thao tác egui, viewport GPU và số đo Windows. Chỉ đánh dấu đạt cho cấu hình đã đo đủ mẫu. |
-

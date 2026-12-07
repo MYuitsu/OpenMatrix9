@@ -1,6 +1,6 @@
 # OpenMatrix9
 
-The Sculpt toolbar groups brush size, intensity and Mirror. The compass shows the working mesh’s local axes, including the axis pointing into or out of the screen. Mesh values align on the right and Undo/Redo stay at the foot of the panel. [Windows walkthrough with all eight brushes](docs/validation/2026-12-03-sculpt-panel-latency.md)
+The Sculpt toolbar groups brush size, intensity and Mirror. Click **X** for the world **Right** view, **Y** for **Front**, or **Z** for **Top** on the lower-left compass. Each view uses orthographic projection and its matching grid. The compass arms show the working mesh’s local Mirror axes. Right-drag to orbit again. [Sculpt controls and Windows walkthrough](docs/validation/2026-12-03-sculpt-panel-latency.md)
 
 In **Art → Sculpt**, use **+** to subdivide the mesh and **−** to work on a coarser level. The triangle count above the viewport shows the active geometry. Use **Create Dyntopo copy** and set the target edge length in millimeters to refine or simplify only the region under the brush. [Geometry checks, Windows recording and performance measurements](docs/validation/2026-12-03-sculpt-density.md)
 
@@ -12,7 +12,7 @@ The standalone Main Menu reads its built-in layout from `Resources/menu/layout.j
 
 The Settings palette follows the 12 slots in the installed Matrix 9 menu. Eleven commands are available in OM9 with add-ons disabled. Enable OM9 Matrix to use Clayoo Bezel. Its two discs and four arrows control eight dimensions in the viewport. [Mouse controls for all 12 commands](docs/validation/2026-12-02-settings-mouse-audit.md). [Settings results](docs/validation/2026-12-02-settings-menu.md) · [Clayoo Bezel measurements](docs/validation/2026-12-02-clayoo-bezel.md)
 
-One GitHub Release carries the all-in-one archives for Windows x64, macOS 15 Apple Silicon and Ubuntu 24.04 x86_64. Each archive includes the native runtime, 3DM and BRep workers, OM9 Matrix and Ring Sizes. Use Tools → Add-ons to enable the supplied add-ons in a new profile. [GitHub Release](https://github.com/MYuitsu/OpenMatrix9/releases/tag/preview-v0.3.6-202610211407-cross-platform.8) · [Build verification](docs/validation/2026-11-23-cross-platform-release.md)
+One GitHub Release carries the all-in-one archives for Windows x64, macOS 15 Apple Silicon and Ubuntu 24.04 x86_64. Each archive includes the native runtime, 3DM and BRep workers, OM9 Matrix and Ring Sizes. Use Tools → Add-ons to enable the supplied add-ons in a new profile. [Download OpenMatrix9](https://github.com/MYuitsu/OpenMatrix9/releases) · [Build verification](docs/validation/2026-11-23-cross-platform-release.md)
 
 Extract the complete archive. On Windows, open `Start-OM9.cmd`. On Apple Silicon, open `OpenMatrix9.app`. On Ubuntu, run `OpenMatrix9/om9` from a graphical session with a hardware GPU. Linux uses Zenity for file dialogs.
 

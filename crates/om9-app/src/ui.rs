@@ -5677,10 +5677,10 @@ impl MatrixApp {
                                 let pan = g.button == egui::PointerButton::Middle
                                     || g.pan
                                     || shift
-                                    || matches!(
+                                    || (self.sculpt.is_none() && matches!(
                                         view.camera.projection,
                                         om9_scene::camera::Projection::Orthographic { .. }
-                                    );
+                                    ));
                                 if let Some(camera) = self.navigation.drag(
                                     current,
                                     vp,
@@ -6133,7 +6133,8 @@ impl MatrixApp {
                 sculpt_replay::bench::marker(ui.ctx(),revision);
             }
             let displayed_camera = self.gpu_viewports.get(&id).and_then(|port| port.displayed_camera()).unwrap_or(&view.camera);
-            sculpt::paint_compass(&painter, displayed_camera, self.controller.sculpt_placement(), studio.mirror_axes, rect);
+            let placement = self.controller.sculpt_placement();
+            let clicked_view = sculpt::compass_ui(ui, &painter, displayed_camera, placement, studio.mirror_axes, rect);
             studio.paint_cursor(&painter, &response);
             if studio.mirror_axes.contains(&true) && let Some(pos)=response.hover_pos(){
                 let pos=[pos.x as f64,pos.y as f64];
@@ -6143,6 +6144,13 @@ impl MatrixApp {
                 for mark in marks.into_iter().skip(1){
                     painter.circle_stroke(egui::pos2(mark[0] as f32,mark[1] as f32),5.,egui::Stroke::new(1.5,egui::Color32::LIGHT_BLUE));
                 }
+            }
+            if let Some(preset) = clicked_view && studio.active.is_none() {
+                let view = self.controller.workspace.views.get_mut(&id).expect("Sculpt viewport");
+                if let Err(error) = om9_scene::sculpt::focus_world_view(view, preset) {
+                    self.feedback(Err(error));
+                }
+                ui.ctx().request_repaint();
             }
             return;
         }

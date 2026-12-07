@@ -8,6 +8,16 @@ Khi làm việc trên một mesh, la bàn góc dưới dùng cùng ma trận đ�
 
 ## Kiểm tra tương tác
 
+### Bấm trục để đổi góc nhìn
+
+Nhấn **X** để nhìn từ phải (Right, +X), **Y** để nhìn từ trước (Front, −Y) hoặc **Z** để nhìn từ trên (Top, +Z) theo hệ trục thế giới. Camera giữ tâm xoay và tỷ lệ hiển thị tại tâm, chuyển sang phép chiếu song song và dùng lưới YZ, XZ hoặc XY tương ứng. Các nhánh của la bàn vẫn hiển thị hướng Mirror cục bộ của mesh. Kéo chuột phải để xoay tự do.
+
+Kiểm thử gửi sự kiện chuột vào từng chữ trên một ellipsoid xoay 35° quanh Y, có tịnh tiến và tỷ lệ khác nhau theo trục. Ở cả ba mặt chuẩn, các cạnh lưới chiếu đúng ngang và dọc. Hai điểm lệch nhau theo chiều sâu có cùng tọa độ màn hình. Kéo từ nhãn ra mặt mesh giữ nguyên hình học và lịch sử Undo. Kéo trên bề mặt cạnh la bàn tạo một bước Undo. Bài kiểm tra từ camera phối cảnh xác nhận tỷ lệ tại tâm khi chuyển sang Top, thao tác orbit và khôi phục workspace khi thoát Sculpt. [Kiểm thử giao diện Sculpt](../../crates/om9-app/tests/sculpt_workspace.rs)
+
+Trong lần kiểm tra mặt chuẩn trên Windows, cả 13 bài Sculpt đều đạt. Bài GPU ngoài màn hình dựng ba mốc màu ở các vị trí bất đối xứng và so từng pixel giữa camera sau khi chọn mặt và camera CAD chuẩn ở cùng tỷ lệ. Ba cặp ảnh đều khớp. Hình đối chiếu dùng chính mesh xoay 35° và ba mặt CAD chuẩn. [Ảnh ba mặt của ellipsoid](../../implementation/evidence/AFTER/sculpt-world-views-20261203/Right-Front-Top.png)
+
+### Thanh công cụ và hướng trục
+
 Mười kiểm thử tương tác đã đạt. Bài kiểm tra thanh trên dùng cửa sổ 1280 × 720 và 800 × 600. Bài kiểm tra la bàn dùng mesh đã quay 90°, có tỷ lệ khác nhau theo trục, camera đã pan xa gốc và nhìn từ ba hướng. Chữ trục được kiểm ngay trong viewport, kể cả dấu chấm ở trục hướng về người xem. Undo và Redo giữ cùng tọa độ khi đổi Multires/Dyntopo và khôi phục đúng số đối tượng. [Kiểm thử giao diện](../../crates/om9-app/tests/sculpt_workspace.rs)
 
 Phim ghi cửa sổ OM9 Windows 1600 × 1000. Tám cọ liên tiếp trên cầu 9 mm đều dịch chuyển các đỉnh ở cả hai phía Mirror X và mỗi nét tạo đúng một bước Undo. Đoạn cuối tạo bản sao Dyntopo, Undo, Redo và xoay góc nhìn. [Clip Windows](../../build/standalone-validation/ui-artifacts/sculpt-panel-latency-20261203/toolbar-compass/Sculpt-bang-cong-cu.mp4) · [Trục trước và sau khi orbit](../../build/standalone-validation/ui-artifacts/sculpt-panel-latency-20261203/toolbar-compass/compass-comparison.png) · [Số đo từng cọ](../../build/standalone-validation/ui-artifacts/sculpt-panel-latency-20261203/toolbar-compass/states.jsonl)
@@ -37,4 +47,3 @@ Các lượt trên chính bản Release của clip dùng backend mặc định. 
 | Liên tiếp, yêu cầu kích hoạt cửa sổ bằng chuột | 56,493 ms (45/100) | 294,455 ms (81/100) |
 
 Mốc dưới 33 ms khi kéo liên tiếp vẫn mở. Trong lượt đầu, p95 từ kéo tới texture là 17,946 ms và từ thả đến texture của mesh đã ghi là 216,434 ms. Các lần chuyển giữa chế độ trình bày và trạng thái cửa sổ làm thay đổi số mẫu quan sát được. [Liên tiếp](../../build/standalone-validation/ui-artifacts/sculpt-panel-latency-20261203/target-release-dyntopo-burst.first-screen.csv) · [Có khoảng giữ](../../build/standalone-validation/ui-artifacts/sculpt-panel-latency-20261203/target-release-dyntopo-held.first-screen.csv) · [Kích hoạt cửa sổ](../../build/standalone-validation/ui-artifacts/sculpt-panel-latency-20261203/target-release-dyntopo-active.first-screen.csv)
-

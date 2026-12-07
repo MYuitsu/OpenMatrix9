@@ -21,6 +21,10 @@ Khi sửa màu, chữ hoặc cách trình bày popup/dock/Builder, dùng [ui-the
 
 Khi sửa focus, phím tắt hoặc quyền nhập giữa viewport và CMD, đọc [tương tác viewport và CMD](references/viewport-interaction.md).
 
+## La bàn Sculpt (người dùng duyệt 2026-12-03)
+
+Trong Sculpt, bấm **X** để chọn mặt **Right** (+X thế giới), **Y** để chọn **Front** (−Y thế giới) và **Z** để chọn **Top** (+Z thế giới). Dùng phép chiếu song song cho cả ba mặt, kể cả khi mesh đã xoay. Các nhánh của la bàn hiển thị trục cục bộ của mesh dùng cho Mirror.
+
 ## Kéo bảng và đổi profile bố cục (người dùng duyệt 2026-11-22)
 
 Khi kéo bảng giữa dock trái, dock phải và cửa sổ nổi, hoặc khi đổi profile bố cục, chỉ thay đổi cách sắp xếp giao diện. Lệnh đang chạy phải tiếp tục ở đúng bước với các điểm đã chọn. Giữ nguyên trạng thái làm việc của workspace, gồm các chế độ Snap, lớp hiện hành và dự án đang chọn.
