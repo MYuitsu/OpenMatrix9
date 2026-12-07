@@ -25,7 +25,7 @@ the icon table and the bundled add-on manifests. Do not edit by hand; regenerate
 | Transform | 37 | 40 | 0 | 40 |
 | SubD (Clayoo) | 3 | 58 | 0 | 58 |
 | Builder | 0 | 16 | 0 | 16 |
-| Tools | 10 | 31 | 0 | 31 |
+| Tools | 11 | 31 | 0 | 31 |
 | Gems | 8 | 35 | 0 | 35 |
 | Settings | 11 | 12 | 0 | 12 |
 | Cutters | 11 | 11 | 0 | 11 |
@@ -274,7 +274,7 @@ Menu colour: tred. OM9 built in: 3, OM9 Matrix add-on: 58, neither: 0 of 58.
 | 9 | `ClayooCreationAppendFace` | Append Face | `subd-minimal/ClayooCreationAppendFace.svg` | add-on `om9_matrix` |
 | 10 | `ClayooCreationPipe` | Pipe | `subd-minimal/ClayooCreationPipe.svg` | add-on `om9_matrix` |
 | 11 | `ClayooCreationClayooBezel` | Clayoo Bezel | `subd-minimal/ClayooCreationClayooBezel.svg` | add-on `om9_matrix` |
-| 12 | `ClayooCreationRing` | Ring Select | `builder-minimal/ClayooCreationRing.svg` | add-on `om9_matrix` |
+| 12 | `ClayooCreationRing` | Clayoo Ring | `builder-minimal/ClayooCreationRing.svg` | add-on `om9_matrix` |
 | 13 | `ClayooCreationSignetRing` | Clayoo Signet Ring | `builder-minimal/ClayooCreationSignetRing.svg` | add-on `om9_matrix` |
 | 14 | `ClayooEditCrease` | Crease | `subd-minimal/ClayooEditCrease.svg` | add-on `om9_matrix` |
 | 15 | `ClayooEditFlipNormals` | Flip Normals | `subd-minimal/ClayooEditFlipNormals.svg` | add-on `om9_matrix` |
@@ -304,7 +304,7 @@ Menu colour: tred. OM9 built in: 3, OM9 Matrix add-on: 58, neither: 0 of 58.
 | 39 | `ClayooCreationFromMesh` | ClayooCreationFromMesh | `subd-minimal/ClayooCreationFromMesh.svg` | add-on `om9_matrix` |
 | 40 | `ClayooCreationToNurbs` | Convert to Nurbs | `subd-minimal/ClayooCreationToNurbs.svg` | add-on `om9_matrix` |
 | 41 | `ClayooSelectionSelectionSets` | Selection Sets | `subd-minimal/ClayooSelectionSelectionSets.svg` | add-on `om9_matrix` |
-| 42 | `ClayooSelectionSelectRing` | Clayoo Ring | `subd-minimal/ClayooSelectionSelectRing.svg` | add-on `om9_matrix` |
+| 42 | `ClayooSelectionSelectRing` | Ring Select | `subd-minimal/ClayooSelectionSelectRing.svg` | add-on `om9_matrix` |
 | 43 | `ClayooSelectionSelectLoop` | ClayooSelectionSelectLoop | `subd-minimal/ClayooSelectionSelectLoop.svg` | add-on `om9_matrix` |
 | 44 | `ClayooSelectUV` | Select U | `subd-minimal/ClayooSelectUV.svg` | add-on `om9_matrix` |
 | 45 | `ClayooSelectionSelectAll` | Clayoo Select All | `subd-minimal/ClayooSelectionSelectAll.svg` | add-on `om9_matrix` |
@@ -331,11 +331,11 @@ Menu colour: Red. OM9 built in: 0, OM9 Matrix add-on: 16, neither: 0 of 16.
 | 1 | `BuilderEternity` | Eternity Band Builder | `builder-minimal/BuilderEternity.svg` | add-on `om9_matrix` |
 | 2 | `BuilderSignet` | Signet Builder | `builder-minimal/BuilderSignet.svg` | add-on `om9_matrix` |
 | 3 | `ClayooCreationSignetRing` | Clayoo Signet Ring | `builder-minimal/ClayooCreationSignetRing.svg` | add-on `om9_matrix` |
-| 4 | `ClayooCreationRing` | Ring Select | `builder-minimal/ClayooCreationRing.svg` | add-on `om9_matrix` |
-| 5 | `TextOnCurve` | TextOnCurve | `builder-minimal/TextOnCurve.svg` | add-on `om9_matrix` |
+| 4 | `ClayooCreationRing` | Clayoo Ring | `builder-minimal/ClayooCreationRing.svg` | add-on `om9_matrix` |
+| 5 | `TextOnCurve` | Text On Curve | `builder-minimal/TextOnCurve.svg` | add-on `om9_matrix` |
 | 6 | `BuilderRaised` | Raised Band Builder | `builder-minimal/BuilderRaised.svg` | add-on `om9_matrix` |
 | 7 | `BuilderAwardRingBuilder` | Award Ring Builder | `builder-minimal/BuilderAwardRingBuilder.svg` | add-on `om9_matrix` |
-| 8 | `Builder_Rope` | Builder_Rope | `builder-minimal/Builder_Rope.svg` | add-on `om9_matrix` |
+| 8 | `Builder_Rope` | Rope | `builder-minimal/Builder_Rope.svg` | add-on `om9_matrix` |
 | 9 | `BuilderJump` | Jump Ring Builder | `builder-minimal/BuilderJump.svg` | add-on `om9_matrix` |
 | 10 | `BuilderFreeFormKnot` | Freeform Knot Builder | `builder-minimal/BuilderFreeFormKnot.svg` | add-on `om9_matrix` |
 | 11 | `BuilderKnot` | Knot Builder | `builder-minimal/BuilderKnot.svg` | add-on `om9_matrix` |
@@ -347,7 +347,7 @@ Menu colour: Red. OM9 built in: 0, OM9 Matrix add-on: 16, neither: 0 of 16.
 
 ## Tools
 
-Menu colour: Blue. OM9 built in: 10, OM9 Matrix add-on: 31, neither: 0 of 31.
+Menu colour: Blue. OM9 built in: 11, OM9 Matrix add-on: 31, neither: 0 of 31.
 
 | Position | Code | Name | Icon | Runs |
 |---|---|---|---|---|
@@ -355,7 +355,7 @@ Menu colour: Blue. OM9 built in: 10, OM9 Matrix add-on: 31, neither: 0 of 31.
 | 2 | `BuilderProfilePlacer` | Profile Placer | `tools-minimal/BuilderProfilePlacer.svg` | add-on `om9_matrix` (OM9 also has it) |
 | 3 | `BuilderOutsideRingRail` | Outside Ring Rail | `tools-minimal/BuilderOutsideRingRail.svg` | add-on `om9_matrix` (OM9 also has it) |
 | 4 | `BuilderCustomRail` | Custom Rail | `tools-minimal/BuilderCustomRail.svg` | add-on `om9_matrix` (OM9 also has it) |
-| 5 | `BuilderFourProfile` | Profile | `tools-minimal/BuilderFourProfile.svg` | add-on `om9_matrix` (OM9 also has it) |
+| 5 | `BuilderFourProfile` | Four Rail Profile | `tools-minimal/BuilderFourProfile.svg` | add-on `om9_matrix` (OM9 also has it) |
 | 6 | `BuilderMetalWeights` | Metal Weights | `tools-minimal/BuilderMetalWeights.svg` | add-on `om9_matrix` (OM9 also has it) |
 | 7 | `BuilderResize` | Ring Resizer | `tools-minimal/BuilderResize.svg` | add-on `om9_matrix` |
 | 8 | `BuilderSurfacePullback` | Surface Pullback | `tools-minimal/BuilderSurfacePullback.svg` | add-on `om9_matrix` |
@@ -366,12 +366,12 @@ Menu colour: Blue. OM9 built in: 10, OM9 Matrix add-on: 31, neither: 0 of 31.
 | 13 | `gvSmartTargetOnCrvEnd` | Smart Target | `tools-minimal/gvSmartTargetOnCrvEnd.svg` | add-on `om9_matrix` |
 | 14 | `gvSmartBlend` | Smart Blend | `tools-minimal/gvSmartBlend.svg` | add-on `om9_matrix` |
 | 15 | `gvSmartMSR` | Smart MSR | `tools-minimal/gvSmartMSR.svg` | add-on `om9_matrix` |
-| 16 | `gvJoinHistory` | Join History | `tools-minimal/gvJoinHistory.svg` | add-on `om9_matrix` |
+| 16 | `gvJoinHistory` | Join History | `tools-minimal/gvJoinHistory.svg` | add-on `om9_matrix` (OM9 also has it) |
 | 17 | `BuilderImageTrace` | Image Trace | `tools-minimal/BuilderImageTrace.svg` | add-on `om9_matrix` |
 | 18 | `BuilderObjectChecker` | Object Checker | `tools-minimal/BuilderObjectChecker.svg` | add-on `om9_matrix` |
 | 19 | `BuilderMeshRepair` | Mesh Repair | `tools-minimal/BuilderMeshRepair.svg` | add-on `om9_matrix` |
 | 20 | `Builder3dPrinting` | 3D Printing | `tools-minimal/Builder3dPrinting.svg` | add-on `om9_matrix` |
-| 21 | `BuilderProfile` | Profile Placer | `tools-minimal/BuilderProfile.svg` | add-on `om9_matrix` |
+| 21 | `BuilderProfile` | Profile | `tools-minimal/BuilderProfile.svg` | add-on `om9_matrix` |
 | 22 | `BuilderProfileMerge` | Profile Merge | `tools-minimal/BuilderProfileMerge.svg` | add-on `om9_matrix` (OM9 also has it) |
 | 23 | `BuilderProfileEndCap` | Profile End Cap | `tools-minimal/BuilderProfileEndCap.svg` | add-on `om9_matrix` (OM9 also has it) |
 | 24 | `BuilderCustomRailAdvanced` | Custom Rail Advanced | `tools-minimal/BuilderCustomRailAdvanced.svg` | add-on `om9_matrix` (OM9 also has it) |

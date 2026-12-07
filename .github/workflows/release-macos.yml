@@ -21,7 +21,7 @@ jobs:
           rustup override set 1.98.1
       - name: Check Darwin memory, process and file ownership
         env:
-          CARGO_TARGET_DIR: ${{ runner.temp }}/om9-target
+          CARGO_TARGET_DIR: ${{ github.workspace }}/target
         run: |
           cargo test --locked -j 2 -p om9-native-owner --lib macos_reports_physical_memory
           cargo test --locked -j 2 -p om9-native-owner --test verified_file
@@ -40,7 +40,7 @@ jobs:
       - name: Build pinned OCCT and openNURBS
         if: steps.native-cache.outputs.cache-hit != 'true'
         env:
-          CARGO_TARGET_DIR: ${{ runner.temp }}/om9-target
+          CARGO_TARGET_DIR: ${{ github.workspace }}/target
         run: bash tools/ci/build-standalone-macos.sh --native-only
       - name: Save pinned native dependencies
         if: steps.native-cache.outputs.cache-hit != 'true'
@@ -50,7 +50,7 @@ jobs:
           key: ${{ steps.native-cache.outputs.cache-primary-key }}
       - name: Build and smoke-test Apple Silicon all-in-one
         env:
-          CARGO_TARGET_DIR: ${{ runner.temp }}/om9-target
+          CARGO_TARGET_DIR: ${{ github.workspace }}/target
         run: bash tools/ci/build-standalone-macos.sh --bundle-only
       - name: Keep macOS all-in-one
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

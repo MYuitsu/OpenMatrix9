@@ -5,7 +5,7 @@ Thụt mặt vào trong (tạo viền).
 - **Mã lệnh:** `ClayooEditInset`
 - **Vị trí:** menu Clayoo, ô số 4
 - **Icon:** `Resources/icons/subd-minimal/ClayooEditInset.svg`
-- **Gọi bằng dòng lệnh:** `ClayooEditInset`, `ClayooInset`
+- **Gọi bằng dòng lệnh:** `ClayooEditInset`, `ClayooInset`, `ClayInset`
 - **Cách chạy:** từng bước trên dòng lệnh; Enter để tạo, Esc để huỷ
 
 ## Cách dùng

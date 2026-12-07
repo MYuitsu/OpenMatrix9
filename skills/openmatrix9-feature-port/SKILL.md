@@ -26,6 +26,8 @@ Khi implement/port/sửa command, bắt buộc làm đồng bộ binding icon đ
 
 ## Nghiệp vụ đã duyệt cần đọc theo feature
 
+**Sculpt trong OM9.** Nút **−/+** chuyển cấp lưới thật. **Dyntopo** chia hoặc gộp tam giác cục bộ trong vùng cọ trên một bản sao mesh. Mỗi nét hoàn tất tạo đúng một bước Undo, kể cả các phần phản chiếu bằng Mirror. Người dùng duyệt ngày 03/12/2026.
+
 Chọn tài liệu theo phần đang sửa. Với tài liệu dài, tìm tên lệnh hoặc mode để đến đúng fixture.
 
 | Khi làm việc với | Đọc phần liên quan |

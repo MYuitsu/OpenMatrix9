@@ -5,7 +5,7 @@ Tấm SubD từ đường kín (hoặc dải từ đường hở).
 - **Mã lệnh:** `ClayooCreationFromCurve`
 - **Vị trí:** menu Clayoo, ô số 32
 - **Icon:** `Resources/icons/subd-minimal/ClayooCreationFromCurve.svg`
-- **Gọi bằng dòng lệnh:** `ClayooCreationFromCurve`, `ClayooFromCurve`
+- **Gọi bằng dòng lệnh:** `ClayooCreationFromCurve`, `ClayooFromCurve`, `ClayFromCurve`
 - **Cách chạy:** từng bước trên dòng lệnh, kèm bảng BUILDERS; Enter để tạo, Esc để huỷ
 
 ## Cách dùng

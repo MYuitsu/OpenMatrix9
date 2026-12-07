@@ -5,7 +5,7 @@ Thu các mặt đang chọn (hoặc mặt bấm) về một điểm.
 - **Mã lệnh:** `ClayooEditCollapse`
 - **Vị trí:** menu Clayoo, ô số 17
 - **Icon:** `Resources/icons/subd-minimal/ClayooEditCollapse.svg`
-- **Gọi bằng dòng lệnh:** `ClayooEditCollapse`, `ClayooCollapse`
+- **Gọi bằng dòng lệnh:** `ClayooEditCollapse`, `ClayooCollapse`, `ClayCollapse`
 - **Cách chạy:** từng bước trên dòng lệnh; Enter để tạo, Esc để huỷ
 
 ## Cách dùng

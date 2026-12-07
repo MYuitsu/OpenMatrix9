@@ -5,7 +5,7 @@ Xuyến SubD.
 - **Mã lệnh:** `ClayooPrimitivesTorus`
 - **Vị trí:** menu Clayoo, ô số 25
 - **Icon:** `Resources/icons/subd-minimal/ClayooPrimitivesTorus.svg`
-- **Gọi bằng dòng lệnh:** `ClayooPrimitivesTorus`, `ClayooTorus`, `tsTorus`
+- **Gọi bằng dòng lệnh:** `ClayooPrimitivesTorus`, `ClayooTorus`, `tsTorus`, `ClayTorus`
 - **Cách chạy:** từng bước trên dòng lệnh, kèm bảng BUILDERS; Enter để tạo, Esc để huỷ
 
 ## Cách dùng

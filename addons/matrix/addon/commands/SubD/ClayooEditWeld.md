@@ -5,7 +5,7 @@ Hàn các đỉnh trùng (và gộp các vật SubD đã chọn).
 - **Mã lệnh:** `ClayooEditWeld`
 - **Vị trí:** menu Clayoo, ô số 19
 - **Icon:** `Resources/icons/subd-minimal/ClayooEditWeld.svg`
-- **Gọi bằng dòng lệnh:** `ClayooEditWeld`, `ClayooWeld`, `tsWeld`
+- **Gọi bằng dòng lệnh:** `ClayooEditWeld`, `ClayooWeld`, `tsWeld`, `ClayWeld`
 - **Cách chạy:** từng bước trên dòng lệnh, kèm bảng BUILDERS; Enter để tạo, Esc để huỷ
 
 ## Cách dùng

@@ -5,7 +5,7 @@ Trụ SubD.
 - **Mã lệnh:** `ClayooPrimitivesCylinder`
 - **Vị trí:** menu Clayoo, ô số 23
 - **Icon:** `Resources/icons/subd-minimal/ClayooPrimitivesCylinder.svg`
-- **Gọi bằng dòng lệnh:** `ClayooPrimitivesCylinder`, `ClayooCylinder`, `tsCylinder`
+- **Gọi bằng dòng lệnh:** `ClayooPrimitivesCylinder`, `ClayooCylinder`, `tsCylinder`, `ClayCylinder`
 - **Cách chạy:** từng bước trên dòng lệnh, kèm bảng BUILDERS; Enter để tạo, Esc để huỷ
 
 ## Cách dùng

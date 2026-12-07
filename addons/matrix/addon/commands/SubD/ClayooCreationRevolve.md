@@ -5,7 +5,7 @@ Xoay profile thành SubD.
 - **Mã lệnh:** `ClayooCreationRevolve`
 - **Vị trí:** menu Clayoo, ô số 31
 - **Icon:** `Resources/icons/subd-minimal/ClayooCreationRevolve.svg`
-- **Gọi bằng dòng lệnh:** `ClayooCreationRevolve`, `ClayooRevolve`
+- **Gọi bằng dòng lệnh:** `ClayooCreationRevolve`, `ClayooRevolve`, `ClayRevolve`
 - **Cách chạy:** từng bước trên dòng lệnh, kèm bảng BUILDERS; Enter để tạo, Esc để huỷ
 
 ## Cách dùng

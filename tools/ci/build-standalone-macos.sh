@@ -3,13 +3,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 test "$(uname -sm)" = "Darwin arm64"
-: "${CARGO_TARGET_DIR:?Set CARGO_TARGET_DIR outside the checkout}"
+export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$PWD/target}"
 case "$CARGO_TARGET_DIR" in
   /*) ;;
   *) echo "CARGO_TARGET_DIR must be absolute" >&2; exit 1 ;;
-esac
-case "$CARGO_TARGET_DIR/" in
-  "$PWD/"*) echo "CARGO_TARGET_DIR must be outside the checkout" >&2; exit 1 ;;
 esac
 export MACOSX_DEPLOYMENT_TARGET=15.0
 export CARGO_BUILD_JOBS=2 CMAKE_BUILD_PARALLEL_LEVEL=2
@@ -66,7 +63,7 @@ done < <(find "$frameworks" -type f -name '*.dylib' -print0)
 cp "$native/om9-exchange-native" "$bin/"
 relocate "$bin/om9-exchange-native" '@loader_path/../Frameworks'
 shasum -a 256 "$bin/om9-exchange-native" | cut -d ' ' -f 1 > "$resources/om9-exchange-native.sha256"
-cargo build --locked --release -j 2 -p om9-kernel --features isolated-brep-worker \
+python3 tools/cargo_logged.py build --locked --release -j 2 -p om9-kernel --features isolated-brep-worker \
   --bin om9-brep-restore-worker --bin om9-native-brep-worker
 release="$CARGO_TARGET_DIR/release"
 for worker in om9-brep-restore-worker om9-native-brep-worker; do
@@ -75,12 +72,12 @@ for worker in om9-brep-restore-worker om9-native-brep-worker; do
 done
 export OM9_BREP_WORKER_SHA256="$(shasum -a 256 "$bin/om9-brep-restore-worker" | cut -d ' ' -f 1)"
 export OM9_NATIVE_BREP_WORKER_SHA256="$(shasum -a 256 "$bin/om9-native-brep-worker" | cut -d ' ' -f 1)"
-cargo build --locked --release -j 2 -p om9-app --bin om9
+python3 tools/cargo_logged.py build --locked --release -j 2 -p om9-app --bin om9
 cp "$release/om9" "$bin/"
 relocate "$bin/om9" '@loader_path/../Frameworks'
 
-cargo build --locked --release -j 2 -p om9-addon-matrix --lib
-cargo build --locked --release -j 2 -p om9-addons --features native --bin om9-addon
+python3 tools/cargo_logged.py build --locked --release -j 2 -p om9-addon-matrix --lib
+python3 tools/cargo_logged.py build --locked --release -j 2 -p om9-addons --features native --bin om9-addon
 addons="$resources/addons"
 matrix="$addons/om9_matrix"
 mkdir -p "$matrix"

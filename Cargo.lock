@@ -1816,6 +1816,7 @@ dependencies = [
  "om9-addon-geom",
  "serde",
  "serde_json",
+ "ttf-parser",
 ]
 
 [[package]]

@@ -2138,7 +2138,7 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "ClayooCreationRing",
         "ClayooCreationRing",
-        "OM9-TSPLINE-005",
+        "OM9-SUBD-017",
         "builder-minimal/ClayooCreationRing.svg"
     ),
     icon!(
@@ -2318,7 +2318,7 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "ClayooSelectionSelectRing",
         "ClayooSelectionSelectRing",
-        "OM9-SUBD-017",
+        "OM9-TSPLINE-005",
         "subd-minimal/ClayooSelectionSelectRing.svg"
     ),
     icon!(
@@ -2468,7 +2468,7 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "TextOnCurve",
         "TextOnCurve",
-        "",
+        "OM9-MATRIXTOOLS-004",
         "builder-minimal/TextOnCurve.svg"
     ),
     icon!(
@@ -2486,7 +2486,7 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "Builder_Rope",
         "Builder_Rope",
-        "",
+        "OM9-MATRIXTOOLS-003",
         "builder-minimal/Builder_Rope.svg"
     ),
     icon!(
@@ -2558,7 +2558,7 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "BuilderFourProfile",
         "BuilderFourProfile",
-        "OM9-TOOLS-032",
+        "OM9-TOOLS-005",
         "tools-minimal/BuilderFourProfile.svg"
     ),
     icon!(
@@ -2654,7 +2654,7 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "BuilderProfile",
         "BuilderProfile",
-        "OM9-TOOLS-002",
+        "OM9-TOOLS-032",
         "tools-minimal/BuilderProfile.svg"
     ),
     icon!(
@@ -3474,7 +3474,7 @@ impl Icons {
             return;
         }
         let Some(icon) = lookup(name) else {
-            fallback(ui, rect, opacity);
+            fallback_monogram(ui, rect, name, opacity);
             return;
         };
         // A texture ID is local to its egui context, including offscreen replay.
@@ -3520,6 +3520,61 @@ fn raster(svg: &[u8]) -> Option<egui::ColorImage> {
         pixmap.data(),
     ))
 }
+fn fallback_monogram(ui: &egui::Ui, rect: egui::Rect, name: &str, opacity: u8) {
+    let side = rect.width().min(rect.height()) * 0.78;
+    let square = egui::Rect::from_center_size(rect.center(), egui::vec2(side, side));
+    let border = egui::Color32::from_rgba_unmultiplied(150, 175, 205, opacity);
+    let text_color = egui::Color32::from_rgba_unmultiplied(225, 232, 240, opacity);
+    ui.painter().rect_stroke(
+        square,
+        3.0,
+        egui::Stroke::new(1.1, border),
+        egui::StrokeKind::Inside,
+    );
+    let trimmed = name
+        .trim_start_matches("Builder")
+        .trim_start_matches("builder_")
+        .trim_start_matches("gv")
+        .trim_start_matches("om9_");
+    let mut initials = String::new();
+    let mut prev_sep = true;
+    let mut prev_lower = false;
+    for ch in trimmed.chars() {
+        if !ch.is_ascii_alphanumeric() {
+            prev_sep = true;
+            prev_lower = false;
+            continue;
+        }
+        if prev_sep || (ch.is_ascii_uppercase() && prev_lower) {
+            initials.push(ch.to_ascii_uppercase());
+            if initials.len() >= 2 {
+                break;
+            }
+        }
+        prev_sep = false;
+        prev_lower = ch.is_ascii_lowercase();
+    }
+    if initials.len() < 2 {
+        initials = trimmed
+            .chars()
+            .filter(|c| c.is_ascii_alphanumeric())
+            .take(2)
+            .map(|c| c.to_ascii_uppercase())
+            .collect();
+    }
+    if initials.is_empty() {
+        ui.painter().circle_filled(rect.center(), 1.0, border);
+    } else {
+        ui.painter().text(
+            rect.center(),
+            egui::Align2::CENTER_CENTER,
+            initials,
+            egui::FontId::proportional((side * 0.44).clamp(8.0, 13.0)),
+            text_color,
+        );
+    }
+}
+
 fn fallback(ui: &egui::Ui, rect: egui::Rect, opacity: u8) {
     // Neutral authored placeholder, deliberately without a command glyph.
     let side = rect.width().min(rect.height()) * 0.56;

@@ -44,7 +44,7 @@ pub const SWEEP4: &str = "OM9-SURFACE-119";
 pub const FOUR_RAIL_PROFILE: &str = "OM9-TOOLS-004";
 /// The `BuilderFourProfile` icon id. It reaches the same four-rail metadata command as the
 /// older Tools id.
-pub const FOUR_RAIL_PROFILE_ICON: &str = "OM9-TOOLS-032";
+pub const FOUR_RAIL_PROFILE_ICON: &str = "OM9-TOOLS-005";
 pub const VARIABLE_BLEND: &str = "OM9-SURFACE-008";
 pub const UNTRIM: &str = "OM9-SURFACE-017";
 pub const CHAMFER: &str = "OM9-SURFACE-023";

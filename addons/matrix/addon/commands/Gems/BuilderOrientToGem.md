@@ -5,7 +5,7 @@
 - **Mã lệnh:** `BuilderOrientToGem`
 - **Vị trí:** menu Gems, ô số 9
 - **Icon:** `Resources/icons/gems-minimal/BuilderOrientToGem.svg`
-- **Gọi bằng dòng lệnh:** `BuilderOrientToGem`, `OrientToGem`, `gvOrientGems`
+- **Gọi bằng dòng lệnh:** `BuilderOrientToGem`, `OrientToGem`
 - **Cách chạy:** từng bước trên dòng lệnh, kèm bảng BUILDERS; Enter để tạo, Esc để huỷ
 
 ## Cách dùng

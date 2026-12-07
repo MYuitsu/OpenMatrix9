@@ -1,6 +1,6 @@
 import json, os, sys, time
 sys.path.insert(0, os.path.abspath('tools'))
-from om9_mcp_client import Client
+from om9_mcp_client import Client, DEBUG_EXE
 
 out = os.path.abspath('build/dice-21-no-undo-2026-11-02')
 os.makedirs(out, exist_ok=True)
@@ -16,7 +16,7 @@ def chk(r):
     if r['is_error'] or ('result' in r['data'] and not r['data']['result'].get('ok', True)):
         raise RuntimeError(str(r))
     return r['data']
-c = Client(r'L:\om9-target\debug\om9.exe')
+c = Client(DEBUG_EXE)
 def cmd(s): return chk(c.command(s))
 def point(p): return chk(c.point(p))
 def objects(): return c.state(100)['data']['objects']
@@ -28,7 +28,7 @@ faces = [(1,lambda a,b:[a,b,20]),(6,lambda a,b:[a,b,0]),
          (2,lambda a,b:[a,0,b]),(5,lambda a,b:[a,20,b]),
          (3,lambda a,b:[20,a,b]),(4,lambda a,b:[0,a,b])]
 try:
-    record('start', binary=r'L:\om9-target\debug\om9.exe')
+    record('start', binary=DEBUG_EXE)
     state = chk(c.tool('om9_new', name='Dice 20mm - 21 recessed pips', benchmark_no_undo=True))
     assert state['benchmark_no_undo'] and state['undo'] == 0
     cmd('Box'); point([0,0,0]); point([20,20,0]); cmd('20')

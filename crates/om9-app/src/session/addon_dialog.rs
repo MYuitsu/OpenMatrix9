@@ -179,20 +179,13 @@ impl Controller {
                         choices
                             .iter()
                             .enumerate()
-                            .map(|(i, c)| {
-                                let shown = spec.choice_labels.get(i).cloned().unwrap_or_else(|| c.clone());
-                                (c.clone(), tr.value(&shown))
-                            })
+                            .map(|(i, c)| (c.clone(), super::localize_choice_label(tr, spec, i, c)))
                             .collect(),
                     ),
                     Kind::Int { .. } | Kind::Float { .. } => DialogKind::Number,
                     _ => continue,
                 };
-                let label = if tr.lang() == om9_addons::i18n::Lang::Vi {
-                    spec.label.clone()
-                } else {
-                    humanize(&spec.option)
-                };
+                let label = super::localize_field_label(tr, spec);
                 rows.push(DialogRow {
                     name: spec.option.clone(),
                     label,

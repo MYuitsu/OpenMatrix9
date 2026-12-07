@@ -183,7 +183,8 @@ fn solids(e: &Event) -> Vec<&Selected> {
         .filter(|s| {
             s.gem.is_none()
                 && s.kind != "curve"
-                && s.mesh.as_ref().is_some_and(|m| !m.triangles.is_empty())
+                && (s.mesh.as_ref().is_some_and(|m| !m.triangles.is_empty())
+                    || matches!(s.exact, Some(Geo::Brep { .. } | Geo::Trimmed { .. })))
         })
         .collect()
 }
@@ -924,7 +925,24 @@ fn join(e: &Event) -> Reply {
         if cs.len() < 2 {
             return Err("select two or more curves that meet".into());
         }
-        Err("Join History is unavailable until associative curve history is supported".into())
+        let pieces: Vec<Vec<Vec3>> = cs.iter().map(|c| c.points.clone()).collect();
+        let chains = join_curves(&pieces, 0.05);
+        if chains.len() >= pieces.len() {
+            return Err("curves do not meet within tolerance".into());
+        }
+        let mut out = Vec::new();
+        for (pts, closed) in chains {
+            if let Some(g) = smooth(&pts, closed) {
+                out.push(g);
+            }
+        }
+        if out.is_empty() {
+            return Err("curves do not meet within tolerance".into());
+        }
+        let n = out.len();
+        let mut reply = Reply::finish(out).say(format!("Joined into {n} curve(s)"));
+        reply.delete = cs.iter().map(|c| c.id.clone()).collect();
+        Ok(reply)
     })
 }
 
@@ -1408,7 +1426,44 @@ fn object_checker(e: &Event) -> Reply {
     let mut naked = Vec::new();
     let mut bad = 0;
     for s in &objs {
-        let m = s.mesh.as_ref().unwrap();
+        if let Some(Geo::Brep { faces, solid, .. }) = &s.exact {
+            let v = s.mesh.as_ref().map(|m| m.volume().abs()).unwrap_or(0.0);
+            if *solid {
+                lines.push(format!(
+                    "{}: OK — closed B-Rep solid ({} faces, volume {} mm³)",
+                    s.name,
+                    faces.len(),
+                    fmt(v)
+                ));
+                continue;
+            }
+            bad += 1;
+            let open_edges = s
+                .mesh
+                .as_ref()
+                .map(|m| m.open_and_nonmanifold_edges().0)
+                .unwrap_or(0);
+            lines.push(format!(
+                "{}: PROBLEM — open B-Rep polysurface ({} faces, {} open edges)",
+                s.name,
+                faces.len(),
+                open_edges
+            ));
+            if let Some(m) = s.mesh.as_ref() {
+                naked.extend(
+                    section::feature_edges(m, 180.0, true)
+                        .into_iter()
+                        .map(|seg| Geo::Line {
+                            start: seg[0],
+                            end: seg[1],
+                        }),
+                );
+            }
+            continue;
+        }
+        let Some(m) = s.mesh.as_ref() else {
+            continue;
+        };
         let (open, nm) = m.open_and_nonmanifold_edges();
         let degenerate = m
             .triangles

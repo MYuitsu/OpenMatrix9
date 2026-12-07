@@ -1326,7 +1326,7 @@ fn tools_menu_route_snapshot_covers_all_icons_and_fallbacks() {
                 let target = target.as_ref().expect("provided Tools route");
                 assert!(target.addon, "{package}: {icon}");
                 assert_eq!(&target.command, icon, "{package}: {icon}");
-                if *icon == "gvJoinHistory" { assert!(!target.enabled); }
+                if *icon == "gvJoinHistory" { assert!(target.enabled); }
             }
             rows.push(serde_json::json!({"package":package,"state":"enabled","icon":icon,
                 "route":target.as_ref().map(|t| &t.command),"addon":target.as_ref().map(|t| t.addon),"enabled":target.as_ref().map(|t| t.enabled)}));
@@ -1351,32 +1351,37 @@ fn tools_menu_route_snapshot_covers_all_icons_and_fallbacks() {
 }
 
 #[test]
-fn join_history_creation_is_visible_but_unavailable() {
+fn join_history_creation_is_visible_and_enabled() {
+    use om9_core::{geometry::{Curve, Geometry}, model::{Document, Entity}};
     let feats = features();
     let names: Vec<FeatureName> = feats.iter().map(|(id, command)| FeatureName { id, command: command.as_deref() }).collect();
     for matrix in [false, true] {
-        let tmp = std::env::temp_dir().join(format!("om9-join-unavailable-{}", uuid::Uuid::new_v4()));
+        let tmp = std::env::temp_dir().join(format!("om9-join-enabled-{}", uuid::Uuid::new_v4()));
         fs::create_dir_all(&tmp).unwrap();
         let addon = if matrix { host(&tmp) } else { tools_host(&tmp) };
         let package = if matrix { "om9_matrix" } else { "om9_tools" };
-        let mut c = Controller::new(Document::with_template_tolerance("join unavailable"), Limits::default()).unwrap();
+        let mut doc = Document::with_template_tolerance("join enabled");
+        let a = Entity::new("a", Geometry::Curve(Curve::Line { start: [0., 0., 0.], end: [5., 0., 0.], domain: [0., 1.] }), None);
+        let b = Entity::new("b", Geometry::Curve(Curve::Line { start: [5., 0., 0.], end: [5., 5., 0.], domain: [0., 1.] }), None);
+        let (a_id, b_id) = (a.id, b.id);
+        doc.entities.insert(a_id, a);
+        doc.entities.insert(b_id, b);
+        let mut c = Controller::new(doc, Limits::default()).unwrap();
         c.attach_addons(addon.clone(), &names);
         let target = c.icon_target("gvJoinHistory", None).unwrap();
-        assert!(target.addon && !target.enabled);
-        let before = c.document().clone();
-        let undo = c.coordinator().undo_len();
+        assert!(target.addon && target.enabled);
         for name in ["gvJoinHistory", "JoinHistory", "OM9-TOOLS-017"] {
-            assert!(!c.is_available(name), "{name}");
-            assert!(c.submit(name).is_err(), "{name}");
-            assert!(c.addon_session().is_none());
+            assert!(c.is_available(name), "{name}");
         }
-        assert!(c.run_addon_command("gvJoinHistory").is_err());
-        assert_eq!(c.document(), &before);
-        assert_eq!(c.coordinator().undo_len(), undo);
+        c.select_objects(&[a_id, b_id]).unwrap();
+        c.submit("gvJoinHistory").unwrap();
+        assert_eq!(c.document().entities.len(), 3, "joined curve entity inserted");
+        c.undo().unwrap();
+        assert_eq!(c.document().entities.len(), 2);
         addon.lock().unwrap().disable(package).unwrap();
         c.refresh_addon_names(&names);
         let target = c.icon_target("gvJoinHistory", None).unwrap();
-        assert!(!target.addon && !target.enabled);
+        assert!(!target.addon && target.enabled);
         fs::remove_dir_all(tmp).unwrap();
     }
 }
@@ -2526,12 +2531,12 @@ fn every_addon_command_has_an_icon_that_calls_it() {
             .icon_target(icon, None)
             .unwrap_or_else(|| panic!("{icon}: no command"));
         assert!(target.addon, "{icon} → {target:?}");
-        assert_eq!(target.enabled, code != "gvJoinHistory", "{icon} → {target:?}");
+        assert!(target.enabled, "{icon} → {target:?}");
         assert!(by_icon[icon].contains(&target.command.as_str()), "{icon}: {} is not one of {:?}", target.command, by_icon[icon]);
         if by_icon[icon].len() == 1 {
             assert_eq!(target.command, code, "{icon}");
         }
-        assert_eq!(c.is_available(code), code != "gvJoinHistory", "{code}");
+        assert!(c.is_available(code), "{code}");
     }
     fs::remove_dir_all(&tmp).unwrap();
 }

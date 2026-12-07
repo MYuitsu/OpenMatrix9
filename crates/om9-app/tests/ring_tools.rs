@@ -262,7 +262,7 @@ fn the_four_profile_icon_reaches_the_existing_four_rail_metadata_command() {
     );
     controller.select_objects(&ids).unwrap();
     controller
-        .dispatch("OM9-TOOLS-032", InvocationOrigin::Menu)
+        .dispatch("OM9-TOOLS-005", InvocationOrigin::Menu)
         .expect("four profile icon");
     for id in [first_id, second_id] {
         assert!(
@@ -314,7 +314,7 @@ fn the_four_profile_icon_refuses_an_inconsistent_selection() {
     controller.select_objects(&ids).unwrap();
     assert!(
         controller
-            .dispatch("OM9-TOOLS-032", InvocationOrigin::Menu)
+            .dispatch("OM9-TOOLS-005", InvocationOrigin::Menu)
             .is_err(),
         "five-plus rails is not a four-boundary profile selection"
     );

@@ -57,12 +57,63 @@ pub fn current_platform() -> &'static str {
     }
 }
 
+/// Locate the source checkout only when this executable lives in its Cargo target.
+/// A packaged executable uses the platform profile even if launched from a checkout.
+pub fn source_checkout() -> Option<PathBuf> {
+    checkout_for_executable(&std::env::current_exe().ok()?).map(Path::to_owned)
+}
+
+fn checkout_for_executable(exe: &Path) -> Option<&Path> {
+    let mut profile = exe.parent()?;
+    if profile.ends_with("deps") || profile.ends_with("examples") {
+        profile = profile.parent()?;
+    }
+    if !profile.ends_with("debug") && !profile.ends_with("release") {
+        return None;
+    }
+    let mut target = profile.parent()?;
+    if !target.ends_with("target") {
+        target = target.parent()?; // Cargo --target <triple>
+    }
+    let root = target.parent()?;
+    (target.ends_with("target")
+        && root.join("crates/om9-app/Cargo.toml").is_file()
+        && root.join("Cargo.toml").is_file())
+    .then_some(root)
+}
+
+pub fn source_settings_dir() -> Option<PathBuf> {
+    source_checkout().map(|root| root.join(".om9/settings"))
+}
+
+#[cfg(test)]
+mod source_profile_tests {
+    use super::*;
+
+    #[test]
+    fn checkout_profile_follows_the_binary_and_excludes_packaged_copies() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).ancestors().nth(2).unwrap();
+        for name in [
+            "target/debug/om9",
+            "target/release/om9-addon",
+            "target/triple/debug/deps/test",
+        ] {
+            assert_eq!(checkout_for_executable(&root.join(name)), Some(root));
+        }
+        assert_eq!(checkout_for_executable(&root.join("build/ci/OpenMatrix9/om9")), None);
+        assert_eq!(checkout_for_executable(&root.join("target/release/package/om9")), None);
+    }
+}
+
 /// Thư mục cấu hình theo phiên bản major.minor (như Blender) để nhiều bản OM9 không đè nhau.
 pub fn default_config_dir(v: Version) -> PathBuf {
     if let Some(p) = std::env::var_os("OM9_CONFIG_DIR") {
         return PathBuf::from(p);
     }
     let ver = format!("{}.{}", v.0, v.1);
+    if let Some(dir) = source_settings_dir() {
+        return dir.join(ver);
+    }
     let home = || {
         std::env::var_os("HOME")
             .or_else(|| std::env::var_os("USERPROFILE"))
@@ -1317,6 +1368,53 @@ impl Host {
                 (code.clone(), owner.clone(), label)
             })
             .collect()
+    }
+
+    /// Enabled add-on commands declared for `group` that are not already in the built-in
+    /// menu catalog for that group, in manifest order (`(code, label)`).
+    pub fn extra_menu_commands(&self, group: &str) -> Vec<(String, String)> {
+        let canonical = |g: &str| -> String {
+            match g.trim().to_ascii_lowercase().as_str() {
+                "setting" | "settings" => "setting".into(),
+                "subd" | "clayoo" => "subd".into(),
+                other => other.into(),
+            }
+        };
+        let target = canonical(group);
+        let builtin: std::collections::BTreeSet<&str> = self
+            .cfg
+            .catalog
+            .groups
+            .iter()
+            .filter(|(k, _)| canonical(k) == target)
+            .flat_map(|(_, codes)| codes.iter().map(String::as_str))
+            .collect();
+        let mut out = Vec::new();
+        let mut seen = std::collections::BTreeSet::new();
+        for (addon_id, inst) in &self.installed {
+            if !self.active.contains_key(addon_id) {
+                continue;
+            }
+            let Some(manifest) = inst.manifest.as_ref() else {
+                continue;
+            };
+            for cmd in &manifest.commands {
+                if self.bindings.get(&cmd.id).map(String::as_str) != Some(addon_id.as_str()) {
+                    continue;
+                }
+                let matches_group = cmd
+                    .group
+                    .as_deref()
+                    .is_some_and(|g| canonical(g) == target);
+                if matches_group
+                    && !builtin.contains(cmd.id.as_str())
+                    && seen.insert(cmd.id.clone())
+                {
+                    out.push((cmd.id.clone(), cmd.label.clone()));
+                }
+            }
+        }
+        out
     }
 
     /// Chạy một lệnh: host điền mã lệnh và settings hiệu lực của add-on sở hữu,

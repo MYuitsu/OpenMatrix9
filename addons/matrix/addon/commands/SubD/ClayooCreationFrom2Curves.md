@@ -5,7 +5,7 @@ SubD giữa hai đường cong.
 - **Mã lệnh:** `ClayooCreationFrom2Curves`
 - **Vị trí:** menu Clayoo, ô số 33
 - **Icon:** `Resources/icons/subd-minimal/ClayooCreationFrom2Curves.svg`
-- **Gọi bằng dòng lệnh:** `ClayooCreationFrom2Curves`, `ClayooFrom2Curves`
+- **Gọi bằng dòng lệnh:** `ClayooCreationFrom2Curves`, `ClayooFrom2Curves`, `ClayFrom2Curves`
 - **Cách chạy:** từng bước trên dòng lệnh, kèm bảng BUILDERS; Enter để tạo, Esc để huỷ
 
 ## Cách dùng

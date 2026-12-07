@@ -1,17 +1,17 @@
 # Rope
 
-Dây xoắn: nhiều sợi xoắn theo đường cong (hoặc thành vòng nhẫn).
+Dây xoắn: nhiều sợi xoắn theo đường cong (hoặc vòng nhẫn) với kiểu bịt đầu.
 
 - **Mã lệnh:** `Builder_Rope`
 - **Vị trí:** menu Builder, ô số 8
 - **Icon:** `Resources/icons/builder-minimal/Builder_Rope.svg`
-- **Gọi bằng dòng lệnh:** `Builder_Rope`, `Rope`
+- **Gọi bằng dòng lệnh:** `Builder_Rope`, `Rope`, `gvRopeBuilder`, `RopeBuilder`
 - **Cách chạy:** từng bước trên dòng lệnh, kèm bảng BUILDERS; Enter để tạo, Esc để huỷ
 
 ## Cách dùng
 
 1. Chọn đường cong (hoặc không chọn để tạo vòng nhẫn).
-2. Chỉnh số sợi, dày sợi, bước xoắn.
+2. Chỉnh số sợi, cỡ dây, số vòng xoắn, khoảng cách sợi, kiểu đầu.
 3. Enter.
 
 ## Tuỳ chọn (lệnh phụ)
@@ -21,6 +21,8 @@ Dây xoắn: nhiều sợi xoắn theo đường cong (hoặc thành vòng nhẫ
 |---|---|---|---|
 | `SizeSystem=` | Hệ cỡ nhẫn | us | us, iso, diameter |
 | `RingSize=` | Cỡ nhẫn | 7 | 0 … 80 |
-| `Strands=` | Số sợi | 3 | 2 … 12 |
-| `Wire=` | Dày sợi | 0.6 | 0.1 … 5 |
-| `Pitch=` | Bước xoắn | 3 | 0.3 … 30 |
+| `Threads=` | Số sợi | 3 | 1 … 6 |
+| `ThreadSize=` | Cỡ sợi | 0.6 | 0.1 … 5 |
+| `Twists=` | Số vòng xoắn | 12 | 0.5 … 120 |
+| `ThreadSpacing=` | Khoảng cách sợi | 0 | 0 … 5 |
+| `Cap=` | Bịt đầu sợi | flat | flat, round, none |

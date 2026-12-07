@@ -494,7 +494,11 @@ impl MatrixApp {
         let sphere_audit = self.sphere_boolean_audit.as_ref().is_some_and(|audit| audit.can_discard());
         #[cfg(not(feature = "occt-brep"))]
         let sphere_audit = false;
-        if self.audit.is_none() && !sphere_audit {
+        #[cfg(feature="test-fixtures")]
+        let sculpt_audit=std::env::var_os("OM9_RECORD_MIRROR").is_some() || std::env::var_os("OM9_SCULPT_BENCH").is_some();
+        #[cfg(not(feature="test-fixtures"))]
+        let sculpt_audit=false;
+        if self.audit.is_none() && !sphere_audit && !sculpt_audit {
             return;
         }
         if let Some(token) = self

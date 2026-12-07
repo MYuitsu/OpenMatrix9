@@ -14,5 +14,6 @@ name = "om9_builders"
 om9-addon-abi = { path = "../../crates/om9-addon-abi", features = ["session"] }
 om9-addon-geom = { path = "../geom" }
 om9-addon-gem-cutter = { path = "../gem_cutter", default-features = false }
+ttf-parser = "=0.25.1"
 serde = { workspace = true }
 serde_json = { workspace = true }

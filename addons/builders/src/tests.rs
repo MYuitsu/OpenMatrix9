@@ -41,6 +41,16 @@ fn curve(points: Vec<Vec3>, closed: bool) -> Selected {
     }
 }
 
+fn box_sel(id: &str) -> Selected {
+    Selected {
+        id: id.into(),
+        kind: "mesh".into(),
+        name: id.into(),
+        bbox: [[-1.0, -1.0, -1.0], [1.0, 1.0, 1.0]],
+        ..Default::default()
+    }
+}
+
 fn inner_radius(m: &Mesh) -> f64 {
     // The smallest distance from the ring axis (world Y) of any vertex.
     m.vertices
@@ -143,13 +153,31 @@ fn text_rope_jump_and_knots() {
     let r = run(
         TEXT_ON_CURVE,
         vec![line.clone()],
-        json!({"toc_text": "AB", "toc_solid": false, "toc_height": 2.0}),
+        json!({"toc_text": "AB", "toc_font": "single_stroke", "toc_solid": false, "toc_height": 2.0}),
         vec![Input::Enter],
     );
     assert_eq!(
         r.create.len(),
-        shapes::glyph('A').len() + shapes::glyph('B').len()
+        om9_addon_geom::shapes::glyph('A').len() + om9_addon_geom::shapes::glyph('B').len()
     );
+    // TrueType 2D outline and 3D solid modes (when a system font is installed).
+    if crate::fonts::find("Arial", false, false).is_some() {
+        let tt_2d = run(
+            TEXT_ON_CURVE,
+            vec![line.clone()],
+            json!({"toc_text": "OB", "toc_font": "Arial", "toc_solid": false, "toc_height": 2.0}),
+            vec![Input::Enter],
+        );
+        assert!(tt_2d.create.iter().all(|g| matches!(g, Geo::Polyline { closed: true, .. })));
+        let tt_3d = run(
+            TEXT_ON_CURVE,
+            vec![line.clone()],
+            json!({"toc_text": "OM9", "toc_font": "Arial", "toc_height": 2.0}),
+            vec![Input::Enter],
+        );
+        assert!(tt_3d.create.len() >= 3);
+        assert!(tt_3d.create.iter().all(|g| mesh_of(g).is_closed() && mesh_of(g).volume() > 0.0));
+    }
     let r = run(
         TEXT_ON_CURVE,
         vec![line],
@@ -285,4 +313,453 @@ fn award_top_and_every_command_starts() {
         let r = Builders::step(&event(c, Input::Start, vec![], json!({}))).unwrap();
         assert!(!r.done && !r.prompt.is_empty(), "{c}");
     }
+}
+
+#[test]
+fn ring_rail_autodetect_and_eternity_vchs() {
+    let r = 10.0;
+    let ring_rail: Vec<[f64; 3]> = (0..=48)
+        .map(|i| {
+            let t = i as f64 / 48.0 * std::f64::consts::TAU;
+            [r * t.cos(), 0.0, r * t.sin()]
+        })
+        .collect();
+    let rail_sel = curve(ring_rail, true);
+    let rep = Builders::step(&event(
+        ETERNITY,
+        Input::Start,
+        vec![rail_sel.clone()],
+        json!({"et_sizes": "2.0,3.0", "et_channel": true, "et_band": true, "et_channel_depth": 1.2, "et_extra_height": 1.5}),
+    ))
+    .unwrap();
+    let handles = rep.state["builder_handles"].as_array().unwrap();
+    assert_eq!(handles.len(), 6, "Eternity must expose 6 VCH handles");
+    assert_eq!(rep.state["can_accept"].as_bool(), Some(true));
+    // Verify ring diameter came from ring_rail (~20 mm inner diameter -> larger stone count or span)
+    assert!(rep.preview.len() >= 10);
+
+    // Cut Bottom + 2-Shape Signet (6 main + sg_middle_width + 3 Cut Bottom handles = 10 VCHs)
+    let s = Builders::step(&event(
+        SIGNET,
+        Input::Start,
+        vec![],
+        json!({
+            "sg_mode": "two_shape",
+            "sg_middle_width": 7.5,
+            "sg_cut_bottom": true,
+            "sg_bottom_width": 6.0,
+            "sg_bottom_width_scale": 1.5,
+            "sg_bottom_length_scale": 1.4,
+            "sg_bottom_cut_angle": 25.0,
+        }),
+    ))
+    .unwrap();
+    let s_handles = s.state["builder_handles"].as_array().unwrap();
+    assert_eq!(s_handles.len(), 10);
+    assert!(s_handles.iter().any(|h| h["id"] == "sg_middle_width"));
+    assert!(s_handles.iter().any(|h| h["id"] == "sg_bottom_length_scale"));
+    assert!(mesh_of(&s.preview[0]).is_closed());
+
+    // Multi-shape Eternity Gem List ("round:2.0,princess:2.5")
+    let et_mix = run(
+        ETERNITY,
+        vec![],
+        json!({"et_sizes": "round:2.0,princess:2.5"}),
+        vec![Input::Enter],
+    );
+    assert!(et_mix.create.len() >= 10);
+}
+
+#[test]
+fn clayoo_rings_handles_and_raised_band_options() {
+    let ss = Builders::step(&event(
+        SUBD_SIGNET,
+        Input::Start,
+        vec![],
+        json!({"sds_corner_width": 1.6, "sds_corner_depth": 0.9}),
+    ))
+    .unwrap();
+    assert_eq!(
+        ss.state["builder_handles"].as_array().unwrap().len(),
+        10,
+        "SubD Signet must expose 10 profile/seal VCH handles"
+    );
+    assert!(mesh_of(&ss.preview[0]).is_closed());
+
+    let sr = Builders::step(&event(
+        SUBD_RING,
+        Input::Start,
+        vec![],
+        json!({"sdr_profile": "oval", "sdr_segments": 6, "sdr_left_segments": 3, "sdr_right_segments": 3}),
+    ))
+    .unwrap();
+    assert_eq!(sr.state["builder_handles"].as_array().unwrap().len(), 6);
+    assert!(mesh_of(&sr.preview[0]).is_closed());
+
+    // Raised band: raised (+) and sunken (-) + custom text curve + guide lines
+    for rh in [0.8_f64, -0.6_f64] {
+        let rb = Builders::step(&event(
+            RAISED,
+            Input::Start,
+            vec![],
+            json!({"rb_raised_height": rh, "rb_text": "OM9", "rb_show_guide": true}),
+        ))
+        .unwrap();
+        assert_eq!(rb.state["builder_handles"].as_array().unwrap().len(), 3);
+        assert!(rb.preview.len() >= 4, "Raised band should include guide curves when rb_show_guide=true");
+        if rh > 0.0 {
+            assert!(mesh_of(&rb.preview[0]).is_closed());
+        } else {
+            assert!(mesh_of(&rb.preview[0]).volume() > 0.0);
+        }
+    }
+}
+
+#[test]
+fn award_steps_and_text_on_curve_options() {
+    let aw = run(
+        AWARD,
+        vec![],
+        json!({
+            "aw_outer_rail": "octagonal",
+            "aw_inner_rail": "square",
+            "aw_top_mode": "starburst",
+            "aw_bevel": true,
+            "aw_bevel_height": 1.2,
+            "aw_bezel": true,
+            "aw_bezel_shape": "bevel",
+            "aw_bezel_width": 1.0,
+            "aw_bezel_height": 0.8,
+            "aw_flutes": true,
+            "aw_flute_shape": "v",
+            "aw_flutes_count": 6,
+            "aw_flutes_z_angle": 15.0,
+            "aw_flutes_x_angle": 10.0,
+            "aw_flutes_z_offset": 0.1,
+            "aw_text": "CHAMP",
+            "aw_mirror_angle": true,
+            "aw_start_angle": -45.0,
+            "aw_text_top_offset": 0.2,
+            "aw_stone": 4.0,
+            "aw_union": true,
+        }),
+        vec![Input::Enter],
+    );
+    assert!(aw.create.len() > 2, "Award with flutes and text should create multiple solids");
+    assert!(mesh_of(&aw.create[0]).volume() > 0.0);
+
+    // Award Artwork Mode: closed planar curve extruded onto top
+    let art = curve(
+        vec![[-2.0, -2.0, 0.0], [2.0, -2.0, 0.0], [2.0, 2.0, 0.0], [-2.0, 2.0, 0.0]],
+        true,
+    );
+    let aw_art = run(
+        AWARD,
+        vec![art],
+        json!({"aw_artwork_mode": true, "aw_text_height": 0.6}),
+        vec![Input::Enter],
+    );
+    assert!(aw_art.create.iter().any(|g| matches!(g, Geo::Mesh { name, .. } if name == "Award artwork")));
+
+    let rail = curve(vec![[-10., 0., 0.], [10., 0., 0.]], false);
+    let t_rep = Builders::step(&event(
+        TEXT_ON_CURVE,
+        Input::Start,
+        vec![rail.clone()],
+        json!({
+            "toc_text": "ABC",
+            "toc_align": "right",
+            "toc_orientation": "top",
+            "toc_bold": true,
+            "toc_italic": true,
+            "toc_mirror_x": true,
+            "toc_both_sides": true,
+            "toc_start_frac": 0.1,
+            "toc_end_frac": 0.9,
+        }),
+    ))
+    .unwrap();
+    let handles = t_rep.state["builder_handles"].as_array().unwrap();
+    assert_eq!(handles.len(), 2, "TextOnCurve must expose 2 red Start/End dot handles");
+    assert_eq!(handles[0]["kind"], "dot");
+    assert!(!t_rep.preview.is_empty());
+}
+
+#[test]
+fn knots_patterns_and_mill_builders_complete() {
+    // Multi-curve freeform knot + KeepCurve=false
+    let mut c1 = curve(vec![[-6., -6., 0.], [6., 6., 0.]], false);
+    c1.id = "c1".into();
+    let mut c2 = curve(vec![[-6., 6., 0.], [6., -6., 0.]], false);
+    c2.id = "c2".into();
+    let ffk = Builders::step(&event(
+        FREEFORM_KNOT,
+        Input::Enter,
+        vec![c1, c2],
+        json!({"ffk_keep_curve": false, "ffk_nurbs": true, "ffk_pass": 1.0}),
+    ))
+    .unwrap();
+    assert!(ffk.done);
+    assert!(!ffk.create.is_empty());
+    assert_eq!(ffk.delete.len(), 2, "KeepCurve=false should delete input curves");
+
+    // Knot Grid with L, X, . and center knot
+    let k = Builders::step(&event(
+        KNOT,
+        Input::Enter,
+        vec![],
+        json!({
+            "knot_columns": 4,
+            "knot_rows": 3,
+            "knot_grid": "XX.L/XLLX/.XXX",
+            "knot_center": true,
+            "knot_nurbs": true,
+        }),
+    ))
+    .unwrap();
+    assert!(k.done);
+    assert!(k.create.len() >= 2);
+
+    // Pattern 1..=40 + can_accept=false without selection
+    let empty_pat = Builders::step(&event(PATTERN, Input::Start, vec![], json!({}))).unwrap();
+    assert_eq!(empty_pat.state["can_accept"].as_bool(), Some(false));
+    let obj = box_sel("b");
+    for pat_id in [1, 10, 20, 30, 40] {
+        let p = Builders::step(&event(
+            PATTERN,
+            Input::Start,
+            vec![obj.clone()],
+            json!({"pat_pattern": pat_id, "pat_show_triangles": true, "pat_x_scale": 1.2, "pat_y_scale": 0.9}),
+        ))
+        .unwrap();
+        assert_eq!(p.state["can_accept"].as_bool(), Some(true));
+        assert!(!p.preview.is_empty());
+    }
+
+    // Nautilus spiral curve & 2 VCH handles
+    let nau = Builders::step(&event(
+        NAUTILUS,
+        Input::Start,
+        vec![obj.clone()],
+        json!({"nau_spiral_curve": true, "nau_amount": 12}),
+    ))
+    .unwrap();
+    assert_eq!(nau.state["builder_handles"].as_array().unwrap().len(), 2);
+
+    // MillWork Across length + MillArea handles
+    let rail = curve(
+        (0..=24)
+            .map(|i| {
+                let a = i as f64 / 24.0 * std::f64::consts::TAU;
+                [6.0 * a.cos(), 6.0 * a.sin(), 0.0]
+            })
+            .collect(),
+        true,
+    );
+    let mwc = Builders::step(&event(
+        MILL_WORK_C,
+        Input::Start,
+        vec![rail.clone()],
+        json!({"mw_length": 4.5, "mw_depth": 1.2}),
+    ))
+    .unwrap();
+    assert_eq!(mwc.state["builder_handles"].as_array().unwrap().len(), 3);
+    let mla = Builders::step(&event(MILL_AREA, Input::Start, vec![rail], json!({}))).unwrap();
+    assert_eq!(mla.state["builder_handles"].as_array().unwrap().len(), 3);
+
+    // Rope strands clamped to 1..=6 (Matrix 9 Addendum p.88) and Jump Ring RailProfileHeight/Width
+    let rp = run(ROPE, vec![], json!({"rope_strands": 12}), vec![Input::Enter]);
+    assert_eq!(rp.create.len(), 6);
+    let jr = run(
+        JUMP,
+        vec![],
+        json!({"jr_rail_height": 7.0, "jr_rail_width": 5.0, "jr_shape": "inside"}),
+        vec![Input::Enter],
+    );
+    assert_eq!(jr.create.len(), 1);
+    let bb = mesh_of(&jr.create[0]).bbox();
+    assert!(bb[1][0] - bb[0][0] > bb[1][1] - bb[0][1] + 1.0);
+}
+
+#[test]
+fn goi_b_manual_depth_features() {
+    // 1) TrueType Raised Band (raised + sunken) and Award Ring text
+    if crate::fonts::find("Arial", false, false).is_some() {
+        for rh in [0.6, -0.5] {
+            let rb = run(
+                RAISED,
+                vec![],
+                json!({"rb_font": "Arial", "rb_bold": true, "rb_text": "OM9", "rb_raised_height": rh}),
+                vec![Input::Enter],
+            );
+            assert!(!rb.create.is_empty());
+            if rh > 0.0 {
+                assert!(rb.create.len() >= 4, "Raised band should include extruded TrueType glyphs");
+                assert!(rb.create.iter().all(|g| mesh_of(g).is_closed() && mesh_of(g).volume() > 0.0));
+            } else {
+                assert!(mesh_of(&rb.create[0]).volume() > 0.0);
+            }
+        }
+        let aw = run(
+            AWARD,
+            vec![],
+            json!({
+                "aw_bezel": true,
+                "aw_text": "CHAMPS",
+                "aw_font": "Arial",
+                "aw_text_height": 0.45,
+            }),
+            vec![Input::Enter],
+        );
+        assert!(aw
+            .create
+            .iter()
+            .any(|g| matches!(g, Geo::Mesh { name, .. } if name == "Award text")));
+    }
+
+    // 2) Nautilus Builder on closed circle curve -> spiral + chamber ribs + 2 VCHs
+    let circle = curve(
+        (0..=48)
+            .map(|i| {
+                let a = i as f64 / 48.0 * TAU;
+                [8.0 * a.cos(), 8.0 * a.sin(), 0.0]
+            })
+            .collect(),
+        true,
+    );
+    let nau_step = Builders::step(&event(
+        NAUTILUS,
+        Input::Start,
+        vec![circle.clone()],
+        json!({"nau_amount": 18, "nau_length": 2.0, "nau_chambers": 10}),
+    ))
+    .unwrap();
+    assert_eq!(nau_step.state["builder_handles"].as_array().unwrap().len(), 2);
+    let nau_done = run(
+        NAUTILUS,
+        vec![circle.clone()],
+        json!({"nau_amount": 18, "nau_length": 2.0, "nau_chambers": 10}),
+        vec![Input::Enter],
+    );
+    assert_eq!(nau_done.create.len(), 11, "1 spiral + 10 chamber curves");
+    assert!(nau_done
+        .create
+        .iter()
+        .all(|g| matches!(g, Geo::Polyline { closed: false, .. })));
+
+    // 3) Pattern Builder: two guide triangles (Triangle 1 Set A vs Triangle 2 Set B) via per_object
+    let obj_a = Selected {
+        id: "obj_tri1".into(),
+        kind: "mesh".into(),
+        bbox: [[2.5, 0.5, 0.0], [3.5, 1.5, 1.0]],
+        ..Default::default()
+    };
+    let obj_b = Selected {
+        id: "obj_tri2".into(),
+        kind: "mesh".into(),
+        bbox: [[0.5, 2.5, 0.0], [1.5, 3.5, 1.0]],
+        ..Default::default()
+    };
+    let pat_auto = Builders::step(&event(
+        PATTERN,
+        Input::Enter,
+        vec![obj_a.clone(), obj_b.clone()],
+        json!({"pat_pattern": 2, "pat_x_repeat": 2, "pat_y_repeat": 2}),
+    ))
+    .unwrap();
+    assert!(pat_auto.done);
+    assert_eq!(pat_auto.state["pat_set1_count"].as_u64(), Some(1));
+    assert_eq!(pat_auto.state["pat_set2_count"].as_u64(), Some(1));
+    let op_auto = pat_auto.transform.unwrap();
+    assert!(!op_auto.per_object.is_empty());
+    assert!(op_auto.per_object.iter().any(|m| m.id == "obj_tri1"));
+    assert!(op_auto.per_object.iter().any(|m| m.id == "obj_tri2"));
+
+    let pat_explicit = Builders::step(&event(
+        PATTERN,
+        Input::Enter,
+        vec![obj_a, obj_b],
+        json!({"pat_pattern": 7, "pat_set1_ids": "obj_tri1", "pat_set2_ids": "obj_tri2"}),
+    ))
+    .unwrap();
+    assert!(!pat_explicit.transform.unwrap().per_object.is_empty());
+
+    // 4) Freeform Knot: intersection split + 3 groups (Cross / Loop X / Loop Y)
+    let c1 = curve(vec![[-6.0, -6.0, 0.0], [6.0, 6.0, 0.0]], false);
+    let c2 = curve(vec![[-6.0, 6.0, 0.0], [6.0, -6.0, 0.0]], false);
+    let ffk_start = Builders::step(&event(
+        FREEFORM_KNOT,
+        Input::Start,
+        vec![c1.clone(), c2.clone()],
+        json!({}),
+    ))
+    .unwrap();
+    assert_eq!(ffk_start.state["ffk_crossing_count"].as_u64(), Some(1));
+    assert_eq!(ffk_start.state["ffk_split_count"].as_u64(), Some(4));
+
+    let ffk_groups = run(
+        FREEFORM_KNOT,
+        vec![c1, c2],
+        json!({
+            "ffk_cross_segs": "1,4",
+            "ffk_loop_x_segs": "2",
+            "ffk_loop_y_segs": "3",
+        }),
+        vec![Input::Enter],
+    );
+    assert_eq!(ffk_groups.create.len(), 4);
+    assert!(ffk_groups
+        .create
+        .iter()
+        .any(|g| matches!(g, Geo::Mesh { name, .. } if name == "Knot (Cross)")));
+    assert!(ffk_groups
+        .create
+        .iter()
+        .any(|g| matches!(g, Geo::Mesh { name, .. } if name == "Knot (Loop X)")));
+    assert!(ffk_groups
+        .create
+        .iter()
+        .any(|g| matches!(g, Geo::Mesh { name, .. } if name == "Knot (Loop Y)")));
+
+    // 5) MillWork Toolpath CAM, MillWorkC Rotary C CAM, and MillArea Fixture CAM
+    let mw_cam = run(
+        MILL_WORK,
+        vec![circle.clone()],
+        json!({
+            "mw_mode": "toolpath",
+            "mw_depth": 0.6,
+            "mw_stepdown": 0.2,
+            "mw_tool_diameter": 1.0,
+            "mw_safe_z": 4.0,
+        }),
+        vec![Input::Enter],
+    );
+    assert_eq!(mw_cam.create.len(), 3);
+    assert!(mw_cam
+        .create
+        .iter()
+        .all(|g| matches!(g, Geo::Polyline { closed: false, .. })));
+
+    let mwc_cam = run(
+        MILL_WORK_C,
+        vec![circle.clone()],
+        json!({"mw_mode": "toolpath", "mw_depth": 0.5, "mw_stepdown": 0.25}),
+        vec![Input::Enter],
+    );
+    assert_eq!(mwc_cam.create.len(), 2);
+
+    let mla_cam = run(
+        MILL_AREA,
+        vec![],
+        json!({
+            "mla_mode": "fixture_cam",
+            "mla_tool_diameter": 2.0,
+            "mla_stepover": 75.0,
+            "mla_depth": 0.6,
+            "mla_stepdown": 0.3,
+            "mla_cross": true,
+        }),
+        vec![Input::Enter],
+    );
+    assert_eq!(mla_cam.create.len(), 5, "1 boundary + 2 Z * 2 cross passes");
 }

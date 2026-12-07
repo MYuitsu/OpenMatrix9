@@ -44,7 +44,7 @@ FIXTURES = ROOT / "implementation" / "fixtures" / "M04"
 EVIDENCE = ROOT / "implementation" / "evidence" / "M04"
 CAPTURE = ROOT / "build" / "m04-l2-01-04-evidence"
 
-TARGET_DIR = os.environ.get("CARGO_TARGET_DIR", r"L:\om9-target")
+TARGET_DIR = os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target"))
 TEST_BIN = "associative_rebuild"
 SOURCE_REVISION_COMMAND = ["git", "rev-parse", "HEAD"]
 
@@ -1007,7 +1007,7 @@ python tools/om9_milestone_dashboard.py
         "date": "2026-10-26",
         "stage": "feature-port",
         "status": "implemented_core_verified_l3_evidence_recorded",
-        "target": "Standalone Rust OM9 history backend (om9-core); Windows x64, CARGO_TARGET_DIR=L:/om9-target, -j 2",
+        "target": f"Standalone Rust OM9 history backend (om9-core); Windows x64, CARGO_TARGET_DIR={TARGET_DIR}, -j 2",
         "feature_ids": ["OM9-L2-01-04"] + sorted(L3),
         "scope": (
             "M04 OM9-L2-01-04: hoàn tất backend DAG/history còn thiếu sau W7 — typed input/output ports, "

@@ -31,7 +31,7 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-TARGET_DIR = os.environ.get("CARGO_TARGET_DIR", r"L:\om9-target")
+TARGET_DIR = os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target"))
 KEY = "m04-l2-03-11-ui-completion-2026-10-27"
 OUTPUT = ROOT / "implementation" / "evidence" / "M04" / "OM9-L2-03-11-COMPLETION"
 
@@ -291,7 +291,7 @@ def main() -> int:
         "recorded_at_utc": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source_revision": revision.strip().splitlines()[0] if revision.strip() else "UNRESOLVED",
         "checkout_dirty": bool(status.strip()),
-        "target": "Standalone Rust OM9; Windows x64; CARGO_TARGET_DIR=L:/om9-target; -j 2",
+        "target": f"Standalone Rust OM9; Windows x64; CARGO_TARGET_DIR={TARGET_DIR}; -j 2",
         "scope": [
             "builder mode tabs with per-tab parameters over five modes",
             "step-quantised typed fields and sliders (2.0 -> 2.5 mm at step 0.1)",

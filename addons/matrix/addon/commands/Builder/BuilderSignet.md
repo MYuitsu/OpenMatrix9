@@ -1,17 +1,17 @@
 # Signet
 
-Nhẫn signet: bản rộng và dày dần lên đỉnh, mặt trên phẳng.
+Nhẫn signet: mặt ấn Cross-Section / 2-Shape, tuỳ chọn Cut Bottom và tay nắm khung nhìn.
 
 - **Mã lệnh:** `BuilderSignet`
 - **Vị trí:** menu Builder, ô số 2
 - **Icon:** `Resources/icons/builder-minimal/BuilderSignet.svg`
-- **Gọi bằng dòng lệnh:** `BuilderSignet`, `Signet`, `gvSignet`
+- **Gọi bằng dòng lệnh:** `BuilderSignet`, `Signet`, `gvSignet`, `SignetRing`
 - **Cách chạy:** từng bước trên dòng lệnh, kèm bảng BUILDERS; Enter để tạo, Esc để huỷ
 
 ## Cách dùng
 
-1. Chọn cỡ nhẫn.
-2. Chỉnh rộng/dày đáy và đỉnh, cao mặt phẳng.
+1. Chọn Ring Rail hoặc cỡ nhẫn.
+2. Chỉnh kiểu mặt, rộng/dài/dày đỉnh, dày thân, đáy hoặc kéo tay nắm.
 3. Enter.
 
 ## Tuỳ chọn (lệnh phụ)
@@ -21,8 +21,18 @@ Nhẫn signet: bản rộng và dày dần lên đỉnh, mặt trên phẳng.
 |---|---|---|---|
 | `SizeSystem=` | Hệ cỡ nhẫn | us | us, iso, diameter |
 | `RingSize=` | Cỡ nhẫn | 7 | 0 … 80 |
-| `BottomWidth=` | Rộng đáy | 3 | 1 … 20 |
+| `SignetType=` | Chế độ Signet | cross_section | cross_section, two_shape |
+| `TopProfile=` | Hình mặt đỉnh | oval | oval, round, cushion, square, octagonal, shield |
+| `EdgeProfile=` | Tiết diện thân | comfort | comfort, flat, d, knife |
+| `MiddleProfile=` | Tiết diện giữa | d | d, comfort, flat, knife |
+| `TopLength=` | Dài mặt đỉnh | 14 | 2 … 35 |
 | `TopWidth=` | Rộng đỉnh | 12 | 1 … 30 |
+| `TopThickness=` | Dày đỉnh | 4 | 0.5 … 20 |
+| `ShankThickness=` | Dày vai 3/9h | 2.2 | 0.5 … 12 |
+| `MiddleWidth=` | Rộng vai giữa (2 Shape) | 6 | 1 … 25 |
+| `BottomWidth=` | Rộng đáy | 3 | 1 … 20 |
 | `BottomThickness=` | Dày đáy | 1.6 | 0.5 … 10 |
-| `TopThickness=` | Dày đỉnh | 6 | 0.5 … 20 |
-| `TopHeight=` | Cao mặt phẳng trên ngón | 4 | 0.5 … 20 |
+| `CutBottom=` | Cắt bo đáy (Cut Bottom) | Yes |  |
+| `BottomWidthScale=` | Tỉ lệ rộng đáy | 100 | 40 … 200 |
+| `BottomLengthScale=` | Tỉ lệ dài đáy | 100 | 40 … 200 |
+| `BottomCutAngle=` | Góc cắt đáy | 45 | 10 … 85 |

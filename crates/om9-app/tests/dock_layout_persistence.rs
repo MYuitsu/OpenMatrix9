@@ -8,6 +8,21 @@ use om9_core::model::Document;
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 
+#[test]
+fn interactive_source_build_resolves_checkout_preferences() {
+    let Some(dir) = om9_addons::host::source_settings_dir() else { return };
+    let expected = |key, file| std::env::var_os(key).map(PathBuf::from).unwrap_or_else(|| dir.join(file));
+    let config = om9_app::startup::AppConfig::interactive("Untitled", None);
+    assert_eq!(config.layout_path, Some(expected("OM9_UI_LAYOUT", "ui-layout.json")));
+    assert_eq!(config.gumball_settings_path, Some(expected("OM9_GUMBALL_SETTINGS", "gumball.json")));
+    let version = om9_app::addons::om9_version();
+    let version_dir = format!("{}.{}", version.0, version.1);
+    assert_eq!(
+        om9_addons::host::default_config_dir(version),
+        expected("OM9_CONFIG_DIR", &version_dir),
+    );
+}
+
 fn fixture(name: &str) -> Value {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../implementation/fixtures/M01/OM9-L3-01-01-005")

@@ -139,7 +139,9 @@ impl MatrixApp {
                 "Render",
                 "Help",
             ] {
-                let menu=ui.menu_button(name, |ui| match name {
+                let vi = self.controller.tr().lang() == om9_addons::i18n::Lang::Vi;
+                let top_label = self.controller.tr().menu(name);
+                let menu=ui.menu_button(top_label, |ui| match name {
                     "Dimension"=>{
                         for (label,feature) in ["Horizontal Dimension","Vertical Dimension","Angle Dimension","Rotated Dimension","Aligned Dimension","Diameter Dimension","Radial Dimension","Leader","Text Block","Edit Dimension","Edit Text","Dimension Options","Recenter Dimension Text"].into_iter().zip(crate::session::annotation::FEATURES){
                             if ui.button(label).clicked(){self.invoke(feature,InvocationOrigin::Menu);ui.close();}
@@ -169,16 +171,34 @@ impl MatrixApp {
                         ui.separator();
                         let has_host = self.controller.addon_host().is_some();
                         if ui
-                            .add_enabled(has_host, egui::Button::new("Add-ons…"))
-                            .on_hover_text("Install, enable and configure OM9 add-ons")
+                            .add_enabled(
+                                has_host,
+                                egui::Button::new(if vi { "Tiện ích bổ sung…" } else { "Add-ons…" }),
+                            )
+                            .on_hover_text(if vi {
+                                "Cài đặt, bật và tuỳ chỉnh các tiện ích OM9"
+                            } else {
+                                "Install, enable and configure OM9 add-ons"
+                            })
                             .clicked()
                         {
                             self.addons_ui.open = true;
                             ui.close();
                         }
                         if ui
-                            .add_enabled(has_host, egui::Button::new("Install Add-on from Disk…"))
-                            .on_hover_text("Choose an OM9 add-on .zip (or drag it onto the window)")
+                            .add_enabled(
+                                has_host,
+                                egui::Button::new(if vi {
+                                    "Cài tiện ích từ máy…"
+                                } else {
+                                    "Install Add-on from Disk…"
+                                }),
+                            )
+                            .on_hover_text(if vi {
+                                "Chọn tệp .zip tiện ích OM9 (hoặc kéo thả vào cửa sổ)"
+                            } else {
+                                "Choose an OM9 add-on .zip (or drag it onto the window)"
+                            })
                             .clicked()
                         {
                             self.addons_ui.install_request = true;
@@ -186,23 +206,39 @@ impl MatrixApp {
                         }
                         // Four Rail Profile (OM9-TOOLS-004): tag profiles with the
                         // four selected rails so Sweep 4 can resolve them later.
-                        if ui.button("Four Rail Profile").clicked() {
+                        if ui
+                            .button(if vi { "Mặt cắt 4 ray" } else { "Four Rail Profile" })
+                            .clicked()
+                        {
                             self.invoke("OM9-TOOLS-004", InvocationOrigin::Menu);
                             ui.close();
                         }
-                        if ui.button("Object Health Report").clicked() {
+                        if ui
+                            .button(if vi {
+                                "Báo cáo kiểm tra vật"
+                            } else {
+                                "Object Health Report"
+                            })
+                            .clicked()
+                        {
                             let summary = self.controller.health_summary();
                             self.status.info(&summary);
                             ui.close();
                         }
-                        if ui.button("Select Bad Objects").clicked() {
+                        if ui
+                            .button(if vi { "Chọn vật lỗi" } else { "Select Bad Objects" })
+                            .clicked()
+                        {
                             match self.controller.select_bad_objects() {
                                 Ok(count) => self.status.info(&format!("{count} bad objects selected")),
                                 Err(error) => self.status.error(&error.to_string()),
                             };
                             ui.close();
                         }
-                        if ui.button("Detect Naked Edges").clicked() {
+                        if ui
+                            .button(if vi { "Tìm cạnh hở" } else { "Detect Naked Edges" })
+                            .clicked()
+                        {
                             match self.controller.select_naked_edges() {
                                 Ok(count) => self.status.info(&format!("{count} open objects selected")),
                                 Err(error) => self.status.error(&error.to_string()),
@@ -449,14 +485,24 @@ impl MatrixApp {
                         }
                     }
                     "Help" => {
-                        if ui.button("Command help").clicked() {
+                        if ui
+                            .button(if vi { "Trợ giúp lệnh" } else { "Command help" })
+                            .clicked()
+                        {
                             self.transcript.append_history(
                                 "Commands: Line, Point, Undo, Redo. Enter accepts input; Esc cancels the draft. F6 opens command search.",
                             );
                             self.focus_cmd = true;
                             ui.close();
                         }
-                        if ui.button("About OpenMatrix9").clicked() {
+                        if ui
+                            .button(if vi {
+                                "Giới thiệu OpenMatrix9"
+                            } else {
+                                "About OpenMatrix9"
+                            })
+                            .clicked()
+                        {
                             self.transcript.append_history(concat!("OpenMatrix9 ", env!("CARGO_PKG_VERSION"), " — standalone modeling workspace."));
                             self.focus_cmd = true;
                             ui.close();
@@ -818,6 +864,13 @@ impl MatrixApp {
         response
     }
     fn feature_icon(&mut self, ui: &mut egui::Ui, id: &str, name: &str) {
+        if super::sculpt::is_command(name) {
+            let response = self.icon(ui, name, self.can_open_sculpt(), super::sculpt::brush_command(name).unwrap_or("Sculpt"));
+            if response.clicked() {
+                self.invoke(name, InvocationOrigin::Menu);
+            }
+            return;
+        }
         if let Some(action) = om9_core::top11::Top11Action::from_catalog(name)
             .or_else(|| om9_core::top11::Top11Action::from_icon(name))
         {
@@ -864,29 +917,48 @@ impl MatrixApp {
             });
         if let (Some(actual), Some(target)) = (actual, target) {
             let enabled = target.enabled;
+            let tr = self.controller.tr();
+            let vi = tr.lang() == om9_addons::i18n::Lang::Vi;
             let help = if enabled {
                 if actual == "OM9-FILE-001" {
-                    "Export Selected STL…".to_owned()
+                    if vi {
+                        "Xuất STL vật đang chọn…".to_owned()
+                    } else {
+                        "Export Selected STL…".to_owned()
+                    }
                 } else {
-                    feature
+                    let raw = feature
                         .as_ref()
-                        .map_or_else(
-                            || {
-                                if name == "SolidGVDMultiPipe" {
-                                    "Solid Multi Pipe"
-                                } else {
-                                    gem_menu_tooltip(name).unwrap_or(name)
-                                }
-                            },
-                            |f| f.name.as_str(),
-                        )
-                        .to_owned()
+                        .map(|f| f.name.clone())
+                        .or_else(|| {
+                            target
+                                .addon
+                                .then(|| self.controller.addon_command_label(&actual))
+                                .flatten()
+                        })
+                        .unwrap_or_else(|| {
+                            if name == "SolidGVDMultiPipe" {
+                                "Solid Multi Pipe".to_owned()
+                            } else {
+                                gem_menu_tooltip(name).unwrap_or(name).to_owned()
+                            }
+                        });
+                    if vi {
+                        let by_icon = tr.command(name, &raw);
+                        if by_icon != raw {
+                            by_icon
+                        } else {
+                            tr.command(&actual, &raw)
+                        }
+                    } else {
+                        crate::session::localize_command_title(tr, &actual, &raw)
+                    }
                 }
             } else {
-                catalog_reason
+                let raw = catalog_reason
                     .filter(|reason| !reason.is_empty())
-                    .unwrap_or("operation unavailable")
-                    .to_owned()
+                    .unwrap_or("operation unavailable");
+                tr.text(raw)
             };
             let right = if name == "SolidExtractSurface" {
                 Some("SolidExtractSurfaceCopy")
@@ -1150,11 +1222,18 @@ impl MatrixApp {
                 }
                 let category = CATEGORIES[self.main_category];
                 let palette_name = top.map_or(category, |index| TOP_MENUS[index]);
-                let palette = if top.is_some() {
+                let base_palette = if top.is_some() {
                     crate::menu_catalog::category(palette_name).unwrap_or(&[])
                 } else {
                     category_palette(category)
                 };
+                let mut palette: Vec<String> =
+                    base_palette.iter().map(|s| (*s).to_owned()).collect();
+                for extra in self.controller.extra_menu_commands(palette_name) {
+                    if !palette.iter().any(|existing| existing == &extra) {
+                        palette.push(extra);
+                    }
+                }
                 // Reference menus use ten icons per row, two rows per page and
                 // a fixed page column on the far right. The page column never
                 // follows the icon content: it is anchored right-to-left.
@@ -1271,8 +1350,9 @@ impl MatrixApp {
         }
         self.builder_slot_rect = Some(ui.available_rect_before_wrap());
         if self.controller.builder().is_none() { return; }
+        let vi = self.controller.tr().lang() == om9_addons::i18n::Lang::Vi;
         ui.horizontal_wrapped(|ui| {
-            ui.label(egui::RichText::new("BUILDERS").strong());
+            ui.label(egui::RichText::new(if vi { "DỰNG MẪU" } else { "BUILDERS" }).strong());
             for (kind, active) in self.controller.builder_tabs() {
                 let response = ui
                     .add(
@@ -1308,7 +1388,11 @@ impl MatrixApp {
         });
         let fields = self.controller.builder_field_views();
         if fields.is_empty() {
-            ui.label("Select a rail curve and choose a builder tab");
+            ui.label(if vi {
+                "Chọn đường ray và chọn tab dựng mẫu"
+            } else {
+                "Select a rail curve and choose a builder tab"
+            });
             return;
         }
         if let Some(summary) = self.controller.builder_summary() {
@@ -2232,7 +2316,7 @@ fn subd_label(icon: &str) -> String {
     }
     result
 }
-fn toolbar_palette(tab: &str) -> &'static [&'static str] {
+pub(super) fn toolbar_palette(tab: &str) -> &'static [&'static str] {
     match tab {
         "Standard" => &[
             "New",

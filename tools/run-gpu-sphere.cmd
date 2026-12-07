@@ -23,14 +23,14 @@ set "OM9_OCCT_SDK=%SDK%"
 set "OM9_GPU_SPHERE=1"
 rem Optional first argument: number of stress objects, e.g. tools\run-gpu-sphere.cmd 2000
 if not "%~1"=="" set "OM9_GPU_STRESS=%~1"
-if not defined CARGO_TARGET_DIR set "CARGO_TARGET_DIR=L:\om9-target"
+if not defined CARGO_TARGET_DIR set "CARGO_TARGET_DIR=%CD%\target"
 
 echo [om9] building in release with the gpu-sphere feature (target dir %CARGO_TARGET_DIR%)
 rem Release matters: a debug egui/wgpu build is several times slower and makes the camera drag stutter.
-cargo build --release -p om9-app --features gpu-sphere --bin om9 -j 2
+python tools\cargo_logged.py build --release -p om9-app --features gpu-sphere --bin om9 -j 2
 if errorlevel 1 exit /b 1
 
 echo [om9] starting. Mouse in a viewport: right-drag orbits, right-drag+Shift or middle-drag pans,
 echo [om9] wheel zooms. Close the window to stop.
 "%CARGO_TARGET_DIR%\release\om9.exe"
-endlocal
+exit /b %errorlevel%

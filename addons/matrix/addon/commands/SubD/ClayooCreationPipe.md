@@ -5,7 +5,7 @@
 - **Mã lệnh:** `ClayooCreationPipe`
 - **Vị trí:** menu Clayoo, ô số 10
 - **Icon:** `Resources/icons/subd-minimal/ClayooCreationPipe.svg`
-- **Gọi bằng dòng lệnh:** `ClayooCreationPipe`, `ClayooPipe`
+- **Gọi bằng dòng lệnh:** `ClayooCreationPipe`, `ClayooPipe`, `ClayPipe`
 - **Cách chạy:** từng bước trên dòng lệnh, kèm bảng BUILDERS; Enter để tạo, Esc để huỷ
 
 ## Cách dùng

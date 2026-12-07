@@ -5,7 +5,7 @@ Quét SubD theo hai ray.
 - **Mã lệnh:** `ClayooCreationSweep2Rails`
 - **Vị trí:** menu Clayoo, ô số 28
 - **Icon:** `Resources/icons/subd-minimal/ClayooCreationSweep2Rails.svg`
-- **Gọi bằng dòng lệnh:** `ClayooCreationSweep2Rails`, `ClayooSweep2`
+- **Gọi bằng dòng lệnh:** `ClayooCreationSweep2Rails`, `ClayooSweep2`, `ClaySweep2`
 - **Cách chạy:** từng bước trên dòng lệnh, kèm bảng BUILDERS; Enter để tạo, Esc để huỷ
 
 ## Cách dùng

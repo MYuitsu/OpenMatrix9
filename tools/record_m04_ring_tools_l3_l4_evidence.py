@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "implementation" / "evidence" / "M04"
-TARGET = os.environ.get("CARGO_TARGET_DIR", r"L:\om9-target")
+TARGET = os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target"))
 
 ROLES = {
     "03": ("IMPLEMENT", "implementation"),

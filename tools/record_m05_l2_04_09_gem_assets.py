@@ -35,7 +35,7 @@ import pathlib
 import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-TARGET_DIR = os.environ.get("CARGO_TARGET_DIR", r"L:\om9-target")
+TARGET_DIR = os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target"))
 KEY = "m05-l2-04-09-gem-assets-2026-10-27"
 MILESTONE_KEY = "M05"
 BATCH = ROOT / "implementation" / "evidence" / MILESTONE_KEY / "OM9-L2-04-09"
@@ -45,7 +45,7 @@ L3_ROOT = (
     / "M05 - Gems and Layout"
     / "L2-04-09 - 01-febe-gem-asset-shapes-and-loader"
 )
-TARGET = "Standalone Rust OM9; Windows x64; CARGO_TARGET_DIR=L:/om9-target; -j 2"
+TARGET = f"Standalone Rust OM9; Windows x64; CARGO_TARGET_DIR={TARGET_DIR}; -j 2"
 
 CHECKS = [
     (

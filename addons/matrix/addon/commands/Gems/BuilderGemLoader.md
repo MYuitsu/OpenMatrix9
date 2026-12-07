@@ -5,7 +5,7 @@ Nạp đá theo kiểu cắt và kích thước, bấm để đặt lên CPlane 
 - **Mã lệnh:** `BuilderGemLoader`
 - **Vị trí:** menu Gems, ô số 1
 - **Icon:** `Resources/icons/gems-minimal/BuilderGemLoader.svg`
-- **Gọi bằng dòng lệnh:** `BuilderGemLoader`, `gvLoader`, `GemLoader`
+- **Gọi bằng dòng lệnh:** `BuilderGemLoader`, `gvLoader`, `gvBuilderGemLoader`, `GemLoader`
 - **Cách chạy:** từng bước trên dòng lệnh, kèm bảng BUILDERS; Enter để tạo, Esc để huỷ
 
 ## Cách dùng

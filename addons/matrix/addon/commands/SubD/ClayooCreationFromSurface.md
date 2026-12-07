@@ -5,7 +5,7 @@ Lồng SubD trên mặt NURBS.
 - **Mã lệnh:** `ClayooCreationFromSurface`
 - **Vị trí:** menu Clayoo, ô số 37
 - **Icon:** `Resources/icons/subd-minimal/ClayooCreationFromSurface.svg`
-- **Gọi bằng dòng lệnh:** `ClayooCreationFromSurface`, `ClayooFromSurface`
+- **Gọi bằng dòng lệnh:** `ClayooCreationFromSurface`, `ClayooFromSurface`, `ClayConvertSurface`
 - **Cách chạy:** từng bước trên dòng lệnh, kèm bảng BUILDERS; Enter để tạo, Esc để huỷ
 
 ## Cách dùng

@@ -7,7 +7,7 @@ $source = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $OutDir = [IO.Path]::GetFullPath($OutDir)
 . (Join-Path $PSScriptRoot 'msvc.ps1')
 Initialize-OM9Msvc
-if (-not $env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR = Join-Path ([IO.Path]::GetTempPath()) 'om9-target' }
+if (-not $env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR = Join-Path $source 'target' }
 $env:CARGO_TARGET_DIR = [IO.Path]::GetFullPath($env:CARGO_TARGET_DIR)
 $release = Join-Path $env:CARGO_TARGET_DIR 'release'
 # Native add-ons: cargo package, DLL name, add-on id, version (zip name) and the menu the
@@ -20,10 +20,10 @@ $native = @(
 Push-Location $source
 try {
     foreach ($a in $native) {
-        & cargo build --locked --release -p $a.crate --lib -j 2
+        & python tools/cargo_logged.py build --locked --release -p $a.crate --lib -j 2
         if ($LASTEXITCODE -ne 0) { throw "$($a.dir) add-on build failed" }
     }
-    & cargo build --locked --release -p om9-addons --features native --bin om9-addon -j 2
+    & python tools/cargo_logged.py build --locked --release -p om9-addons --features native --bin om9-addon -j 2
     if ($LASTEXITCODE -ne 0) { throw 'om9-addon packaging tool build failed' }
 } finally { Pop-Location }
 

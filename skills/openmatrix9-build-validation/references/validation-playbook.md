@@ -4,7 +4,7 @@
 
 ## Standalone
 
-1. Chạy Cargo từ thư mục gốc chứa `Cargo.toml`. Trên máy này đặt `$env:CARGO_TARGET_DIR = 'L:\om9-target'`, tái dùng target hiện có và dùng `-j 2` khi build hoặc test. Ví dụ, khi sửa `om9-core`, chạy `rtk cargo test -j 2 -p om9-core` hoặc chọn test đích trong crate đó. `rust/Cargo.toml` thuộc phần legacy.
+1. Chạy Cargo từ thư mục gốc chứa `Cargo.toml`. Dùng `target/` trong checkout và lưu log vào `build/logs/`, tái dùng target hiện có và dùng `-j 2` khi build hoặc test. Ví dụ, khi sửa `om9-core`, chạy `rtk cargo test -j 2 -p om9-core` hoặc chọn test đích trong crate đó. `rust/Cargo.toml` thuộc phần legacy.
 2. Native adapters cần compiler/toolchain/architecture/ABI matching, headers/exports/dependency closure/version/license manifest. Qym kernel build.rs full OCAF/XCAF/STEP links không là subset mặc định. Error/exception không qua ABI, handle ownership/lifetime/threads/cancel/budgets rõ.
 3. Actual OM9 executable/package không link/load/launch FreeCAD, SDK host hoặc Python workbench. Test standalone document/global atomic publication/old Redo/Undo/cold .om9/3DM và source-stale/permissions/failure/no partial writes theo feature.
 4. UI thực giữ Matrix9 như mô tả: menu/labels/options, CMD, panels, F6, Layers/Builder, bốn camera/view và Gumball. Nine visible recent commands theo contract v2; old menu capacity20 chỉ là legacy implementation. Screenshot/pointer/DPI/resize/focus/lifecycle, không mock canvases hoặc inferred parity.

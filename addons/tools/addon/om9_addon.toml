@@ -191,6 +191,7 @@ label = "Object Checker"
 handler = "om9_addon_session"
 interactive = true
 mesh_data = true
+brep_data = true
 aliases = ["ObjectChecker"]
 summary = "Kiểm tra vật: cạnh hở, không manifold, tam giác suy biến, thể tích, pháp tuyến."
 steps = ["Chọn vật.", "Enter để xem báo cáo."]
@@ -223,7 +224,7 @@ label = "Profile"
 handler = "om9_addon_session"
 interactive = true
 builder = true
-aliases = ["Profile"]
+aliases = ["Profile", "gvProfile"]
 summary = "Đặt profile thư viện (phẳng, D, comfort, knife, tròn) ở Top view."
 steps = ["Chọn kiểu, rộng, cao.", "Bấm vị trí."]
 

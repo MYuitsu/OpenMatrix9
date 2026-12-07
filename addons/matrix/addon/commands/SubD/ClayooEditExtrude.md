@@ -5,7 +5,7 @@
 - **Mã lệnh:** `ClayooEditExtrude`
 - **Vị trí:** menu Clayoo, ô số 7
 - **Icon:** `Resources/icons/subd-minimal/ClayooEditExtrude.svg`
-- **Gọi bằng dòng lệnh:** `ClayooEditExtrude`, `ClayooExtrude`, `tsExtrude`
+- **Gọi bằng dòng lệnh:** `ClayooEditExtrude`, `ClayooExtrude`, `tsExtrude`, `ClayExtrude`
 - **Cách chạy:** từng bước trên dòng lệnh; Enter để tạo, Esc để huỷ
 
 ## Cách dùng

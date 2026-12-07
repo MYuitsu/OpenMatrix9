@@ -96,6 +96,42 @@ pub(super) fn boolean_source_mesh(mesh: &Mesh, placement: &Transform, k: f64, to
     Ok(s::SelectedMesh { vertices, triangles })
 }
 
+fn weld_selected_mesh(mesh: &s::SelectedMesh, tol: f64) -> s::SelectedMesh {
+    let inv = 1.0 / tol.max(1e-9);
+    let mut map = std::collections::HashMap::<[i64; 3], u32>::new();
+    let mut vertices = Vec::with_capacity(mesh.vertices.len());
+    let remap: Vec<u32> = mesh
+        .vertices
+        .iter()
+        .map(|&p| {
+            let key = [
+                (p[0] * inv).round() as i64,
+                (p[1] * inv).round() as i64,
+                (p[2] * inv).round() as i64,
+            ];
+            *map.entry(key).or_insert_with(|| {
+                vertices.push(p);
+                (vertices.len() - 1) as u32
+            })
+        })
+        .collect();
+    let mut triangles = Vec::with_capacity(mesh.triangles.len());
+    for t in &mesh.triangles {
+        let tri = [
+            remap[t[0] as usize],
+            remap[t[1] as usize],
+            remap[t[2] as usize],
+        ];
+        if tri[0] != tri[1] && tri[1] != tri[2] && tri[0] != tri[2] {
+            triangles.push(tri);
+        }
+    }
+    s::SelectedMesh {
+        vertices,
+        triangles,
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct AddonSession {
     extract_edges: Option<std::sync::Arc<super::tspline_edges::ExtractEdges>>,
@@ -1204,107 +1240,355 @@ impl Controller {
         Ok(all)
     }
 
+    fn command_uses_ring_rail(code: &str) -> bool {
+        matches!(
+            code,
+            "BuilderEternity"
+                | "BuilderSignet"
+                | "ClayooCreationSignetRing"
+                | "ClayooCreationRing"
+                | "BuilderRaised"
+                | "Builder_Rope"
+                | "BuilderOutsideRingRail"
+                | "BuilderCustomRail"
+                | "BuilderCustomRailAdvanced"
+                | "BuilderProfilePlacer"
+                | "BuilderPullToRail"
+        )
+    }
+
+    fn ring_rail_tier(&self, entity: &Entity, k: f64) -> Option<u8> {
+        let Geometry::Curve(curve) = &entity.geometry else {
+            return None;
+        };
+        if entity.extensions.keys().any(|key| key.contains("ring_rail")) {
+            return Some(0);
+        }
+        let lower = entity.label.to_ascii_lowercase();
+        if lower.contains("ring rail") || lower.contains("finger rail") || lower.contains("ring_rail")
+        {
+            return Some(1);
+        }
+        if let Curve::Circle {
+            center,
+            x,
+            y,
+            radius,
+            ..
+        } = curve
+        {
+            let m = entity.placement.0;
+            let rot = |d: Point3| -> s::Vec3 {
+                std::array::from_fn(|i| (0..3).map(|j| m[i][j] * d[j]).sum())
+            };
+            let c_w = entity.placement.point(*center).ok().map(|p| mm(p, k))?;
+            let sc = s::norm(rot([1.0, 0.0, 0.0]));
+            let r_mm = *radius * sc * k;
+            let n = s::unit(s::cross(s::unit(rot(*x)), s::unit(rot(*y))));
+            let origin_dist = (c_w[0] * c_w[0] + c_w[1] * c_w[1] + c_w[2] * c_w[2]).sqrt();
+            if origin_dist <= 0.5 && (4.0..=30.0).contains(&r_mm) && n[1].abs() >= 0.99 {
+                return Some(2);
+            }
+        }
+        None
+    }
+
+    fn document_ring_rail_id(&self, k: f64) -> Option<om9_core::identity::ObjectId> {
+        self.document()
+            .entities
+            .iter()
+            .filter_map(|(id, entity)| self.ring_rail_tier(entity, k).map(|tier| (tier, *id)))
+            .min_by_key(|(tier, id)| (*tier, *id))
+            .map(|(_, id)| id)
+    }
+
+    fn selected_from_curve_entity(
+        &self,
+        id: om9_core::identity::ObjectId,
+        entity: &Entity,
+        k: f64,
+    ) -> Result<Option<Selected>> {
+        let Geometry::Curve(curve) = &entity.geometry else {
+            return Ok(None);
+        };
+        let limits = *self.coordinator.limits();
+        let samples = om9_core::surface_kernel::sample_curve(curve, 128, &limits)?;
+        let mut points = Vec::with_capacity(samples.len());
+        let mut bbox = [[f64::INFINITY; 3], [f64::NEG_INFINITY; 3]];
+        for q in samples {
+            let w = mm(entity.placement.point(q)?, k);
+            for axis in 0..3 {
+                bbox[0][axis] = bbox[0][axis].min(w[axis]);
+                bbox[1][axis] = bbox[1][axis].max(w[axis]);
+            }
+            points.push(w);
+        }
+        let mut closed = false;
+        if points.len() > 2 && s::dist(points[0], points[points.len() - 1]) <= 1e-6 {
+            closed = true;
+            points.pop();
+        } else if matches!(curve, Curve::Circle { .. }) {
+            closed = true;
+        }
+        Ok(Some(Selected {
+            id: id.to_string(),
+            kind: "curve".into(),
+            name: entity.label.clone(),
+            bbox,
+            points,
+            closed,
+            gem: None,
+            mesh: None,
+            exact: exact_in_world(&entity.geometry, &entity.placement, k),
+            sub: Vec::new(),
+        }))
+    }
+
     /// The selection as add-ons see it (world millimetres).
     fn session_selection(&self, k: f64, session: &AddonSession) -> Result<Vec<Selected>> {
         use om9_scene::scene::RenderBuffers;
         let boolean_source = session.code == "BuilderBooleanBuilder";
+        let object_checker = session.code == "BuilderObjectChecker";
         let (mesh_data, brep_data) = (session.mesh_data, session.brep_data);
         let mut out: Vec<Selected> = Vec::new();
         let mut triangles_sent = 0usize;
-        // Nothing picked: nothing to walk (the scene can hold a whole large file).
-        if self.selection.is_empty() {
+        let auto_rail = (Self::command_uses_ring_rail(&session.code)
+            && !self.selection.iter().any(|id| {
+                self.document()
+                    .entities
+                    .get(id)
+                    .is_some_and(|e| self.ring_rail_tier(e, k).is_some())
+            }))
+        .then(|| self.document_ring_rail_id(k))
+        .flatten();
+        // Nothing picked (and no auto-supplied Ring Rail): nothing to walk.
+        if self.selection.is_empty() && auto_rail.is_none() {
             return Ok(out);
         }
-        let Some(scene) = self.scene.as_ref() else {
-            return Ok(out);
-        };
         let mut index = std::collections::BTreeMap::new();
-        for object in self.selected_scene_objects(scene) {
-            if out.len() >= MAX_SELECTION {
-                continue;
-            }
-            let Some(entity) = self.document().entities.get(&object.root) else {
-                continue;
-            };
-            let slot = *index.entry(object.root).or_insert_with(|| {
-                let kind = match &entity.geometry {
-                    Geometry::Curve(_) => "curve",
-                    Geometry::Mesh(_) => "mesh",
-                    Geometry::Point(_) => "point",
-                    Geometry::Brep(_) => "brep",
-                    Geometry::Surface(_) => "surface",
-                    _ => "other",
+        if let Some(scene) = self.scene.as_ref()
+            && !self.selection.is_empty()
+        {
+            for object in self.selected_scene_objects(scene) {
+                if out.len() >= MAX_SELECTION {
+                    continue;
+                }
+                let Some(entity) = self.document().entities.get(&object.root) else {
+                    continue;
                 };
-                let gem = entity
-                    .extension(GEM_EXTENSION_SLOT)
-                    .and_then(|x| serde_json::from_str::<Value>(&x.payload).ok())
-                    .map(|g| gem_in_world(g, &entity.placement, k));
-                out.push(Selected {
-                    id: object.root.to_string(),
-                    kind: kind.into(),
-                    name: entity.label.clone(),
-                    bbox: [[f64::INFINITY; 3], [f64::NEG_INFINITY; 3]],
-                    points: Vec::new(),
-                    closed: false,
-                    gem,
-                    mesh: None,
-                    exact: if brep_data {
-                        trimmed_in_world(entity, k).or_else(|| exact_in_world(&entity.geometry, &entity.placement, k))
+                let slot = *index.entry(object.root).or_insert_with(|| {
+                    let kind = match &entity.geometry {
+                        Geometry::Curve(_) => "curve",
+                        Geometry::Mesh(_) => "mesh",
+                        Geometry::Point(_) => "point",
+                        Geometry::Brep(_) => "brep",
+                        Geometry::Surface(_) => "surface",
+                        _ => "other",
+                    };
+                    let gem = entity
+                        .extension(GEM_EXTENSION_SLOT)
+                        .and_then(|x| serde_json::from_str::<Value>(&x.payload).ok())
+                        .map(|g| gem_in_world(g, &entity.placement, k));
+                    let mut exact = if brep_data {
+                        trimmed_in_world(entity, k)
+                            .or_else(|| exact_in_world(&entity.geometry, &entity.placement, k))
                     } else {
                         exact_in_world(&entity.geometry, &entity.placement, k)
-                    },
-                    sub: if brep_data {
-                        let picks: Vec<&om9_scene::scene::Subelement> = self
-                            .subselection()
-                            .iter()
-                            .filter(|r| r.root == object.root)
-                            .map(|r| &r.subset)
-                            .collect();
-                        sub_picks(entity, &picks, k)
-                    } else {
-                        Vec::new()
-                    },
+                    };
+                    #[cfg(feature = "occt-brep")]
+                    if object_checker
+                        && exact.is_none()
+                        && let Geometry::Brep(brep) = &entity.geometry
+                    {
+                        let limits = om9_core::budget::Limits::default();
+                        if let Ok(m) = om9_kernel::creation::measure(brep, &limits) {
+                            exact = Some(Geo::Brep {
+                                faces: Vec::new(),
+                                solid: m.solids >= 1 && m.closed,
+                                display: None,
+                            });
+                        }
+                    }
+                    out.push(Selected {
+                        id: object.root.to_string(),
+                        kind: kind.into(),
+                        name: entity.label.clone(),
+                        bbox: [[f64::INFINITY; 3], [f64::NEG_INFINITY; 3]],
+                        points: Vec::new(),
+                        closed: false,
+                        gem,
+                        mesh: None,
+                        exact,
+                        sub: if brep_data {
+                            let picks: Vec<&om9_scene::scene::Subelement> = self
+                                .subselection()
+                                .iter()
+                                .filter(|r| r.root == object.root)
+                                .map(|r| &r.subset)
+                                .collect();
+                            sub_picks(entity, &picks, k)
+                        } else {
+                            Vec::new()
+                        },
+                    });
+                    out.len() - 1
                 });
-                out.len() - 1
-            });
-            let Ok(t) = object.display_transform() else {
-                continue;
-            };
-            let (points, is_curve) = match object.buffers.as_ref() {
-                RenderBuffers::Curve { points, .. } => (points, true),
-                RenderBuffers::Points { points, .. } => (points, false),
-                RenderBuffers::Mesh { vertices, .. } => (vertices, false),
-            };
-            let sel = &mut out[slot];
-            if mesh_data && !boolean_source
-                && let RenderBuffers::Mesh { triangles, .. } = object.buffers.as_ref()
-                && triangles_sent + triangles.len() <= MAX_SELECTION_TRIANGLES
-            {
-                triangles_sent += triangles.len();
-                let mesh = sel.mesh.get_or_insert_with(Default::default);
-                let base = mesh.vertices.len() as u32;
-                mesh.vertices.extend(
-                    points
-                        .iter()
-                        .map(|p| t.point(*p).map(|w| mm(w, k)).unwrap_or(mm(*p, k))),
-                );
-                mesh.triangles.extend(
-                    triangles
-                        .iter()
-                        .map(|(tri, _)| [tri[0] + base, tri[1] + base, tri[2] + base]),
-                );
-            }
-            for p in points {
-                let Ok(w) = t.point(*p) else { continue };
-                let w = mm(w, k);
-                for i in 0..3 {
-                    sel.bbox[0][i] = sel.bbox[0][i].min(w[i]);
-                    sel.bbox[1][i] = sel.bbox[1][i].max(w[i]);
+                let Ok(t) = object.display_transform() else {
+                    continue;
+                };
+                let (points, is_curve) = match object.buffers.as_ref() {
+                    RenderBuffers::Curve { points, .. } => (points, true),
+                    RenderBuffers::Points { points, .. } => (points, false),
+                    RenderBuffers::Mesh { vertices, .. } => (vertices, false),
+                };
+                let sel = &mut out[slot];
+                let use_raw_mesh_source =
+                    object_checker && matches!(&entity.geometry, Geometry::Mesh(_));
+                if mesh_data
+                    && !boolean_source
+                    && !use_raw_mesh_source
+                    && let RenderBuffers::Mesh { triangles, .. } = object.buffers.as_ref()
+                    && triangles_sent + triangles.len() <= MAX_SELECTION_TRIANGLES
+                {
+                    triangles_sent += triangles.len();
+                    let mesh = sel.mesh.get_or_insert_with(Default::default);
+                    let base = mesh.vertices.len() as u32;
+                    mesh.vertices.extend(
+                        points
+                            .iter()
+                            .map(|p| t.point(*p).map(|w| mm(w, k)).unwrap_or(mm(*p, k))),
+                    );
+                    mesh.triangles.extend(
+                        triangles
+                            .iter()
+                            .map(|(tri, _)| [tri[0] + base, tri[1] + base, tri[2] + base]),
+                    );
                 }
-                if is_curve && sel.points.len() < 4096 {
-                    sel.points.push(w);
+                for p in points {
+                    let Ok(w) = t.point(*p) else { continue };
+                    let w = mm(w, k);
+                    for i in 0..3 {
+                        sel.bbox[0][i] = sel.bbox[0][i].min(w[i]);
+                        sel.bbox[1][i] = sel.bbox[1][i].max(w[i]);
+                    }
+                    if is_curve && sel.points.len() < 4096 {
+                        sel.points.push(w);
+                    }
                 }
             }
+        } else {
+            // Headless / pre-scene fallback for tests or newly inserted curves without scene buffers.
+            for id in self.selected_ordered() {
+                if out.len() >= MAX_SELECTION {
+                    break;
+                }
+                let Some(entity) = self.document().entities.get(&id) else {
+                    continue;
+                };
+                if let Some(sel) = self.selected_from_curve_entity(id, entity, k)? {
+                    index.insert(id, out.len());
+                    out.push(sel);
+                } else if matches!(&entity.geometry, Geometry::Mesh(_))
+                    && (mesh_data || boolean_source || object_checker)
+                    && let Some((mesh, placement, _)) =
+                        boolean_mesh_source(self.document(), entity, self.coordinator.limits().max_depth)?
+                {
+                    let source = boolean_source_mesh(
+                        mesh,
+                        &placement,
+                        k,
+                        self.document().effective_tolerance()?.absolute_mm,
+                        None,
+                    )?;
+                    let mut bbox = [[f64::INFINITY; 3], [f64::NEG_INFINITY; 3]];
+                    for p in &source.vertices {
+                        for axis in 0..3 {
+                            bbox[0][axis] = bbox[0][axis].min(p[axis]);
+                            bbox[1][axis] = bbox[1][axis].max(p[axis]);
+                        }
+                    }
+                    index.insert(id, out.len());
+                    out.push(Selected {
+                        id: id.to_string(),
+                        kind: "mesh".into(),
+                        name: entity.label.clone(),
+                        bbox,
+                        points: Vec::new(),
+                        closed: false,
+                        gem: None,
+                        mesh: Some(source),
+                        exact: exact_in_world(&entity.geometry, &entity.placement, k),
+                        sub: Vec::new(),
+                    });
+                } else if matches!(&entity.geometry, Geometry::Brep(_)) {
+                    let mut exact = if brep_data {
+                        trimmed_in_world(entity, k)
+                            .or_else(|| exact_in_world(&entity.geometry, &entity.placement, k))
+                    } else {
+                        exact_in_world(&entity.geometry, &entity.placement, k)
+                    };
+                    #[cfg(feature = "occt-brep")]
+                    if object_checker
+                        && exact.is_none()
+                        && let Geometry::Brep(brep) = &entity.geometry
+                    {
+                        let limits = om9_core::budget::Limits::default();
+                        if let Ok(m) = om9_kernel::creation::measure(brep, &limits) {
+                            exact = Some(Geo::Brep {
+                                faces: Vec::new(),
+                                solid: m.solids >= 1 && m.closed,
+                                display: None,
+                            });
+                        }
+                    }
+                    index.insert(id, out.len());
+                    out.push(Selected {
+                        id: id.to_string(),
+                        kind: "brep".into(),
+                        name: entity.label.clone(),
+                        bbox: [[0.0; 3]; 2],
+                        points: Vec::new(),
+                        closed: false,
+                        gem: None,
+                        mesh: None,
+                        exact,
+                        sub: Vec::new(),
+                    });
+                }
+            }
+        }
+        if object_checker {
+            let tol = self.document().effective_tolerance()?.absolute_mm;
+            for (id, slot) in &index {
+                let Some(entity) = self.document().entities.get(id) else {
+                    continue;
+                };
+                match &entity.geometry {
+                    Geometry::Mesh(_) => {
+                        if let Some((mesh, placement, _)) = boolean_mesh_source(
+                            self.document(),
+                            entity,
+                            self.coordinator.limits().max_depth,
+                        )? {
+                            let source = boolean_source_mesh(mesh, &placement, k, tol, None)?;
+                            out[*slot].mesh = Some(source);
+                        }
+                    }
+                    Geometry::Brep(_) => {
+                        if let Some(m) = out[*slot].mesh.as_mut() {
+                            *m = weld_selected_mesh(m, 1e-5);
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
+        if let Some(rail_id) = auto_rail
+            && !index.contains_key(&rail_id)
+            && let Some(entity) = self.document().entities.get(&rail_id)
+            && let Some(sel) = self.selected_from_curve_entity(rail_id, entity, k)?
+        {
+            out.push(sel);
         }
         if session.uses_setting_gems() {
             for (id, slot) in &index {
@@ -2013,10 +2297,12 @@ impl Controller {
                     Some(v) => self.set_builder_text(&key, v)?,
                     None if steppable => self.step_builder_value(&key)?,
                     None => {
-                        return Err(Error::Io(format!(
-                            "{}: gõ {}=giá trị",
-                            b.label, spec.option
-                        )));
+                        let title = super::localize_command_title(&self.tr, &b.code, &b.label);
+                        return Err(Error::Io(if self.tr.lang() == om9_addons::i18n::Lang::Vi {
+                            format!("{title}: gõ {}=giá trị", spec.option)
+                        } else {
+                            format!("{title}: type {}=value", spec.option)
+                        }));
                     }
                 }
                 self.refresh_builder_preview();
@@ -2398,6 +2684,9 @@ impl Controller {
             if receipt.published {
                 self.sync_published(om9_core::changes::ChangeCause::Edit);
             }
+            if !created_ids.is_empty() {
+                self.last_addon_created.insert(code.to_owned(), created_ids);
+            }
             return Ok(count);
         }
         #[allow(unused_mut)]
@@ -2413,7 +2702,33 @@ impl Controller {
         if receipt.published {
             self.sync_published(om9_core::changes::ChangeCause::Edit);
         }
+        if !created_ids.is_empty() {
+            self.last_addon_created.insert(code.to_owned(), created_ids);
+        }
         Ok(count)
+    }
+
+    /// Re-selects the live objects most recently created by add-on command `code`.
+    pub fn select_last_addon_created(&mut self, code: &str) -> Result<usize> {
+        let Some(ids) = self.last_addon_created.get(code) else {
+            return Ok(0);
+        };
+        let live: Vec<_> = ids
+            .iter()
+            .copied()
+            .filter(|id| self.document().entities.contains_key(id))
+            .collect();
+        if live.is_empty() {
+            return Ok(0);
+        }
+        self.select_objects(&live)?;
+        Ok(live.len())
+    }
+
+    pub fn has_last_addon_created(&self, code: &str) -> bool {
+        self.last_addon_created
+            .get(code)
+            .is_some_and(|ids| ids.iter().any(|id| self.document().entities.contains_key(id)))
     }
 }
 

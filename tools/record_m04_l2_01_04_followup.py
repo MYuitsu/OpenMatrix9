@@ -28,7 +28,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "implementation" / "evidence" / "M04" / "OM9-L2-01-04-FOLLOWUP"
-TARGET_DIR = os.environ.get("CARGO_TARGET_DIR", r"L:\om9-target")
+TARGET_DIR = os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target"))
 KEY = "m04-l2-01-04-producers-sdk-followup-2026-10-27"
 
 
@@ -159,7 +159,7 @@ def main() -> int:
         "recorded_at_utc": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source_revision": revision.strip().splitlines()[0] if revision.strip() else "UNRESOLVED",
         "checkout_dirty": bool(status.strip()),
-        "target": "Standalone Rust OM9; Windows x64; CARGO_TARGET_DIR=L:/om9-target; -j 2",
+        "target": f"Standalone Rust OM9; Windows x64; CARGO_TARGET_DIR={TARGET_DIR}; -j 2",
         "scope": [
             "real ring rail/profile/sweep producer chain",
             "OCCT sweep backend and topology provider for PublishedSubshapes",
@@ -221,7 +221,7 @@ def main() -> int:
             "Builder UI (live handles, panels, command frame) belongs to OM9-L2-03-11 / OM9-L2-04-02; batch này chỉ mở service headless mà builder gọi.",
             "Chưa thêm mutation transaction cho history recipe: app owner quyết định cách journal recompute; app hiện replay qua Mutation::Geometry.",
             "External plugin mới được compile trong workspace; package .om9p + chạy app cần tools/validate_plugin_sdk.py với binary om9/om9-plugin đã build.",
-            "OCCT test cần DLL trong L:/om9-target/debug trên PATH; CI không đặt PATH sẽ không chạy được test này.",
+            f"OCCT test cần DLL trong {TARGET_DIR}/debug trên PATH; CI không đặt PATH sẽ không chạy được test này.",
         ],
         "manual_gate": "AUTO_ONLY: evidence tự động; không tuyên bố chữ ký người thật",
         "next_action": "Nối builder UI (L2-04-02) gọi ProducerRegistry/recompute_registered trong transaction, hoặc thêm Mutation cho history recipe.",

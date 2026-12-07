@@ -29,7 +29,7 @@ def sources() -> dict[str, str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--binary', type=Path, default=Path('L:/om9-target/debug/om9.exe'))
+    parser.add_argument('--binary', type=Path, default=Path(os.environ.get('CARGO_TARGET_DIR', ROOT / 'target')) / 'debug/om9.exe')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--zoom', type=float, default=1.0)
     parser.add_argument('--gpu', action='store_true', help=argparse.SUPPRESS)  # Historical CLI spelling; rendering is always GPU.
@@ -45,7 +45,9 @@ def main() -> None:
     env = {k: v for k, v in os.environ.items() if not k.startswith('OM9_')}
     env.update(OM9_UI_AUDIT_SELECTION='1', OM9_UI_AUDIT_ZOOM=str(args.zoom),
                OM9_STARTUP_DIALOG='0',
-               OM9_UI_AUDIT_WINDOW=f'{max(1600,round(1400*args.zoom))}x{max(1000,round(800*args.zoom))}', CARGO_TARGET_DIR='L:/om9-target',
+               OM9_UI_AUDIT_WINDOW=f'{max(1600,round(1400*args.zoom))}x{max(1000,round(800*args.zoom))}', OM9_UI_LAYOUT=str(output / 'profile/ui-layout.json'),
+               OM9_GUMBALL_SETTINGS=str(output / 'profile/gumball.json'), OM9_CONFIG_DIR=str(output / 'profile/addons'),
+               OM9_PROJECT_CATALOG=str(output / 'profile/project-catalog.json'),
                LOCALAPPDATA=str(output / 'profile'), APPDATA=str(output / 'profile'))
     if args.occurrences:
         env['OM9_UI_AUDIT_OCCURRENCES']='1'

@@ -5,7 +5,7 @@ Hộp SubD.
 - **Mã lệnh:** `ClayooPrimitivesBox`
 - **Vị trí:** menu Clayoo, ô số 21
 - **Icon:** `Resources/icons/subd-minimal/ClayooPrimitivesBox.svg`
-- **Gọi bằng dòng lệnh:** `ClayooPrimitivesBox`, `ClayooBox`, `tsBox`
+- **Gọi bằng dòng lệnh:** `ClayooPrimitivesBox`, `ClayooBox`, `tsBox`, `ClayBox`
 - **Cách chạy:** từng bước trên dòng lệnh, kèm bảng BUILDERS; Enter để tạo, Esc để huỷ
 
 ## Cách dùng

@@ -33,6 +33,13 @@ phải Matrix gốc đã chứng minh; gate M06-UI vẫn mở nên dashboard gi�
 - Editor sửa **một** prong từ payload và từ chối `invalid prong overlap` nếu người dùng kéo nó lên
   prong khác; layout tự động thì hợp lưu như trên.
 
+## Prong on Surface và Bead on Surface
+
+- Chỉ nhận điểm bấm trên phần còn lại của mặt sau trim, tại vị trí hiện tại của mặt trong mô hình. Bấm ngoài biên ngoài hoặc trong lỗ là bấm trượt. Xóa preview tại con trỏ và giữ nguyên danh sách điểm đã đặt.
+- Nếu chưa có điểm đặt hợp lệ, nhấn Enter sau khi bấm trượt phải giữ nguyên tài liệu và cho phép bấm lại. Nếu đã có điểm hợp lệ rồi mới bấm trượt, Enter chỉ tạo chấu hoặc bi ở các điểm hợp lệ đã đặt.
+
+Người dùng duyệt ngày 2026-12-02. Ca kiểm `prong_and_bead_reject_the_hole_of_a_translated_trimmed_nurbs_face` trong `crates/om9-app/tests/settings_pointer/handles.rs` chạy cùng chuỗi thao tác cho cả hai lệnh.
+
 ## Metal Piece
 
 - 6 mode open + 3 mode closed như sheet; `Outside`/`Top`/`Round Corners`/`Pinched Ends` xuất hai

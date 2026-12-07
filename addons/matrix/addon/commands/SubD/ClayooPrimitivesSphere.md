@@ -5,7 +5,7 @@ Cầu SubD.
 - **Mã lệnh:** `ClayooPrimitivesSphere`
 - **Vị trí:** menu Clayoo, ô số 22
 - **Icon:** `Resources/icons/subd-minimal/ClayooPrimitivesSphere.svg`
-- **Gọi bằng dòng lệnh:** `ClayooPrimitivesSphere`, `ClayooSphere`, `tsSphere`
+- **Gọi bằng dòng lệnh:** `ClayooPrimitivesSphere`, `ClayooSphere`, `tsSphere`, `ClaySphere`
 - **Cách chạy:** từng bước trên dòng lệnh, kèm bảng BUILDERS; Enter để tạo, Esc để huỷ
 
 ## Cách dùng

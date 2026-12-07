@@ -5,7 +5,7 @@ Nón SubD.
 - **Mã lệnh:** `ClayooPrimitivesCone`
 - **Vị trí:** menu Clayoo, ô số 24
 - **Icon:** `Resources/icons/subd-minimal/ClayooPrimitivesCone.svg`
-- **Gọi bằng dòng lệnh:** `ClayooPrimitivesCone`, `ClayooCone`, `tsCone`
+- **Gọi bằng dòng lệnh:** `ClayooPrimitivesCone`, `ClayooCone`, `tsCone`, `ClayCone`
 - **Cách chạy:** từng bước trên dòng lệnh, kèm bảng BUILDERS; Enter để tạo, Esc để huỷ
 
 ## Cách dùng

@@ -15,7 +15,8 @@ use om9_scene::workspace::DisplayMode;
 
 type HiddenSources = Option<[om9_core::identity::ObjectId; 2]>;
 
-fn temporary_boolean(controller: &crate::session::Controller) -> Option<(&om9_scene::scene::SceneBuffers, &[om9_core::identity::SourceStamp], uuid::Uuid)> {
+fn temporary_mesh(controller: &crate::session::Controller) -> Option<(&om9_scene::scene::SceneBuffers, &[om9_core::identity::SourceStamp], uuid::Uuid)> {
+    if let Some(mesh) = controller.sculpt_buffers() { return Some(mesh); }
     #[cfg(feature = "occt-brep")]
     { controller.boolean_mesh_preview() }
     #[cfg(not(feature = "occt-brep"))]
@@ -37,6 +38,7 @@ struct PresentationScene {
     objects: Vec<PresentationObject>,
 }
 struct PresentationObject {
+    sculpt_surface: bool,
     source: om9_core::identity::SourceStamp,
     leaf_generation: u64,
     leaf_geometry_revision: u64,
@@ -98,7 +100,7 @@ fn presentation_snapshot(
         .is_some_and(|document| std::sync::Arc::ptr_eq(document, &scene.document)) {
         return Err(om9_core::Error::Stale("viewport scene document"));
     }
-    let temporary = temporary_boolean(controller);
+    let temporary = temporary_mesh(controller);
     let key = (scene.document.id, std::sync::Arc::as_ptr(&scene.document) as usize, scene.epoch, hidden,
         scene.publication_id(), temporary.map(|p|p.2), controller.gem_springs_visibility_id());
     let mut cached = cache.lock().unwrap_or_else(|e| e.into_inner());
@@ -147,7 +149,7 @@ fn presentation_snapshot(
         let round_topology_edges = if profile == Some(crate::session::gem::GemWireStyle::Round) {
             Some(object.pick_brep_display(leaf)?.map_or(usize::MAX, |d| d.segments.len()))
         } else { None };
-        objects.push(PresentationObject { source: object.source, leaf_generation: object.leaf_generation,
+        objects.push(PresentationObject { sculpt_surface: false, source: object.source, leaf_generation: object.leaf_generation,
             leaf_geometry_revision: object.leaf_geometry_revision, root: object.root, leaf: object.leaf, transform: object.transform,
             color: object.color, gem_wire_color, round_topology_edges,
             procedural_cut: match profile { Some(crate::session::gem::GemWireStyle::Procedural(cut)) => Some(cut), _ => None },
@@ -155,9 +157,10 @@ fn presentation_snapshot(
     }
     if let Some((buffers, stamps, _)) = temporary {
         let root = stamps[0].object;
-        objects.push(PresentationObject { source: stamps[0], leaf_generation: 0, leaf_geometry_revision: 0,
+        let color = controller.sculpt_buffers().and_then(|_| scene.objects.iter().find(|o|o.root==root)).map_or([40, 200, 150, 255],|o|o.color);
+        objects.push(PresentationObject { sculpt_surface: controller.sculpt_buffers().is_some(), source: stamps[0], leaf_generation: 0, leaf_geometry_revision: 0,
             root, leaf: root, transform: om9_core::geometry::Transform::identity(),
-            color: [40, 200, 150, 255], gem_wire_color: None, round_topology_edges: None, procedural_cut: None, visible: true, buffers: buffers.clone() });
+            color, gem_wire_color: None, round_topology_edges: None, procedural_cut: None, visible: true, buffers: buffers.clone() });
     }
     let scene = PresentationScene { document: scene.document.id, epoch: scene.epoch,
         publication: scene.publication_id(), objects };
@@ -313,6 +316,7 @@ pub struct ViewportDiagnostics {
     pub tracked_overlay_bytes: Option<u64>,
 }
 struct PendingPublication {
+    sculpt_surface: Option<uuid::Uuid>,
     key: RefinementKey,
     done: std::sync::Arc<std::sync::atomic::AtomicBool>,
     submitted: bool,
@@ -1322,6 +1326,8 @@ fn prepare_task<T: PreparedGpuBuffers + Send + 'static>(
 /// renderable format, and it is what keeps the one-pixel grid from turning into a staircase: a diagonal
 /// segment now covers part of a pixel and resolves to a grey level instead of a hard step.
 pub struct GpuScene {
+    sculpt_patch: Option<(uuid::Uuid, u64)>,
+    sculpt_topology: Option<(uuid::Uuid, u64)>,
     batch: om9_render::scene::SceneBatch,
     mesh_objects: std::sync::Arc<Vec<(om9_core::identity::ObjectId, usize)>>,
     epoch: u64,
@@ -1988,7 +1994,7 @@ impl GpuViewport {
             }
         }
         let mut local_meshes: std::collections::BTreeMap<
-            (om9_core::identity::ObjectId, Option<usize>),
+            (om9_core::identity::ObjectId, Option<usize>, bool),
             LocalDisplayMesh,
         > = std::collections::BTreeMap::new();
         if let Some(scene) = scene {
@@ -2014,23 +2020,25 @@ impl GpuViewport {
                         manual_lod,
                         lod_targets.get(&object.leaf).copied(),
                     );
+                    let key = (object.leaf, target, object.sculpt_surface);
                     let local = local_meshes
-                        .entry((object.leaf, target))
+                        .entry(key)
                         .or_insert_with(|| {
-                            std::sync::Arc::new(local_display_mesh(vertices, triangles, target, object.procedural_cut))
+                            std::sync::Arc::new(if object.sculpt_surface {
+                                sculpt_display_mesh(vertices, triangles)
+                            } else { local_display_mesh(vertices, triangles, target, object.procedural_cut) })
                         })
                         .clone();
                     if local.positions.is_empty() || local.indices.is_empty() {
                         continue;
                     }
                     let model = preview_model(&object.transform);
-                    let key = (object.leaf, target);
                     let index = if let Some(&source) = geometry_instances.get(&key) {
                         batch
                             .add_instance(source, model, colour)
                             .expect("registered geometry")
                     } else {
-                        let index = batch.add_mesh(&local, model, colour);
+                        let index = if object.sculpt_surface {batch.add_sculpt_mesh(&local,model,colour)} else {batch.add_mesh(&local,model,colour)};
                         geometry_instances.insert(key, index);
                         index
                     };
@@ -2043,6 +2051,8 @@ impl GpuViewport {
             }
         }
         *slot = Some(GpuScene {
+            sculpt_patch: None,
+            sculpt_topology: None,
             batch,
             mesh_objects: std::sync::Arc::new(mesh_objects),
             epoch,
@@ -2176,6 +2186,10 @@ impl GpuViewport {
     pub(crate) fn displayed_key(&self) -> Option<RefinementKey> {
         self.published_id.and(self.displayed_key)
     }
+    #[cfg(feature="test-fixtures")]
+    pub(crate) fn displayed_preview(&self) -> Option<u64> {
+        self.displayed_key().map(|k|k.preview)
+    }
     pub(crate) fn displayed_mode(&self) -> Option<DisplayMode> {
         self.displayed_key().map(|key| key.mode)
     }
@@ -2256,7 +2270,7 @@ impl GpuViewport {
                 && cohort.snapshot.scene.publication == scene.publication_id();
             let still_presenting = !pool.clients.keys().all(|id|cohort.published.contains(id));
             if same_options && (same_scene || (still_presenting && hidden.is_none()
-                && temporary_boolean(controller).is_none() && cohort.extends(scene))) {
+                && temporary_mesh(controller).is_none() && cohort.extends(scene))) {
                 return Ok(cohort.snapshot.clone());
             }
         }
@@ -2722,7 +2736,7 @@ impl GpuViewport {
         if document {
             let Some(scene) = scene else { return self.paint_published(ui,rect); };
             let requested_snapshot_key = (scene.document.id,std::sync::Arc::as_ptr(&scene.document) as usize,
-                scene.epoch,hidden_sources,scene.publication_id(),temporary_boolean(controller).map(|p|p.2),
+                scene.epoch,hidden_sources,scene.publication_id(),temporary_mesh(controller).map(|p|p.2),
                 controller.gem_springs_visibility_id());
             if self.snapshot_retry.is_some_and(|(key,deadline)|key==requested_snapshot_key && std::time::Instant::now()<deadline) {
                 ui.ctx().request_repaint_after(std::time::Duration::from_millis(33));
@@ -2788,7 +2802,11 @@ impl GpuViewport {
             }
             if let Some(pending) = self.pending_publication.take()
                 && key.is_some_and(|current| {
-                    if self.request.moving { pending.key.same_content(current) }
+                    if pending.sculpt_surface.is_some() && pending.sculpt_surface==snapshot.key.5
+                        && (controller.sculpt_patch(snapshot.key.5).is_some() || controller.sculpt_replacement(snapshot.key.5).is_some())
+                        && pending.camera==*document_camera
+                        && (RefinementKey { preview: current.preview, ..pending.key }).same_input_basis(current) { true }
+                    else if self.request.moving { pending.key.same_content(current) }
                     else { (pending.key == current || (!render_current && pending.key.same_content(current))) && pending.camera == *document_camera }
                 }) {
                 if pending.done.load(std::sync::atomic::Ordering::Acquire) {
@@ -2797,7 +2815,8 @@ impl GpuViewport {
                     self.displayed_camera = Some(pending.camera);
                     self.displayed_scene = Some((pending.key.document, pending.key.scene));
                     self.displayed_key = Some(pending.key);
-                    self.rendered_final = !self.request.moving && render_current;
+                    self.rendered_final = !self.request.moving && render_current && pending.key.preview==preview_revision;
+                    if pending.key.preview!=preview_revision {ui.ctx().request_repaint();}
                     self.published_frame = Some(pending.frame_id);
                     self.published_stats = self.render_stats;
                     if let Some(cohort)=self.pool.lock().unwrap_or_else(|e|e.into_inner()).cohort.as_mut()
@@ -2868,6 +2887,7 @@ impl GpuViewport {
                 // still wait for its GPU queue tail before certifying the new generation.
                 if let (Some(key), Some(colour)) = (key, self.colour.clone()) {
                     self.pending_publication = Some(PendingPublication {
+                        sculpt_surface: controller.sculpt_buffers().and(snapshot.key.5),
                         key,
                         done: Default::default(),
                         submitted: false,
@@ -2911,6 +2931,21 @@ impl GpuViewport {
                 let Some(gpu) = slot.as_mut() else {
                     return false;
                 };
+                if let Some(id)=snapshot.key.5
+                    && let Some((root,version,buffers))=controller.sculpt_replacement(Some(id))
+                    && gpu.sculpt_topology!=Some((id,version))
+                    && let Some(&(_,index))=gpu.mesh_objects.iter().find(|(object,_)|*object==root)
+                    && let om9_scene::scene::RenderBuffers::Mesh{vertices,triangles,..}=buffers.as_ref() {
+                    if !gpu.batch.replace_sculpt_mesh(index,&sculpt_display_mesh(vertices,triangles)) {return false;}
+                    gpu.sculpt_topology=Some((id,version));
+                }
+                if let Some(id) = snapshot.key.5
+                    && gpu.sculpt_patch != Some((id,preview_revision))
+                    && let Some((root, patch)) = controller.sculpt_patch(Some(id))
+                    && let Some(&(_, index)) = gpu.mesh_objects.iter().find(|(object,_)| *object==root) {
+                    gpu.batch.update_sculpt_surface(index, patch);
+                    gpu.sculpt_patch = Some((id, preview_revision));
+                }
                 let delta = Some(scene)
                     .and_then(|s| {
                         s.objects
@@ -3121,12 +3156,31 @@ impl GpuViewport {
                 self.last_preview = Some(preview_revision);
                 self.last_hidden_sources = Some(hidden_sources);
                 drop(slot);
+                drop(world);
                 self.frame_submission = Some(FrameSubmission {
                     done: Default::default(),
                     submitted: false,
                 });
                 if let (Some(key), Some(colour)) = (key, self.colour.clone()) {
+                    // The window encoder is submitted before egui samples this texture.
+                    // An active stroke owns its surface and input basis through release.
+                    // Present this dab in the same egui pass while retaining its GPU
+                    // resources until the normal queue-completion callback fires.
+                    let active=controller.sculpt_patch(snapshot.key.5).is_some() || controller.sculpt_replacement(snapshot.key.5).is_some();
+                    if active && render_current && submit_window(&self.pool,state) {
+                        self.window_submitted(&state.queue);
+                        self.publish_colour(state,texture_id,colour);
+                        self.displayed_key=Some(key);
+                        self.displayed_scene=Some((key.document,key.scene));
+                        self.displayed_camera=Some(document_camera.clone());
+                        self.published_frame=Some(self.request.frame_id);
+                        self.published_stats=self.render_stats;
+                        self.preparing=false;
+                        self.rendered_final=true;
+                        return self.paint_published(ui,rect);
+                    }
                     self.pending_publication = Some(PendingPublication {
+                        sculpt_surface: controller.sculpt_buffers().and(snapshot.key.5),
                         key,
                         done: Default::default(),
                         submitted: false,
@@ -3260,6 +3314,26 @@ fn display_lod_target(
 type LocalDisplayMesh = std::sync::Arc<om9_render::MeshData>;
 
 /// Local display positions and indices for one source mesh, optionally decimated once by `OM9_VIEWPORT_LOD`.
+/// A sculpt surface keeps source vertex indices so a one-ring patch can update
+/// both position and shading in the existing GPU allocation.
+fn sculpt_display_mesh(vertices: &[[f64;3]], triangles: &[([u32;3],u32)]) -> MeshData {
+    use om9_core::sculpt_levels::{add, cross, dot, sub};
+    let mut normals = vec![[0.;3];vertices.len()];
+    let mut indices = Vec::with_capacity(3*triangles.len());
+    for &(ids,_) in triangles {
+        let [a,b,c] = ids.map(|i|vertices[i as usize]);
+        let n = cross(sub(b,a),sub(c,a));
+        for i in ids { normals[i as usize] = add(normals[i as usize],n); }
+        indices.extend(ids);
+    }
+    let mut mesh = MeshData::new(vertices.iter().map(|p|p.map(|x|x as f32)).collect(),indices);
+    mesh.normals = normals.into_iter().map(|n| {
+        let length=dot(n,n).sqrt();
+        if length>1e-15 {n.map(|v|(v/length) as f32)} else {[0.;3]}
+    }).collect();
+    mesh
+}
+
 fn local_display_mesh(
     vertices: &[[f64; 3]],
     triangles: &[([u32; 3], u32)],
@@ -3747,6 +3821,8 @@ impl GpuScene {
         Box::new(move || Self {
             batch: batch(),
             ghost: ghost.map(|task| task()),
+            sculpt_patch: None,
+            sculpt_topology: None,
             mesh_objects,
             epoch,
             scene_publication,

@@ -5,7 +5,7 @@ Quét SubD theo một ray.
 - **Mã lệnh:** `ClayooCreationSweep1Rail`
 - **Vị trí:** menu Clayoo, ô số 27
 - **Icon:** `Resources/icons/subd-minimal/ClayooCreationSweep1Rail.svg`
-- **Gọi bằng dòng lệnh:** `ClayooCreationSweep1Rail`, `ClayooSweep1`
+- **Gọi bằng dòng lệnh:** `ClayooCreationSweep1Rail`, `ClayooSweep1`, `ClaySweep1`
 - **Cách chạy:** từng bước trên dòng lệnh, kèm bảng BUILDERS; Enter để tạo, Esc để huỷ
 
 ## Cách dùng

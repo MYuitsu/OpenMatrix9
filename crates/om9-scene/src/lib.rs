@@ -9,6 +9,7 @@ pub mod gumball_view;
 pub mod osnap;
 mod picking;
 pub mod scene;
+pub mod sculpt;
 pub mod selection;
 pub mod workspace;
 

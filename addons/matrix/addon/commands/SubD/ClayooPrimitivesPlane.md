@@ -5,7 +5,7 @@ Mặt phẳng SubD.
 - **Mã lệnh:** `ClayooPrimitivesPlane`
 - **Vị trí:** menu Clayoo, ô số 26
 - **Icon:** `Resources/icons/subd-minimal/ClayooPrimitivesPlane.svg`
-- **Gọi bằng dòng lệnh:** `ClayooPrimitivesPlane`, `ClayooPlane`, `tsPlane`
+- **Gọi bằng dòng lệnh:** `ClayooPrimitivesPlane`, `ClayooPlane`, `tsPlane`, `ClayPlane`
 - **Cách chạy:** từng bước trên dòng lệnh, kèm bảng BUILDERS; Enter để tạo, Esc để huỷ
 
 ## Cách dùng

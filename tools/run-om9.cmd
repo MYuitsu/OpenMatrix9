@@ -21,13 +21,13 @@ if not exist "%SDK%\bin\TKernel.dll" (
 )
 
 set "PATH=%SDK%\bin;%TBB%\bin;%JEMALLOC%\bin;%PATH%"
-if not defined CARGO_TARGET_DIR set "CARGO_TARGET_DIR=L:\om9-target"
+if not defined CARGO_TARGET_DIR set "CARGO_TARGET_DIR=%CD%\target"
 
 if not exist "%CARGO_TARGET_DIR%\release\om9.exe" (
     echo [om9] %CARGO_TARGET_DIR%\release\om9.exe not found.
-    echo [om9] build it first:  cargo build --release -p om9-app -j 2
+    echo [om9] build it first:  python tools\cargo_logged.py build --release -p om9-app -j 2
     exit /b 1
 )
 
 "%CARGO_TARGET_DIR%\release\om9.exe" %*
-endlocal
+exit /b %errorlevel%

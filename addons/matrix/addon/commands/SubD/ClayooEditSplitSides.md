@@ -5,7 +5,7 @@ Chèn vòng cạnh mới qua vòng mặt tại cạnh bấm.
 - **Mã lệnh:** `ClayooEditSplitSides`
 - **Vị trí:** menu Clayoo, ô số 3
 - **Icon:** `Resources/icons/subd-minimal/ClayooEditSplitSides.svg`
-- **Gọi bằng dòng lệnh:** `ClayooEditSplitSides`, `ClayooSplitSides`, `InsertEdge`
+- **Gọi bằng dòng lệnh:** `ClayooEditSplitSides`, `ClayooSplitSides`, `InsertEdge`, `ClaySplitSides`
 - **Cách chạy:** từng bước trên dòng lệnh; Enter để tạo, Esc để huỷ
 
 ## Cách dùng

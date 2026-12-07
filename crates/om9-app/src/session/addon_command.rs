@@ -22,7 +22,7 @@ use std::collections::BTreeMap;
 /// power-of-two segment counts; the tangent error at this density is far below 0.01°.
 pub const CURVE_SAMPLES: usize = 1025;
 
-fn join_history_unavailable(name: &str) -> bool {
+fn is_join_history(name: &str) -> bool {
     ["gvJoinHistory", "JoinHistory", "OM9-TOOLS-017"]
         .iter()
         .any(|candidate| name.trim().eq_ignore_ascii_case(candidate))
@@ -104,7 +104,11 @@ impl Controller {
     }
     /// The catalog code an add-on provides for a typed name, feature id or code.
     pub fn addon_code(&self, name: &str) -> Option<String> {
-        let key = name.trim().to_ascii_lowercase();
+        let key = name
+            .trim()
+            .trim_start_matches(['!', '_'])
+            .trim()
+            .to_ascii_lowercase();
         let code = (!key.is_empty())
             .then(|| self.addon_names.get(&key).cloned())
             .flatten()?;
@@ -126,10 +130,9 @@ impl Controller {
     /// by other means.
     pub fn icon_target(&self, icon: &str, fallback: Option<&str>) -> Option<IconTarget> {
         if let Some(code) = self.icon_addon(icon) {
-            let enabled = !join_history_unavailable(&code);
             return Some(IconTarget {
                 command: code,
-                enabled,
+                enabled: true,
                 addon: true,
             });
         }
@@ -154,7 +157,6 @@ impl Controller {
             builtin,
             Self::availability(builtin).is_ok()
                 && catalog_enabled
-                && !join_history_unavailable(builtin)
                 && icon != "BuilderProfile",
         ))
     }
@@ -163,17 +165,34 @@ impl Controller {
         if feature == "OM9-UTIL-001" && self.curve_direction_unavailable().is_some() {
             return false;
         }
-        if join_history_unavailable(feature) {
-            return false;
-        }
         let addon = self.addon_code(feature);
-        if addon.as_deref().is_some_and(join_history_unavailable) {
-            return false;
-        }
-        Self::availability(feature).is_ok() || addon.is_some()
+        Self::availability(feature).is_ok() || is_join_history(feature) || addon.is_some()
     }
     pub fn take_addon_messages(&mut self) -> Vec<String> {
         std::mem::take(&mut self.addon_messages)
+    }
+
+    /// Extra add-on commands (`new = true, group = ...`) appended to the end of a menu.
+    pub fn extra_menu_commands(&self, group: &str) -> Vec<String> {
+        let Some(host) = self.addons.as_ref() else {
+            return Vec::new();
+        };
+        host.lock()
+            .map(|h| {
+                h.extra_menu_commands(group)
+                    .into_iter()
+                    .map(|(code, _)| code)
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
+    /// Declared display label of a bound add-on command, if any.
+    pub fn addon_command_label(&self, code: &str) -> Option<String> {
+        let host = self.addons.as_ref()?;
+        host.lock()
+            .ok()
+            .and_then(|h| h.command_info(code).map(|i| i.command.label))
     }
 
     /// Use the same interactive geometry owner for the packaged menu and the standalone CMD.
@@ -206,8 +225,10 @@ impl Controller {
     pub fn run_addon_command(&mut self, code: &str) -> Result<()> {
         let ring_rail = (code == "TopIconRingRail").then(|| self.addon_code(code)).flatten();
         let code = ring_rail.as_deref().unwrap_or(code);
-        if join_history_unavailable(code) {
-            return Err(Error::Unsupported("Join History creation"));
+        if is_join_history(code) {
+            self.cancel_addon_builder();
+            self.cancel_addon_session();
+            return self.create_join_history();
         }
         if self.is_running() {
             return Err(Error::Busy);

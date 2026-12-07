@@ -5,7 +5,7 @@
 - **Mã lệnh:** `ClayooCreationToNurbs`
 - **Vị trí:** menu Clayoo, ô số 40
 - **Icon:** `Resources/icons/subd-minimal/ClayooCreationToNurbs.svg`
-- **Gọi bằng dòng lệnh:** `ClayooCreationToNurbs`, `ClayooToNurbs`, `tsConvert`
+- **Gọi bằng dòng lệnh:** `ClayooCreationToNurbs`, `ClayooToNurbs`, `tsConvert`, `ClayToNurbs`
 - **Cách chạy:** từng bước trên dòng lệnh, kèm bảng BUILDERS; Enter để tạo, Esc để huỷ
 
 ## Cách dùng

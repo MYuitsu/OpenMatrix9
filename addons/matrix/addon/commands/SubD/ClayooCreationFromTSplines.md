@@ -5,7 +5,7 @@
 - **Mã lệnh:** `ClayooCreationFromTSplines`
 - **Vị trí:** menu Clayoo, ô số 38
 - **Icon:** `Resources/icons/subd-minimal/ClayooCreationFromTSplines.svg`
-- **Gọi bằng dòng lệnh:** `ClayooCreationFromTSplines`, `ClayooFromTSplines`
+- **Gọi bằng dòng lệnh:** `ClayooCreationFromTSplines`, `ClayooFromTSplines`, `ClayConvertTspline`
 - **Cách chạy:** từng bước trên dòng lệnh, kèm bảng BUILDERS; Enter để tạo, Esc để huỷ
 
 ## Cách dùng

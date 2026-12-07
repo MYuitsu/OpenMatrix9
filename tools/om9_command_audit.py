@@ -10,9 +10,9 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from om9_mcp_client import Client
+from om9_mcp_client import Client, DEBUG_EXE
 
-EXE = r"L:\om9-target\debug\om9.exe"
+EXE = DEBUG_EXE
 OUT = os.path.join(os.path.dirname(__file__), "..", "build", "command-audit")
 TOL = 1e-6
 

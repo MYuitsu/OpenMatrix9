@@ -15,6 +15,7 @@
 //! The values live in the builder until it is accepted, so changing them never touches the
 //! user's preferences file and there is no separate settings dialog to open.
 use super::Controller;
+use om9_addons::i18n::{Lang, Tr};
 use om9_addons::settings::{Kind, SettingSpec, SettingValue};
 use om9_core::{Error, Result};
 use std::collections::BTreeMap;
@@ -96,11 +97,17 @@ impl AddonBuilder {
             }
         }
     }
-    /// Ring Rail adapters keep the physical size while switching input systems.
+    /// Ring Rail and ring-builder adapters keep the physical size while switching input systems.
     fn adjust_ring_size(&mut self, key: &str, value: &SettingValue) -> Result<()> {
         let size_key = match (self.code.as_str(), key) {
             ("BuilderRingRail", "rr_size_system") => "rr_ring_size",
             ("TopIconRingRail", "t11_size_system") => "t11_ring_size",
+            ("BuilderEternity", "et_size_system") => "et_ring_size",
+            ("BuilderSignet", "sg_size_system") => "sg_ring_size",
+            ("ClayooCreationSignetRing", "sds_size_system") => "sds_ring_size",
+            ("ClayooCreationRing", "sdr_size_system") => "sdr_ring_size",
+            ("BuilderRaised", "rb_size_system") => "rb_ring_size",
+            ("Builder_Rope", "rope_size_system") => "rope_ring_size",
             _ => return Ok(()),
         };
         if self.values.get(key) == Some(value) { return Ok(()); }
@@ -128,6 +135,29 @@ impl AddonBuilder {
             })
             .collect()
     }
+    /// Localized option tokens for command-line chips and layout sketch.
+    pub fn tokens_tr(&self, tr: &Tr) -> Vec<(String, String)> {
+        self.specs
+            .iter()
+            .map(|s| {
+                let v = self.values.get(&s.key).unwrap_or(&s.default);
+                let opt = if tr.lang() == Lang::Vi {
+                    let translated = tr.option(&s.option);
+                    if translated != s.option {
+                        translated
+                    } else {
+                        localize_field_label(tr, s)
+                    }
+                } else {
+                    s.option.clone()
+                };
+                (
+                    s.key.clone(),
+                    format!("{opt}={}", display_value_tr(tr, s, v)),
+                )
+            })
+            .collect()
+    }
     /// The setting an option name refers to: its `option`, key or label, case-insensitive,
     /// or a unique prefix of an option name.
     pub fn find(&self, name: &str) -> Option<&SettingSpec> {
@@ -150,6 +180,269 @@ impl AddonBuilder {
             (Some(s), None) => Some(s),
             _ => None,
         }
+    }
+}
+
+/// Whether `s` is Vietnamese text (accented Vietnamese characters or known ASCII Vietnamese
+/// manifest labels), while preserving English loanwords (`Pavé`) and math/UI symbols.
+pub fn is_vietnamese_text(s: &str) -> bool {
+    let lower = s.trim().to_lowercase();
+    if lower.is_empty() {
+        return false;
+    }
+    let cleaned = lower.replace("pavé", "pave");
+    let has_vi_char = cleaned.chars().any(|c| {
+        matches!(
+            c,
+            'ă' | 'â'
+                | 'đ'
+                | 'ê'
+                | 'ô'
+                | 'ơ'
+                | 'ư'
+                | 'à'
+                | 'á'
+                | 'ã'
+                | 'è'
+                | 'é'
+                | 'ì'
+                | 'í'
+                | 'ò'
+                | 'ó'
+                | 'õ'
+                | 'ù'
+                | 'ú'
+                | 'ý'
+                | '\u{1EA0}'..='\u{1EF9}'
+        )
+    });
+    if has_vi_char {
+        return true;
+    }
+    cleaned.contains("chu vi")
+        || matches!(
+            cleaned.as_str(),
+            "dung sai"
+                | "cao"
+                | "cao y"
+                | "cao z"
+                | "cao trong z"
+                | "cao bezel"
+                | "cao profile"
+                | "theo"
+                | "theo cplane"
+                | "theo cplane (f4)"
+                | "bi"
+                | "bi (sphere)"
+                | "giao"
+                | "khoen"
+                | "ngon ngu"
+                | "tieng viet"
+        )
+}
+
+/// Format an option/command/choice identifier like `RingWidth` or `two_shape` into readable English.
+pub fn humanize_ident(raw: &str) -> String {
+    let mut tokens: Vec<String> = Vec::new();
+    let mut cur = String::new();
+    let chars: Vec<char> = raw.chars().collect();
+    for (i, &ch) in chars.iter().enumerate() {
+        if !ch.is_ascii_alphanumeric() {
+            if !cur.is_empty() {
+                tokens.push(std::mem::take(&mut cur));
+            }
+            continue;
+        }
+        let prev = i.checked_sub(1).and_then(|j| chars.get(j)).copied();
+        let next = chars.get(i + 1).copied();
+        let boundary = match prev {
+            Some(p) if p.is_ascii_lowercase() && ch.is_ascii_uppercase() => true,
+            Some(p) if p.is_ascii_alphabetic() && ch.is_ascii_digit() => true,
+            Some(p) if p.is_ascii_digit() && ch.is_ascii_alphabetic() => true,
+            Some(p)
+                if p.is_ascii_uppercase()
+                    && ch.is_ascii_uppercase()
+                    && next.is_some_and(|n| n.is_ascii_lowercase()) =>
+            {
+                true
+            }
+            _ => false,
+        };
+        if boundary && !cur.is_empty() {
+            tokens.push(std::mem::take(&mut cur));
+        }
+        cur.push(ch);
+    }
+    if !cur.is_empty() {
+        tokens.push(cur);
+    }
+    tokens
+        .into_iter()
+        .map(|tok| match tok.to_ascii_lowercase().as_str() {
+            "id" => "ID".to_owned(),
+            "us" => "US".to_owned(),
+            "iso" => "ISO".to_owned(),
+            "vnm" => "VNM".to_owned(),
+            "uv" => "UV".to_owned(),
+            "3d" => "3D".to_owned(),
+            "cam" => "CAM".to_owned(),
+            "msr" => "MSR".to_owned(),
+            "subd" => "SubD".to_owned(),
+            "cplane" => "CPlane".to_owned(),
+            "mm" => "mm".to_owned(),
+            _ => {
+                let mut c = tok.chars();
+                match c.next() {
+                    Some(first) => {
+                        let mut out = first.to_ascii_uppercase().to_string();
+                        out.push_str(&c.as_str().to_ascii_lowercase());
+                        out
+                    }
+                    None => String::new(),
+                }
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// Command title localized strictly to the active UI language (`Lang::Vi` or `Lang::En`).
+pub fn localize_command_title(tr: &Tr, code: &str, label: &str) -> String {
+    if tr.lang() == Lang::Vi {
+        tr.command(code, label)
+    } else if is_vietnamese_text(label) {
+        let bare = code
+            .strip_prefix("Builder_")
+            .or_else(|| code.strip_prefix("Builder"))
+            .or_else(|| code.strip_prefix("TopIcon"))
+            .or_else(|| code.strip_prefix("gv"))
+            .unwrap_or(code);
+        humanize_ident(bare)
+    } else {
+        label.to_owned()
+    }
+}
+
+/// Setting field label localized strictly to the active UI language (`Lang::Vi` or `Lang::En`).
+pub fn localize_field_label(tr: &Tr, spec: &SettingSpec) -> String {
+    if spec.key == "language" {
+        return if tr.lang() == Lang::Vi {
+            "Ngôn ngữ"
+        } else {
+            "Language"
+        }
+        .to_owned();
+    }
+    if tr.lang() == Lang::Vi {
+        if is_vietnamese_text(&spec.label) {
+            spec.label.clone()
+        } else {
+            let opt = tr.option(&spec.option);
+            if opt != spec.option {
+                opt
+            } else {
+                tr.text(&spec.label)
+            }
+        }
+    } else if is_vietnamese_text(&spec.label) {
+        humanize_ident(&spec.option)
+    } else {
+        spec.label.clone()
+    }
+}
+
+/// Setting choice label localized strictly to the active UI language (`Lang::Vi` or `Lang::En`).
+pub fn localize_choice_label(
+    tr: &Tr,
+    spec: &SettingSpec,
+    index: usize,
+    choice: &str,
+) -> String {
+    if spec.key == "language" {
+        return match choice {
+            "vi" => "Tiếng Việt".to_owned(),
+            "en" => "English".to_owned(),
+            _ => humanize_ident(choice),
+        };
+    }
+    let raw = spec
+        .choice_labels
+        .get(index)
+        .map(|s| s.as_str())
+        .filter(|s| !s.is_empty());
+    if tr.lang() == Lang::Vi {
+        if let Some(r) = raw.filter(|r| is_vietnamese_text(r)) {
+            return r.to_owned();
+        }
+        let val = tr.value(choice);
+        if val != choice {
+            return val;
+        }
+        let opt = tr.option(choice);
+        if opt != choice {
+            return opt;
+        }
+        if let Some(r) = raw {
+            let rv = tr.value(r);
+            if rv != r {
+                return rv;
+            }
+            return tr.text(r);
+        }
+        tr.text(choice)
+    } else if let Some(r) = raw.filter(|r| !is_vietnamese_text(r)) {
+        r.to_owned()
+    } else {
+        match choice {
+            "iso" => "ISO (mm)".to_owned(),
+            "circumference_inches" => "Circumference (in)".to_owned(),
+            "vnm" => "VNM (diameter mm)".to_owned(),
+            "vnm_circumference" => "VNM (circumference mm)".to_owned(),
+            "cplane" => "CPlane (F4)".to_owned(),
+            "plane" => "CPlane".to_owned(),
+            "bead" => "Bead".to_owned(),
+            "sphere" => "Sphere".to_owned(),
+            "intersection" => "Intersection".to_owned(),
+            "jump_ring" => "Jump Ring".to_owned(),
+            _ => humanize_ident(choice),
+        }
+    }
+}
+
+/// Setting tooltip/description localized strictly to the active UI language.
+pub fn localize_description(tr: &Tr, spec: &SettingSpec) -> Option<String> {
+    let desc = spec.description.as_deref()?;
+    if tr.lang() == Lang::Vi {
+        Some(tr.text(desc))
+    } else if is_vietnamese_text(desc) {
+        None
+    } else {
+        Some(desc.to_owned())
+    }
+}
+
+/// Format a setting value strictly according to `tr.lang()`.
+pub fn display_value_tr(tr: &Tr, spec: &SettingSpec, v: &SettingValue) -> String {
+    match (&spec.kind, v) {
+        (Kind::Enum { choices }, SettingValue::Str(s)) => choices
+            .iter()
+            .position(|c| c == s)
+            .map(|i| localize_choice_label(tr, spec, i, s))
+            .unwrap_or_else(|| {
+                if tr.lang() == Lang::Vi {
+                    tr.value(s)
+                } else {
+                    humanize_ident(s)
+                }
+            }),
+        (Kind::Bool, SettingValue::Bool(b)) => {
+            if *b {
+                tr.value("Yes")
+            } else {
+                tr.value("No")
+            }
+        }
+        _ => display_value(spec, v),
     }
 }
 
@@ -388,7 +681,13 @@ impl Controller {
         if let (Some(b), Some(s)) = (self.addon_builder.as_mut(), self.addon_session.as_ref())
             && b.interactive
         {
-            b.preview.count = s.reply.preview.len();
+            let explicit_ready = s.reply.state.get("can_accept").and_then(serde_json::Value::as_bool);
+            let raw_count = s.reply.preview.len() + s.reply.preview_transforms.len();
+            b.preview.count = match explicit_ready {
+                Some(false) => 0,
+                Some(true) => raw_count.max(1),
+                None => raw_count,
+            };
             b.preview.messages = s.reply.messages.clone();
             b.preview.error = s.reply.error.clone();
         }
@@ -413,7 +712,13 @@ impl Controller {
                 let _ = self.session_step(om9_addon_abi::session::Input::Selection);
             }
             if let (Some(b), Some(s)) = (self.addon_builder.as_mut(), self.addon_session.as_ref()) {
-                b.preview.count = s.reply.preview.len();
+                let explicit_ready = s.reply.state.get("can_accept").and_then(serde_json::Value::as_bool);
+                let raw_count = s.reply.preview.len() + s.reply.preview_transforms.len();
+                b.preview.count = match explicit_ready {
+                    Some(false) => 0,
+                    Some(true) => raw_count.max(1),
+                    None => raw_count,
+                };
                 b.preview.messages = s.reply.messages.clone();
                 b.preview.error = s.reply.error.clone();
             }
@@ -525,7 +830,14 @@ impl Controller {
                 let key = b
                     .find(name)
                     .map(|s| s.key.clone())
-                    .ok_or_else(|| Error::Io(format!("{}: không có tuỳ chọn {name:?}", b.label)))?;
+                    .ok_or_else(|| {
+                        let title = localize_command_title(&self.tr, &b.code, &b.label);
+                        Error::Io(if self.tr.lang() == Lang::Vi {
+                            format!("{title}: không có tuỳ chọn {name:?}")
+                        } else {
+                            format!("{title}: unknown option {name:?}")
+                        })
+                    })?;
                 self.set_builder_text(&key, value).map(|_| true)
             }
             BuilderInput::Step(name) => match b.find(name).map(|s| (s.key.clone(), s.kind.clone()))
@@ -533,11 +845,15 @@ impl Controller {
                 Some((key, Kind::Bool | Kind::Enum { .. })) => {
                     self.step_builder_value(&key).map(|_| true)
                 }
-                Some(_) => Err(Error::Io(format!(
-                    "{}: gõ {}=giá trị",
-                    b.label,
-                    b.find(name).map(|s| s.option.as_str()).unwrap_or(name)
-                ))),
+                Some(_) => {
+                    let title = localize_command_title(&self.tr, &b.code, &b.label);
+                    let opt = b.find(name).map(|s| s.option.as_str()).unwrap_or(name);
+                    Err(Error::Io(if self.tr.lang() == Lang::Vi {
+                        format!("{title}: gõ {opt}=giá trị")
+                    } else {
+                        format!("{title}: type {opt}=value")
+                    }))
+                }
                 None => {
                     self.cancel_addon_builder();
                     Ok(false)
@@ -555,12 +871,23 @@ impl Controller {
             .filter_map(|id| self.document().entities.get(id))
             .filter(|e| matches!(e.geometry, om9_core::geometry::Geometry::Curve(_)))
             .count();
-        Some(if curves == 0 {
-            format!("{}: chọn đường cong (Esc huỷ): ", b.label)
+        let vi = self.tr.lang() == Lang::Vi;
+        let title = localize_command_title(&self.tr, &b.code, &b.label);
+        Some(if vi {
+            if curves == 0 {
+                format!("{title}: chọn đường cong (Esc huỷ): ")
+            } else {
+                format!(
+                    "{title}: chỉnh thông số, Enter = đặt {} viên (Esc huỷ): ",
+                    b.preview.count
+                )
+            }
+        } else if curves == 0 {
+            format!("{title}: select curve (Esc to cancel): ")
         } else {
             format!(
-                "{}: chỉnh thông số, Enter = đặt {} viên (Esc huỷ): ",
-                b.label, b.preview.count
+                "{title}: adjust options, Enter = apply ({}) (Esc to cancel): ",
+                b.preview.count
             )
         })
     }

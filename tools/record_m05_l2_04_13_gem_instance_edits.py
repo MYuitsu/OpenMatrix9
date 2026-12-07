@@ -37,7 +37,7 @@ import pathlib
 import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-TARGET_DIR = os.environ.get("CARGO_TARGET_DIR", r"H:\OpenMatrix9\cargo-target")
+TARGET_DIR = os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target"))
 KEY = "m05-l2-04-13-gem-instance-edits-2026-10-28"
 MILESTONE_KEY = "M05"
 BATCH = ROOT / "implementation" / "evidence" / MILESTONE_KEY / "OM9-L2-04-13"
@@ -48,7 +48,7 @@ L3_ROOT = (
     / "L2-04-13 - 05-febe-gem-instance-edits-and-reports"
 )
 TARGET = (
-    "Standalone Rust OM9; Windows x64; CARGO_TARGET_DIR=H:/OpenMatrix9/cargo-target; -j 2; "
+    f"Standalone Rust OM9; Windows x64; CARGO_TARGET_DIR={TARGET_DIR}; -j 2; "
     "app tests need the OCCT bin and VC runtime on PATH"
 )
 
@@ -954,8 +954,7 @@ def main() -> int:
                 "Only Windows x64 was exercised in this run.",
                 "The app test binaries link OCCT, so the run needs the OCCT bin and VC runtime "
                 "directories on PATH; that environment requirement is recorded, not hidden.",
-                "CARGO_TARGET_DIR is H:/OpenMatrix9/cargo-target because this sandbox denies "
-                "writes to the L:/om9-target directory named in AGENTS.md.",
+                f"Cargo target: {TARGET_DIR}",
                 "The clippy gate runs with `--cap-lints warn` and is scoped to the files this task "
                 "owns: the shared checkout also contains concurrent in-flight work whose "
                 "deny-by-default clippy error (settings/bezel.rs) would otherwise stop the whole "

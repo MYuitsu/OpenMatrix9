@@ -42,6 +42,7 @@ mod gem_cluster;
 mod gem_cutters;
 mod ring_cutters;
 mod clay_bezel;
+mod builder_handles;
 mod setting_handles;
 mod prongs;
 mod gem_edits;
@@ -54,6 +55,9 @@ mod layer_dialog_audit;
 mod layers;
 mod panel_audit;
 mod sidebar_palettes;
+mod sculpt;
+#[cfg(feature = "test-fixtures")]
+mod sculpt_replay;
 #[cfg(feature = "occt-brep")]
 mod sphere_boolean_audit;
 #[cfg(test)]
@@ -415,6 +419,7 @@ enum MemoryRecoveryTarget {
 
 pub struct MatrixApp {
     pub controller: Controller,
+    sculpt: Option<sculpt::Studio>,
     live_mcp: Option<crate::mcp::live::LiveHost>,
     #[cfg(any(windows, target_os = "macos"))]
     clipboard_shortcut_hook: Option<om9_native_owner::clipboard::ShortcutHook>,
@@ -867,6 +872,7 @@ pub struct UiAudit {
     hold: bool,
     started: std::time::Instant,
     viewport_menu: bool,
+    sculpt_workspace: bool,
     selection: bool,
     occurrences: bool,
     selection_points: Option<[[f64; 2]; 2]>,
@@ -919,6 +925,7 @@ impl UiAudit {
             hold: std::env::var("OM9_UI_AUDIT_HOLD").is_ok_and(|s| s == "1"),
             started: std::time::Instant::now(),
             viewport_menu: std::env::var("OM9_UI_AUDIT_VIEWPORT_MENU").is_ok_and(|s| s == "1"),
+            sculpt_workspace: std::env::var("OM9_UI_AUDIT_SCULPT").is_ok_and(|s| s == "1"),
             selection: std::env::var("OM9_UI_AUDIT_SELECTION").is_ok_and(|s| s == "1")
                 || std::env::var("OM9_UI_AUDIT_OCCURRENCES").is_ok_and(|s| s == "1"),
             occurrences: std::env::var("OM9_UI_AUDIT_OCCURRENCES").is_ok_and(|s| s == "1"),
@@ -1094,6 +1101,7 @@ impl MatrixApp {
         let project_name = controller.document().name.clone();
         let mut app = Self {
             live_mcp: None,
+            sculpt: None,
             object_info_cache: Default::default(),
             object_info_async: Default::default(),
             gpu_viewports: std::collections::BTreeMap::new(),
@@ -2116,6 +2124,10 @@ impl MatrixApp {
     }
 
     fn invoke(&mut self, id: &str, origin: InvocationOrigin) {
+        if sculpt::is_command(id) {
+            self.open_sculpt(id);
+            return;
+        }
         if origin == InvocationOrigin::F6 && !self.f6_pinned {
             self.f6_open = false;
             self.focus_cmd = true;
@@ -2752,6 +2764,16 @@ impl MatrixApp {
     fn submit_draft(&mut self) {
         use crate::command_options::CommandOptionInterface;
         let draft = self.transcript.draft().to_owned();
+        if sculpt::is_command(&draft) {
+            self.invoke(&draft, InvocationOrigin::Cmd);
+            self.transcript.record_command(&draft);
+            self.transcript.set_draft("");
+            return;
+        }
+        if self.sculpt.is_some() {
+            if draft.trim().is_empty() { return; }
+            self.close_sculpt();
+        }
         if self.object_browser_open && (draft.trim().is_empty() || ["Apply", "Enter"].iter().any(|value| draft.trim().eq_ignore_ascii_case(value))) {
             let result = self.apply_object_browser_selection();
             if result.is_ok() { self.transcript.set_draft(""); }
@@ -4318,6 +4340,9 @@ impl MatrixApp {
                     egui::PointerButton::Secondary, egui::PointerButton::Middle].into_iter()
                     .any(|button| input.pointer.button_released(button)));
             if !gesture_active && let Some(result) = self.controller.poll_history_worker() {
+                if let Some(studio) = &mut self.sculpt {
+                    studio.history_finished(&result);
+                }
                 self.feedback(result);
                 ui.ctx().request_repaint();
             }
@@ -4845,6 +4870,18 @@ impl MatrixApp {
             }
         }
         self.gpu_drawn_views.clear();
+        if self.sculpt.is_some() {
+            if ui.input(|i| i.viewport().close_requested()) || self.controller.file_operation().is_some()
+                || (self.controller.is_running() && !self.controller.history_worker_pending() && !self.controller.sculpt_finishing()) || self.controller.addon_session().is_some()
+                || self.sculpt.as_ref().is_some_and(|s| s.previous.layout_owner() != self.controller.workspace.layout_owner())
+            {
+                self.close_sculpt();
+            } else {
+                self.sculpt_ui(ui);
+                self.audit_receipt(ui.ctx());
+                return;
+            }
+        }
         if ui.input(|input| !input.focused || input.key_pressed(Key::Escape)
             || input.pointer.button_pressed(egui::PointerButton::Primary)) {
             self.primary_press_scene = None;
@@ -5915,6 +5952,14 @@ impl MatrixApp {
         let painter = ui.painter().with_clip_rect(rect);
         painter.rect_filled(rect, 0, Color32::BLACK);
 
+        if self.sculpt.is_some() {
+            let port=self.gpu_viewports.get(&id);
+            let current=self.gpu_state.is_none() || self.controller.scene().is_some_and(|scene|
+                port.is_some_and(|p|p.displays_content(scene,self.controller.selection_state().revision,
+                    self.controller.preview_revision(),view.cplane.revision,self.controller.solid_boolean_two_hidden_sources(),view.mode)));
+            let displayed=port.and_then(|p|p.displayed_camera()).unwrap_or(&view.camera).clone();
+            self.sculpt_pointer(ui,&displayed,viewport,rect,current);
+        }
         let gpu_drew = if let Some(state) = self.gpu_state.as_ref() {
             // Each pane retains its own colour/depth target and camera. The close-range batch mode is
             // shared by all panes, so the shared scene is not rebuilt once per viewport camera.
@@ -5957,7 +6002,7 @@ impl MatrixApp {
                 view.camera = camera.clone();
             }
             port.set_render_request(request);
-            port.hold_publication_on_press(primary_gesture && self.gumball_session.is_none()
+            port.hold_publication_on_press(primary_gesture && self.sculpt.is_none() && self.gumball_session.is_none()
                 && self.primary_press_scene.as_ref().is_some_and(|(press_id, _, _, _)| *press_id == id));
             port.set_display_mode(view.mode);
             port.set_grid_visibility(self.options.preferences.grid(view.mode));
@@ -6082,6 +6127,25 @@ impl MatrixApp {
             );
         }
         self.paint_picture_frames(&painter, &view, viewport, rect);
+        if let Some(studio) = &self.sculpt {
+            #[cfg(feature="test-fixtures")]
+            if let Some(revision)=self.gpu_viewports.get(&id).and_then(|port|port.displayed_preview()){
+                sculpt_replay::bench::marker(ui.ctx(),revision);
+            }
+            let displayed_camera = self.gpu_viewports.get(&id).and_then(|port| port.displayed_camera()).unwrap_or(&view.camera);
+            sculpt::paint_compass(&painter, displayed_camera, self.controller.sculpt_placement(), studio.mirror_axes, rect);
+            studio.paint_cursor(&painter, &response);
+            if studio.mirror_axes.contains(&true) && let Some(pos)=response.hover_pos(){
+                let pos=[pos.x as f64,pos.y as f64];
+                let marks=studio.active.as_ref().map_or_else(
+                    ||self.controller.sculpt_hover(displayed_camera,viewport,pos,studio.mirror_axes),
+                    |a|a.stroke.hover_marks(pos).unwrap_or_default());
+                for mark in marks.into_iter().skip(1){
+                    painter.circle_stroke(egui::pos2(mark[0] as f32,mark[1] as f32),5.,egui::Stroke::new(1.5,egui::Color32::LIGHT_BLUE));
+                }
+            }
+            return;
+        }
         if temporary_boolean {
             painter.text(rect.min + Vec2::new(8., 56.), egui::Align2::LEFT_TOP,
                 "Boolean tạm — đang tính dữ liệu chính xác", egui::FontId::proportional(13.), Color32::LIGHT_GREEN);
@@ -6252,6 +6316,7 @@ impl MatrixApp {
         self.row_cutters_handles_ui(ui, &view, viewport, rect);
         self.bezel_cutter_preview_ui(ui, &view, viewport, rect);
         self.clay_bezel_handles_ui(ui, &view, viewport, rect);
+        self.addon_builder_handles_ui(ui, &view, viewport, rect);
         self.setting_handles_ui(ui, &view, viewport, rect);
         self.prongs_surface_hover_ui(ui, &response, &view, viewport);
         self.prongs_preview_ui(ui, &view, viewport, rect);
@@ -8728,7 +8793,8 @@ impl MatrixApp {
             || self.controller.settings_pending().is_some_and(|p|matches!(p.draft,
                 crate::session::settings_commands::SettingsDraft::Beads{..}|crate::session::settings_commands::SettingsDraft::Metal{..}|
                 crate::session::settings_commands::SettingsDraft::Border{..}|crate::session::settings_commands::SettingsDraft::SurfaceBead{..}))
-            || self.controller.addon_session().is_some_and(|s|s.code=="ClayooCreationClayooBezel")
+            || self.controller.addon_session().is_some_and(|s| s.code == "ClayooCreationClayooBezel"
+                || s.reply.state.get("builder_handles").and_then(|v| v.as_array()).is_some_and(|a| !a.is_empty()))
             || self.controller.ring_cutter_session().is_some_and(|session| {
                 !session.needs_pick()
             })
@@ -10021,6 +10087,14 @@ impl MatrixApp {
             // preview that the release applied, the last operation and the
             // resulting columns.
             receipt["panels"] = receipt["dock"]["panels"].clone();
+            if audit.sculpt_workspace {
+                receipt["scope"] = serde_json::json!("Sculpt workspace");
+                receipt["sculpt"] = serde_json::json!({
+                    "brush": self.sculpt.as_ref().map(|studio| studio.brush),
+                    "matrix_sidebar_visible": self.sidebar_rect.is_some(),
+                    "gpu_views": self.gpu_drawn_views.iter().map(|id| id.title()).collect::<Vec<_>>(),
+                });
+            }
             if audit.selection {
                 receipt["scope"] = serde_json::json!("M02 OM9-L2-01-07 native widget replay");
                 receipt["selection_replay"] = serde_json::json!(audit.selection_report);
@@ -10416,7 +10490,7 @@ impl eframe::App for MatrixApp {
             self.object_browser_items.clear();
         }
         // Delete removes the selected objects when no text editor owns the keyboard.
-        if !self.controller.is_running()
+        if self.sculpt.is_none() && !self.controller.is_running()
             && (!self.controller.selected().is_empty() || !self.controller.subselection().is_empty())
             && ui.ctx().memory(|memory| memory.focused().is_none())
             && ui
@@ -10458,6 +10532,12 @@ impl eframe::App for MatrixApp {
     }
 
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        #[cfg(feature = "test-fixtures")]
+        if std::env::var_os("OM9_SCULPT_BENCH").is_some() {
+            sculpt_replay::bench::frame(self,ctx,raw);
+        } else if std::env::var_os("OM9_RECORD_MIRROR").is_some() {
+            sculpt_replay::frame(self,ctx,raw);
+        }
         let now = std::time::Instant::now();
         if let (Some(log), Some(ui_end), Some(paint)) = (self.interaction_log.as_mut(), self.native_ui_finished.take(), self.native_paint_started.take()) {
             log.record(serde_json::json!({"event":"native_frame_timing","frame_id":self.nav_frame_token,"ui_ms":ui_end.saturating_duration_since(self.nav_frame_started).as_secs_f64()*1000.,"platform_and_tessellation_ms":paint.saturating_duration_since(ui_end).as_secs_f64()*1000.,"paint_and_wait_ms":now.saturating_duration_since(paint).as_secs_f64()*1000.,"interval_ms":now.saturating_duration_since(self.nav_frame_started).as_secs_f64()*1000.}));
@@ -10468,8 +10548,10 @@ impl eframe::App for MatrixApp {
             audit.frame(self, ctx, raw);
             self.sphere_boolean_audit = Some(audit);
         }
-        self.clipboard_shortcuts_from_input(ctx, raw);
-        self.delete_selection_from_input(ctx, raw);
+        if self.sculpt.is_none() {
+            self.clipboard_shortcuts_from_input(ctx, raw);
+            self.delete_selection_from_input(ctx, raw);
+        }
         let mut audit_input = || {
             if self.audit.as_ref().is_some_and(|audit| audit.occurrences) && self.passes >= 2 {
                 self.occurrence_audit_input(ctx, raw);
@@ -10523,7 +10605,7 @@ impl eframe::App for MatrixApp {
             // `focus_cmd` makes the CMD frame put the cursor back at the end. A field
             // that never gets there is reported and the script continues, so the
             // failure shows instead of hanging.
-            if audit.step <= 14 && !audit.cmd_focus_failed {
+            if audit.step <= 14 && !audit.cmd_focus_failed && self.sculpt.is_none() {
                 let id = egui::Id::new("matrix-command-transcript");
                 let at_end = TextEdit::load_state(ctx, id)
                     .and_then(|state| state.cursor.char_range())
@@ -10559,6 +10641,22 @@ impl eframe::App for MatrixApp {
                 repeat: false,
                 modifiers: Modifiers::NONE,
             };
+            if audit.sculpt_workspace {
+                match step {
+                    0 => raw.events.push(egui::Event::Text("Sphere".into())),
+                    2 => raw.events.push(egui::Event::Text("0,0,0".into())),
+                    4 => raw.events.push(egui::Event::Text("6".into())),
+                    6 => raw.events.push(egui::Event::Text("Sculpt".into())),
+                    1 | 3 | 5 | 7 => raw.events.push(key(Key::Enter)),
+                    12 => {
+                        ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(Default::default()));
+                        audit.awaiting_screenshot = true;
+                    }
+                    _ => {}
+                }
+                ctx.request_repaint();
+                return;
+            }
             match step {
                 0 => {
                     raw.events.push(egui::Event::Text("Line".into()));
@@ -10848,6 +10946,14 @@ fn launch_with(mut app: MatrixApp, config: &crate::startup::AppConfig) -> Result
     let remote_session = om9_native_owner::remote_desktop_session();
     surface.present_mode = crate::frame_scheduler::surface_present_mode(
         remote_session, std::env::var("OM9_PRESENT_MODE").ok().as_deref());
+    // wgpu-hal's Win32 DX12 surface always supports Mailbox. Keep this
+    // comparison on that backend so an unsupported surface can still start.
+    #[cfg(windows)]
+    if std::env::var("WGPU_BACKEND").is_ok_and(|v| v.eq_ignore_ascii_case("dx12"))
+        && std::env::var("OM9_PRESENT_MODE").is_ok_and(|v| v == "mailbox")
+    {
+        surface.present_mode = eframe::wgpu::PresentMode::Mailbox;
+    }
     if std::env::var("OM9_FRAME_LATENCY").is_ok_and(|v| v == "2") {
         surface.desired_maximum_frame_latency = Some(2);
     }

@@ -91,7 +91,7 @@ def calibrate_clock():
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--exe",type=Path,default=Path("L:/om9-target/debug/om9.exe"))
+    parser.add_argument("--exe",type=Path,default=(Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")) / "debug/om9.exe"))
     parser.add_argument("--counts",type=int,nargs="+",choices=FIXTURES,default=[125,729,27000])
     parser.add_argument("--hz",type=int,nargs="+",choices=[30,60],default=[30,60])
     parser.add_argument("--auto",action="store_true",help="Exercise default adaptive cadence; no mixed-Hz SLA certification")

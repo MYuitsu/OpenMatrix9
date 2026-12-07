@@ -5,7 +5,7 @@ Loft SubD qua các tiết diện.
 - **Mã lệnh:** `ClayooCreationLoft`
 - **Vị trí:** menu Clayoo, ô số 29
 - **Icon:** `Resources/icons/subd-minimal/ClayooCreationLoft.svg`
-- **Gọi bằng dòng lệnh:** `ClayooCreationLoft`, `ClayooLoft`
+- **Gọi bằng dòng lệnh:** `ClayooCreationLoft`, `ClayooLoft`, `ClayLoft`
 - **Cách chạy:** từng bước trên dòng lệnh, kèm bảng BUILDERS; Enter để tạo, Esc để huỷ
 
 ## Cách dùng

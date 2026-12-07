@@ -807,6 +807,7 @@ struct UndoEntry {
     label: String,
     before: BTreeMap<DocumentId, Arc<Document>>,
     after: BTreeMap<DocumentId, Arc<Document>>,
+    sculpt_delta: Option<Arc<sculpt_undo::PositionDelta>>,
     validation_cache: RetainedValidationCache,
     storage_cache: RetainedStorageCache,
     evidence: Option<UndoEvidence>,
@@ -817,6 +818,7 @@ impl UndoEntry {
             bytes: self.label.capacity() as u64,
             ..Usage::default()
         };
+        if let Some(delta)=&self.sculpt_delta {u.add(delta.usage()?,limits)?;}
         u.add(
             Usage::btree::<DocumentId, Arc<Document>>(self.before.len())?,
             limits,
@@ -851,11 +853,12 @@ impl UndoEntry {
                 .collect(),
             validation_cache: RetainedValidationCache::default(),
             storage_cache: RetainedStorageCache::default(),
+            sculpt_delta: None,
             evidence: None,
         }
     }
     fn empty(&self) -> bool {
-        self.before.is_empty() && self.after.is_empty()
+        self.before.is_empty() && self.after.is_empty() && self.sculpt_delta.is_none()
     }
 }
 
@@ -1925,6 +1928,7 @@ impl Drop for ExternalMemoryReservation {
     }
 }
 mod undo_memory;
+mod sculpt_undo;
 pub use undo_memory::{UndoMemoryStats, UndoPolicy};
 /// Session identity authority is independent of Undo snapshots. Insert may not
 /// reallocate a UUID that an accepted public/caller state already used. Undo
@@ -3986,7 +3990,8 @@ impl TransactionCoordinator {
             let stack = if redo { &mut self.redo } else { &mut self.undo };
             let overflow = &mut self.overflow_evidence.entries;
             stack.retain_mut(|entry| {
-                if entry.before.contains_key(&id) || entry.after.contains_key(&id) {
+                if entry.before.contains_key(&id) || entry.after.contains_key(&id) ||
+                    entry.sculpt_delta.as_ref().is_some_and(|d|d.document()==id) {
                     if let Some(evidence) = entry.evidence.take() {
                         assert!(overflow.len() < overflow.capacity(), "history evidence capacity");
                         overflow.push(evidence);
@@ -6858,6 +6863,7 @@ impl TransactionCoordinator {
         held.add(Usage::array::<UndoEntry>(next)?, &self.limits)?;
         let usage = self.retained_usage_with_held_usage(held)?;
         let mut staged = self.world.clone();
+        if let Some(delta)=&e.sculpt_delta {delta.apply(staged.document_mut(delta.document())?,redo)?;}
         for id in keys() {
             match restored.get(id) {
                 Some(d) => {
@@ -6898,12 +6904,20 @@ impl TransactionCoordinator {
         for document in self.world.documents.values().chain(entry.before.values()).chain(entry.after.values()) {
             self.register_external_document(document)?;
         }
-        let bytes = Usage::btree::<DocumentId, Arc<Document>>(slots)?.bytes.max(1);
+        let map_bytes = Usage::btree::<DocumentId, Arc<Document>>(slots)?.bytes.max(1);
+        let bytes=if let Some(delta)=&entry.sculpt_delta {
+            let doc=self.world.documents.get(&delta.document()).ok_or(Error::Stale("sculpt undo document"))?;
+            map_bytes.checked_add(doc.storage_usage(&self.limits)?.bytes).ok_or(Error::Overflow("sculpt undo staging"))?
+        } else {map_bytes};
         let physical = self.physical_memory_sampler.and_then(|sample| sample());
         let mut map = self.reserve_external_memory_with_held(crate::budget::memory::MemoryClass::CpuCache,
             bytes, physical, Usage::default())?;
         let (staged, retained_counters) = self.restored(entry, redo, true, validate)?;
-        map.set_allocated_bytes(bytes)?;
+        if let Some(delta)=&entry.sculpt_delta {
+            map.shrink_to(map_bytes)?;
+            self.register_external_document(&staged.documents[&delta.document()])?;
+        }
+        map.set_allocated_bytes(map_bytes)?;
         let next_epoch = bump(self.epoch, "publication epoch")?;
         if redo { self.undo.try_reserve(1).map_err(|_| Error::Budget("Undo allocation"))?; }
         else { self.redo.try_reserve(1).map_err(|_| Error::Budget("Redo allocation"))?; }

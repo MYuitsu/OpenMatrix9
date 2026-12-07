@@ -4941,6 +4941,7 @@ mod addon_session;
 mod boolean_builder_worker;
 pub(crate) mod mesh_boolean;
 mod reduce_mesh;
+pub(crate) mod sculpt;
 mod split_curves;
 pub mod from_lines;
 pub(crate) mod extrude_lines;
@@ -4954,7 +4955,11 @@ pub(crate) mod tspline_manipulator;
 pub use addon_session::AddonSession;
 mod addon_command;
 pub use addon_command::IconTarget;
-pub use addon_builder::{AddonBuilder, BuilderPreview, display_value};
+pub use addon_builder::{
+    AddonBuilder, BuilderPreview, display_value, display_value_tr, humanize_ident,
+    is_vietnamese_text, localize_choice_label, localize_command_title, localize_description,
+    localize_field_label,
+};
 pub(crate) mod display_state;
 pub(crate) mod f6_state;
 mod files;
@@ -5611,6 +5616,9 @@ pub struct Controller {
     sub_revision: u64,
     /// Bumped while a gumball drag previews, so every viewport redraws the moving object.
     preview_revision: u64,
+    sculpt_preview: Option<sculpt::Preview>,
+    sculpt_work: Option<sculpt::Working>,
+    sculpt_pending: Option<sculpt::Active>,
     document: DocumentId,
     /// Optional in-process proofs for attested roots. Document-changing scene
     /// publications invalidate them; verified display-only replacement retains them.
@@ -5665,6 +5673,8 @@ pub struct Controller {
     addon_messages: Vec<String>,
     /// catalog code → typed Matrix command name.
     addon_typed: std::collections::BTreeMap<String, String>,
+    /// Last created entity IDs per add-on command (`Select` action in builders like Knot Builder).
+    last_addon_created: std::collections::BTreeMap<String, Vec<om9_core::identity::ObjectId>>,
     /// The open builder of an add-on command, if any.
     addon_builder: Option<addon_builder::AddonBuilder>,
     /// The running interactive add-on command (Polyline, Move, Gem Cutter …), if any.
@@ -6131,6 +6141,9 @@ impl Controller {
             subselection_reservation: None,
             sub_revision: 1,
             preview_revision: 1,
+            sculpt_preview: None,
+            sculpt_work: None,
+            sculpt_pending: None,
             stl_session: stl::StlSessionOwner::new(),
             scene_buffer_owner: std::sync::Mutex::new(None),
             document: id,
@@ -6163,6 +6176,7 @@ impl Controller {
             addon_names: std::collections::BTreeMap::new(),
             addon_messages: Vec::new(),
             addon_typed: Default::default(),
+            last_addon_created: Default::default(),
             addon_builder: None,
             addon_session: None,
             addon_last: None,
@@ -6594,6 +6608,7 @@ impl Controller {
 
     pub(crate) fn command_run_id(&self) -> u64 { self.command_run }
     pub fn is_running(&self) -> bool {
+        if self.sculpt_pending.is_some(){return true;}
         if self.view_capture.is_some() || self.curve_direction.is_some() { return true; }
         if self.isolated_selection.is_some() { return true; }
         if self.boolean_builder_worker.is_some() { return true; }
@@ -6728,7 +6743,7 @@ impl Controller {
         {
             return Ok(());
         }
-        if matches!(feature, "OM9-TOOLS-001" | "OM9-TOP11-011" | "OM9-TSPLINE-048" | "tsPlane" | "OM9-TSPLINE-055" | "tsDuplicateFaces" | "OM9-TSPLINE-067" | "tsExtractEdges" | "OM9-TSPLINE-069" | "tsSplitCurves" | "tsFromLines" | "OM9-TSPLINE-072" | "tsExtrudeLines" | "OM9-TSPLINE-073") { return Ok(()); }
+        if matches!(feature, "OM9-TOOLS-001" | "OM9-TOP11-011" | "OM9-TOOLS-017" | "gvJoinHistory" | "JoinHistory" | "OM9-TSPLINE-048" | "tsPlane" | "OM9-TSPLINE-055" | "tsDuplicateFaces" | "OM9-TSPLINE-067" | "tsExtractEdges" | "OM9-TSPLINE-069" | "tsSplitCurves" | "tsFromLines" | "OM9-TSPLINE-072" | "tsExtrudeLines" | "OM9-TSPLINE-073") { return Ok(()); }
         if self::gem::handles(feature) || feature == self::gem_placement::EDIT_CURVE_ROW {
             return Ok(());
         }
@@ -7818,7 +7833,10 @@ impl Controller {
         if !self.is_running() && text.trim().eq_ignore_ascii_case("Explode") {
             return self.top11_submit("Explode").expect("known Top11 command").map(DispatchOutcome::Top11);
         }
-        if context_presets::ContextPreset::parse(text).is_some() {
+        if let Some(preset) = context_presets::ContextPreset::parse(text)
+            && (!matches!(preset, context_presets::ContextPreset::Builder(_))
+                || self.addon_code(text.trim()).is_none())
+        {
             return self.dispatch_effect(text,InvocationOrigin::Cmd);
         }
         if let Some(result) = self.dispatch_shared_gem_edits(text) {
@@ -7875,6 +7893,12 @@ impl Controller {
             return self
                 .calculate_settings_mass(material.as_deref())
                 .map(|_| DispatchOutcome::Command);
+        }
+        if matches!(
+            text.trim().to_ascii_lowercase().as_str(),
+            "gvjoinhistory" | "joinhistory" | "join history" | "om9-tools-017"
+        ) {
+            return self.create_join_history().map(|_| DispatchOutcome::Command);
         }
         if let Some(feature) = self::ring_tools::command_name(text) {
             return self

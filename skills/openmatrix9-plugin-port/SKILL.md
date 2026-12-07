@@ -30,7 +30,7 @@ The host owns one atomic command transaction and Undo/Redo. Propagate failed hos
 
 ## Build, package and verify
 
-Use `CARGO_TARGET_DIR=L:/om9-target` and `-j 2` on this machine. Keep original inputs and build output separate from authored plugin source. Check plugin arguments and pure algorithm behavior before native execution; replay geometry, identity, placement, units, permissions, Undo/Redo and failure/Cancel through the actual host.
+Use `target/` and `-j 2` on this machine. Keep original inputs and build output separate from authored plugin source. Check plugin arguments and pure algorithm behavior before native execution; replay geometry, identity, placement, units, permissions, Undo/Redo and failure/Cancel through the actual host.
 
 Build each advertised target with its matching toolchain/dependencies, then package using the `om9-plugin` pack/inspect CLI described in `sdk/README.md`. Format version 1 uses a descriptor plus `libraries` keyed by target triples with archive-relative paths and measured SHA-256 digests. Include only actual checked libraries. Check the packaged target and hashes, not just a loose development DLL.
 

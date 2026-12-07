@@ -2,7 +2,10 @@
 //! Tools › Add-ons… window, Install from Disk, drag-and-drop install and add-on shortcuts.
 use super::MatrixApp;
 use crate::addons::FeatureName;
-use crate::session::InvocationOrigin;
+use crate::session::{
+    InvocationOrigin, is_vietnamese_text, localize_choice_label, localize_command_title,
+    localize_field_label,
+};
 use eframe::egui::{self, Color32, RichText};
 use om9_addons::host::{AddonStatus, InstallOptions, RepoKind};
 use om9_addons::i18n::Lang;
@@ -80,13 +83,18 @@ impl MatrixApp {
         };
         drop(addons);
 
+        let vi = self.controller.tr().lang() == Lang::Vi;
         let language_label = |language| match language {
             Lang::En => "English",
             Lang::Vi => "Tiếng Việt",
         };
         let mut language = current;
         ui.horizontal(|ui| {
-            ui.label("OM9 Matrix language");
+            ui.label(if vi {
+                "Ngôn ngữ OM9 Matrix"
+            } else {
+                "OM9 Matrix language"
+            });
             egui::ComboBox::from_id_salt("matrix-language")
                 .selected_text(language_label(current))
                 .show_ui(ui, |ui| {
@@ -94,7 +102,7 @@ impl MatrixApp {
                         ui.selectable_value(&mut language, choice, language_label(choice));
                     }
                 });
-            ui.weak("Applies immediately");
+            ui.weak(if vi { "Áp dụng ngay" } else { "Applies immediately" });
         });
         ui.separator();
         if language != current {
@@ -209,13 +217,21 @@ impl MatrixApp {
         for path in dropped {
             self.install_addon_path(&path);
         }
+        let vi = self.controller.tr().lang() == Lang::Vi;
         if ctx.input(|i| !i.raw.hovered_files.is_empty()) {
             egui::Area::new(egui::Id::new("addon-drop-hint"))
                 .order(egui::Order::Foreground)
                 .anchor(egui::Align2::CENTER_CENTER, [0., 0.])
                 .show(ctx, |ui| {
                     egui::Frame::popup(ui.style()).show(ui, |ui| {
-                        ui.label(RichText::new("Drop an OM9 add-on .zip to install it").size(18.));
+                        ui.label(
+                            RichText::new(if vi {
+                                "Thả file .zip của tiện ích OM9 vào đây để cài"
+                            } else {
+                                "Drop an OM9 add-on .zip to install it"
+                            })
+                            .size(18.),
+                        );
                     });
                 });
         }
@@ -248,6 +264,8 @@ impl MatrixApp {
         let Ok(h) = host.lock() else {
             return Vec::new();
         };
+        let tr = self.controller.tr();
+        let vi = tr.lang() == Lang::Vi;
         let shortcuts: BTreeMap<String, String> =
             h.shortcuts().into_iter().map(|(k, c)| (c, k)).collect();
         h.search(&self.addons_ui.search)
@@ -258,7 +276,7 @@ impl MatrixApp {
                     .into_iter()
                     .filter(|(_, owner, _)| owner == &r.id)
                     .map(|(code, _, label)| {
-                        let shown = self.controller.tr().command(&code, &label);
+                        let shown = localize_command_title(tr, &code, &label);
                         (code, shown)
                     })
                     .collect();
@@ -273,12 +291,12 @@ impl MatrixApp {
                             om9_addons::settings::SettingValue::Str(current),
                         ) => Some((
                             spec.key.clone(),
-                            spec.label.clone(),
+                            localize_field_label(tr, &spec),
                             choices
                                 .iter()
                                 .enumerate()
                                 .map(|(i, c)| {
-                                    (c.clone(), spec.choice_labels.get(i).unwrap_or(c).clone())
+                                    (c.clone(), localize_choice_label(tr, &spec, i, c))
                                 })
                                 .collect(),
                             current,
@@ -286,6 +304,14 @@ impl MatrixApp {
                         _ => None,
                     })
                     .collect();
+                let tagline = r.tagline.and_then(|t| {
+                    if !vi && is_vietnamese_text(&t) {
+                        (r.id == "om9_matrix")
+                            .then(|| "Matrix jewelry toolset for OpenMatrix9".to_owned())
+                    } else {
+                        Some(t)
+                    }
+                });
                 RowView {
                     commands: r
                         .commands
@@ -303,7 +329,7 @@ impl MatrixApp {
                     id: r.id,
                     name: r.name,
                     version: r.version.unwrap_or_else(|| "?".into()),
-                    tagline: r.tagline,
+                    tagline,
                     repo: r.repo,
                     status: r.status,
                 }
@@ -312,14 +338,21 @@ impl MatrixApp {
     }
 
     fn addons_window_body(&mut self, ui: &mut egui::Ui, actions: &mut Vec<Action>) {
+        let vi = self.controller.tr().lang() == Lang::Vi;
         ui.horizontal(|ui| {
-            ui.label("Search:");
+            ui.label(if vi { "Tìm:" } else { "Search:" });
             ui.add(egui::TextEdit::singleline(&mut self.addons_ui.search).desired_width(220.));
             if ui
-                .button("Install from Disk…")
-                .on_hover_text(
-                    "Choose an OM9 add-on .zip; you can also drag the .zip onto the window",
-                )
+                .button(if vi {
+                    "Cài từ máy…"
+                } else {
+                    "Install from Disk…"
+                })
+                .on_hover_text(if vi {
+                    "Chọn tệp .zip của tiện ích OM9; hoặc kéo thả trực tiếp vào cửa sổ"
+                } else {
+                    "Choose an OM9 add-on .zip; you can also drag the .zip onto the window"
+                })
                 .clicked()
             {
                 actions.push(Action::InstallFromDisk);
@@ -338,9 +371,11 @@ impl MatrixApp {
         ui.separator();
         let rows = self.addon_rows();
         if rows.is_empty() {
-            ui.label(
-                "No add-ons installed. Use Install from Disk… or drop a .zip onto the window.",
-            );
+            ui.label(if vi {
+                "Chưa cài tiện ích nào. Bấm Cài từ máy… hoặc kéo thả file .zip vào cửa sổ."
+            } else {
+                "No add-ons installed. Use Install from Disk… or drop a .zip onto the window."
+            });
         }
         for row in rows {
             let enabled = row.status == AddonStatus::Enabled;
@@ -368,18 +403,38 @@ impl MatrixApp {
                 ui.weak(row.repo.as_str());
             });
             let (color, text) = match &row.status {
-                AddonStatus::Enabled => (Color32::from_rgb(40, 120, 60), "Enabled".to_owned()),
-                AddonStatus::Disabled => (Color32::GRAY, "Disabled".to_owned()),
+                AddonStatus::Enabled => (
+                    Color32::from_rgb(40, 120, 60),
+                    if vi { "Đang bật" } else { "Enabled" }.to_owned(),
+                ),
+                AddonStatus::Disabled => (
+                    Color32::GRAY,
+                    if vi { "Đang tắt" } else { "Disabled" }.to_owned(),
+                ),
                 AddonStatus::Invalid(e) => (
                     Color32::from_rgb(170, 40, 40),
-                    format!("Invalid: {}", e.join("; ")),
+                    if vi {
+                        format!("Không hợp lệ: {}", e.join("; "))
+                    } else {
+                        format!("Invalid: {}", e.join("; "))
+                    },
                 ),
-                AddonStatus::Incompatible(e) => {
-                    (Color32::from_rgb(170, 90, 0), format!("Incompatible: {e}"))
-                }
-                AddonStatus::Failed(e) => {
-                    (Color32::from_rgb(170, 40, 40), format!("Not enabled: {e}"))
-                }
+                AddonStatus::Incompatible(e) => (
+                    Color32::from_rgb(170, 90, 0),
+                    if vi {
+                        format!("Không tương thích: {e}")
+                    } else {
+                        format!("Incompatible: {e}")
+                    },
+                ),
+                AddonStatus::Failed(e) => (
+                    Color32::from_rgb(170, 40, 40),
+                    if vi {
+                        format!("Chưa bật được: {e}")
+                    } else {
+                        format!("Not enabled: {e}")
+                    },
+                ),
             };
             ui.colored_label(color, text);
             if let Some(t) = &row.tagline {
@@ -417,8 +472,19 @@ impl MatrixApp {
                     .map(|(k, v)| format!("{k} ({v})"))
                     .collect::<Vec<_>>()
                     .join(", ");
-                ui.label(format!("Requests: {list}"));
-                if ui.button("Enable and grant permissions").clicked() {
+                ui.label(if vi {
+                    format!("Yêu cầu quyền: {list}")
+                } else {
+                    format!("Requests: {list}")
+                });
+                if ui
+                    .button(if vi {
+                        "Bật và cấp quyền"
+                    } else {
+                        "Enable and grant permissions"
+                    })
+                    .clicked()
+                {
                     actions.push(Action::Enable {
                         id: row.id.clone(),
                         grant: true,
@@ -426,10 +492,17 @@ impl MatrixApp {
                 }
             }
             // Uninstall stays in reach: a package such as OM9 Matrix lists hundreds of commands.
-            if row.repo == RepoKind::User && ui.button("Uninstall").clicked() {
+            if row.repo == RepoKind::User
+                && ui.button(if vi { "Gỡ bỏ" } else { "Uninstall" }).clicked()
+            {
                 actions.push(Action::Uninstall(row.id.clone()));
             }
-            egui::CollapsingHeader::new(format!("Commands ({})", row.commands.len()))
+            let cmd_header = if vi {
+                format!("Lệnh ({})", row.commands.len())
+            } else {
+                format!("Commands ({})", row.commands.len())
+            };
+            egui::CollapsingHeader::new(cmd_header)
                 .id_salt(("addon-details", &row.id))
                 .default_open(
                     self.addons_ui.pending_grant.as_deref() == Some(&row.id)
@@ -443,7 +516,11 @@ impl MatrixApp {
                                     enabled,
                                     egui::Button::new(RichText::new(label).strong()),
                                 )
-                                .on_hover_text("Run the command (same as its menu icon)");
+                                .on_hover_text(if vi {
+                                    "Chạy lệnh (giống bấm biểu tượng menu)"
+                                } else {
+                                    "Run the command (same as its menu icon)"
+                                });
                             if run.clicked() {
                                 actions.push(Action::Run(code.clone()));
                             }
@@ -453,11 +530,15 @@ impl MatrixApp {
                             }
                         });
                     }
-                    ui.weak(
+                    ui.weak(if vi {
+                        "Thông số được chỉnh ngay khi lệnh chạy: trên thanh dòng lệnh \
+                         (Size=1.5 …) hoặc trong bảng BUILDERS dưới Projects. Giá trị bạn \
+                         đặt sẽ được lưu làm mặc định cho lần sau."
+                    } else {
                         "Parameters are set while the command runs: on the command line \
                          (Size=1.5 …) and in the BUILDERS panel below Projects. The values you \
-                         accept become the defaults for next time.",
-                    );
+                         accept become the defaults for next time."
+                    });
                 });
             ui.separator();
         }

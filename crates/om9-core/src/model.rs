@@ -261,6 +261,8 @@ pub fn extension_slot_known(slot: &str) -> bool {
             | IMPORTED_BEZEL_STYLE_SLOT
             | IMPORTED_PRONG_STYLE_SLOT
             | TSPLINE_BOX_CAGE_SLOT
+            | crate::sculpt_levels::SLOT
+            | crate::sculpt_levels::DYNAMIC_SLOT
             | TSPLINE_FROM_LINES_SLOT
             | CAGE_EXTENSION_SLOT
             | FLOW_EXTENSION_SLOT
@@ -347,7 +349,7 @@ impl Extension {
             self.storage_usage(&Limits { max_name_bytes: gem_splop_morph_payload_limit(l), ..*l })
         } else if slot == TRIM_SURFACE_EXTENSION_SLOT {
             self.storage_usage(&Limits { max_name_bytes: trim_surface_payload_limit(l), ..*l })
-        } else if slot == TSPLINE_FROM_LINES_SLOT {
+        } else if slot == TSPLINE_FROM_LINES_SLOT || slot == crate::sculpt_levels::SLOT {
             self.storage_usage(&Limits { max_name_bytes: usize::try_from(l.max_bytes).unwrap_or(usize::MAX), ..*l })
         } else { self.storage_usage(l) }
     }

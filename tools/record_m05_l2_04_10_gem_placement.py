@@ -39,7 +39,7 @@ import pathlib
 import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-TARGET_DIR = os.environ.get("CARGO_TARGET_DIR", r"H:\OpenMatrix9\cargo-target")
+TARGET_DIR = os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target"))
 KEY = "m05-l2-04-10-gem-placement-2026-10-27"
 MILESTONE_KEY = "M05"
 BATCH = ROOT / "implementation" / "evidence" / MILESTONE_KEY / "OM9-L2-04-10"
@@ -50,7 +50,7 @@ L3_ROOT = (
     / "L2-04-10 - 02-febe-gem-on-curves-and-surfaces"
 )
 TARGET = (
-    "Standalone Rust OM9; Windows x64; CARGO_TARGET_DIR=H:/OpenMatrix9/cargo-target; -j 2; "
+    f"Standalone Rust OM9; Windows x64; CARGO_TARGET_DIR={TARGET_DIR}; -j 2; "
     "app tests need the OCCT bin and VC runtime on PATH"
 )
 
@@ -948,8 +948,7 @@ def main() -> int:
                 "Only Windows x64 was exercised in this run.",
                 "The app test binaries link OCCT, so the run needs the OCCT bin and VC runtime "
                 "directories on PATH; that environment requirement is recorded, not hidden.",
-                "CARGO_TARGET_DIR is H:/OpenMatrix9/cargo-target because this sandbox denies "
-                "writes to the L:/om9-target directory named in AGENTS.md.",
+                f"Cargo target: {TARGET_DIR}",
                 "The clippy gate is scoped to the files this task owns: the shared checkout also "
                 "contains concurrent in-flight work (for example the settings module and the "
                 "head_commands tests), so its warnings are listed in clippy_foreign_warnings and "
@@ -1024,8 +1023,7 @@ All eleven L3 are commands with a human-facing M05-UI gate, so none is marked DO
             "một transaction; (2) link om9.gem.placement schema om9.gem_placement.v1 version 1 lưu "
             "source/arc/station/uv/revision và có vòng đời ACTIVE/CONFLICT, refresh chặn revision "
             "cũ; (3) cả 11 L3 đều là lệnh có gate M05-UI nên dashboard chỉ 🟡, không có chữ ký "
-            "reviewer; (4) lệch môi trường: CARGO_TARGET_DIR=H:/OpenMatrix9/cargo-target vì sandbox "
-            "từ chối L:/om9-target, và app test cần OCCT bin + VC runtime trên PATH."
+            f"reviewer; (4) Cargo target {TARGET_DIR}; app test cần OCCT bin + VC runtime trên PATH."
         ),
         "outputs": CHANGED,
         "evidence": [

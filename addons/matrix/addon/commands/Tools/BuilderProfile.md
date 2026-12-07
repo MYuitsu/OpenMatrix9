@@ -5,7 +5,7 @@
 - **Mã lệnh:** `BuilderProfile`
 - **Vị trí:** menu Tools, ô số 21
 - **Icon:** `Resources/icons/tools-minimal/BuilderProfile.svg`
-- **Gọi bằng dòng lệnh:** `BuilderProfile`, `Profile`
+- **Gọi bằng dòng lệnh:** `BuilderProfile`, `Profile`, `gvProfile`
 - **Cách chạy:** từng bước trên dòng lệnh, kèm bảng BUILDERS; Enter để tạo, Esc để huỷ
 
 ## Cách dùng

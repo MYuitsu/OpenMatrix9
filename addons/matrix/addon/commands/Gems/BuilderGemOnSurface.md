@@ -5,7 +5,7 @@ Bấm lên mặt để đặt từng viên đá, đá xoay theo pháp tuyến m�
 - **Mã lệnh:** `BuilderGemOnSurface`
 - **Vị trí:** menu Gems, ô số 11
 - **Icon:** `Resources/icons/gems-minimal/BuilderGemOnSurface.svg`
-- **Gọi bằng dòng lệnh:** `BuilderGemOnSurface`, `GemOnSurface`
+- **Gọi bằng dòng lệnh:** `BuilderGemOnSurface`, `GemOnSurface`, `gvOrientGems`, `gvGemOnSurface`, `gvGemOnSrf`
 - **Cách chạy:** từng bước trên dòng lệnh, kèm bảng BUILDERS; Enter để tạo, Esc để huỷ
 
 ## Cách dùng

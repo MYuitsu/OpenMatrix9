@@ -240,18 +240,28 @@ fn smart_targets_blend() {
 }
 
 #[test]
-fn join_history_refuses_without_deleting_parents_or_creating_nonassociative_output() {
+fn join_history_joins_meeting_curves_and_preserves_disjoint_parents() {
     let a = curve("a", vec![[0.0; 3], [1.0, 0.0, 0.0]], false);
     let b = curve("b", vec![[2.0, 0.0, 0.0], [1.0, 0.0, 0.0]], false);
-    let mut e = event(JOIN_HISTORY, Input::Start, vec![a, b], json!({}));
+    let mut e = event(JOIN_HISTORY, Input::Start, vec![a.clone(), b], json!({}));
     let first = Tools::step(&e).unwrap();
     e.state = first.state;
     e.input = Input::Enter;
     let reply = Tools::step(&e).unwrap();
-    assert!(reply.error.as_deref().unwrap_or_default().contains("associative"));
-    assert!(!reply.done);
-    assert!(reply.create.is_empty());
-    assert!(reply.delete.is_empty());
+    assert!(reply.done, "{:?}", reply.error);
+    assert_eq!(reply.create.len(), 1);
+    assert_eq!(reply.delete.len(), 2);
+
+    let disjoint = curve("c", vec![[5.0, 0.0, 0.0], [6.0, 0.0, 0.0]], false);
+    let mut e2 = event(JOIN_HISTORY, Input::Start, vec![a, disjoint], json!({}));
+    let first2 = Tools::step(&e2).unwrap();
+    e2.state = first2.state;
+    e2.input = Input::Enter;
+    let reply2 = Tools::step(&e2).unwrap();
+    assert!(reply2.error.is_some());
+    assert!(!reply2.done);
+    assert!(reply2.create.is_empty());
+    assert!(reply2.delete.is_empty());
 }
 
 #[test]
@@ -450,4 +460,59 @@ fn every_command_starts() {
         let r = Tools::step(&event(c, Input::Start, vec![], json!({}))).unwrap();
         assert!(!r.done && !r.prompt.is_empty(), "{c}");
     }
+}
+
+#[test]
+fn object_checker_brep_and_join_curves() {
+    // Closed B-Rep solid should pass ObjectChecker even without a raw mesh.
+    let brep_solid = Selected {
+        id: "solid_box".into(),
+        kind: "brep".into(),
+        name: "Box".into(),
+        exact: Some(Geo::Brep {
+            faces: vec![],
+            solid: true,
+            display: None,
+        }),
+        mesh: Some(om9_addon_abi::session::SelectedMesh {
+            vertices: vec![[0., 0., 0.], [2., 0., 0.], [0., 2., 0.], [0., 0., 2.]],
+            triangles: vec![[0, 2, 1], [0, 1, 3], [1, 2, 3], [2, 0, 3]],
+        }),
+        ..Default::default()
+    };
+    let ok = run(OBJECT_CHECKER, vec![brep_solid], json!({}), vec![Input::Enter]);
+    assert!(ok.messages.iter().any(|m| m.contains("OK — closed B-Rep solid")));
+    assert!(ok.messages.iter().any(|m| m.contains("0 of 1 objects need repair")));
+
+    // Open B-Rep polysurface must be flagged as a problem.
+    let open_brep = Selected {
+        id: "open_srf".into(),
+        kind: "brep".into(),
+        name: "OpenBox".into(),
+        exact: Some(Geo::Brep {
+            faces: vec![],
+            solid: false,
+            display: None,
+        }),
+        ..Default::default()
+    };
+    let bad = run(OBJECT_CHECKER, vec![open_brep], json!({}), vec![Input::Enter]);
+    assert!(bad.messages.iter().any(|m| m.contains("PROBLEM — open B-Rep")));
+
+    // JoinHistory chains two meeting curves cleanly.
+    let c1 = Selected {
+        id: "c1".into(),
+        kind: "curve".into(),
+        points: vec![[0., 0., 0.], [5., 0., 0.]],
+        ..Default::default()
+    };
+    let c2 = Selected {
+        id: "c2".into(),
+        kind: "curve".into(),
+        points: vec![[5., 0., 0.], [5., 5., 0.]],
+        ..Default::default()
+    };
+    let j = run(JOIN_HISTORY, vec![c1, c2], json!({}), vec![Input::Enter]);
+    assert_eq!(j.create.len(), 1);
+    assert_eq!(j.delete.len(), 2);
 }
