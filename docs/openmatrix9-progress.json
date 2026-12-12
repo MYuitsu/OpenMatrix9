@@ -1,4 +1,25 @@
 {
+  "readme_refresh_2026_12_12": {
+    "stage": "inventory",
+    "feature_ids": [],
+    "procedure_va": null,
+    "status": "documentation_validated",
+    "outputs": ["README.md", "README.en.md", "README.vi.md"],
+    "scope": "Standalone overview, platform launch instructions, source build, technical progress through 2026-12-09, contributors and donation details.",
+    "evidence": [
+      ".github/workflows/release.yml",
+      "docs/validation/2026-11-13-large-trim-support.md",
+      "docs/validation/2026-11-29-gems-current-run.md",
+      "docs/validation/2026-12-03-sculpt-panel-latency.md",
+      "docs/validation/2026-12-05-builder-menu-audit.md",
+      "build/logs/cargo-20261209-171840-587403-34448.log (Tools 21/21)",
+      "build/logs/cargo-20261209-171943-438156-28680.log (Builder panel 10/10)"
+    ],
+    "tests": "Python Markdown and HTML checks passed for all three pages, including tables, local links, anchors, images, credits and donation details. Reviewed existing Cargo logs without rerunning product tests.",
+    "uncertainties": "The snapshot includes local Tools changes. Released packages may differ. Builder desktop review and the Sculpt latency target remain open.",
+    "next_document": "docs/validation/2026-12-05-builder-menu-audit.md",
+    "next_action": "Refresh the progress table when desktop review of the 16 Builder commands is recorded."
+  },
   "builder_menu_2026_12_05": {
     "stage": "feature-port-and-ui",
     "scope": "Audit, Gói A manual alignment, Gói B deep upgrades across the 16 Matrix Builder menu commands, plus 7 app/add-on parity & repo hygiene fixes (auto-append new add-on menu commands + monogram fallback, Vi/En panel & prompt translation, auto Ring Rail injection, Join History gvJoinHistory unlock, gvProfile routing fix, Object Checker real B-Rep/mesh solidity, and regenerated package/catalog outputs).",
