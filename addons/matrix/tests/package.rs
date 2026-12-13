@@ -108,11 +108,11 @@ fn generate() -> Generated {
          [[settings]]\n\
          key = \"language\"\n\
          type = \"enum\"\n\
-         label = \"Ngôn ngữ / Language\"\n\
-         description = \"Tên menu, lệnh, lệnh con và câu nhắc. Tên tiếng Anh luôn gõ được.\"\n\
+         label = \"Language / Ngôn ngữ\"\n\
+         description = \"Choose the language for menus, commands, options and prompts. English command names always work.\"\n\
          choices = [\"vi\", \"en\"]\n\
          choice_labels = [\"Tiếng Việt\", \"English\"]\n\
-         default = \"vi\"\n\
+         default = \"en\"\n\
          scope = \"addon\"\n"
     );
     let positions = menu_positions();
@@ -376,7 +376,7 @@ fn vietnamese_table_covers_the_package() {
         .find(|t| s(t, "key") == Some("language"))
         .expect("language setting");
     assert_eq!(s(lang, "scope"), Some("addon"));
-    assert_eq!(s(lang, "default"), Some("vi"));
+    assert_eq!(s(lang, "default"), Some("en"));
 }
 
 /// Every prompt and message of the Curve commands reworked to the Matrix 9 sub-options has a

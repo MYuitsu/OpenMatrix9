@@ -25,7 +25,7 @@ Khoen (jump ring) tròn / oval / uốn cong, tiết diện tròn, vuông hoặc 
 | `RailProfileWidth=` | Rộng lòng Y | 5 | 0.5 … 50 |
 | `Diameter=` | Đường kính | 5 | 0.5 … 50 |
 | `Ratio=` | Tỉ lệ oval | 100 | 20 … 300 |
-| `Wire=` | Dày dây | 0.8 | 0.1 … 5 |
-| `Width=` | Rộng dây | 0.8 | 0.1 … 5 |
+| `ShapeProfileDepth=` | Dày dây | 0.8 | 0.1 … 5 |
+| `ShapeProfileWidth=` | Rộng dây | 0.8 | 0.1 … 5 |
 | `Shape=` | Kích thước là | inside | inside, outside |
 | `Profile=` | Tiết diện dây | round | round, square, half_round |

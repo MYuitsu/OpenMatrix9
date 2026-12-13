@@ -193,6 +193,11 @@
     }
   ],
   "runtime_implementation": {
+    "grid_visibility_2026_12_13": {
+      "status": "EGUI_VERIFIED_DESKTOP_PENDING",
+      "scope": "Active-view F7 and all-view ShowGrid preserve snapping, active Line input and document history.",
+      "evidence": "docs/validation/2026-12-13-grid-ghosted.md"
+    },
     "date": "2026-10-19",
     "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
     "target": "standalone Rust OM9",

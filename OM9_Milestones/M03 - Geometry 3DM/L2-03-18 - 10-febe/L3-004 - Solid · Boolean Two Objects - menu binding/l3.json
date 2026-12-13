@@ -530,6 +530,14 @@
   "readiness_state": "SPEC_HARDENED_RUNTIME_UNVERIFIED",
   "acceptance_category": "UI_COMMAND",
   "runtime_implementation": {
+    "runtime_recheck_103_2026_12_13": {
+      "status": "workspace_regressions_passed",
+      "verified": "103/103 previous failures passed. Rust workspace, including doctests, in batches with 492 integration targets. 7195 passed, 0 failed, 340 ignored. Both workspace test checks and the Release build passed.",
+      "evidence": "docs/validation/2026-12-13-103-recheck.md",
+      "uncertainty": "Opt-in tests are counted separately. Real desktop presentation and high-density gemstone navigation were not measured.",
+      "next_document": "docs/validation/2026-12-13-103-recheck.md",
+      "next_action": "Profile selection, orbit and Undo on dense faceted gemstone assemblies with shared and independent sources."
+    },
     "viewport_detail_sphere_union_2026_11_14": {
       "status": "SCOPED_SPHERE_BOOLEAN_PROFILES_VERIFIED",
       "scope": "Manual Light/High viewport profiles, default Light; canonical Sphere and Boolean Two Union sources with separate display representations. Nine scoped integration tests and eight native-window release runs passed.",

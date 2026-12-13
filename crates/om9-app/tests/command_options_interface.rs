@@ -883,10 +883,10 @@ fn fillet_add_handle_option_uses_shared_routes() {
         ).unwrap();
         let edge = shape.display().edges[0];
         let mut doc = Document::new("AddHandle option");
-        let entity = om9_core::model::Entity::new("box", Geometry::Brep(shape), None);
+        let entity = om9_core::model::Entity::new("box", paired::body(shape), None);
         let id = entity.id;
         doc.entities.insert(id, entity);
-        let mut app = MatrixApp::new(doc).unwrap();
+        let mut app = paired::app(doc).unwrap();
         app.controller.submit("FilletEdge").unwrap();
         app.controller.submit("NextRadius=1").unwrap();
         let object = app.controller.scene().unwrap().objects.iter().find(|o| o.root == id && o.path.is_empty()).unwrap();
@@ -954,10 +954,10 @@ fn fillet_set_all_keyboard_pointer_and_typed_assignment_update_preview() {
         ).unwrap();
         let edges = [shape.display().edges[0], shape.display().edges[2]];
         let mut doc = Document::new("SetAll routes");
-        let entity = om9_core::model::Entity::new("box", Geometry::Brep(shape), None);
+        let entity = om9_core::model::Entity::new("box", paired::body(shape), None);
         let id = entity.id;
         doc.entities.insert(id, entity);
-        let mut app = MatrixApp::new(doc).unwrap();
+        let mut app = paired::app(doc).unwrap();
         let before = app.controller.document().clone();
         app.controller.submit("FilletEdge").unwrap();
         app.controller.submit("NextRadius=1").unwrap();
@@ -1031,10 +1031,10 @@ fn fillet_select_edges_routes_preserve_edits_and_allow_more_edges() {
         ).unwrap();
         let edges = [shape.display().edges[0], shape.display().edges[2]];
         let mut doc = Document::new("SelectEdges routes");
-        let entity = om9_core::model::Entity::new("box", Geometry::Brep(shape), None);
+        let entity = om9_core::model::Entity::new("box", paired::body(shape), None);
         let id = entity.id;
         doc.entities.insert(id, entity);
-        let mut app = MatrixApp::new(doc).unwrap();
+        let mut app = paired::app(doc).unwrap();
         let before = app.controller.document().clone();
         app.controller.submit("FilletEdge").unwrap();
         app.controller.submit("NextRadius=1").unwrap();
@@ -1183,12 +1183,12 @@ fn boolean_two_additional_operations_use_shared_option_routes() {
                     &limits,
                 )
                 .unwrap();
-                let mut entity = om9_core::model::Entity::new("box", Geometry::Brep(body), None);
+                let mut entity = om9_core::model::Entity::new("box", paired::body(body), None);
                 entity.placement = om9_core::geometry::Transform::translation([x, 0.0, 0.0]);
                 ids.push(entity.id);
                 doc.entities.insert(entity.id, entity);
             }
-            let mut app = MatrixApp::new(doc).unwrap();
+            let mut app = paired::app(doc).unwrap();
             app.controller.select_objects(&ids).unwrap();
             app.controller.submit("Boolean2Objects").unwrap();
             app.controller.submit("DeleteInput=Yes").unwrap();
@@ -1201,7 +1201,9 @@ fn boolean_two_additional_operations_use_shared_option_routes() {
             activate(&mut app, &ctx, name, route);
             assert_eq!(app.controller.document().entities.len(), 2);
             assert_eq!(app.controller.coordinator().undo_len(), 0);
+            paired::finish_boolean(&mut app.controller);
             app.controller.submit("").unwrap();
+            paired::finish_boolean(&mut app.controller);
             assert_eq!(
                 app.controller.document().entities.len(),
                 1,
@@ -1517,3 +1519,6 @@ fn line_prompt_carries_its_options_inline() {
     assert!(app.command_option_token_rect("Length").is_none());
     assert!(app.command_option_token_rect("BothSides").is_none());
 }
+
+#[path = "common/paired.rs"]
+mod paired;

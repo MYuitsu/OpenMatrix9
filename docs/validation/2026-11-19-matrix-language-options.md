@@ -1,6 +1,6 @@
 # OM9 Matrix language in Options
 
-The native OM9 Matrix add-on supplies `Line: length {} mm`. When the add-on's `language` setting is `vi`, its string catalog displays `Đoạn thẳng: dài {} mm`. The packaged default is Vietnamese. The CMD command name remains `Line`.
+The native OM9 Matrix add-on supplies `Line: length {} mm`. When the add-on's `language` setting is `vi`, its string catalog displays `Đoạn thẳng: dài {} mm`. As of 2026-12-13, a fresh installation defaults to English. Saved language choices take precedence. The CMD command name remains `Line`.
 
 **Options → General → OM9 Matrix language** reads and writes the same add-on preference as Tools → Add-ons. With the add-on enabled, English or Vietnamese is applied on selection and saved to the user profile. A failed write keeps the preceding preference and translation. Options leaves the selector disabled during a command. This control applies to the labels and messages covered by the add-on's catalog.
 

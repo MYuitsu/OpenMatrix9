@@ -320,42 +320,12 @@ pub fn layout(path: &Path, p: &Params, plane_normal: Vec3) -> Result<Layouted, S
     })
 }
 
-/// Mesh đá tròn kiểu brilliant đơn giản hoá (tỉ lệ theo đường kính d):
-/// mặt bàn 56 % d, chiều cao crown 15 % d, gờ 3 % d, độ sâu pavilion 43 % d.
-pub fn round_gem_mesh(d: f64, segments: usize) -> (Vec<Vec3>, Vec<[u32; 3]>) {
-    let n = segments.max(8);
-    let r = d / 2.0;
-    let g = 0.03 * d;
-    let table_r = 0.28 * d;
-    let crown_top = g / 2.0 + 0.15 * d;
-    let culet = -g / 2.0 - 0.43 * d;
-    let mut v = vec![[0.0, 0.0, crown_top]]; // 0: tâm mặt bàn
-    for (radius, z) in [(table_r, crown_top), (r, g / 2.0), (r, -g / 2.0)] {
-        for i in 0..n {
-            let a = std::f64::consts::TAU * i as f64 / n as f64;
-            v.push([radius * a.cos(), radius * a.sin(), z]);
-        }
-    }
-    let culet_i = v.len() as u32;
-    v.push([0.0, 0.0, culet]);
-    let ring = |k: u32, i: usize| 1 + k * n as u32 + (i % n) as u32;
-    let mut t = Vec::with_capacity(6 * n);
-    for i in 0..n {
-        t.push([0, ring(0, i), ring(0, i + 1)]); // mặt bàn
-        for k in 0..2 {
-            // crown (0→1) và gờ (1→2), pháp tuyến hướng ra ngoài
-            let (a, b, c, e) = (
-                ring(k, i),
-                ring(k + 1, i),
-                ring(k + 1, i + 1),
-                ring(k, i + 1),
-            );
-            t.push([a, b, c]);
-            t.push([a, c, e]);
-        }
-        t.push([ring(2, i), culet_i, ring(2, i + 1)]); // pavilion
-    }
-    (v, t)
+/// Round brilliant with fixed facet connectivity. Keep the resolution
+/// argument for callers of the original public API.
+pub fn round_gem_mesh(d: f64, _segments: usize) -> (Vec<Vec3>, Vec<[u32; 3]>) {
+    use om9_addon_geom::gems::{Cut, Gem};
+    let mesh = Gem::new(Cut::Round, d, d).mesh();
+    (mesh.vertices, mesh.triangles)
 }
 
 fn place_mesh(local: &[Vec3], pl: &Placement) -> Vec<Vec3> {
@@ -639,8 +609,8 @@ mod tests {
     #[test]
     fn gem_mesh_is_closed_and_proportioned() {
         let (v, t) = round_gem_mesh(1.5, 24);
-        assert_eq!(v.len(), 1 + 3 * 24 + 1);
-        assert_eq!(t.len(), 6 * 24);
+        assert_eq!(v.len(), 153);
+        assert_eq!(t.len(), 302);
         // mỗi cạnh dùng đúng 2 lần → mesh kín (manifold)
         let mut edges = std::collections::BTreeMap::new();
         for tri in &t {

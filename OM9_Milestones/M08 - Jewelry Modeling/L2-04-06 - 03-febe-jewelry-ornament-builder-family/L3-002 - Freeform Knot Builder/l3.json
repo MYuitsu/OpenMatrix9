@@ -119,5 +119,15 @@
       ]
     }
   ],
-  "l4_status": "PLANNED_NOT_EXECUTED"
+  "l4_status": "PLANNED_NOT_EXECUTED",
+  "runtime_implementation": {
+    "target": "standalone_om9",
+    "status": "partial",
+    "checked": "2026-12-12",
+    "command": "BuilderFreeFormKnot",
+    "scope": "Hai đường cắt nhau tạo bốn đoạn. Chọn vai trò giao hoặc vòng X/Y, Apply và Select.",
+    "limits": "Chưa xác nhận các giao điểm suy biến.",
+    "desktop_review": "pending",
+    "evidence": "docs/validation/2026-12-12-builder-manual.md"
+  }
 }

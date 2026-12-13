@@ -14,7 +14,7 @@ fn controller(entities: Vec<Entity>) -> Controller {
     for e in entities {
         d.entities.insert(e.id, e);
     }
-    Controller::new(d, Limits::default()).unwrap()
+    paired::controller(d, Limits::default()).unwrap()
 }
 fn enter(c: &mut Controller, v: &[&str]) {
     for s in v {
@@ -43,11 +43,11 @@ fn reopened_reordered_edge_length_measures_selected_edge() {
     let edge = display.edges[first];
     let shape = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &limits).unwrap();
     let mut document = Document::new("reopened edge length");
-    let entity = Entity::new("box", Geometry::Brep(shape), None);
+    let entity = Entity::new("box", paired::body(shape), None);
     let id = entity.id;
     document.entities.insert(id, entity);
     let path = std::env::temp_dir().join(format!("om9-length-reordered-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    paired::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     let mut c = Controller::from_file(&path, limits).unwrap();
     std::fs::remove_file(path).unwrap();
     c.select_subobject(id, om9_scene::scene::Subelement::BrepEdge(edge)).unwrap();
@@ -68,7 +68,7 @@ fn selected_length_checks_curved_source_and_rejects_wrong_display() {
             .is_ok_and(|length| (length - 4. * std::f64::consts::PI).abs() < 1e-6)
     }).unwrap();
     let edge = cylinder.display().edges[ring];
-    let mut entity = Entity::new("cylinder", Geometry::Brep(cylinder.clone()), None);
+    let mut entity = Entity::new("cylinder", paired::body(cylinder.clone()), None);
     entity.placement = Transform::translation([11., 13., 17.]);
     let id = entity.id;
     let mut c = controller(vec![entity]);
@@ -81,7 +81,7 @@ fn selected_length_checks_curved_source_and_rejects_wrong_display() {
     let segment = *display.segments.iter().find(|segment| segment[2] as usize == ring).unwrap();
     for point in [segment[0], segment[1]] { display.points[point as usize][2] += 100.; }
     let bad = om9_core::brep::Brep::from_native(cylinder.source().to_owned(), display, &limits).unwrap();
-    let entity = Entity::new("bad display", Geometry::Brep(bad), None);
+    let entity = Entity::new("bad display", paired::body(bad), None);
     let id = entity.id;
     let mut c = controller(vec![entity]);
     c.submit("Point").unwrap(); c.submit("1,2,3").unwrap(); c.undo().unwrap();
@@ -109,12 +109,12 @@ fn selected_length_rejects_mixed_segments_on_the_same_display_edge() {
     foreign[2] = rings[0] as u32;
     display.segments.push(foreign);
     let shape = om9_core::brep::Brep::from_native(cylinder.source().to_owned(), display, &limits).unwrap();
-    let entity = Entity::new("mixed display", Geometry::Brep(shape), None);
+    let entity = Entity::new("mixed display", paired::body(shape), None);
     let id = entity.id;
     let mut document = Document::new("mixed displayed edge");
     document.entities.insert(id, entity);
     let path = std::env::temp_dir().join(format!("om9-length-mixed-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    paired::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     let mut c = Controller::from_file(&path, limits).unwrap();
     std::fs::remove_file(path).unwrap();
     c.submit("Point").unwrap(); c.submit("1,2,3").unwrap(); c.undo().unwrap();
@@ -181,7 +181,7 @@ fn selected_cylinder_edge_length_ignores_display_profile_under_affine_scale() {
                 .is_ok_and(|length| (length - 4. * std::f64::consts::PI).abs() < 1e-6)
         }).unwrap();
         let edge = shape.display().edges[ring];
-        let mut entity = Entity::new("scaled cylinder", Geometry::Brep(shape), None);
+        let mut entity = Entity::new("scaled cylinder", paired::body(shape), None);
         entity.placement = Transform([[2.,0.,0.,10.], [0.,3.,0.,20.], [0.,0.,1.,30.], [0.,0.,0.,1.]]);
         let id = entity.id;
         let mut c = controller(vec![entity]);
@@ -352,7 +352,7 @@ fn canonical_brep_edges_area_volume_and_object_distance_have_numeric_oracles() {
         &Limits::default(),
     )
     .unwrap();
-    let e = Entity::new("box", Geometry::Brep(b), None);
+    let e = Entity::new("box", paired::body(b), None);
     let id = e.id;
     let mut point = Entity::new("point", Geometry::Point([0.; 3]), None);
     point.placement = Transform::translation([5., 1., 2.]);
@@ -370,7 +370,7 @@ fn canonical_brep_edges_area_volume_and_object_distance_have_numeric_oracles() {
     assert_eq!(c.coordinator().undo_len(), 0);
     c.clear_selection();
     let edges = match &c.document().entities[&id].geometry {
-        Geometry::Brep(b) => b
+        Geometry::Brep(b) => { let b = c.coordinator().materialize_brep(b).unwrap(); b
             .display()
             .edges
             .iter()
@@ -391,7 +391,7 @@ fn canonical_brep_edges_area_volume_and_object_distance_have_numeric_oracles() {
                     .sum::<f64>();
                 (*id, exact_line_length)
             })
-            .collect::<Vec<_>>(),
+            .collect::<Vec<_>>() },
         _ => unreachable!(),
     };
     for (edge, expected) in edges {
@@ -410,7 +410,8 @@ fn canonical_brep_edges_area_volume_and_object_distance_have_numeric_oracles() {
         [0., 0., 4., 11.],
         [0., 0., 0., 1.],
     ]);
-    let mut placed = Controller::new(transformed, Limits::default()).unwrap();
+    paired::remember(&c);
+    let mut placed = paired::controller(transformed, Limits::default()).unwrap();
     placed.select_objects(&[id]).unwrap();
     assert!((placed.measure_selected_length().unwrap().value - 116.).abs() < 1e-7);
     assert!(
@@ -487,3 +488,6 @@ fn object_distance_uses_trimmed_curves_and_finite_surface_domains() {
     .unwrap();
     assert!((d.millimetres - 8_f64.sqrt()).abs() < 1e-7);
 }
+
+#[path = "common/paired.rs"]
+mod paired;

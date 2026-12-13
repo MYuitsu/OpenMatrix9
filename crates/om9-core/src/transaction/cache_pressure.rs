@@ -96,6 +96,14 @@ impl TransactionCoordinator {
     pub fn memory_admission_peer(&self) -> Result<Self> {
         self.memory_admission_peer_with_held(Usage::default())
     }
+
+    /// Account-only observer. Source-only workers need the shared budget but
+    /// must not keep all the document's render meshes alive.
+    pub fn source_only_admission_peer(&self, held: Usage) -> Result<Self> {
+        let mut peer = self.memory_admission_peer_with_held(held)?;
+        peer.representations = Arc::new(Mutex::new(crate::brep::BrepRepresentationStore::default()));
+        Ok(peer)
+    }
     /// Keep caller-private materialized bytes in the account while peer/cache
     /// metadata is allocated. The caller retains its usual lifetime obligation
     /// for those bytes after this startup operation completes.

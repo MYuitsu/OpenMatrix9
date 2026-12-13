@@ -257,7 +257,7 @@ fn faces_and_edges_come_in_the_display_order() {
     for body in [drilled.body().expect("a body").clone(), ball] {
         let faces = face_nurbs(&body, &l).unwrap();
         let edges = edge_nurbs(&body, &l).unwrap();
-        let d = &body.display;
+        let d = body.display();
         assert_eq!((faces.len(), edges.len()), (d.faces.len(), d.edges.len()));
         for t in d.triangles.iter().step_by(7) {
             let f = &faces[t[3] as usize];

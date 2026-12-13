@@ -3,9 +3,9 @@ use om9_core::{
     Error,
     geometry::Unit,
     metal_weight::{
-        DensityUnit, MM3_PER_CM3, MassBreakdown, MassPart, MetalEstimate, MetalMaterial,
-        MetalMaterialRegistry, SolidMeasure, closed_solid_volume_mm3, grams_to_dwt,
-        volume_mm3_from_project,
+        DensityUnit, GRAMS_PER_CHI, MM3_PER_CM3, MassBreakdown, MassPart, MetalEstimate,
+        MetalMaterial, MetalMaterialRegistry, SolidMeasure, closed_mesh_volume_mm3,
+        closed_solid_volume_mm3, grams_to_chi, grams_to_dwt, volume_mm3_from_project,
     },
 };
 
@@ -227,4 +227,83 @@ fn registry_distinguishes_reference_entries_from_user_replacements() {
     assert!(!registry.is_reference("gold_18k_yellow"));
     assert_eq!(registry.get("GOLD_18K_YELLOW").unwrap().density_g_cm3, 16.);
     assert!(registry.is_reference("platinum_950"));
+}
+
+#[test]
+fn chi_unit_and_expanded_jewelry_alloys_validate() {
+    assert_eq!(GRAMS_PER_CHI, 3.75);
+    close(grams_to_chi(3.75).unwrap(), 1.0);
+    close(grams_to_chi(7.5).unwrap(), 2.0);
+    assert_eq!(grams_to_chi(-1.0), Err(Error::Invalid("metal mass")));
+    assert_eq!(grams_to_chi(f64::NAN), Err(Error::Invalid("metal mass")));
+    let registry = MetalMaterialRegistry::builtin();
+    for id in [
+        "gold_24k",
+        "gold_22k_yellow",
+        "gold_18k_yellow",
+        "gold_18k_white",
+        "gold_18k_rose",
+        "gold_14k_yellow",
+        "gold_14k_white",
+        "gold_14k_rose",
+        "gold_10k_yellow",
+        "gold_10k_white",
+        "platinum_950",
+        "palladium_950",
+        "sterling_silver",
+        "wax_casting",
+    ] {
+        assert!(registry.contains(id), "missing alloy {id}");
+        assert!(registry.is_reference(id));
+    }
+}
+
+#[test]
+fn closed_mesh_volume_handles_indexed_and_uv_seam_meshes_and_refuses_open() {
+    use om9_core::geometry::Mesh;
+    let box_mesh = Mesh {
+        vertices: vec![
+            [0., 0., 0.], [10., 0., 0.], [10., 5., 0.], [0., 5., 0.],
+            [0., 0., 2.], [10., 0., 2.], [10., 5., 2.], [0., 5., 2.],
+        ],
+        faces: vec![
+            vec![0, 3, 2, 1],
+            vec![4, 5, 6, 7],
+            vec![0, 1, 5, 4],
+            vec![1, 2, 6, 5],
+            vec![2, 3, 7, 6],
+            vec![3, 0, 4, 7],
+        ],
+        normals: vec![],
+        colors: vec![],
+        corner_uvs: vec![],
+    };
+    close(closed_mesh_volume_mm3(&box_mesh).unwrap(), 100.0);
+
+    // Split vertices per face (like UV/normal-split .3dm/OBJ meshes) should still verify watertight.
+    let mut split_verts = Vec::new();
+    let mut split_faces = Vec::new();
+    for face in &box_mesh.faces {
+        let base = split_verts.len() as u32;
+        for &idx in face {
+            split_verts.push(box_mesh.vertices[idx as usize]);
+        }
+        split_faces.push((0..face.len() as u32).map(|k| base + k).collect());
+    }
+    let split_mesh = Mesh {
+        vertices: split_verts,
+        faces: split_faces,
+        normals: vec![],
+        colors: vec![],
+        corner_uvs: vec![],
+    };
+    close(closed_mesh_volume_mm3(&split_mesh).unwrap(), 100.0);
+
+    // Remove one face -> open shell must be refused.
+    let mut open_mesh = box_mesh;
+    open_mesh.faces.pop();
+    assert_eq!(
+        closed_mesh_volume_mm3(&open_mesh),
+        Err(Error::Invalid("metal weight requires a closed solid"))
+    );
 }

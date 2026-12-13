@@ -9,7 +9,7 @@ use std::{ffi::OsString, path::PathBuf};
 #[test]
 #[ignore = "requires a configured canonical BRep worker executable"]
 fn configured_canonical_worker_restores_box_in_contained_process() {
-    use om9_core::{brep::BrepSourceAccess, budget::Usage, model::Document, transaction::{TransactionCoordinator, World}};
+    use om9_core::{budget::Usage, model::Document, transaction::{TransactionCoordinator, World}};
     let path = PathBuf::from(std::env::var_os("OM9_CANONICAL_BREP_WORKER").expect("canonical BRep worker path"));
     let digest: [u8; 32] = Sha256::digest(std::fs::read(&path).unwrap()).into();
     let host = om9_app::brep_restore_host::BrepRestoreHost::admit(&path, digest, ProcessLimits::default()).unwrap();

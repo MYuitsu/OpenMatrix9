@@ -329,7 +329,7 @@ fn nested_3dm_block_extractwireframe_preserves_instances_and_undo() {
     use om9_exchange::{BrepMode,ImportMode,ImportOptions};
     let limits = Limits::default();
     let shape = om9_kernel::brep::box_brep([2.,3.,4.],0.1,&limits).unwrap();
-    let mut leaf = Entity::new("box",Geometry::Brep(shape),None);
+    let mut leaf = Entity::new("box",paired::body(shape),None);
     leaf.placement = Transform::translation([1.,2.,0.]);
     let inner = Definition::new("inner box",vec![leaf]); let inner_id = inner.id;
     let mut nested = Entity::new("nested",Geometry::Instance(inner_id),None);
@@ -342,7 +342,7 @@ fn nested_3dm_block_extractwireframe_preserves_instances_and_undo() {
         let mut root = Entity::new("instance",Geometry::Instance(outer_id),None);
         root.placement = Transform::translation([x,0.,0.]); doc.entities.insert(root.id,root);
     }
-    let controller = om9_app::session::Controller::new(doc,limits).unwrap();
+    let controller = paired::controller(doc,limits).unwrap();
     let native = std::path::PathBuf::from(std::env::var_os("OM9_EXCHANGE_NATIVE").unwrap());
     let digest:[u8;32] = Sha256::digest(std::fs::read(&native).unwrap()).into();
     let host = om9_app::three_dm_host::ThreeDmHost::admit(&native,digest).unwrap();
@@ -371,7 +371,7 @@ fn nested_3dm_block_extractwireframe_preserves_instances_and_undo() {
             else { matches!(leaves[0].geometry,Geometry::Brep(_)) });
         let archive = std::env::temp_dir().join(format!("om9-nested-wire-{}.om9",uuid::Uuid::new_v4()));
         let _archive_cleanup = Remove(archive.clone());
-        om9_archive::Archive::save(&archive,&imported,&limits,&Cancellation::default()).unwrap();
+        paired::save(&archive,&imported,&limits,&Cancellation::default()).unwrap();
         let mut c = om9_app::session::Controller::from_file(&archive,limits).unwrap(); c.select_objects(&roots).unwrap();
         let before = c.document().clone(); c.submit("ExtractWireframe").unwrap();
         let outputs:Vec<_> = c.document().entities.values().filter(|e|e.label=="ExtractWire").collect();
@@ -384,7 +384,7 @@ fn nested_3dm_block_extractwireframe_preserves_instances_and_undo() {
             assert!(!seen[index]);seen[index]=true;
         }
         assert!(seen.into_iter().all(|value|value));let after=c.document().clone();
-        om9_archive::Archive::save(&archive,&after,&limits,&Cancellation::default()).unwrap();
+        paired::save(&archive,&after,&limits,&Cancellation::default()).unwrap();
         assert_eq!(om9_app::session::Controller::from_file(&archive,limits).unwrap().document().entities,after.entities);
         c.undo().unwrap();assert_eq!(c.document(),&before);c.redo().unwrap();assert_eq!(c.document(),&after);
     }
@@ -423,9 +423,9 @@ fn mixed_trim_and_editable_brep_export_and_reimport() {
     let trim=TrimmedSurface {underlying:surface.clone(),outer:vec![[0.2,0.2],[0.8,0.2],[0.8,0.8],[0.2,0.8]],inners:vec![vec![[0.4,0.4],[0.6,0.4],[0.6,0.6],[0.4,0.6]]],reversed:false};
     let mut entity=Entity::new("trim",Geometry::Surface(surface),None);set_trimmed_surface(&mut entity,&trim,&limits).unwrap();
     let box_shape=om9_kernel::brep::box_brep([2.,2.,2.],0.1,&limits).unwrap();
-    let mut block=Entity::new("solid",Geometry::Brep(box_shape),None);block.placement=Transform::translation([20.,0.,0.]);let mut doc=Document::with_template_tolerance("mixed export");
+    let mut block=Entity::new("solid",paired::body(box_shape),None);block.placement=Transform::translation([20.,0.,0.]);let mut doc=Document::with_template_tolerance("mixed export");
     doc.entities.insert(entity.id,entity);doc.entities.insert(block.id,block);
-    let mut controller=om9_app::session::Controller::new(doc,limits).unwrap();controller.submit("Point").unwrap();controller.submit("100,100,100").unwrap();controller.undo().unwrap();
+    let mut controller=paired::controller(doc,limits).unwrap();controller.submit("Point").unwrap();controller.submit("100,100,100").unwrap();controller.undo().unwrap();
     let before=controller.document().clone();assert_eq!(controller.coordinator().redo_len(),1);
     let original=before.entities.values().find(|e|e.label=="solid").unwrap();
     let Geometry::Brep(original_brep)=&original.geometry else {panic!("expected solid source")};
@@ -464,10 +464,10 @@ fn multiple_trimmed_surfaces_and_solid_export_and_reimport() {
         entity.placement=Transform::translation([offset,0.,0.]);
         entity.id=om9_core::identity::ObjectId(uuid::Uuid::from_u128(id));doc.entities.insert(entity.id,entity);
     }
-    let mut solid=Entity::new("solid",Geometry::Brep(om9_kernel::brep::box_brep([2.,2.,2.],0.1,&limits).unwrap()),None);
+    let mut solid=Entity::new("solid",paired::body(om9_kernel::brep::box_brep([2.,2.,2.],0.1,&limits).unwrap()),None);
     solid.id=om9_core::identity::ObjectId(uuid::Uuid::from_u128(3));solid.placement=Transform::translation([40.,0.,0.]);
     doc.entities.insert(solid.id,solid);
-    let mut controller=om9_app::session::Controller::new(doc,limits).unwrap();
+    let mut controller=paired::controller(doc,limits).unwrap();
     controller.submit("Point").unwrap();controller.submit("100,100,100").unwrap();controller.undo().unwrap();
     let before=controller.document().clone();assert_eq!(controller.coordinator().redo_len(),1);
     let original=before.entities.values().find(|e|e.label=="solid").unwrap();
@@ -525,3 +525,6 @@ fn larger_trim_source_exports_and_reimports_with_hole() {
     assert!(ray([3.,3.,10.]).is_some());assert!(ray([5.,5.,10.]).is_none());assert!(ray([9.,9.,10.]).is_none());
 }
 
+
+#[path = "common/paired.rs"]
+mod paired;

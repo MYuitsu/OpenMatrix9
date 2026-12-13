@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
 mod entity_wire;
+pub(crate) use entity_wire::{creation_order, CREATION_ORDER_SLOT};
 
 /// Scratch for a caller-admitted storage inventory. It is not document state.
 #[derive(Default)]

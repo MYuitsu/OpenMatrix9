@@ -185,7 +185,7 @@ fn text_rope_jump_and_knots() {
         vec![Input::Enter],
     );
     assert!(r.create.iter().all(|g| mesh_of(g).is_closed()));
-    let r = run(ROPE, vec![], json!({"rope_strands": 3}), vec![Input::Enter]);
+    let r = run(ROPE, vec![], json!({"rope_ring": true, "rope_strands": 3}), vec![Input::Enter]);
     assert_eq!(r.create.len(), 3);
     assert!(r.create.iter().all(|g| mesh_of(g).is_closed()));
     let r = run(
@@ -405,7 +405,7 @@ fn clayoo_rings_handles_and_raised_band_options() {
             json!({"rb_raised_height": rh, "rb_text": "OM9", "rb_show_guide": true}),
         ))
         .unwrap();
-        assert_eq!(rb.state["builder_handles"].as_array().unwrap().len(), 3);
+        assert!(rb.state["builder_handles"].as_array().unwrap().is_empty());
         assert!(rb.preview.len() >= 4, "Raised band should include guide curves when rb_show_guide=true");
         if rh > 0.0 {
             assert!(mesh_of(&rb.preview[0]).is_closed());
@@ -455,11 +455,24 @@ fn award_steps_and_text_on_curve_options() {
     );
     let aw_art = run(
         AWARD,
-        vec![art],
+        vec![art.clone(), {
+            let mut other = art.clone();
+            other.id = "other".into();
+            for point in &mut other.points { point[0] += 6.; }
+            other
+        }],
         json!({"aw_artwork_mode": true, "aw_text_height": 0.6}),
         vec![Input::Enter],
     );
-    assert!(aw_art.create.iter().any(|g| matches!(g, Geo::Mesh { name, .. } if name == "Award artwork")));
+    let art_bounds = aw_art.create.iter()
+        .filter(|g| matches!(g, Geo::Mesh { name, .. } if name == "Award artwork"))
+        .map(|g| mesh_of(g).bbox()).collect::<Vec<_>>();
+    assert_eq!(art_bounds.len(), 2);
+    assert!(art_bounds[0][1][0] < art_bounds[1][0][0]);
+    let mut nonplanar = art;
+    nonplanar.points[0][2] = 1.;
+    let invalid = Builders::step(&event(AWARD, Input::Enter, vec![nonplanar], json!({"aw_artwork_mode":true}))).unwrap();
+    assert!(!invalid.done && invalid.create.is_empty());
 
     let rail = curve(vec![[-10., 0., 0.], [10., 0., 0.]], false);
     let t_rep = Builders::step(&event(
@@ -568,7 +581,7 @@ fn knots_patterns_and_mill_builders_complete() {
     assert_eq!(mla.state["builder_handles"].as_array().unwrap().len(), 3);
 
     // Rope strands clamped to 1..=6 (Matrix 9 Addendum p.88) and Jump Ring RailProfileHeight/Width
-    let rp = run(ROPE, vec![], json!({"rope_strands": 12}), vec![Input::Enter]);
+    let rp = run(ROPE, vec![], json!({"rope_ring": true, "rope_strands": 12}), vec![Input::Enter]);
     assert_eq!(rp.create.len(), 6);
     let jr = run(
         JUMP,
@@ -762,4 +775,103 @@ fn goi_b_manual_depth_features() {
         vec![Input::Enter],
     );
     assert_eq!(mla_cam.create.len(), 5, "1 boundary + 2 Z * 2 cross passes");
+}
+
+#[test]
+fn manual_curve_inputs_and_fixture_outline() {
+    let empty = Builders::step(&event(ROPE, Input::Enter, vec![], json!({}))).unwrap();
+    assert!(!empty.done && empty.create.is_empty());
+    let source = curve(vec![[2., 0., 1.], [12., 0., 1.]], false);
+    let rope = run(
+        ROPE,
+        vec![source],
+        json!({"rope_strands": 1, "rope_spacing": 0.}),
+        vec![Input::Enter],
+    );
+    let bounds = mesh_of(&rope.create[0]).bbox();
+    assert!((bounds[0][0] - 2.).abs() < 1e-5 && (bounds[1][0] - 12.).abs() < 1e-5);
+
+    let fixture = run(
+        MILL_AREA,
+        vec![],
+        json!({"mla_mode":"fixture_outline","mla_fixture_x":33.,"mla_fixture_y":21.}),
+        vec![Input::Enter],
+    );
+    assert_eq!(fixture.create.len(), 1);
+    let Geo::Polyline {
+        points,
+        closed: true,
+    } = &fixture.create[0]
+    else {
+        panic!()
+    };
+    assert_eq!(points.len(), 4);
+    assert_eq!(dist(points[0], points[1]), 33.);
+    assert_eq!(dist(points[1], points[2]), 21.);
+
+    let circle = curve(
+        (0..64)
+            .map(|i| {
+                let a = TAU * i as f64 / 64.;
+                [5. + 7. * a.cos(), 4. + 7. * a.sin(), 2.]
+            })
+            .collect(),
+        true,
+    );
+    let spiral = run(
+        NAUTILUS,
+        vec![circle.clone()],
+        json!({"nau_mode":"auto", "nau_radius":10., "nau_chambers":0}),
+        vec![Input::Enter],
+    );
+    let Geo::Polyline { points, .. } = &spiral.create[0] else {
+        panic!()
+    };
+    assert!(dist(points[0], [12., 4., 2.]) < 1e-7);
+
+    let mut tilted = circle;
+    tilted.exact = Some(Geo::Circle {
+        center: [1., 2., 3.],
+        x: [1., 0., 0.],
+        y: [0., 0., 1.],
+        radius: 8.,
+    });
+    let spiral = run(
+        NAUTILUS,
+        vec![tilted],
+        json!({"nau_rotation":90.}),
+        vec![Input::Enter],
+    );
+    for (i, geo) in spiral.create.iter().enumerate() {
+        let Geo::Polyline { points, .. } = geo else {
+            panic!()
+        };
+        if i == 0 {
+            assert!(dist(points[0], [1., 2., 11.]) < 1e-7);
+        }
+        assert!(points.iter().all(|p| (p[1] - 2.).abs() < 1e-7));
+    }
+}
+
+#[test]
+fn manual_jump_ring_profiles_preserve_outside_size() {
+    for profile in ["round", "square", "half_round"] {
+        let jump = run(
+            JUMP,
+            vec![],
+            json!({
+                "jr_rail_height":8., "jr_rail_width":8., "jr_shape":"outside",
+                "jr_profile":profile, "jr_wire":1.2, "jr_width":0.6
+            }),
+            vec![Input::Enter],
+        );
+        let mesh = mesh_of(&jump.create[0]);
+        let bounds = mesh.bbox();
+        assert!(mesh.is_closed());
+        assert!(
+            (bounds[1][0] - bounds[0][0] - 8.).abs() < 1e-6,
+            "{profile}: {bounds:?}"
+        );
+        assert!((bounds[1][2] - bounds[0][2] - 0.6).abs() < 1e-6);
+    }
 }

@@ -74,7 +74,7 @@ fn running_curve_menu_commands_retain_their_actual_feature() {
         &Limits::default(),
     )
     .unwrap();
-    let entity = Entity::new("box", Geometry::Brep(brep), None);
+    let entity = Entity::new("box", paired::body(brep), None);
     ids.push(entity.id);
     doc.entities.insert(entity.id, entity);
     let mesh = om9_core::geometry::Mesh {
@@ -135,7 +135,7 @@ fn running_curve_menu_commands_retain_their_actual_feature() {
     for binding in curve_menu::BINDINGS {
         let mut started = false;
         for selection in selections {
-            let mut controller = Controller::new(doc.clone(), Limits::default()).unwrap();
+            let mut controller = paired::controller(doc.clone(), Limits::default()).unwrap();
             controller
                 .select_objects(&selection.iter().map(|&i| ids[i]).collect::<Vec<_>>())
                 .unwrap();
@@ -561,3 +561,6 @@ fn line_and_point_commands_still_create_geometry_through_the_same_ids() {
     assert_eq!(controller.document().entities.len(), 2);
     assert_eq!(controller.coordinator().undo_len(), 2);
 }
+
+#[path = "common/paired.rs"]
+mod paired;

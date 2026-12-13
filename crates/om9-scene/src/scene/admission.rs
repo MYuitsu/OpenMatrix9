@@ -265,14 +265,7 @@ impl Planner<'_> {
                 .objects
                 .checked_add(1)
                 .ok_or(Error::Overflow("scene objects"))?;
-            let capacity = if depth == 0 {
-                0
-            } else {
-                depth
-                    .checked_mul(2)
-                    .ok_or(Error::Overflow("scene path capacity"))?
-                    .max(4)
-            };
+            let capacity = depth;
             self.paths = self
                 .paths
                 .checked_add(capacity)

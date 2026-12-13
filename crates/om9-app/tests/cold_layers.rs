@@ -69,7 +69,10 @@ fn independent_owned_process_restores_layer_current_and_explicit_object_preferen
     let path = folder.join("layers.om9");
     let stored = &c.world().documents[&did];
     Archive::save(&path, stored, &limits, &Cancellation::default()).unwrap();
-    let binary = Path::new(env!("CARGO_BIN_EXE_om9"));
+    // Large debug images exceed NativeProgram's 128 MiB limit.
+    let release = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/release/om9.exe");
+    let built = Path::new(env!("CARGO_BIN_EXE_om9"));
+    let binary = if built.metadata().unwrap().len() > 128 * 1024 * 1024 { release.as_path() } else { built };
     let mut file = fs::File::open(binary).unwrap();
     let mut hasher = Sha256::new();
     let mut buffer = [0; 8192];
@@ -120,7 +123,10 @@ fn independent_owned_process_restores_layer_current_and_explicit_object_preferen
 }
 
 fn owned_run(arguments: &[std::ffi::OsString], case: &str) -> serde_json::Value {
-    let binary = Path::new(env!("CARGO_BIN_EXE_om9"));
+    // Large debug images exceed NativeProgram's 128 MiB limit.
+    let release = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/release/om9.exe");
+    let built = Path::new(env!("CARGO_BIN_EXE_om9"));
+    let binary = if built.metadata().unwrap().len() > 128 * 1024 * 1024 { release.as_path() } else { built };
     let mut file = fs::File::open(binary).unwrap();
     let mut hash = Sha256::new();
     let mut buffer = [0; 8192];
@@ -233,7 +239,7 @@ fn actual_cli_explicitly_migrates_v3_then_fresh_process_reopens_v4_without_infer
         "cold_schema3_cli_migration",
     );
     let saved = fs::read(&file).unwrap();
-    assert_eq!(u32::from_le_bytes(saved[8..12].try_into().unwrap()), 4);
+    assert_eq!(u32::from_le_bytes(saved[8..12].try_into().unwrap()), 5);
     let report = owned_run(
         &["--inspect".into(), file.as_os_str().to_owned()],
         "cold_schema4_cli_reopen",

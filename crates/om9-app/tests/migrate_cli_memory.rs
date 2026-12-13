@@ -35,7 +35,7 @@ fn legacy_cli_respects_ram_override_and_preserves_source_before_retry() {
     let result = run("536870912");
     assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
     let migrated = fs::read(&path.0).unwrap();
-    assert_eq!(u32::from_le_bytes(migrated[8..12].try_into().unwrap()), 4);
+    assert_eq!(u32::from_le_bytes(migrated[8..12].try_into().unwrap()), 5);
     let restored = Archive::decode(&migrated, &limits).unwrap();
     assert_eq!(restored.id, id);
     let Geometry::Cloud(cloud) = &restored.entities[&entity_id].geometry else { panic!("expected cloud") };

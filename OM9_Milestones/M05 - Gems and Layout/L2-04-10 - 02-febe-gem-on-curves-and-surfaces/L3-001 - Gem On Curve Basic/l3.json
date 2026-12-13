@@ -214,6 +214,11 @@
       "crates/om9-core/tests/gem_placement.rs",
       "crates/om9-app/tests/gem_placement.rs"
     ],
-    "notes": "even arc-length row, orthonormal frames, one-transaction apply and Undo; overlap, seam duplication and wrong selections are typed refusals"
+    "notes": "even arc-length row, orthonormal frames, one-transaction apply and Undo; overlap, seam duplication and wrong selections are typed refusals",
+    "oval_pave_2026_12_13": {
+      "status": "PARTIAL",
+      "scope": "Two rows of seven native records survived reopen. Matrix and built-in Cutter and Library each produced fourteen cutter bodies.",
+      "evidence": "docs/validation/2026-12-13-oval-pave-fixes.md"
+    }
   }
 }

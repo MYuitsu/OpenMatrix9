@@ -34,11 +34,13 @@ fn imported_brep_faces_and_edges_are_pickable() {
             let Geometry::Brep(brep) = &entity.geometry else {
                 return None;
             };
+            let brep = controller.coordinator().materialize_brep(brep).unwrap();
             (!brep.display().points.is_empty() && !brep.display().triangles.is_empty())
                 .then(|| (entity.clone(), entity.placement))
         })
         .expect("editable Brep");
     let Geometry::Brep(body) = &entity.geometry else { unreachable!() };
+    let body = controller.coordinator().materialize_brep(body).unwrap();
     let display = body.display();
     let center = display.points.iter().fold([0.; 3], |acc, p| {
         [acc[0] + p[0], acc[1] + p[1], acc[2] + p[2]]

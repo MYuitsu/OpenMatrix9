@@ -1757,12 +1757,14 @@ mod tests {
         let snapshot = capture_source_topology(seed.source(), 0.1, 0.3, &limits, |_, _| Ok(())).unwrap();
         let (body, proof) = snapshot.into_parts();
         let weak_display = body.display_liveness();
-        let entity = Entity::new("captured body", Geometry::Brep(body), None);
+        let entity = Entity::new("captured body", Geometry::Brep(body.clone().into_canonical_and_representation().0), None);
         let id = entity.id;
         let mut document = Document::new("attested document");
         document.entities.insert(id, entity);
         document.validate(&limits).unwrap();
-        let Geometry::Brep(original) = &document.entities.get(&id).unwrap().geometry else { panic!("B-rep") };
+        let Geometry::Brep(source) = &document.entities.get(&id).unwrap().geometry else { panic!("B-rep") };
+        let original = &body;
+        assert_eq!(source.source(), original.source());
         proof.verify_brep(original, &limits, |_, _| Ok(())).unwrap();
         assert!(matches!(proof.verify_brep(original, &limits, |_, _| Err(Error::Budget("proof refusal"))),
             Err(Error::Budget("proof refusal"))));
@@ -1779,7 +1781,7 @@ mod tests {
         let mut changed = original.clone();
         changed.edit_display_for_validation(|display| display.points[0][0] += 1.);
         assert!(proof.verify_brep(&changed, &limits, |_, _| Ok(())).is_err());
-        drop(changed); drop(document);
+        drop(changed); drop(body); drop(document);
         assert!(!weak_display.is_alive(), "proof must not retain the display");
     }
     #[test]
@@ -1806,11 +1808,12 @@ mod tests {
         reservation.set_allocated_bytes(total).unwrap();
         reservation.shrink_to(total).unwrap();
         let proof_reservation = reservation.split_off(proof_bytes).unwrap();
-        let entity = Entity::new("body", Geometry::Brep(body), None);
+        let entity = Entity::new("body", Geometry::Brep(coordinator.register_reserved_brep_candidate(body, &mut reservation, Default::default()).unwrap()), None);
         let id = entity.id;
         let prepared = coordinator.prepare(TransactionRequest::new("insert", vec![Mutation::Insert { document: doc, entity }])).unwrap();
         coordinator.commit(prepared).unwrap();
         drop(reservation);
+        let display_charge = coordinator.external_reserved_bytes(MemoryClass::CpuCache) - proof_bytes;
         let stamp = coordinator.world().documents[&doc].stamp(id).unwrap();
         let mut scratch = coordinator.reserve_external_memory(MemoryClass::CpuCache, 64 * 1024, None).unwrap();
         let mut scratch_admit = |live: u64, pending: u64| {
@@ -1820,8 +1823,8 @@ mod tests {
         };
         let owned = RegisteredTopologyProof::adopt(&coordinator, stamp, proof, proof_reservation, &mut scratch_admit).unwrap();
         owned.verify_current(&coordinator, &mut scratch_admit).unwrap();
-        assert_eq!(owned.verify_unchanged_owner(&coordinator).unwrap().display_fingerprint(),
-            owned.verify_current(&coordinator, &mut scratch_admit).unwrap().display_fingerprint());
+        assert_eq!(coordinator.brep_representation(owned.verify_unchanged_owner(&coordinator).unwrap()).unwrap().display_fingerprint(),
+            coordinator.brep_representation(owned.verify_current(&coordinator, &mut scratch_admit).unwrap()).unwrap().display_fingerprint());
         let document_owner = std::sync::Arc::clone(&coordinator.world().documents[&doc]);
         let weak = std::sync::Arc::downgrade(&document_owner);
         let mut detached = document_owner.clone();
@@ -1844,7 +1847,7 @@ mod tests {
         assert!(matches!(owned.verify_current(&coordinator, &mut scratch_admit), Err(Error::Stale(_))));
         assert!(matches!(owned.verify_unchanged_owner(&coordinator), Err(Error::Stale(_))));
         drop(owned); drop(scratch_admit); drop(scratch);
-        assert_eq!(coordinator.external_reserved_bytes(MemoryClass::CpuCache), 0);
+        assert_eq!(coordinator.external_reserved_bytes(MemoryClass::CpuCache), display_charge);
     }
     #[test]
     #[ignore = "release-only proof-validation timing probe"]
@@ -1868,7 +1871,7 @@ mod tests {
         reservation.set_allocated_bytes(total).unwrap();
         reservation.shrink_to(total).unwrap();
         let proof_reservation = reservation.split_off(proof_bytes).unwrap();
-        let entity = Entity::new("sphere", Geometry::Brep(body), None);
+        let entity = Entity::new("sphere", Geometry::Brep(coordinator.register_reserved_brep_candidate(body, &mut reservation, Default::default()).unwrap()), None);
         let id = entity.id;
         let prepared = coordinator.prepare(TransactionRequest::new("insert", vec![Mutation::Insert { document: doc, entity }])).unwrap();
         coordinator.commit(prepared).unwrap();

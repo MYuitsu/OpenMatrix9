@@ -26,10 +26,11 @@ fn pipe_chain_reopened_pick_does_not_assume_native_edge_order() {
     let edge = display.edges[0];
     let shape = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &limits).unwrap();
     let mut doc = Document::new("Pipe reordered edge");
-    let entity = Entity::new("box", Geometry::Brep(shape), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = Entity::new("box", fixtures.body(shape), None);
     let id = entity.id; doc.entities.insert(id, entity);
     let path = std::env::temp_dir().join(format!("om9-pipe-order-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    fixtures.save_v4(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     let mut c = Controller::from_file(&path, limits).unwrap(); std::fs::remove_file(path).unwrap();
     let original = c.document().clone();
     c.submit("PipeChain").unwrap();
@@ -66,10 +67,11 @@ fn pipe_chain_rejects_mixed_display_segments_after_reopen() {
     let edge = display.edges[selected as usize];
     let shape = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &limits).unwrap();
     let mut doc = Document::new("Pipe mixed display");
-    let entity = Entity::new("box", Geometry::Brep(shape), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = Entity::new("box", fixtures.body(shape), None);
     let id = entity.id; doc.entities.insert(id, entity);
     let path = std::env::temp_dir().join(format!("om9-pipe-mixed-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    fixtures.save_v4(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     let mut c = Controller::from_file(&path, limits).unwrap(); std::fs::remove_file(path).unwrap();
     c.submit("Point").unwrap(); c.submit("1,2,3").unwrap(); c.undo().unwrap();
     c.submit("PipeChain").unwrap();
@@ -97,9 +99,10 @@ fn pipe_chain_refuses_unverified_display_edge_and_preserves_redo() {
     let edge = display.edges[segment[2] as usize];
     let shape = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &limits).unwrap();
     let mut doc = Document::new("Pipe stale display");
-    let entity = Entity::new("box", Geometry::Brep(shape), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = Entity::new("box", fixtures.body(shape), None);
     let id = entity.id; doc.entities.insert(id, entity);
-    let mut c = Controller::new(doc, limits).unwrap();
+    let mut c = fixtures.controller(doc, limits).unwrap();
     c.submit("Point").unwrap(); c.submit("1,2,3").unwrap(); c.undo().unwrap();
     c.submit("PipeChain").unwrap();
     let reference = super::SelectedSubobject { root: id, path: vec![], subset: Subelement::BrepEdge(edge),
@@ -129,10 +132,11 @@ fn sphere_aroundcurve_reopened_edge_tracks_selected_source() {
     let edge = display.edges[0];
     let shape = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &limits).unwrap();
     let mut doc = Document::new("Sphere reordered edge");
-    let entity = Entity::new("box", Geometry::Brep(shape), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = Entity::new("box", fixtures.body(shape), None);
     let id = entity.id; doc.entities.insert(id, entity);
     let path = std::env::temp_dir().join(format!("om9-sphere-order-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    fixtures.save_v4(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     for route in 0..3 {
         let mut c = Controller::from_file(&path, limits).unwrap();
         c.submit("Sphere AroundCurve").unwrap();
@@ -168,10 +172,11 @@ fn sphere_aroundcurve_source_circle_edge_survives_reopen() {
     let analytic = om9_kernel::editing::circular_edge(&shape, index, &limits).unwrap();
     let expected = om9_core::curve_ops::point_at(&analytic, 0.25, &limits).unwrap();
     let mut doc = Document::new("Sphere circle edge");
-    let entity = Entity::new("shell", Geometry::Brep(shape), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = Entity::new("shell", fixtures.body(shape), None);
     let id = entity.id; doc.entities.insert(id, entity);
     let path = std::env::temp_dir().join(format!("om9-sphere-circle-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    fixtures.save_v4(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     let mut c = Controller::from_file(&path, limits).unwrap(); std::fs::remove_file(path).unwrap();
     c.submit("Sphere AroundCurve").unwrap();
     let reference = super::SelectedSubobject { root: id, path: vec![], subset: Subelement::BrepEdge(edge),
@@ -204,10 +209,11 @@ fn sphere_aroundcurve_rejects_mixed_display_segments_after_reopen() {
     let edge = display.edges[selected as usize];
     let shape = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &limits).unwrap();
     let mut doc = Document::new("Sphere mixed display");
-    let entity = Entity::new("box", Geometry::Brep(shape), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = Entity::new("box", fixtures.body(shape), None);
     let id = entity.id; doc.entities.insert(id, entity);
     let path = std::env::temp_dir().join(format!("om9-sphere-mixed-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    fixtures.save_v4(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     for numeric in [false, true] {
         let mut c = Controller::from_file(&path, limits).unwrap();
         c.submit("Point").unwrap(); c.submit("1,2,3").unwrap(); c.undo().unwrap();
@@ -240,9 +246,10 @@ fn sphere_aroundcurve_refuses_unverified_edge_without_losing_redo() {
     let edge = display.edges[segment[2] as usize];
     let shape = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &limits).unwrap();
     let mut doc = Document::new("Sphere stale display");
-    let entity = Entity::new("box", Geometry::Brep(shape), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = Entity::new("box", fixtures.body(shape), None);
     let id = entity.id; doc.entities.insert(id, entity);
-    let mut c = Controller::new(doc, limits).unwrap();
+    let mut c = fixtures.controller(doc, limits).unwrap();
     c.submit("Point").unwrap(); c.submit("1,2,3").unwrap(); c.undo().unwrap();
     c.submit("Sphere AroundCurve").unwrap();
     let reference = super::SelectedSubobject { root: id, path: vec![], subset: Subelement::BrepEdge(edge),
@@ -269,10 +276,11 @@ fn fillet_centimeter_radius_matches_source_in_direct_and_picked_paths() {
     }).collect();
     let edge = source.topology().edges[0];
     let mut doc = Document::new("Fillet centimeters"); doc.page_unit = Unit::Centimeter;
-    let entity = Entity::new("box", Geometry::Brep(source), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = Entity::new("box", fixtures.body(source), None);
     let id = entity.id; doc.entities.insert(id, entity);
     let path = std::env::temp_dir().join(format!("om9-fillet-units-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    fixtures.save_v4(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     for mode in 0..7 {
         let mut c = Controller::from_file(&path, limits).unwrap();
         let before = c.document().clone();
@@ -320,7 +328,7 @@ fn fillet_centimeter_radius_matches_source_in_direct_and_picked_paths() {
         let after = c.document().clone(); c.undo().unwrap(); assert_eq!(c.document(), &before);
         c.redo().unwrap(); assert_eq!(c.document(), &after);
         let output = std::env::temp_dir().join(format!("om9-fillet-units-output-{}.om9", uuid::Uuid::new_v4()));
-        om9_archive::Archive::save(&output, c.document(), &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+        c.save_archive_for_batch(&output).unwrap();
         let reopened = Controller::from_file(&output, limits).unwrap(); std::fs::remove_file(output).unwrap();
         let Geometry::Brep(body) = &reopened.document().entities[&id].geometry else { panic!() };
         let reopened_volume = om9_kernel::creation::measure(body, &limits).unwrap().volume_mm3;
@@ -359,10 +367,13 @@ fn fillet_reopened_edge_matches_selected_display_edge() {
     let edge = display.edges[0];
     let shape = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &limits).unwrap();
     let mut doc = Document::new("Fillet reordered edge");
-    let entity = Entity::new("box", Geometry::Brep(shape), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = Entity::new("box", fixtures.body(shape), None);
     let id = entity.id; doc.entities.insert(id, entity);
     let path = std::env::temp_dir().join(format!("om9-fillet-order-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    fixtures.save_v4(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    let mut numeric = Controller::from_file(&path, limits).unwrap();
+    let numeric_before = numeric.document().clone();
     let mut c = Controller::from_file(&path, limits).unwrap(); std::fs::remove_file(path).unwrap();
     let original = c.document().clone();
     let reference = super::SelectedSubobject { root: id, path: vec![], subset: Subelement::BrepEdge(edge),
@@ -384,12 +395,11 @@ fn fillet_reopened_edge_matches_selected_display_edge() {
     c.redo().unwrap();
     let Geometry::Brep(actual) = &c.document().entities[&id].geometry else { panic!() };
     assert!((om9_kernel::creation::measure(actual, &limits).unwrap().volume_mm3-oracle_volume).abs() < 1e-7);
-    let mut numeric = Controller::new(original.clone(), limits).unwrap();
     numeric.select_objects(&[id]).unwrap();
     numeric.submit("FilletEdge 0 0.5").unwrap();
     let Geometry::Brep(actual) = &numeric.document().entities[&id].geometry else { panic!() };
     assert!((om9_kernel::creation::measure(actual, &limits).unwrap().volume_mm3-oracle_volume).abs() < 1e-7);
-    numeric.undo().unwrap(); assert_eq!(numeric.document(), &original);
+    numeric.undo().unwrap(); assert_eq!(numeric.document(), &numeric_before);
 }
 
 #[test]
@@ -408,10 +418,11 @@ fn fillet_rejects_mixed_display_segments_after_reopen() {
     let edge = display.edges[selected as usize];
     let shape = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &limits).unwrap();
     let mut doc = Document::new("Fillet mixed display");
-    let entity = Entity::new("box", Geometry::Brep(shape), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = Entity::new("box", fixtures.body(shape), None);
     let id = entity.id; doc.entities.insert(id, entity);
     let path = std::env::temp_dir().join(format!("om9-fillet-mixed-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    fixtures.save_v4(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     let mut c = Controller::from_file(&path, limits).unwrap(); std::fs::remove_file(path).unwrap();
     c.submit("Point").unwrap(); c.submit("1,2,3").unwrap(); c.undo().unwrap();
     c.submit("FilletEdge").unwrap(); c.submit("NextRadius=0.5").unwrap();
@@ -443,9 +454,10 @@ fn fillet_refuses_unverified_edge_and_preserves_redo() {
     let edge = display.edges[segment[2] as usize];
     let shape = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &limits).unwrap();
     let mut doc = Document::new("Fillet stale display");
-    let entity = Entity::new("box", Geometry::Brep(shape), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = Entity::new("box", fixtures.body(shape), None);
     let id = entity.id; doc.entities.insert(id, entity);
-    let mut c = Controller::new(doc, limits).unwrap();
+    let mut c = fixtures.controller(doc, limits).unwrap();
     c.submit("Point").unwrap(); c.submit("1,2,3").unwrap(); c.undo().unwrap();
     c.submit("FilletEdge").unwrap(); c.submit("NextRadius=0.5").unwrap();
     let reference = super::SelectedSubobject { root: id, path: vec![], subset: Subelement::BrepEdge(edge),
@@ -483,10 +495,11 @@ fn fillet_reopened_multiple_edges_preserves_per_edge_radii() {
     }
     let shape = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &limits).unwrap();
     let mut doc = Document::new("Fillet reordered multiple edges");
-    let entity = Entity::new("box", Geometry::Brep(shape), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = Entity::new("box", fixtures.body(shape), None);
     let id = entity.id; doc.entities.insert(id, entity);
     let path = std::env::temp_dir().join(format!("om9-fillet-multi-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    fixtures.save_v4(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     let mut c = Controller::from_file(&path, limits).unwrap(); std::fs::remove_file(path).unwrap();
     let before = c.document().clone();
     c.submit("FilletEdge").unwrap();
@@ -528,10 +541,11 @@ fn extract_surface_reopened_numeric_face_matches_selected_display_face() {
     for entry in &mut display.triangles { if entry[3] == 0 { entry[3] = other as u32; } else if entry[3] as usize == other { entry[3] = 0; } }
     let shape = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &limits).unwrap();
     let mut doc = Document::new("ExtractSurface reordered face");
-    let entity = Entity::new("box", Geometry::Brep(shape), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = Entity::new("box", fixtures.body(shape), None);
     let id = entity.id; doc.entities.insert(id, entity);
     let path = std::env::temp_dir().join(format!("om9-extract-face-order-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    fixtures.save_v4(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     for (copy, picked) in [(true,false), (false,false), (true,true), (false,true)] {
         let mut c = Controller::from_file(&path, limits).unwrap();
         let before = c.document().clone();
@@ -592,9 +606,10 @@ fn extract_surface_refuses_selected_mixed_face_triangles() {
     display.triangles.push(misplaced);
     let shape = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &limits).unwrap();
     let mut doc = Document::with_template_tolerance("mixed face display");
-    let entity = Entity::new("box", Geometry::Brep(shape), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = Entity::new("box", fixtures.body(shape), None);
     let id = entity.id; doc.entities.insert(id, entity);
-    let mut c = Controller::new(doc, limits).unwrap();
+    let mut c = fixtures.controller(doc, limits).unwrap();
     c.submit("Point").unwrap(); c.submit("20,20,20").unwrap(); c.undo().unwrap();
     c.select_objects(&[id]).unwrap();
     let camera = Camera::orthographic([2., 2.5, 20.], [2., 2.5, 0.], [0., 1., 0.], 10.).unwrap();
@@ -625,9 +640,10 @@ fn extract_surface_unverified_face_preserves_document_and_redo() {
     for vertex in &triangle[..3] { display.points[*vertex as usize][2] += 100.; }
     let shape = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &limits).unwrap();
     let mut doc = Document::new("ExtractSurface stale display");
-    let entity = Entity::new("box", Geometry::Brep(shape), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = Entity::new("box", fixtures.body(shape), None);
     let id = entity.id; doc.entities.insert(id, entity);
-    let mut c = Controller::new(doc, limits).unwrap();
+    let mut c = fixtures.controller(doc, limits).unwrap();
     c.submit("Point").unwrap(); c.submit("1,2,3").unwrap(); c.undo().unwrap();
     c.select_objects(&[id]).unwrap();
     let before = c.coordinator().snapshot();
@@ -652,10 +668,11 @@ fn extract_surface_reopened_cylindrical_face_keeps_source_area() {
     let witness = [display.points[tri[0] as usize], display.points[tri[1] as usize], display.points[tri[2] as usize]];
     assert!(om9_kernel::editing::verify_source_face_triangles(&shape, &[witness,witness], 1e-6, &limits).is_err());
     let mut doc = Document::new("ExtractSurface cylinder");
-    let entity = Entity::new("cylinder", Geometry::Brep(shape), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = Entity::new("cylinder", fixtures.body(shape), None);
     let id = entity.id; doc.entities.insert(id, entity);
     let path = std::env::temp_dir().join(format!("om9-extract-cylinder-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    fixtures.save_v4(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     let mut c = Controller::from_file(&path, limits).unwrap(); std::fs::remove_file(path).unwrap();
     c.select_objects(&[id]).unwrap();
     c.solid_extract("OM9-SOLID-006", side, true, false).unwrap();
@@ -677,10 +694,11 @@ fn shell_centimeter_thickness_matches_source_in_direct_and_picked_paths() {
     let expected = om9_kernel::creation::measure(&expected_shape, &limits).unwrap().volume_mm3;
     let key = source.topology().faces[0];
     let mut doc = Document::new("Shell centimeters"); doc.page_unit = Unit::Centimeter;
-    let entity = Entity::new("box", Geometry::Brep(source), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = Entity::new("box", fixtures.body(source), None);
     let id = entity.id; doc.entities.insert(id, entity);
     let path = std::env::temp_dir().join(format!("om9-shell-units-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    fixtures.save_v4(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     for mode in 0..4 {
         let mut c = Controller::from_file(&path, limits).unwrap();
         let before = c.document().clone();
@@ -736,10 +754,11 @@ fn shell_reopened_face_matches_selected_display_face() {
     for entry in &mut display.triangles { if entry[3] == 0 { entry[3] = other as u32; } else if entry[3] as usize == other { entry[3] = 0; } }
     let shape = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &limits).unwrap();
     let mut doc = Document::new("Shell reordered face");
-    let entity = Entity::new("box", Geometry::Brep(shape), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = Entity::new("box", fixtures.body(shape), None);
     let id = entity.id; doc.entities.insert(id, entity);
     let path = std::env::temp_dir().join(format!("om9-shell-order-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    fixtures.save_v4(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     for picked in [false,true] {
         let mut c = Controller::from_file(&path, limits).unwrap();
         let before = c.document().clone();
@@ -774,9 +793,10 @@ fn shell_refuses_unverified_face_and_preserves_redo() {
     for vertex in &triangle[..3] { display.points[*vertex as usize][2] += 100.; }
     let shape = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &limits).unwrap();
     let mut doc = Document::new("Shell stale display");
-    let entity = Entity::new("box", Geometry::Brep(shape), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = Entity::new("box", fixtures.body(shape), None);
     let id = entity.id; doc.entities.insert(id, entity);
-    let mut c = Controller::new(doc, limits).unwrap();
+    let mut c = fixtures.controller(doc, limits).unwrap();
     c.submit("Point").unwrap(); c.submit("1,2,3").unwrap(); c.undo().unwrap();
     c.select_objects(&[id]).unwrap();
     let before = c.coordinator().snapshot();
@@ -856,6 +876,7 @@ fn boolean_difference_uses_operand_pick_order_for_asymmetric_boxes() {
                 let large = om9_core::identity::ObjectId(uuid::Uuid::from_u128(1));
                 let small = om9_core::identity::ObjectId(uuid::Uuid::from_u128(2));
                 let mut doc = Document::new("Asymmetric Boolean");
+                let mut fixtures = crate::session::TestBreps::default();
                 for (id, side) in [(large, 10.0), (small, 5.0)] {
                     let shape = om9_kernel::creation::primitive(
                         om9_kernel::creation::Primitive::Box {
@@ -868,11 +889,11 @@ fn boolean_difference_uses_operand_pick_order_for_asymmetric_boxes() {
                     )
                     .unwrap();
                     let mut entity =
-                        om9_core::model::Entity::new("box", Geometry::Brep(shape), None);
+                        om9_core::model::Entity::new("box", fixtures.body(shape), None);
                     entity.id = id;
                     doc.entities.insert(id, entity);
                 }
-                let mut c = Controller::new(doc, limits).unwrap();
+                let mut c = fixtures.controller(doc, limits).unwrap();
                 c.select_objects(&[small]).unwrap();
                 c.submit("Move").unwrap();
                 c.accept_world_point([0.0, 0.0, 0.0]).unwrap();
@@ -979,6 +1000,7 @@ fn boolean_union_of_three_breps_is_atomic_and_preserves_disconnected_solids() {
         let limits = Limits::default();
         let mut doc = Document::new("Three-way union");
         let mut ids = Vec::new();
+        let mut fixtures = crate::session::TestBreps::default();
         for (index, x) in [0.0, 5.0, 30.0].into_iter().enumerate() {
             let body = om9_kernel::creation::primitive(
                 om9_kernel::creation::Primitive::Box {
@@ -990,13 +1012,13 @@ fn boolean_union_of_three_breps_is_atomic_and_preserves_disconnected_solids() {
                 &limits,
             )
             .unwrap();
-            let mut entity = om9_core::model::Entity::new("box", Geometry::Brep(body), None);
+            let mut entity = om9_core::model::Entity::new("box", fixtures.body(body), None);
             entity.id = om9_core::identity::ObjectId(uuid::Uuid::from_u128(index as u128 + 1));
             entity.placement = om9_core::geometry::Transform::translation([x, 0.0, 0.0]);
             ids.push(entity.id);
             doc.entities.insert(entity.id, entity);
         }
-        let mut c = Controller::new(doc, limits).unwrap();
+        let mut c = fixtures.controller(doc, limits).unwrap();
         if via_menu {
             c.select_objects(&ids).unwrap();
         } else {
@@ -1024,21 +1046,10 @@ fn boolean_union_of_three_breps_is_atomic_and_preserves_disconnected_solids() {
         assert_eq!(c.document().entities.len(), 1);
         let result_id = *c.document().entities.keys().next().unwrap();
         let path = std::env::temp_dir().join(format!("om9-union-{}.om9", uuid::Uuid::new_v4()));
-        om9_archive::Archive::save(
-            &path,
-            c.document(),
-            c.coordinator().limits(),
-            &om9_core::transaction::Cancellation::default(),
-        )
-        .unwrap();
-        let restored = om9_archive::Archive::open_restored(
-            &path,
-            c.coordinator().limits(),
-            &Default::default(),
-        )
-        .unwrap();
+        c.save_archive_for_batch(&path).unwrap();
+        let restored = Controller::from_file(&path, *c.coordinator().limits()).unwrap();
         std::fs::remove_file(&path).unwrap();
-        let Geometry::Brep(restored_body) = &restored.document.entities[&result_id].geometry else {
+        let Geometry::Brep(restored_body) = &restored.document().entities[&result_id].geometry else {
             panic!("restored BRep");
         };
         let restored_measures =
@@ -1053,6 +1064,7 @@ fn boolean_union_invalid_late_operand_preserves_document_and_redo() {
     let limits = Limits::default();
     let mut doc = Document::new("Invalid union operand");
     let mut ids = Vec::new();
+    let mut fixtures = crate::session::TestBreps::default();
     for (index, side) in [2.0, 3.0].into_iter().enumerate() {
         let body = om9_kernel::creation::primitive(
             om9_kernel::creation::Primitive::Box {
@@ -1064,7 +1076,7 @@ fn boolean_union_invalid_late_operand_preserves_document_and_redo() {
             &limits,
         )
         .unwrap();
-        let mut entity = om9_core::model::Entity::new("box", Geometry::Brep(body), None);
+        let mut entity = om9_core::model::Entity::new("box", fixtures.body(body), None);
         entity.id = om9_core::identity::ObjectId(uuid::Uuid::from_u128(index as u128 + 1));
         ids.push(entity.id);
         doc.entities.insert(entity.id, entity);
@@ -1074,7 +1086,7 @@ fn boolean_union_invalid_late_operand_preserves_document_and_redo() {
     point.id = om9_core::identity::ObjectId(uuid::Uuid::from_u128(3));
     ids.push(point.id);
     doc.entities.insert(point.id, point);
-    let mut c = Controller::new(doc, limits).unwrap();
+    let mut c = fixtures.controller(doc, limits).unwrap();
     c.submit("Box 4 4 4").unwrap();
     c.undo().unwrap();
     c.select_objects(&ids).unwrap();
@@ -1091,6 +1103,7 @@ fn boolean_union_late_open_brep_failure_is_atomic() {
     let limits = Limits::default();
     let mut doc = Document::new("Late union failure");
     let mut ids = Vec::new();
+    let mut fixtures = crate::session::TestBreps::default();
     for index in 0..3 {
         let body = om9_kernel::creation::primitive(
             om9_kernel::creation::Primitive::Box {
@@ -1107,14 +1120,14 @@ fn boolean_union_late_open_brep_failure_is_atomic() {
         } else {
             body
         };
-        let mut entity = om9_core::model::Entity::new("body", Geometry::Brep(body), None);
+        let mut entity = om9_core::model::Entity::new("body", fixtures.body(body), None);
         entity.id = om9_core::identity::ObjectId(uuid::Uuid::from_u128(index as u128 + 1));
         entity.placement =
             om9_core::geometry::Transform::translation([index as f64 * 5.0, 0.0, 0.0]);
         ids.push(entity.id);
         doc.entities.insert(entity.id, entity);
     }
-    let mut c = Controller::new(doc, limits).unwrap();
+    let mut c = fixtures.controller(doc, limits).unwrap();
     c.submit("Box 4 4 4").unwrap();
     c.undo().unwrap();
     c.select_objects(&ids).unwrap();
@@ -1133,6 +1146,7 @@ fn boolean_union_staged_selection_and_delete_input_are_atomic() {
         let limits = Limits::default();
         let mut doc = Document::new("Union selection and input retention");
         let mut ids = Vec::new();
+        let mut fixtures = crate::session::TestBreps::default();
         for (index, x) in [0.0, 5.0].into_iter().enumerate() {
             let body = om9_kernel::creation::primitive(
                 om9_kernel::creation::Primitive::Box {
@@ -1144,13 +1158,13 @@ fn boolean_union_staged_selection_and_delete_input_are_atomic() {
                 &limits,
             )
             .unwrap();
-            let mut entity = om9_core::model::Entity::new("box", Geometry::Brep(body), None);
+            let mut entity = om9_core::model::Entity::new("box", fixtures.body(body), None);
             entity.id = om9_core::identity::ObjectId(uuid::Uuid::from_u128(index as u128 + 1));
             entity.placement = om9_core::geometry::Transform::translation([x, 0.0, 0.0]);
             ids.push(entity.id);
             doc.entities.insert(entity.id, entity);
         }
-        let mut c = Controller::new(doc, limits).unwrap();
+        let mut c = fixtures.controller(doc, limits).unwrap();
         if delete_input {
             c.select_objects(&[ids[0]]).unwrap();
             c.submit("BooleanUnion DeleteInput=Yes").unwrap();
@@ -1235,6 +1249,7 @@ fn boolean_intersection_fuses_two_sets_and_honors_delete_input() {
         let limits = Limits::default();
         let mut doc = Document::new("Intersection sets");
         let mut ids = Vec::new();
+        let mut fixtures = crate::session::TestBreps::default();
         for (index, x) in [0.0, 5.0, 8.0, 12.0].into_iter().enumerate() {
             let body = om9_kernel::creation::primitive(
                 om9_kernel::creation::Primitive::Box {
@@ -1246,13 +1261,13 @@ fn boolean_intersection_fuses_two_sets_and_honors_delete_input() {
                 &limits,
             )
             .unwrap();
-            let mut entity = om9_core::model::Entity::new("box", Geometry::Brep(body), None);
+            let mut entity = om9_core::model::Entity::new("box", fixtures.body(body), None);
             entity.id = om9_core::identity::ObjectId(uuid::Uuid::from_u128(index as u128 + 1));
             entity.placement = om9_core::geometry::Transform::translation([x, 0.0, 0.0]);
             ids.push(entity.id);
             doc.entities.insert(entity.id, entity);
         }
-        let mut c = Controller::new(doc, limits).unwrap();
+        let mut c = fixtures.controller(doc, limits).unwrap();
         c.select_objects(&ids[..2]).unwrap();
         let before = c.document().clone();
         assert!(c.dispatch_solid_args("OM9-SOLID-002", &[]).is_err());
@@ -1320,6 +1335,7 @@ fn boolean_intersection_empty_result_preserves_document_and_redo() {
     let limits = Limits::default();
     let mut doc = Document::new("Disjoint intersection");
     let mut ids = Vec::new();
+    let mut fixtures = crate::session::TestBreps::default();
     for (index, x) in [0.0, 30.0].into_iter().enumerate() {
         let body = om9_kernel::creation::primitive(
             om9_kernel::creation::Primitive::Box {
@@ -1331,13 +1347,13 @@ fn boolean_intersection_empty_result_preserves_document_and_redo() {
             &limits,
         )
         .unwrap();
-        let mut entity = om9_core::model::Entity::new("box", Geometry::Brep(body), None);
+        let mut entity = om9_core::model::Entity::new("box", fixtures.body(body), None);
         entity.id = om9_core::identity::ObjectId(uuid::Uuid::from_u128(index as u128 + 1));
         entity.placement = om9_core::geometry::Transform::translation([x, 0.0, 0.0]);
         ids.push(entity.id);
         doc.entities.insert(entity.id, entity);
     }
-    let mut c = Controller::new(doc, limits).unwrap();
+    let mut c = fixtures.controller(doc, limits).unwrap();
     c.submit("Box 2 2 2").unwrap();
     c.undo().unwrap();
     let before = c.document().clone();
@@ -1382,10 +1398,11 @@ fn boolean_intersection_open_late_input_is_atomic_and_retryable() {
     let Geometry::Brep(body) = &entity.geometry else {
         panic!("BRep")
     };
-    entity.geometry = Geometry::Brep(
+    let mut fixtures = crate::session::TestBreps::default();
+    entity.geometry = fixtures.body(
         om9_kernel::editing::remove_face(body, 0, 0.01, &Limits::default()).unwrap(),
     );
-    let mut c = Controller::new(doc, Limits::default()).unwrap();
+    let mut c = fixtures.with_originals(doc, &initial).unwrap();
     c.submit("Box 4 4 4").unwrap();
     c.undo().unwrap();
     let before = c.document().clone();
@@ -1428,6 +1445,7 @@ fn boolean_split_stages_same_inputs_and_commits_separate_pieces_atomically() {
         let limits = Limits::default();
         let mut doc = Document::new("Boolean Split sets");
         let mut ids = Vec::new();
+        let mut fixtures = crate::session::TestBreps::default();
         for (index, x) in [0.0, 5.0].into_iter().enumerate() {
             let body = om9_kernel::creation::primitive(
                 om9_kernel::creation::Primitive::Box {
@@ -1439,13 +1457,13 @@ fn boolean_split_stages_same_inputs_and_commits_separate_pieces_atomically() {
                 &limits,
             )
             .unwrap();
-            let mut entity = om9_core::model::Entity::new("box", Geometry::Brep(body), None);
+            let mut entity = om9_core::model::Entity::new("box", fixtures.body(body), None);
             entity.id = om9_core::identity::ObjectId(uuid::Uuid::from_u128(index as u128 + 1));
             entity.placement = om9_core::geometry::Transform::translation([x, 0.0, 0.0]);
             ids.push(entity.id);
             doc.entities.insert(entity.id, entity);
         }
-        let mut c = Controller::new(doc, limits).unwrap();
+        let mut c = fixtures.controller(doc, limits).unwrap();
         let before = c.document().clone();
         if delete {
             c.submit("BooleanSplit DeleteInput=Yes").unwrap();
@@ -1526,10 +1544,11 @@ fn boolean_split_rejects_stale_or_open_input_without_partial_commit() {
     let Geometry::Brep(body) = &entity.geometry else {
         panic!("BRep cutter")
     };
-    entity.geometry = Geometry::Brep(
+    let mut fixtures = crate::session::TestBreps::default();
+    entity.geometry = fixtures.body(
         om9_kernel::editing::remove_face(body, 0, 0.01, &Limits::default()).unwrap(),
     );
-    let mut c = Controller::new(doc, Limits::default()).unwrap();
+    let mut c = fixtures.with_originals(doc, &initial).unwrap();
     c.submit("Box 4 4 4").unwrap();
     c.undo().unwrap();
     let before = c.document().clone();
@@ -1571,6 +1590,7 @@ fn create_solid_forms_regions_from_faces_and_honors_delete_input() {
         let limits = Limits::default();
         let mut doc = Document::new("Create solid faces");
         let mut ids = Vec::new();
+        let mut fixtures = crate::session::TestBreps::default();
         for (body_index, x) in [0.0, 5.0].into_iter().enumerate() {
             let body = om9_kernel::creation::primitive(
                 om9_kernel::creation::Primitive::Box {
@@ -1585,7 +1605,7 @@ fn create_solid_forms_regions_from_faces_and_honors_delete_input() {
             for face_index in 0..6 {
                 let face =
                     om9_kernel::editing::extract_face(&body, face_index, 0.01, &limits).unwrap();
-                let mut entity = om9_core::model::Entity::new("face", Geometry::Brep(face), None);
+                let mut entity = om9_core::model::Entity::new("face", fixtures.body(face), None);
                 entity.id = om9_core::identity::ObjectId(uuid::Uuid::from_u128(
                     (body_index * 6 + face_index + 1) as u128,
                 ));
@@ -1594,7 +1614,7 @@ fn create_solid_forms_regions_from_faces_and_honors_delete_input() {
                 doc.entities.insert(entity.id, entity);
             }
         }
-        let mut c = Controller::new(doc, limits).unwrap();
+        let mut c = fixtures.controller(doc, limits).unwrap();
         let before = c.document().clone();
         c.select_objects(&ids).unwrap();
         if delete {
@@ -1640,8 +1660,9 @@ fn create_solid_open_set_and_cancel_preserve_document_and_redo() {
         _ => panic!("BRep"),
     };
     let face = om9_kernel::editing::extract_face(body, 0, 0.01, &Limits::default()).unwrap();
-    doc.entities.get_mut(&ids[0]).unwrap().geometry = Geometry::Brep(face);
-    let mut c = Controller::new(doc, Limits::default()).unwrap();
+    let mut fixtures = crate::session::TestBreps::default();
+    doc.entities.get_mut(&ids[0]).unwrap().geometry = fixtures.body(face);
+    let mut c = fixtures.with_originals(doc, &initial).unwrap();
     c.submit("Box 4 4 4").unwrap();
     c.undo().unwrap();
     let before = c.document().clone();
@@ -1826,12 +1847,13 @@ fn cap_planar_cylinder_source_is_independent_of_display_profile() {
         let sampled = brep::read_brep(&source, profile, &limits).unwrap();
         triangle_counts.push(sampled.display().triangles.len());
         let mut document = Document::new("cylinder cap profiles");
-        let mut entity = om9_core::model::Entity::new("open cylinder", Geometry::Brep(sampled), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let mut entity = om9_core::model::Entity::new("open cylinder", fixtures.body(sampled), None);
         entity.placement = om9_core::geometry::Transform::translation([12., -3., 4.]);
         let id = entity.id;
         document.entities.insert(id, entity);
         let path = std::env::temp_dir().join(format!("om9-cap-profile-{}.om9", uuid::Uuid::new_v4()));
-        om9_archive::Archive::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+        fixtures.save_v4(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
         let mut c = Controller::from_file(&path, limits).unwrap();
         std::fs::remove_file(path).unwrap();
         let before = c.document().clone();
@@ -1870,15 +1892,16 @@ fn cap_planar_stages_multiple_shells_and_commits_one_transaction() {
         let shell = om9_kernel::editing::remove_face(&body, 0, 0.01, &limits).unwrap();
         let mut doc = Document::new("Cap multiple");
         let mut ids = Vec::new();
+        let mut fixtures = crate::session::TestBreps::default();
         for (index, x) in [0.0, 20.0].into_iter().enumerate() {
             let mut entity =
-                om9_core::model::Entity::new("open box", Geometry::Brep(shell.clone()), None);
+                om9_core::model::Entity::new("open box", fixtures.body(shell.clone()), None);
             entity.id = om9_core::identity::ObjectId(uuid::Uuid::from_u128(index as u128 + 1));
             entity.placement = om9_core::geometry::Transform::translation([x, 0.0, 0.0]);
             ids.push(entity.id);
             doc.entities.insert(entity.id, entity);
         }
-        let mut c = Controller::new(doc, limits).unwrap();
+        let mut c = fixtures.controller(doc, limits).unwrap();
         let before = c.document().clone();
         if menu {
             c.dispatch("OM9-SOLID-005", InvocationOrigin::Menu).unwrap();
@@ -1927,13 +1950,14 @@ fn cap_planar_late_invalid_input_is_atomic_and_retryable() {
     let shell = om9_kernel::editing::remove_face(&body, 0, 0.01, &limits).unwrap();
     let mut doc = Document::new("Cap failure");
     let mut ids = Vec::new();
+    let mut fixtures = crate::session::TestBreps::default();
     for (index, shape) in [shell, body].into_iter().enumerate() {
-        let mut entity = om9_core::model::Entity::new("body", Geometry::Brep(shape), None);
+        let mut entity = om9_core::model::Entity::new("body", fixtures.body(shape), None);
         entity.id = om9_core::identity::ObjectId(uuid::Uuid::from_u128(index as u128 + 1));
         ids.push(entity.id);
         doc.entities.insert(entity.id, entity);
     }
-    let mut c = Controller::new(doc, limits).unwrap();
+    let mut c = fixtures.controller(doc, limits).unwrap();
     c.submit("Box 4 4 4").unwrap();
     c.undo().unwrap();
     let before = c.document().clone();
@@ -1984,10 +2008,11 @@ fn cap_planar_multiple_loops_through_command_and_undo() {
         })
         .expect("opposite faces removed");
     let mut doc = Document::new("Cap two loops");
-    let entity = om9_core::model::Entity::new("open box", Geometry::Brep(shell), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = om9_core::model::Entity::new("open box", fixtures.body(shell), None);
     let id = entity.id;
     doc.entities.insert(id, entity);
-    let mut c = Controller::new(doc, limits).unwrap();
+    let mut c = fixtures.controller(doc, limits).unwrap();
     let before = c.document().clone();
     c.submit("Cap").unwrap();
     c.solid_boolean_pick(id, false).unwrap();
@@ -2047,10 +2072,11 @@ fn cap_planar_annular_hole_through_command_and_undo() {
         .expect("top annular face");
     let shell = om9_kernel::editing::remove_face(&ring, top, 0.01, &limits).unwrap();
     let mut doc = Document::new("Cap annulus");
-    let entity = om9_core::model::Entity::new("open tube", Geometry::Brep(shell), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = om9_core::model::Entity::new("open tube", fixtures.body(shell), None);
     let id = entity.id;
     doc.entities.insert(id, entity);
-    let mut c = Controller::new(doc, limits).unwrap();
+    let mut c = fixtures.controller(doc, limits).unwrap();
     let before = c.document().clone();
     c.submit("Cap").unwrap();
     c.solid_boolean_pick(id, false).unwrap();
@@ -2128,10 +2154,11 @@ fn cap_planar_partial_shell_through_command_and_undo() {
     }
     let before_measure = creation::measure(&shell, &limits).unwrap();
     let mut doc = Document::new("Partial cap");
-    let entity = om9_core::model::Entity::new("open stepped shell", Geometry::Brep(shell), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = om9_core::model::Entity::new("open stepped shell", fixtures.body(shell), None);
     let id = entity.id;
     doc.entities.insert(id, entity);
-    let mut c = Controller::new(doc, limits).unwrap();
+    let mut c = fixtures.controller(doc, limits).unwrap();
     let before = c.document().clone();
     c.submit("Cap").unwrap();
     c.solid_boolean_pick(id, false).unwrap();
@@ -2185,11 +2212,12 @@ fn extract_surface_copy_preserves_source_and_placement() {
     )
     .unwrap();
     let mut doc = Document::new("Extract copy");
-    let mut entity = om9_core::model::Entity::new("box", Geometry::Brep(body), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let mut entity = om9_core::model::Entity::new("box", fixtures.body(body), None);
     entity.placement = om9_core::geometry::Transform::translation([20.0, 3.0, 2.0]);
     let id = entity.id;
     doc.entities.insert(id, entity);
-    let mut c = Controller::new(doc, limits).unwrap();
+    let mut c = fixtures.controller(doc, limits).unwrap();
     c.select_objects(&[id]).unwrap();
     let before = c.document().clone();
     c.submit("ExtractSrf 0 Copy=Yes").unwrap();
@@ -2255,10 +2283,11 @@ fn extract_surface_interactive_options_choose_output_layer() {
         doc.layers.insert(current_id, current_layer);
         doc.layer_order.extend([source_id, current_id]);
         doc.current_layer = Some(current_id);
-        let entity = om9_core::model::Entity::new("box", Geometry::Brep(body), Some(source_id));
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity = om9_core::model::Entity::new("box", fixtures.body(body), Some(source_id));
         let id = entity.id;
         doc.entities.insert(id, entity);
-        let mut c = Controller::new(doc, limits).unwrap();
+        let mut c = fixtures.controller(doc, limits).unwrap();
         c.select_objects(&[id]).unwrap();
         let before = c.document().clone();
         c.submit("ExtractSrf").unwrap();
@@ -2294,14 +2323,15 @@ fn extract_surface_multiple_faces_and_sources_commit_atomically() {
     for copy in [false, true] {
         let mut doc = Document::new("multi extract");
         let mut ids = Vec::new();
+        let mut fixtures = crate::session::TestBreps::default();
         for x in [0.0, 20.0] {
             let mut entity =
-                om9_core::model::Entity::new("box", Geometry::Brep(shape.clone()), None);
+                om9_core::model::Entity::new("box", fixtures.body(shape.clone()), None);
             entity.placement = om9_core::geometry::Transform::translation([x, 0.0, 0.0]);
             ids.push(entity.id);
             doc.entities.insert(entity.id, entity);
         }
-        let mut c = Controller::new(doc, limits.clone()).unwrap();
+        let mut c = fixtures.controller(doc, limits.clone()).unwrap();
         let before = c.document().clone();
         c.submit("ExtractSrf").unwrap();
         if copy {
@@ -2311,7 +2341,7 @@ fn extract_surface_multiple_faces_and_sources_commit_atomically() {
             let Geometry::Brep(brep) = &c.document().entities[&id].geometry else {
                 panic!()
             };
-            let face = brep.display().faces[index];
+            let face = brep.topology().faces[index];
             let object = c
                 .scene()
                 .unwrap()
@@ -2385,16 +2415,17 @@ fn extract_surface_all_faces_removes_source_once_and_undo_restores_it() {
     )
     .unwrap();
     let mut doc = Document::new("extract all faces");
-    let entity = om9_core::model::Entity::new("box", Geometry::Brep(shape), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = om9_core::model::Entity::new("box", fixtures.body(shape), None);
     let id = entity.id;
     doc.entities.insert(id, entity);
-    let mut c = Controller::new(doc, limits).unwrap();
+    let mut c = fixtures.controller(doc, limits).unwrap();
     let before = c.document().clone();
     c.submit("ExtractSrf").unwrap();
     let Geometry::Brep(brep) = &c.document().entities[&id].geometry else {
         panic!()
     };
-    let faces = brep.display().faces.clone();
+    let faces = brep.topology().faces.clone();
     for face in faces {
         let object = c
             .scene()
@@ -2428,10 +2459,11 @@ fn shell_all_faces_failure_can_be_revised_or_canceled() {
     ).unwrap();
     let keys = shape.display().faces.clone();
     let mut doc = Document::new("Shell invalid selection");
-    let entity = om9_core::model::Entity::new("box", Geometry::Brep(shape), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = om9_core::model::Entity::new("box", fixtures.body(shape), None);
     let id = entity.id;
     doc.entities.insert(id, entity);
-    let mut c = Controller::new(doc, limits).unwrap();
+    let mut c = fixtures.controller(doc, limits).unwrap();
     let before = c.document().clone();
     c.submit("Shell").unwrap();
     c.submit("Thickness=1").unwrap();
@@ -2466,11 +2498,12 @@ fn shell_stages_two_faces_and_commits_atomically() {
     for entry in &mut display.triangles { if entry[3] == 0 { entry[3] = 2; } else if entry[3] == 2 { entry[3] = 0; } }
     let body = om9_core::brep::Brep::from_native(body.source().to_owned(), display, &limits).unwrap();
     let mut doc = Document::new("multi-face shell");
-    let entity = om9_core::model::Entity::new("box", Geometry::Brep(body), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = om9_core::model::Entity::new("box", fixtures.body(body), None);
     let id = entity.id;
     doc.entities.insert(id, entity);
     let path = std::env::temp_dir().join(format!("om9-shell-multi-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    fixtures.save_v4(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     let mut c = Controller::from_file(&path, limits).unwrap(); std::fs::remove_file(path).unwrap();
     let before = c.document().clone();
     c.submit("Shell").unwrap();
@@ -2510,10 +2543,11 @@ fn fillet_closed_edge_has_one_handle_and_can_commit() {
     ).unwrap();
     let edge = shape.display().edges[index];
     let mut doc = Document::new("closed fillet edge");
-    let entity = om9_core::model::Entity::new("cylinder", Geometry::Brep(shape), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = om9_core::model::Entity::new("cylinder", fixtures.body(shape), None);
     let id = entity.id;
     doc.entities.insert(id, entity);
-    let mut c = Controller::new(doc, limits).unwrap();
+    let mut c = fixtures.controller(doc, limits).unwrap();
     let before = c.document().clone();
     c.submit("FilletEdge").unwrap();
     c.submit("NextRadius=1").unwrap();
@@ -2571,11 +2605,12 @@ fn fillet_variable_radius_on_selected_tangent_edges() {
     }
     let shape = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &limits).unwrap();
     let mut doc = Document::new("tangent fillet");
-    let entity = om9_core::model::Entity::new("split prism", Geometry::Brep(shape), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = om9_core::model::Entity::new("split prism", fixtures.body(shape), None);
     let id = entity.id;
     doc.entities.insert(id, entity);
     let path = std::env::temp_dir().join(format!("om9-fillet-law-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    fixtures.save_v4(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     let mut c = Controller::from_file(&path, limits).unwrap(); std::fs::remove_file(path).unwrap();
     let before = c.document().clone();
     c.submit("FilletEdge").unwrap();
@@ -2627,10 +2662,11 @@ fn fillet_edge_stages_multiple_edges_preview_and_commit() {
     )
     .unwrap();
     let mut doc = Document::new("staged fillet");
-    let entity = om9_core::model::Entity::new("box", Geometry::Brep(shape), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = om9_core::model::Entity::new("box", fixtures.body(shape), None);
     let id = entity.id;
     doc.entities.insert(id, entity);
-    let mut c = Controller::new(doc, limits).unwrap();
+    let mut c = fixtures.controller(doc, limits).unwrap();
     let before = c.document().clone();
     c.submit("FilletEdge").unwrap();
     assert!(c.submit("NextRadius=0").is_err());
@@ -2640,7 +2676,7 @@ fn fillet_edge_stages_multiple_edges_preview_and_commit() {
         let Geometry::Brep(brep) = &c.document().entities[&id].geometry else {
             panic!()
         };
-        let edge = brep.display().edges[index];
+        let edge = brep.topology().edges[index];
         let object = c
             .scene()
             .unwrap()
@@ -2702,10 +2738,11 @@ fn fillet_edge_captures_next_radius_for_each_selected_edge() {
         .collect();
     assert!(vertical.len() >= 2);
     let mut doc = Document::new("different fillet radii");
-    let entity = om9_core::model::Entity::new("box", Geometry::Brep(shape), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = om9_core::model::Entity::new("box", fixtures.body(shape), None);
     let id = entity.id;
     doc.entities.insert(id, entity);
-    let mut c = Controller::new(doc, limits).unwrap();
+    let mut c = fixtures.controller(doc, limits).unwrap();
     let before = c.document().clone();
     c.submit("FilletEdge").unwrap();
     for (index, radius) in [(vertical[0], 1.0), (vertical[1], 2.0)] {
@@ -2713,7 +2750,7 @@ fn fillet_edge_captures_next_radius_for_each_selected_edge() {
         let Geometry::Brep(brep) = &c.document().entities[&id].geometry else {
             panic!()
         };
-        let edge = brep.display().edges[index];
+        let edge = brep.topology().edges[index];
         let object = c
             .scene()
             .unwrap()
@@ -2762,7 +2799,7 @@ fn fillet_invalid_preview_keeps_document_and_redo() {
     let Geometry::Brep(brep) = &c.document().entities[&id].geometry else {
         panic!()
     };
-    let edge = brep.display().edges[0];
+    let edge = brep.topology().edges[0];
     let object = c
         .scene()
         .unwrap()
@@ -2825,10 +2862,11 @@ fn fillet_open_joined_shell_staged_and_numeric_paths() {
         .unwrap();
     for staged in [false, true] {
         let mut doc = Document::new("Open shell fillet");
-        let entity = om9_core::model::Entity::new("shell", Geometry::Brep(shell.clone()), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity = om9_core::model::Entity::new("shell", fixtures.body(shell.clone()), None);
         let id = entity.id;
         doc.entities.insert(id, entity);
-        let mut c = Controller::new(doc, limits.clone()).unwrap();
+        let mut c = fixtures.controller(doc, limits.clone()).unwrap();
         let before = c.document().clone();
         if staged {
             c.submit("FilletEdge").unwrap();
@@ -2846,7 +2884,7 @@ fn fillet_open_joined_shell_staged_and_numeric_paths() {
             let reference = super::SelectedSubobject {
                 root: id,
                 path: vec![],
-                subset: om9_scene::scene::Subelement::BrepEdge(brep.display().edges[edge]),
+                subset: om9_scene::scene::Subelement::BrepEdge(brep.topology().edges[edge]),
                 source: object.source,
                 world_epoch: c.scene().unwrap().epoch,
             };
@@ -2904,13 +2942,14 @@ fn boolean_two_reopened_sphere_profiles_have_same_analytic_results() {
         let sphere = brep::read_brep(&sphere_source, profile, &limits).unwrap();
         triangle_counts.push(sphere.display().triangles.len());
         let mut document = Document::new("Boolean two profiles");
-        let a = om9_core::model::Entity::new("sphere", Geometry::Brep(sphere), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let a = om9_core::model::Entity::new("sphere", fixtures.body(sphere), None);
         let box_source = match mode {
             1 => creation::primitive(creation::Primitive::Box { x_mm: 8., y_mm: 4., z_mm: 8. }, 0.01, &limits).unwrap(),
             2 => creation::primitive(creation::Primitive::Box { x_mm: 2., y_mm: 8., z_mm: 8. }, 0.01, &limits).unwrap(),
             _ => box_body.clone(),
         };
-        let mut b = om9_core::model::Entity::new("box", Geometry::Brep(box_source), None);
+        let mut b = om9_core::model::Entity::new("box", fixtures.body(box_source), None);
         b.placement = match mode {
             1 => om9_core::geometry::Transform([[0., -1., 0., 4.], [1., 0., 0., -4.], [0., 0., 1., -4.], [0., 0., 0., 1.]]),
             2 => om9_core::geometry::Transform([[2., 0., 0., 0.], [0., 1., 0., -4.], [0., 0., 1., -4.], [0., 0., 0., 1.]]),
@@ -2919,7 +2958,7 @@ fn boolean_two_reopened_sphere_profiles_have_same_analytic_results() {
         let ids = [a.id, b.id];
         document.entities.insert(a.id, a); document.entities.insert(b.id, b);
         let path = std::env::temp_dir().join(format!("om9-boolean2-profile-{}.om9", uuid::Uuid::new_v4()));
-        om9_archive::Archive::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+        fixtures.save_v4(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
         let mut c = Controller::from_file(&path, limits).unwrap();
         std::fs::remove_file(path).unwrap();
         for (id, expected) in ids.into_iter().zip([[-3., -3., -3., 3., 3., 3.], [0., -4., -4., 4., 4., 4.]]) {
@@ -2976,13 +3015,14 @@ fn boolean_union_certified_baked_box_is_correct_and_undoable() {
     let block = transform_ops::transform_brep(&block, &affine, 0.01, &limits).unwrap();
     for (profile, two_objects) in [(0.5, false), (0.01, false), (0.5, true), (0.01, true)] {
         let mut document = Document::new("baked affine Boolean");
-        let a = om9_core::model::Entity::new("sphere", Geometry::Brep(brep::read_brep(sphere.source(), profile, &limits).unwrap()), None);
-        let b = om9_core::model::Entity::new("baked box", Geometry::Brep(block.clone()), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let a = om9_core::model::Entity::new("sphere", fixtures.body(brep::read_brep(sphere.source(), profile, &limits).unwrap()), None);
+        let b = om9_core::model::Entity::new("baked box", fixtures.body(block.clone()), None);
         let ids = [a.id, b.id];
         document.entities.insert(a.id, a);
         document.entities.insert(b.id, b);
         let path = std::env::temp_dir().join(format!("om9-baked-boolean-{}.om9", uuid::Uuid::new_v4()));
-        om9_archive::Archive::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+        fixtures.save_v4(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
         let mut c = Controller::from_file(&path, limits).unwrap();
         std::fs::remove_file(path).unwrap();
         c.submit("Box 1 1 1").unwrap();
@@ -3019,15 +3059,16 @@ fn boolean_union_reopened_placed_compound_keeps_all_solids_and_undo_redo() {
     let cube = creation::primitive(creation::Primitive::Box { x_mm: 1., y_mm: 1., z_mm: 1. }, 0.01, &limits).unwrap();
     let second = transform_ops::transform_brep(&cube, &Transform::translation([3., 0., 0.]), 0.01, &limits).unwrap();
     let compound = editing::boolean(&cube, &second, editing::BooleanOp::Union, 0.01, &limits).unwrap().body().unwrap().clone();
-    let mut a = om9_core::model::Entity::new("compound", Geometry::Brep(compound), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let mut a = om9_core::model::Entity::new("compound", fixtures.body(compound), None);
     a.placement = Transform::translation([5., 0., 0.]);
-    let mut b = om9_core::model::Entity::new("other", Geometry::Brep(cube), None);
+    let mut b = om9_core::model::Entity::new("other", fixtures.body(cube), None);
     b.placement = Transform::translation([12., 0., 0.]);
     let ids = [a.id, b.id];
     let mut document = Document::new("placed compound Union");
     document.entities.insert(a.id, a); document.entities.insert(b.id, b);
     let path = std::env::temp_dir().join(format!("om9-placed-compound-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    fixtures.save_v4(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     let mut c = Controller::from_file(&path, limits).unwrap();
     std::fs::remove_file(path).unwrap();
     c.select_objects(&ids).unwrap();
@@ -3062,12 +3103,13 @@ fn boolean_two_relative_rotation_curved_modes_commit_after_reopen() {
       for profile in [0.5, 0.01] {
         for (index, (mode, volume)) in expected.iter().copied().enumerate() {
             let mut document = Document::new("curved Boolean relative rotation");
-            let mut a = om9_core::model::Entity::new("sphere", Geometry::Brep(brep::read_brep(sphere.source(), profile, &limits).unwrap()), None);
-            let mut b = om9_core::model::Entity::new("box", Geometry::Brep(box_body.clone()), None);
+            let mut fixtures = crate::session::TestBreps::default();
+            let mut a = om9_core::model::Entity::new("sphere", fixtures.body(brep::read_brep(sphere.source(), profile, &limits).unwrap()), None);
+            let mut b = om9_core::model::Entity::new("box", fixtures.body(box_body.clone()), None);
             a.placement = base; b.placement = base.compose(relative).unwrap();
             let ids = [a.id, b.id]; document.entities.insert(a.id, a); document.entities.insert(b.id, b);
             let path = std::env::temp_dir().join(format!("om9-curved-relative-{}.om9", uuid::Uuid::new_v4()));
-            om9_archive::Archive::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+            fixtures.save_v4(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
             let mut c = Controller::from_file(&path, limits).unwrap(); std::fs::remove_file(path).unwrap();
             c.select_objects(&ids).unwrap(); let before = c.document().clone();
             c.submit("Boolean2Objects").unwrap(); c.submit("").unwrap();
@@ -3101,12 +3143,13 @@ fn boolean_common_affine_with_relative_rotation_after_reopen() {
       for profile in [0.5, 0.01] {
         for (command, feature) in [("BooleanUnion", "OM9-SOLID-003"), ("Boolean2Objects", "OM9-SOLID-004"), ("BooleanDifference", "OM9-SOLID-001"), ("BooleanIntersection", "OM9-SOLID-002"), ("BooleanSplit", "SolidBooleanSplit")] {
             let mut doc = Document::new("rotated shared affine");
-            let mut a = om9_core::model::Entity::new("target", Geometry::Brep(brep::read_brep(body.source(), profile, &limits).unwrap()), None);
-            let mut b = om9_core::model::Entity::new("tool", Geometry::Brep(body.clone()), None);
+            let mut fixtures = crate::session::TestBreps::default();
+            let mut a = om9_core::model::Entity::new("target", fixtures.body(brep::read_brep(body.source(), profile, &limits).unwrap()), None);
+            let mut b = om9_core::model::Entity::new("tool", fixtures.body(body.clone()), None);
             a.placement = base; b.placement = base.compose(relative).unwrap();
             let ids = [a.id, b.id]; doc.entities.insert(a.id, a); doc.entities.insert(b.id, b);
             let path = std::env::temp_dir().join(format!("om9-relative-rotation-{}.om9", uuid::Uuid::new_v4()));
-            om9_archive::Archive::save(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+            fixtures.save_v4(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
             let mut c = Controller::from_file(&path, limits).unwrap(); std::fs::remove_file(path).unwrap();
             let both = matches!(command, "BooleanUnion" | "Boolean2Objects");
             c.select_objects(if both { &ids[..] } else { &ids[..1] }).unwrap(); let before = c.document().clone();
@@ -3153,12 +3196,13 @@ fn boolean_shared_linear_with_different_translations_after_reopen() {
             let translated = base.point([1., 0.5, 0.]).unwrap();
             for i in 0..3 { other.0[i][3] = translated[i]; }
             let mut doc = Document::new("translated shared affine");
-            let mut a = om9_core::model::Entity::new("target", Geometry::Brep(brep::read_brep(body.source(), profile, &limits).unwrap()), None);
-            let mut b = om9_core::model::Entity::new("tool", Geometry::Brep(body.clone()), None);
+            let mut fixtures = crate::session::TestBreps::default();
+            let mut a = om9_core::model::Entity::new("target", fixtures.body(brep::read_brep(body.source(), profile, &limits).unwrap()), None);
+            let mut b = om9_core::model::Entity::new("tool", fixtures.body(body.clone()), None);
             a.placement = base; b.placement = other;
             let ids = [a.id, b.id]; doc.entities.insert(a.id, a); doc.entities.insert(b.id, b);
             let path = std::env::temp_dir().join(format!("om9-shared-linear-{}.om9", uuid::Uuid::new_v4()));
-            om9_archive::Archive::save(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+            fixtures.save_v4(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
             let mut c = Controller::from_file(&path, limits).unwrap(); std::fs::remove_file(path).unwrap();
             let both = matches!(command, "BooleanUnion" | "Boolean2Objects");
             c.select_objects(if both { &ids[..] } else { &ids[..1] }).unwrap();
@@ -3196,11 +3240,12 @@ fn grouped_boolean_different_affine_placements_preserve_redo_on_refusal() {
     for command in ["BooleanDifference", "BooleanIntersection", "BooleanSplit"] {
         let body = om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Box { x_mm: 2., y_mm: 2., z_mm: 2. }, 0.01, &limits).unwrap();
         let mut doc = Document::new("different Boolean placements");
-        let mut a = om9_core::model::Entity::new("target", Geometry::Brep(body.clone()), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let mut a = om9_core::model::Entity::new("target", fixtures.body(body.clone()), None);
         a.placement = om9_core::geometry::Transform([[2., 0., 0., 0.], [0., 1., 0., 0.], [0., 0., 1., 0.], [0., 0., 0., 1.]]);
-        let b = om9_core::model::Entity::new("tool", Geometry::Brep(body), None);
+        let b = om9_core::model::Entity::new("tool", fixtures.body(body), None);
         let ids = [a.id, b.id]; doc.entities.insert(a.id, a); doc.entities.insert(b.id, b);
-        let mut c = Controller::new(doc, limits).unwrap();
+        let mut c = fixtures.controller(doc, limits).unwrap();
         c.submit("Box 1 1 1").unwrap(); c.undo().unwrap();
         c.select_objects(&ids[..1]).unwrap(); let before = c.document().clone();
         c.submit(command).unwrap(); c.submit("").unwrap();
@@ -3225,8 +3270,9 @@ fn difference_common_affine_multiple_targets_and_cutters() {
             transform_ops::transform_brep(&cutter, &Transform::translation(second_tool), 0.01, &limits).unwrap()];
         let mut doc = Document::new("common affine multiple difference");
         let mut ids = Vec::new();
-        for body in local { let mut entity = om9_core::model::Entity::new("body", Geometry::Brep(body), None); entity.placement = placement; ids.push(entity.id); doc.entities.insert(entity.id, entity); }
-        let mut c = Controller::new(doc, limits).unwrap();
+        let mut fixtures = crate::session::TestBreps::default();
+        for body in local { let mut entity = om9_core::model::Entity::new("body", fixtures.body(body), None); entity.placement = placement; ids.push(entity.id); doc.entities.insert(entity.id, entity); }
+        let mut c = fixtures.controller(doc, limits).unwrap();
         c.select_objects(&ids[..2]).unwrap(); let before = c.document().clone();
         c.submit("BooleanDifference").unwrap(); c.submit("").unwrap();
         c.solid_difference_pick(ids[2], false).unwrap(); c.solid_difference_pick(ids[3], false).unwrap(); c.submit("").unwrap();
@@ -3258,12 +3304,13 @@ fn grouped_boolean_common_affine_after_reopen() {
             ("BooleanSplit", "SolidBooleanSplit", 2, 8.),
         ] {
             let mut doc = Document::new("grouped shared affine");
-            let mut a = om9_core::model::Entity::new("target", Geometry::Brep(brep::read_brep(cube.source(), profile, &limits).unwrap()), None);
-            let mut b = om9_core::model::Entity::new("tool", Geometry::Brep(shifted.clone()), None);
+            let mut fixtures = crate::session::TestBreps::default();
+            let mut a = om9_core::model::Entity::new("target", fixtures.body(brep::read_brep(cube.source(), profile, &limits).unwrap()), None);
+            let mut b = om9_core::model::Entity::new("tool", fixtures.body(shifted.clone()), None);
             a.placement = placement; b.placement = placement;
             let ids = [a.id, b.id]; doc.entities.insert(a.id, a); doc.entities.insert(b.id, b);
             let path = std::env::temp_dir().join(format!("om9-grouped-affine-{}.om9", uuid::Uuid::new_v4()));
-            om9_archive::Archive::save(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+            fixtures.save_v4(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
             let mut c = Controller::from_file(&path, limits).unwrap(); std::fs::remove_file(path).unwrap();
             c.select_objects(&ids[..1]).unwrap(); let before = c.document().clone();
             if profile == 0.5 { c.dispatch(feature, InvocationOrigin::Menu).unwrap(); }
@@ -3311,12 +3358,13 @@ fn boolean_two_common_affine_preview_and_commit_after_reopen() {
     for (placement, determinant, expected_bounds) in cases {
       for profile in [0.5, 0.01] {
         let mut doc = Document::new("Boolean Two common affine");
-        let mut a = om9_core::model::Entity::new("first", Geometry::Brep(brep::read_brep(block.source(), profile, &limits).unwrap()), None);
-        let mut b = om9_core::model::Entity::new("second", Geometry::Brep(shifted.clone()), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let mut a = om9_core::model::Entity::new("first", fixtures.body(brep::read_brep(block.source(), profile, &limits).unwrap()), None);
+        let mut b = om9_core::model::Entity::new("second", fixtures.body(shifted.clone()), None);
         a.placement = placement; b.placement = placement;
         let ids = [a.id, b.id]; doc.entities.insert(a.id, a); doc.entities.insert(b.id, b);
         let path = std::env::temp_dir().join(format!("om9-boolean-two-affine-{}.om9", uuid::Uuid::new_v4()));
-        om9_archive::Archive::save(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+        fixtures.save_v4(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
         let mut c = Controller::from_file(&path, limits).unwrap(); std::fs::remove_file(path).unwrap();
         c.select_objects(&ids).unwrap(); let before = c.document().clone();
         if profile == 0.5 { c.dispatch("OM9-SOLID-004", InvocationOrigin::Menu).unwrap(); }
@@ -3352,13 +3400,14 @@ fn boolean_local_affine_result_reopen_reuse_refusal_preserves_redo() {
     let placement = Transform([[2., 0., 0., 0.], [0., 1., 0., -4.], [0., 0., 1., -4.], [0., 0., 0., 1.]]);
     let sphere = transform_ops::transform_brep(&sphere, &transform_ops::inverse(&placement).unwrap(), 0.01, &limits).unwrap();
     let initial = editing::boolean_checked(&sphere, &box_body, editing::BooleanOp::Union, 0.01, &limits).unwrap().body().unwrap().clone();
-    let mut a = om9_core::model::Entity::new("local result", Geometry::Brep(initial), None);
-    let mut b = om9_core::model::Entity::new("local box", Geometry::Brep(box_body), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let mut a = om9_core::model::Entity::new("local result", fixtures.body(initial), None);
+    let mut b = om9_core::model::Entity::new("local box", fixtures.body(box_body), None);
     a.placement = placement; b.placement = placement;
     let ids = [a.id, b.id]; let mut doc = Document::new("local result downstream");
     doc.entities.insert(a.id, a); doc.entities.insert(b.id, b);
     let path = std::env::temp_dir().join(format!("om9-local-result-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    fixtures.save_v4(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     let mut c = Controller::from_file(&path, limits).unwrap(); std::fs::remove_file(path).unwrap();
     c.submit("Box 1 1 1").unwrap(); c.undo().unwrap();
     c.select_objects(&ids).unwrap(); let before = c.document().clone();
@@ -3383,13 +3432,14 @@ fn boolean_union_common_affine_placement_after_reopen() {
     for (placement, determinant, expected_bounds) in cases {
       for (profile, menu) in [(0.5, true), (0.01, false)] {
         let mut document = Document::new("common affine Union");
-        let mut a = om9_core::model::Entity::new("first", Geometry::Brep(brep::read_brep(cube.source(), profile, &limits).unwrap()), None);
-        let mut b = om9_core::model::Entity::new("second", Geometry::Brep(shifted.clone()), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let mut a = om9_core::model::Entity::new("first", fixtures.body(brep::read_brep(cube.source(), profile, &limits).unwrap()), None);
+        let mut b = om9_core::model::Entity::new("second", fixtures.body(shifted.clone()), None);
         a.placement = placement; b.placement = placement;
         let ids = [a.id, b.id];
         document.entities.insert(a.id, a); document.entities.insert(b.id, b);
         let path = std::env::temp_dir().join(format!("om9-common-affine-union-{}.om9", uuid::Uuid::new_v4()));
-        om9_archive::Archive::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+        fixtures.save_attested(&path, document, limits).unwrap();
         let mut c = Controller::from_file(&path, limits).unwrap();
         std::fs::remove_file(&path).unwrap();
         c.select_objects(&ids).unwrap();
@@ -3410,7 +3460,7 @@ fn boolean_union_common_affine_placement_after_reopen() {
         let after = c.document().clone();
         c.undo().unwrap(); assert_eq!(c.document(), &before);
         c.redo().unwrap(); assert_eq!(c.document(), &after);
-        om9_archive::Archive::save(&path, c.document(), &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+        c.save_archive_for_batch(&path).unwrap();
         let mut reopened = Controller::from_file(&path, limits).unwrap();
         std::fs::remove_file(path).unwrap();
         reopened.select_objects(&[output_id, ids[0]]).unwrap();
@@ -3429,13 +3479,14 @@ fn boolean_union_accepts_computed_rigid_rotation() {
     let limits = Limits::default();
     let cube = om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Box { x_mm: 1., y_mm: 1., z_mm: 1. }, 0.01, &limits).unwrap();
     let mut document = Document::new("rotated Boolean");
-    let a = om9_core::model::Entity::new("cube", Geometry::Brep(cube.clone()), None);
-    let mut b = om9_core::model::Entity::new("rotated", Geometry::Brep(cube), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let a = om9_core::model::Entity::new("cube", fixtures.body(cube.clone()), None);
+    let mut b = om9_core::model::Entity::new("rotated", fixtures.body(cube), None);
     b.placement = om9_kernel::transform_ops::rotation([0., 0., 0.], [0., 1., 0.], std::f64::consts::FRAC_PI_4).unwrap();
     b.placement.0[0][3] = 4.;
     let ids = [a.id, b.id];
     document.entities.insert(a.id, a); document.entities.insert(b.id, b);
-    let mut c = Controller::new(document, limits).unwrap();
+    let mut c = fixtures.controller(document, limits).unwrap();
     c.select_objects(&ids).unwrap();
     let before = c.document().clone();
     c.submit("BooleanUnion").unwrap(); c.submit("").unwrap();
@@ -3459,12 +3510,13 @@ fn boolean_rejects_nonrigid_placements_without_losing_redo() {
         for command in ["BooleanUnion", "Boolean2Objects"] {
             let body = om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Box { x_mm: 2., y_mm: 2., z_mm: 2. }, 0.1, &limits).unwrap();
             let mut document = Document::new("nonrigid Boolean");
-            let a = om9_core::model::Entity::new("box", Geometry::Brep(body.clone()), None);
-            let mut b = om9_core::model::Entity::new("placed box", Geometry::Brep(body), None);
+            let mut fixtures = crate::session::TestBreps::default();
+            let a = om9_core::model::Entity::new("box", fixtures.body(body.clone()), None);
+            let mut b = om9_core::model::Entity::new("placed box", fixtures.body(body), None);
             b.placement = placement;
             let ids = [a.id, b.id];
             document.entities.insert(a.id, a); document.entities.insert(b.id, b);
-            let mut c = Controller::new(document, limits).unwrap();
+            let mut c = fixtures.controller(document, limits).unwrap();
             c.submit("Box 1 1 1").unwrap(); c.undo().unwrap();
             c.select_objects(&ids).unwrap();
             let before = c.document().clone();
@@ -3483,6 +3535,7 @@ fn boolean_two_objects_preview_cycles_all_results_before_commit() {
     let limits = Limits::default();
     let mut doc = Document::new("Boolean2 preview");
     let mut ids = Vec::new();
+    let mut fixtures = crate::session::TestBreps::default();
     for (width, x) in [(10.0, 0.0), (15.0, 5.0)] {
         let body = om9_kernel::creation::primitive(
             om9_kernel::creation::Primitive::Box {
@@ -3494,12 +3547,12 @@ fn boolean_two_objects_preview_cycles_all_results_before_commit() {
             &limits,
         )
         .unwrap();
-        let mut entity = om9_core::model::Entity::new("box", Geometry::Brep(body), None);
+        let mut entity = om9_core::model::Entity::new("box", fixtures.body(body), None);
         entity.placement = om9_core::geometry::Transform::translation([x, 0.0, 0.0]);
         ids.push(entity.id);
         doc.entities.insert(entity.id, entity);
     }
-    let mut c = Controller::new(doc, limits).unwrap();
+    let mut c = fixtures.controller(doc, limits).unwrap();
     c.select_objects(&ids).unwrap();
     let before = c.document().clone();
     c.submit("Boolean2Objects").unwrap();
@@ -3619,6 +3672,7 @@ fn boolean_two_objects_reverse_and_xor_have_measured_results_and_atomic_empty() 
         let limits = Limits::default();
         let mut doc = Document::new("Boolean Two Objects additional results");
         let mut ids = Vec::new();
+        let mut fixtures = crate::session::TestBreps::default();
         for (index, (side, x)) in [(10.0, 0.0), (second_side, offset)].into_iter().enumerate() {
             let body = om9_kernel::creation::primitive(
                 om9_kernel::creation::Primitive::Box {
@@ -3630,13 +3684,13 @@ fn boolean_two_objects_reverse_and_xor_have_measured_results_and_atomic_empty() 
                 &limits,
             )
             .unwrap();
-            let mut entity = om9_core::model::Entity::new("box", Geometry::Brep(body), None);
+            let mut entity = om9_core::model::Entity::new("box", fixtures.body(body), None);
             entity.id = om9_core::identity::ObjectId(uuid::Uuid::from_u128(index as u128 + 1));
             entity.placement = om9_core::geometry::Transform::translation([x, 0.0, 0.0]);
             ids.push(entity.id);
             doc.entities.insert(entity.id, entity);
         }
-        let mut c = Controller::new(doc, limits).unwrap();
+        let mut c = fixtures.controller(doc, limits).unwrap();
         c.select_objects(&ids).unwrap();
         let before = c.document().clone();
         c.submit("Boolean2Objects").unwrap();
@@ -3680,6 +3734,7 @@ fn difference_group_controller() -> (Controller, Vec<om9_core::identity::ObjectI
     let limits = Limits::default();
     let mut doc = Document::new("Boolean Difference groups");
     let mut ids = Vec::new();
+    let mut fixtures = crate::session::TestBreps::default();
     for (index, (side, placement)) in [
         (10.0, [0.0, 0.0, 0.0]),
         (10.0, [20.0, 0.0, 0.0]),
@@ -3699,13 +3754,13 @@ fn difference_group_controller() -> (Controller, Vec<om9_core::identity::ObjectI
             &limits,
         )
         .unwrap();
-        let mut entity = om9_core::model::Entity::new("body", Geometry::Brep(brep), None);
+        let mut entity = om9_core::model::Entity::new("body", fixtures.body(brep), None);
         entity.id = om9_core::identity::ObjectId(uuid::Uuid::from_u128(index as u128 + 1));
         entity.placement = om9_core::geometry::Transform::translation(placement);
         ids.push(entity.id);
         doc.entities.insert(entity.id, entity);
     }
-    (Controller::new(doc, limits).unwrap(), ids)
+    (fixtures.controller(doc, limits).unwrap(), ids)
 }
 
 #[test]
@@ -3720,13 +3775,14 @@ fn difference_disjoint_tools_rejects_false_empty_without_losing_redo() {
     let distant = creation::primitive(creation::Primitive::Box { x_mm: 1., y_mm: 1., z_mm: 1. }, 0.01, &limits).unwrap();
     for profile in [0.5, 0.01] {
         let mut doc = Document::new("multi-tool false empty");
-        let a = om9_core::model::Entity::new("sphere", Geometry::Brep(brep::read_brep(sphere.source(), profile, &limits).unwrap()), None);
-        let b = om9_core::model::Entity::new("baked box", Geometry::Brep(block.clone()), None);
-        let mut d = om9_core::model::Entity::new("distant box", Geometry::Brep(distant.clone()), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let a = om9_core::model::Entity::new("sphere", fixtures.body(brep::read_brep(sphere.source(), profile, &limits).unwrap()), None);
+        let b = om9_core::model::Entity::new("baked box", fixtures.body(block.clone()), None);
+        let mut d = om9_core::model::Entity::new("distant box", fixtures.body(distant.clone()), None);
         d.placement = Transform::translation([20., 20., 20.]);
         let ids = [a.id, b.id, d.id]; for entity in [a, b, d] { doc.entities.insert(entity.id, entity); }
         let path = std::env::temp_dir().join(format!("om9-multi-false-empty-{}.om9", uuid::Uuid::new_v4()));
-        om9_archive::Archive::save(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+        fixtures.save_v4(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
         let mut c = Controller::from_file(&path, limits).unwrap(); std::fs::remove_file(path).unwrap();
         c.submit("Box 1 1 1").unwrap(); c.undo().unwrap(); c.select_objects(&ids[..1]).unwrap();
         let before = c.document().clone();
@@ -3750,12 +3806,13 @@ fn intersection_baked_affine_reopened_centered_sphere_is_accurate_and_undoable()
     let block = transform_ops::transform_brep(&block, &placement, 0.01, &limits).unwrap();
     for (profile,center) in [(0.5,0.), (0.01,0.), (0.5,-0.001), (0.01,-0.001)] {
         let mut doc = Document::new("baked affine intersection refusal");
-        let mut a = om9_core::model::Entity::new("sphere", Geometry::Brep(brep::read_brep(sphere.source(), profile, &limits).unwrap()), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let mut a = om9_core::model::Entity::new("sphere", fixtures.body(brep::read_brep(sphere.source(), profile, &limits).unwrap()), None);
         a.placement = Transform::translation([center,0.,0.]);
-        let b = om9_core::model::Entity::new("baked box", Geometry::Brep(block.clone()), None);
+        let b = om9_core::model::Entity::new("baked box", fixtures.body(block.clone()), None);
         let ids = [a.id, b.id]; doc.entities.insert(a.id, a); doc.entities.insert(b.id, b);
         let path = std::env::temp_dir().join(format!("om9-intersection-refusal-{}.om9", uuid::Uuid::new_v4()));
-        om9_archive::Archive::save(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+        fixtures.save_v4(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
         let mut c = Controller::from_file(&path, limits).unwrap(); std::fs::remove_file(path).unwrap();
         c.submit("Box 1 1 1").unwrap(); c.undo().unwrap();
         c.select_objects(&ids[..1]).unwrap(); let before = c.document().clone();
@@ -3786,12 +3843,13 @@ fn boolean_two_certified_box_preview_and_delete_are_undoable() {
     let block=transform_ops::transform_brep(&block,&transform,0.01,&limits).unwrap();
     for profile in [0.5,0.01] {
         let mut doc=Document::new("false empty Boolean Two");
-        let mut a=om9_core::model::Entity::new("sphere",Geometry::Brep(brep::read_brep(sphere.source(),profile,&limits).unwrap()),None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let mut a=om9_core::model::Entity::new("sphere",fixtures.body(brep::read_brep(sphere.source(),profile,&limits).unwrap()),None);
         a.placement=Transform::translation([-0.001,0.,0.]);
-        let b=om9_core::model::Entity::new("box",Geometry::Brep(block.clone()),None);
+        let b=om9_core::model::Entity::new("box",fixtures.body(block.clone()),None);
         let ids=[a.id,b.id]; doc.entities.insert(a.id,a); doc.entities.insert(b.id,b);
         let path=std::env::temp_dir().join(format!("om9-intersection-preview-{}.om9",uuid::Uuid::new_v4()));
-        om9_archive::Archive::save(&path,&doc,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
+        fixtures.save_v4(&path,&doc,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
         let mut c=Controller::from_file(&path,limits).unwrap(); std::fs::remove_file(path).unwrap();
         c.submit("Box 1 1 1").unwrap(); c.undo().unwrap(); c.select_objects(&ids).unwrap();
         let before=c.document().clone();
@@ -3818,12 +3876,13 @@ fn intersection_baked_affine_reopened_offset_sphere_has_analytic_volume_and_undo
     let block = transform_ops::transform_brep(&block, &placement, 0.01, &limits).unwrap();
     for (profile, center) in [(0.5, -0.5_f64), (0.01, 0.5)] {
         let mut doc = Document::new("baked affine intersection");
-        let mut a = om9_core::model::Entity::new("sphere", Geometry::Brep(brep::read_brep(sphere.source(), profile, &limits).unwrap()), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let mut a = om9_core::model::Entity::new("sphere", fixtures.body(brep::read_brep(sphere.source(), profile, &limits).unwrap()), None);
         a.placement = Transform::translation([center, 0., 0.]);
-        let b = om9_core::model::Entity::new("baked box", Geometry::Brep(block.clone()), None);
+        let b = om9_core::model::Entity::new("baked box", fixtures.body(block.clone()), None);
         let ids = [a.id, b.id]; doc.entities.insert(a.id, a); doc.entities.insert(b.id, b);
         let path = std::env::temp_dir().join(format!("om9-intersection-affine-{}.om9", uuid::Uuid::new_v4()));
-        om9_archive::Archive::save(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+        fixtures.save_v4(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
         let mut c = Controller::from_file(&path, limits).unwrap(); std::fs::remove_file(path).unwrap();
         c.select_objects(&ids[..1]).unwrap(); let before = c.document().clone();
         if profile == 0.5 { c.dispatch("OM9-SOLID-002", InvocationOrigin::Menu).unwrap(); }
@@ -3853,11 +3912,12 @@ fn intersection_reopened_rotated_sphere_must_not_publish_wrong_volume() {
     rotation.0[0][3]=center;
     let sphere=transform_ops::transform_brep(&sphere,&rotation,0.01,&limits).unwrap();
     let mut doc=Document::new("rotated sphere intersection");
-    let a=om9_core::model::Entity::new("sphere",Geometry::Brep(sphere),None);
-    let b=om9_core::model::Entity::new("box",Geometry::Brep(block.clone()),None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let a=om9_core::model::Entity::new("sphere",fixtures.body(sphere),None);
+    let b=om9_core::model::Entity::new("box",fixtures.body(block.clone()),None);
     let ids=[a.id,b.id]; doc.entities.insert(a.id,a); doc.entities.insert(b.id,b);
     let path=std::env::temp_dir().join(format!("om9-rotated-intersection-{}.om9",uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path,&doc,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
+    fixtures.save_attested(&path, doc, limits).unwrap();
     let mut c=Controller::from_file(&path,limits).unwrap(); std::fs::remove_file(path).unwrap();
     c.submit("Box 1 1 1").unwrap(); c.undo().unwrap();
     c.select_objects(&ids[..1]).unwrap(); let before=c.document().clone(); c.submit("BooleanIntersection").unwrap();
@@ -3880,7 +3940,7 @@ fn intersection_reopened_rotated_sphere_must_not_publish_wrong_volume() {
     assert!(ids.iter().all(|id|c.document().entities[id]==before.entities[id]));
     let after=c.document().clone();
     let output_path=std::env::temp_dir().join(format!("om9-rotated-intersection-output-{}.om9",uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&output_path,&after,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
+    c.save_archive_for_batch(&output_path).unwrap();
     let reopened=Controller::from_file(&output_path,limits).unwrap(); std::fs::remove_file(output_path).unwrap();
     let Geometry::Brep(reopened_body)=&reopened.document().entities[result_id].geometry else {panic!("reopened B-rep")};
     let reopened_volume=creation::measure(reopened_body,&limits).unwrap().volume_mm3;
@@ -3901,11 +3961,12 @@ fn difference_baked_affine_rejects_false_empty_without_losing_redo() {
     let block = transform_ops::transform_brep(&block, &placement, 0.01, &limits).unwrap();
     for profile in [0.5, 0.01] {
         let mut doc = Document::new("false empty Boolean Difference");
-        let a = om9_core::model::Entity::new("sphere", Geometry::Brep(brep::read_brep(sphere.source(), profile, &limits).unwrap()), None);
-        let b = om9_core::model::Entity::new("baked box", Geometry::Brep(block.clone()), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let a = om9_core::model::Entity::new("sphere", fixtures.body(brep::read_brep(sphere.source(), profile, &limits).unwrap()), None);
+        let b = om9_core::model::Entity::new("baked box", fixtures.body(block.clone()), None);
         let ids = [a.id, b.id]; doc.entities.insert(a.id, a); doc.entities.insert(b.id, b);
         let path = std::env::temp_dir().join(format!("om9-false-empty-{}.om9", uuid::Uuid::new_v4()));
-        om9_archive::Archive::save(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+        fixtures.save_v4(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
         let mut c = Controller::from_file(&path, limits).unwrap(); std::fs::remove_file(path).unwrap();
         c.submit("Box 1 1 1").unwrap(); c.undo().unwrap(); c.select_objects(&ids[..1]).unwrap();
         let before = c.document().clone();
@@ -3930,14 +3991,15 @@ fn difference_disjoint_tools_baked_affine_reopen_rejects_invalid_result_without_
     let far = creation::primitive(creation::Primitive::Box { x_mm: 1., y_mm: 1., z_mm: 1. }, 0.01, &limits).unwrap();
     for profile in [0.5, 0.01] {
         let mut document = Document::new("baked affine difference");
-        let a = om9_core::model::Entity::new("target", Geometry::Brep(brep::read_brep(block.source(), profile, &limits).unwrap()), None);
-        let b = om9_core::model::Entity::new("sphere cutter", Geometry::Brep(sphere.clone()), None);
-        let mut d = om9_core::model::Entity::new("distant cutter", Geometry::Brep(far.clone()), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let a = om9_core::model::Entity::new("target", fixtures.body(brep::read_brep(block.source(), profile, &limits).unwrap()), None);
+        let b = om9_core::model::Entity::new("sphere cutter", fixtures.body(sphere.clone()), None);
+        let mut d = om9_core::model::Entity::new("distant cutter", fixtures.body(far.clone()), None);
         d.placement = Transform::translation([20., 20., 20.]);
         let ids = [a.id, b.id, d.id];
         for entity in [a, b, d] { document.entities.insert(entity.id, entity); }
         let path = std::env::temp_dir().join(format!("om9-baked-difference-{}.om9", uuid::Uuid::new_v4()));
-        om9_archive::Archive::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+        fixtures.save_v4(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
         let mut c = Controller::from_file(&path, limits).unwrap();
         std::fs::remove_file(path).unwrap();
         c.submit("Box 1 1 1").unwrap(); c.undo().unwrap();
@@ -3960,6 +4022,7 @@ fn difference_fuses_overlapping_groups_and_honors_delete_input() {
         let limits = Limits::default();
         let mut doc = Document::new("Overlapping Boolean sets");
         let mut ids = Vec::new();
+        let mut fixtures = crate::session::TestBreps::default();
         for (index, (side, placement)) in [
             (10.0, [0.0, 0.0, 0.0]),
             (10.0, [5.0, 0.0, 0.0]),
@@ -3979,13 +4042,13 @@ fn difference_fuses_overlapping_groups_and_honors_delete_input() {
                 &limits,
             )
             .unwrap();
-            let mut entity = om9_core::model::Entity::new("body", Geometry::Brep(body), None);
+            let mut entity = om9_core::model::Entity::new("body", fixtures.body(body), None);
             entity.id = om9_core::identity::ObjectId(uuid::Uuid::from_u128(index as u128 + 1));
             entity.placement = om9_core::geometry::Transform::translation(placement);
             ids.push(entity.id);
             doc.entities.insert(entity.id, entity);
         }
-        let mut c = Controller::new(doc, limits).unwrap();
+        let mut c = fixtures.controller(doc, limits).unwrap();
         c.select_objects(&ids[..2]).unwrap();
         if delete_input {
             c.submit("BooleanDifference").unwrap();
@@ -4247,8 +4310,9 @@ fn difference_late_open_cutter_failure_is_atomic_and_retryable() {
         panic!("BRep cutter")
     };
     let open = om9_kernel::editing::remove_face(body, 0, 0.01, &Limits::default()).unwrap();
-    entity.geometry = Geometry::Brep(open);
-    let mut c = Controller::new(doc, Limits::default()).unwrap();
+    let mut fixtures = crate::session::TestBreps::default();
+    entity.geometry = fixtures.body(open);
+    let mut c = fixtures.with_originals(doc, &initial).unwrap();
     c.submit("Box 4 4 4").unwrap();
     c.undo().unwrap();
     assert_eq!(c.coordinator().redo_len(), 1);

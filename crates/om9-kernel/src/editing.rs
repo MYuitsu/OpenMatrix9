@@ -3841,8 +3841,14 @@ pub fn verify_captured_face_display_cancellable(source: &om9_core::transaction::
         Ok(()) => Ok(()),
         Err(FaceCheckError::Canceled) => Err(om9_core::Error::Canceled),
         Err(FaceCheckError::Editing(EditingError::Kernel(message)))
-            if message.contains("source face display: triangle crosses trim boundary") => {
-                verify_captured_face_exact_remesh(source, display, face, witness, tolerance, limits, canonical, cancel, &mut admit)
+            if message.contains("source face display: triangle crosses trim boundary")
+                || message.contains("source face display: triangle does not match selected face") => {
+                // Curved facets may fail the chord-centre check. Accept only
+                // an exact regeneration plus an independently verified witness.
+                let light_chord = display.deflection_mm == 0.1
+                    && message.contains("source face display: triangle does not match selected face");
+                let angle = if light_chord { 0.5 } else { 0.3 };
+                verify_captured_face_exact_remesh(source, display, face, witness, tolerance, limits, canonical, cancel, angle, &mut admit)
             }
         Err(FaceCheckError::Editing(other)) => Err(om9_core::Error::Io(other.to_string())),
     }
@@ -3853,7 +3859,7 @@ pub fn verify_captured_face_display_cancellable(source: &om9_core::transaction::
 /// exact source geometry. Callers must still refine the actual picked point.
 fn verify_captured_face_exact_remesh(source: &om9_core::transaction::CapturedBrepSource,
     display: &om9_core::brep::BrepDisplay, face: usize, witness: [Point3; 3], tolerance: f64,
-    limits: &Limits, canonical: om9_core::budget::Usage, cancel: &om9_core::transaction::Cancellation,
+    limits: &Limits, canonical: om9_core::budget::Usage, cancel: &om9_core::transaction::Cancellation, angle: f64,
     admit: &mut dyn FnMut(u64, u64) -> om9_core::Result<()>) -> om9_core::Result<()> {
     use om9_core::Error;
     if cancel.is_canceled() { return Err(Error::Canceled); }
@@ -3863,7 +3869,7 @@ fn verify_captured_face_exact_remesh(source: &om9_core::transaction::CapturedBre
     }
     let remaining = limits.remaining_after(canonical)?;
     let mut admission_error = None;
-    let remesh = crate::brep::capture_source_topology(source.source(), display.deflection_mm, 0.3, &remaining,
+    let remesh = crate::brep::capture_source_topology(source.source(), display.deflection_mm, angle, &remaining,
         |live, pending| {
             let result = if cancel.is_canceled() { Err(Error::Canceled) } else {
                 canonical.bytes.checked_add(live).ok_or(Error::Overflow("face remesh admission"))

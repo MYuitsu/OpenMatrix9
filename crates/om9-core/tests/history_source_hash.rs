@@ -55,7 +55,13 @@ fn streamed_hash_matches_the_previous_length_prefixed_json_format() {
     }
     let mut legacy = Sha256::new();
     for id in &ids {
-        let bytes = serde_json::to_vec(&document.entities[id].geometry).unwrap();
+        let entity = &document.entities[id];
+        for scalar in entity.placement.0.into_iter().flatten() {
+            legacy.update(scalar.to_le_bytes());
+        }
+        // Both optional pavé metadata slots are absent in this fixture.
+        legacy.update([0, 0]);
+        let bytes = serde_json::to_vec(&entity.geometry).unwrap();
         legacy.update((bytes.len() as u64).to_le_bytes());
         legacy.update(bytes);
     }

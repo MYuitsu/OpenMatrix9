@@ -20,6 +20,9 @@ pub const MM3_PER_CM3: f64 = 1000.0;
 /// Grams in one pennyweight (dwt), the jewellery trade unit Matrix reports beside grams.
 pub const GRAMS_PER_DWT: f64 = 1.555_173_84;
 
+/// Grams in one Vietnamese tael-tenth (chỉ = 3.75 g; 1 phân = 0.375 g).
+pub const GRAMS_PER_CHI: f64 = 3.75;
+
 /// The built-in reference material used when a caller does not name one.
 pub const DEFAULT_MATERIAL_ID: &str = "gold_18k_yellow";
 
@@ -193,6 +196,54 @@ impl MetalMaterialRegistry {
                 10.36,
                 "OM9 reference nominal sterling silver density (g/cm^3); alloy lot varies",
             ),
+            (
+                "gold_24k",
+                "24k fine gold (999)",
+                19.32,
+                "OM9 reference nominal 24k fine gold density (g/cm^3); alloy lot varies",
+            ),
+            (
+                "gold_22k_yellow",
+                "22k yellow gold",
+                17.7,
+                "OM9 reference nominal 22k yellow gold density (g/cm^3); alloy lot varies",
+            ),
+            (
+                "gold_18k_rose",
+                "18k rose gold",
+                15.4,
+                "OM9 reference nominal 18k rose gold density (g/cm^3); alloy lot varies",
+            ),
+            (
+                "gold_14k_white",
+                "14k white gold",
+                13.9,
+                "OM9 reference nominal 14k white gold density (g/cm^3); alloy lot varies",
+            ),
+            (
+                "gold_14k_rose",
+                "14k rose gold",
+                13.1,
+                "OM9 reference nominal 14k rose gold density (g/cm^3); alloy lot varies",
+            ),
+            (
+                "gold_10k_yellow",
+                "10k yellow gold",
+                11.57,
+                "OM9 reference nominal 10k yellow gold density (g/cm^3); alloy lot varies",
+            ),
+            (
+                "gold_10k_white",
+                "10k white gold",
+                11.0,
+                "OM9 reference nominal 10k white gold density (g/cm^3); alloy lot varies",
+            ),
+            (
+                "wax_casting",
+                "Casting wax / resin",
+                1.0,
+                "OM9 reference nominal casting wax/resin density (g/cm^3); alloy lot varies",
+            ),
         ];
         for (id, name, density, provenance) in entries {
             let material = MetalMaterial::new(
@@ -313,6 +364,90 @@ pub fn grams_to_dwt(grams: f64) -> Result<f64> {
         return Err(Error::Invalid("metal mass"));
     }
     Ok(grams / GRAMS_PER_DWT)
+}
+
+/// Convert grams to Vietnamese chỉ (1 chỉ = 3.75 g).
+pub fn grams_to_chi(grams: f64) -> Result<f64> {
+    if !grams.is_finite() || grams < 0.0 {
+        return Err(Error::Invalid("metal mass"));
+    }
+    Ok(grams / GRAMS_PER_CHI)
+}
+
+/// Measure a closed polygon mesh in millimetres^3. Refuses open shells and invalid geometry.
+///
+/// Watertightness checks exact vertex-index edge pairing first and falls back to 1e-5 mm
+/// position welding so meshes with UV or normal seams still verify if geometrically closed.
+pub fn closed_mesh_volume_mm3(mesh: &crate::geometry::Mesh) -> Result<f64> {
+    if mesh.vertices.is_empty() || mesh.faces.is_empty() {
+        return Err(Error::Invalid("metal weight requires a closed solid"));
+    }
+    for v in &mesh.vertices {
+        if !v.iter().all(|c| c.is_finite()) {
+            return Err(Error::Invalid("metal weight geometry"));
+        }
+    }
+    let mut exact_edges: BTreeMap<(u32, u32), u32> = BTreeMap::new();
+    for face in &mesh.faces {
+        if face.len() < 3 {
+            return Err(Error::Invalid("metal weight requires a closed solid"));
+        }
+        for i in 0..face.len() {
+            let a = face[i];
+            let b = face[(i + 1) % face.len()];
+            if a as usize >= mesh.vertices.len() || b as usize >= mesh.vertices.len() {
+                return Err(Error::Invalid("metal weight geometry"));
+            }
+            if a != b {
+                let key = if a < b { (a, b) } else { (b, a) };
+                *exact_edges.entry(key).or_insert(0) += 1;
+            }
+        }
+    }
+    let exact_closed = !exact_edges.is_empty() && exact_edges.values().all(|&count| count == 2);
+    if !exact_closed {
+        let mut weld_map: BTreeMap<[i64; 3], usize> = BTreeMap::new();
+        let mut welded_ids = Vec::with_capacity(mesh.vertices.len());
+        for v in &mesh.vertices {
+            let quant = [
+                (v[0] * 1e5).round() as i64,
+                (v[1] * 1e5).round() as i64,
+                (v[2] * 1e5).round() as i64,
+            ];
+            let next = weld_map.len();
+            let id = *weld_map.entry(quant).or_insert(next);
+            welded_ids.push(id);
+        }
+        let mut welded_edges: BTreeMap<(usize, usize), u32> = BTreeMap::new();
+        for face in &mesh.faces {
+            for i in 0..face.len() {
+                let a = welded_ids[face[i] as usize];
+                let b = welded_ids[face[(i + 1) % face.len()] as usize];
+                if a != b {
+                    let key = if a < b { (a, b) } else { (b, a) };
+                    *welded_edges.entry(key).or_insert(0) += 1;
+                }
+            }
+        }
+        if welded_edges.is_empty() || welded_edges.values().any(|&count| count != 2) {
+            return Err(Error::Invalid("metal weight requires a closed solid"));
+        }
+    }
+    let mut volume = 0.0_f64;
+    for face in &mesh.faces {
+        let a = mesh.vertices[face[0] as usize];
+        for i in 1..face.len() - 1 {
+            let b = mesh.vertices[face[i] as usize];
+            let c = mesh.vertices[face[i + 1] as usize];
+            let cross_bc = [
+                b[1] * c[2] - b[2] * c[1],
+                b[2] * c[0] - b[0] * c[2],
+                b[0] * c[1] - b[1] * c[0],
+            ];
+            volume += (a[0] * cross_bc[0] + a[1] * cross_bc[1] + a[2] * cross_bc[2]) / 6.0;
+        }
+    }
+    closed_solid_volume_mm3(SolidMeasure::closed_mm3(volume.abs(), 1))
 }
 
 /// Estimated mass for one material and one volume.

@@ -108,8 +108,21 @@ fn nested_scene_metadata_and_new_point_refuse_aggregate_budget_without_mutation(
         Controller::new(d.clone(), too_small),
         Err(om9_core::Error::Budget(_))
     ));
-    let limits = Limits {
+    let legacy = Limits {
         max_bytes: 3_000_000,
+        ..Limits::default()
+    };
+    assert!(matches!(
+        Controller::new(d.clone(), legacy),
+        Err(om9_core::Error::Budget(_))
+    ));
+    // One scene with four member IDs per leaf plus bounded document and
+    // scratch space. A simultaneous second scene must still be refused.
+    let leaf_bytes = std::mem::size_of::<om9_scene::scene::SceneObject>()
+        + 4 * std::mem::size_of_val(&id);
+    let nested_limit = (4096 * leaf_bytes + 700_000) as u64;
+    let limits = Limits {
+        max_bytes: nested_limit,
         ..Limits::default()
     };
     let mut c = Controller::new(d, limits).unwrap();

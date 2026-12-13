@@ -129,7 +129,7 @@ fn selected_projection_does_not_reserve_shared_native_brep_payload_twice() {
     let mut document = Document::new("shared native B-rep");
     let native = NativeBrep { display: std::sync::Arc::new(Mesh { vertices: vec![], faces: vec![], normals: vec![], colors: vec![], corner_uvs: vec![] }),
         payload: vec![7; 4 * 1024 * 1024].into(), crc: 1 };
-    let entity = Entity::new("native", Geometry::NativeBrep(native), None);
+    let entity = Entity::new("native", Geometry::NativeBrep((native).into_source_and_representation().0), None);
     let object = entity.id;
     let id = document.id;
     document.entities.insert(object, entity);
@@ -158,10 +158,10 @@ fn selected_projection_does_not_reserve_shared_brep_source_twice() {
         }.into(),
     }, &Limits::default()).unwrap();
     let mut document = Document::new("shared B-rep source");
-    let entity = Entity::new("first", Geometry::Brep(brep.clone()), None);
+    let entity = Entity::new("first", Geometry::Brep((brep.clone()).into_canonical_and_representation().0), None);
     let object = entity.id;
     document.entities.insert(object, entity);
-    let entity = Entity::new("second", Geometry::Brep(brep), None);
+    let entity = Entity::new("second", Geometry::Brep((brep).into_canonical_and_representation().0), None);
     document.entities.insert(entity.id, entity);
     let id = document.id;
     let limits = Limits { max_bytes: 4 * 1024 * 1024, ..Limits::default() };

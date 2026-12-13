@@ -80,8 +80,21 @@ fn moving_reallocation_cannot_exceed_admitted_nested_scene_or_cloud_peak() {
     }
     let root = Entity::new("root", Geometry::Instance(id), None);
     document.entities.insert(root.id, root);
-    let limits = Limits {
+    let legacy = Limits {
         max_bytes: 2_500_000,
+        ..Limits::default()
+    };
+    assert!(matches!(
+        Controller::new(document.clone(), legacy),
+        Err(om9_core::Error::Budget(_))
+    ));
+    // One scene with four member IDs per leaf plus bounded document and
+    // scratch space. A simultaneous second scene must still be refused.
+    let leaf_bytes = std::mem::size_of::<om9_scene::scene::SceneObject>()
+        + 4 * std::mem::size_of_val(&id);
+    let nested_limit = (4096 * leaf_bytes + 700_000) as u64;
+    let limits = Limits {
+        max_bytes: nested_limit,
         ..Limits::default()
     };
     PEAK.store(LIVE.load(Ordering::SeqCst), Ordering::SeqCst);
@@ -172,9 +185,9 @@ fn moving_reallocation_cannot_exceed_admitted_nested_scene_or_cloud_peak() {
         "{snapshot_peak}"
     );
     println!(
-        "OM9_SCENE_PEAK nested_leaves=4096 nested_peak={nested_peak} nested_limit=2500000 cloud_points=65537 cloud_peak={cloud_peak} cloud_limit=5000000"
+        "OM9_SCENE_PEAK nested_leaves=4096 nested_peak={nested_peak} nested_limit={nested_limit} cloud_points=65537 cloud_peak={cloud_peak} cloud_limit=5000000"
     );
     println!(
-        "OM9_MODAL_PEAK publication_peak={publication_peak} publication_limit=2500000 hidden_roots=1000 label_bytes=8192 snapshot_peak={snapshot_peak} snapshot_limit=14000000 refused=true epoch_unchanged=true"
+        "OM9_MODAL_PEAK publication_peak={publication_peak} publication_limit={nested_limit} hidden_roots=1000 label_bytes=8192 snapshot_peak={snapshot_peak} snapshot_limit=14000000 refused=true epoch_unchanged=true"
     );
 }

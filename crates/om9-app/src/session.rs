@@ -49,7 +49,10 @@ mod topology_owner_tests {
         reservation.set_allocated_bytes(total).unwrap();
         reservation.shrink_to(total).unwrap();
         let proof_reservation = reservation.split_off(proof_bytes).unwrap();
-        let entity = Entity::new("box", Geometry::Brep(body), None);
+        let source = controller.coordinator.register_reserved_brep_candidate(
+            body, &mut reservation, held,
+        ).unwrap();
+        let entity = Entity::new("box", Geometry::Brep(source), None);
         let id = entity.id;
         controller.commit_entity_reserved_brep("OM9-SOLID-012", "box", entity, &mut reservation).unwrap();
         assert_eq!(reservation.bytes(), 0);
@@ -117,9 +120,10 @@ mod topology_owner_tests {
             assert_eq!(c.scene().unwrap().root_brep_pick_display(&c.document().stamp(id).unwrap()).unwrap().deflection_mm, 0.02);
         }
         let Geometry::Brep(brep) = &c.document().entities[&id].geometry else { panic!("B-rep") };
-        let segment = brep.display().segments.iter().find(|s| {
-            let a = brep.display().points[s[0] as usize];
-            let b = brep.display().points[s[1] as usize];
+        let display = c.scene().unwrap().root_brep_pick_display(&c.document().stamp(id).unwrap()).unwrap();
+        let segment = display.segments.iter().find(|s| {
+            let a = display.points[s[0] as usize];
+            let b = display.points[s[1] as usize];
             (a[1].abs() < 1e-8 && b[1].abs() < 1e-8)
                 && (a[2] - 6.).abs() < 1e-8 && (b[2] - 6.).abs() < 1e-8
                 && (a[0] - b[0]).abs() > 3.9
@@ -149,28 +153,35 @@ mod topology_owner_tests {
         let limits = Limits::default();
         let body = om9_kernel::brep::box_brep([4., 5., 6.], 0.1, &limits).unwrap();
         let live = body.display_liveness();
-        let display_bytes = body.display_storage_bytes().unwrap();
-        let entity = Entity::new("box", Geometry::Brep(body), None);
+        let allocation_bytes = body.display_allocation_bytes().unwrap();
+        let mut fixtures = TestBreps::default();
+        let entity = Entity::new("box", fixtures.body(body), None);
         let id = entity.id;
         let mut document = Document::with_template_tolerance("ordinary scene pin");
         document.entities.insert(id, entity);
-        let mut controller = Controller::new(document, limits).unwrap();
+        let mut controller = fixtures.controller(document, limits).unwrap();
         let stamp = controller.document().stamp(id).unwrap();
         assert!(controller.scene().unwrap().root_brep_display_pin(&stamp).unwrap().is_some());
         assert!(!controller.scene().unwrap().has_root_remesh_profile(&stamp, [0, 0]));
         controller.submit("Point").unwrap(); controller.submit("20,20,20").unwrap();
         controller.undo().unwrap(); controller.redo().unwrap();
         let stamp = controller.document().stamp(id).unwrap();
+        let Geometry::Brep(source) = &controller.document().entities[&id].geometry else { panic!("box") };
+        let display_bytes = controller.coordinator.materialize_brep(source).unwrap()
+            .display_owner_reservation().unwrap().lock().unwrap().bytes();
+        assert!(display_bytes >= allocation_bytes);
         let pin = controller.scene().unwrap().root_brep_display_pin(&stamp).unwrap().unwrap();
         let document = Arc::downgrade(&controller.scene().unwrap().document);
-        let peer = controller.coordinator.memory_admission_peer().unwrap();
+        let peer = controller.coordinator.source_only_admission_peer(Default::default()).unwrap();
         drop(controller);
         assert!(document.upgrade().is_none(), "display pin must not retain document");
         assert!(live.is_alive());
-        let held = peer.retained_usage().unwrap().bytes;
+        let held = peer.external_reserved_bytes(MemoryClass::CpuCache);
         drop(pin);
         assert!(!live.is_alive());
-        assert_eq!(held - peer.retained_usage().unwrap().bytes, display_bytes);
+        // The last reader also releases the store's accounting metadata.
+        assert!(held >= display_bytes);
+        assert_eq!(peer.external_reserved_bytes(MemoryClass::CpuCache), 0);
     }
 
     #[test]
@@ -180,9 +191,10 @@ mod topology_owner_tests {
         let seed = om9_kernel::brep::box_brep([4., 5., 6.], 0.1, &limits).unwrap();
         for count in [1usize, 16, 64] {
             let mut document = Document::with_template_tolerance("scene pin timing");
+            let mut fixtures = crate::session::TestBreps::default();
             for i in 0..count {
                 let shape = om9_core::brep::Brep::from_native(seed.source().to_owned(), seed.display().clone(), &limits).unwrap();
-                let mut entity = Entity::new("box", Geometry::Brep(shape), None);
+                let mut entity = Entity::new("box", fixtures.body(shape), None);
                 entity.placement = om9_core::geometry::Transform::translation([i as f64 * 5., 0., 0.]);
                 document.entities.insert(entity.id, entity);
             }
@@ -191,7 +203,7 @@ mod topology_owner_tests {
             for _ in 0..5 {
                 let candidate = document.clone();
                 let start = std::time::Instant::now();
-                let controller = Controller::new(candidate, limits).unwrap();
+                let controller = fixtures.copy_pairs().controller(candidate, limits).unwrap();
                 samples.push(start.elapsed().as_secs_f64() * 1000.);
                 retained = controller.coordinator.retained_usage().unwrap().bytes;
             }
@@ -210,7 +222,8 @@ mod topology_owner_tests {
         let before = controller.coordinator.snapshot();
         let publication = controller.scene().unwrap().publication_id();
         let body = om9_kernel::brep::box_brep([4., 5., 6.], 0.1, &limits).unwrap();
-        let entity = Entity::new("box", Geometry::Brep(body), None);
+        let source = controller.coordinator.register_brep_candidate(body).unwrap();
+        let entity = Entity::new("box", Geometry::Brep(source), None);
         let held = controller.scene_cache_usage().unwrap();
         let prepared = controller.coordinator.prepare_with_held_usage(
             TransactionRequest::new("box", vec![Mutation::Insert { document: controller.document, entity }]), held).unwrap();
@@ -306,7 +319,7 @@ mod topology_owner_tests {
         let stamp = controller.document().stamp(id).unwrap();
         let held = controller.scene_cache_usage().unwrap();
         let prepared = controller.coordinator.prepare_with_held_usage(TransactionRequest::new("replace sphere", vec![
-            Mutation::Geometry { source: stamp, geometry: Geometry::Brep(replacement) },
+            Mutation::Geometry { source: stamp, geometry: Geometry::Brep(controller.coordinator.register_brep_candidate(replacement).unwrap()) },
         ]), held).unwrap();
         controller.commit_with_candidate_scene(prepared, held).unwrap();
         assert!(controller.topology_proof_for(Some(id)).is_none(), "changed source must not use the old proof");
@@ -335,7 +348,7 @@ mod topology_owner_tests {
         let held = controller.scene_cache_usage().unwrap();
         let stamp = controller.document().stamp(id).unwrap();
         let prepared = controller.coordinator.prepare_with_held_usage(TransactionRequest::new("replace sphere", vec![
-            Mutation::Geometry { source: stamp, geometry: Geometry::Brep(replacement) },
+            Mutation::Geometry { source: stamp, geometry: Geometry::Brep(controller.coordinator.register_brep_candidate(replacement).unwrap()) },
         ]), held).unwrap();
         controller.commit_with_candidate_scene(prepared, held).unwrap();
         assert!(controller.topology_proof_for(Some(id)).is_none());
@@ -680,7 +693,11 @@ mod topology_owner_tests {
             om9_kernel::creation::Primitive::Sphere { radius_mm: 5. }, om9_core::geometry::Transform::identity()).unwrap();
         let id = controller.topology_proof_for(None).unwrap().stamp().object;
         controller.select_objects(&[id]).unwrap();
+        controller.gumball_pivot().unwrap();
+        // A symmetric tessellation may have the same centre at both resolutions.
+        controller.gumball_bounds_cache.borrow_mut().as_mut().unwrap().seed_stale_centre();
         let before = controller.gumball_pivot().unwrap().origin;
+        assert_eq!(before, [42.; 3]);
         let old_epoch = controller.scene().unwrap().epoch;
         let old_publication = controller.scene().unwrap().publication_id();
         let reservation = controller.coordinator.reserve_external_memory_with_held(MemoryClass::Kernel, 16 * 1024 * 1024,
@@ -706,7 +723,22 @@ mod topology_owner_tests {
 
     #[test]
     fn topology_remesh_releases_replaced_scene_buffer_lease_after_last_snapshot() {
-        let (mut controller, _) = controller_with_topology_proof();
+        let limits = Limits::default();
+        let (body, proof) = om9_kernel::creation::primitive_with_topology(
+            om9_kernel::creation::Primitive::Box { x_mm: 4., y_mm: 5., z_mm: 6. }, 0.1,
+            &limits, |_, _| Ok(())).unwrap().into_parts();
+        let mut fixtures = TestBreps::default();
+        let entity = Entity::new("box", fixtures.body(body), None);
+        let mut document = Document::with_template_tolerance("ordinary buffer lease");
+        let id = entity.id;
+        document.entities.insert(id, entity);
+        let mut controller = fixtures.controller(document, limits).unwrap();
+        let bytes = proof.storage_bytes().unwrap();
+        let mut reservation = controller.coordinator.reserve_external_memory_with_held(
+            MemoryClass::CpuCache, bytes, None, controller.scene_cache_usage().unwrap()).unwrap();
+        reservation.set_allocated_bytes(bytes).unwrap();
+        controller.adopt_topology_proof(controller.document().stamp(id).unwrap(), proof, reservation).unwrap();
+        assert!(controller.scene().unwrap().shared_buffer_bytes() > 0);
         let scene = controller.scene().unwrap();
         let original = controller.share_scene_buffer_owner(scene).unwrap();
         let weak = Arc::downgrade(&original);
@@ -828,12 +860,13 @@ mod topology_owner_tests {
         let b = primitive_with_topology(Primitive::Sphere { radius_mm: 3. }, 0.1, &limits, |_, _| Ok(())).unwrap();
         let (a, proof_a) = a.into_parts(); let (b, proof_b) = b.into_parts();
         let mut document = Document::with_template_tolerance("two attested roots");
-        let first = Entity::new("box", Geometry::Brep(a), None);
-        let mut second = Entity::new("sphere", Geometry::Brep(b), None);
+        let mut fixtures = TestBreps::default();
+        let first = Entity::new("box", fixtures.body(a), None);
+        let mut second = Entity::new("sphere", fixtures.body(b), None);
         second.placement = om9_core::geometry::Transform::translation([10., 0., 0.]);
         let (first_id, second_id) = (first.id, second.id);
         document.entities.insert(first_id, first); document.entities.insert(second_id, second);
-        let mut controller = Controller::new(document, limits).unwrap();
+        let mut controller = fixtures.controller(document, limits).unwrap();
         let physical = om9_native_owner::physical_memory().map(|s| (s.total_bytes, s.available_bytes));
         for (id, proof) in [(first_id, proof_a), (second_id, proof_b)] {
             let bytes = proof.storage_bytes().unwrap();
@@ -875,7 +908,7 @@ mod topology_owner_tests {
             }
             let result = controller.document().entities.values().next().unwrap();
             let Geometry::Brep(body) = &result.geometry else { panic!("Boolean result") };
-            assert_eq!(body.display().deflection_mm, 0.1);
+            assert_eq!(controller.coordinator().materialize_brep(body).unwrap().display().deflection_mm, 0.1);
             let volume = om9_kernel::creation::measure(body, controller.coordinator().limits()).unwrap().volume_mm3;
             assert!((volume - (120. + 36. * std::f64::consts::PI)).abs() < 1e-5, "{volume}");
             controller.undo().unwrap(); assert_eq!(controller.document(), &before);
@@ -887,8 +920,8 @@ mod topology_owner_tests {
         let (controller, box_id, sphere_id) = controller_with_two_topology_proofs();
         let proof = controller.topology_proof_for(Some(box_id)).unwrap();
         let Geometry::Brep(shape) = &controller.document().entities[&box_id].geometry else { panic!("BRep") };
-        let display = shape.display_liveness();
-        let source = shape.source_liveness();
+        let display = controller.coordinator().materialize_brep(shape).unwrap().display_liveness();
+        let source = controller.coordinator().materialize_brep(shape).unwrap().source_liveness();
         let first = proof.capture_source(controller.coordinator()).unwrap().into_source();
         let second = proof.capture_source(controller.coordinator()).unwrap();
         assert!(second.shares_source_lease(&first), "repeated workers reuse the attested source owner");
@@ -937,14 +970,14 @@ mod topology_owner_tests {
         let proof = controller.topology_proof_for(Some(box_id)).unwrap();
         let Geometry::Brep(original) = &controller.document().entities[&box_id].geometry else { panic!("BRep") };
         let ids = original.topology().clone();
-        let mut changed_display = original.display().clone();
+        let mut changed_display = controller.coordinator().materialize_brep(original).unwrap().display().clone();
         changed_display.deflection_mm *= 2.0;
         let replacement = om9_core::brep::Brep::from_native(original.source().to_owned(), changed_display,
             controller.coordinator.limits()).unwrap();
         let stamp = controller.document().stamp(box_id).unwrap();
         let held = controller.scene_cache_usage().unwrap();
         let prepared = controller.coordinator.prepare_with_held_usage(TransactionRequest::new("replace display fixture", vec![
-            Mutation::Geometry { source: stamp, geometry: Geometry::Brep(replacement) },
+            Mutation::Geometry { source: stamp, geometry: Geometry::Brep(controller.coordinator.register_brep_candidate(replacement).unwrap()) },
         ]), held).unwrap();
         controller.commit_with_candidate_scene(prepared, held).unwrap();
         assert!(controller.topology_proof_for(Some(box_id)).is_none(), "old display proof is not valid for replacement");
@@ -1007,13 +1040,13 @@ mod topology_owner_tests {
         assert_eq!(&*display.topology, &ids);
         assert_eq!(display.deflection_mm, 0.05);
         let Geometry::Brep(shape) = &controller.document().entities[&box_id].geometry else { panic!("BRep") };
-        let mut wrong_topology = shape.display().clone();
+        let mut wrong_topology = controller.coordinator().materialize_brep(shape).unwrap().display().clone();
         wrong_topology.topology.faces[0] = uuid::Uuid::new_v4();
         let replacement = om9_core::brep::Brep::from_native(shape.source().to_owned(), wrong_topology,
             controller.coordinator.limits()).unwrap();
         let held = controller.scene_cache_usage().unwrap();
         let prepared = controller.coordinator.prepare_with_held_usage(TransactionRequest::new("replace topology fixture", vec![
-            Mutation::Geometry { source: stamp, geometry: Geometry::Brep(replacement) },
+            Mutation::Geometry { source: stamp, geometry: Geometry::Brep(controller.coordinator.register_brep_candidate(replacement).unwrap()) },
         ]), held).unwrap();
         controller.commit_with_candidate_scene(prepared, held).unwrap();
         assert!(controller.topology_source_proof_for(Some(box_id)).is_none(), "source text alone does not attest new topology IDs");
@@ -1034,14 +1067,14 @@ mod topology_owner_tests {
         let stamp = controller.document().stamp(sphere).unwrap();
         let scene_deflection = controller.scene().unwrap().root_brep_pick_display(&stamp).unwrap().deflection_mm;
         let Geometry::Brep(brep) = &controller.document().entities[&sphere].geometry else { panic!("sphere BRep") };
-        assert!(scene_deflection > brep.display().deflection_mm);
+        assert!(scene_deflection > controller.coordinator().materialize_brep(brep).unwrap().display().deflection_mm);
         controller.select_objects(&[sphere]).unwrap();
         let before = controller.document().clone();
         controller.solid_extract("OM9-SOLID-006", 0, true, false).unwrap();
         assert_eq!(controller.document().entities.len(), 3);
         let output = controller.document().entities.values().find(|entity| !before.entities.contains_key(&entity.id)).unwrap();
         let Geometry::Brep(face) = &output.geometry else { panic!("extracted BRep") };
-        assert!((face.display().deflection_mm - 0.1).abs() < 1e-12, "output keeps document profile");
+        assert!((controller.coordinator().materialize_brep(face).unwrap().display().deflection_mm - 0.1).abs() < 1e-12, "output keeps document profile");
         let measure = om9_kernel::creation::measure(face, controller.coordinator.limits()).unwrap();
         assert!((measure.area_mm2 - 36. * std::f64::consts::PI).abs() < 1e-6);
         controller.undo().unwrap(); assert_eq!(controller.document(), &before);
@@ -1056,9 +1089,10 @@ mod topology_owner_tests {
         let sphere = om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Sphere { radius_mm: 3. }, deflection, &limits).unwrap();
         let triangles = sphere.display().triangles.len();
         let mut doc = om9_core::model::Document::with_template_tolerance("face verification timing");
-        let entity = om9_core::model::Entity::new("sphere", Geometry::Brep(sphere), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity = om9_core::model::Entity::new("sphere", fixtures.body(sphere), None);
         let id = entity.id; doc.entities.insert(id, entity);
-        let mut c = Controller::new(doc, limits).unwrap();
+        let mut c = fixtures.controller(doc, limits).unwrap();
         for _ in 0..3 {
             c.select_objects(&[id]).unwrap();
             let start = std::time::Instant::now();
@@ -1107,9 +1141,10 @@ mod topology_owner_tests {
             (area - 20. * std::f64::consts::PI).abs() < 1e-6
         }).unwrap();
         let mut doc = om9_core::model::Document::with_template_tolerance("coarse cylinder");
-        let entity = om9_core::model::Entity::new("cylinder", Geometry::Brep(brep), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity = om9_core::model::Entity::new("cylinder", fixtures.body(brep), None);
         let id = entity.id; doc.entities.insert(id, entity);
-        let mut c = Controller::new(doc, limits).unwrap();
+        let mut c = fixtures.controller(doc, limits).unwrap();
         c.submit("Point").unwrap(); c.submit("30,30,30").unwrap(); c.undo().unwrap();
         let physical = om9_native_owner::physical_memory().map(|s| (s.total_bytes, s.available_bytes));
         let bytes = proof.storage_bytes().unwrap();
@@ -1160,7 +1195,7 @@ mod topology_owner_tests {
         let key = display.topology.edges[edge];
         let Geometry::Brep(source) = &c.document().entities[&id].geometry else { panic!("BRep") };
         let limits = *c.coordinator.limits();
-        assert_eq!(source.display().deflection_mm, 0.1);
+        assert_eq!(c.coordinator().materialize_brep(source).unwrap().display().deflection_mm, 0.1);
         if profile == 1.0 { assert!(om9_kernel::editing::verified_edge_endpoints(source, witness, 0.1, 1e-6, &limits).is_err(), "fixture must distinguish old document profile"); }
         assert!(om9_kernel::editing::verified_edge_endpoints(source, witness, profile, 1e-6, &limits).unwrap().is_none());
         let expected = om9_kernel::editing::fillet_with_radii(source, &[(edge, 0.2)], 0.1, &limits).unwrap();
@@ -1204,9 +1239,10 @@ mod topology_owner_tests {
         let limits=om9_core::budget::Limits::default();
         let shape=om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Sphere {radius_mm:3.},0.1,&limits).unwrap();
         let face=shape.topology().faces[0];
-        let entity=om9_core::model::Entity::new("sphere",Geometry::Brep(shape),None);let id=entity.id;
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity=om9_core::model::Entity::new("sphere",fixtures.body(shape),None);let id=entity.id;
         let mut doc=om9_core::model::Document::with_template_tolerance("isocurve worker commit");doc.entities.insert(id,entity);
-        let mut c=Controller::new(doc,limits).unwrap();
+        let mut c=fixtures.controller(doc,limits).unwrap();
         c.submit("Point").unwrap();c.submit("50,50,50").unwrap();c.undo().unwrap();
         c.select_objects(&[id]).unwrap();
         c.select_subobject(id,om9_scene::scene::Subelement::BrepFace(face)).unwrap();
@@ -1239,9 +1275,10 @@ mod topology_owner_tests {
         let limits=om9_core::budget::Limits::default();
         let shape=om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Sphere {radius_mm:3.},0.1,&limits).unwrap();
         let face=shape.topology().faces[0];
-        let entity=om9_core::model::Entity::new("sphere",Geometry::Brep(shape),None);let id=entity.id;
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity=om9_core::model::Entity::new("sphere",fixtures.body(shape),None);let id=entity.id;
         let mut document=om9_core::model::Document::with_template_tolerance("isocurve worker");document.entities.insert(id,entity);
-        let mut c=Controller::new(document,limits).unwrap();
+        let mut c=fixtures.controller(document,limits).unwrap();
         c.submit("Point").unwrap();c.submit("50,50,50").unwrap();c.undo().unwrap();
         c.select_objects(&[id]).unwrap();c.select_subobject(id,om9_scene::scene::Subelement::BrepFace(face)).unwrap();
         c.submit("ExtractIsocurve").unwrap();
@@ -1333,7 +1370,7 @@ mod topology_owner_tests {
             let reserve = c.coordinator().reserve_external_memory(MemoryClass::Kernel, 16 * 1024 * 1024, None).unwrap();
             let mut job = super::face_verification::FaceVerificationJob::start(&c, selection, reserve).unwrap();
             let old = Arc::downgrade(&c.scene().unwrap().document);
-            let peer = c.coordinator.memory_admission_peer().unwrap();
+            let peer = c.coordinator.source_only_admission_peer(Default::default()).unwrap();
             drop(c);
             assert!(old.upgrade().is_none(), "face verification must not retain the old document");
             let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
@@ -1388,7 +1425,7 @@ mod topology_owner_tests {
         let mut job = super::face_verification::FaceVerificationJob::start_inner(&c, &selections, reserve, true,
             Some("OM9-SOLID-029"), Some(0.2), None).unwrap();
         let old = Arc::downgrade(&c.scene().unwrap().document);
-        let peer = c.coordinator.memory_admission_peer().unwrap();
+        let peer = c.coordinator.source_only_admission_peer(Default::default()).unwrap();
         drop(c);
         assert!(old.upgrade().is_none(), "Shell worker must not retain the document");
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
@@ -1420,7 +1457,7 @@ mod topology_owner_tests {
             let mut job = super::face_verification::FaceVerificationJob::start_inner(&c, &selections, reserve, true,
                 Some("OM9-SOLID-006"), None, Some(options)).unwrap();
             let old = Arc::downgrade(&c.scene().unwrap().document);
-            let peer = c.coordinator.memory_admission_peer().unwrap();
+            let peer = c.coordinator.source_only_admission_peer(Default::default()).unwrap();
             drop(c);
             assert!(old.upgrade().is_none(), "Extract Surface worker must not retain the document");
             let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
@@ -1492,7 +1529,7 @@ mod topology_owner_tests {
         }
         let stamp = c.document().stamp(sphere).unwrap();
         let Geometry::Brep(source) = &c.document().entities[&sphere].geometry else { panic!("B-rep") };
-        assert_eq!(source.display().deflection_mm, 0.1);
+        assert_eq!(c.coordinator().materialize_brep(source).unwrap().display().deflection_mm, 0.1);
         assert_eq!(c.scene().unwrap().root_brep_pick_display(&stamp).unwrap().deflection_mm, 0.005);
         c.submit("DupEdge").unwrap();
         let before = c.coordinator().snapshot();
@@ -1577,9 +1614,10 @@ mod topology_owner_tests {
         assert!(shape.display().triangles.len() > 512);
         let key = shape.topology().faces[0];
         let mut document = om9_core::model::Document::with_template_tolerance("async extract");
-        let entity = om9_core::model::Entity::new("sphere", Geometry::Brep(shape), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity = om9_core::model::Entity::new("sphere", fixtures.body(shape), None);
         let id = entity.id; document.entities.insert(id, entity);
-        let mut c = Controller::new(document, limits).unwrap();
+        let mut c = fixtures.controller(document, limits).unwrap();
         c.submit("Point").unwrap(); c.submit("20,20,20").unwrap(); c.undo().unwrap();
         c.select_objects(&[id]).unwrap(); c.submit("ExtractSrf").unwrap(); c.submit("Copy=Yes").unwrap();
         let reference = super::SelectedSubobject { root: id, path: vec![], subset: om9_scene::scene::Subelement::BrepFace(key),
@@ -1677,9 +1715,10 @@ mod topology_owner_tests {
         }).unwrap();
         let key = body.topology().faces[cap];
         let mut document = om9_core::model::Document::with_template_tolerance("shell worker growth");
-        let entity = om9_core::model::Entity::new("cylinder", Geometry::Brep(body), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity = om9_core::model::Entity::new("cylinder", fixtures.body(body), None);
         let id = entity.id; document.entities.insert(id, entity);
-        let mut c = Controller::new(document, limits).unwrap();
+        let mut c = fixtures.controller(document, limits).unwrap();
         c.select_objects(&[id]).unwrap(); let before = c.document().clone();
         c.submit("Shell").unwrap();
         let reference = super::SelectedSubobject { root: id, path: vec![], subset: om9_scene::scene::Subelement::BrepFace(key),
@@ -1841,9 +1880,10 @@ mod topology_owner_tests {
             let limits = om9_core::budget::Limits::default();
             let body = om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Sphere { radius_mm: 3. }, 0.01, &limits).unwrap();
             let mut document = om9_core::model::Document::with_template_tolerance("async numeric extract");
-            let entity = om9_core::model::Entity::new("sphere", Geometry::Brep(body), None);
+            let mut fixtures = crate::session::TestBreps::default();
+            let entity = om9_core::model::Entity::new("sphere", fixtures.body(body), None);
             let id = entity.id; document.entities.insert(id, entity);
-            let mut c = Controller::new(document, limits).unwrap();
+            let mut c = fixtures.controller(document, limits).unwrap();
             c.submit("Point").unwrap(); c.submit("20,20,20").unwrap(); c.undo().unwrap();
             c.select_objects(&[id]).unwrap();
             let before = c.document().clone();
@@ -1876,9 +1916,10 @@ mod topology_owner_tests {
             let limits = om9_core::budget::Limits::default();
             let body = om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Sphere { radius_mm: 3. }, 0.01, &limits).unwrap();
             let mut document = om9_core::model::Document::with_template_tolerance("async inline extract");
-            let entity = om9_core::model::Entity::new("sphere", Geometry::Brep(body), None);
+            let mut fixtures = crate::session::TestBreps::default();
+            let entity = om9_core::model::Entity::new("sphere", fixtures.body(body), None);
             let id = entity.id; document.entities.insert(id, entity);
-            let mut c = Controller::new(document, limits).unwrap();
+            let mut c = fixtures.controller(document, limits).unwrap();
             c.submit("Point").unwrap(); c.submit("20,20,20").unwrap(); c.undo().unwrap();
             c.select_objects(&[id]).unwrap();
             let before = c.document().clone();
@@ -1907,9 +1948,10 @@ mod topology_owner_tests {
             let limits = om9_core::budget::Limits::default();
             let body = om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Sphere { radius_mm: 3. }, 0.01, &limits).unwrap();
             let mut document = om9_core::model::Document::with_template_tolerance("async numeric refusal");
-            let entity = om9_core::model::Entity::new("sphere", Geometry::Brep(body), None);
+            let mut fixtures = crate::session::TestBreps::default();
+            let entity = om9_core::model::Entity::new("sphere", fixtures.body(body), None);
             let id = entity.id; document.entities.insert(id, entity);
-            let mut c = Controller::new(document, limits).unwrap();
+            let mut c = fixtures.controller(document, limits).unwrap();
             c.submit("Point").unwrap(); c.submit("20,20,20").unwrap(); c.undo().unwrap();
             c.select_objects(&[id]).unwrap();
             let before = c.document().clone();
@@ -2000,9 +2042,10 @@ mod topology_owner_tests {
         let key = display.faces[side];
         let body = om9_core::brep::Brep::from_native(body.source().to_owned(), display, &limits).unwrap();
         let mut document = om9_core::model::Document::with_template_tolerance("async mixed face");
-        let entity = om9_core::model::Entity::new("cylinder", Geometry::Brep(body), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity = om9_core::model::Entity::new("cylinder", fixtures.body(body), None);
         let id = entity.id; document.entities.insert(id, entity);
-        let mut c = Controller::new(document, limits).unwrap();
+        let mut c = fixtures.controller(document, limits).unwrap();
         c.submit("Point").unwrap(); c.submit("20,20,20").unwrap(); c.undo().unwrap();
         c.select_objects(&[id]).unwrap(); c.submit("ExtractSrf").unwrap(); c.submit("Copy=Yes").unwrap();
         let reference = super::SelectedSubobject { root: id, path: vec![], subset: om9_scene::scene::Subelement::BrepFace(key),
@@ -2039,9 +2082,10 @@ mod topology_owner_tests {
             let keys = [display.faces[side], display.faces[cap]];
             let body = om9_core::brep::Brep::from_native(body.source().to_owned(), display, &limits).unwrap();
             let mut document = om9_core::model::Document::with_template_tolerance("async multi extract");
-            let entity = om9_core::model::Entity::new("cylinder", Geometry::Brep(body), None);
+            let mut fixtures = crate::session::TestBreps::default();
+            let entity = om9_core::model::Entity::new("cylinder", fixtures.body(body), None);
             let id = entity.id; document.entities.insert(id, entity);
-            let mut c = Controller::new(document, limits).unwrap();
+            let mut c = fixtures.controller(document, limits).unwrap();
             c.submit("Point").unwrap(); c.submit("20,20,20").unwrap(); c.undo().unwrap();
             c.select_objects(&[id]).unwrap(); let before = c.document().clone();
             c.submit("ExtractSrf").unwrap(); c.submit(if copy { "Copy=Yes" } else { "Copy=No" }).unwrap();
@@ -2082,15 +2126,16 @@ mod topology_owner_tests {
             let limits = om9_core::budget::Limits::default();
             let mut document = om9_core::model::Document::with_template_tolerance("async multi source");
             let mut roots = Vec::new();
+            let mut fixtures = crate::session::TestBreps::default();
             for (radius, x) in [(3., 0.), (4., 15.)] {
                 let body = om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Sphere { radius_mm: radius }, 0.01, &limits).unwrap();
                 assert!(body.display().triangles.len() > 512);
                 let key = body.topology().faces[0];
-                let mut entity = om9_core::model::Entity::new("sphere", Geometry::Brep(body), None);
+                let mut entity = om9_core::model::Entity::new("sphere", fixtures.body(body), None);
                 entity.placement = om9_core::geometry::Transform::translation([x, 0., 0.]);
                 roots.push((entity.id, key, entity.placement, radius)); document.entities.insert(entity.id, entity);
             }
-            let mut c = Controller::new(document, limits).unwrap();
+            let mut c = fixtures.controller(document, limits).unwrap();
             c.submit("Point").unwrap(); c.submit("40,40,40").unwrap(); c.undo().unwrap();
             c.select_objects(&roots.iter().map(|root| root.0).collect::<Vec<_>>()).unwrap();
             let before = c.document().clone();
@@ -2146,16 +2191,17 @@ mod topology_owner_tests {
         let mut document = om9_core::model::Document::with_template_tolerance("large extract outputs");
         let mut roots = Vec::new();
         let mut face_keys = Vec::new();
+        let mut fixtures = crate::session::TestBreps::default();
         for index in 0..count {
             let source = if independent {
                 om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Sphere { radius_mm: 3. }, 0.001, &limits).unwrap()
             } else { body.clone() };
             face_keys.push(source.topology().faces[0]);
-            let mut entity = om9_core::model::Entity::new("sphere", Geometry::Brep(source), None);
+            let mut entity = om9_core::model::Entity::new("sphere", fixtures.body(source), None);
             entity.placement = om9_core::geometry::Transform::translation([index as f64 * 10., 0., 0.]);
             roots.push(entity.id); document.entities.insert(entity.id, entity);
         }
-        let mut c = Controller::new(document, limits).unwrap();
+        let mut c = fixtures.controller(document, limits).unwrap();
         c.select_objects(&roots).unwrap(); let before = c.document().clone();
         c.submit("ExtractSrf").unwrap(); c.submit("Copy=Yes").unwrap();
         for (id, key) in roots.iter().zip(face_keys) {
@@ -2203,9 +2249,10 @@ mod topology_owner_tests {
             let source_id = source_layer.id; let current_id = current_layer.id;
             document.layers.insert(source_id, source_layer); document.layers.insert(current_id, current_layer);
             document.layer_order.extend([source_id, current_id]); document.current_layer = Some(current_id);
-            let entity = om9_core::model::Entity::new("sphere", Geometry::Brep(body), Some(source_id));
+            let mut fixtures = crate::session::TestBreps::default();
+            let entity = om9_core::model::Entity::new("sphere", fixtures.body(body), Some(source_id));
             let id = entity.id; document.entities.insert(id, entity);
-            let mut c = Controller::new(document, limits).unwrap();
+            let mut c = fixtures.controller(document, limits).unwrap();
             c.select_objects(&[id]).unwrap(); let before = c.document().clone();
             c.submit(if input_layer { "ExtractSrf 0 Copy=Yes OutputLayer=Input" } else { "ExtractSrf 0 Copy=Yes OutputLayer=Current" }).unwrap();
             assert!(c.face_verification_pending());
@@ -2229,9 +2276,10 @@ mod topology_owner_tests {
             let body = om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Sphere { radius_mm: 3. }, 0.01, &limits).unwrap();
             assert!(body.display().triangles.len() > 512);
             let mut document = om9_core::model::Document::with_template_tolerance("one object extract");
-            let entity = om9_core::model::Entity::new("sphere", Geometry::Brep(body), None);
+            let mut fixtures = crate::session::TestBreps::default();
+            let entity = om9_core::model::Entity::new("sphere", fixtures.body(body), None);
             let id = entity.id; document.entities.insert(id, entity);
-            let mut c = Controller::new(document, limits).unwrap();
+            let mut c = fixtures.controller(document, limits).unwrap();
             c.select_objects(&[id]).unwrap();
             let before = c.document().clone();
             let result = if worker {
@@ -2274,9 +2322,10 @@ mod topology_owner_tests {
             let body = om9_core::brep::Brep::from_native(body.source().to_owned(), display, &limits).unwrap();
             let mut document = om9_core::model::Document::with_template_tolerance("async shell");
             if route >= 4 { document.page_unit = om9_core::geometry::Unit::Centimeter; }
-            let entity = om9_core::model::Entity::new("cylinder", Geometry::Brep(body), None);
+            let mut fixtures = crate::session::TestBreps::default();
+            let entity = om9_core::model::Entity::new("cylinder", fixtures.body(body), None);
             let id = entity.id; document.entities.insert(id, entity);
-            let mut c = Controller::new(document, limits).unwrap();
+            let mut c = fixtures.controller(document, limits).unwrap();
             c.submit("Point").unwrap(); c.submit("20,20,20").unwrap(); c.undo().unwrap();
             c.select_objects(&[id]).unwrap(); let before = c.document().clone();
             if route == 0 || route == 3 || route == 4 {
@@ -2377,11 +2426,12 @@ mod topology_owner_tests {
     fn extract_worker_counts_earlier_outputs_before_admitting_next() {
         let (c, id) = prepared_large_face_extract();
         let Geometry::Brep(body) = &c.document().entities[&id].geometry else { panic!() };
-        let triangle = super::face_verification::choose_witness(body.display(), 0, None).unwrap();
+        let display = c.coordinator().brep_representation(body).unwrap();
+        let triangle = super::face_verification::choose_witness(display.display(), 0, None).unwrap();
         let limits = *c.coordinator().limits();
         let mut peak = 0u64;
         let probe = om9_kernel::editing::extract_verified_face_with_witness_deflection_admitted(body, 0, triangle, 1e-6,
-            body.display().deflection_mm, body.display().deflection_mm, &limits, |live, pending| {
+            display.display().deflection_mm, display.display().deflection_mm, &limits, |live, pending| {
                 peak = peak.max(live.checked_add(pending).unwrap()); Ok(())
             }).unwrap();
         let bytes = probe.storage_usage(&limits).unwrap().bytes;
@@ -2393,7 +2443,7 @@ mod topology_owner_tests {
         let mut retained = 0;
         let invoke = |admit: &mut dyn FnMut(u64, u64) -> Result<()>| {
             om9_kernel::editing::extract_verified_face_with_witness_deflection_admitted(body, 0, triangle, 1e-6,
-                body.display().deflection_mm, body.display().deflection_mm, &limits, admit)
+                display.display().deflection_mm, display.display().deflection_mm, &limits, admit)
         };
         let mut fixed_budget = |reservation: &mut om9_core::transaction::ExternalMemoryReservation, needed| {
             if needed > reservation.bytes() { Err(Error::Budget("extract worker output")) } else { Ok(()) }
@@ -2417,9 +2467,10 @@ mod topology_owner_tests {
             }).unwrap();
             let key = body.topology().faces[cap];
             let mut document = om9_core::model::Document::with_template_tolerance("shell worker safety");
-            let entity = om9_core::model::Entity::new("cylinder", Geometry::Brep(body), None);
+            let mut fixtures = crate::session::TestBreps::default();
+            let entity = om9_core::model::Entity::new("cylinder", fixtures.body(body), None);
             let id = entity.id; document.entities.insert(id, entity);
-            let mut c = Controller::new(document, limits).unwrap();
+            let mut c = fixtures.controller(document, limits).unwrap();
             c.submit("Point").unwrap(); c.submit("20,20,20").unwrap(); c.undo().unwrap();
             c.select_objects(&[id]).unwrap(); let before = c.document().clone();
             c.submit("Shell").unwrap();
@@ -2465,9 +2516,10 @@ mod topology_owner_tests {
             (om9_kernel::creation::measure(&face, &limits).unwrap().area_mm2 - 4. * std::f64::consts::PI).abs() < 1e-6
         }).unwrap();
         let mut document = om9_core::model::Document::with_template_tolerance("shell commit pressure");
-        let entity = om9_core::model::Entity::new("cylinder", Geometry::Brep(body), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity = om9_core::model::Entity::new("cylinder", fixtures.body(body), None);
         let id = entity.id; document.entities.insert(id, entity);
-        let mut c = Controller::new(document, limits).unwrap();
+        let mut c = fixtures.controller(document, limits).unwrap();
         c.submit("Point").unwrap(); c.submit("20,20,20").unwrap(); c.undo().unwrap();
         c.select_objects(&[id]).unwrap(); let before = c.document().clone();
         c.submit(&format!("Shell {cap} 0.5")).unwrap();
@@ -2508,7 +2560,7 @@ mod topology_owner_tests {
             let Geometry::Brep(face) = &output.geometry else { panic!() };
             let expected_area = 20. * std::f64::consts::PI;
             assert!((om9_kernel::creation::measure(face, c.coordinator.limits()).unwrap().area_mm2 - expected_area).abs() < 1e-6);
-            assert_eq!(face.display().deflection_mm, 0.1);
+            assert_eq!(c.coordinator().materialize_brep(face).unwrap().display().deflection_mm, 0.1);
             c.undo().unwrap(); assert_eq!(c.document(), &before);
             c.redo().unwrap(); assert_eq!(c.document().entities.len(), 2);
     }
@@ -2528,7 +2580,7 @@ mod topology_owner_tests {
         let output = c.document().entities.values().find(|entity| !before.entities.contains_key(&entity.id)).unwrap();
         let Geometry::Brep(face) = &output.geometry else { panic!() };
         assert!((om9_kernel::creation::measure(face, c.coordinator.limits()).unwrap().area_mm2 - 4. * std::f64::consts::PI).abs() < 1e-6);
-        assert_eq!(face.display().deflection_mm, 0.1);
+        assert_eq!(c.coordinator().materialize_brep(face).unwrap().display().deflection_mm, 0.1);
         c.undo().unwrap(); assert_eq!(c.document(), &before);
         c.redo().unwrap(); assert_eq!(c.document().entities.len(), 2);
       }
@@ -2547,7 +2599,7 @@ mod topology_owner_tests {
         c.solid_extract_picks(&picks, copy, false).unwrap();
         let mut areas: Vec<_> = c.document().entities.values().filter(|e| !before.entities.contains_key(&e.id)).map(|e| {
             let Geometry::Brep(face) = &e.geometry else { panic!() };
-            assert_eq!(face.display().deflection_mm, 0.1);
+            assert_eq!(c.coordinator().materialize_brep(face).unwrap().display().deflection_mm, 0.1);
             om9_kernel::creation::measure(face, c.coordinator.limits()).unwrap().area_mm2
         }).collect();
         areas.sort_by(f64::total_cmp);
@@ -2581,7 +2633,7 @@ mod topology_owner_tests {
             let Geometry::Brep(body) = &c.document().entities[&id].geometry else { panic!() };
             let volume = om9_kernel::creation::measure(body, c.coordinator.limits()).unwrap().volume_mm3;
             assert!((volume - 9.875 * std::f64::consts::PI).abs() < 1e-6, "{volume}");
-            assert_eq!(body.display().deflection_mm, 0.1);
+            assert_eq!(c.coordinator().materialize_brep(body).unwrap().display().deflection_mm, 0.1);
             c.undo().unwrap(); assert_eq!(c.document(), &before);
             c.redo().unwrap();
         }
@@ -2629,7 +2681,7 @@ mod topology_owner_tests {
                 c.solid_shell_picks(&picks, 0.5).unwrap();
             } else { c.solid_shell("OM9-SOLID-029", 0, 0.5).unwrap(); }
             let Geometry::Brep(body) = &c.document().entities[&id].geometry else { panic!() };
-            assert_eq!(body.display().deflection_mm, 0.1);
+            assert_eq!(c.coordinator().materialize_brep(body).unwrap().display().deflection_mm, 0.1);
             assert!(om9_kernel::creation::measure(body, c.coordinator.limits()).unwrap().volume_mm3 > 0.);
             c.undo().unwrap(); assert_eq!(c.document(), &before);
             c.redo().unwrap();
@@ -2773,7 +2825,7 @@ mod topology_owner_tests {
             if menu {controller.dispatch("OM9-CURVE-054",InvocationOrigin::Menu).unwrap();}
             else {controller.submit("ExtractWireframe").unwrap();}
             let outputs:Vec<_>=controller.document().entities.values().filter(|entity|entity.label=="ExtractWire").collect();
-            assert_eq!(outputs.len(),24+sphere_edges);
+            assert_eq!(outputs.len(),24+sphere_edges+2);
             let mut box_curves=0;let mut sphere_curves=0;
             for entity in outputs {
                 let Geometry::Curve(curve)=&entity.geometry else {panic!("curve")};
@@ -2786,7 +2838,7 @@ mod topology_owner_tests {
                     for p in points {assert!(((p[0]-10.).powi(2)+p[1].powi(2)+p[2].powi(2)-9.).abs()<1e-5,"{p:?}");}
                 }
             }
-            assert_eq!((box_curves,sphere_curves),(24,sphere_edges));
+            assert_eq!((box_curves,sphere_curves),(24,sphere_edges+2));
             let after=controller.document().clone();controller.undo().unwrap();assert_eq!(controller.document(),&before);
             controller.redo().unwrap();assert_eq!(controller.document(),&after);
         }
@@ -2807,7 +2859,7 @@ mod topology_owner_tests {
             assert!(std::time::Instant::now()<deadline);std::thread::sleep(std::time::Duration::from_millis(5));
         }
         assert!(!controller.is_running());
-        assert_eq!(controller.document().entities.values().filter(|e|e.label=="ExtractWire").count(),12);
+        assert_eq!(controller.document().entities.values().filter(|e|e.label=="ExtractWire").count(),24);
         let after=controller.document().clone();assert_eq!(controller.coordinator.undo_len(),undo+1);
         controller.undo().unwrap();assert_eq!(controller.document(),&before);
         controller.redo().unwrap();assert_eq!(controller.document(),&after);
@@ -2922,15 +2974,17 @@ mod topology_owner_tests {
         let pinned = controller.topology_proof_for(Some(second_id)).unwrap();
         controller.coordinator.reclaim_optional_memory(u64::MAX).unwrap();
         assert!(controller.topology_proof_for(Some(second_id)).is_some(), "pinned proof must survive");
-        drop(pinned);
+
         let before = controller.coordinator.snapshot();
         let scene = controller.scene().unwrap().publication_id();
         let held = controller.scene_cache_usage().unwrap();
         let mut pressure = controller.coordinator.reserve_remaining_external_memory_with_held(MemoryClass::Export, None, held).unwrap();
         let cpu_before = controller.coordinator.external_reserved_bytes(MemoryClass::CpuCache);
         const SLACK: u64 = 64 * 1024;
-        let validation_scratch = controller.document().validation_scratch_usage(controller.coordinator.limits()).unwrap().bytes;
-        pressure.shrink_to(pressure.bytes() - SLACK - validation_scratch).unwrap();
+
+        fill_test_headroom(&controller.coordinator, &mut pressure, held);
+        drop(pinned);
+        pressure.shrink_to(pressure.bytes() - SLACK).unwrap();
         let physical = om9_native_owner::physical_memory().map(|s| (s.total_bytes, s.available_bytes));
         let attempted = controller.coordinator.reserve_external_memory_with_held(MemoryClass::Upload,
             SLACK + 1, physical, controller.scene_cache_usage().unwrap()).unwrap();
@@ -2956,15 +3010,17 @@ mod topology_owner_tests {
         controller.coordinator.reclaim_optional_memory(u64::MAX).unwrap();
         let held = controller.scene_cache_usage().unwrap();
         let physical = om9_native_owner::physical_memory().map(|s| (s.total_bytes, s.available_bytes));
-        let cache = topology_cache::TopologyProofCache::new(&controller.coordinator, held, physical).unwrap();
+        let cache = topology_cache::TopologyProofCache::new(&controller.coordinator, &controller.scene().unwrap().document, held, physical).unwrap();
         let first_owner = Arc::downgrade(&first);
         cache.insert(&controller.coordinator, first, held, physical).unwrap();
         assert_eq!(first_owner.strong_count(), 1, "the first proof must be idle");
         let before = controller.coordinator.snapshot();
         let scene = controller.scene().unwrap().publication_id();
+        let pinned = first_owner.upgrade().unwrap();
         let mut pressure = controller.coordinator.reserve_remaining_external_memory_with_held(MemoryClass::Export, physical, held).unwrap();
-        let scratch = controller.document().validation_scratch_usage(controller.coordinator.limits()).unwrap().bytes;
-        pressure.shrink_to(pressure.bytes() - scratch).unwrap();
+        fill_test_headroom(&controller.coordinator, &mut pressure, held);
+        drop(pinned);
+
         let inserted = cache.insert(&controller.coordinator, second, held, physical);
         assert!(inserted.is_ok(), "{inserted:?}, first owners={}", first_owner.strong_count());
         assert!(cache.find(Some(first_id), controller.document()).is_none());
@@ -2975,7 +3031,7 @@ mod topology_owner_tests {
     }
 
     #[test]
-    fn topology_cache_skips_absent_proof_and_can_reclaim_it_before_undo() {
+    fn topology_cache_skips_absent_proof_and_keeps_rebuild_proof_before_undo() {
         let (mut controller, first_id, second_id) = controller_with_two_topology_proofs();
         let first = Arc::downgrade(&controller.topology_proof_for(Some(first_id)).unwrap());
         let second = controller.topology_proof_for(Some(second_id)).unwrap();
@@ -2984,10 +3040,10 @@ mod topology_owner_tests {
         assert_eq!(controller.topology_proof_for(None).unwrap().stamp().object, second_id);
         assert!(first.upgrade().is_some(), "absent proof should remain available to Undo");
         controller.coordinator.reclaim_optional_memory(u64::MAX).unwrap();
-        assert!(first.upgrade().is_none(), "an absent idle proof can be reclaimed");
+        assert!(first.upgrade().is_some(), "Undo requires the source proof after evicting its display");
         controller.undo().unwrap();
         assert!(controller.document().entities.contains_key(&first_id));
-        assert!(controller.topology_proof_for(Some(first_id)).is_none());
+        assert!(controller.topology_proof_for(Some(first_id)).is_some());
         assert!(controller.topology_proof_for(Some(second_id)).is_some());
         drop(second);
     }
@@ -3018,7 +3074,7 @@ mod topology_owner_tests {
         let proof = controller.topology_proof_for(None).unwrap();
         let object = proof.stamp().object;
         let Geometry::Brep(original) = &controller.document().entities[&object].geometry else { panic!("sphere BRep") };
-        let original_display = original.display_liveness();
+        let original_display = controller.coordinator().materialize_brep(original).unwrap().display_liveness();
         let original_topology = original.topology().clone();
         let weak = Arc::downgrade(&proof);
         let source = proof.capture_source(&controller.coordinator).unwrap();
@@ -3030,7 +3086,8 @@ mod topology_owner_tests {
         assert!(controller.topology_proof_for(None).is_none());
         controller.coordinator.reclaim_optional_memory(u64::MAX).unwrap();
         assert!(weak.upgrade().is_some(), "the registered source owns its proof");
-        assert!(!original_display.is_alive(), "discarded history must not pin the old display");
+        controller.coordinator.prune_orphaned_brep_representations();
+        assert!(!original_display.is_alive(), "discarded history must not pin the old display, source owners={}", weak.upgrade().unwrap().source_strong_count());
         let physical = om9_native_owner::physical_memory().map(|sample| (sample.total_bytes, sample.available_bytes));
         let mut tiny = controller.coordinator.reserve_external_memory_with_held(
             om9_core::budget::memory::MemoryClass::Kernel, 1, physical,
@@ -3302,7 +3359,8 @@ mod topology_owner_tests {
         let snapshot = om9_kernel::creation::primitive_with_topology(
             om9_kernel::creation::Primitive::Sphere { radius_mm: 5. }, 0.1, &limits, |_, _| Ok(())).unwrap();
         let (brep, proof) = snapshot.into_parts();
-        let entity = Entity::new("sphere", Geometry::Brep(brep), None);
+        let source = controller.coordinator.register_brep_candidate(brep).unwrap();
+        let entity = Entity::new("sphere", Geometry::Brep(source), None);
         let object = entity.id;
         let point = Entity::new("point", Geometry::Point([20., 20., 20.]), None);
         let held = controller.scene_cache_usage().unwrap();
@@ -3392,9 +3450,9 @@ mod topology_owner_tests {
         let replacement = om9_kernel::creation::primitive(
             om9_kernel::creation::Primitive::Sphere { radius_mm: 7. },
             om9_kernel::creation::DEFAULT_DEFLECTION_MM, controller.coordinator.limits()).unwrap();
-        changed.entities.get_mut(&id).unwrap().geometry = Geometry::Brep(replacement);
+        changed.entities.get_mut(&id).unwrap().geometry = Geometry::Brep(replacement.into_canonical_and_representation().0);
         drop(controller);
-        cache.retain(&changed);
+        cache.retain(&Arc::new(changed));
         assert!(cache.find(Some(id), &matching).is_some(),
             "the last matching retained document should preserve its optional proof");
     }
@@ -3409,12 +3467,12 @@ mod topology_owner_tests {
         controller.coordinator.reclaim_optional_memory(u64::MAX).unwrap();
         let held = controller.scene_cache_usage().unwrap();
         let physical = om9_native_owner::physical_memory().map(|s| (s.total_bytes, s.available_bytes));
-        let cache = topology_cache::TopologyProofCache::new(&controller.coordinator, held, physical).unwrap();
+        let cache = topology_cache::TopologyProofCache::new(&controller.coordinator, &controller.scene().unwrap().document, held, physical).unwrap();
         cache.insert(&controller.coordinator, first, held, physical).unwrap();
         let before = controller.coordinator.snapshot();
         let mut pressure = controller.coordinator.reserve_remaining_external_memory_with_held(MemoryClass::Export, physical, held).unwrap();
-        let scratch = controller.document().validation_scratch_usage(controller.coordinator.limits()).unwrap().bytes;
-        pressure.shrink_to(pressure.bytes() - scratch).unwrap();
+        fill_test_headroom(&controller.coordinator, &mut pressure, held);
+
         assert!(matches!(cache.insert(&controller.coordinator, second.clone(), held, physical), Err(Error::Budget(_))));
         assert!(cache.find(Some(first_id), controller.document()).is_some());
         assert!(cache.find(Some(second_id), controller.document()).is_none());
@@ -3434,7 +3492,7 @@ mod topology_owner_tests {
         drop(controller.topology_cache.take());
         let held = controller.scene_cache_usage().unwrap();
         let physical = om9_native_owner::physical_memory().map(|s| (s.total_bytes, s.available_bytes));
-        let cache = topology_cache::TopologyProofCache::new(&controller.coordinator, held, physical).unwrap();
+        let cache = topology_cache::TopologyProofCache::new(&controller.coordinator, &controller.scene().unwrap().document, held, physical).unwrap();
         cache.insert(&controller.coordinator, first, held, physical).unwrap();
         assert_eq!(Arc::strong_count(&second), 1);
         let barrier = std::sync::Barrier::new(3);
@@ -3632,7 +3690,7 @@ mod topology_owner_tests {
         let original_stl = std::fs::read(&destination.0).unwrap();
         let captured = controller.capture_stl_selected().unwrap();
         let original_mesh = match &controller.document().entities[&id].geometry {
-            Geometry::Brep(shape) => shape.display().triangles.len(), _ => panic!("expected BRep"),
+            Geometry::Brep(shape) => controller.coordinator().materialize_brep(shape).unwrap().display().triangles.len(), _ => panic!("expected BRep"),
         };
         let held = controller.scene_cache_usage().unwrap();
         let physical = om9_native_owner::physical_memory().map(|s| (s.total_bytes, s.available_bytes));
@@ -3854,10 +3912,10 @@ mod topology_owner_tests {
             assert_eq!(controller.document(),&expected);assert_eq!(controller.coordinator.undo_len(),undo);assert_eq!(controller.coordinator.redo_len(),redo);
         }
         let Geometry::Brep(original)=&controller.document().entities[&id].geometry else {panic!("BRep")};
-        let independent=om9_core::brep::Brep::from_native(original.source().to_owned(),original.display().clone(),controller.coordinator.limits()).unwrap();
+        let independent=om9_core::brep::Brep::from_native(original.source().to_owned(),controller.coordinator().materialize_brep(original).unwrap().display().clone(),controller.coordinator.limits()).unwrap();
         let stamp=controller.document().stamp(id).unwrap();let held=controller.scene_cache_usage().unwrap();
         let prepared=controller.coordinator.prepare_with_held_usage(TransactionRequest::new("independent source",vec![
-            Mutation::Geometry {source:stamp,geometry:Geometry::Brep(independent)}]),held).unwrap();
+            Mutation::Geometry {source:stamp,geometry:Geometry::Brep(controller.coordinator.register_brep_candidate(independent).unwrap())}]),held).unwrap();
         controller.commit_with_candidate_scene(prepared,held).unwrap();
         let expected=controller.document().clone();let publication=controller.scene().unwrap().publication_id();
         let undo=controller.coordinator.undo_len();let redo=controller.coordinator.redo_len();
@@ -4019,7 +4077,7 @@ mod topology_owner_tests {
     fn remesh_cache_refuses_display_without_matching_owner_proof() {
         let (mut controller, id) = controller_with_topology_proof();
         let Geometry::Brep(shape) = &controller.document().entities[&id].geometry else { panic!("BRep") };
-        let shape = shape.clone();
+        let shape = controller.coordinator().materialize_brep(shape).unwrap();
         let stamp = controller.document().stamp(id).unwrap();
         let (buffers, _) = Scene::prepare_brep_buffers(&shape, controller.coordinator.limits(), |_, _| Ok(())).unwrap();
         let forged = controller.scene().unwrap().try_replace_root_brep_display(&stamp, &shape, buffers,
@@ -4151,7 +4209,8 @@ mod topology_owner_tests {
                 let mut baseline = Controller::new(Document::with_template_tolerance("baseline"), limits).unwrap();
                 let start = std::time::Instant::now();
                 let brep = creation::primitive(primitive, creation::DEFAULT_DEFLECTION_MM, &limits).unwrap();
-                baseline.commit_entity("probe", "probe", Entity::new("probe", Geometry::Brep(brep), None)).unwrap();
+                let source = baseline.coordinator.register_brep_candidate(brep).unwrap();
+                baseline.commit_entity("probe", "probe", Entity::new("probe", Geometry::Brep(source), None)).unwrap();
                 plain.push(start.elapsed().as_micros());
                 let mut candidate = Controller::new(Document::with_template_tolerance("candidate"), limits).unwrap();
                 let start = std::time::Instant::now();
@@ -4265,6 +4324,7 @@ mod history_worker_tests {
         assert_eq!(controller.coordinator.snapshot(), before);
         assert!(controller.coordinator.external_reserved_bytes(om9_core::budget::memory::MemoryClass::CpuCache) <= baseline,
             "worker guards must be released; optional cache reclamation may reduce the baseline");
+        controller.coordinator.set_physical_memory_sampler(|| Some((RAM, RAM)));
         controller.undo().unwrap();
         assert!(controller.document().entities.is_empty());
     }
@@ -4346,7 +4406,7 @@ mod incremental_scene_memory_tests {
         controller.solid_sphere_points([0., 0., 0.], 5.).unwrap();
         let entity = controller.document().entities.values().next().unwrap();
         let Geometry::Brep(brep) = &entity.geometry else { panic!("expected BRep") };
-        let display = brep.display_liveness();
+        let display = controller.coordinator().materialize_brep(brep).unwrap().display_liveness();
         let document = Arc::downgrade(&controller.scene().unwrap().document);
         let mut peer = TransactionCoordinator::new(World::new(vec![Document::new("peer")], &limits).unwrap(), limits).unwrap();
         peer.adopt_external_captures(&controller.coordinator).unwrap();
@@ -4558,7 +4618,8 @@ mod incremental_scene_memory_tests {
         let canceled = controller.commit_incremental_scene_with_guard(prepared, held, increment, Some(id), false,
             || Some((1024 * MIB, 1024 * MIB)), || {
                 assert!(peer.external_reserved_bytes(MemoryClass::CpuCache) >= increment.bytes);
-                let rest = peer.reserve_remaining_external_memory_with_held(MemoryClass::Export, None, Usage::default())?;
+                peer.reclaim_optional_memory(u64::MAX)?;
+            let rest = peer.reserve_remaining_external_memory_with_held(MemoryClass::Export, None, Usage::default())?;
                 assert!(matches!(peer.reserve_external_memory(MemoryClass::Export, 1, None), Err(Error::Budget(_))));
                 drop(rest);
                 Err(Error::Canceled)
@@ -5547,6 +5608,8 @@ pub struct Controller {
     metal_registry: om9_core::metal_weight::MetalMaterialRegistry,
     last_metal_report: Option<self::metal::MetalWeightReport>,
     last_metal_catalog_report: Option<self::metal::MetalCatalogReport>,
+    last_metal_kind: Option<self::metal::MetalReportKind>,
+    last_metal_error: Option<String>,
     metal_panel_open: bool,
     metal_panel_material: Option<String>,
     metal_panel_object_materials: bool,
@@ -5558,6 +5621,7 @@ pub struct Controller {
     extrude_lines: Option<extrude_lines::ExtrudeLines>,
     extrude_point: Option<extrude_point::ExtrudePoint>,
     extrude_point_defaults: extrude_point::Defaults,
+    pub(crate) offline: crate::offline::Studio,
     pub(crate) view_capture: Option<crate::viewport_capture::Session>,
     pub(crate) curve_direction: Option<curve_direction::Session>,
     pub(crate) capture_settings: crate::viewport_capture::Settings,
@@ -5692,6 +5756,41 @@ impl Controller {
     pub(crate) fn initialize_viewport_detail(&mut self, detail: crate::display::ViewportDetail) {
         self.viewport_detail = detail;
     }
+    pub(crate) fn display_command(&mut self, command: &str) -> Result<()> {
+        use crate::viewport_menu::{DisplayPreset, MenuAction};
+        let preset = match command {
+            "Wireframe" => DisplayPreset::Wireframe,
+            "Shaded" => DisplayPreset::Shaded,
+            "Ghosted" => DisplayPreset::Ghosted,
+            "ShowGrid" => return self.toggle_grid(true),
+            _ => return Err(Error::Unsupported("display command")),
+        };
+        let capture = self.capture_view_menu(self.workspace.active)?;
+        self.apply_view_menu(&capture, MenuAction::Preset(preset))
+    }
+
+    /// F7 affects the active viewport. Matrix's Display button synchronizes all four.
+    pub(crate) fn toggle_grid(&mut self, all: bool) -> Result<()> {
+        let active = self.workspace.active;
+        let views = &mut self.workspace.views;
+        let hide = if all {
+            views.values().all(|view| !view.grid_hidden)
+        } else {
+            !views.get(&active).ok_or(Error::Missing("active viewport"))?.grid_hidden
+        };
+        let changes = |view: &om9_scene::workspace::ViewState| {
+            (all || view.id == active) && view.grid_hidden != hide
+        };
+        if views.values().any(|v| changes(v) && v.revision == u64::MAX) {
+            return Err(Error::Overflow("view revision"));
+        }
+        for view in views.values_mut().filter(|v| changes(v)) {
+            view.grid_hidden = hide;
+            view.revision += 1;
+        }
+        Ok(())
+    }
+
     pub fn capture_view_menu(
         &self,
         id: om9_scene::workspace::ViewId,
@@ -5740,18 +5839,8 @@ impl Controller {
             crate::viewport_menu::MenuAction::Maximize => {
                 self.workspace.toggle_maximize(capture.target())
             }
-            crate::viewport_menu::MenuAction::Preset(
-                crate::viewport_menu::DisplayPreset::Wireframe,
-            )
-            | crate::viewport_menu::MenuAction::Preset(
-                crate::viewport_menu::DisplayPreset::Shaded,
-            ) => {
-                let mode = match action {
-                    crate::viewport_menu::MenuAction::Preset(
-                        crate::viewport_menu::DisplayPreset::Shaded,
-                    ) => om9_scene::workspace::DisplayMode::Shaded,
-                    _ => om9_scene::workspace::DisplayMode::Wireframe,
-                };
+            crate::viewport_menu::MenuAction::Preset(preset) => {
+                let mode = preset.mode().ok_or(Error::Unsupported("display preset"))?;
                 let view = self
                     .workspace
                     .views
@@ -6084,6 +6173,8 @@ impl Controller {
             metal_registry: om9_core::metal_weight::MetalMaterialRegistry::builtin(),
             last_metal_report: None,
             last_metal_catalog_report: None,
+            last_metal_kind: None,
+            last_metal_error: None,
             metal_panel_open: false,
             metal_panel_material: None,
             metal_panel_object_materials: false,
@@ -6095,6 +6186,7 @@ impl Controller {
             extrude_lines: None,
             extrude_point: None,
             extrude_point_defaults: Default::default(),
+            offline: Default::default(),
             view_capture: None,
             curve_direction: None,
             capture_settings: Default::default(),
@@ -6335,12 +6427,12 @@ impl Controller {
             let stamp = self.document().stamp(id).ok()?;
             let proof = self.coordinator.history_evidence_for::<om9_kernel::brep::SharedTopologyProof>(&stamp)?;
             let Geometry::Brep(brep) = &self.document().entities.get(&id)?.geometry else { return None; };
-            (if source_only { proof.may_candidate_source(brep) } else { proof.may_candidate_source(brep) }).then_some(proof)
+            (if source_only { proof.may_candidate_source(brep) } else { proof.shares_canonical_allocations(brep) }).then_some(proof)
         };
         match object {
             Some(id) => find(id),
             None => self.coordinator.first_current_evidence::<om9_kernel::brep::SharedTopologyProof>(
-                self.document().id, |_, proof, brep| if source_only { proof.may_candidate_source(brep) } else { proof.may_candidate_source(brep) }),
+                self.document().id, |_, proof, brep| if source_only { proof.may_candidate_source(brep) } else { proof.shares_canonical_allocations(brep) }),
         }
     }
     /// Keep the already-accounted proof with the insertion entry when possible.
@@ -6414,7 +6506,12 @@ impl Controller {
     #[cfg(test)]
     pub(crate) fn replace_scene_same_epoch_for_test(&mut self, offset_y: f64) -> Result<()> {
         let current = self.scene.as_ref().ok_or(Error::Missing("test scene"))?;
-        let mut replacement = Scene::capture(Arc::clone(&current.document), current.epoch, self.coordinator.limits())?;
+        // The history worker may own the transaction barrier. Recapture the
+        // published snapshot with its displays without starting a transaction.
+        let mut replacement = Scene::capture_with_representations(
+            Arc::clone(&current.document), current.epoch, self.coordinator.limits(),
+            self.coordinator.representation_store(),
+        )?;
         for object in &mut replacement.objects {
             if let RenderBuffers::Curve { points, .. } = object.buffers.make_mut_unregistered()? {
                 for point in points { point[1] += offset_y; }
@@ -6737,6 +6834,7 @@ impl Controller {
         false
     }
     pub fn availability(feature: &str) -> Result<()> {
+        if crate::offline::command(feature).is_some() { return Ok(()); }
         let feature = registry::setting_command_key(feature);
         if matches!(feature, "OM9-VIEW-005" | "OM9-UTIL-001")
             || feature.eq_ignore_ascii_case("ViewCaptureToFile") || feature.eq_ignore_ascii_case("Dir")
@@ -6906,7 +7004,7 @@ impl Controller {
             | ZOOM_EXTENTS
             | ZOOM_SELECTED
             | VIEW_HOME
-            | VIEW_CENTER => Ok(()),
+            | VIEW_CENTER | "Wireframe" | "Shaded" | "Ghosted" | "ShowGrid" => Ok(()),
             _ => Err(Error::Unsupported(
                 "command has no accepted standalone operation",
             )),
@@ -6991,6 +7089,9 @@ impl Controller {
         // Command Line always belongs to the run the user just started
         // (OM9-L3-03-20-005).
         self.last_measurement = None;
+        if let Some(id) = crate::offline::command(feature) {
+            return self.studio_action(id, "").map(|_| DispatchOutcome::Command);
+        }
         if let Some(preset) = context_presets::ContextPreset::parse(feature) {
             return preset.start(self,feature,origin);
         }
@@ -7314,7 +7415,9 @@ impl Controller {
     pub fn constrain_point_with_base(&self, point: Point3, shift: bool, base: Option<om9_core::coords::WorldPoint>) -> Result<Point3> {
         finite(point)?;
         let plane = self.input_plane();
-        let ortho = self.ortho ^ shift;
+        // Rectangle uses Shift for a square. Projecting onto a diagonal first
+        // would replace the longer side with the mean of the two lengths.
+        let ortho = if shift && self.rect_running() { false } else { self.ortho ^ shift };
         if !ortho && !self.planar && !self.grid_snap {
             return Ok(point);
         }
@@ -7697,6 +7800,12 @@ impl Controller {
         } else { text };
         if self.curve_direction.is_some() {return self.direction_input(text).map(|_| DispatchOutcome::Command);}
         if self.view_capture.is_some() {return self.capture_input(text).map(|_|DispatchOutcome::Command);}
+        if !self.is_running() {
+            let (key, args) = text.trim().split_once(char::is_whitespace).unwrap_or((text.trim(), ""));
+            if let Some(id) = crate::offline::command(key) {
+                return self.studio_action(id, args).map(|_| DispatchOutcome::Command);
+            }
+        }
         if let Some((command,tail))=text.trim().split_once(char::is_whitespace)
             && command.trim_start_matches('_').eq_ignore_ascii_case("-ViewCaptureToFile") {
             return self.start_capture_macro(tail).map(|_|DispatchOutcome::Command);
@@ -8571,6 +8680,10 @@ impl Controller {
         if actual_bytes > reservation.bytes() {
             let additional = actual_bytes - reservation.bytes();
             self.coordinator.grow_external_memory_with_held(&mut reservation, additional, sample(), held)?;
+        } else if reservation.physical_sampled() && let Some((total, available)) = sample() {
+            // Growth already resamples. A pre-admitted display can skip both
+            // growth and the pin batch, so recheck before publishing it too.
+            reservation.recheck_physical(total, available)?;
         }
         scene.pin_ordinary_brep_displays(&self.coordinator, held, &mut sample)?;
         // The reservation already covers the candidate scene and must remain
@@ -8859,9 +8972,11 @@ impl Controller {
         use std::sync::atomic::{AtomicBool, Ordering};
         if self.is_running() { return Err(Error::Busy); }
         #[cfg(feature = "occt-brep")]
-        if self.face_verification_pending() || self.topology_remesh_pending() || self.dupedge_source_view_pending() {
+        if self.face_verification_pending() || self.dupedge_source_view_pending() {
             return Err(Error::Busy);
         }
+        #[cfg(feature = "occt-brep")]
+        self.cancel_topology_remesh();
         let scene = self.scene.as_ref().ok_or(Error::Missing("history scene"))?;
         let publication = scene.publication_id();
         let held = self.scene_cache_usage()?;
@@ -9977,5 +10092,30 @@ mod surface_command_tests {
             .expect("surface");
         assert!(matches!(added.geometry, Geometry::Surface(_)));
         assert_eq!(controller.coordinator().undo_len(), 1);
+    }
+}
+
+#[cfg(test)]
+mod test_breps;
+#[cfg(test)]
+pub(crate) use test_breps::TestBreps;
+
+#[cfg(test)]
+pub(crate) fn fill_test_headroom(
+    coordinator: &om9_core::transaction::TransactionCoordinator,
+    reservation: &mut om9_core::transaction::ExternalMemoryReservation,
+    held: om9_core::budget::Usage,
+) {
+    // Find the admission boundary after optional cache reclamation. The raw
+    // "remaining" quota includes validation scratch and excludes reclaimable data.
+    let margin = reservation.bytes().min(64 * 1024);
+    reservation.shrink_to(reservation.bytes() - margin).unwrap();
+    let mut step = 64 * 1024;
+    while step > 0 {
+        match coordinator.grow_external_memory_with_held(reservation, step, None, held) {
+            Ok(()) => step *= 2,
+            Err(om9_core::Error::Budget(_)) => step /= 2,
+            Err(error) => panic!("unexpected admission error {error:?}"),
+        }
     }
 }

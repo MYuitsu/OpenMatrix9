@@ -42,6 +42,28 @@ impl Mesh {
         }
         count.values().all(|&n| n == 2) && edges.values().all(|&d| d == 0)
     }
+    /// Count boundary (1 triangle) and non-manifold (>2 triangles) edges.
+    pub fn open_and_nonmanifold_edges(&self) -> (usize, usize) {
+        let mut count = std::collections::HashMap::<(u32, u32), u32>::with_capacity(self.triangles.len() * 3 / 2);
+        for t in &self.triangles {
+            for k in 0..3 {
+                let (a, b) = (t[k], t[(k + 1) % 3]);
+                if a != b {
+                    *count.entry((a.min(b), a.max(b))).or_insert(0) += 1;
+                }
+            }
+        }
+        let mut open = 0usize;
+        let mut non_manifold = 0usize;
+        for &c in count.values() {
+            if c == 1 {
+                open += 1;
+            } else if c > 2 {
+                non_manifold += 1;
+            }
+        }
+        (open, non_manifold)
+    }
     pub fn bbox(&self) -> [Vec3; 2] {
         let mut b = [[f64::INFINITY; 3], [f64::NEG_INFINITY; 3]];
         for v in &self.vertices {

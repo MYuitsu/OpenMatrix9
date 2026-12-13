@@ -48,15 +48,25 @@ The executable goes in `target/release/`, logs in `build/logs/` and local prefer
 
 OpenMatrix9 runs as a standalone application. Rust manages the document, undo history and interface. OCCT handles solid modeling and openNURBS handles 3DM exchange.
 
-| Area | Development snapshot · 9 Dec 2026 |
+| Area | Development snapshot · 13 Dec 2026 |
 | :--- | :--- |
+| [Viewport display](docs/validation/2026-12-13-grid-ghosted.md) | Press F7 for the active grid or use Display → Show Grid for all four views. Ghosted shows edges through translucent surfaces. Checked offscreen on two overlapping meshes. |
 | [Ring design](addons/tools/src/tests.rs) | Choose from 14 cross-sections, adjust guide rails and resize the band while protecting the head and prongs. |
 | [Gem placement](docs/validation/2026-11-29-gems-current-run.md) | Place individual gems, arrange stones along a curve or set them on a surface. |
+| [Gem cut validation](docs/validation/2026-12-13-gem-facets.md) | Compare the facet boundaries, mesh and pavilion references across the Gem Loader presets. |
+| [OM9 Live performance](docs/validation/2026-12-13-mcp-performance.md) | Interactive menu timings and saved mesh comparison. |
+| [100k round gem viewport](docs/validation/2026-12-13-gem-viewport.md) | Native RTX 3060 window with shared mesh instances. Orbit and zoom about 20 FPS, median selection update 133 ms. |
+| [Runtime regression recheck](docs/validation/2026-12-13-103-recheck.md) | All 103 previous failures passed. Workspace totals in batches were 7,195 passed, 0 failed and 340 ignored. Includes Release scene scale probes and MCP timings in separate runs. |
+| [Integration tests and performance](docs/validation/2026-12-13-integration-inventory.md) | Both workspace checks compile all applicable tests. In batches 7,018 passed, 103 failed and 323 were ignored. Seven additional Release performance probes passed. |
+| [Canonical BRep library tests](docs/validation/2026-12-13-canonical-brep-library.md) | All 95 former app library failures resolved. See the separate [integration test inventory](docs/validation/2026-12-13-integration-inventory.md). |
+| [OM9 Live menu coverage](docs/validation/2026-12-13-mcp-menu.md) | Discover menu commands, aliases and options through local MCP. |
+| [Gem Cutter Library menu](docs/validation/2026-12-13-gem-cutter-menu.md) | Check interactive mesh subtraction with the standard Matrix menu enabled. |
+| [Oval pavé study](docs/validation/2026-12-13-oval-pave-fixes.md) | Cut 14 seats in a mesh band and save CPU previews with metal reflections and gem refraction. Desktop acceptance and manufacturing checks remain open. |
 | [Sculpt](docs/validation/2026-12-03-sculpt-panel-latency.md) | Mirror brush strokes across local axes and undo each stroke in one step. Continuous strokes still exceed the 33 ms display target. |
 | [Production](addons/tools/src/tests.rs) | [Metal Weights](crates/om9-app/tests/metal_weights.rs) estimates weight by material. Mesh Repair joins overlapping parts and 3D Printer adds supports. |
 | [File exchange](docs/validation/2026-11-13-large-trim-support.md) | A trimmed NURBS surface retained its hole through an `.om9` save and reopen, STL export and a 3DM round trip. |
 
-**Local checks** · 21/21 Tools tests and 10/10 [Builder panel tests](crates/om9-app/tests/builder_panel.rs) passed. The Tools results include changes still in development locally. Manual review of the [16 Builder commands](docs/validation/2026-12-05-builder-menu-audit.md) is still open.
+**Local checks** · 21/21 Tools tests and 10/10 [Builder panel tests](crates/om9-app/tests/builder_panel.rs) passed. The Tools results include changes still in development locally. All [16 Builder commands](docs/validation/2026-12-12-builder-manual.md) passed preview, creation and Undo checks through icon dispatch and typed commands. Desktop layout and Revo tooling still need verification.
 
 <a id="development-checkpoints"></a>
 

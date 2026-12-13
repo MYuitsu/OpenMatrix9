@@ -15,12 +15,12 @@ fn sphere_fit_uses_native_vertices_and_world_placement_independent_of_display() 
     let mut observed = Vec::new();
     for deflection in [0.5, 0.01] {
         let body = om9_kernel::brep::read_brep(box_brep.source(), deflection, &limits).unwrap();
-        let mut entity = Entity::new("box", Geometry::Brep(body), None);
+        let mut entity = Entity::new("box", paired::body(body), None);
         entity.placement = Transform::translation([10., -3., 7.]);
         let id = entity.id;
         let mut document = Document::new("fit source vertices");
         document.entities.insert(id, entity);
-        let mut controller = Controller::new(document, limits).unwrap();
+        let mut controller = paired::controller(document, limits).unwrap();
         controller.select_objects(&[id]).unwrap();
         let mut points = controller.solid_fit_selection_points().unwrap();
         points.sort_by(|a, b| a[0].total_cmp(&b[0]).then(a[1].total_cmp(&b[1])).then(a[2].total_cmp(&b[2])));
@@ -52,7 +52,7 @@ fn sphere_fit_selection_includes_native_brep_vertices() {
     let limits = Limits::default();
     let source = om9_kernel::brep::box_brep([4., 5., 6.], 0.1, &limits).unwrap();
     let native = om9_kernel::brep::to_3dm(&source, 0.001, &limits).unwrap();
-    let mut entity = Entity::new("native box", Geometry::NativeBrep(native), None);
+    let mut entity = Entity::new("native box", paired::native(native), None);
     entity.placement = Transform::translation([10., -3., 7.]);
     let mut document = Document::with_template_tolerance("fit native selection");
     let mut ids = vec![entity.id];
@@ -64,7 +64,7 @@ fn sphere_fit_selection_includes_native_brep_vertices() {
         document.entities.insert(entity.id, entity);
     }
     let path = std::env::temp_dir().join(format!("om9-fit-native-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    paired::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     for menu in [false, true] {
         let mut controller = Controller::from_file(&path, limits).unwrap();
         controller.select_objects(&ids).unwrap();
@@ -104,13 +104,13 @@ fn sphere_fit_native_brep_scaled_and_reflected_placement_after_reopen() {
     let limits = Limits::default();
     let source = om9_kernel::brep::box_brep([4., 5., 6.], 0.1, &limits).unwrap();
     let native = om9_kernel::brep::to_3dm(&source, 0.001, &limits).unwrap();
-    let mut entity = Entity::new("native box", Geometry::NativeBrep(native), None);
+    let mut entity = Entity::new("native box", paired::native(native), None);
     entity.placement = Transform([[2., 0., 0., 10.], [0., 0.5, 0., -3.], [0., 0., -1., 7.], [0., 0., 0., 1.]]);
     let id = entity.id;
     let mut document = Document::with_template_tolerance("fit affine native selection");
     document.entities.insert(id, entity);
     let path = std::env::temp_dir().join(format!("om9-fit-affine-native-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    paired::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     let mut controller = Controller::from_file(&path, limits).unwrap();
     std::fs::remove_file(path).unwrap();
     controller.select_objects(&[id]).unwrap();
@@ -143,17 +143,17 @@ fn sphere_fit_native_source_failures_preserve_pending_and_redo() {
     let limits = Limits::default();
     let shape = om9_kernel::brep::box_brep([4., 5., 6.], 0.1, &limits).unwrap();
     let native = om9_kernel::brep::to_3dm(&shape, 0.001, &limits).unwrap();
-    let mut malformed = native.clone();
-    malformed.payload = vec![1, 2, 3, 4].into();
-    let mut good = Entity::new("native", Geometry::NativeBrep(native), None);
-    let mut bad = Entity::new("malformed native", Geometry::NativeBrep(malformed), None);
+    let malformed = native.clone();
+    
+    let mut good = Entity::new("native", paired::native(native), None);
+    let mut bad = Entity::new("malformed native", paired::damaged_native(malformed), None);
     good.id = om9_core::identity::ObjectId(uuid::Uuid::from_u128(1));
     bad.id = om9_core::identity::ObjectId(uuid::Uuid::from_u128(2));
     let (good_id, bad_id) = (good.id, bad.id);
     let mut document = Document::with_template_tolerance("fit source errors");
     document.entities.insert(good_id, good);
     document.entities.insert(bad_id, bad);
-    let mut controller = Controller::new(document, limits).unwrap();
+    let mut controller = paired::controller(document, limits).unwrap();
     controller.submit("Point").unwrap();
     controller.submit("100,100,100").unwrap();
     controller.undo().unwrap();
@@ -211,10 +211,10 @@ fn sphere_fit_native_reuses_existing_point_capacity_under_pressure() {
         point.id = om9_core::identity::ObjectId(uuid::Uuid::from_u128(i));
         ids.push(point.id); document.entities.insert(point.id, point);
     }
-    let mut shape = Entity::new("native", Geometry::NativeBrep(native), None);
+    let mut shape = Entity::new("native", paired::native(native), None);
     shape.id = om9_core::identity::ObjectId(uuid::Uuid::from_u128(100));
     ids.push(shape.id); document.entities.insert(shape.id, shape);
-    let mut controller = Controller::new(document, limits).unwrap();
+    let mut controller = paired::controller(document, limits).unwrap();
     controller.select_objects(&ids).unwrap();
     let mut minimum = [None, None];
     for (case, selection) in [&ids[ids.len()-1..], ids.as_slice()].into_iter().enumerate() {
@@ -247,14 +247,14 @@ fn sphere_fit_selection_collection_refuses_pressure_for_each_source_kind() {
         (Geometry::Point([1., 0., 0.]), 1),
         (Geometry::Curve(Curve::Line { start: [0., 0., 0.], end: [1., 0., 0.], domain: [0., 1.] }), 16),
         (Geometry::Mesh(Mesh { vertices: vec![[0.,0.,0.], [1.,0.,0.], [0.,1.,0.]], faces: vec![vec![0,1,2]], normals: vec![], colors: vec![], corner_uvs: vec![] }), 3),
-        (Geometry::Brep(brep), 8),
+        (paired::body(brep), 8),
     ];
     for (geometry, expected) in sources {
         let entity = Entity::new("source", geometry, None);
         let id = entity.id;
         let mut document = Document::with_template_tolerance("fit collection pressure");
         document.entities.insert(id, entity);
-        let mut controller = Controller::new(document, limits).unwrap();
+        let mut controller = paired::controller(document, limits).unwrap();
         controller.submit("Point").unwrap(); controller.submit("9,0,0").unwrap(); controller.undo().unwrap();
         controller.select_objects(&[id]).unwrap();
         controller.submit("Sphere FitPoints").unwrap();
@@ -389,3 +389,6 @@ fn sphere_fit_repeated_selection_respects_point_limit_without_commit() {
     assert_eq!(controller.document(), &before);
     assert_eq!(controller.coordinator().undo_len(), 0);
 }
+
+#[path = "common/paired.rs"]
+mod paired;

@@ -119,5 +119,15 @@
       ]
     }
   ],
-  "l4_status": "PLANNED_NOT_EXECUTED"
+  "l4_status": "PLANNED_NOT_EXECUTED",
+  "runtime_implementation": {
+    "target": "standalone_om9",
+    "status": "partial",
+    "checked": "2026-12-12",
+    "command": "BuilderPatternBuilder",
+    "scope": "Danh sách 1–40. Gán lần lượt hai nhóm, bỏ chọn vẫn giữ nguồn. Chặn nhóm thiếu, trùng hoặc mất đối tượng. Preview theo từng nhóm.",
+    "limits": "Giữ đường tắt tự chia khi chưa gán ô. Chưa so hình từng mẫu với Matrix.",
+    "desktop_review": "pending",
+    "evidence": "docs/validation/2026-12-12-builder-manual.md"
+  }
 }

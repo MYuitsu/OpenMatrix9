@@ -167,13 +167,22 @@ pub const ENTRIES: &[MenuEntry] = &[
     item("Display Options...", A::DisplayOptions),
     item("Viewport Properties...", A::ViewportProperties),
 ];
+impl DisplayPreset {
+    pub(crate) fn mode(self) -> Option<DisplayMode> {
+        match self {
+            Self::Wireframe => Some(DisplayMode::Wireframe),
+            Self::Shaded => Some(DisplayMode::Shaded),
+            Self::Ghosted => Some(DisplayMode::Ghosted),
+            _ => None,
+        }
+    }
+}
+
 impl MenuAction {
     pub fn availability(self) -> Result<()> {
         match self {
-            Self::Maximize
-            | Self::Preset(P::Wireframe)
-            | Self::Preset(P::Shaded)
-            | Self::SetCPlane(_) => Ok(()),
+            Self::Maximize | Self::SetCPlane(_) => Ok(()),
+            Self::Preset(preset) if preset.mode().is_some() => Ok(()),
             Self::Preset(_) => Err(Error::Unsupported(
                 "Display preset/backend not yet accepted",
             )),
@@ -181,11 +190,7 @@ impl MenuAction {
         }
     }
     pub fn is_checked(self, mode: DisplayMode) -> bool {
-        matches!(
-            (self, mode),
-            (Self::Preset(P::Wireframe), DisplayMode::Wireframe)
-                | (Self::Preset(P::Shaded), DisplayMode::Shaded)
-        )
+        matches!(self, Self::Preset(preset) if preset.mode() == Some(mode))
     }
 }
 #[derive(Debug, Clone)]

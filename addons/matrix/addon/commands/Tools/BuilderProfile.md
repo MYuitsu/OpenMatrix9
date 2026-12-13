@@ -18,6 +18,6 @@
 
 | Dòng lệnh | Ý nghĩa | Mặc định | Khoảng |
 |---|---|---|---|
-| `Shape=` | Kiểu profile | comfort | flat, d, comfort, knife, round |
+| `Shape=` | Kiểu profile | comfort | flat, d, comfort, court, knife, double_knife, round, beveled, concave, cathedral, cushion, euro_shank, channel, signet |
 | `Width=` | Rộng | 4 | 0.2 … 50 |
 | `Height=` | Cao | 2 | 0.2 … 50 |

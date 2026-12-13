@@ -64,6 +64,7 @@ pub mod transform_menu;
 pub mod transcript;
 pub mod ui;
 pub mod ui_replay;
+mod offline;
 mod viewport_capture;
 pub mod utilities;
 pub mod viewport_menu;

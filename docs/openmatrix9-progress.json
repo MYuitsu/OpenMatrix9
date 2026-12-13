@@ -1,4 +1,189 @@
 {
+  "gem_viewport_100k_2026_12_13": {
+    "status": "NATIVE_WINDOW_SCOPED_PASS",
+    "evidence": "docs/validation/2026-12-13-gem-viewport.md",
+    "verified": "100,000 shared round gem occurrences on RTX 3060. Serialized orbit and zoom about 15 to 20 FPS. Median selection-to-publication 29583 to 133 ms. 184 targeted tests passed, one ignored.",
+    "uncertainty": "Audit-only raised limits. No independent-mesh capacity or physical scanout claim.",
+    "next_document": "docs/validation/2026-12-13-gem-viewport.md",
+    "next_action": "Measure mixed gem definitions, continuous input and large selections separately."
+  },
+  "runtime_recheck_103_2026_12_13": {
+    "status": "workspace_regressions_passed",
+    "verified": "103/103 previous failures passed. Rust workspace, including doctests, in batches with 492 integration targets. 7195 passed, 0 failed, 340 ignored. Both workspace test checks and the Release build passed.",
+    "evidence": "docs/validation/2026-12-13-103-recheck.md",
+    "uncertainty": "Opt-in tests are counted separately. Real desktop presentation and high-density gemstone navigation were not measured.",
+    "next_document": "docs/validation/2026-12-13-103-recheck.md",
+    "next_action": "Profile selection, orbit and Undo on dense faceted gemstone assemblies with shared and independent sources."
+  },
+  "integration_recheck_2026_12_13": {
+    "status": "integration_compiles_runtime_failures_open",
+    "verified": "447 compiler diagnostics resolved across 43 targets. Both default and fixture workspace checks passed. Affected tests 954 passed, 52 failed, 128 ignored. Workspace in batches 7018 passed, 103 failed, 323 ignored. Seven opt-in release performance probes passed.",
+    "evidence": "docs/validation/2026-12-13-integration-inventory.md",
+    "uncertainty": "Parallel GPU suites required serial reruns. The interactive desktop was not retested.",
+    "next_document": "docs/validation/2026-12-13-integration-inventory.md",
+    "next_action": "Reproduce project_codec_acceptance on supported source and representation archive paths and test wireframe creation order across reopen."
+  },
+  "canonical_brep_library_2026_12_13": {
+    "status": "app_library_passed",
+    "verified": "Unfiltered om9-app library passed 1020 tests with zero failures and nine unchanged ignored cases. All 95 baseline failures accounted for. Across all libraries 2126 passed and 19 were ignored. Release built and 9 MCP tests passed. The separate integration check reported 447 diagnostics across 43 targets.",
+    "evidence": "docs/validation/2026-12-13-canonical-brep-library.md",
+    "stage": "OM9-L3-01-03-003",
+    "uncertainty": "Separate integration targets still fail compilation. Interactive acceptance was not repeated.",
+    "next_document": "docs/validation/2026-12-13-integration-inventory.md",
+    "next_action": "Port the native_brep_worker integration fixtures to the source and representation APIs, then recheck the workspace."
+  },
+  "live_latency_2026_12_13": {
+    "status": "partial",
+    "verified": "Interactive menu replay, 111.183 s Debug baseline, 62.946 s updated Debug, 3.433 to 3.474 s Release. 21086 matching STL triangles.",
+    "evidence": "docs/validation/2026-12-13-mcp-performance.md",
+    "stage": "OM9-L3-01-02-004",
+    "uncertainty": "Single performance workload. Library build unblocked in subsequent validation.",
+    "next_document": "OM9_Milestones/M07 - Cutters/L2-04-16 - 01-febe-single-gem-seat-cutter-workflows/L3-003 - Gem Cutter Library Profiles/l3.json",
+    "next_action": "Measure larger cutter selections and mesh sizes."
+  },
+  "mcp_menu_2026_12_13": {
+    "stage": "OM9-L3-01-02-001",
+    "status": "partial",
+    "verified": "Eight adapter tests. 362 accepted dispatches and 12 precondition responses. Eight tools in an installed local session.",
+    "evidence": "docs/validation/2026-12-13-mcp-menu.md",
+    "uncertainty": "74 excluded codes. Per-command geometry and all selection modes not exhaustively verified.",
+    "next_document": "OM9_Milestones/M01 - CAD Shell, Viewport/L2-01-02 - Be Command Dispatch Undo Redo/L3-001 - Command IDs And Alias Registry/l3.json",
+    "next_action": "Verify copied gem records and remaining Utilities routes against geometric fixtures."
+  },
+  "builder_dimension_precision_2026_12_13": {
+    "desktop_validation": "MCP Live, 75 records after reopen, bore X and Z 16.92 mm. See docs/validation/2026-12-13-gem-cutter-menu.md.",
+    "skill": "User approved the openmatrix9-ui rule for preserving CMD and MCP values during idle frames.",
+    "stage": "OM9-L3-09-09-001",
+    "target": "Standalone Debug and standard OM9 Matrix 0.9.5",
+    "verified": "10 Builder and 8 cutter tests passed. Idle UI frames retain the 16.92 mm diameter after a profile change.",
+    "evidence": "build/logs/cargo-20261213-104313-953065-45268.log",
+    "uncertainty": "No claim of equivalent Clayoo topology. The earlier Release executable predates the slider fix.",
+    "next_document": "OM9_Milestones/ZAFTER - Extensions/L2-09-09 - 09-febe-clayoo-jewelry-subd-builders/L3-001 - Clayoo Ring Builder/l3.json",
+    "next_action": "Check precision during direct slider drags and unit changes."
+  },
+  "matrix_english_2026_12_13": {
+    "skill": "Synced the approved fresh-profile English rule in openmatrix9-ui and verified the installed copy.",
+    "stage": "OM9 Matrix menu language",
+    "target": "Matrix 0.9.5 package",
+    "verified": "The generated manifest defaults to en. One native installation test and five package tests passed, including switching to Vietnamese.",
+    "evidence": "build/logs/cargo-20261213-103324-783890-9440.log",
+    "scope": "Fresh installations and the English demonstration profile. Explicit language choices remain intact.",
+    "next_document": "docs/validation/2026-11-19-matrix-language-options.md",
+    "next_action": "Check that the next packaged distribution preserves an existing language preference during upgrade."
+  },
+  "gem_cutter_menu_2026_12_13": {
+    "skill": "User approved menu and CMD parity for Boolean and Preserve with one mesh body and native gems. Synced openmatrix9-ring-from-image.",
+    "stage": "OM9-L3-04-16-003",
+    "target": "Standalone OM9 Release with Matrix 0.9.5",
+    "status": "PARTIAL",
+    "evidence": "docs/validation/2026-12-13-gem-cutter-menu.md",
+    "verified": "8 gem_cutters tests passed. Menu and command aliases cut 18 seats in a single mesh with Undo and Redo.",
+    "uncertainty": "Exact U-cut profile and mixed SDK selections remain unverified.",
+    "next_document": "OM9_Milestones/M07 - Cutters/L2-04-16 - 01-febe-single-gem-seat-cutter-workflows/L3-003 - Gem Cutter Library Profiles/l3.json",
+    "next_action": "Compare section profiles and add a mixed-selection regression with the standard menu loaded."
+  },
+  "viewport_grid_ghosted_2026_12_13": {
+    "stage": "ui-viewports",
+    "feature_ids": ["OM9-L3-01-06-005", "OM9-L3-01-06-006", "OM9-L3-03-01-005"],
+    "procedure_va": null,
+    "target": "standalone_om9",
+    "status": "implemented",
+    "outputs": ["crates/om9-scene/src/workspace.rs", "crates/om9-app/src/ui.rs", "crates/om9-app/src/ui/sidebar_palettes.rs", "crates/om9-app/src/gpu_viewport.rs", "crates/om9-render/src/scene.rs", "crates/om9-app/tests/viewport_title_menu.rs"],
+    "evidence": "docs/validation/2026-12-13-grid-ghosted.md",
+    "tests": "Default debug build passed. 27 app integration tests and 5 renderer tests passed with egui input and offscreen GPU readback. F7 changed 21534 sampled pixels in the target view and zero in Looking Down. Ghosted revealed the rear edge.",
+    "uncertainties": "Desktop input pending. Per-face opacity and mixed grid state are OM9 choices. Library unit tests blocked by BRep fixture compilation.",
+    "next_document": "docs/validation/2026-12-13-grid-ghosted.md",
+    "next_action": "Check desktop orbit with an overlapping ring and gem, F7 and Ghosted."
+  },
+  "gem_loader_facet_audit_2026_12_13": {
+    "stage": "geometry audit",
+    "target": "standalone_om9",
+    "status": "verified_automated",
+    "followup": "After the fixes, 1174 faceted entries passed the first pavilion query and 303 dome entries were exempt. All 1477 entries converted to OCCT solids with volume agreement. Release MCP exercised the 52 shapes via both menu and CMD. See docs/validation/2026-12-13-gem-facets.md.",
+    "evidence": "Enumerated 52 loader_shapes across 1477 size entries including 108 diagonal-axis options via GemLibrary::canonical, spec_for and build_mesh. All closed, positive volume, Euler 2, no zero-area triangle detected. Filtered mesh edges matched authored loops. First pavilion reference failed for 493 Diamond and 306 Simple entries. 375 faceted entries succeeded, 303 dome entries excluded.",
+    "uncertainties": "Core mesh and reference tests only. No native viewport or production certification. Several fancy cuts share generic rings and single-point pavilions.",
+    "next_document": "crates/om9-core/src/gem.rs",
+    "next_action": "Compare the new fancy cuts against measured stones and check GPU presentation interactively."
+  },
+  "sdk_round_gem_palette_2026_12_13": {
+    "mesh_followup": "Private add-on adapted the core round brilliant facet layout. All 19 reopened STL components changed from 73 vertices and 142 triangles to 153 vertices and 302 triangles. Verified normalized vertices, positive closed volume, 33 upper, 24 lower and 64 girdle planes per stone. Wire diagram suppresses coplanar diagonals offline. External optical preview does not validate the native viewport or other library cuts.",
+    "stage": "build-validation",
+    "status": "fixture_verified",
+    "target": "standalone_om9",
+    "scope": "Private Windows Release MCP Live exercise of the existing add-on gem palette and document persistence. No product changes.",
+    "evidence": "An explicit layer override collapsed three SDK round sizes into one layer. Removing that override while retaining om9.gem payloads produced three separate RGB values. All 19 stones retained their size groups across both shoulders. Reopening without add-ons preserved all 71 object records. Six mesh exports reported zero open or non-manifold edges.",
+    "uncertainties": "Scoped to insertion and reopening. Does not establish automatic regrouping after size edits, exhausted palettes or casting readiness. Private model and capture excluded.",
+    "next_document": "crates/om9-app/src/session/gem/palette.rs",
+    "next_action": "For future edit coverage, compare resized SDK stones with native stones and check layer restoration after undo."
+  },
+  "oval_pave_fixes_2026_12_13": {
+    "stage": "build-validation",
+    "status": "in_progress",
+    "target": "standalone_om9",
+    "scope": "Cross-format stone selection, Ring Rail diameter, cutter margins, seat subtraction, prong spacing, oval brilliant and CPU studio preview.",
+    "outputs": [
+      "docs/validation/2026-12-13-oval-pave-fixes.md",
+      "docs/validation/command-source-viewport-checklist.md"
+    ],
+    "evidence": "97 focused Rust checks passed and 2 ignored. Release MCP verified 14 independent seat trials, a 14-tool batch, Undo, Redo, reopening 56 objects, Pipe persistence and 11 of 23 Render routes. Brite required ZScale 110 and ZOffset 0.03 mm to clear this fixture.",
+    "uncertainties": "12 Render entries pending. No claim of full desktop parity or print readiness. The broader core library run reported 30 transaction memory test failures.",
+    "next_document": "docs/validation/2026-12-13-oval-pave-fixes.md",
+    "next_action": "Verify native picker, light controls and cancellation on desktop, then scope the remaining Render tools against ZAFTER L2-08."
+  },
+  "oval_pave_mcp_2026_12_12": {
+    "stage": "build-validation",
+    "status": "in_progress",
+    "target": "standalone_om9",
+    "scope": "Local Release build and MCP validation of a four-prong oval ring with two rows of seven round stones. No changes to CAD command implementations.",
+    "outputs": [
+      "docs/validation/2026-12-12-oval-pave-mcp.md",
+      "docs/validation/command-source-viewport-checklist.md"
+    ],
+    "evidence": "56 objects round-tripped. Exported geometry measures 17.40 mm inside diameter and a 7.6 by 5.8 mm oval. Verified bilateral symmetry and contacts. The core cutter library created 14 tools. The batch mesh subtraction and all 14 independent seat trials failed. Render rejected all 23 catalog IDs in both command and menu dispatch.",
+    "uncertainties": "Separate mesh bodies with uncut seats. Incompatible gem records between core and add-on routes. RingRail ignores Diameter in the tested Matrix route. No production, desktop interaction or photorealistic rendering acceptance.",
+    "next_document": "docs/validation/2026-12-12-oval-pave-mcp.md",
+    "next_action": "Add regression coverage for both om9.gem record layouts through Prong Builder and Gem Cutter, then isolate a single cutter subtraction before the 14-cutter batch."
+  },
+  "builder_manual_2026_12_12": {
+    "stage": "feature-port-and-ui",
+    "status": "in_progress",
+    "target": "standalone_om9",
+    "feature_ids": [
+      "OM9-L3-04-03-001",
+      "OM9-L3-04-03-002",
+      "OM9-L3-04-03-003",
+      "OM9-L3-04-03-004",
+      "OM9-L3-04-06-001",
+      "OM9-L3-04-06-002",
+      "OM9-L3-04-06-003",
+      "OM9-L3-04-06-004",
+      "OM9-L3-04-06-005",
+      "OM9-L3-05-02-001",
+      "OM9-L3-09-09-001",
+      "OM9-L3-09-09-002",
+      "OM9-L3-09-16-004"
+    ],
+    "procedure_va": null,
+    "scope": "Matrix 8 Book 1 p5, Book 2 pp340–357 and Matrix 9 Addendum pp16–20,82–84. Checked 16 routes through icon dispatch and typed command, preview, output counts and Undo. Added conditional options, ring Start and local styles, profile hover, system fonts, Award artwork, curve and pattern bindings, Jump sections, Raised Band Update Text / Update Ring with untrimmed NURBS mapping, and configurable fixture outline.",
+    "outputs": [
+      "addons/builders/src",
+      "addons/builders/addon/om9_addon.toml",
+      "crates/om9-app/src/session/addon_builder.rs",
+      "crates/om9-app/src/session/addon_session.rs",
+      "crates/om9-app/src/ui/builder_panel.rs",
+      "crates/om9-app/src/ui/builder_panel/styles.rs"
+    ],
+    "evidence": [
+      "docs/validation/2026-12-12-builder-manual.md",
+      "crates/om9-app/tests/builder_commands.rs",
+      "addons/builders/src/tests.rs",
+      "docs/validation/command-source-viewport-checklist.md"
+    ],
+    "tests": "45 passed. Builders 14, builder_commands 9, builder_panel 10, ring_family_panel 5, command_catalog 1, Matrix menu ownership 1, package 5. Windows debug app and Matrix add-on built. See per-suite logs in the audit.",
+    "uncertainties": "Headless egui and in-process host. Desktop, exact production geometry, custom profile libraries, Raised Band mapping to trimmed faces and Revo dimensions/toolpaths remain unverified.",
+    "next_document": "docs/validation/2026-12-12-builder-manual.md",
+    "next_action": "Validate desktop interactions against the audit, including profile editing and the gem loader. Compare fixture dimensions when a Revo manual is available."
+  },
   "readme_refresh_2026_12_12": {
     "stage": "inventory",
     "feature_ids": [],
@@ -19,6 +204,62 @@
     "uncertainties": "The snapshot includes local Tools changes. Released packages may differ. Builder desktop review and the Sculpt latency target remain open.",
     "next_document": "docs/validation/2026-12-05-builder-menu-audit.md",
     "next_action": "Refresh the progress table when desktop review of the 16 Builder commands is recorded."
+  },
+  "tools_dot2_2026_12_09": {
+    "stage": "feature-port-and-ui",
+    "scope": "Completed Đợt 2 (Rail/Profile & Surface Pullback Tools) from docs/plans/2026-12-09-tools-priority-plan.md aligned with Matrix 8/9 manual (p.135-145, p.163-164): (1) Profile Placer (BuilderProfilePlacer) & Outside Ring Rail (BuilderOutsideRingRail): expanded 14-profile cross-section library (flat, d, comfort, court, knife, double_knife, round, beveled, concave, cathedral, cushion, euro_shank, channel, signet), Ring Set + Free Place modes with Tilt/Twist/Roll/Offsets/Orientation/Mirror/2nd-rail fitting, 7 Outside Rail shapes + Lock toggle, visual 2D thumbnail pickers in builder panel, and direct viewport VCH handles (6 handles on Profile Placer, 4 Top/Side/Bottom arrows on Outside Ring Rail); (2) Custom Rail (BuilderCustomRail) & Custom Rail Advanced (BuilderCustomRailAdvanced): inner/outside rail + Top/Side classification, Top-view RingSizeRef & RingWidthRef guidelines, Rotate 180, Split Halves, DeleteCurves, SideBlend VCH handle, and status chips panel; (3) Four Rail Profile (BuilderFourProfile): dual 2-point Set Plane + live builder/VCH mode (Move, RotateZ, RotateY), 14-profile library contained inside axis-aligned 4-rail bbox, multi-station placement, and optional closed Sweep 4 mesh loft; (4) Surface Pullback (BuilderSurfacePullback): 1-step/2-step workflow with Insert Only, Cap (recess + matching cap solid), Bevel Edge + Extrude Distance, Drop Depth VCH handle, T-junction healing on CSG Boolean output, and Project fallback.",
+    "evidence": [
+      "docs/plans/2026-12-09-tools-priority-plan.md",
+      "addons/tools/src/lib.rs",
+      "addons/tools/src/profiles.rs",
+      "addons/tools/src/rails.rs",
+      "addons/tools/src/pullback.rs",
+      "addons/tools/src/tests.rs",
+      "addons/tools/addon/om9_addon.toml",
+      "addons/matrix/addon/om9_addon.toml",
+      "addons/matrix/addon/lang/vi.toml",
+      "crates/om9-app/src/dock_layout.rs",
+      "crates/om9-app/src/ui/builder_panel.rs"
+    ],
+    "verification": "om9-addon-geom 102/102 (cargo-20261209-171455-929761-39680.log); om9-addon-tools 21/21 (cargo-20261209-171840-587403-34448.log); om9-addon-matrix --test package 5/5 (cargo-20261209-171931-551479-20812.log); om9-app builder_commands 6/6, builder_panel 10/10, command_catalog 1/1, dock_layout_persistence 10/10, ring_tools 12/12 (cargo-20261209-171943-438156-28680.log); om9-app --no-default-features --test addon_session every_addon_command_has_an_icon_that_calls_it 1/1 (cargo-20261209-172744-324312-30648.log); tools/public_source_audit.py passed (16456 source files, 602 icon bindings, 601 SVGs, 0 errors).",
+    "next_document": "docs/plans/2026-12-09-tools-priority-plan.md",
+    "next_action": "Confirm whether to record Đợt 2 business rules in skills/openmatrix9-feature-port and proceed to Đợt 3 (local Matrix 9 library conversion to OM9 format & collapsing 15 rarely-used Tools commands)."
+  },
+  "tools_dot1_2026_12_09": {
+    "stage": "feature-port-and-ui",
+    "scope": "Completed Đợt 1 (all 4 QUAN TRỌNG*** Tools features) from docs/plans/2026-12-09-tools-priority-plan.md: (1) Metal Weights (BuilderMetalWeights / OM9-TOOLS-006): dedicated floating/dockable panel with 14-alloy comparison table (g, dwt, chỉ/phân, ±g), .3dm NativeBrep + watertight Mesh volume, Metal Only filter; (2) Ring Resizer (BuilderResize): Matrix 9 head/prong-protecting Left/Right angle zone with C1 Hermite transition, VCH dot handles, auto Ring Rail, VNM sizes, real .3dm NativeBrep + Mesh support, keep original; (3) Mesh Repair (BuilderMeshRepair): parallel Z-slab voxel/SDF solid union merger for heavy prong/shank assemblies, Fast/Standard/Fine/Custom resolution presets, Taubin smoothing, simplification, coarse preview vs full apply, timing & edge health report; (4) 3D Printer (Builder3dPrinting): dedicated panel uniting Matrix 9 supports (tapered, cylinder, tree, ring_sprue, oval/rectangle/outline bases, MirrorX/Y) with BelSupport overhang/island analysis, auto-placement, viewport click manual points, and integrated AutoRepair.",
+    "evidence": [
+      "docs/plans/2026-12-09-tools-priority-plan.md",
+      "crates/om9-core/src/metal_weight.rs",
+      "crates/om9-kernel/src/creation.rs",
+      "crates/om9-app/src/session.rs",
+      "crates/om9-app/src/session/metal.rs",
+      "crates/om9-app/src/session/metal_worker.rs",
+      "crates/om9-app/src/session/gem_edits.rs",
+      "crates/om9-app/src/session/addon_session.rs",
+      "crates/om9-app/src/dock_layout.rs",
+      "crates/om9-app/src/tool_panel.rs",
+      "crates/om9-app/src/ui.rs",
+      "crates/om9-app/src/ui/metal_panel.rs",
+      "crates/om9-app/src/ui/tool_host.rs",
+      "crates/om9-app/src/ui/builder_panel.rs",
+      "addons/geom/src/mesh.rs",
+      "addons/geom/src/sdf.rs",
+      "addons/tools/src/lib.rs",
+      "addons/tools/src/resizer.rs",
+      "addons/tools/src/mesh_repair.rs",
+      "addons/tools/src/printing.rs",
+      "addons/tools/src/tests.rs",
+      "addons/tools/addon/om9_addon.toml",
+      "addons/matrix/addon/om9_addon.toml",
+      "addons/matrix/addon/lang/vi.toml",
+      "crates/om9-core/tests/metal_weight.rs",
+      "crates/om9-app/tests/metal_weights.rs",
+      "crates/om9-app/tests/metal_weights_ui.rs"
+    ],
+    "verification": "om9-core --test metal_weight 14/14 (cargo-20261209-140953-044862-35888.log); om9-app --features test-fixtures (dock_layout_persistence 10/10, metal_catalog 3/3, metal_weights 19/19, metal_weights_ui 5/5: cargo-20261209-142203-275173-36268.log); om9-addon-geom 102/102 & om9-addon-tools 16/16 (cargo-20261209-144544-151025-34200.log); om9-addon-matrix --test package 5/5 (cargo-20261209-144857-074093-36552.log); om9-app builder_commands 6/6, command_catalog 1/1, dock_layout_persistence 10/10 (cargo-20261209-144906-313093-19920.log); om9-app --no-default-features --test addon_session every_addon_command_has_an_icon_that_calls_it 1/1 (cargo-20261209-145232-405498-21524.log); tools/public_source_audit.py passed (16453 source files, 602 icon bindings, 601 SVGs, 0 errors).",
+    "next_document": "docs/plans/2026-12-09-tools-priority-plan.md",
+    "next_action": "Confirm whether to record Đợt 1 business rules in skills/openmatrix9-feature-port and proceed to Đợt 2 (Profile Place, Outside Ring Rail, Custom Rail, Four Rail Profile, Surface Pullback) or Đợt 3 (Matrix 9 library conversion & Tools submenu collapse)."
   },
   "builder_menu_2026_12_05": {
     "stage": "feature-port-and-ui",

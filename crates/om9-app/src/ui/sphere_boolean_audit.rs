@@ -1,5 +1,6 @@
 //! Opt-in native-window replay with command markers on the application's clock.
 use super::*;
+mod gem_scale;
 use std::time::{Duration, Instant};
 use crate::display::ViewportDetail;
 
@@ -25,6 +26,7 @@ pub(super) struct SphereBooleanAudit {
     temporary_presented: bool,
     recovery_probe_pending: bool,
     viewport_only: bool,
+    gem_scale: bool,
     proof_requested: bool,
     proof_saved: bool,
     presented_count: usize,
@@ -57,6 +59,7 @@ impl SphereBooleanAudit {
             timeout: Duration::from_secs(std::env::var("OM9_SPHERE_BOOLEAN_AUDIT_TIMEOUT_SECS").ok()
                 .and_then(|s|s.parse::<u64>().ok()).unwrap_or(if pairs>1 {600} else {90}).clamp(30,14400)),
             created: Vec::new(), temporary_ready: false, temporary_presented: false,
+            gem_scale: std::env::var("OM9_GEM_SCALE_AUDIT").as_deref() == Ok("100000"),
             viewport_only: std::env::var_os("OM9_SPHERE_VIEWPORT_AUDIT").is_some(),
             proof_requested: false, proof_saved: false,
             presented_count: 0, last_commit: None,
@@ -311,6 +314,14 @@ impl SphereBooleanAudit {
     }
     pub(super) fn frame(&mut self, app: &mut MatrixApp, ctx: &egui::Context, raw: &mut egui::RawInput) {
         if self.done { return; }
+        if self.gem_scale {
+            if let Err(error) = gem_scale::step(self,app,ctx) {
+                self.record(app,"gem_failed",serde_json::json!({"reason":error.to_string()}));
+                self.done=true;
+                if self.owns_throwaway { ctx.send_viewport_cmd(egui::ViewportCommand::Close); }
+            }
+            return;
+        }
         if self.viewport_only {
             if self.proof_requested && !self.proof_saved {
                 for event in &raw.events {

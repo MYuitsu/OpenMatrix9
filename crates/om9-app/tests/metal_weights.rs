@@ -3,6 +3,9 @@
 //! breakdown and the open-shell refusal that leaves the previous report intact.
 #![cfg(feature = "occt-brep")]
 
+#[path = "common/top11_sources.rs"]
+mod top11_sources;
+
 use om9_app::session::{Controller, InvocationOrigin, metal::{measure_metal_source_volume, measure_metal_source_volume_cancellable_admitted}};
 use om9_core::{
     Error,
@@ -636,4 +639,114 @@ fn background_measurement_refuses_unavailable_reservation_before_starting() {
     assert!(controller.metal_catalog_report().is_none());
     assert_eq!(controller.document(), &before);
     assert_eq!(controller.coordinator().undo_len(), 0);
+}
+
+#[test]
+fn native_3dm_brep_and_closed_mesh_measure_accurately() {
+    use om9_core::geometry::Mesh;
+    let limits = Limits::default();
+    let brep = box_entity("native-source", [10.0, 5.0, 2.0]).brep;
+    let native = om9_kernel::brep::to_3dm(&brep, 1e-6, &limits).expect("native 3dm payload");
+    let mut fixtures = top11_sources::Displays::default();
+    let native_entity = Entity::new("native-3dm-box", fixtures.native(native), None);
+    let native_id = native_entity.id;
+
+    let closed_mesh = Mesh {
+        vertices: vec![
+            [0., 0., 0.], [10., 0., 0.], [10., 10., 0.], [0., 10., 0.],
+            [0., 0., 2.], [10., 0., 2.], [10., 10., 2.], [0., 10., 2.],
+        ],
+        faces: vec![
+            vec![0, 3, 2, 1],
+            vec![4, 5, 6, 7],
+            vec![0, 1, 5, 4],
+            vec![1, 2, 6, 5],
+            vec![2, 3, 7, 6],
+            vec![3, 0, 4, 7],
+        ],
+        normals: vec![],
+        colors: vec![],
+        corner_uvs: vec![],
+    };
+    let mut open_mesh = closed_mesh.clone();
+    open_mesh.faces.pop();
+
+    let mesh_entity = Entity::new("closed-mesh-box", Geometry::Mesh(closed_mesh), None);
+    let mesh_id = mesh_entity.id;
+    let open_entity = Entity::new("open-mesh", Geometry::Mesh(open_mesh), None);
+    let open_id = open_entity.id;
+
+    let mut document = Document::with_template_tolerance("native 3dm metal");
+    document.entities.insert(native_id, native_entity);
+    document.entities.insert(mesh_id, mesh_entity);
+    document.entities.insert(open_id, open_entity);
+    let mut controller = fixtures.controller(document, limits).unwrap();
+
+    controller.select_objects(&[native_id, mesh_id]).unwrap();
+    controller.dispatch("OM9-TOOLS-006", InvocationOrigin::Menu).unwrap();
+    calculate_gold(&mut controller).unwrap();
+    let report = controller.metal_report().unwrap().clone();
+    assert_close(report.volume_mm3, 300.0);
+    assert_close(report.grams, 4.65);
+
+    controller.set_metal_panel_material(None).unwrap();
+    controller.enable_background_metal_weights();
+    controller.submit("Calculate").unwrap();
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
+    loop {
+        if let Some(result) = controller.poll_metal_worker() { result.unwrap(); break; }
+        assert!(std::time::Instant::now() < deadline, "worker timeout");
+        std::thread::sleep(std::time::Duration::from_millis(2));
+    }
+    let catalog = controller.metal_catalog_report().unwrap().clone();
+    let (_, gold) = catalog.estimates.iter().find(|(_, b)| b.entries[0].material_id == DEFAULT_MATERIAL_ID).unwrap();
+    assert_close(gold.total_volume_mm3, 300.0);
+    assert_close(gold.total_grams, 4.65);
+
+    // Open mesh is refused without clobbering the prior valid report.
+    controller.select_objects(&[open_id]).unwrap();
+    controller.submit("Calculate").unwrap();
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
+    loop {
+        if let Some(result) = controller.poll_metal_worker() {
+            assert_eq!(result, Err(Error::Invalid("metal weight requires a closed solid")));
+            break;
+        }
+        assert!(std::time::Instant::now() < deadline, "worker timeout");
+        std::thread::sleep(std::time::Duration::from_millis(2));
+    }
+    assert_eq!(controller.metal_report(), Some(&report));
+    assert!(controller.last_metal_error().is_some());
+}
+
+#[cfg(feature = "test-fixtures")]
+#[test]
+fn select_metal_candidates_skips_gems_and_curves() {
+    use om9_core::{geometry::Curve, model::{Extension, GEM_EXTENSION_SLOT}};
+    let mut controller = Controller::new(Document::with_template_tolerance("metal filter"), Limits::default()).unwrap();
+    controller.submit("Box 10 5 2").unwrap();
+    let metal_id = *controller.document().entities.keys().next().unwrap();
+
+    let mut gem = Entity::new("round gem", Geometry::Point([0., 0., 5.]), None);
+    gem.extensions.insert(GEM_EXTENSION_SLOT.into(), Extension::new(1, r#"{"shape":"round","size_mm":5.0}"#).unwrap());
+    let gem_id = gem.id;
+    let curve = Entity::new("rail", Geometry::Curve(Curve::Line { start: [0.; 3], end: [5., 0., 0.], domain: [0., 5.] }), None);
+    let curve_id = curve.id;
+
+    controller.test_insert_metal_definitions(vec![], vec![gem, curve]).unwrap();
+    controller.select_objects(&[metal_id, gem_id, curve_id]).unwrap();
+    let summary = controller.metal_selection_summary();
+    assert_eq!(summary.total, 3);
+    assert_eq!(summary.breps, 1);
+    assert_eq!(summary.gems, 1);
+    assert_eq!(summary.other, 1);
+
+    let kept = controller.select_metal_candidates().unwrap();
+    assert_eq!(kept, 1);
+    assert_eq!(controller.selected_ordered(), vec![metal_id]);
+
+    controller.clear_selection();
+    let auto_selected = controller.select_metal_candidates().unwrap();
+    assert_eq!(auto_selected, 1);
+    assert_eq!(controller.selected_ordered(), vec![metal_id]);
 }

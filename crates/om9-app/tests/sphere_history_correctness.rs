@@ -16,7 +16,7 @@ fn b0_product_five_mm_sphere_delete_undo_redo_preserves_source_and_identity() {
     let topology = brep.topology().clone();
     let volume = om9_kernel::creation::measure(brep,&limits).unwrap().volume_mm3;
     assert!((volume-4.*std::f64::consts::PI*125./3.).abs()<1e-6);
-    let display_identity = brep.display_identity();
+    let display_identity = c.coordinator().materialize_brep(brep).unwrap().display_identity();
     let undo_count = c.coordinator().undo_len();
     assert_eq!(c.delete_objects(&[id]).unwrap(),1);
     assert!(c.document().entities.is_empty());
@@ -27,7 +27,7 @@ fn b0_product_five_mm_sphere_delete_undo_redo_preserves_source_and_identity() {
     let Geometry::Brep(brep) = &restored.geometry else { panic!("Undo must restore B-rep") };
     assert_eq!(brep.source(),source);
     assert_eq!(brep.topology(),&topology);
-    assert!(brep.display_identity().same(&display_identity),"ordinary Undo currently restores the retained display");
+    assert!(c.coordinator().materialize_brep(brep).unwrap().display_identity().same(&display_identity),"ordinary Undo currently restores the retained display");
     assert!((om9_kernel::creation::measure(brep,&limits).unwrap().volume_mm3-volume).abs()<1e-9);
     c.redo().unwrap();
     assert!(c.document().entities.is_empty());

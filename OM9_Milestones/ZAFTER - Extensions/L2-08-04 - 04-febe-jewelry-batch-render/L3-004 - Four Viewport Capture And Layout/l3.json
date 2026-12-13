@@ -82,5 +82,12 @@
     "execution_status": "SPEC_ONLY; NOT READY TO CODE UNTIL M00 AND TASK L4 AUDIT"
   },
   "children_l4": [],
-  "l4_status": "NOT_PLANNED_YET"
+  "l4_status": "NOT_PLANNED_YET",
+  "runtime_implementation": {
+    "oval_pave_2026_12_13": {
+      "status": "PARTIAL",
+      "scope": "CPU four-view preview uses the workspace camera orientations with independent framing. No editable sheet layout.",
+      "evidence": "docs/validation/2026-12-13-oval-pave-fixes.md"
+    }
+  }
 }

@@ -9,8 +9,8 @@ fn reopen_document_file(doc:&Document,limits:&Limits)->Document {
     let path=std::env::temp_dir().join(format!("om9-isocurve-reopen-{}.om9",uuid::Uuid::new_v4()));
     struct Cleanup(std::path::PathBuf);impl Drop for Cleanup {fn drop(&mut self){let _=std::fs::remove_file(&self.0);}}
     let _cleanup=Cleanup(path.clone());
-    om9_archive::Archive::save(&path,doc,limits,&om9_core::transaction::Cancellation::default()).unwrap();
-    om9_archive::Archive::open(&path,limits).unwrap()
+    paired::save(&path,doc,limits,&om9_core::transaction::Cancellation::default()).unwrap();
+    Controller::from_file(&path,*limits).unwrap().document().clone()
 }
 
 fn finish_face_verification(controller: &mut Controller) -> om9_core::Result<()> {
@@ -35,9 +35,9 @@ fn captured_isocurve_worker_releases_document_and_clips_hole() {
     let source=om9_kernel::measurement::trimmed_surface_to_face_source_admitted(&trim,&limits,|_,_|Ok(())).unwrap();
     let shape=om9_kernel::brep::read_brep(&source,0.1,&limits).unwrap();
     let display=shape.display_liveness();
-    let entity=Entity::new("trimmed face",Geometry::Brep(shape),None);let id=entity.id;
+    let entity=Entity::new("trimmed face",paired::body(shape),None);let id=entity.id;
     let mut document=Document::with_template_tolerance("captured isocurve");document.entities.insert(id,entity);
-    let controller=Controller::new(document,limits).unwrap();
+    let controller=paired::controller(document,limits).unwrap();
     let stamp=controller.document().stamp(id).unwrap();
     let source=controller.coordinator().capture_brep_source(&stamp).unwrap();
     let bounds=om9_kernel::editing::face_isocurve_bounds_from_source(source.source(),None,&limits).unwrap();
@@ -100,9 +100,10 @@ fn default_brep_face_wires_use_source_and_clip_holes() {
         use om9_scene::{camera::{Camera,Viewport},scene::{PickIntent,PickKind,RenderBuffers,Scene}};
         use std::sync::Arc;
         let mut document=Document::new("source wire scene");
-        let entity=Entity::new("box",Geometry::Brep(box_shape.clone()),None);let id=entity.id;
+        let entity=Entity::new("box",paired::body(box_shape.clone()),None);let id=entity.id;
         document.entities.insert(id,entity);
-        let scene=Scene::capture(Arc::new(document),1,&limits).unwrap();
+        let scene=paired::controller(document, limits).unwrap();
+        let scene=scene.scene().unwrap();
         let stamp=scene.document.stamp(id).unwrap();
         let lines:Vec<Vec<_>>=wires.iter().map(|curve| (0..=8).map(|i|
             evaluate_curve(curve,Parameter::Fraction(i as f64/8.),0,Transform::identity(),&limits).unwrap()[0]).collect()).collect();
@@ -192,10 +193,10 @@ fn single_face_brep_isocurve_clips_hole_and_rejects_solid() {
         inners:vec![vec![[0.4,0.4],[0.6,0.4],[0.6,0.6],[0.4,0.6]]],reversed:false};
     let source=om9_kernel::measurement::trimmed_surface_to_face_source_admitted(&trim,&limits,|_,_|Ok(())).unwrap();
     let brep=om9_kernel::brep::read_brep(&source,0.1,&limits).unwrap();
-    let mut face=Entity::new("face",Geometry::Brep(brep),None);face.placement=Transform::translation([3.,-4.,7.]);let id=face.id;
-    let box_entity=Entity::new("box",Geometry::Brep(om9_kernel::brep::box_brep([2.,2.,2.],0.1,&limits).unwrap()),None);let box_id=box_entity.id;
+    let mut face=Entity::new("face",paired::body(brep),None);face.placement=Transform::translation([3.,-4.,7.]);let id=face.id;
+    let box_entity=Entity::new("box",paired::body(om9_kernel::brep::box_brep([2.,2.,2.],0.1,&limits).unwrap()),None);let box_id=box_entity.id;
     let mut doc=Document::new("single face isocurve");doc.entities.insert(id,face);doc.entities.insert(box_id,box_entity);
-    let mut c=Controller::new(reopen_document_file(&doc,&limits),limits).unwrap();
+    let mut c=paired::reopen(&doc, limits).unwrap();
     c.submit("Point").unwrap();c.submit("100,100,100").unwrap();c.undo().unwrap();
     let before=c.document().clone();c.select_objects(&[box_id]).unwrap();assert!(c.submit("ExtractIsocurve").is_err());
     assert_eq!(c.document(),&before);assert_eq!(c.coordinator().redo_len(),1);
@@ -224,14 +225,14 @@ fn native_brep_isocurve_preserves_trim_and_history_after_reopen() {
     let source=om9_kernel::measurement::trimmed_surface_to_face_source_admitted(&trim,&limits,|_,_|Ok(())).unwrap();
     let brep=om9_kernel::brep::read_brep(&source,0.1,&limits).unwrap();
     let native=om9_kernel::brep::to_3dm(&brep,1e-6,&limits).unwrap();
-    let mut malformed=native.clone();malformed.payload=vec![1,2,3,4].into();
-    let invalid=Entity::new("bad native",Geometry::NativeBrep(malformed),None);let invalid_id=invalid.id;
+    let malformed=native.clone();
+    let invalid=Entity::new("bad native",paired::damaged_native(malformed),None);let invalid_id=invalid.id;
     let solid=om9_kernel::brep::box_brep([2.,2.,2.],0.1,&limits).unwrap();
-    let solid=Entity::new("native solid",Geometry::NativeBrep(om9_kernel::brep::to_3dm(&solid,1e-6,&limits).unwrap()),None);let solid_id=solid.id;
-    let mut entity=Entity::new("native face",Geometry::NativeBrep(native),None);
+    let solid=Entity::new("native solid",paired::native(om9_kernel::brep::to_3dm(&solid,1e-6,&limits).unwrap()),None);let solid_id=solid.id;
+    let mut entity=Entity::new("native face",paired::native(native),None);
     entity.placement=Transform::translation([3.,-4.,7.]);let id=entity.id;
     let mut doc=Document::with_template_tolerance("native isocurve");doc.entities.insert(id,entity);doc.entities.insert(invalid_id,invalid);doc.entities.insert(solid_id,solid);
-    let mut c=Controller::new(reopen_document_file(&doc,&limits),limits).unwrap();
+    let mut c=paired::controller(doc.clone(), limits).unwrap();
     c.submit("Point").unwrap();c.submit("100,100,100").unwrap();c.undo().unwrap();c.select_objects(&[id]).unwrap();
     let before=c.document().clone();
     for rejected in [invalid_id,solid_id] {c.select_objects(&[rejected]).unwrap();assert!(c.submit("ExtractIsocurve").is_err());
@@ -275,9 +276,9 @@ fn native_multiface_cannot_select_original_brep_face_after_reopen() {
     let brep=om9_kernel::brep::box_brep([4.,6.,8.],0.1,&limits).unwrap();
     let original_face=brep.topology().faces[0];
     let native=om9_kernel::brep::to_3dm(&brep,1e-6,&limits).unwrap();
-    let entity=Entity::new("native box",Geometry::NativeBrep(native),None);let id=entity.id;
+    let entity=Entity::new("native box",paired::native(native),None);let id=entity.id;
     let mut doc=Document::with_template_tolerance("native multiface isocurve");doc.entities.insert(id,entity);
-    let mut c=Controller::new(reopen_document_file(&doc,&limits),limits).unwrap();
+    let mut c=paired::reopen(&doc, limits).unwrap();
     c.submit("Point").unwrap();c.submit("100,100,100").unwrap();c.undo().unwrap();
     let before=c.document().clone();let redo=c.coordinator().redo_len();
     assert!(c.select_subobject(id,Subelement::BrepFace(original_face)).is_err());
@@ -332,10 +333,10 @@ fn native_multiface_viewport_pick_extracts_correct_face_and_history() {
     let limits=Limits::default();
     let shape=om9_kernel::brep::box_brep([4.,6.,8.],0.1,&limits).unwrap();
     let native=om9_kernel::brep::to_3dm(&shape,1e-6,&limits).unwrap();
-    let mut entity=Entity::new("native box",Geometry::NativeBrep(native),None);
+    let mut entity=Entity::new("native box",paired::native(native),None);
     entity.placement=Transform::translation([7.,-3.,2.]);let id=entity.id;
     let mut doc=Document::with_template_tolerance("native face");doc.entities.insert(id,entity);
-    let mut c=Controller::new(reopen_document_file(&doc,&limits),limits).unwrap();
+    let mut c=paired::reopen(&doc, limits).unwrap();
     c.submit("Point").unwrap();c.submit("100,100,100").unwrap();c.undo().unwrap();let before=c.document().clone();
     let viewport=Viewport {origin:[0.,0.],size:[400.,400.]};
     for (index,(eye,target,axis,expected)) in [([9.,0.,30.],[9.,0.,6.],2,10.),([30.,0.,6.],[9.,0.,6.],0,11.)].into_iter().enumerate() {
@@ -398,10 +399,10 @@ fn native_cylinder_viewport_face_extracts_source_curve_at_two_profiles() {
     for (deflection,perspective) in [(0.1,false),(0.02,true)] {
         let shape=om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Cylinder {radius_mm:2.,height_mm:5.},deflection,&limits).unwrap();
         let native=om9_kernel::brep::to_3dm(&shape,1e-6,&limits).unwrap();
-        let mut entity=Entity::new("native cylinder",Geometry::NativeBrep(native),None);
+        let mut entity=Entity::new("native cylinder",paired::native(native),None);
         entity.placement=Transform([[1.5,0.25,0.,7.],[0.,1.,0.,-3.],[0.,0.,1.,2.],[0.,0.,0.,1.]]);let placement=entity.placement;let id=entity.id;
         let mut doc=Document::with_template_tolerance("native cylinder face");doc.entities.insert(id,entity);
-        let mut c=Controller::new(reopen_document_file(&doc,&limits),limits).unwrap();let before=c.document().clone();c.select_objects(&[id]).unwrap();
+        let mut c=paired::reopen(&doc, limits).unwrap();let before=c.document().clone();c.select_objects(&[id]).unwrap();
         let target=placement.point([0.,0.37,2.5]).unwrap();let eye=[target[0]+20.,target[1],target[2]];
         let camera=if perspective {Camera::perspective(eye,target,[0.,0.,1.],0.7).unwrap()} else {Camera::orthographic(eye,target,[0.,0.,1.],10.).unwrap()};
         let hit=c.scene().unwrap().pick_kind([200.,200.],&camera,viewport,5.,PickIntent::Select,PickKind::Face).unwrap().unwrap();
@@ -431,9 +432,9 @@ fn native_sphere_selected_face_timing_probe() {
     let shape=om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Sphere {radius_mm:3.},0.001,&limits).unwrap();
     let triangles=shape.display().triangles.len();
     let native=om9_kernel::brep::to_3dm(&shape,1e-6,&limits).unwrap();
-    let entity=Entity::new("native sphere",Geometry::NativeBrep(native),None);let id=entity.id;
+    let entity=Entity::new("native sphere",paired::native(native),None);let id=entity.id;
     let mut doc=Document::with_template_tolerance("native sphere timing");doc.entities.insert(id,entity);
-    let mut c=Controller::new(reopen_document_file(&doc,&limits),limits).unwrap();let before=c.document().clone();c.select_objects(&[id]).unwrap();
+    let mut c=paired::reopen(&doc, limits).unwrap();let before=c.document().clone();c.select_objects(&[id]).unwrap();
     let viewport=Viewport {origin:[0.,0.],size:[400.,400.]};let camera=Camera::orthographic([20.,0.4,0.],[0.,0.4,0.],[0.,0.,1.],10.).unwrap();
     let hit=c.scene().unwrap().pick_kind([200.,200.],&camera,viewport,5.,PickIntent::Select,PickKind::Face).unwrap().unwrap();
     let select=std::time::Instant::now();c.toggle_native_isocurve_face_hit(&hit,&camera,viewport,[200.,200.],5.).unwrap();let select_ms=select.elapsed().as_secs_f64()*1000.;
@@ -454,9 +455,9 @@ fn picked_brep_sphere_source_ray_timing_probe() {
     let limits=Limits::default();
     let shape=om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Sphere {radius_mm:3.},0.001,&limits).unwrap();
     let triangles=shape.display().triangles.len();
-    let entity=Entity::new("sphere",Geometry::Brep(shape),None);let id=entity.id;
+    let entity=Entity::new("sphere",paired::body(shape),None);let id=entity.id;
     let mut doc=Document::with_template_tolerance("picked B-rep timing");doc.entities.insert(id,entity);
-    let mut c=Controller::new(reopen_document_file(&doc,&limits),limits).unwrap();let before=c.document().clone();c.select_objects(&[id]).unwrap();
+    let mut c=paired::reopen(&doc, limits).unwrap();let before=c.document().clone();c.select_objects(&[id]).unwrap();
     let viewport=Viewport {origin:[0.,0.],size:[400.,400.]};let camera=Camera::orthographic([20.,0.4,0.],[0.,0.4,0.],[0.,0.,1.],10.).unwrap();
     let hit=c.scene().unwrap().pick_kind([200.,200.],&camera,viewport,5.,PickIntent::Select,PickKind::Face).unwrap().unwrap();
     let start=std::time::Instant::now();c.toggle_native_isocurve_face_hit(&hit,&camera,viewport,[200.,200.],5.).unwrap();let pick=start.elapsed();
@@ -483,9 +484,9 @@ fn native_viewport_face_pick_through_source_hole_is_refused() {
     let mut native=om9_kernel::brep::to_3dm(&shape,1e-6,&limits).unwrap();
     native.display=std::sync::Arc::new(Mesh {vertices:vec![[1.,1.,0.],[9.,1.,0.],[1.,9.,0.]],
         faces:vec![vec![0,1,2]],normals:vec![],colors:vec![],corner_uvs:vec![]});
-    let entity=Entity::new("bad display",Geometry::NativeBrep(native),None);let id=entity.id;
+    let entity=Entity::new("bad display",paired::native(native),None);let id=entity.id;
     let mut doc=Document::with_template_tolerance("native hole pick");doc.entities.insert(id,entity);
-    let mut c=Controller::new(reopen_document_file(&doc,&limits),limits).unwrap();
+    let mut c=paired::reopen(&doc, limits).unwrap();
     c.submit("Point").unwrap();c.submit("100,100,100").unwrap();c.undo().unwrap();let before=c.document().clone();
     c.select_objects(&[id]).unwrap();let camera=Camera::orthographic([5.,2.,10.],[5.,2.,0.],[0.,1.,0.],10.).unwrap();
     let viewport=Viewport {origin:[0.,0.],size:[400.,400.]};
@@ -502,7 +503,7 @@ fn native_multiface_source_ray_inspects_exact_face_without_display_indices() {
     let limits=Limits::default();
     let box_shape=om9_kernel::brep::box_brep([4.,6.,8.],0.1,&limits).unwrap();
     let native=om9_kernel::brep::to_3dm(&box_shape,1e-6,&limits).unwrap();
-    let entity=Entity::new("native box",Geometry::NativeBrep(native),None);let id=entity.id;
+    let entity=Entity::new("native box",paired::native(native),None);let id=entity.id;
     let mut document=Document::with_template_tolerance("native source ray");document.entities.insert(id,entity);
     let document=reopen_document_file(&document,&limits);
     let Geometry::NativeBrep(native)=&document.entities[&id].geometry else {panic!("native box")};
@@ -600,9 +601,9 @@ fn selected_drilled_face_worker_recovers_exact_remesh_and_extracts_isocurve() {
     assert!(editing::verify_face_display(&body,body.display(),triangle[3] as usize,witness,1e-6,&limits).is_err(),
         "fixture must require the worker's source-remesh proof");
     let face=body.topology().faces[triangle[3] as usize];
-    let entity=Entity::new("drilled block",Geometry::Brep(body),None);let id=entity.id;
+    let entity=Entity::new("drilled block",paired::body(body),None);let id=entity.id;
     let mut document=Document::with_template_tolerance("selected drilled face");document.entities.insert(id,entity);
-    let mut c=Controller::new(reopen_document_file(&document,&limits),limits).unwrap();
+    let mut c=paired::reopen(&document, limits).unwrap();
     for menu in [false,true] {
     c.select_objects(&[id]).unwrap();c.select_subobject(id,Subelement::BrepFace(face)).unwrap();
     let before=c.document().clone();
@@ -644,9 +645,9 @@ fn picked_circular_hole_brep_isocurve_uses_the_selected_source_face() {
     let block=creation::extrude(&profile,[0.,0.,10.],true,0.2,&limits).unwrap();
     let cutter=creation::primitive(Primitive::Cylinder {radius_mm:2.,height_mm:10.},0.2,&limits).unwrap();
     let BooleanOutcome::Body(body)=editing::boolean(&block,&cutter,BooleanOp::Difference,0.2,&limits).unwrap() else {panic!("cut")};
-    let entity=Entity::new("drilled block",Geometry::Brep(body),None);let id=entity.id;
+    let entity=Entity::new("drilled block",paired::body(body),None);let id=entity.id;
     let mut doc=Document::with_template_tolerance("picked circular hole");doc.entities.insert(id,entity);
-    let mut c=Controller::new(reopen_document_file(&doc,&limits),limits).unwrap();
+    let mut c=paired::reopen(&doc, limits).unwrap();
     let before=c.document().clone();
     let camera=Camera::orthographic([3.,1.,30.],[3.,1.,10.],[0.,1.,0.],14.).unwrap();
     let viewport=Viewport {origin:[0.,0.],size:[400.,400.]};
@@ -667,7 +668,7 @@ fn picked_circular_hole_brep_isocurve_uses_the_selected_source_face() {
     values.sort_by(f64::total_cmp);
     for (got,expected) in values.into_iter().zip([-5.,-2.,2.,5.]) {assert!((got-expected).abs()<1e-6,"{got} != {expected}");}
     let after=c.document().clone();c.undo().unwrap();assert_eq!(c.document(),&before);c.redo().unwrap();assert_eq!(c.document(),&after);
-    let mut stale=Controller::new(reopen_document_file(&doc,&limits),limits).unwrap();
+    let mut stale=paired::reopen(&doc, limits).unwrap();
     stale.submit("Point").unwrap();stale.submit("100,100,100").unwrap();stale.undo().unwrap();let unchanged=stale.document().clone();
     let hit=stale.scene().unwrap().pick_kind([200.,200.],&camera,viewport,2.,PickIntent::Select,PickKind::Face).unwrap().unwrap();
     stale.toggle_native_isocurve_face_hit(&hit,&camera,viewport,[200.,200.],2.).unwrap();
@@ -704,9 +705,9 @@ fn malformed_brep_display_through_trim_hole_is_refused() {
     display.points.extend([[1.,1.,0.],[9.,1.,0.],[1.,9.,0.]]);
     display.triangles=vec![[first,first+1,first+2,0]];
     let face=display.topology.faces[0];
-    let entity=Entity::new("invalid display",Geometry::Brep(om9_core::brep::Brep::from_native(source,display,&limits).unwrap()),None);let id=entity.id;
+    let entity=Entity::new("invalid display",paired::body(om9_core::brep::Brep::from_native(source,display,&limits).unwrap()),None);let id=entity.id;
     let mut doc=Document::with_template_tolerance("hole pick");doc.entities.insert(id,entity);
-    let mut c=Controller::new(reopen_document_file(&doc,&limits),limits).unwrap();
+    let mut c=paired::reopen(&doc, limits).unwrap();
     c.submit("Point").unwrap();c.submit("100,100,100").unwrap();c.undo().unwrap();let before=c.document().clone();
     let camera=Camera::orthographic([5.,2.,10.],[5.,2.,0.],[0.,1.,0.],10.).unwrap();
     let viewport=Viewport {origin:[0.,0.],size:[400.,400.]};
@@ -732,9 +733,9 @@ fn small_trim_hole_crossed_by_display_triangle_is_refused() {
     let mut display=brep.display().clone();let first=display.points.len() as u32;
     display.points.extend([[1.,1.,0.],[9.,1.,0.],[1.,9.,0.]]);display.triangles=vec![[first,first+1,first+2,0]];
     let face=display.topology.faces[0];
-    let entity=Entity::new("invalid small hole display",Geometry::Brep(om9_core::brep::Brep::from_native(source,display,&limits).unwrap()),None);let id=entity.id;
+    let entity=Entity::new("invalid small hole display",paired::body(om9_core::brep::Brep::from_native(source,display,&limits).unwrap()),None);let id=entity.id;
     let mut doc=Document::with_template_tolerance("small hole pick");doc.entities.insert(id,entity);
-    let mut c=Controller::new(reopen_document_file(&doc,&limits),limits).unwrap();
+    let mut c=paired::reopen(&doc, limits).unwrap();
     c.submit("Point").unwrap();c.submit("100,100,100").unwrap();c.undo().unwrap();let before=c.document().clone();
     let camera=Camera::orthographic([5.,2.,10.],[5.,2.,0.],[0.,1.,0.],10.).unwrap();
     let viewport=Viewport {origin:[0.,0.],size:[400.,400.]};
@@ -744,7 +745,7 @@ fn small_trim_hole_crossed_by_display_triangle_is_refused() {
     c.submit("ExtractIsocurve").unwrap();
     assert!(finish_face_verification(&mut c).is_err(),"triangle crossing the small hole was accepted");
     assert_eq!(c.document(),&before);assert_eq!(c.coordinator().redo_len(),1);
-    let mut c=Controller::new(reopen_document_file(&doc,&limits),limits).unwrap();
+    let mut c=paired::reopen(&doc, limits).unwrap();
     c.submit("Point").unwrap();c.submit("100,100,100").unwrap();c.undo().unwrap();let before=c.document().clone();
     let hit=c.scene().unwrap().pick_kind([200.,200.],&camera,viewport,2.,PickIntent::Select,PickKind::Face).unwrap().unwrap();
     c.toggle_native_isocurve_face_hit(&hit,&camera,viewport,[200.,200.],2.).unwrap();
@@ -763,9 +764,9 @@ fn small_trim_hole_with_valid_display_remains_usable() {
     let source=om9_kernel::measurement::trimmed_surface_to_face_source_admitted(&trim,&limits,|_,_|Ok(())).unwrap();
     let brep=om9_kernel::brep::read_brep(&source,0.01,&limits).unwrap();
     let face=brep.topology().faces[0];
-    let entity=Entity::new("valid small hole",Geometry::Brep(brep),None);let id=entity.id;
+    let entity=Entity::new("valid small hole",paired::body(brep),None);let id=entity.id;
     let mut doc=Document::with_template_tolerance("valid small hole");doc.entities.insert(id,entity);
-    let mut c=Controller::new(reopen_document_file(&doc,&limits),limits).unwrap();let before=c.document().clone();
+    let mut c=paired::reopen(&doc, limits).unwrap();let before=c.document().clone();
     c.select_subobject(id,Subelement::BrepFace(face)).unwrap();c.submit("ExtractIsocurve").unwrap();finish_face_verification(&mut c).unwrap();
     c.submit("U=0.5").unwrap();c.submit("").unwrap();
     assert!(c.document().entities.values().any(|e|e.label=="ExtractIsocurve"));
@@ -831,9 +832,9 @@ fn selected_planar_brep_with_hole_uses_valid_source_display() {
         inners:vec![vec![[0.4,0.4],[0.6,0.4],[0.6,0.6],[0.4,0.6]]],reversed:false};
     let source=om9_kernel::measurement::trimmed_surface_to_face_source_admitted(&trim,&limits,|_,_|Ok(())).unwrap();
     let brep=om9_kernel::brep::read_brep(&source,0.1,&limits).unwrap();let face=brep.topology().faces[0];
-    let entity=Entity::new("trimmed face",Geometry::Brep(brep),None);let id=entity.id;
+    let entity=Entity::new("trimmed face",paired::body(brep),None);let id=entity.id;
     let mut doc=Document::with_template_tolerance("valid hole");doc.entities.insert(id,entity);
-    let mut c=Controller::new(reopen_document_file(&doc,&limits),limits).unwrap();let before=c.document().clone();
+    let mut c=paired::reopen(&doc, limits).unwrap();let before=c.document().clone();
     c.select_subobject(id,Subelement::BrepFace(face)).unwrap();c.submit("ExtractIsocurve").unwrap();finish_face_verification(&mut c).unwrap();
     c.submit("U=0.5").unwrap();c.submit("").unwrap();
     assert_eq!(c.document().entities.values().filter(|entity|entity.label=="ExtractIsocurve").count(),2);
@@ -872,9 +873,9 @@ fn native_brep_cylinder_isocurves_preserve_source_and_placement() {
     let source=om9_kernel::measurement::trimmed_surface_to_face_source_admitted(&trim,&limits,|_,_|Ok(())).unwrap();
     let brep=om9_kernel::brep::read_brep(&source,0.1,&limits).unwrap();
     let native=om9_kernel::brep::to_3dm(&brep,1e-6,&limits).unwrap();
-    let mut entity=Entity::new("native cylinder",Geometry::NativeBrep(native),None);entity.placement=Transform::translation([7.,-3.,2.]);let id=entity.id;
+    let mut entity=Entity::new("native cylinder",paired::native(native),None);entity.placement=Transform::translation([7.,-3.,2.]);let id=entity.id;
     let mut doc=Document::with_template_tolerance("native cylinder isocurve");doc.entities.insert(id,entity);
-    let mut c=Controller::new(reopen_document_file(&doc,&limits),limits).unwrap();
+    let mut c=paired::reopen(&doc, limits).unwrap();
     c.submit("Point").unwrap();c.submit("100,100,100").unwrap();c.undo().unwrap();let before=c.document().clone();
     let placed=|uv:[f64;2]| {let p=om9_core::surface_kernel::evaluate(&surface,uv[0],uv[1],&limits).unwrap();[p[0]+7.,p[1]-3.,p[2]+2.]};
     for (option,uvs) in [("U=0.5",[[0.1,0.5],[0.15,0.5],[0.2,0.5],[0.3,0.5]]),
@@ -911,9 +912,9 @@ fn selected_box_face_isocurve_follows_selected_source_face() {
     for item in &mut display.triangles {if item[3]==0 {item[3]=other as u32;} else if item[3] as usize==other {item[3]=0;}}
     let brep=om9_core::brep::Brep::from_native(brep.source().to_owned(),display,&limits).unwrap();
     let keys=brep.topology().faces.clone();let display=brep.display().clone();
-    let entity=Entity::new("box",Geometry::Brep(brep),None);let id=entity.id;
+    let entity=Entity::new("box",paired::body(brep),None);let id=entity.id;
     let mut doc=Document::with_template_tolerance("box isocurve");doc.entities.insert(id,entity);
-    let mut c=Controller::new(reopen_document_file(&doc,&limits),limits).unwrap();
+    let mut c=paired::reopen(&doc, limits).unwrap();
     c.submit("Point").unwrap();c.submit("100,100,100").unwrap();c.undo().unwrap();let before=c.document().clone();
     for face in [0usize,1] {
         if face==0 {c.select_objects(&[id]).unwrap();} else {c.select_objects(&[]).unwrap();}
@@ -963,9 +964,9 @@ fn selected_brep_isocurve_refuses_mixed_face_display() {
     let target=display.triangles.iter().find(|t|t[3]!=0).unwrap()[3];let key=display.faces[target as usize];
     let mut misplaced=display.triangles.remove(source_index);misplaced[3]=target;display.triangles.push(misplaced);
     let shape=om9_core::brep::Brep::from_native(shape.source().to_owned(),display,&limits).unwrap();
-    let entity=Entity::new("box",Geometry::Brep(shape),None);let id=entity.id;
+    let entity=Entity::new("box",paired::body(shape),None);let id=entity.id;
     let mut doc=Document::with_template_tolerance("mixed face isocurve");doc.entities.insert(id,entity);
-    let mut c=Controller::new(reopen_document_file(&doc,&limits),limits).unwrap();
+    let mut c=paired::reopen(&doc, limits).unwrap();
     c.submit("Point").unwrap();c.submit("100,100,100").unwrap();c.undo().unwrap();c.select_objects(&[id]).unwrap();
     c.select_subobject(id,Subelement::BrepFace(key)).unwrap();let before=c.document().clone();
     c.submit("ExtractIsocurve").unwrap();assert!(finish_face_verification(&mut c).is_err());assert_eq!(c.document(),&before);assert_eq!(c.coordinator().redo_len(),1);
@@ -988,9 +989,9 @@ fn selected_reordered_cylinder_face_isocurves_keep_affine_placement() {
     let shape=om9_core::brep::Brep::from_native(body.source().to_owned(),display,&limits).unwrap();let face_key=shape.topology().faces[other];
     let placement=Transform([[2.,0.3,0.,3.],[0.,1.5,0.,-4.],[0.,0.,1.2,7.],[0.,0.,0.,1.]]);
     let inverse=om9_core::top11::inverse_affine(placement).unwrap();
-    let mut entity=Entity::new("cylinder",Geometry::Brep(shape),None);entity.placement=placement;let id=entity.id;
+    let mut entity=Entity::new("cylinder",paired::body(shape),None);entity.placement=placement;let id=entity.id;
     let mut doc=Document::with_template_tolerance("selected cylinder isocurve");doc.entities.insert(id,entity);
-    let mut c=Controller::new(reopen_document_file(&doc,&limits),limits).unwrap();
+    let mut c=paired::reopen(&doc, limits).unwrap();
     c.submit("Point").unwrap();c.submit("100,100,100").unwrap();c.undo().unwrap();let before=c.document().clone();
     for (option,circle,menu) in [("U=2.5",true,false),("V=0.5",false,true)] {
         c.select_objects(&[id]).unwrap();c.select_subobject(id,Subelement::BrepFace(face_key)).unwrap();
@@ -1017,9 +1018,9 @@ fn selected_sphere_face_isocurve_matches_equator_and_reports_timing() {
     let limits=Limits::default();let shape=om9_kernel::creation::primitive(
         om9_kernel::creation::Primitive::Sphere {radius_mm:3.},0.001,&limits).unwrap();
     let triangles=shape.display().triangles.len();let key=shape.topology().faces[0];
-    let entity=Entity::new("sphere",Geometry::Brep(shape),None);let id=entity.id;
+    let entity=Entity::new("sphere",paired::body(shape),None);let id=entity.id;
     let mut doc=Document::with_template_tolerance("sphere isocurve timing");doc.entities.insert(id,entity);
-    let mut c=Controller::new(reopen_document_file(&doc,&limits),limits).unwrap();c.select_objects(&[id]).unwrap();
+    let mut c=paired::reopen(&doc, limits).unwrap();c.select_objects(&[id]).unwrap();
     c.select_subobject(id,Subelement::BrepFace(key)).unwrap();let before=c.document().clone();
     let start=std::time::Instant::now();c.submit("ExtractIsocurve").unwrap();let start_ms=start.elapsed().as_secs_f64()*1000.;
     assert!(c.isocurve_face_verification_pending());assert!(matches!(c.submit("U=0.5"),Err(om9_core::Error::Busy)));
@@ -1043,11 +1044,12 @@ fn selected_face_isocurve_worker_handles_cancel_stale_and_pressure() {
     let limits=Limits::default();let shape=om9_kernel::creation::primitive(
         om9_kernel::creation::Primitive::Sphere {radius_mm:3.},0.01,&limits).unwrap();
     assert!(shape.display().triangles.len()>512);let key=shape.topology().faces[0];
-    let entity=Entity::new("sphere",Geometry::Brep(shape),None);let id=entity.id;
+    let entity=Entity::new("sphere",paired::body(shape),None);let id=entity.id;
     let mut doc=Document::with_template_tolerance("isocurve worker");doc.entities.insert(id,entity);
-    let doc=reopen_document_file(&doc,&limits);
+    let reopened = paired::reopen(&doc, limits).unwrap();
+    assert_eq!(reopened.document().entities, doc.entities);
     for mode in ["cancel","stale","pressure","subselection only"] {
-        let mut c=Controller::new(doc.clone(),limits).unwrap();c.submit("Point").unwrap();c.submit("100,100,100").unwrap();c.undo().unwrap();
+        let mut c=paired::reopen(&doc,limits).unwrap();c.submit("Point").unwrap();c.submit("100,100,100").unwrap();c.undo().unwrap();
         if mode!="subselection only" {c.select_objects(&[id]).unwrap();}
         c.select_subobject(id,Subelement::BrepFace(key)).unwrap();let before=c.document().clone();
         c.submit("ExtractIsocurve").unwrap();assert!(c.isocurve_face_verification_pending());assert!(c.is_running());
@@ -1086,10 +1088,10 @@ fn brep_isocurve_clips_concave_face_and_two_holes() {
                     vec![[0.4,0.4],[0.5,0.4],[0.5,0.6],[0.4,0.6]]],reversed:false};
     let source=om9_kernel::measurement::trimmed_surface_to_face_source_admitted(&trim,&limits,|_,_|Ok(())).unwrap();
     let brep=om9_kernel::brep::read_brep(&source,0.1,&limits).unwrap();
-    let mut face=Entity::new("face",Geometry::Brep(brep),None);
+    let mut face=Entity::new("face",paired::body(brep),None);
     face.placement=om9_core::geometry::Transform::translation([3.,-4.,7.]);let id=face.id;
     let mut doc=Document::new("concave face with holes");doc.entities.insert(id,face);
-    let mut c=Controller::new(reopen_document_file(&doc,&limits),limits).unwrap();
+    let mut c=paired::reopen(&doc, limits).unwrap();
     c.submit("Point").unwrap();c.submit("100,100,100").unwrap();c.undo().unwrap();c.select_objects(&[id]).unwrap();
     let before=c.document().clone();c.submit("ExtractIsocurve").unwrap();c.submit("U=-0.01").unwrap();assert!(c.submit("").is_err());
     assert_eq!(c.document(),&before);assert_eq!(c.coordinator().redo_len(),1);assert!(!c.isocurve_option_tokens().is_empty());
@@ -1869,3 +1871,6 @@ fn isocurve_retry_refuses_source_moved_after_failure() {
     assert_eq!(c.coordinator().snapshot(),before); assert!(!c.isocurve_option_tokens().is_empty());
     c.submit("Cancel").unwrap();
 }
+
+#[path = "common/paired.rs"]
+mod paired;

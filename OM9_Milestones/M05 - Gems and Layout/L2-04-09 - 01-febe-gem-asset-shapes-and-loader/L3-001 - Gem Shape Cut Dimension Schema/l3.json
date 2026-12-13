@@ -143,6 +143,10 @@
     "OM9-L4-09-001-02"
   ],
   "runtime_implementation": {
+    "loader_facet_checks_2026_12_13": {
+      "scope": "Bullet ogive and Simple Emerald tier separation.",
+      "evidence": "docs/validation/2026-12-13-gem-facets.md"
+    },
     "dust_marquire_2026_11_23": {
       "status": "SCOPED_AUTOMATED_RUNTIME_VERIFIED",
       "date": "2026-11-23",

@@ -31,6 +31,7 @@ const ENTRY: usize = 72;
 const HEADER: usize = 16;
 
 struct Fixture {
+    pair: Brep,
     document: Document,
     root: LayerId,
     detail: LayerId,
@@ -141,6 +142,12 @@ fn box_brep() -> Brep {
     .expect("portable B-Rep snapshot")
 }
 
+fn archived_volume(bytes: &[u8], source: &om9_core::brep::CanonicalBrep) -> f64 {
+    let (_, displays) = Archive::decode_v4_migration_candidate(bytes, &Limits::default(), |_| Ok(())).unwrap();
+    let (_, representation) = displays.occt.iter().find(|(body, _)| body == source).expect("missing archived display");
+    display_volume(representation.display())
+}
+
 /// Volume of the closed display triangle soup by the divergence theorem, so the
 /// 6000 mm3 oracle does not depend on the OCCT adapter.
 fn display_volume(display: &BrepDisplay) -> f64 {
@@ -167,7 +174,8 @@ fn fixture() -> Fixture {
     document.layer_order = vec![root_id, detail_id];
     document.current_layer = Some(detail_id);
 
-    let box_entity = Entity::new("Box 10x20x30", Geometry::Brep(box_brep()), Some(detail.id));
+    let pair = box_brep();
+    let box_entity = Entity::new("Box 10x20x30", Geometry::Brep(pair.clone().into_canonical_and_representation().0), Some(detail.id));
     let box_id = box_entity.id;
     document.entities.insert(box_id, box_entity);
 
@@ -233,6 +241,7 @@ fn fixture() -> Fixture {
     document.validate(&Limits::default()).unwrap();
     Fixture {
         document,
+        pair,
         root: root_id,
         detail: detail_id,
         box_id,
@@ -244,6 +253,28 @@ fn fixture() -> Fixture {
         resource_id,
         recipe_id,
     }
+}
+
+// The normal v5 writer accepts self-contained geometry. Exercise that
+// writer separately from the v4 migration reader, which owns legacy pairs.
+fn portable_fixture() -> Fixture {
+    let mut f = fixture();
+    let d = f.pair.display();
+    f.document.entities.get_mut(&f.box_id).unwrap().geometry = Geometry::Mesh(om9_core::geometry::Mesh {
+        vertices: d.points.clone(), faces: d.triangles.iter().map(|t| t[..3].to_vec()).collect(),
+        normals: vec![], colors: vec![], corner_uvs: vec![],
+    });
+    f
+}
+
+fn legacy_input(f: &Fixture) -> Vec<u8> {
+    let mut metadata_owner = f.document.clone();
+    metadata_owner.entities.get_mut(&f.box_id).unwrap().geometry = Geometry::Point([0.; 3]);
+    let mut envelope = Archive::encode(&metadata_owner, &Limits::default()).unwrap();
+    let mut data: Value = serde_json::from_slice(&metadata_of(&envelope)).unwrap();
+    data["entities"][f.box_id.to_string()]["geometry"] = json!({"Brep": &f.pair});
+    envelope[8..12].copy_from_slice(&VERSION.to_le_bytes());
+    repack(&envelope, &serde_json::to_vec(&data).unwrap())
 }
 
 fn metadata_of(bytes: &[u8]) -> Vec<u8> {
@@ -279,7 +310,7 @@ fn repack(original: &[u8], metadata: &[u8]) -> Vec<u8> {
     let table = HEADER + count * ENTRY;
     let mut out = vec![0u8; table];
     out[..8].copy_from_slice(MAGIC);
-    out[8..12].copy_from_slice(&VERSION.to_le_bytes());
+    out[8..12].copy_from_slice(&original[8..12]);
     out[12..16].copy_from_slice(&(count as u32).to_le_bytes());
     out[16..20].copy_from_slice(&1u32.to_le_bytes());
     out[40..48].copy_from_slice(&(table as u64).to_le_bytes());
@@ -301,6 +332,12 @@ fn repack(original: &[u8], metadata: &[u8]) -> Vec<u8> {
     out
 }
 
+fn edit_legacy(bytes: &[u8], edit: impl FnOnce(&mut Value)) -> Vec<u8> {
+    let mut value: Value = serde_json::from_slice(&metadata_of(bytes)).unwrap();
+    edit(&mut value);
+    repack(bytes, &serde_json::to_vec(&value).unwrap())
+}
+
 fn edited(document: &Document, edit: impl FnOnce(&mut Value)) -> Vec<u8> {
     let bytes = Archive::encode(document, &Limits::default()).unwrap();
     let mut value: Value = serde_json::from_slice(&metadata_of(&bytes)).unwrap();
@@ -319,27 +356,35 @@ fn existing_v4_brep_keeps_source_and_topology_after_roundtrip() {
     let bytes = include_bytes!("../../../implementation/evidence/M03/solid-ui-followup-2026-10-23/review-fixtures/Boolean2-D-after.om9");
     let original_metadata: Value = serde_json::from_slice(&metadata_of(bytes)).unwrap();
     let limits = Limits::default();
-    let document = Archive::decode(bytes, &limits).unwrap();
+    assert!(matches!(Archive::decode(bytes, &limits), Err(Error::Unsupported(_))));
+    let (document, displays) = Archive::decode_v4_migration_candidate(bytes, &limits, |_| Ok(())).unwrap();
     let mut checked = 0;
     for (id, entity) in &document.entities {
         let Geometry::Brep(brep) = &entity.geometry else { continue };
         let original = &original_metadata["entities"][id.to_string()]["geometry"]["Brep"];
         assert_eq!(Some(brep.source()), original["source"].as_str());
-        assert_eq!(serde_json::to_value(&brep.display().faces).unwrap(), original["display"]["faces"]);
-        assert_eq!(serde_json::to_value(&brep.display().edges).unwrap(), original["display"]["edges"]);
-        assert_eq!(serde_json::to_value(&brep.display().vertex_ids).unwrap(), original["display"]["vertex_ids"]);
-        assert_eq!(serde_json::to_value(&brep.display().face_edges).unwrap(), original["display"]["face_edges"]);
+        assert_eq!(serde_json::to_value(&brep.topology().faces).unwrap(), original["display"]["faces"]);
+        assert_eq!(serde_json::to_value(&brep.topology().edges).unwrap(), original["display"]["edges"]);
+        assert_eq!(serde_json::to_value(&brep.topology().vertex_ids).unwrap(), original["display"]["vertex_ids"]);
+        assert_eq!(serde_json::to_value(&brep.topology().face_edges).unwrap(), original["display"]["face_edges"]);
         checked += 1;
     }
     assert!(checked > 0, "fixture must contain a B-rep");
-    let rewritten = Archive::encode(&document, &limits).unwrap();
-    assert_eq!(Archive::decode(&rewritten, &limits).unwrap(), document);
+    assert_eq!(displays.occt.len(), checked);
+    assert!(matches!(Archive::encode(&document, &limits), Err(Error::Unsupported(_))));
+    for (source, representation) in displays.occt {
+        let pair = Brep::from_canonical_and_representation(&source, &representation, &limits).unwrap();
+        let rewritten = serde_json::to_vec(&pair).unwrap();
+        let restored: Brep = serde_json::from_slice(&rewritten).unwrap();
+        restored.validate(&limits).unwrap();
+        assert_eq!(restored, pair);
+    }
 }
 
 #[test]
 fn container_states_schema_document_id_layers_and_brep_payload() {
     let fixture = fixture();
-    let bytes = Archive::encode(&fixture.document, &Limits::default()).unwrap();
+    let bytes = legacy_input(&fixture);
     assert_eq!(&bytes[..8], MAGIC);
     assert_eq!(
         u32::from_le_bytes(bytes[8..12].try_into().unwrap()),
@@ -371,18 +416,18 @@ fn container_states_schema_document_id_layers_and_brep_payload() {
         json!("jobbag.reference")
     );
 
-    let decoded = Archive::decode(&bytes, &Limits::default()).unwrap();
+    let decoded = Archive::decode_v4_migration_candidate(&bytes, &Limits::default(), |_| Ok(())).unwrap().0;
     assert_eq!(decoded, fixture.document);
     // The container is deterministic for the same document.
     assert_eq!(
         bytes,
-        Archive::encode(&decoded, &Limits::default()).unwrap()
+        legacy_input(&Fixture { document: decoded, ..fixture })
     );
 }
 
 #[test]
 fn layer_visibility_and_lock_state_round_trip_with_stable_ids() {
-    let fixture = fixture();
+    let fixture = portable_fixture();
     let bytes = Archive::encode(&fixture.document, &Limits::default()).unwrap();
     let decoded = Archive::decode(&bytes, &Limits::default()).unwrap();
     assert_eq!(decoded.id, fixture.document.id);
@@ -420,8 +465,8 @@ fn layer_visibility_and_lock_state_round_trip_with_stable_ids() {
 #[test]
 fn brep_source_and_display_round_trip_without_mesh_substitution() {
     let fixture = fixture();
-    let bytes = Archive::encode(&fixture.document, &Limits::default()).unwrap();
-    let decoded = Archive::decode(&bytes, &Limits::default()).unwrap();
+    let bytes = legacy_input(&fixture);
+    let decoded = Archive::decode_v4_migration_candidate(&bytes, &Limits::default(), |_| Ok(())).unwrap().0;
     let Geometry::Brep(loaded) = &decoded.entities[&fixture.box_id].geometry else {
         panic!("B-Rep must never be downgraded to a display mesh");
     };
@@ -430,33 +475,33 @@ fn brep_source_and_display_round_trip_without_mesh_substitution() {
     };
     assert_eq!(loaded, original);
     assert_eq!(loaded.source(), original.source());
-    assert_eq!(loaded.display().faces, original.display().faces);
-    assert!((display_volume(&loaded.display()) - 6000.0).abs() < 1e-9);
+    assert_eq!(loaded.topology().faces, original.topology().faces);
+    assert!((archived_volume(&bytes, loaded) - 6000.0).abs() < 1e-9);
 
-    let missing_source = edited(&without_resources(&fixture), |value| {
+    let missing_source = edit_legacy(&bytes, |value| {
         value["entities"][fixture.box_id.to_string()]["geometry"]["Brep"]
             .as_object_mut()
             .unwrap()
             .remove("source");
     });
     assert!(matches!(
-        Archive::decode(&missing_source, &Limits::default()),
+        Archive::decode_v4_migration_candidate(&missing_source, &Limits::default(), |_| Ok(())),
         Err(Error::Invalid("typed document metadata/schema"))
     ));
 
-    let tampered_source = edited(&without_resources(&fixture), |value| {
+    let tampered_source = edit_legacy(&bytes, |value| {
         value["entities"][fixture.box_id.to_string()]["geometry"]["Brep"]["source"] =
             json!("CASCADE Topology tampered");
     });
     assert!(matches!(
-        Archive::decode(&tampered_source, &Limits::default()),
+        Archive::decode_v4_migration_candidate(&tampered_source, &Limits::default(), |_| Ok(())),
         Err(Error::Invalid("BRep source/cache binding"))
     ));
 }
 
 #[test]
 fn history_and_feature_placeholders_reopen_without_recompute_support() {
-    let fixture = fixture();
+    let fixture = portable_fixture();
     let bytes = Archive::encode(&fixture.document, &Limits::default()).unwrap();
     let decoded = Archive::decode(&bytes, &Limits::default()).unwrap();
     assert_eq!(decoded.features.len(), 1);
@@ -493,12 +538,12 @@ fn history_and_feature_placeholders_reopen_without_recompute_support() {
 
 #[test]
 fn damaged_container_is_refused_before_any_document_is_published() {
-    let fixture = fixture();
+    let fixture = portable_fixture();
     let bytes = Archive::encode(&fixture.document, &Limits::default()).unwrap();
     let limits = Limits::default();
 
     let mut unsupported = bytes.clone();
-    unsupported[8..12].copy_from_slice(&(VERSION + 1).to_le_bytes());
+    unsupported[8..12].copy_from_slice(&u32::MAX.to_le_bytes());
     assert!(matches!(
         Archive::decode(&unsupported, &limits),
         Err(Error::Unsupported(_))
@@ -532,7 +577,7 @@ fn damaged_container_is_refused_before_any_document_is_published() {
 
 #[test]
 fn roundtrip_fixture_keeps_two_layers_box_instance_group_and_jobbag_reference() {
-    let fixture = fixture();
+    let fixture = portable_fixture();
     let folder = std::env::temp_dir().join(format!("om9-l2-01-12-{}", uuid()));
     std::fs::create_dir_all(&folder).unwrap();
     let path = folder.join("project.om9");
@@ -566,10 +611,18 @@ fn roundtrip_fixture_keeps_two_layers_box_instance_group_and_jobbag_reference() 
     );
     let resource = &reopened.resources[&fixture.resource_id];
     assert_eq!(resource.payload().unwrap(), b"jobbag/A-102.om9");
-    let Geometry::Brep(box_brep) = &reopened.entities[&fixture.box_id].geometry else {
-        panic!("box lost");
-    };
-    assert!((display_volume(&box_brep.display()) - 6000.0).abs() < 1e-9);
+    let Geometry::Mesh(mesh) = &reopened.entities[&fixture.box_id].geometry else { panic!("box lost") };
+    assert_eq!(mesh.vertices, fixture.pair.display().points);
+    assert_eq!(mesh.faces.len(), 12);
+    let legacy_path = folder.join("legacy.om9");
+    let original = self::fixture();
+    std::fs::write(&legacy_path, legacy_input(&original)).unwrap();
+    let legacy = std::fs::read(&legacy_path).unwrap();
+    let (loaded, _) = Archive::decode_v4_migration_candidate(&legacy, &Limits::default(), |_| Ok(())).unwrap();
+    assert_eq!(loaded, original.document);
+    let Geometry::Brep(source) = &loaded.entities[&original.box_id].geometry else { panic!("BRep lost") };
+    assert!((archived_volume(&legacy, source) - 6000.0).abs() < 1e-9);
+    std::fs::remove_file(legacy_path).unwrap();
 
     // A damaged saved bundle is refused and the original document stays usable.
     let mut damaged = std::fs::read(&path).unwrap();
@@ -610,7 +663,7 @@ fn roundtrip_fixture_keeps_two_layers_box_instance_group_and_jobbag_reference() 
 fn replay_key_matches_are_not_required_for_plain_document_reopen() {
     // Opening a project does not need a replay registry; only runtime restoration
     // reports unresolved modules. This pins the boundary the app relies on.
-    let fixture = fixture();
+    let fixture = portable_fixture();
     let bytes = Archive::encode(&fixture.document, &Limits::default()).unwrap();
     let document = Archive::decode(&bytes, &Limits::default()).unwrap();
     assert_eq!(document, fixture.document);

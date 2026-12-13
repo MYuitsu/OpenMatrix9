@@ -113,6 +113,15 @@ fn new_chunk(device: &wgpu::Device, vertex_capacity: u64, index_capacity: u64) -
     }
 }
 
+/// Per-view compositing. Both overlay modes load the existing attachments and
+/// leave depth available for the CAD wires drawn after the surfaces.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ScenePass {
+    Opaque,
+    Overlay,
+    Ghosted,
+}
+
 /// The batch: arena, objects and the pipelines that draw them.
 pub struct SceneBatch {
     device: wgpu::Device,
@@ -166,7 +175,7 @@ impl SceneBatch {
             label: Some("scene batch"),
             source: wgpu::ShaderSource::Wgsl(
                 r#"
-                struct Object { mvp: mat4x4<f32>, tint: vec4<f32> };
+                struct Object { mvp: mat4x4<f32>, opacity: f32 };
                 @group(0) @binding(0) var<uniform> object: Object;
 
                 struct VertexOut {
@@ -185,7 +194,7 @@ impl SceneBatch {
                     let world=mat4x4<f32>(m0,m1,m2,m3)*vec4<f32>(position,1.0);
                     out.clip=object.mvp*world;
                     out.world=world.xyz;
-                    out.tint=tint;
+                    out.tint=vec4<f32>(tint.rgb, tint.a * object.opacity);
                     out.normal=mat3x3<f32>(cross(m1.xyz,m2.xyz),cross(m2.xyz,m0.xyz),cross(m0.xyz,m1.xyz))*normal;
                     return out;
                 }
@@ -870,6 +879,25 @@ impl SceneBatch {
         height: u32,
         clear: bool,
     ) -> Result<wgpu::Buffer, RenderError> {
+        self.encode_view_pass(
+            encoder, colour_view, resolve_view, depth_view, camera, width, height,
+            if clear { ScenePass::Opaque } else { ScenePass::Overlay },
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn encode_view_pass(
+        &mut self,
+        encoder: &mut wgpu::CommandEncoder,
+        colour_view: &wgpu::TextureView,
+        resolve_view: Option<&wgpu::TextureView>,
+        depth_view: &wgpu::TextureView,
+        camera: Camera,
+        width: u32,
+        height: u32,
+        style: ScenePass,
+    ) -> Result<wgpu::Buffer, RenderError> {
+        let clear = style == ScenePass::Opaque;
         self.flush_uploads();
         let view_projection = camera.view_projection(width as f32 / height as f32);
         let frustum = Frustum::from_view_projection(view_projection);
@@ -912,7 +940,24 @@ impl SceneBatch {
             }
             static_visible.push(index);
         }
-        if self.objects.len() > SORT_THRESHOLD {
+        let shared_geometry = clear && self.objects.len() > SORT_THRESHOLD && visible.first().is_some_and(|&i| {
+            // For one instanced mesh, stable opaque order preserves the
+            // resident instance buffer during orbit. Blended passes still sort.
+            let first = &self.objects[i];
+            visible.iter().all(|&j| {
+                let o = &self.objects[j];
+                (o.chunk, o.index_start, o.index_count, o.base_vertex)
+                    == (first.chunk, first.index_start, first.index_count, first.base_vertex)
+            })
+        });
+        if style == ScenePass::Ghosted {
+            // Approximate back-to-front blending by object centre, including orthographic views.
+            let depth = |i: &usize| {
+                let p = self.objects[*i].centre;
+                (0..3).map(|k| p[k] * (camera.target[k] - camera.eye[k])).sum::<f32>()
+            };
+            visible.sort_by(|a, b| depth(b).total_cmp(&depth(a)));
+        } else if self.objects.len() > SORT_THRESHOLD && !shared_geometry {
             // Front to back: the depth buffer then rejects hidden fragments early.
             visible.sort_by(|left, right| {
                 let a = self.objects[*left].centre;
@@ -922,7 +967,7 @@ impl SceneBatch {
         }
         use wgpu::util::DeviceExt;
         // Opaque occurrences group by shared geometry. Transparent overlays retain input order.
-        if clear {
+        if clear && !shared_geometry {
             visible.sort_by_key(|i| {
                 let o = &self.objects[*i];
                 (o.chunk, o.index_start, o.index_count, o.base_vertex)
@@ -932,7 +977,10 @@ impl SceneBatch {
         for value in view_projection {
             camera_bytes.extend_from_slice(&value.to_le_bytes());
         }
-        camera_bytes.extend_from_slice(&[0u8; 16]);
+        // Keep the shared geometry and occurrence colours intact across viewports.
+        let opacity: f32 = if style == ScenePass::Ghosted { 0.28 } else { 1.0 };
+        camera_bytes.extend_from_slice(&opacity.to_le_bytes());
+        camera_bytes.extend_from_slice(&[0u8; 12]);
         let camera_buffer = self
             .device
             .create_buffer_init(&wgpu::util::BufferInitDescriptor {

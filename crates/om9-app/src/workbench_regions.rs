@@ -890,7 +890,8 @@ mod tests {
         );
         assert_eq!(plan.left_rail, Some(rect(0., 21., 300., 579.)));
         assert_eq!(plan.command_input, rect(300., 21., 500., 90.));
-        assert_eq!(plan.center, rect(300., 178., 500., 402.));
+        assert_eq!(plan.toolbar.height, 0.);
+        assert_eq!(plan.center, rect(300., 111., 500., 469.));
         plan.validate().unwrap();
         // The old 910 px case (NotEnoughRoom under the 900 px rule) is simply
         // narrow now that the threshold is 1200.

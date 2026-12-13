@@ -45,11 +45,41 @@ fn catalog_face_wires_cover_the_mesh_and_the_editable_body() {
 
 #[test]
 fn oval_diamond_has_one_planar_table_in_the_editable_solid() {
-    for station_count in [4, 16, 128] {
+    // The standard oval uses an eight-corner brilliant table. Other
+    // station counts explicitly select the polygonal custom variant.
+    for (station_count, table_corners) in [(4,4), (16,8), (128,128)] {
         let mut spec = GemSpec::oval(6., 3., 2.).unwrap();
         spec.facet_count = station_count;
-        check_oval_table(&spec, station_count as usize);
+        check_oval_table(&spec, table_corners);
     }
+}
+
+#[test]
+#[ignore = "Full OCCT sweep of both size axes in Gem Loader"]
+fn every_loader_preset_sews_to_the_authored_volume() {
+    let lib = om9_core::gem::GemLibrary::canonical();
+    let limits = Limits::default();
+    let mut count = 0;
+    for cut in GemCut::ALL {
+        for &shape in cut.loader_shapes() {
+            let asset = lib.asset(shape, cut).unwrap();
+            for diagonal in [false,true] {
+                if diagonal && !asset.has_corner_to_corner_sizes() { continue; }
+                for size in asset.sizes_for_axis(diagonal) {
+                    let spec = asset.spec_for(size).unwrap();
+                    let gem = build_mesh(&spec).unwrap();
+                    let body = gem_brep(&gem,&limits).unwrap_or_else(|e|panic!("{spec:?}: {e:?}"));
+                    let volume = source_volume(&body,&limits).unwrap();
+                    assert!((volume-gem.volume_mm3).abs() < 1e-6 * gem.volume_mm3.max(1.),"{spec:?}");
+                    if let Some(facets) = gem.authored_faces() {
+                        assert_eq!(body.display().faces.len(), facets.len(), "{spec:?}");
+                    }
+                    count += 1;
+                }
+            }
+        }
+    }
+    println!("Verified {count} loader presets");
 }
 
 fn check_oval_table(spec: &GemSpec, station_count: usize) {

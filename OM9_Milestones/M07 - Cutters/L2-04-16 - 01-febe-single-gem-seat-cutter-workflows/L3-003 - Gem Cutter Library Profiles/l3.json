@@ -285,5 +285,22 @@
       "The ten presets are the manual's own table (Z in pavilion-depth units, radius in girdle-radius units); a user preset library is not part of this owner.",
       "The library writes the same om9.cutter slot as the Gem Cutter with kind=gem_cutter_library, so the display filter and the jewelry report read one record shape."
     ]
+  },
+  "runtime_implementation": {
+    "live_latency_2026_12_13": {
+      "status": "partial",
+      "verified": "Preserve reused the staged cut. All 18 cutter seats survived the saved mesh comparison.",
+      "evidence": "docs/validation/2026-12-13-mcp-performance.md"
+    },
+    "menu_mesh_2026_12_13": {
+      "status": "PARTIAL",
+      "scope": "One mesh target, 18 host gems, Boolean=On and Preserve=Remove, including Undo and Redo.",
+      "evidence": "docs/validation/2026-12-13-gem-cutter-menu.md"
+    },
+    "oval_pave_2026_12_13": {
+      "status": "PARTIAL",
+      "scope": "Default and Brite on a mesh band with one and fourteen stones. Separate exports verified for batch mesh subtraction.",
+      "evidence": "docs/validation/2026-12-13-oval-pave-fixes.md"
+    }
   }
 }

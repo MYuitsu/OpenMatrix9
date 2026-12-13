@@ -560,7 +560,7 @@ mod brep_export_tolerance_tests {
 
     struct RecordingBridge(Cell<Option<f64>>);
     impl BrepExport for RecordingBridge {
-        fn export(&self, _: &Brep, tolerance_mm: f64, _: &Limits) -> Result<NativeBrep> {
+        fn export(&self, _: &dyn om9_core::brep::BrepSourceAccess, tolerance_mm: f64, _: &Limits) -> Result<NativeBrep> {
             self.0.set(Some(tolerance_mm));
             Ok(NativeBrep { display: std::sync::Arc::new(Mesh { vertices: vec![], faces: vec![], normals: vec![], colors: vec![], corner_uvs: vec![] }), payload: vec![1].into(), crc: 0 })
         }
@@ -571,7 +571,7 @@ mod brep_export_tolerance_tests {
         use om9_core::{budget::memory::MemoryClass, rhino_semantics::{set_trimmed_surface, TrimmedSurface}};
         struct LateFailure<'a> { calls: Cell<usize>, cancel: &'a Cancellation, cancel_on_second: bool }
         impl BrepExport for LateFailure<'_> {
-            fn export(&self, _: &Brep, _: f64, _: &Limits) -> Result<NativeBrep> {
+            fn export(&self, _: &dyn om9_core::brep::BrepSourceAccess, _: f64, _: &Limits) -> Result<NativeBrep> {
                 unreachable!("fixture contains no editable BRep")
             }
             fn export_trimmed_surface(&self, _: &Entity, _: f64, _: &Limits,
@@ -619,12 +619,12 @@ mod brep_export_tolerance_tests {
         use om9_core::{budget::memory::MemoryClass, rhino_semantics::{set_trimmed_surface, TrimmedSurface}};
         struct Bridge(Cell<usize>);
         impl BrepExport for Bridge {
-            fn export(&self, _: &Brep, _: f64, _: &Limits) -> Result<NativeBrep> { unreachable!() }
+            fn export(&self, _: &dyn om9_core::brep::BrepSourceAccess, _: f64, _: &Limits) -> Result<NativeBrep> { unreachable!() }
             fn export_trimmed_surface(&self, _: &Entity, _: f64, _: &Limits, admit: &mut dyn FnMut(u64,u64)->Result<()>) -> Result<NativeBrep> {
                 self.0.set(self.0.get()+1); admit(0,1024)?;
                 Ok(NativeBrep { display: Arc::new(Mesh { vertices: vec![], faces: vec![], normals: vec![], colors: vec![], corner_uvs: vec![] }), payload: vec![1].into(), crc: 0 })
             }
-            fn export_admitted(&self, _: &Brep, _: f64, _: &Limits, admit: &mut dyn FnMut(u64,u64)->Result<()>) -> Result<NativeBrep> {
+            fn export_admitted(&self, _: &dyn om9_core::brep::BrepSourceAccess, _: f64, _: &Limits, admit: &mut dyn FnMut(u64,u64)->Result<()>) -> Result<NativeBrep> {
                 assert_eq!(self.0.get(),1); self.0.set(2); admit(0,64*1024*1024)?; unreachable!()
             }
         }
@@ -633,7 +633,7 @@ mod brep_export_tolerance_tests {
         let trim=TrimmedSurface {underlying:surface.clone(),outer:vec![[0.1,0.1],[0.9,0.1],[0.9,0.9],[0.1,0.9]],inners:vec![],reversed:false};
         let mut face=Entity::new("trim",Geometry::Surface(surface),None);set_trimmed_surface(&mut face,&trim,&limits).unwrap();
         face.id=om9_core::identity::ObjectId(uuid::Uuid::from_u128(1));
-        let mut solid=Entity::new("solid",Geometry::Brep(fixture()),None);solid.id=om9_core::identity::ObjectId(uuid::Uuid::from_u128(2));
+        let mut solid=Entity::new("solid",Geometry::Brep(fixture().into_canonical_and_representation().0),None);solid.id=om9_core::identity::ObjectId(uuid::Uuid::from_u128(2));
         let mut document=Document::with_template_tolerance("mixed late admission");document.entities.insert(face.id,face);document.entities.insert(solid.id,solid);
         let id=document.id;let coordinator=TransactionCoordinator::new(World::new(vec![document.clone()],&limits).unwrap(),limits).unwrap();
         let mut capture=ExportCapture::all(&coordinator,id).unwrap();capture.reserve_brep_projection(&coordinator).unwrap();
@@ -677,14 +677,14 @@ mod brep_export_tolerance_tests {
         use om9_core::{budget::memory::MemoryClass, geometry::Cloud};
         struct CheckingBridge<'a>(&'a TransactionCoordinator);
         impl BrepExport for CheckingBridge<'_> {
-            fn export(&self, _: &Brep, _: f64, _: &Limits) -> Result<NativeBrep> {
+            fn export(&self, _: &dyn om9_core::brep::BrepSourceAccess, _: f64, _: &Limits) -> Result<NativeBrep> {
                 assert!(self.0.external_reserved_bytes(MemoryClass::CpuCache) >= 1_000_000);
                 Ok(NativeBrep { display: std::sync::Arc::new(Mesh { vertices: vec![], faces: vec![], normals: vec![], colors: vec![], corner_uvs: vec![] }), payload: vec![1].into(), crc: 0 })
             }
         }
         let limits = Limits { max_bytes: 8 * 1024 * 1024, ..Limits::default() };
         let mut document = Document::with_template_tolerance("conversion pressure");
-        let brep = Entity::new("brep", Geometry::Brep(fixture()), None);
+        let brep = Entity::new("brep", Geometry::Brep(fixture().into_canonical_and_representation().0), None);
         document.entities.insert(brep.id, brep);
         let cloud = Entity::new("cloud", Geometry::Cloud(Cloud { points: vec![[1., 2., 3.]; 50_000], normals: vec![], colors: vec![], hidden: vec![] }), None);
         document.entities.insert(cloud.id, cloud);
@@ -710,7 +710,7 @@ mod brep_export_tolerance_tests {
         for value in [0.02, 0.00001] {
             let mut document = Document::new("non-default tolerance");
             document.tolerance = Some(Tolerance::try_new(value, 0.01, 0.1).unwrap());
-            let entity = Entity::new("brep", Geometry::Brep(fixture()), None);
+            let entity = Entity::new("brep", Geometry::Brep(fixture().into_canonical_and_representation().0), None);
             let id = entity.id;
             document.entities.insert(id, entity);
             let document_id = document.id;
@@ -722,7 +722,7 @@ mod brep_export_tolerance_tests {
             assert!(matches!(capture.document().entities[&id].geometry, Geometry::NativeBrep(_)));
             assert!(matches!(coordinator.world().documents[&document_id].entities[&id].geometry, Geometry::Brep(_)));
         }
-        let mut geometry = Geometry::Brep(fixture());
+        let mut geometry = Geometry::Brep(fixture().into_canonical_and_representation().0);
         let bridge = RecordingBridge(Cell::new(None));
         assert!(matches!(convert_brep_geometry(&mut geometry, Some(&bridge), None, &limits), Err(Error::Missing("document tolerance"))));
         assert!(bridge.0.get().is_none());

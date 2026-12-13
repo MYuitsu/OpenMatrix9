@@ -145,7 +145,8 @@ impl Controller {
             .or(fallback)
             .or_else(|| {
                 let candidate = crate::icons::command_key_for(icon).unwrap_or(icon);
-                (super::gem_cutters::CutterTool::handles(candidate)
+                (crate::offline::command(candidate).is_some()
+                    || super::gem_cutters::CutterTool::handles(candidate)
                     || super::channel_cutters::RowTool::handles(candidate)
                     || super::ring_cutters::RingCutterTool::handles(candidate)
                     || candidate == super::head_commands::BEZEL_CUTTER)
@@ -202,7 +203,12 @@ impl Controller {
         let ids=self.selected_ordered();
         let ready=match code {
             head::HEAD_BUILDER | head::BEZEL_BUILDER => ids.len()==1 && om9_core::gem::gem_record_in(self.document(),ids[0]).is_some(),
-            head::BEZEL_CUTTER | setting::PRONG_BUILDER | setting::PRONG_ON_SURFACE=>true,
+            // SDK stones keep their own per-gem style and Match Attributes
+            // contract. Only native records are handled by the native builder.
+            setting::PRONG_BUILDER => !ids.iter().any(|id| self.document().entities.get(id)
+                .is_some_and(|e| e.extension(om9_core::model::GEM_EXTENSION_SLOT).is_some()
+                    && om9_core::gem::gem_record_in(self.document(), *id).is_none())),
+            head::BEZEL_CUTTER | setting::PRONG_ON_SURFACE=>true,
             setting::PRONG_EDITOR=>ids.iter().all(|id| self.document().entities.get(id).is_some_and(|e|e.extension(setting::PRONG_SLOT).is_some())),
             setting::CHANNEL_BORDER | setting::METAL_PIECE=>ids.iter().filter(|id|om9_core::gem::gem_record_in(self.document(),**id).is_some()).count()>=2,
             setting::PULL_TO_RAIL=>!ids.is_empty() && self.document().entities.values().any(|e|{
@@ -247,6 +253,18 @@ impl Controller {
             .lock()
             .map_err(|_| Error::Io("add-on host poisoned".into()))?
             .command_info(code);
+        // The Matrix library only creates cutter objects. A preselected metal
+        // mesh together with native gems needs the host's interactive Boolean
+        // session (also used by gvGemCutterLibrary). Keep SDK gems on their
+        // own handler: their world-space mesh is not a native cutter target.
+        if code == super::gem_cutters::GEM_CUTTER_LIBRARY
+            && info.as_ref().is_some_and(|i| matches!(i.owner.as_str(), "om9_matrix" | "om9_cutters"))
+            && self.native_library_selection()
+        {
+            self.cancel_addon_builder();
+            self.cancel_addon_session();
+            return self.dispatch_gem_cutter(code);
+        }
         if info.as_ref().is_some_and(|i|matches!(i.owner.as_str(),"om9_matrix"|"om9_settings"|"om9_setting_tools"))
             && self.start_settings_with_handles(code)? {
             return Ok(());
@@ -262,7 +280,7 @@ impl Controller {
                 if let Some(b) = self.addon_builder.as_mut() {
                     b.interactive = true;
                 }
-                if code == "ClayooCreationClayooBezel" {
+                if matches!(code, "ClayooCreationClayooBezel" | "BuilderMillArea" | "BuilderPatternBuilder") {
                     self.session_step(om9_addon_abi::session::Input::Selection)?;
                 }
             }

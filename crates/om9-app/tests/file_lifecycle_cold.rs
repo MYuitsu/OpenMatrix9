@@ -27,7 +27,10 @@ impl Drop for Files {
     }
 }
 fn inspect(path: &Path, case: &str) -> serde_json::Value {
-    let binary = Path::new(env!("CARGO_BIN_EXE_om9"));
+    // Large debug images exceed NativeProgram's 128 MiB limit.
+    let release = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/release/om9.exe");
+    let built = Path::new(env!("CARGO_BIN_EXE_om9"));
+    let binary = if built.metadata().unwrap().len() > 128 * 1024 * 1024 { release.as_path() } else { built };
     let mut file = fs::File::open(binary).unwrap();
     let mut hash = Sha256::new();
     let mut buffer = [0; 8192];

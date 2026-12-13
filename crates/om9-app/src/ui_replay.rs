@@ -48,13 +48,14 @@ pub fn replay_app(app: &mut MatrixApp, size: [f32; 2], dpi: f32, steps: &[Value]
 
 fn frame(app: &mut MatrixApp, context: &Context, size: Vec2, time: &mut f64, events: Vec<Event>) {
     *time += 1. / 30.;
-    let raw = RawInput {
+    let mut raw = RawInput {
         screen_rect: Some(Rect::from_min_size(Pos2::ZERO, size)),
         events,
         time: Some(*time),
         focused: false,
         ..Default::default()
     };
+    eframe::App::raw_input_hook(app, context, &mut raw);
     let mut output = context.run_ui(raw, |ui| app.show(ui));
     output.textures_delta.clear();
 }

@@ -40,7 +40,8 @@ fn static_index_heavy_mesh_uses_independent_arena_capacities() {
     batch.add_static(&mesh, [[1., 0., 0., 0.], [0., 1., 0., 0.], [0., 0., 1., 0.], [0., 0., 0., 1.]]);
     assert_eq!(batch.gpu_buffer_capacity_bytes(), 10 * 1024 * 1024,
         "2 MiB vertex and 8 MiB index chunk without an unused initial pair");
-    assert_eq!(batch.pending_upload_bytes(), 3 * 12 + 550_002 * 4);
+    // Scene vertices contain a Float32x3 position and a Float32x3 normal.
+    assert_eq!(batch.pending_upload_bytes(), 3 * 24 + 550_002 * 4);
     batch.flush_uploads();
     let fork = batch.fork_samples(1);
     assert_eq!(fork.geometry_buffer_handles(), batch.geometry_buffer_handles(), "fork shares actual GPU arenas");

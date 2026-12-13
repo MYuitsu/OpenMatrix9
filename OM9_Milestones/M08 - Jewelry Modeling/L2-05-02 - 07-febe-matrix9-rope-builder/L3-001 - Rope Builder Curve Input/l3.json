@@ -118,5 +118,15 @@
       ]
     }
   ],
-  "l4_status": "PLANNED_NOT_EXECUTED"
+  "l4_status": "PLANNED_NOT_EXECUTED",
+  "runtime_implementation": {
+    "target": "standalone_om9",
+    "status": "partial",
+    "checked": "2026-12-12",
+    "command": "Builder_Rope",
+    "scope": "Dùng đường dẫn đã chọn, 1–6 sợi, Twists, Thread Spacing và ba kiểu đầu. Khi thiếu đường dẫn có thể bật Ring.",
+    "limits": "Ring là mở rộng của OM9. Vẫn có thể dùng Ring Rail tự nhận.",
+    "desktop_review": "pending",
+    "evidence": "docs/validation/2026-12-12-builder-manual.md"
+  }
 }

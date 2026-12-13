@@ -10,10 +10,10 @@ fn shared_and_distinct_brep_document_validation() {
     let mut shared = Document::with_template_tolerance("shared validation");
     let mut distinct = Document::with_template_tolerance("distinct validation");
     for index in 0..22 {
-        let entity = Entity::new(format!("shared {index}"), Geometry::Brep(body.clone()), None);
+        let entity = Entity::new(format!("shared {index}"), Geometry::Brep((body.clone()).into_canonical_and_representation().0), None);
         shared.entities.insert(entity.id, entity);
         let face = extract_face(&body, 0, 0.001, &limits).unwrap();
-        let entity = Entity::new(format!("face {index}"), Geometry::Brep(face), None);
+        let entity = Entity::new(format!("face {index}"), Geometry::Brep((face).into_canonical_and_representation().0), None);
         distinct.entities.insert(entity.id, entity);
     }
     for (name, document) in [("shared", &shared), ("distinct", &distinct)] {

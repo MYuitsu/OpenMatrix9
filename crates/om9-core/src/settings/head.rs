@@ -62,7 +62,15 @@ impl GemGirdle {
     /// Place a gem spec through its document transform.
     pub fn from_spec(spec: &GemSpec, placement: &Transform) -> Result<Self> {
         placement.validate()?;
-        let local = gem::girdle_outline(spec)?;
+        let mut local = gem::girdle_outline(spec)?;
+        // The first brilliant facet is offset from the long axis. Keep an
+        // oval head's angular datum on +X even when its facet layout changes.
+        if spec.shape == GemShape::Oval
+            && let Some((start, _)) = local.iter().enumerate()
+                .max_by(|(_, a), (_, b)| a[0].total_cmp(&b[0]))
+        {
+            local.rotate_left(start);
+        }
         let center = placement.point([0.0, 0.0, 0.0])?;
         let normal = unit(crate::settings::sub(placement.point([0.0, 0.0, 1.0])?, center))?;
         let outline = local

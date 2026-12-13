@@ -23,10 +23,10 @@ Nhẫn signet SubD bo tròn theo mặt ấn, góc bo, vai, thân và đáy với
 | `RingSize=` | Cỡ nhẫn | 7 | 0 … 80 |
 | `SealWidth=` | Rộng mặt ấn | 14 | 2 … 30 |
 | `SealDepth=` | Dài mặt ấn | 14 | 2 … 30 |
-| `CornerWidth=` | Bo góc rộng | 3.5 | 0.01 … 12 |
-| `CornerDepth=` | Bo góc dài | 3.5 | 0.01 … 12 |
+| `CornerWidth=` | Bo góc rộng | 3.5 | 0.0001 … 12 |
+| `CornerDepth=` | Bo góc dài | 3.5 | 0.0001 … 12 |
 | `TopWidth=` | Rộng đỉnh | 15 | 2 … 30 |
-| `TopThickness=` | Dày đỉnh | 5 | 0.4 … 20 |
+| `TopThickness=` | Dày đỉnh | 5 | 0.1 … 20 |
 | `ShoulderWidth=` | Rộng vai | 11 | 1 … 25 |
 | `ShoulderThickness=` | Dày vai | 3.6 | 0.4 … 15 |
 | `MiddleWidth=` | Rộng giữa 3/9h | 4.5 | 1 … 20 |

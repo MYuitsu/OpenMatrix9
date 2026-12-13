@@ -171,8 +171,15 @@ fn the_interactive_boolean_cuts_the_metal_and_the_preserve_answer_removes_the_bo
         .dispatch(GEM_CUTTER, InvocationOrigin::Menu)
         .expect("icon starts the gem cutter");
     controller.submit("Boolean=On").expect("boolean option");
-    assert!(controller.gem_cutter_session().expect("staged").cut.is_some());
+    let preview = controller.gem_cutter_session().unwrap().cut.as_ref().unwrap();
+    let vertices = preview.result.vertices.as_ptr();
+    let removed = preview.removed_mm3;
     controller.submit("Preserve=Remove").expect("preserve option");
+    let preview = controller.gem_cutter_session().unwrap().cut.as_ref().unwrap();
+    assert_eq!(vertices, preview.result.vertices.as_ptr());
+    assert_eq!(removed, preview.removed_mm3);
+    assert!(!preview.keep_cutters);
+    assert!(preview.summary.ends_with("bodies removed"));
     controller.submit("Enter").expect("commit");
     // The cut is real and the cutter bodies did not stay in the document.
     assert!(volume(&controller, body) < before_volume);

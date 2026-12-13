@@ -6,7 +6,7 @@ use super::*;
 pub(super) struct ProjectionRoot {
     data: Mutex<Option<RetainedProjection>>,
     // Last: registered metadata remains charged until all cache roots retire.
-    header: Mutex<ExternalMemoryReservation>,
+    header: Mutex<Option<ProjectionCharge>>,
 }
 impl std::fmt::Debug for ProjectionRoot {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { f.write_str("ProjectionRoot") }
@@ -106,12 +106,19 @@ impl TransactionCoordinator {
         let bytes = (std::mem::size_of::<ProjectionRoot>() + std::mem::size_of::<ProjectionReclaimer>()
             + 4 * std::mem::size_of::<usize>()) as u64;
         let physical = parent.physical_memory_sample().ok()?;
-        let header = parent.reserve_external_memory_with_held(crate::budget::memory::MemoryClass::CpuCache, bytes, physical, held).ok()?;
-        let root = Arc::new(ProjectionRoot { data: Mutex::new(None), header: Mutex::new(header) });
+        let mut header = parent.reserve_external_memory_with_held(crate::budget::memory::MemoryClass::CpuCache, bytes, physical, held).ok()?;
+        let root = Arc::new(ProjectionRoot { data: Mutex::new(None), header: Mutex::new(None) });
         let owner = Arc::new(ProjectionReclaimer { registry: parent.external_reservations.clone(), root: root.clone() });
-        root.header.lock().unwrap_or_else(|e|e.into_inner()).set_allocated_bytes(bytes).ok()?;
+        header.set_allocated_bytes(bytes).ok()?;
         let registered: Arc<dyn OptionalMemoryCache> = owner.clone();
         parent.register_optional_memory_cache(&registered, held).ok()?;
+        // Like the projection data, the header belongs to the internal cache.
+        // Install its charge before releasing the construction reservation.
+        let account = parent.external_reservations.lock().unwrap_or_else(|e| e.into_inner());
+        let charge = ProjectionCharge::new(&account.projection_cache_bytes, bytes).ok()?;
+        drop(account);
+        *root.header.lock().unwrap_or_else(|e| e.into_inner()) = Some(charge);
+        drop(header);
         Some((root, owner))
     }
     pub(super) fn cached_retained_projection(

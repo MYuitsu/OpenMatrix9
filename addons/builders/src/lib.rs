@@ -65,7 +65,15 @@ impl Interactive for Builders {
         MILL_WORK_C,
     ];
     fn step(e: &Event) -> Result<Reply, String> {
-        Ok(match e.command.as_str() {
+        let rail_builder = matches!(e.command.as_str(), ETERNITY | SIGNET);
+        let rail = rail_builder.then(|| selected_ring_rail(e)).flatten();
+        if rail_builder && rail.is_none() && e.flag("_om9_wait_for_start", false) {
+            return Ok(Reply::ask(
+                "Choose a ring size, then click Start",
+                json!({"awaiting_start": true, "can_accept": false, "builder_handles": []}),
+            ).want(Want::Objects));
+        }
+        let mut reply = match e.command.as_str() {
             ETERNITY => rings::eternity(e),
             SIGNET => rings::signet(e),
             SUBD_SIGNET => rings::clayoo_signet(e),
@@ -82,7 +90,24 @@ impl Interactive for Builders {
             MILL_WORK | MILL_WORK_C => patterns::mill_work(e),
             MILL_AREA => patterns::mill_area(e),
             other => return Err(format!("unknown command {other}")),
-        })
+        };
+        if !matches!(e.input, Input::Enter) && reply.state.is_object() {
+            if let Some(radius) = rail {
+                reply.state["ring_diameter"] = json!(radius * 2.);
+            }
+            if e.command == NAUTILUS && e.text("nau_mode","auto") == "auto" {
+                reply.state["circle_driven"] = json!(curves(e).iter().any(|s| s.closed && s.points.len() >= 3));
+            }
+        }
+        if matches!(e.command.as_str(), TEXT_ON_CURVE | RAISED | AWARD)
+            && !matches!(e.input, Input::Enter) && reply.state.is_object()
+        {
+            // Send family names only, never file paths or font data.
+            let families: std::collections::BTreeSet<_> = fonts::installed().iter()
+                .map(|face| face.family.as_str()).collect();
+            reply.state["font_families"] = json!(families);
+        }
+        Ok(reply)
     }
 }
 

@@ -264,12 +264,12 @@ impl MatrixApp {
     }
 
     pub(super) fn gem_cutters_panel_ui(&mut self, ui: &mut egui::Ui) {
-        let Some(snapshot) = self.controller.gem_cutter_session().cloned() else {
+        let Some(snapshot) = self.controller.gem_cutter_session() else {
             return;
         };
         let mut tool = snapshot.tool;
-        let mut params = snapshot.params;
-        let mut library = snapshot.library;
+        let mut params = snapshot.params.clone();
+        let mut library = snapshot.library.clone();
         let mut boolean = snapshot.boolean;
         let mut keep = snapshot.keep;
         let mut pick_gems = snapshot.pick_gems;
@@ -570,12 +570,19 @@ impl MatrixApp {
         }
         if dirty {
             if let Some(session) = self.controller.gem_cutter_session_mut() {
-                session.tool = tool;
-                session.params = params;
-                session.library = library;
-                session.boolean = boolean;
-                session.keep = keep;
-                let _ = session.recompute();
+                if !do_load_gems && !do_load_surface && session.cut.is_some()
+                    && session.tool == tool && session.params == params
+                    && session.library == library && session.boolean == boolean
+                {
+                    session.set_keep(keep);
+                } else {
+                    session.tool = tool;
+                    session.params = params;
+                    session.library = library;
+                    session.boolean = boolean;
+                    session.keep = keep;
+                    let _ = session.recompute();
+                }
             }
         }
         if do_apply {

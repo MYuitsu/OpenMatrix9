@@ -130,9 +130,14 @@ impl MatrixApp {
         } else {
             painter.circle_stroke(state, 4. * scale, stroke);
         }
+        #[cfg(test)]
+        ui.ctx().data_mut(|data| data.insert_temp(egui::Id::new("om9-snap-master-hit"), rect));
+        // The O-Snap master is a rectangular checkbox. Record the
+        // square glyph bounds separately from its larger click target.
+        let glyph = Rect::from_center_size(rect.center(), Vec2::splat(rect.height().min(rect.width())));
         match self.icon_column {
-            IconColumn::Left => self.rail_icon_rects.push(rect),
-            IconColumn::Right => self.right_dock_icon_rects.push(rect),
+            IconColumn::Left => self.rail_icon_rects.push(glyph),
+            IconColumn::Right => self.right_dock_icon_rects.push(glyph),
             IconColumn::None => {}
         }
 
@@ -168,6 +173,9 @@ impl MatrixApp {
         );
         // A live resize must affect these fixed rows as well as generic dock
         // icons. At full size retain their reference capacity and row counts.
+        let capacity = if ui.ctx().content_rect().height() <= 500. {
+            capacity.min(0.80)
+        } else { capacity };
         let scale = (capacity * self.palette_icon_scale())
             .max(18. / 23.)
             .min(capacity);
@@ -192,6 +200,10 @@ impl MatrixApp {
             );
             icon_index += 1;
             app.column_icon_edge = rect.width();
+            if matches!(key, "GridON" | "Dial_Wireframe" | "Dial_Shaded" | "Dial_Ghosted") {
+                app.display_icon(&mut child, key);
+                return;
+            }
             if app.snap_constraint_icon(&mut child, key) {
                 return;
             }
@@ -345,41 +357,36 @@ impl MatrixApp {
             _ => {}
         }
         self.column_icon_edge = saved_edge;
-        let mut control = |label: &str, x: f32, y: f32, w: f32, h: f32, selected: bool| {
-            let rect = slot(x, y, w, h);
-            let mut child = ui.new_child(
-                egui::UiBuilder::new()
-                    .id_salt((section.key(), "control", label))
-                    .max_rect(rect),
-            );
-            child.spacing_mut().interact_size = rect.size();
-            child.spacing_mut().button_padding = Vec2::new(2. * scale, 0.5 * scale);
-            child
-                .add_enabled(
-                    false,
-                    egui::Button::new(
-                        egui::RichText::new(label.trim_end_matches(" ▾")).size(10. * scale),
-                    )
-                    .selected(selected)
-                    .min_size(rect.size()),
-                )
-                .on_hover_text(format!("{label} — operation unavailable"));
-            if label.ends_with(" ▾") {
-                let center = rect.right_center() - Vec2::new(6. * scale, 0.);
-                child.painter().add(egui::Shape::convex_polygon(
-                    vec![
-                        center + Vec2::new(-3., -1.5) * scale,
-                        center + Vec2::new(3., -1.5) * scale,
-                        center + Vec2::new(0., 2.) * scale,
-                    ],
-                    chrome::PANEL_MUTED,
-                    Stroke::NONE,
-                ));
-            }
-        };
         match section {
             SectionId::Display => {
-                control("Shaded ▾", 156., 28., 119., 16., false);
+                use crate::viewport_menu::{ENTRIES, MenuAction};
+                let active = self.controller.workspace.active;
+                let mode = self.controller.workspace.views[&active].mode;
+                let presets = ENTRIES.iter().filter_map(|entry| match entry.action {
+                    Some(action @ MenuAction::Preset(_)) => Some((entry.label, action)),
+                    _ => None,
+                });
+                let selected = presets.clone().find(|(_, action)| action.is_checked(mode));
+                let rect = slot(156., 28., 119., 16.);
+                let mut child = ui.new_child(egui::UiBuilder::new().id_salt("display-mode").max_rect(rect));
+                child.add_enabled_ui(!self.controller.is_running(), |ui| {
+                    egui::ComboBox::from_id_salt("display-mode")
+                        .selected_text(selected.map_or("", |(label, _)| label))
+                        .width(rect.width() - 10.)
+                        .show_ui(ui, |ui| {
+                            for (label, action) in presets {
+                                let response = ui.add_enabled(
+                                    action.availability().is_ok(),
+                                    egui::Button::selectable(action.is_checked(mode), label),
+                                );
+                                if response.clicked() {
+                                    let result = self.controller.display_command(label);
+                                    self.feedback(result);
+                                    ui.close();
+                                }
+                            }
+                        });
+                });
                 let rect = slot(0., 28., 152., 16.);
                 let mut child = ui.new_child(egui::UiBuilder::new().id_salt("viewport-detail").max_rect(rect));
                 let current = self.controller.viewport_detail();
@@ -502,6 +509,14 @@ mod tests {
             );
         };
 
+        click(&mut app, SectionId::Display, 0);
+        assert!(app.controller.workspace.views.values().all(|v| v.grid_hidden));
+        click(&mut app, SectionId::Display, 8);
+        let active = app.controller.workspace.active;
+        assert_eq!(app.controller.workspace.views[&active].mode, om9_scene::workspace::DisplayMode::Ghosted);
+        assert!(app.controller.workspace.views[&active].grid_hidden);
+        click(&mut app, SectionId::Display, 0);
+        assert!(app.controller.workspace.views.values().all(|v| !v.grid_hidden));
         assert!(app.snap_enabled(om9_scene::osnap::SnapKind::End));
         click(&mut app, SectionId::Snaps, 8);
         assert!(!app.snap_enabled(om9_scene::osnap::SnapKind::End));
@@ -584,7 +599,7 @@ mod tests {
                 }
                 if section == SectionId::Snaps {
                     // Grid Snap remains after the four numeric controls, at far right.
-                    assert!(slots[15].left() > slots[8].left());
+                    assert!(slots[16].left() > slots[8].left());
                 }
                 assert!(!app.controller.is_running());
                 assert!(app.controller.document().entities.is_empty());

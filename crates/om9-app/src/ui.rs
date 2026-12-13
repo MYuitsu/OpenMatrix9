@@ -22,13 +22,14 @@ use om9_scene::{
 mod channel_cutters;
 mod addons_window;
 mod builder_panel;
+mod metal_panel;
 mod ring_rail_library;
 mod ring_rail_toolbar;
 mod session_dialog;
 mod from_lines;
 mod chrome;
 mod tool_host;
-mod theme;
+pub(crate) mod theme;
 use crate::tool_panel::ToolPanel;
 mod projects;
 mod clipboard;
@@ -1081,7 +1082,7 @@ impl MatrixApp {
         Ok(app)
     }
     #[allow(unused_mut)]
-    fn from_controller(mut controller: Controller) -> Result<Self> {
+    pub fn from_controller(mut controller: Controller) -> Result<Self> {
         controller.enable_background_join_history();
         controller.enable_background_boolean_builder();
         #[cfg(feature="occt-brep")]
@@ -2114,7 +2115,7 @@ impl MatrixApp {
             crate::session::ZOOM_SELECTED => self.controller.zoom_selected(aspect),
             crate::session::VIEW_HOME => self.controller.view_home(),
             crate::session::VIEW_CENTER => self.controller.view_center(),
-            _ => return None,
+            _ => self.controller.display_command(command),
         })
     }
 
@@ -2809,7 +2810,12 @@ impl MatrixApp {
         if self.elevator.is_some() {
             self.transcript.append_history(&prompt_echo(ELEVATOR_HEIGHT_PROMPT, &draft));
         }
-        if let Some(result) = self.apply_snap_command(&draft) {
+        // Resolve an exact option of the running command before a one-shot
+        // snap with the same name (Center and Tangent). Keep snap aliases.
+        let option = Self::one_shot_snap_kind(draft.trim()).is_some()
+            && self.controller.command_options().iter()
+                .any(|o| o.id.name().eq_ignore_ascii_case(draft.trim()));
+        if !option && let Some(result) = self.apply_snap_command(&draft) {
             if result.is_ok() { self.transcript.set_draft(""); }
             if let Err(error) = result { self.feedback(Err(error)); }
             return;
@@ -4236,6 +4242,7 @@ impl MatrixApp {
     }
 
     pub fn show(&mut self, ui: &mut egui::Ui) {
+        crate::offline::show(&mut self.controller, ui.ctx());
         self.service_view_capture(ui.ctx());
         if !self.controller.from_lines_choices().is_empty()
             && ui.input_mut(|i| i.consume_key(Modifiers::NONE,Key::Escape)) {
@@ -4704,6 +4711,24 @@ impl MatrixApp {
             } else {
                 let result = self.controller.submit_world_origin();
                 self.feedback(result);
+            }
+        }
+        if !self.viewport_menu_owns_frame
+            && self.undo_settings_draft.is_none()
+            && self.controller.layer_dialog().is_none()
+            && self.controller.file_operation().is_none()
+            && !egui::Popup::is_any_open(ui.ctx())
+            && (!ui.ctx().egui_wants_keyboard_input()
+                || ui.ctx().memory(|m| m.focused()) == Some(egui::Id::new("matrix-command-transcript")))
+            && ui.input_mut(|i| {
+                i.focused && i.events.iter().any(|event| matches!(event,
+                    egui::Event::Key { key: Key::F7, pressed: true, repeat: false, modifiers, .. }
+                        if !modifiers.any()
+                )) && i.consume_key(Modifiers::NONE, Key::F7)
+            })
+        {
+            if let Err(error) = self.controller.toggle_grid(false) {
+                self.feedback(Err(error));
             }
         }
         if !self.viewport_menu_owns_frame
@@ -6005,7 +6030,11 @@ impl MatrixApp {
             port.hold_publication_on_press(primary_gesture && self.sculpt.is_none() && self.gumball_session.is_none()
                 && self.primary_press_scene.as_ref().is_some_and(|(press_id, _, _, _)| *press_id == id));
             port.set_display_mode(view.mode);
-            port.set_grid_visibility(self.options.preferences.grid(view.mode));
+            port.set_grid_visibility(if view.grid_hidden {
+                crate::display::GridVisibility { lines: false, axes: false }
+            } else {
+                self.options.preferences.grid(view.mode)
+            });
             let drew = port.show(
                 ui,
                 rect,
@@ -6606,6 +6635,7 @@ impl MatrixApp {
                     self.hover = world;
                     self.snap = None;
                 }
+
                 self.hover_view = Some(id);
                 self.snap_view = self.snap.as_ref().map(|_| (id, view.camera.clone(), viewport));
                 self.update_smarttrack_hover(ui, id);
@@ -10516,6 +10546,7 @@ impl eframe::App for MatrixApp {
         self.service_project_background(ui.ctx());
         self.service_project_file_picker(frame);
         self.service_stl_picker(ui.ctx(), frame);
+        self.controller.studio_picker(frame);
         self.service_view_capture_picker(ui.ctx(), frame);
         self.service_addon_picker(ui.ctx(), frame);
         self.service_matrix_style_picker(ui.ctx(), frame);
@@ -11285,7 +11316,7 @@ mod tests {
     #[test]
     fn brep_end_and_center_use_source_points_for_preview_and_deferred_click() {
         use egui::{Event, Modifiers, PointerButton, Pos2, Rect, Vec2};
-        use om9_core::{budget::Limits, geometry::Geometry, model::Entity};
+        use om9_core::{budget::Limits, model::Entity};
         use om9_scene::{camera::Viewport, osnap::SnapKind, workspace::{DisplayMode, ViewId}};
         for kind in [SnapKind::End, SnapKind::Center] {
             let limits = Limits::default();
@@ -11296,10 +11327,11 @@ mod tests {
                     0.1, &limits).unwrap()
             };
             let mut document = Document::with_template_tolerance("source point snap");
-            let entity = Entity::new("source", Geometry::Brep(body), None);
+            let mut fixtures = crate::session::TestBreps::default();
+            let entity = Entity::new("source", fixtures.body(body), None);
             let id = entity.id;
             document.entities.insert(id, entity);
-            let mut app = MatrixApp::new(document).unwrap();
+            let mut app = fixtures.app(document).unwrap();
             app.controller.submit("Line").unwrap();
             app.controller.workspace.views.get_mut(&ViewId::LookingDown).unwrap().mode = DisplayMode::Wireframe;
             app.set_snap_override(Some(kind));
@@ -11354,12 +11386,13 @@ mod tests {
     #[cfg(feature = "occt-brep")]
     #[test]
     fn ui_polls_explicit_source_wire_worker_without_blocking_frame() {
-        use om9_core::{budget::Limits,geometry::Geometry,model::Entity};
+        use om9_core::{budget::Limits,model::Entity};
         let limits=Limits::default();
         let shape=om9_kernel::brep::box_brep([4.,5.,6.],0.1,&limits).unwrap();
         let mut document=Document::new("wire worker UI");
-        let entity=Entity::new("box",Geometry::Brep(shape),None);let id=entity.id;document.entities.insert(id,entity);
-        let mut app=MatrixApp::new(document).unwrap();app.controller.select_objects(&[id]).unwrap();
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity=Entity::new("box",fixtures.body(shape),None);let id=entity.id;document.entities.insert(id,entity);
+        let mut app=fixtures.app(document).unwrap();app.controller.select_objects(&[id]).unwrap();
         app.controller.request_brep_wireframe_worker().unwrap();
         let ctx=egui::Context::default();
         let rect=egui::Rect::from_min_size(egui::Pos2::ZERO,egui::vec2(1200.,800.));
@@ -11369,7 +11402,7 @@ mod tests {
             out.textures_delta.clear();
             assert!(std::time::Instant::now()<deadline);std::thread::sleep(std::time::Duration::from_millis(5));
         }
-        assert_eq!(app.controller.document().entities.values().filter(|entity|entity.label=="ExtractWire").count(),12);
+        assert_eq!(app.controller.document().entities.values().filter(|entity|entity.label=="ExtractWire").count(),24);
         app.controller.undo().unwrap();assert_eq!(app.controller.document().entities.len(),1);
     }
 
@@ -11497,12 +11530,13 @@ mod tests {
     #[cfg(feature = "occt-brep")]
     #[test]
     fn menu_and_cmd_start_background_brep_wireframe() {
-        use om9_core::{budget::Limits,geometry::Geometry,model::Entity};
+        use om9_core::{budget::Limits,model::Entity};
         for menu in [false,true] {
             let limits=Limits::default();let shape=om9_kernel::brep::box_brep([4.,5.,6.],0.1,&limits).unwrap();
             let mut document=Document::new("background wireframe UI");
-            let entity=Entity::new("box",Geometry::Brep(shape),None);let id=entity.id;document.entities.insert(id,entity);
-            let mut app=MatrixApp::new(document).unwrap();app.controller.select_objects(&[id]).unwrap();
+            let mut fixtures = crate::session::TestBreps::default();
+            let entity=Entity::new("box",fixtures.body(shape),None);let id=entity.id;document.entities.insert(id,entity);
+            let mut app=fixtures.app(document).unwrap();app.controller.select_objects(&[id]).unwrap();
             let before=app.controller.document().clone();
             if menu {app.invoke("OM9-CURVE-054",crate::session::InvocationOrigin::Menu);}
             else {app.transcript.set_draft("ExtractWireframe");app.submit_draft();}
@@ -11513,7 +11547,7 @@ mod tests {
                 let mut out=ctx.run_ui(egui::RawInput {screen_rect:Some(rect),..Default::default()},|ui|app.show(ui));out.textures_delta.clear();
                 assert!(std::time::Instant::now()<deadline);std::thread::sleep(std::time::Duration::from_millis(5));
             }
-            assert_eq!(app.controller.document().entities.values().filter(|e|e.label=="ExtractWire").count(),12);
+            assert_eq!(app.controller.document().entities.values().filter(|e|e.label=="ExtractWire").count(),24);
             let after=app.controller.document().clone();app.controller.undo().unwrap();assert_eq!(app.controller.document(),&before);
             app.controller.redo().unwrap();assert_eq!(app.controller.document(),&after);
         }
@@ -11522,16 +11556,17 @@ mod tests {
     #[cfg(feature = "occt-brep")]
     #[test]
     fn dupedge_temporary_edge_overlay_tracks_published_display_and_cancel() {
-        use om9_core::{budget::Limits, geometry::Geometry, model::Entity};
+        use om9_core::{budget::Limits, model::Entity};
         use om9_scene::{camera::{Camera, Viewport}, scene::Subelement, workspace::ViewId};
         let limits = Limits::default();
         let shape = om9_kernel::creation::primitive(
             om9_kernel::creation::Primitive::Box { x_mm: 4., y_mm: 5., z_mm: 6. }, 0.01, &limits).unwrap();
         let mut document = Document::new("temporary edge overlay");
-        let entity = Entity::new("box", Geometry::Brep(shape.clone()), document.current_layer);
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity = Entity::new("box", fixtures.body(shape.clone()), document.current_layer);
         let id = entity.id;
         document.entities.insert(id, entity);
-        let mut app = MatrixApp::new(document).unwrap();
+        let mut app = fixtures.app(document).unwrap();
         let mut display = shape.display().clone();
         for id in &mut display.topology.edges { *id = uuid::Uuid::new_v4(); }
         let segment = display.segments[0];
@@ -11570,16 +11605,17 @@ mod tests {
     #[cfg(feature = "occt-brep")]
     #[test]
     fn native_dupedge_overlay_uses_published_source_view() {
-        use om9_core::{budget::Limits, geometry::Geometry, model::Entity};
+        use om9_core::{budget::Limits, model::Entity};
         use om9_scene::{camera::{Camera, Viewport}, scene::Subelement, workspace::ViewId};
         let limits = Limits::default();
         let shape = om9_kernel::brep::box_brep([4., 5., 6.], 0.1, &limits).unwrap();
         let native = om9_kernel::brep::to_3dm(&shape, 1e-6, &limits).unwrap();
-        let entity = Entity::new("native box", Geometry::NativeBrep(native), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity = Entity::new("native box", fixtures.native(native), None);
         let id = entity.id;
         let mut document = Document::with_template_tolerance("native edge overlay");
         document.entities.insert(id, entity);
-        let mut app = MatrixApp::new(document).unwrap();
+        let mut app = fixtures.app(document).unwrap();
         app.controller.submit("DupEdge").unwrap();
         app.controller.request_dupedge_source_view(id).unwrap();
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
@@ -11623,7 +11659,8 @@ mod tests {
         let limits = Limits::default();
         let shape = om9_kernel::brep::box_brep([4., 5., 6.], 0.1, &limits).unwrap();
         let edge = shape.topology().edges[0];
-        let member = Entity::new("member", Geometry::Brep(shape), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let member = Entity::new("member", fixtures.body(shape), None);
         let member_id = member.id;
         let definition = Definition::new("box", vec![member]);
         let definition_id = definition.id;
@@ -11632,7 +11669,7 @@ mod tests {
         let id = root.id;
         let mut document = Document::with_template_tolerance("instance edge overlay");
         document.definitions.insert(definition_id, definition); document.entities.insert(id, root);
-        let mut app = MatrixApp::new(document).unwrap();
+        let mut app = fixtures.app(document).unwrap();
         let reference = crate::session::SelectedSubobject { root: id, path: vec![member_id], subset: Subelement::BrepEdge(edge),
             source: app.controller.document().stamp(id).unwrap(), world_epoch: app.controller.coordinator().epoch() };
         app.controller.select_subobject_ref(reference).unwrap();
@@ -12009,9 +12046,10 @@ mod tests {
         for entity in entries {document.entities.insert(entity.id,entity);}
         let shape=om9_kernel::brep::sphere_brep(2.,0.1,&limits).unwrap();let source_liveness=shape.source_liveness();
         let native=om9_kernel::brep::to_3dm(&shape,1e-6,&limits).unwrap();let payload=std::sync::Arc::downgrade(&native.payload);
-        let mut body=Entity::new("BRep",Geometry::Brep(shape),None);body.placement=Transform::translation([8.,0.,0.]);document.entities.insert(body.id,body);
-        let mut body=Entity::new("NativeBrep",Geometry::NativeBrep(native),None);body.placement=Transform::translation([13.,0.,0.]);document.entities.insert(body.id,body);
-        let mut app=MatrixApp::new(document).unwrap();let weak=std::sync::Arc::downgrade(&app.controller.scene().unwrap().document);
+        let mut fixtures = crate::session::TestBreps::default();
+        let mut body=Entity::new("BRep",fixtures.body(shape),None);body.placement=Transform::translation([8.,0.,0.]);document.entities.insert(body.id,body);
+        let mut body=Entity::new("NativeBrep",fixtures.native(native),None);body.placement=Transform::translation([13.,0.,0.]);document.entities.insert(body.id,body);
+        let mut app=fixtures.app(document).unwrap();let weak=std::sync::Arc::downgrade(&app.controller.scene().unwrap().document);
         let before=app.controller.document().clone();let copy=app.controller.scene().unwrap().try_render_snapshot().unwrap();
         let mut calls=0;
         assert!(matches!(copy.into_hover_pick_snapshot(|_,_|{calls+=1;if calls>2 {Err(om9_core::Error::Budget("hover source test"))} else {Ok(())}}),
@@ -12209,14 +12247,15 @@ mod tests {
     #[cfg(feature = "occt-brep")]
     #[test]
     fn cached_surface_snap_rejects_a_changed_camera() {
-        use om9_core::{budget::Limits, geometry::Geometry, model::Entity};
+        use om9_core::{budget::Limits, model::Entity};
         use om9_scene::{camera::{Camera, Viewport}, osnap::{self, SnapKind}};
         let limits = Limits::default();
         let mut document = Document::with_template_tolerance("cached surface context");
-        let entity = Entity::new("sphere", Geometry::Brep(om9_kernel::brep::sphere_brep(3., 0.1, &limits).unwrap()), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity = Entity::new("sphere", fixtures.body(om9_kernel::brep::sphere_brep(3., 0.1, &limits).unwrap()), None);
         let id = entity.id;
         document.entities.insert(id, entity);
-        let mut app = MatrixApp::new(document).unwrap();
+        let mut app = fixtures.app(document).unwrap();
         let camera = Camera::orthographic([0., 0., 20.], [0., 0., 0.], [0., 1., 0.], 10.).unwrap();
         let viewport = Viewport { origin: [0., 0.], size: [600., 600.] };
         let cursor = [300., 300.];
@@ -12229,7 +12268,7 @@ mod tests {
         // A newly captured document can reuse IDs and revisions; its allocation
         // must not reuse refinement cached for the previous captured source.
         let replacement = app.controller.document().clone();
-        app.controller = crate::session::Controller::new(replacement, limits).unwrap();
+        app.controller = crate::session::TestBreps::default().with_originals(replacement, &app.controller).unwrap();
         assert!(app.refine_snap_candidate(candidate.clone(), &camera, viewport).is_err(), "a candidate from the previous scene must be rejected");
         let candidate = osnap::candidates(app.controller.scene().unwrap(), &camera, viewport, cursor, Default::default(), None).unwrap()
             .into_iter().find(|hit| hit.kind == SnapKind::Surface && hit.root == Some(id)).unwrap();
@@ -12243,15 +12282,16 @@ mod tests {
     #[cfg(feature = "occt-brep")]
     #[test]
     fn multi_face_surface_snap_keeps_front_hit_and_cache_context() {
-        use om9_core::{budget::Limits, geometry::Geometry, model::Entity};
+        use om9_core::{budget::Limits, model::Entity};
         use om9_scene::{camera::{Camera, Viewport}, osnap::{self, SnapKind}, workspace::DisplayMode};
         let limits = Limits::default();
         let brep = om9_kernel::brep::box_brep([10., 10., 10.], 0.1, &limits).unwrap();
         let mut document = Document::with_template_tolerance("multi-face UI snap");
-        let entity = Entity::new("box", Geometry::Brep(brep), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity = Entity::new("box", fixtures.body(brep), None);
         let id = entity.id;
         document.entities.insert(id, entity);
-        let mut app = MatrixApp::new(document).unwrap();
+        let mut app = fixtures.app(document).unwrap();
         let camera = Camera::orthographic([5., 5., 30.], [5., 5., 0.], [0., 1., 0.], 15.).unwrap();
         let viewport = Viewport { origin: [0., 0.], size: [600., 600.] };
         let cursor = camera.project([4., 4., 10.], viewport).unwrap().unwrap().screen;
@@ -12271,16 +12311,17 @@ mod tests {
     #[cfg(feature = "occt-brep")]
     #[test]
     fn surface_candidates_with_one_exact_miss_preserve_other_exact_hits() {
-        use om9_core::{budget::Limits, geometry::Geometry, model::Entity};
+        use om9_core::{budget::Limits, model::Entity};
         use om9_scene::{camera::{Camera, Viewport}, osnap::{self, SnapKind}, workspace::DisplayMode};
         let limits = Limits::default();
         let brep = om9_kernel::brep::box_brep([10., 10., 10.], 0.1, &limits).unwrap();
         let faces = brep.topology().faces.clone();
         let mut document = Document::with_template_tolerance("candidate miss");
-        let entity = Entity::new("box", Geometry::Brep(brep), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity = Entity::new("box", fixtures.body(brep), None);
         let id = entity.id;
         document.entities.insert(id, entity);
-        let mut app = MatrixApp::new(document).unwrap();
+        let mut app = fixtures.app(document).unwrap();
         let camera = Camera::orthographic([5., 5., 30.], [5., 5., 0.], [0., 1., 0.], 15.).unwrap();
         let viewport = Viewport { origin: [0., 0.], size: [600., 600.] };
         let cursor = camera.project([4., 4., 10.], viewport).unwrap().unwrap().screen;
@@ -12323,7 +12364,8 @@ mod tests {
         use om9_core::{budget::Limits, geometry::Geometry, model::Entity};
         use om9_scene::{camera::{Camera, Viewport}, osnap::{self, SnapKind}, workspace::DisplayMode};
         let limits = Limits::default();
-        let sphere = Entity::new("sphere", Geometry::Brep(om9_kernel::brep::sphere_brep(3., 0.1, &limits).unwrap()), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let sphere = Entity::new("sphere", fixtures.body(om9_kernel::brep::sphere_brep(3., 0.1, &limits).unwrap()), None);
         let sphere_id = sphere.id;
         let plane = om9_core::surface_kernel::plane([5., -1., 5.], [1., 0., 0.], [0., 1., 0.], 2., 2., &limits).unwrap();
         let plane = Entity::new("plane", Geometry::Surface(plane), None);
@@ -12336,7 +12378,7 @@ mod tests {
         let mut document = Document::with_template_tolerance("NURBS exact miss");
         document.entities.insert(sphere_id, sphere);
         document.entities.insert(plane_id, plane);
-        let mut app = MatrixApp::new(document).unwrap();
+        let mut app = fixtures.app(document).unwrap();
         let camera = Camera::orthographic([0., 0., 20.], [0., 0., 0.], [0., 1., 0.], 20.).unwrap();
         let viewport = Viewport { origin: [0., 0.], size: [600., 600.] };
         let cursor = camera.project([0., 0., 3.], viewport).unwrap().unwrap().screen;
@@ -12373,12 +12415,13 @@ mod tests {
         };
         let surface = Entity::new("curved NURBS", Geometry::Surface(surface), None);
         let surface_id = surface.id;
-        let sphere = Entity::new("sphere", Geometry::Brep(om9_kernel::brep::sphere_brep(3., 0.1, &limits).unwrap()), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let sphere = Entity::new("sphere", fixtures.body(om9_kernel::brep::sphere_brep(3., 0.1, &limits).unwrap()), None);
         let sphere_id = sphere.id;
         let mut document = Document::with_template_tolerance("far clipped exact surface");
         document.entities.insert(surface_id, surface);
         document.entities.insert(sphere_id, sphere);
-        let mut app = MatrixApp::new(document).unwrap();
+        let mut app = fixtures.app(document).unwrap();
         let viewport = Viewport { origin: [0., 0.], size: [600., 600.] };
         let cameras = [
             Camera::orthographic([0., 0., 20.], [0., 0., 0.], [0., 1., 0.], 20.).unwrap(),
@@ -12420,14 +12463,15 @@ mod tests {
     #[cfg(feature = "occt-brep")]
     #[test]
     fn clipped_face_in_brep_group_does_not_discard_a_visible_face() {
-        use om9_core::{budget::Limits, geometry::Geometry, model::Entity};
+        use om9_core::{budget::Limits, model::Entity};
         use om9_scene::{camera::{Camera, Viewport}, osnap::{self, SnapKind}, workspace::DisplayMode};
         let limits = Limits::default();
         let mut document = Document::with_template_tolerance("clipped B-rep face");
-        let entity = Entity::new("box", Geometry::Brep(om9_kernel::brep::box_brep([10., 10., 10.], 0.1, &limits).unwrap()), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity = Entity::new("box", fixtures.body(om9_kernel::brep::box_brep([10., 10., 10.], 0.1, &limits).unwrap()), None);
         let id = entity.id;
         document.entities.insert(id, entity);
-        let mut app = MatrixApp::new(document).unwrap();
+        let mut app = fixtures.app(document).unwrap();
         let mut camera = Camera::orthographic([5., 5., 30.], [5., 5., 0.], [0., 1., 0.], 15.).unwrap();
         let viewport = Viewport { origin: [0., 0.], size: [600., 600.] };
         let cursor = camera.project([4., 4., 10.], viewport).unwrap().unwrap().screen;
@@ -12458,19 +12502,20 @@ mod tests {
     #[cfg(feature = "occt-brep")]
     #[test]
     fn interleaved_box_faces_group_by_instance_without_changing_front_hit() {
-        use om9_core::{budget::Limits, geometry::{Geometry, Transform}, model::Entity};
+        use om9_core::{budget::Limits, geometry::Transform, model::Entity};
         use om9_scene::{camera::{Camera, Viewport}, osnap::{self, SnapKind}, workspace::DisplayMode};
         let limits = Limits::default();
         let brep = om9_kernel::brep::box_brep([10., 10., 10.], 0.1, &limits).unwrap();
         let mut document = Document::with_template_tolerance("interleaved UI snap");
-        let back = Entity::new("back", Geometry::Brep(brep.clone()), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let back = Entity::new("back", fixtures.body(brep.clone()), None);
         let back_id = back.id;
-        let mut front = Entity::new("front", Geometry::Brep(brep), None);
+        let mut front = Entity::new("front", fixtures.body(brep), None);
         front.placement = Transform::translation([0., 0., 5.]);
         let front_id = front.id;
         document.entities.insert(back_id, back);
         document.entities.insert(front_id, front);
-        let mut app = MatrixApp::new(document).unwrap();
+        let mut app = fixtures.app(document).unwrap();
         let camera = Camera::orthographic([5., 5., 30.], [5., 5., 0.], [0., 1., 0.], 15.).unwrap();
         let viewport = Viewport { origin: [0., 0.], size: [600., 600.] };
         let cursor = camera.project([4., 4., 15.], viewport).unwrap().unwrap().screen;
@@ -12492,8 +12537,9 @@ mod tests {
         use om9_scene::{camera::{Camera, Viewport}, osnap::{self, SnapKind}, workspace::DisplayMode};
         let limits = Limits::default();
         let brep = om9_kernel::brep::box_brep([10., 10., 10.], 0.1, &limits).unwrap();
-        let back = Entity::new("back member", Geometry::Brep(brep.clone()), None);
-        let mut front = Entity::new("front member", Geometry::Brep(brep), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let back = Entity::new("back member", fixtures.body(brep.clone()), None);
+        let mut front = Entity::new("front member", fixtures.body(brep), None);
         front.placement = Transform::translation([0., 0., 5.]);
         let front_leaf = front.id;
         let definition = Definition::new("two boxes", vec![back, front]);
@@ -12503,7 +12549,7 @@ mod tests {
         let mut document = Document::with_template_tolerance("member paths");
         document.definitions.insert(definition_id, definition);
         document.entities.insert(root_id, root);
-        let mut app = MatrixApp::new(document).unwrap();
+        let mut app = fixtures.app(document).unwrap();
         let camera = Camera::orthographic([5., 5., 30.], [5., 5., 0.], [0., 1., 0.], 15.).unwrap();
         let viewport = Viewport { origin: [0., 0.], size: [600., 600.] };
         let cursor = camera.project([4., 4., 15.], viewport).unwrap().unwrap().screen;
@@ -12524,16 +12570,17 @@ mod tests {
     #[test]
     #[ignore = "isolated release Surface UI diagnostic"]
     fn surface_ui_grouped_release_probe() {
-        use om9_core::{budget::Limits, geometry::Geometry, model::Entity};
+        use om9_core::{budget::Limits, model::Entity};
         use om9_scene::{camera::{Camera, Viewport}, osnap::{self, SnapKind}, workspace::DisplayMode};
         let limits = Limits::default();
         let path = std::env::var_os("OM9_SURFACE_BREP_PATH").expect("prepared 16-hole source");
         let brep = om9_kernel::brep::read_brep(&std::fs::read_to_string(path).unwrap(), 0.1, &limits).unwrap();
         let mut document = Document::with_template_tolerance("Surface UI release probe");
-        let entity = Entity::new("16-hole block", Geometry::Brep(brep), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity = Entity::new("16-hole block", fixtures.body(brep), None);
         let id = entity.id;
         document.entities.insert(id, entity);
-        let mut app = MatrixApp::new(document).unwrap();
+        let mut app = fixtures.app(document).unwrap();
         let camera = Camera::orthographic([0., 0., 30.], [0., 0., 0.], [0., 1., 0.], 12.).unwrap();
         let viewport = Viewport { origin: [0., 0.], size: [600., 600.] };
         let candidates: Vec<_> = osnap::candidates(app.controller.scene().unwrap(), &camera, viewport, [300., 300.], Default::default(), None).unwrap()
@@ -12576,7 +12623,7 @@ mod tests {
     fn box_second_click_does_not_jump_before_pointer_moves() {
         use egui::{Event, Modifiers, PointerButton, Pos2, Rect, Vec2};
         use om9_scene::{camera::Viewport, workspace::ViewId};
-        let mut app=MatrixApp::new(Document::new("box height transition")).unwrap();
+        let mut app=MatrixApp::new(Document::with_template_tolerance("box height transition")).unwrap();
         app.controller.workspace.active=ViewId::Perspective;
         app.controller.submit("Box").unwrap();app.controller.accept_world_point([0.,0.,0.]).unwrap();
         let ctx=egui::Context::default();
@@ -12624,10 +12671,11 @@ mod tests {
                 om9_kernel::brep::read_brep(&source,0.1,&limits).unwrap()
             } else {om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Sphere {radius_mm:3.},0.1,&limits).unwrap()};
             let face=shape.topology().faces[0];
-            let geometry=if native {Geometry::NativeBrep(om9_kernel::brep::to_3dm(&shape,1e-6,&limits).unwrap())} else {Geometry::Brep(shape)};
+            let mut fixtures = crate::session::TestBreps::default();
+            let geometry=if native {fixtures.native(om9_kernel::brep::to_3dm(&shape,1e-6,&limits).unwrap())} else {fixtures.body(shape)};
             let entity=Entity::new("sphere",geometry,None);let id=entity.id;
             let mut document=Document::with_template_tolerance("isocurve build UI");document.entities.insert(id,entity);
-            let mut app=MatrixApp::new(document).unwrap();
+            let mut app=fixtures.app(document).unwrap();
             app.controller.submit("Point").unwrap();app.controller.submit("50,50,50").unwrap();app.controller.undo().unwrap();
             app.controller.select_objects(&[id]).unwrap();
             if !root_only {app.controller.select_subobject(id,Subelement::BrepFace(face)).unwrap();}
@@ -12671,19 +12719,20 @@ mod tests {
     #[test]
     fn boolean_union_ui_worker_commits_and_rejects_changed_draft() {
         use egui::{Event, Pos2, Rect, Vec2};
-        use om9_core::{budget::Limits, geometry::{Geometry, Transform}, model::Entity};
+        use om9_core::{budget::Limits, geometry::Transform, model::Entity};
         for (changed_draft, menu) in [(false, false), (false, true), (true, false)] {
             let limits = Limits::default();
             let shape = om9_kernel::brep::box_brep([10., 10., 10.], 0.1, &limits).unwrap();
             let mut document = Document::with_template_tolerance("union UI");
             let mut ids = Vec::new();
+            let mut fixtures = crate::session::TestBreps::default();
             for x in [0., 5., 10.] {
-                let mut entity = Entity::new("box", Geometry::Brep(shape.clone()), None);
+                let mut entity = Entity::new("box", fixtures.body(shape.clone()), None);
                 entity.placement = Transform::translation([x, 0., 0.]);
                 ids.push(entity.id);
                 document.entities.insert(entity.id, entity);
             }
-            let mut app = MatrixApp::new(document).unwrap();
+            let mut app = fixtures.app(document).unwrap();
             let before = app.controller.document().clone();
             app.controller.select_objects(&ids).unwrap();
             if menu { app.invoke("OM9-SOLID-003", crate::session::InvocationOrigin::Menu); }
@@ -12728,12 +12777,13 @@ mod tests {
             let shape = om9_kernel::brep::box_brep([10., 10., 10.], 0.1, &limits).unwrap();
             let mut document = Document::with_template_tolerance("binary Boolean UI");
             let mut ids = Vec::new();
+            let mut fixtures = crate::session::TestBreps::default();
             for x in [0., 5.] {
-                let mut entity = Entity::new("box", Geometry::Brep(shape.clone()), None);
+                let mut entity = Entity::new("box", fixtures.body(shape.clone()), None);
                 entity.placement = Transform::translation([x, 0., 0.]);
                 ids.push(entity.id); document.entities.insert(entity.id, entity);
             }
-            let mut app = MatrixApp::new(document).unwrap();
+            let mut app = fixtures.app(document).unwrap();
             let before = app.controller.document().clone();
             app.controller.select_objects(&ids[..1]).unwrap();
             if menu { app.invoke(feature, crate::session::InvocationOrigin::Menu); }
@@ -12772,12 +12822,13 @@ mod tests {
             let shape = om9_kernel::brep::box_brep([10., 10., 10.], 0.1, &limits).unwrap();
             let mut document = Document::with_template_tolerance("split Boolean UI");
             let mut ids = Vec::new();
+            let mut fixtures = crate::session::TestBreps::default();
             for x in [0., 5.] {
-                let mut entity = Entity::new("box", Geometry::Brep(shape.clone()), None);
+                let mut entity = Entity::new("box", fixtures.body(shape.clone()), None);
                 entity.placement = Transform::translation([x, 0., 0.]);
                 ids.push(entity.id); document.entities.insert(entity.id, entity);
             }
-            let mut app = MatrixApp::new(document).unwrap();
+            let mut app = fixtures.app(document).unwrap();
             let before = app.controller.document().clone();
             app.controller.select_objects(&ids[..1]).unwrap();
             if menu { app.invoke("SolidBooleanSplit", crate::session::InvocationOrigin::Menu); }
@@ -12811,18 +12862,19 @@ mod tests {
     #[test]
     fn boolean_two_ui_worker_preserves_preview_and_commits() {
         use egui::{Event, Pos2, Rect, Vec2};
-        use om9_core::{budget::Limits, geometry::{Geometry, Transform}, model::Entity};
+        use om9_core::{budget::Limits, geometry::Transform, model::Entity};
         for (menu, cancel_draft) in [(false, false), (true, false), (false, true)] {
             let limits = Limits::default();
             let shape = om9_kernel::brep::box_brep([10., 10., 10.], 0.1, &limits).unwrap();
             let mut document = Document::with_template_tolerance("Boolean two UI");
             let mut ids = Vec::new();
+            let mut fixtures = crate::session::TestBreps::default();
             for x in [0., 5.] {
-                let mut entity = Entity::new("box", Geometry::Brep(shape.clone()), None);
+                let mut entity = Entity::new("box", fixtures.body(shape.clone()), None);
                 entity.placement = Transform::translation([x, 0., 0.]);
                 ids.push(entity.id); document.entities.insert(entity.id, entity);
             }
-            let mut app = MatrixApp::new(document).unwrap();
+            let mut app = fixtures.app(document).unwrap();
             let before = app.controller.document().clone();
             app.controller.select_objects(&ids).unwrap();
             if menu { app.invoke("OM9-SOLID-004", crate::session::InvocationOrigin::Menu); }
@@ -12876,11 +12928,12 @@ mod tests {
         for native in [false,true] {
         let limits=Limits::default();
         let shape=om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Sphere {radius_mm:3.},0.1,&limits).unwrap();
-        let geometry=if native {Geometry::NativeBrep(om9_kernel::brep::to_3dm(&shape,1e-6,&limits).unwrap())}
-            else {Geometry::Brep(shape)};
+        let mut fixtures = crate::session::TestBreps::default();
+        let geometry=if native {fixtures.native(om9_kernel::brep::to_3dm(&shape,1e-6,&limits).unwrap())}
+            else {fixtures.body(shape)};
         let entity=Entity::new("sphere",geometry,None);let id=entity.id;
         let mut document=Document::with_template_tolerance("picked isocurve UI");document.entities.insert(id,entity);
-        let mut app=MatrixApp::new(document).unwrap();
+        let mut app=fixtures.app(document).unwrap();
         let camera=Camera::orthographic([1.,0.,10.],[1.,0.,0.],[0.,1.,0.],10.).unwrap();
         let viewport=Viewport {origin:[0.,0.],size:[400.,400.]};
         let hit=app.controller.scene().unwrap().pick_kind([200.,200.],&camera,viewport,2.,PickIntent::Select,PickKind::Face).unwrap().unwrap();
@@ -12920,14 +12973,15 @@ mod tests {
     #[test]
     fn picked_isocurve_start_worker_rejects_stale_draft_selection_and_pressure() {
         use egui::{Event,Pos2,Rect,Vec2};
-        use om9_core::{budget::{Limits,memory::MemoryClass},geometry::Geometry,model::Entity,Error};
+        use om9_core::{budget::{Limits,memory::MemoryClass},model::Entity,Error};
         use om9_scene::{camera::{Camera,Viewport},scene::{PickIntent,PickKind}};
         for (scenario,root_only) in [(0,false),(1,false),(2,false),(0,true),(1,true),(2,true),(3,true)] {
             let limits=Limits::default();let shape=om9_kernel::brep::box_brep([4.,6.,8.],0.1,&limits).unwrap();
             let native=om9_kernel::brep::to_3dm(&shape,1e-6,&limits).unwrap();
-            let entity=Entity::new("box",Geometry::NativeBrep(native),None);let id=entity.id;
+            let mut fixtures = crate::session::TestBreps::default();
+            let entity=Entity::new("box",fixtures.native(native),None);let id=entity.id;
             let mut document=Document::with_template_tolerance("ray start guards");document.entities.insert(id,entity);
-            let mut app=MatrixApp::new(document).unwrap();
+            let mut app=fixtures.app(document).unwrap();
             app.controller.submit("Point").unwrap();app.controller.submit("30,30,30").unwrap();app.controller.undo().unwrap();
             let before=app.controller.document().clone();let viewport=Viewport {origin:[0.,0.],size:[400.,400.]};
             let camera=Camera::orthographic([2.,3.,20.],[2.,3.,8.],[0.,1.,0.],12.).unwrap();
@@ -12966,13 +13020,14 @@ mod tests {
     #[test]
     fn line_surface_click_refuses_simulated_memory_exhaustion() {
         use egui::{Event, Modifiers, PointerButton, Pos2, Rect, Vec2};
-        use om9_core::{budget::{Limits, memory::MemoryClass}, geometry::Geometry, model::Entity};
+        use om9_core::{budget::{Limits, memory::MemoryClass}, model::Entity};
         use om9_scene::{camera::Viewport, osnap::SnapKind, workspace::ViewId};
         let body = om9_kernel::brep::sphere_brep(2., 0.1, &Limits::default()).unwrap();
         let mut document = Document::with_template_tolerance("line snap pressure");
-        let entity = Entity::new("sphere", Geometry::Brep(body), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity = Entity::new("sphere", fixtures.body(body), None);
         document.entities.insert(entity.id, entity);
-        let mut app = MatrixApp::new(document).unwrap();
+        let mut app = fixtures.app(document).unwrap();
         app.controller.submit("Line").unwrap();
         app.set_snap_override(Some(SnapKind::Surface));
         let ctx = egui::Context::default();
@@ -13012,14 +13067,15 @@ mod tests {
     #[test]
     fn line_surface_click_waits_for_source_and_cancels_on_new_input() {
         use egui::{Event, Modifiers, PointerButton, Pos2, Rect, Vec2};
-        use om9_core::{budget::Limits, model::Entity, geometry::Geometry};
+        use om9_core::{budget::Limits, model::Entity};
         use om9_scene::{camera::Viewport, osnap::SnapKind, workspace::ViewId};
         for cancel in [0, 1, 2, 3, 4] {
             let body = om9_kernel::brep::sphere_brep(2., 0.1, &Limits::default()).unwrap();
             let mut document = Document::with_template_tolerance("deferred line snap");
-            let entity = Entity::new("sphere", Geometry::Brep(body), None);
+            let mut fixtures = crate::session::TestBreps::default();
+            let entity = Entity::new("sphere", fixtures.body(body), None);
             document.entities.insert(entity.id, entity);
-            let mut app = MatrixApp::new(document).unwrap();
+            let mut app = fixtures.app(document).unwrap();
             app.controller.submit("Line").unwrap();
             app.set_snap_override(Some(SnapKind::Surface));
             let ctx = egui::Context::default();
@@ -13052,7 +13108,7 @@ mod tests {
                 let view = app.controller.workspace.views.get_mut(&ViewId::LookingDown).unwrap();
                 view.mode = match view.mode {
                     om9_scene::workspace::DisplayMode::Wireframe => om9_scene::workspace::DisplayMode::Shaded,
-                    om9_scene::workspace::DisplayMode::Shaded => om9_scene::workspace::DisplayMode::Wireframe,
+                    om9_scene::workspace::DisplayMode::Shaded | om9_scene::workspace::DisplayMode::Ghosted => om9_scene::workspace::DisplayMode::Wireframe,
                 };
                 frame(&mut app, vec![]);
             }
@@ -13081,7 +13137,7 @@ mod tests {
     fn box_preview_uses_the_current_pointer_on_the_same_frame() {
         use egui::{Event, Pos2, Rect, Vec2};
         use om9_scene::{camera::Viewport, workspace::ViewId};
-        let mut app=MatrixApp::new(Document::new("box pointer preview")).unwrap();
+        let mut app=MatrixApp::new(Document::with_template_tolerance("box pointer preview")).unwrap();
         app.controller.submit("Box").unwrap();app.controller.accept_world_point([0.,0.,0.]).unwrap();
         let ctx=egui::Context::default();
         let frame=|app:&mut MatrixApp, events:Vec<Event>| {
@@ -13130,7 +13186,7 @@ mod tests {
     }
 
     #[test]
-    fn typed_command_offers_available_suggestions_and_enter_completes() {
+    fn typed_command_tab_completes_and_enter_submits() {
         let context = egui::Context::default();
         let mut app = MatrixApp::new(Document::new("suggestions")).unwrap();
         let frame = |app: &mut MatrixApp, events: Vec<egui::Event>| {
@@ -13169,7 +13225,7 @@ mod tests {
         frame(
             &mut app,
             vec![egui::Event::Key {
-                key: egui::Key::Enter,
+                key: egui::Key::Tab,
                 physical_key: None,
                 pressed: true,
                 repeat: false,
@@ -13745,4 +13801,11 @@ mod delete_key_tests {
         assert!(raw.events.is_empty(), "the handled Delete is consumed");
     }
 
+}
+
+#[cfg(test)]
+impl crate::session::TestBreps {
+    pub(crate) fn app(self, document: Document) -> om9_core::Result<MatrixApp> {
+        MatrixApp::from_controller(self.controller(document, crate::document_limits())?)
+    }
 }

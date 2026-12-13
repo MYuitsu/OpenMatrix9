@@ -11,14 +11,20 @@ use om9_core::{
 use om9_scene::{camera::Viewport, workspace::ViewId};
 
 fn frame(app: &mut MatrixApp, context: &egui::Context, events: Vec<Event>) {
-    let mut output = context.run_ui(
-        egui::RawInput {
-            screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(1280.0, 900.0))),
-            events,
-            ..Default::default()
-        },
-        |ui| app.show(ui),
-    );
+    let mut raw = egui::RawInput {
+        screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(1280.0, 900.0))),
+        events,
+        ..Default::default()
+    };
+    eframe::App::raw_input_hook(app, context, &mut raw);
+    let mut output = context.run_ui(raw, |ui| app.show(ui));
+
+
+
+
+
+
+
     output.textures_delta.clear();
 }
 
@@ -44,11 +50,11 @@ fn reopened_reordered_length_routes_through_measure_icon_and_cmd() {
     let edge = display.edges[first];
     let shape = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &limits).unwrap();
     let mut document = Document::new("Length entry routes");
-    let entity = Entity::new("box", Geometry::Brep(shape), document.current_layer);
+    let entity = Entity::new("box", paired::body(shape), document.current_layer);
     let id = entity.id;
     document.entities.insert(id, entity);
     let path = std::env::temp_dir().join(format!("om9-length-ui-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    paired::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     for menu in [true, false] {
         let mut app = MatrixApp::from_file(&path).unwrap();
         let before = app.controller.document().clone();
@@ -81,16 +87,18 @@ fn reopened_reordered_length_routes_through_measure_icon_and_cmd() {
 fn viewport_selected_box_face_extracts_isocurve_through_cmd() {
     use om9_core::evaluation::{evaluate_curve,Parameter};
     let limits=Limits::default();let shape=om9_kernel::brep::box_brep([2.,3.,4.],0.1,&limits).unwrap();
-    let entity=Entity::new("box",Geometry::Brep(shape),None);let id=entity.id;
+    let entity=Entity::new("box",paired::body(shape),None);let id=entity.id;
     let mut document=Document::with_template_tolerance("isocurve face UI");document.entities.insert(id,entity);
-    let mut app=MatrixApp::new(document).unwrap();let before=app.controller.document().clone();let ctx=egui::Context::default();
+    let mut app=paired::app(document).unwrap();let before=app.controller.document().clone();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);app.set_sub_object_kind(om9_scene::scene::PickKind::Face);
     click_in_view(&mut app,&ctx,ViewId::Perspective,[1.,1.5,4.],Modifiers {ctrl:true,shift:true,..Modifiers::NONE});
     assert!(app.controller.subselection().iter().any(|s|s.root==id && matches!(s.subset,om9_scene::scene::Subelement::BrepFace(_))));
     frame(&mut app,&ctx,vec![Event::Text("ExtractIsocurve".into())]);
     frame(&mut app,&ctx,vec![Event::Key {key:egui::Key::Enter,physical_key:None,pressed:true,repeat:false,modifiers:Modifiers::NONE}]);
+    finish_isocurve(&mut app, &ctx);
     assert!(!app.controller.isocurve_option_tokens().is_empty(),"{}",app.transcript.history());
     frame(&mut app,&ctx,vec![Event::Key {key:egui::Key::Enter,physical_key:None,pressed:true,repeat:false,modifiers:Modifiers::NONE}]);
+    finish_isocurve(&mut app, &ctx);
     let output=app.controller.document().entities.values().find(|e|e.label=="ExtractIsocurve").expect("isocurve output");
     let Geometry::Curve(curve)=&output.geometry else {panic!("curve")};
     for t in [0.,0.5,1.] {let p=evaluate_curve(curve,Parameter::Fraction(t),0,output.placement,&limits).unwrap()[0];assert!((p[2]-4.).abs()<1e-7,"{p:?}");}
@@ -106,10 +114,10 @@ fn viewport_selected_circular_hole_face_extracts_isocurve_after_reopen() {
     let block=creation::extrude(&profile,[0.,0.,10.],true,0.2,&limits).unwrap();
     let cutter=creation::primitive(Primitive::Cylinder {radius_mm:2.,height_mm:10.},0.2,&limits).unwrap();
     let BooleanOutcome::Body(body)=editing::boolean(&block,&cutter,BooleanOp::Difference,0.2,&limits).unwrap() else {panic!("cut")};
-    let entity=Entity::new("drilled block",Geometry::Brep(body),None);let id=entity.id;
+    let entity=Entity::new("drilled block",paired::body(body),None);let id=entity.id;
     let mut doc=Document::with_template_tolerance("drilled block");doc.entities.insert(id,entity);
     let path=std::env::temp_dir().join(format!("om9-circular-hole-{}.om9",uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path,&doc,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
+    paired::save(&path,&doc,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
     for menu in [false,true] {
         let mut app=MatrixApp::from_file(&path).unwrap();
         app.controller.workspace.views.get_mut(&ViewId::LookingDown).unwrap().camera=
@@ -120,7 +128,9 @@ fn viewport_selected_circular_hole_face_extracts_isocurve_after_reopen() {
         assert!(app.controller.subselection().iter().any(|s|s.root==id));
         if menu {app.controller.dispatch("OM9-CURVE-019",InvocationOrigin::Menu).unwrap();}
         else {app.controller.submit("ExtractIsocurve").unwrap();}
+        finish_isocurve(&mut app, &ctx);
         app.controller.submit("").unwrap();
+        finish_isocurve(&mut app, &ctx);
         assert_eq!(app.controller.document().entities.values().filter(|e|e.label=="ExtractIsocurve").count(),2);
         let after=app.controller.document().clone();app.controller.undo().unwrap();assert_eq!(app.controller.document(),&before);
         app.controller.redo().unwrap();assert_eq!(app.controller.document(),&after);
@@ -133,10 +143,10 @@ fn viewport_selected_native_box_face_extracts_isocurve_through_cmd() {
     use om9_core::evaluation::{evaluate_curve,Parameter};
     let limits=Limits::default();let shape=om9_kernel::brep::box_brep([2.,3.,4.],0.1,&limits).unwrap();
     let native=om9_kernel::brep::to_3dm(&shape,1e-6,&limits).unwrap();
-    let entity=Entity::new("native box",Geometry::NativeBrep(native),None);let id=entity.id;
+    let entity=Entity::new("native box",paired::native(native),None);let id=entity.id;
     let mut document=Document::with_template_tolerance("native isocurve UI");document.entities.insert(id,entity);
     let path=std::env::temp_dir().join(format!("om9-native-isocurve-ui-{}.om9",uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path,&document,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
+    paired::save(&path,&document,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
     for menu in [false,true] {
     let mut app=MatrixApp::from_file(&path).unwrap();
     let before=app.controller.document().clone();let ctx=egui::Context::default();
@@ -154,12 +164,14 @@ fn viewport_selected_native_box_face_extracts_isocurve_through_cmd() {
         frame(&mut app,&ctx,vec![Event::Text("ExtractIsocurve".into())]);
         frame(&mut app,&ctx,vec![Event::Key {key:egui::Key::Enter,physical_key:None,pressed:true,repeat:false,modifiers:Modifiers::NONE}]);
     }
+    finish_isocurve(&mut app, &ctx);
     assert!(!app.controller.isocurve_option_tokens().is_empty(),"{}",app.transcript.history());
     if menu {
         let at=app.command_input_rect().unwrap().center();
         for pressed in [true,false] {frame(&mut app,&ctx,vec![Event::PointerMoved(at),Event::PointerButton {pos:at,button:PointerButton::Primary,pressed,modifiers:Modifiers::NONE}]);}
     }
     frame(&mut app,&ctx,vec![Event::Key {key:egui::Key::Enter,physical_key:None,pressed:true,repeat:false,modifiers:Modifiers::NONE}]);
+    finish_isocurve(&mut app, &ctx);
     let output=app.controller.document().entities.values().find(|e|e.label=="ExtractIsocurve").unwrap_or_else(||panic!("menu={menu} {}",app.transcript.history()));
     let Geometry::Curve(curve)=&output.geometry else {panic!("curve")};
     for t in [0.,0.5,1.] {let p=evaluate_curve(curve,Parameter::Fraction(t),0,output.placement,&limits).unwrap()[0];assert!((p[2]-4.).abs()<1e-7,"{p:?}");}
@@ -174,9 +186,9 @@ fn selected_large_face_isocurve_worker_polls_in_egui() {
     let limits=Limits::default();let shape=om9_kernel::creation::primitive(
         om9_kernel::creation::Primitive::Sphere {radius_mm:3.},0.001,&limits).unwrap();
     assert!(shape.display().triangles.len()>20_000);let face=shape.topology().faces[0];
-    let entity=Entity::new("sphere",Geometry::Brep(shape),None);let id=entity.id;
+    let entity=Entity::new("sphere",paired::body(shape),None);let id=entity.id;
     let mut doc=Document::with_template_tolerance("isocurve face worker UI");doc.entities.insert(id,entity);
-    let mut app=MatrixApp::new(doc).unwrap();let before=app.controller.document().clone();let ctx=egui::Context::default();
+    let mut app=paired::app(doc).unwrap();let before=app.controller.document().clone();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);app.controller.select_objects(&[id]).unwrap();
     app.controller.select_subobject(id,om9_scene::scene::Subelement::BrepFace(face)).unwrap();
     frame(&mut app,&ctx,vec![Event::Text("ExtractIsocurve".into())]);
@@ -188,6 +200,7 @@ fn selected_large_face_isocurve_worker_polls_in_egui() {
         std::thread::sleep(std::time::Duration::from_millis(5));}
     assert!(!app.controller.isocurve_option_tokens().is_empty(),"{}",app.transcript.history());
     frame(&mut app,&ctx,vec![Event::Key {key:egui::Key::Enter,physical_key:None,pressed:true,repeat:false,modifiers:Modifiers::NONE}]);
+    finish_isocurve(&mut app, &ctx);
     assert_eq!(app.controller.document().entities.values().filter(|e|e.label=="ExtractIsocurve").count(),1);
     let after=app.controller.document().clone();app.controller.undo().unwrap();assert_eq!(app.controller.document(),&before);
     app.controller.redo().unwrap();assert_eq!(app.controller.document(),&after);
@@ -199,9 +212,9 @@ fn large_selected_face_extract_polls_worker_in_egui() {
     let shape = om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Sphere { radius_mm: 3. }, 0.001, &limits).unwrap();
     assert!(shape.display().triangles.len() > 20_000);
     let mut document = Document::with_template_tolerance("async extract UI");
-    let entity = Entity::new("sphere", Geometry::Brep(shape), None);
+    let entity = Entity::new("sphere", paired::body(shape), None);
     let id = entity.id; document.entities.insert(id, entity);
-    let mut app = MatrixApp::new(document).unwrap();
+    let mut app = paired::app(document).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]); frame(&mut app, &ctx, vec![]);
     app.controller.select_objects(&[id]).unwrap();
@@ -233,9 +246,9 @@ fn large_numeric_face_extract_polls_worker_in_egui() {
     let limits = Limits::default();
     let body = om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Sphere { radius_mm: 3. }, 0.01, &limits).unwrap();
     let mut document = Document::with_template_tolerance("async numeric UI");
-    let entity = Entity::new("sphere", Geometry::Brep(body), None);
+    let entity = Entity::new("sphere", paired::body(body), None);
     let id = entity.id; document.entities.insert(id, entity);
-    let mut app = MatrixApp::new(document).unwrap();
+    let mut app = paired::app(document).unwrap();
     app.controller.select_objects(&[id]).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]); frame(&mut app, &ctx, vec![]);
@@ -274,9 +287,9 @@ fn large_inline_shell_polls_worker_in_egui() {
         (om9_kernel::creation::measure(&face, &limits).unwrap().area_mm2 - 4. * std::f64::consts::PI).abs() < 1e-6
     }).unwrap();
     let mut document = Document::with_template_tolerance("async shell UI");
-    let entity = Entity::new("cylinder", Geometry::Brep(body), None);
+    let entity = Entity::new("cylinder", paired::body(body), None);
     let id = entity.id; document.entities.insert(id, entity);
-    let mut app = MatrixApp::new(document).unwrap();
+    let mut app = paired::app(document).unwrap();
     app.controller.select_objects(&[id]).unwrap();
     let before = app.controller.document().clone();
     let ctx = egui::Context::default();
@@ -302,9 +315,9 @@ fn large_inline_face_extract_polls_worker_in_egui() {
     let limits = Limits::default();
     let body = om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Sphere { radius_mm: 3. }, 0.01, &limits).unwrap();
     let mut document = Document::with_template_tolerance("async inline UI");
-    let entity = Entity::new("sphere", Geometry::Brep(body), None);
+    let entity = Entity::new("sphere", paired::body(body), None);
     let id = entity.id; document.entities.insert(id, entity);
-    let mut app = MatrixApp::new(document).unwrap();
+    let mut app = paired::app(document).unwrap();
     app.controller.select_objects(&[id]).unwrap();
     let before = app.controller.document().clone();
     let ctx = egui::Context::default();
@@ -340,6 +353,7 @@ fn click_with_modifiers(
 }
 
 fn click_in_view(app: &mut MatrixApp, context: &egui::Context, view_id: ViewId, world: [f64; 3], modifiers: Modifiers) {
+    frame(app, context, vec![]);
     let rect = app.view_rects[&view_id];
     let viewport = Viewport {
         origin: [rect.min.x as f64, rect.min.y as f64],
@@ -422,10 +436,10 @@ fn viewport_dupedge_reopened_reordered_source_matches_the_visible_edge() {
     old_display.source_sha256 = [0; 32];
     let hybrid = om9_core::brep::Brep::from_native(reverse.source().to_owned(), old_display, &limits).unwrap();
     let mut document = Document::new("reordered source and prior display");
-    let entity = Entity::new("box faces", Geometry::Brep(hybrid), document.current_layer);
+    let entity = Entity::new("box faces", paired::body(hybrid), document.current_layer);
     document.entities.insert(entity.id, entity);
     let path = std::env::temp_dir().join(format!("om9-dupedge-reordered-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    paired::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     let mut app = MatrixApp::from_file(&path).unwrap();
     std::fs::remove_file(path).unwrap();
     let ctx = egui::Context::default();
@@ -458,10 +472,10 @@ fn viewport_dupedge_reopened_affine_box_picks_visible_edges() {
         om9_kernel::creation::Primitive::Box { x_mm: 4., y_mm: 5., z_mm: 6. }, 0.01, &limits).unwrap();
     let placement = Transform([[2.,0.5,0.,0.],[0.,1.,0.,0.],[0.,0.,1.,0.],[0.,0.,0.,1.]]);
     let mut document = Document::new("reopened affine viewport DupEdge");
-    let mut entity = Entity::new("box",Geometry::Brep(shape),document.current_layer); entity.placement=placement;
+    let mut entity = Entity::new("box",paired::body(shape),document.current_layer); entity.placement=placement;
     document.entities.insert(entity.id,entity);
     let path=std::env::temp_dir().join(format!("om9-dupedge-affine-ui-{}.om9",uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path,&document,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
+    paired::save(&path,&document,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
     let mut app=MatrixApp::from_file(&path).unwrap(); std::fs::remove_file(path).unwrap();
     let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
     app.controller.submit("DupEdge").unwrap();
@@ -492,10 +506,10 @@ fn viewport_dupedge_reopened_box_via_icon_and_typed_cmd() {
     let shape = om9_kernel::creation::primitive(
         om9_kernel::creation::Primitive::Box { x_mm: 4., y_mm: 5., z_mm: 6. }, 0.01, &limits).unwrap();
     let mut document = Document::new("DupEdge entry routes");
-    let entity = Entity::new("box", Geometry::Brep(shape), document.current_layer);
+    let entity = Entity::new("box", paired::body(shape), document.current_layer);
     document.entities.insert(entity.id, entity);
     let path = std::env::temp_dir().join(format!("om9-dupedge-routes-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    paired::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     for menu in [true, false] {
         let mut app = MatrixApp::from_file(&path).unwrap();
         let ctx = egui::Context::default();
@@ -546,10 +560,10 @@ fn viewport_dupedge_reopened_box_via_icon_and_typed_cmd() {
 fn viewport_extract_wireframe_reopened_box_via_icon_and_typed_cmd() {
     let limits=Limits::default();
     let shape=om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Box {x_mm:4.,y_mm:5.,z_mm:6.},0.01,&limits).unwrap();
-    let mut doc=Document::new("ExtractWireframe routes");
-    let entity=Entity::new("box",Geometry::Brep(shape),None); let id=entity.id; doc.entities.insert(id,entity);
+    let mut doc=Document::with_template_tolerance("ExtractWireframe routes");
+    let entity=Entity::new("box",paired::body(shape),None); let id=entity.id; doc.entities.insert(id,entity);
     let path=std::env::temp_dir().join(format!("om9-wireframe-ui-{}.om9",uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path,&doc,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
+    paired::save(&path,&doc,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
     for menu in [true,false] {
         let mut app=MatrixApp::from_file(&path).unwrap(); let ctx=egui::Context::default();
         frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
@@ -575,6 +589,7 @@ fn viewport_extract_wireframe_reopened_box_via_icon_and_typed_cmd() {
             frame(&mut app,&ctx,vec![]);std::thread::sleep(std::time::Duration::from_millis(5));
         }
         let curves:Vec<_>=app.controller.document().entities.values().filter(|e|e.label=="ExtractWire").collect();
+        let curves = paired::box_edges(&curves, [4.,5.,6.], Transform::identity());
         assert_eq!(curves.len(),12,"menu={menu}: {}",app.transcript.history());
         let mut edges=std::collections::BTreeSet::new();
         for entity in curves {
@@ -595,11 +610,10 @@ fn viewport_extract_wireframe_reopened_box_via_icon_and_typed_cmd() {
 
 #[test]
 fn viewport_dupedge_reopened_box_selects_exact_edge_and_undoes() {
-    let mut original = om9_app::session::Controller::new(Document::new("reopened Box"), Limits::default()).unwrap();
+    let mut original = om9_app::session::Controller::new(Document::with_template_tolerance("reopened Box"), Limits::default()).unwrap();
     original.submit("Box 4 6 8").unwrap();
     let path = std::env::temp_dir().join(format!("om9-dupedge-ui-reopen-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, original.document(), &Limits::default(),
-        &om9_core::transaction::Cancellation::default()).unwrap();
+    original.save_archive_for_batch(&path).unwrap();
     for (pick, endpoints) in [
         ([2., 0., 8.], [[0., 0., 8.], [4., 0., 8.]]),
         ([4., 3., 8.], [[4., 0., 8.], [4., 6., 8.]]),
@@ -793,7 +807,7 @@ fn viewport_dupedge_reopened_imported_3dm_trimmed_arc_keeps_geometry() {
     imported.import_3dm(&source).unwrap();
     assert!(imported.document().entities.values().any(|e| matches!(e.geometry, Geometry::Brep(_))), "expected editable BRep");
     let path = std::env::temp_dir().join(format!("om9-dupedge-3dm-arc-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, imported.document(), &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    imported.save_archive_for_batch(&path).unwrap();
     let mut app = MatrixApp::from_file(&path).unwrap();
     std::fs::remove_file(path).unwrap();
     app.controller.workspace.views.get_mut(&ViewId::Perspective).unwrap().camera =
@@ -802,6 +816,7 @@ fn viewport_dupedge_reopened_imported_3dm_trimmed_arc_keeps_geometry() {
     frame(&mut app, &ctx, vec![]); frame(&mut app, &ctx, vec![]);
     app.controller.submit("DupEdge").unwrap();
     let shape = app.controller.document().entities.values().find_map(|e| match &e.geometry { Geometry::Brep(b) => Some(b), _ => None }).unwrap();
+    let shape = app.controller.coordinator().materialize_brep(shape).unwrap();
     let display = shape.display();
     let visible = display.segments.iter().filter_map(|s| {
         let a = display.points[s[0] as usize]; let b = display.points[s[1] as usize];
@@ -842,7 +857,7 @@ fn viewport_dupedge_reopened_imported_3dm_cylinder_uses_source_and_undo() {
     imported.import_3dm(&source).unwrap();
     assert!(imported.document().entities.values().any(|e| matches!(e.geometry, Geometry::Brep(_))), "expected editable BRep");
     let path = std::env::temp_dir().join(format!("om9-dupedge-3dm-cylinder-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, imported.document(), &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    imported.save_archive_for_batch(&path).unwrap();
     let mut app = MatrixApp::from_file(&path).unwrap();
     std::fs::remove_file(path).unwrap();
     app.controller.submit("Point").unwrap(); app.controller.submit("10,10,10").unwrap();
@@ -919,10 +934,10 @@ fn viewport_dupedge_reopened_on_brep_cylinder_edge_uses_source() {
     let native = om9_kernel::brep::to_3dm(&original, 0.001, &limits).unwrap();
     let imported = om9_kernel::brep::from_3dm(&native.payload, 0.001, 0.01, &limits).unwrap();
     let mut document = Document::new("ON_Brep cylinder converted to OCCT");
-    let entity = Entity::new("converted cylinder", Geometry::Brep(imported), document.current_layer);
+    let entity = Entity::new("converted cylinder", paired::body(imported), document.current_layer);
     document.entities.insert(entity.id, entity);
     let path = std::env::temp_dir().join(format!("om9-dupedge-onbrep-cylinder-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    paired::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     let mut app = MatrixApp::from_file(&path).unwrap();
     std::fs::remove_file(path).unwrap();
     let ctx = egui::Context::default();
@@ -951,10 +966,10 @@ fn viewport_dupedge_reopened_on_brep_payload_uses_source_and_undo() {
     let native = om9_kernel::brep::to_3dm(&original, 0.001, &limits).unwrap();
     let imported = om9_kernel::brep::from_3dm(&native.payload, 0.001, 0.01, &limits).unwrap();
     let mut document = Document::new("ON_Brep payload converted to OCCT");
-    let entity = Entity::new("converted box", Geometry::Brep(imported), document.current_layer);
+    let entity = Entity::new("converted box", paired::body(imported), document.current_layer);
     document.entities.insert(entity.id, entity);
     let path = std::env::temp_dir().join(format!("om9-dupedge-onbrep-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    paired::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     let mut app = MatrixApp::from_file(&path).unwrap();
     std::fs::remove_file(path).unwrap();
     let ctx = egui::Context::default();
@@ -982,11 +997,11 @@ fn viewport_dupedge_reopened_box_large_world_placement() {
     let shape = om9_kernel::creation::primitive(
         om9_kernel::creation::Primitive::Box { x_mm: 4., y_mm: 5., z_mm: 6. }, 0.01, &limits).unwrap();
     let mut document = Document::new("far placement");
-    let mut entity = Entity::new("box", Geometry::Brep(shape), document.current_layer);
+    let mut entity = Entity::new("box", paired::body(shape), document.current_layer);
     entity.placement = Transform::translation([origin; 3]);
     document.entities.insert(entity.id, entity);
     let path = std::env::temp_dir().join(format!("om9-dupedge-far-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    paired::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     let mut app = MatrixApp::from_file(&path).unwrap();
     std::fs::remove_file(path).unwrap();
     app.controller.workspace.views.get_mut(&ViewId::Perspective).unwrap().camera =
@@ -1014,14 +1029,14 @@ fn viewport_dupedge_shaded_refuses_edge_hidden_by_another_solid() {
     let front = om9_kernel::creation::primitive(
         om9_kernel::creation::Primitive::Box { x_mm: 6., y_mm: 4., z_mm: 2. }, 0.01, &limits).unwrap();
     let mut document = Document::with_template_tolerance("occluded edge");
-    let back = Entity::new("back", Geometry::Brep(back), document.current_layer);
+    let back = Entity::new("back", paired::body(back), document.current_layer);
     let back_id = back.id;
-    let mut front = Entity::new("front", Geometry::Brep(front), document.current_layer);
+    let mut front = Entity::new("front", paired::body(front), document.current_layer);
     front.placement = Transform::translation([-1., -2., 8.]);
     document.entities.insert(back.id, back);
     document.entities.insert(front.id, front);
     let path = std::env::temp_dir().join(format!("om9-dupedge-occlusion-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    paired::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     let mut app = MatrixApp::from_file(&path).unwrap();
     std::fs::remove_file(path).unwrap();
     let view = app.controller.workspace.views.get_mut(&ViewId::LookingDown).unwrap();
@@ -1069,9 +1084,9 @@ fn viewport_dupedge_shaded_accepts_visible_box_edge() {
     let shape = om9_kernel::creation::primitive(
         om9_kernel::creation::Primitive::Box { x_mm: 4., y_mm: 5., z_mm: 6. }, 0.01, &limits).unwrap();
     let mut document = Document::with_template_tolerance("visible shaded edge");
-    let entity = Entity::new("box", Geometry::Brep(shape), document.current_layer);
+    let entity = Entity::new("box", paired::body(shape), document.current_layer);
     document.entities.insert(entity.id, entity);
-    let mut app = MatrixApp::new(document).unwrap();
+    let mut app = paired::app(document).unwrap();
     let view = app.controller.workspace.views.get_mut(&ViewId::LookingDown).unwrap();
     view.mode = DisplayMode::Shaded;
     view.camera = om9_scene::camera::Camera::orthographic([2., -10., 50.], [2., 0., 5.], [0., 1., 0.], 10.).unwrap();
@@ -1091,9 +1106,9 @@ fn viewport_dupedge_shaded_refuses_self_occluded_box_edge() {
     let shape = om9_kernel::creation::primitive(
         om9_kernel::creation::Primitive::Box { x_mm: 4., y_mm: 5., z_mm: 6. }, 0.01, &limits).unwrap();
     let mut document = Document::with_template_tolerance("self occluded edge");
-    let entity = Entity::new("box", Geometry::Brep(shape), document.current_layer);
+    let entity = Entity::new("box", paired::body(shape), document.current_layer);
     document.entities.insert(entity.id, entity);
-    let mut app = MatrixApp::new(document).unwrap();
+    let mut app = paired::app(document).unwrap();
     let view = app.controller.workspace.views.get_mut(&ViewId::LookingDown).unwrap();
     view.mode = DisplayMode::Shaded;
     view.camera = om9_scene::camera::Camera::orthographic([2., -10., 50.], [2., 0., 5.], [0., 1., 0.], 10.).unwrap();
@@ -1119,13 +1134,13 @@ fn viewport_dupedge_reopened_rotated_box_uses_current_layer_and_undo() {
     let shape = om9_kernel::creation::primitive(
         om9_kernel::creation::Primitive::Box { x_mm: 4., y_mm: 6., z_mm: 8. }, 0.01, &limits).unwrap();
     let mut document = Document::new("rotated reopened box");
-    let mut entity = Entity::new("box", Geometry::Brep(shape), document.current_layer);
+    let mut entity = Entity::new("box", paired::body(shape), document.current_layer);
     entity.placement.0[0] = [0., -1., 0., 10.];
     entity.placement.0[1] = [1., 0., 0., -4.];
     entity.placement.0[2][3] = 3.;
     document.entities.insert(entity.id, entity);
     let path = std::env::temp_dir().join(format!("om9-dupedge-placed-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    paired::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     let mut app = MatrixApp::from_file(&path).unwrap();
     std::fs::remove_file(path).unwrap();
     app.controller.set_current_layer(LayerChoice::Slot(PresetSlot::new(5).unwrap())).unwrap();
@@ -1155,11 +1170,10 @@ fn viewport_dupedge_reopened_rotated_box_uses_current_layer_and_undo() {
 
 #[test]
 fn viewport_dupedge_reopened_box_commits_two_edges_in_one_undo() {
-    let mut original = om9_app::session::Controller::new(Document::new("reopened Box"), Limits::default()).unwrap();
+    let mut original = om9_app::session::Controller::new(Document::with_template_tolerance("reopened Box"), Limits::default()).unwrap();
     original.submit("Box 4 6 8").unwrap();
     let path = std::env::temp_dir().join(format!("om9-dupedge-ui-many-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, original.document(), &Limits::default(),
-        &om9_core::transaction::Cancellation::default()).unwrap();
+    original.save_archive_for_batch(&path).unwrap();
     let mut app = MatrixApp::from_file(&path).unwrap();
     std::fs::remove_file(path).unwrap();
     let ctx = egui::Context::default();
@@ -1195,9 +1209,9 @@ fn reopened_native_box_dupedge_two_edges_are_one_undo() {
     let limits=Limits::default();let shape=om9_kernel::brep::box_brep([4.,6.,8.],0.1,&limits).unwrap();
     let native=om9_kernel::brep::to_3dm(&shape,1e-6,&limits).unwrap();
     let mut doc=Document::with_template_tolerance("native two edges");
-    let entity=Entity::new("box",Geometry::NativeBrep(native),doc.current_layer);let id=entity.id;doc.entities.insert(id,entity);
+    let entity=Entity::new("box",paired::native(native),doc.current_layer);let id=entity.id;doc.entities.insert(id,entity);
     let path=std::env::temp_dir().join(format!("om9-native-two-edges-{}.om9",uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path,&doc,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
+    paired::save(&path,&doc,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
     let mut app=MatrixApp::from_file(&path).unwrap();std::fs::remove_file(path).unwrap();
     let ctx=egui::Context::default();frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);
     app.controller.submit("Point").unwrap();app.controller.submit("20,20,20").unwrap();app.controller.undo().unwrap();
@@ -1222,11 +1236,11 @@ fn reopened_native_box_dupedge_selects_source_and_undoes() {
     let shape=om9_kernel::brep::box_brep([4.,5.,6.],0.1,&limits).unwrap();
     let native=om9_kernel::brep::to_3dm(&shape,1e-6,&limits).unwrap();
     let mut doc=Document::with_template_tolerance("native DupEdge");
-    let mut entity=Entity::new("box",Geometry::NativeBrep(native),doc.current_layer);
+    let mut entity=Entity::new("box",paired::native(native),doc.current_layer);
     entity.placement=Transform([[2.,0.5,0.,10.],[0.,1.,0.,-3.],[0.,0.,1.,2.],[0.,0.,0.,1.]]);
     let id=entity.id;doc.entities.insert(id,entity);
     let path=std::env::temp_dir().join(format!("om9-native-dupedge-{}.om9",uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path,&doc,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
+    paired::save(&path,&doc,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
     for preselected in [false,true] {
     let mut app=MatrixApp::from_file(&path).unwrap();
     app.controller.workspace.views.get_mut(&ViewId::LookingDown).unwrap().camera=
@@ -1256,12 +1270,12 @@ fn reopened_native_box_dupedge_initial_pick_starts_source_view() {
     let shape=om9_kernel::creation::primitive(
         om9_kernel::creation::Primitive::Box {x_mm:4.,y_mm:5.,z_mm:6.},0.01,&limits).unwrap();
     let native=om9_kernel::brep::to_3dm(&shape,1e-6,&limits).unwrap();
-    for geometry in [Geometry::Brep(shape),Geometry::NativeBrep(native)] {
+    for geometry in [paired::body(shape),paired::native(native)] {
         let is_native=matches!(geometry,Geometry::NativeBrep(_));
         let mut doc=Document::with_template_tolerance("DupEdge native comparison");
         let entity=Entity::new("box",geometry,doc.current_layer);doc.entities.insert(entity.id,entity);
         let path=std::env::temp_dir().join(format!("om9-dupedge-native-{}.om9",uuid::Uuid::new_v4()));
-        om9_archive::Archive::save(&path,&doc,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
+        paired::save(&path,&doc,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
         let mut app=MatrixApp::from_file(&path).unwrap();std::fs::remove_file(path).unwrap();
         let view=app.controller.workspace.views.get_mut(&ViewId::LookingDown).unwrap();
         view.camera=om9_scene::camera::Camera::orthographic([2.,-10.,50.],[2.,0.,5.],[0.,1.,0.],10.).unwrap();
@@ -1287,10 +1301,10 @@ fn viewport_dupedge_reopened_sphere_selects_seam() {
     let limits = Limits::default();
     let shape = om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Sphere { radius_mm: 5. }, 0.01, &limits).unwrap();
     let mut document = Document::new("reopened sphere");
-    let entity = Entity::new("Sphere", Geometry::Brep(shape), document.current_layer);
+    let entity = Entity::new("Sphere", paired::body(shape), document.current_layer);
     document.entities.insert(entity.id, entity);
     let path = std::env::temp_dir().join(format!("om9-dupedge-sphere-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    paired::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     let mut app = MatrixApp::from_file(&path).unwrap();
     std::fs::remove_file(path).unwrap();
     let ctx = egui::Context::default();
@@ -1319,14 +1333,14 @@ fn viewport_dupedge_reopened_trimmed_arc_keeps_source_geometry() {
     let profile = Curve::Polycurve { segments: vec![arc,
         Curve::Line { start: [0., 2., 0.], end: [2., 0., 0.], domain: [0., 1.] }], reversed: false };
     let shape = om9_kernel::extrusion::shell(&profile, [0., 0., 5.], profile_deflection, &limits).unwrap();
-    let mut document = Document::new("reopened arc shell");
+    let mut document = Document::with_template_tolerance("reopened arc shell");
     if profile_deflection == 0.5 {
         document.tolerance = Some(om9_core::history::Tolerance::try_new(1e-7, 0., 0.).unwrap());
     }
-    let entity = Entity::new("shell", Geometry::Brep(shape), document.current_layer);
+    let entity = Entity::new("shell", paired::body(shape), document.current_layer);
     document.entities.insert(entity.id, entity);
     let path = std::env::temp_dir().join(format!("om9-dupedge-arc-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    paired::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     let mut app = MatrixApp::from_file(&path).unwrap();
     std::fs::remove_file(path).unwrap();
     app.controller.workspace.views.get_mut(&ViewId::Perspective).unwrap().camera =
@@ -1335,6 +1349,7 @@ fn viewport_dupedge_reopened_trimmed_arc_keeps_source_geometry() {
     frame(&mut app, &ctx, vec![]); frame(&mut app, &ctx, vec![]);
     app.controller.submit("DupEdge").unwrap();
     let Geometry::Brep(shape) = &app.controller.document().entities.values().next().unwrap().geometry else { panic!() };
+    let shape = app.controller.coordinator().materialize_brep(shape).unwrap();
     let display = shape.display();
     let visible_point = display.segments.iter().filter_map(|segment| {
         let a = display.points[segment[0] as usize];
@@ -1376,7 +1391,8 @@ fn viewport_dupedge_reopened_trimmed_arc_keeps_source_geometry() {
     app.controller.undo().unwrap(); assert!(!app.controller.document().entities.contains_key(&id));
     app.controller.redo().unwrap(); assert!(app.controller.document().entities.contains_key(&id));
     let output_path = std::env::temp_dir().join(format!("om9-dupedge-arc-output-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&output_path, app.controller.document(), &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    let mut output_doc = app.controller.document().clone();
+    paired::save_attested(&output_path, &mut output_doc, limits, profile_deflection);
     let reopened = MatrixApp::from_file(&output_path).unwrap();
     std::fs::remove_file(output_path).unwrap();
     let Geometry::Curve(curve) = &reopened.controller.document().entities[&id].geometry else { panic!("expected saved curve") };
@@ -1401,10 +1417,10 @@ fn viewport_dupedge_reopened_misleading_display_chord_refuses() {
     display.segments.push([first, first + 1, edge]);
     let altered = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &limits).unwrap();
     let mut document = Document::new("misleading cylinder chord");
-    let entity = Entity::new("cylinder", Geometry::Brep(altered), document.current_layer);
+    let entity = Entity::new("cylinder", paired::body(altered), document.current_layer);
     document.entities.insert(entity.id, entity);
     let path = std::env::temp_dir().join(format!("om9-dupedge-fake-chord-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    paired::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     let mut app = MatrixApp::from_file(&path).unwrap();
     std::fs::remove_file(path).unwrap();
     app.controller.submit("Point").unwrap(); app.controller.submit("10,10,10").unwrap(); app.controller.undo().unwrap();
@@ -1447,10 +1463,10 @@ fn viewport_dupedge_coarse_affine_curve_rebuilds_then_reselects() {
     let a=shape.display().points[s[0] as usize]; let b=shape.display().points[s[1] as usize];
     let midpoint=placement.point(std::array::from_fn(|i|(a[i]+b[i])*0.5)).unwrap();
     let mut document=Document::new("coarse affine recovery");
-    let mut entity=Entity::new("cylinder",Geometry::Brep(shape),document.current_layer); entity.placement=placement; let id=entity.id;
+    let mut entity=Entity::new("cylinder",paired::body(shape),document.current_layer); entity.placement=placement; let id=entity.id;
     document.entities.insert(id,entity);
     let path=std::env::temp_dir().join(format!("om9-dupedge-affine-recovery-{}.om9",uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path,&document,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
+    paired::save(&path,&document,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
     let mut app=MatrixApp::from_file(&path).unwrap(); std::fs::remove_file(path).unwrap();
     app.controller.submit("Point").unwrap(); app.controller.submit("20,20,20").unwrap(); app.controller.undo().unwrap();
     app.controller.workspace.views.get_mut(&ViewId::Perspective).unwrap().camera=
@@ -1524,10 +1540,10 @@ fn viewport_dupedge_reopened_modified_arc_display_refuses_and_preserves_redo() {
     let mut document = Document::new("modified arc display");
     document.tolerance = Some(om9_core::history::Tolerance::try_new(
         if shift < 1e-6 { 1e-7 } else { 0.001 }, 0., 0.).unwrap());
-    let entity = Entity::new("shell", Geometry::Brep(altered), document.current_layer);
+    let entity = Entity::new("shell", paired::body(altered), document.current_layer);
     document.entities.insert(entity.id, entity);
     let path = std::env::temp_dir().join(format!("om9-dupedge-modified-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    paired::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     let mut app = MatrixApp::from_file(&path).unwrap();
     std::fs::remove_file(path).unwrap();
     app.controller.submit("Box 1 1 1").unwrap();
@@ -1556,9 +1572,9 @@ fn reopened_native_cylinder_dupedge_selects_circle_and_undoes() {
     let shape=om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Cylinder {radius_mm:2.,height_mm:5.},0.01,&limits).unwrap();
     let native=om9_kernel::brep::to_3dm(&shape,1e-6,&limits).unwrap();
     let mut doc=Document::with_template_tolerance("native cylinder DupEdge");
-    let entity=Entity::new("cylinder",Geometry::NativeBrep(native),doc.current_layer);let id=entity.id;doc.entities.insert(id,entity);
+    let entity=Entity::new("cylinder",paired::native(native),doc.current_layer);let id=entity.id;doc.entities.insert(id,entity);
     let path=std::env::temp_dir().join(format!("om9-native-dupedge-circle-{}.om9",uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path,&doc,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
+    paired::save(&path,&doc,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
     let mut app=MatrixApp::from_file(&path).unwrap();std::fs::remove_file(path).unwrap();
     let ctx=egui::Context::default();frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);
     app.controller.submit("Point").unwrap();app.controller.submit("50,50,50").unwrap();app.controller.undo().unwrap();
@@ -1585,10 +1601,10 @@ fn viewport_dupedge_reopened_cylinder_selects_closed_source_edge() {
         om9_kernel::creation::Primitive::Cylinder { radius_mm: 2., height_mm: 5. }, profile_deflection, &limits,
     ).unwrap();
     let mut document = Document::new("reopened cylinder");
-    let entity = Entity::new("Cylinder", Geometry::Brep(shape), document.current_layer);
+    let entity = Entity::new("Cylinder", paired::body(shape), document.current_layer);
     document.entities.insert(entity.id, entity);
     let path = std::env::temp_dir().join(format!("om9-dupedge-circle-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    paired::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     let mut app = MatrixApp::from_file(&path).unwrap();
     std::fs::remove_file(path).unwrap();
     let ctx = egui::Context::default();
@@ -1635,11 +1651,10 @@ fn viewport_dupedge_opens_preexisting_v4_box_fixture() {
 
 #[test]
 fn viewport_dupedge_reopened_box_accepts_two_preselected_edges() {
-    let mut original = om9_app::session::Controller::new(Document::new("reopened Box"), Limits::default()).unwrap();
+    let mut original = om9_app::session::Controller::new(Document::with_template_tolerance("reopened Box"), Limits::default()).unwrap();
     original.submit("Box 4 6 8").unwrap();
     let path = std::env::temp_dir().join(format!("om9-dupedge-preselect-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, original.document(), &Limits::default(),
-        &om9_core::transaction::Cancellation::default()).unwrap();
+    original.save_archive_for_batch(&path).unwrap();
     let mut app = MatrixApp::from_file(&path).unwrap();
     std::fs::remove_file(path).unwrap();
     let ctx = egui::Context::default();
@@ -1672,10 +1687,10 @@ fn viewport_dupedge_reopened_coincident_edges_refuse_without_losing_redo() {
     let limits = Limits::default();
     let shape = om9_kernel::brep::read_brep(include_str!("fixtures/dupedge-coincident.brep"), 0.01, &limits).unwrap();
     let mut document = Document::new("coincident edges");
-    let entity = Entity::new("coincident boxes", Geometry::Brep(shape), document.current_layer);
+    let entity = Entity::new("coincident boxes", paired::body(shape), document.current_layer);
     document.entities.insert(entity.id, entity);
     let path = std::env::temp_dir().join(format!("om9-dupedge-coincident-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    paired::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     let mut app = MatrixApp::from_file(&path).unwrap();
     std::fs::remove_file(path).unwrap();
     app.controller.submit("Box 1 1 1").unwrap();
@@ -1707,16 +1722,16 @@ fn viewport_dupedge_rejects_corner_with_multiple_edges() {
 
 #[test]
 fn viewport_dupedge_reports_candidate_budget_error_and_keeps_session() {
-    let mut app = MatrixApp::new(Document::new("bounded DupEdge")).unwrap();
+    let mut app = paired::app(Document::with_template_tolerance("bounded DupEdge")).unwrap();
     let body = om9_kernel::creation::primitive(
         om9_kernel::creation::Primitive::Box { x_mm: 4., y_mm: 6., z_mm: 8. },
         0.01, &Limits::default(),
     ).unwrap();
-    let mut document = Document::new("bounded DupEdge");
-    let entity = Entity::new("box", Geometry::Brep(body), document.current_layer);
+    let mut document = Document::with_template_tolerance("bounded DupEdge");
+    let entity = Entity::new("box", paired::body(body), document.current_layer);
     document.entities.insert(entity.id, entity);
     let limits = Limits { max_outputs: 1, ..Limits::default() };
-    app.controller = om9_app::session::Controller::new(document, limits).unwrap();
+    app.controller = paired::controller(document, limits).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]); frame(&mut app, &ctx, vec![]);
     app.controller.dispatch("OM9-CURVE-040", InvocationOrigin::Menu).unwrap();
@@ -1747,7 +1762,7 @@ fn viewport_dupedge_accepts_preselected_edges() {
 
 #[test]
 fn viewport_ellipsoid_center_axes_and_side_height() {
-    let mut app = MatrixApp::new(Document::new("viewport ellipsoid")).unwrap();
+    let mut app = MatrixApp::new(Document::with_template_tolerance("viewport ellipsoid")).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]);
     frame(&mut app, &ctx, vec![]);
@@ -1768,7 +1783,7 @@ fn viewport_ellipsoid_center_axes_and_side_height() {
 
 #[test]
 fn viewport_ellipsoid_diameter_axes_and_side_height() {
-    let mut app = MatrixApp::new(Document::new("viewport ellipsoid diameter")).unwrap();
+    let mut app = MatrixApp::new(Document::with_template_tolerance("viewport ellipsoid diameter")).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]);
     frame(&mut app, &ctx, vec![]);
@@ -1788,7 +1803,7 @@ fn viewport_ellipsoid_diameter_axes_and_side_height() {
 
 #[test]
 fn viewport_ellipsoid_from_foci_and_markers() {
-    let mut app = MatrixApp::new(Document::new("viewport ellipsoid foci")).unwrap();
+    let mut app = MatrixApp::new(Document::with_template_tolerance("viewport ellipsoid foci")).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]);
     frame(&mut app, &ctx, vec![]);
@@ -1811,7 +1826,7 @@ fn viewport_ellipsoid_from_foci_and_markers() {
 
 #[test]
 fn viewport_ellipsoid_corner_and_side_height() {
-    let mut app = MatrixApp::new(Document::new("viewport ellipsoid corner")).unwrap();
+    let mut app = MatrixApp::new(Document::with_template_tolerance("viewport ellipsoid corner")).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]);
     frame(&mut app, &ctx, vec![]);
@@ -1834,7 +1849,7 @@ fn viewport_ellipsoid_corner_and_side_height() {
 #[test]
 fn viewport_ellipsoid_around_curve_selects_source_and_center() {
     let rail = Entity::new("rail", Geometry::Curve(Curve::Line { start: [-5.,0.,0.], end: [5.,0.,0.], domain: [0.,1.] }), None);
-    let id = rail.id; let mut doc = Document::new("viewport ellipsoid around"); doc.entities.insert(id, rail);
+    let id = rail.id; let mut doc = Document::with_template_tolerance("viewport ellipsoid around"); doc.entities.insert(id, rail);
     let mut app = MatrixApp::new(doc).unwrap(); let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]); frame(&mut app, &ctx, vec![]);
     let before = app.controller.document().clone();
@@ -1853,7 +1868,7 @@ fn viewport_ellipsoid_around_curve_selects_source_and_center() {
 
 #[test]
 fn viewport_torus_picks_ring_and_tube_in_side_view() {
-    let mut app=MatrixApp::new(Document::new("viewport torus")).unwrap();
+    let mut app=MatrixApp::new(Document::with_template_tolerance("viewport torus")).unwrap();
     let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
     let before=app.controller.document().clone(); app.controller.submit("Torus").unwrap();
     click(&mut app,&ctx,[0.,0.,0.]); click(&mut app,&ctx,[5.,0.,0.]);
@@ -1870,7 +1885,7 @@ fn viewport_torus_picks_ring_and_tube_in_side_view() {
 
 #[test]
 fn viewport_torus_three_points_and_side_view_tube() {
-    let mut app=MatrixApp::new(Document::new("viewport torus 3point")).unwrap();
+    let mut app=MatrixApp::new(Document::with_template_tolerance("viewport torus 3point")).unwrap();
     let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
     let before=app.controller.document().clone(); app.controller.submit("Torus 3Point").unwrap();
     click(&mut app,&ctx,[5.,0.,0.]); click(&mut app,&ctx,[-5.,0.,0.]); click(&mut app,&ctx,[0.,5.,0.]);
@@ -1884,7 +1899,7 @@ fn viewport_torus_three_points_and_side_view_tube() {
 
 #[test]
 fn viewport_torus_three_point_radius_selects_side() {
-    let mut app=MatrixApp::new(Document::new("viewport torus 3point radius")).unwrap();
+    let mut app=MatrixApp::new(Document::with_template_tolerance("viewport torus 3point radius")).unwrap();
     let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
     let before=app.controller.document().clone(); app.controller.submit("Torus 3Point").unwrap();
     click(&mut app,&ctx,[-2.,0.,0.]); click(&mut app,&ctx,[2.,0.,0.]);
@@ -1898,7 +1913,7 @@ fn viewport_torus_three_point_radius_selects_side() {
 #[test]
 fn viewport_torus_around_curve_selects_source_and_center() {
     let rail=Entity::new("rail",Geometry::Curve(Curve::Line{start:[-5.,0.,0.],end:[5.,0.,0.],domain:[0.,1.]}),None);let id=rail.id;
-    let mut doc=Document::new("viewport torus around");doc.entities.insert(id,rail);let mut app=MatrixApp::new(doc).unwrap();let ctx=egui::Context::default();
+    let mut doc=Document::with_template_tolerance("viewport torus around");doc.entities.insert(id,rail);let mut app=MatrixApp::new(doc).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);let before=app.controller.document().clone();
     app.controller.submit("Torus AroundCurve").unwrap();click(&mut app,&ctx,[0.,0.,0.]);assert_eq!(app.controller.prompt(),"Pick center on curve or OnCurve=");
     click(&mut app,&ctx,[0.,0.,0.]);assert_eq!(app.controller.prompt(),"Ring radius or point");
@@ -1909,7 +1924,7 @@ fn viewport_torus_around_curve_selects_source_and_center() {
 
 #[test]
 fn viewport_torus_vertical_picks_ring_and_tube() {
-    let mut app=MatrixApp::new(Document::new("viewport vertical torus")).unwrap();let ctx=egui::Context::default();
+    let mut app=MatrixApp::new(Document::with_template_tolerance("viewport vertical torus")).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);let before=app.controller.document().clone();
     app.controller.submit("Torus Vertical").unwrap();click(&mut app,&ctx,[0.,0.,0.]);click(&mut app,&ctx,[5.,0.,0.]);
     assert_eq!(app.controller.prompt(),"Tube radius or point");click(&mut app,&ctx,[6.,0.,0.]);
@@ -1919,7 +1934,7 @@ fn viewport_torus_vertical_picks_ring_and_tube() {
 
 #[test]
 fn viewport_cone_center_radius_and_apex() {
-    let mut app=MatrixApp::new(Document::new("viewport cone")).unwrap();let ctx=egui::Context::default();
+    let mut app=MatrixApp::new(Document::with_template_tolerance("viewport cone")).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);let before=app.controller.document().clone();app.controller.submit("Cone").unwrap();
     click(&mut app,&ctx,[0.,0.,0.]);click(&mut app,&ctx,[3.,0.,0.]);assert_eq!(app.controller.solid_preview([0.,0.,5.]).len(),68);
     click_in_view(&mut app,&ctx,ViewId::SideView,[0.,0.,5.],Modifiers::NONE);let e=app.controller.document().entities.values().next().unwrap();
@@ -1929,7 +1944,7 @@ fn viewport_cone_center_radius_and_apex() {
 
 #[test]
 fn viewport_pyramid_star_two_radii_and_apex() {
-    let mut app=MatrixApp::new(Document::new("viewport pyramid star")).unwrap();let ctx=egui::Context::default();
+    let mut app=MatrixApp::new(Document::with_template_tolerance("viewport pyramid star")).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);let before=app.controller.document().clone();app.controller.submit("Pyramid Star").unwrap();app.controller.submit("NumSides=5").unwrap();
     click(&mut app,&ctx,[0.,0.,0.]);click(&mut app,&ctx,[5.,0.,0.]);click(&mut app,&ctx,[2.,0.,0.]);
     click_in_view(&mut app,&ctx,ViewId::SideView,[0.,0.,6.],Modifiers::NONE);
@@ -1940,7 +1955,7 @@ fn viewport_pyramid_star_two_radii_and_apex() {
 
 #[test]
 fn viewport_pyramid_edge_flip_and_apex() {
-    let mut app=MatrixApp::new(Document::new("viewport pyramid edge")).unwrap();let ctx=egui::Context::default();
+    let mut app=MatrixApp::new(Document::with_template_tolerance("viewport pyramid edge")).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);let before=app.controller.document().clone();app.controller.submit("Pyramid Edge").unwrap();
     click(&mut app,&ctx,[0.,0.,0.]);app.controller.submit("Flip").unwrap();click(&mut app,&ctx,[4.,0.,0.]);
     click_in_view(&mut app,&ctx,ViewId::SideView,[2.,-2.,6.],Modifiers::NONE);
@@ -1951,7 +1966,7 @@ fn viewport_pyramid_edge_flip_and_apex() {
 
 #[test]
 fn viewport_pyramid_circumscribed_midpoint_and_apex() {
-    let mut app=MatrixApp::new(Document::new("viewport pyramid circumscribed")).unwrap();let ctx=egui::Context::default();
+    let mut app=MatrixApp::new(Document::with_template_tolerance("viewport pyramid circumscribed")).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);let before=app.controller.document().clone();app.controller.submit("Pyramid").unwrap();app.controller.submit("Circumscribed").unwrap();
     click(&mut app,&ctx,[0.,0.,0.]);click(&mut app,&ctx,[3.,0.,0.]);click_in_view(&mut app,&ctx,ViewId::SideView,[0.,0.,5.],Modifiers::NONE);
     let e=app.controller.document().entities.values().next().unwrap();let Geometry::Brep(body)=&e.geometry else{panic!()};
@@ -2002,11 +2017,11 @@ fn viewport_sphere_aroundcurve_uses_selected_edge_when_hits_overlap() {
     app.controller.submit("Box 4 6 8").unwrap();
     let other_id = *app.controller.document().entities.keys().find(|&&x| x != id).unwrap();
     let Geometry::Brep(body) = &app.controller.document().entities[&id].geometry else { panic!("box") };
-    let index = (0..body.display().edges.len()).find(|&i| {
+    let index = (0..body.topology().edges.len()).find(|&i| {
         let Ok((a,b)) = om9_kernel::editing::straight_edge_endpoints(body, i, app.controller.coordinator().limits()) else { return false; };
         [a,b].iter().all(|p| p[1].abs() < 1e-7 && (p[2] - 8.).abs() < 1e-7)
     }).unwrap();
-    let key = body.display().edges[index];
+    let key = body.topology().edges[index];
     app.controller.clear_selection();
     app.controller.submit("Sphere AroundCurve").unwrap();
     let scene = app.controller.scene().unwrap();
@@ -2066,7 +2081,7 @@ fn viewport_sphere_aroundcurve_uses_elevated_curve_world_hit() {
 
 #[test]
 fn viewport_slab_development_picks_side_near_second_segment() {
-    let mut doc=Document::new("Slab L point picks");
+    let mut doc=Document::with_template_tolerance("Slab L point picks");
     let rail=Entity::new("rail",Geometry::Curve(om9_core::curve_build::polyline(&[[0.,0.,0.],[4.,0.,0.],[4.,3.,0.]]).unwrap()),None);
     let id=rail.id;doc.entities.insert(id,rail);
     let mut app=MatrixApp::new(doc).unwrap();let ctx=egui::Context::default();
@@ -2083,7 +2098,7 @@ fn viewport_slab_development_picks_side_near_second_segment() {
 
 #[test]
 fn viewport_slab_development_numeric_distance_then_side() {
-    let mut doc=Document::new("Slab distance and side");
+    let mut doc=Document::with_template_tolerance("Slab distance and side");
     let rail=Entity::new("rail",Geometry::Curve(om9_core::curve_build::polyline(&[[0.,0.,0.],[4.,0.,0.]]).unwrap()),None);
     let id=rail.id;doc.entities.insert(id,rail);
     let mut app=MatrixApp::new(doc).unwrap();let ctx=egui::Context::default();
@@ -2112,7 +2127,7 @@ fn viewport_slab_development_selects_periodic_double_seam_nurbs() {
             let t=om9_core::curve_ops::tangent_at(&curve,f,&limits).unwrap();original.push(p);shifted.push([p[0]+d*t[1],p[1]-d*t[0],0.]);}
         let area=|ring:&Vec<[f64;3]>|0.5*(0..ring.len()).map(|i| {let a=ring[i];let b=ring[(i+1)%ring.len()];a[0]*b[1]-b[0]*a[1]}).sum::<f64>().abs();
         let expected=2.*(area(&shifted)-area(&original));
-        let mut doc=Document::new("Slab double seam viewport");let source=Entity::new("rail",Geometry::Curve(curve),None);
+        let mut doc=Document::with_template_tolerance("Slab double seam viewport");let source=Entity::new("rail",Geometry::Curve(curve),None);
         let id=source.id;doc.entities.insert(id,source);let mut app=MatrixApp::new(doc).unwrap();let ctx=egui::Context::default();
         frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);let before=app.controller.document().clone();app.controller.begin_slab_development().unwrap();
         click(&mut app,&ctx,at);assert!(!app.controller.solid_slab_needs_curve());app.controller.submit("Distance=0.25").unwrap();
@@ -2133,7 +2148,7 @@ fn viewport_slab_development_selects_certified_periodic_nurbs() {
         weights:vec![1.;6],knots:(0..=8).map(|v|v as f64).collect(),domain:[2.,6.],periodic:true,reversed:false,seam:None};
     let curve=Curve::Nurbs(source);let at=om9_core::curve_ops::point_at(&curve,0.875,&limits).unwrap();
     let step=1./4096.;let perimeter=(0..4096).map(|i| {let t=om9_core::curve_ops::derivative_at(&curve,(i as f64+0.5)*step,&limits).unwrap();t[0].hypot(t[1])*step}).sum::<f64>();
-    let mut doc=Document::new("Slab periodic viewport");let source=Entity::new("rail",Geometry::Curve(curve),None);
+    let mut doc=Document::with_template_tolerance("Slab periodic viewport");let source=Entity::new("rail",Geometry::Curve(curve),None);
     let id=source.id;doc.entities.insert(id,source);let mut app=MatrixApp::new(doc).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);let before=app.controller.document().clone();app.controller.begin_slab_development().unwrap();
     click(&mut app,&ctx,at);assert!(!app.controller.solid_slab_needs_curve());app.controller.submit("Distance=0.25").unwrap();
@@ -2151,7 +2166,7 @@ fn viewport_slab_development_selects_shifted_closed_nurbs_seam() {
     for reversed in [false,true] {
         let mut ellipse=om9_core::curve_build::ellipse([0.;3],[1.,0.,0.],[0.,1.,0.],5.,3.,&limits).unwrap();
         ellipse.seam=Some(0.17);ellipse.reversed=reversed;
-        let mut doc=Document::new("Slab shifted-seam viewport");let rail=Entity::new("ellipse",Geometry::Curve(Curve::Nurbs(ellipse)),None);
+        let mut doc=Document::with_template_tolerance("Slab shifted-seam viewport");let rail=Entity::new("ellipse",Geometry::Curve(Curve::Nurbs(ellipse)),None);
         let id=rail.id;doc.entities.insert(id,rail);let mut app=MatrixApp::new(doc).unwrap();let ctx=egui::Context::default();
         frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);let before=app.controller.document().clone();
         app.controller.begin_slab_development().unwrap();click(&mut app,&ctx,[5.,0.,0.]);assert!(!app.controller.solid_slab_needs_curve());
@@ -2168,7 +2183,7 @@ fn viewport_slab_development_selects_shifted_closed_nurbs_seam() {
 fn viewport_slab_development_selects_closed_nurbs() {
     let limits=om9_core::budget::Limits::default();
     let ellipse=om9_core::curve_build::ellipse([0.;3],[1.,0.,0.],[0.,1.,0.],5.,3.,&limits).unwrap();
-    let mut doc=Document::new("Slab closed NURBS viewport");let rail=Entity::new("ellipse",Geometry::Curve(Curve::Nurbs(ellipse)),None);
+    let mut doc=Document::with_template_tolerance("Slab closed NURBS viewport");let rail=Entity::new("ellipse",Geometry::Curve(Curve::Nurbs(ellipse)),None);
     let id=rail.id;doc.entities.insert(id,rail);let mut app=MatrixApp::new(doc).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);let before=app.controller.document().clone();
     app.controller.begin_slab_development().unwrap();click(&mut app,&ctx,[5.,0.,0.]);assert!(!app.controller.solid_slab_needs_curve());
@@ -2189,7 +2204,7 @@ fn viewport_slab_development_selects_closed_polyline() {
         let curve=if nurbs {Curve::Nurbs(NurbsCurve {degree:1,poles:points.clone(),weights:vec![1.,2.,1.,3.,1.],
             knots:vec![0.,0.,0.25,0.5,0.75,1.,1.],domain:[0.,1.],periodic:false,reversed:false,seam:None})}
             else {om9_core::curve_build::polyline(&points).unwrap()};
-        let mut doc=Document::new("Slab closed viewport");let rail=Entity::new("rail",Geometry::Curve(curve),None);
+        let mut doc=Document::with_template_tolerance("Slab closed viewport");let rail=Entity::new("rail",Geometry::Curve(curve),None);
         let id=rail.id;doc.entities.insert(id,rail);let mut app=MatrixApp::new(doc).unwrap();let ctx=egui::Context::default();
         frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);let before=app.controller.document().clone();
         app.controller.begin_slab_development().unwrap();click(&mut app,&ctx,[2.,0.,0.]);
@@ -2207,7 +2222,7 @@ fn viewport_slab_development_selects_closed_polyline() {
 fn viewport_slab_development_selects_degree_one_nurbs() {
     use om9_core::geometry::NurbsCurve;
     for reversed in [false,true] {
-        let mut doc=Document::new("Slab degree-one NURBS picks");
+        let mut doc=Document::with_template_tolerance("Slab degree-one NURBS picks");
         let rail=Entity::new("rail",Geometry::Curve(Curve::Nurbs(NurbsCurve {
             degree:1,poles:vec![[0.,0.,0.],[4.,0.,0.],[4.,3.,0.]],weights:vec![1.,2.,1.],
             knots:vec![0.,0.,0.5,1.,1.],domain:[0.,1.],periodic:false,reversed,seam:None})),None);
@@ -2228,7 +2243,7 @@ fn viewport_slab_development_selects_degree_one_nurbs() {
 #[test]
 fn viewport_slab_development_selects_nurbs_and_creates_sector() {
     use om9_core::geometry::NurbsCurve;
-    let mut doc=Document::new("Slab NURBS picks");
+    let mut doc=Document::with_template_tolerance("Slab NURBS picks");
     let rail=Entity::new("arc",Geometry::Curve(Curve::Nurbs(NurbsCurve {degree:2,poles:vec![[5.,0.,0.],[5.,5.,0.],[0.,5.,0.]],weights:vec![1.,std::f64::consts::FRAC_1_SQRT_2,1.],knots:vec![0.,0.,0.,1.,1.,1.],domain:[0.,1.],periodic:false,reversed:false,seam:None})),None);
     let id=rail.id;doc.entities.insert(id,rail);let mut app=MatrixApp::new(doc).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);app.controller.begin_slab_development().unwrap();let r=2_f64.sqrt();
@@ -2244,7 +2259,7 @@ fn viewport_slab_development_selects_nurbs_and_creates_sector() {
 #[test]
 fn viewport_slab_development_selects_reversed_nurbs() {
     use om9_core::geometry::NurbsCurve;
-    let mut doc=Document::new("Slab NURBS picks");
+    let mut doc=Document::with_template_tolerance("Slab NURBS picks");
     let rail=Entity::new("arc",Geometry::Curve(Curve::Nurbs(NurbsCurve {degree:2,poles:vec![[5.,0.,0.],[5.,5.,0.],[0.,5.,0.]],weights:vec![1.,std::f64::consts::FRAC_1_SQRT_2,1.],knots:vec![0.,0.,0.,1.,1.,1.],domain:[0.,1.],periodic:false,reversed:true,seam:None})),None);
     let id=rail.id;doc.entities.insert(id,rail);let mut app=MatrixApp::new(doc).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);app.controller.begin_slab_development().unwrap();let r=2_f64.sqrt();
@@ -2259,7 +2274,7 @@ fn viewport_slab_development_selects_reversed_nurbs() {
 
 #[test]
 fn viewport_slab_development_selects_arc_and_creates_sector() {
-    let mut doc=Document::new("Slab arc picks");
+    let mut doc=Document::with_template_tolerance("Slab arc picks");
     let rail=Entity::new("arc",Geometry::Curve(Curve::Circle {center:[0.,0.,0.],x:[1.,0.,0.],y:[0.,1.,0.],radius:5.,domain:[0.,std::f64::consts::FRAC_PI_2],angle_domain:None}),None);
     let id=rail.id;doc.entities.insert(id,rail);let mut app=MatrixApp::new(doc).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);
@@ -2275,7 +2290,7 @@ fn viewport_slab_development_selects_arc_and_creates_sector() {
 
 #[test]
 fn viewport_slab_development_selects_circle_and_creates_annulus() {
-    let mut doc=Document::new("Slab circle picks");
+    let mut doc=Document::with_template_tolerance("Slab circle picks");
     let rail=Entity::new("circle",Geometry::Curve(Curve::Circle {center:[0.,0.,0.],x:[1.,0.,0.],y:[0.,1.,0.],radius:5.,domain:[0.,std::f64::consts::TAU],angle_domain:None}),None);
     let id=rail.id;doc.entities.insert(id,rail);let mut app=MatrixApp::new(doc).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);
@@ -2291,7 +2306,7 @@ fn viewport_slab_development_selects_circle_and_creates_annulus() {
 
 #[test]
 fn viewport_slab_development_selects_curve_after_start() {
-    let mut doc=Document::new("Slab source pick");
+    let mut doc=Document::with_template_tolerance("Slab source pick");
     let rail=Entity::new("rail",Geometry::Curve(om9_core::curve_build::polyline(&[[0.,0.,0.],[4.,0.,0.]]).unwrap()),None);
     let id=rail.id;doc.entities.insert(id,rail);
     let mut app=MatrixApp::new(doc).unwrap();let ctx=egui::Context::default();
@@ -2328,7 +2343,7 @@ fn viewport_slab_development_ambiguous_curve_choice_is_session_scoped() {
 
 #[test]
 fn viewport_slab_development_picks_on_vertical_source_plane() {
-    let mut doc=Document::new("Slab vertical source plane");
+    let mut doc=Document::with_template_tolerance("Slab vertical source plane");
     let rail=Entity::new("rail",Geometry::Curve(om9_core::curve_build::polyline(&[[0.,0.,0.],[0.,4.,0.],[0.,4.,3.]]).unwrap()),None);
     let id=rail.id;doc.entities.insert(id,rail);let mut app=MatrixApp::new(doc).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);
@@ -2344,7 +2359,7 @@ fn viewport_slab_development_picks_on_vertical_source_plane() {
 
 #[test]
 fn viewport_slab_development_picks_side_and_height() {
-    let mut doc=Document::new("Slab point picks");
+    let mut doc=Document::with_template_tolerance("Slab point picks");
     let rail=Entity::new("rail",Geometry::Curve(om9_core::curve_build::polyline(&[[0.,0.,0.],[4.,0.,0.]]).unwrap()),None);
     let id=rail.id;doc.entities.insert(id,rail);
     let mut app=MatrixApp::new(doc).unwrap();let ctx=egui::Context::default();
@@ -2381,7 +2396,7 @@ fn viewport_sphere_aroundcurve_selects_curve_and_center() {
 
 #[test]
 fn viewport_sphere_three_point_radius_selects_direction() {
-    let mut app=MatrixApp::new(Document::new("viewport sphere chord")).unwrap();let ctx=egui::Context::default();
+    let mut app=MatrixApp::new(Document::with_template_tolerance("viewport sphere chord")).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);let before=app.controller.document().clone();
     app.controller.submit("Sphere 3Point").unwrap();click(&mut app,&ctx,[0.,0.,0.]);click(&mut app,&ctx,[4.,0.,0.]);
     app.controller.submit("Radius=3").unwrap();assert!(app.controller.document().entities.is_empty());
@@ -2393,7 +2408,7 @@ fn viewport_sphere_three_point_radius_selects_direction() {
 #[test]
 fn viewport_box_cube_uses_second_view_for_3d_corner() {
   for (view, requested) in [(ViewId::ThroughFinger,[4.,0.,4.]),(ViewId::SideView,[0.,4.,4.])] {
-    let mut app=MatrixApp::new(Document::new("viewport cube")).unwrap();let ctx=egui::Context::default();
+    let mut app=MatrixApp::new(Document::with_template_tolerance("viewport cube")).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);let before=app.controller.document().clone();
     app.controller.submit("Box").unwrap();app.controller.submit("Cube").unwrap();
     click(&mut app,&ctx,[0.,0.,0.]);
@@ -2409,7 +2424,7 @@ fn viewport_box_cube_uses_second_view_for_3d_corner() {
 
 #[test]
 fn viewport_box_vertical_picks_width_and_height_on_distinct_axes() {
-    let mut app=MatrixApp::new(Document::new("viewport vertical box")).unwrap();let ctx=egui::Context::default();
+    let mut app=MatrixApp::new(Document::with_template_tolerance("viewport vertical box")).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);let before=app.controller.document().clone();
     app.controller.submit("Box").unwrap();app.controller.submit("Vertical").unwrap();
     click(&mut app,&ctx,[0.,0.,0.]);click(&mut app,&ctx,[4.,0.,0.]);
@@ -2423,7 +2438,7 @@ fn viewport_box_vertical_picks_width_and_height_on_distinct_axes() {
 
 #[test]
 fn viewport_box_negative_height_stays_below_base() {
-    let mut app=MatrixApp::new(Document::new("viewport negative box")).unwrap();let ctx=egui::Context::default();
+    let mut app=MatrixApp::new(Document::with_template_tolerance("viewport negative box")).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);let before=app.controller.document().clone();
     app.controller.submit("Box").unwrap();click(&mut app,&ctx,[0.,0.,0.]);click(&mut app,&ctx,[4.,3.,0.]);
     click_in_view(&mut app,&ctx,ViewId::SideView,[0.,0.,-5.],Modifiers::NONE);
@@ -2436,7 +2451,7 @@ fn viewport_box_negative_height_stays_below_base() {
 #[test]
 fn viewport_pyramid_around_curve_selects_source_and_center() {
     let rail=Entity::new("rail",Geometry::Curve(Curve::Line{start:[0.,0.,0.],end:[10.,0.,0.],domain:[0.,1.]}),None);let id=rail.id;
-    let mut doc=Document::new("viewport pyramid around");doc.entities.insert(id,rail);let mut app=MatrixApp::new(doc).unwrap();let ctx=egui::Context::default();
+    let mut doc=Document::with_template_tolerance("viewport pyramid around");doc.entities.insert(id,rail);let mut app=MatrixApp::new(doc).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);let before=app.controller.document().clone();
     app.controller.submit("Pyramid AroundCurve").unwrap();click(&mut app,&ctx,[5.,0.,0.]);click(&mut app,&ctx,[5.,0.,0.]);
     app.controller.submit("3").unwrap();app.controller.submit("5").unwrap();
@@ -2446,7 +2461,7 @@ fn viewport_pyramid_around_curve_selects_source_and_center() {
 
 #[test]
 fn viewport_pyramid_open_base() {
-    let mut app=MatrixApp::new(Document::new("viewport pyramid open")).unwrap();let ctx=egui::Context::default();
+    let mut app=MatrixApp::new(Document::with_template_tolerance("viewport pyramid open")).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);let before=app.controller.document().clone();app.controller.submit("Pyramid").unwrap();app.controller.submit("Solid=No").unwrap();
     click(&mut app,&ctx,[0.,0.,0.]);click(&mut app,&ctx,[2.,0.,0.]);click_in_view(&mut app,&ctx,ViewId::SideView,[0.,0.,6.],Modifiers::NONE);
     let e=app.controller.document().entities.values().next().unwrap();let Geometry::Brep(body)=&e.geometry else{panic!("pyramid BRep")};
@@ -2456,7 +2471,7 @@ fn viewport_pyramid_open_base() {
 
 #[test]
 fn viewport_pyramid_center_corner_and_side_apex() {
-    let mut app=MatrixApp::new(Document::new("viewport pyramid")).unwrap();let ctx=egui::Context::default();
+    let mut app=MatrixApp::new(Document::with_template_tolerance("viewport pyramid")).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);let before=app.controller.document().clone();app.controller.submit("Pyramid").unwrap();
     click(&mut app,&ctx,[0.,0.,0.]);click(&mut app,&ctx,[2.,0.,0.]);assert_eq!(app.controller.prompt(),"Apex height or point");
     click_in_view(&mut app,&ctx,ViewId::SideView,[0.,0.,6.],Modifiers::NONE);
@@ -2467,7 +2482,7 @@ fn viewport_pyramid_center_corner_and_side_apex() {
 
 #[test]
 fn viewport_tube_area_sets_base_before_height() {
-    let mut app=MatrixApp::new(Document::new("viewport tube area")).unwrap();let ctx=egui::Context::default();
+    let mut app=MatrixApp::new(Document::with_template_tolerance("viewport tube area")).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);let before=app.controller.document().clone();app.controller.submit("Tube").unwrap();
     click(&mut app,&ctx,[0.,0.,0.]);app.controller.submit(&format!("Area={}",9.*std::f64::consts::PI)).unwrap();click(&mut app,&ctx,[1.,0.,0.]);
     click_in_view(&mut app,&ctx,ViewId::SideView,[0.,0.,5.],Modifiers::NONE);
@@ -2478,7 +2493,7 @@ fn viewport_tube_area_sets_base_before_height() {
 
 #[test]
 fn viewport_tube_wall_thickness_pick() {
-    let mut app=MatrixApp::new(Document::new("viewport tube wall")).unwrap();let ctx=egui::Context::default();
+    let mut app=MatrixApp::new(Document::with_template_tolerance("viewport tube wall")).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);let before=app.controller.document().clone();app.controller.submit("Tube").unwrap();
     click(&mut app,&ctx,[0.,0.,0.]);click(&mut app,&ctx,[3.,0.,0.]);app.controller.submit("WallThickness").unwrap();click(&mut app,&ctx,[1.,0.,0.]);
     assert_eq!(app.controller.prompt(),"Height or point");click_in_view(&mut app,&ctx,ViewId::SideView,[0.,0.,5.],Modifiers::NONE);
@@ -2489,7 +2504,7 @@ fn viewport_tube_wall_thickness_pick() {
 
 #[test]
 fn viewport_tube_both_sides_height() {
-    let mut app=MatrixApp::new(Document::new("viewport tube both sides")).unwrap();let ctx=egui::Context::default();
+    let mut app=MatrixApp::new(Document::with_template_tolerance("viewport tube both sides")).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);let before=app.controller.document().clone();app.controller.submit("Tube").unwrap();app.controller.submit("BothSides=Yes").unwrap();
     click(&mut app,&ctx,[0.,0.,0.]);click(&mut app,&ctx,[3.,0.,0.]);click(&mut app,&ctx,[1.,0.,0.]);
     click_in_view(&mut app,&ctx,ViewId::SideView,[0.,0.,5.],Modifiers::NONE);
@@ -2501,7 +2516,7 @@ fn viewport_tube_both_sides_height() {
 #[test]
 fn viewport_tube_tangent_point_selects_curve_and_contact() {
     let rail=Entity::new("rail",Geometry::Curve(Curve::Line{start:[-5.,0.,0.],end:[5.,0.,0.],domain:[0.,1.]}),None);let id=rail.id;
-    let mut doc=Document::new("viewport tangent tube");doc.entities.insert(id,rail);let mut app=MatrixApp::new(doc).unwrap();let ctx=egui::Context::default();
+    let mut doc=Document::with_template_tolerance("viewport tangent tube");doc.entities.insert(id,rail);let mut app=MatrixApp::new(doc).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);let before=app.controller.document().clone();app.controller.submit("Tube Tangent").unwrap();
     click(&mut app,&ctx,[0.,0.,0.]);click(&mut app,&ctx,[0.,0.,0.]);assert_eq!(app.controller.prompt(),"Choose Point for a non-tangent constraint");
     app.controller.submit("Point").unwrap();click(&mut app,&ctx,[3.,2.,0.]);app.controller.submit("1").unwrap();app.controller.submit("5").unwrap();
@@ -2513,7 +2528,7 @@ fn viewport_tube_tangent_point_selects_curve_and_contact() {
 #[test]
 fn viewport_tube_around_curve_selects_source_and_center() {
     let rail=Entity::new("rail",Geometry::Curve(Curve::Line{start:[0.,0.,0.],end:[10.,0.,0.],domain:[0.,1.]}),None);let id=rail.id;
-    let mut doc=Document::new("viewport tube around");doc.entities.insert(id,rail);let mut app=MatrixApp::new(doc).unwrap();let ctx=egui::Context::default();
+    let mut doc=Document::with_template_tolerance("viewport tube around");doc.entities.insert(id,rail);let mut app=MatrixApp::new(doc).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);let before=app.controller.document().clone();
     app.controller.submit("Tube AroundCurve").unwrap();click(&mut app,&ctx,[5.,0.,0.]);click(&mut app,&ctx,[5.,0.,0.]);
     app.controller.submit("3").unwrap();app.controller.submit("1").unwrap();app.controller.submit("5").unwrap();
@@ -2523,7 +2538,7 @@ fn viewport_tube_around_curve_selects_source_and_center() {
 
 #[test]
 fn viewport_tube_fit_points_and_undo() {
-    let mut app=MatrixApp::new(Document::new("viewport tube fit")).unwrap();let ctx=egui::Context::default();
+    let mut app=MatrixApp::new(Document::with_template_tolerance("viewport tube fit")).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);let before=app.controller.document().clone();app.controller.submit("Tube FitPoints").unwrap();
     for p in [[3.,0.,0.],[0.,3.,0.],[-3.,0.,0.],[0.,-3.,0.]] {click(&mut app,&ctx,p);}
     app.controller.submit("").unwrap();assert_eq!(app.controller.prompt(),"Second radius or point");app.controller.submit("1").unwrap();app.controller.submit("5").unwrap();
@@ -2534,7 +2549,7 @@ fn viewport_tube_fit_points_and_undo() {
 
 #[test]
 fn viewport_tube_three_point_radius_selects_side() {
-    let mut app=MatrixApp::new(Document::new("viewport tube radius")).unwrap();let ctx=egui::Context::default();
+    let mut app=MatrixApp::new(Document::with_template_tolerance("viewport tube radius")).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);let before=app.controller.document().clone();
     app.controller.submit("Tube 3Point").unwrap();click(&mut app,&ctx,[0.,0.,0.]);click(&mut app,&ctx,[4.,0.,0.]);
     app.controller.submit("Radius=3").unwrap();click(&mut app,&ctx,[2.,2.,0.]);app.controller.submit("1").unwrap();app.controller.submit("5").unwrap();
@@ -2544,7 +2559,7 @@ fn viewport_tube_three_point_radius_selects_side() {
 
 #[test]
 fn viewport_tube_center_radius_and_height() {
-    let mut app=MatrixApp::new(Document::new("viewport tube")).unwrap();let ctx=egui::Context::default();
+    let mut app=MatrixApp::new(Document::with_template_tolerance("viewport tube")).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);let before=app.controller.document().clone();
     app.controller.submit("Tube").unwrap();click(&mut app,&ctx,[0.,0.,0.]);click(&mut app,&ctx,[3.,0.,0.]);click(&mut app,&ctx,[1.,0.,0.]);
     assert_eq!(app.controller.prompt(),"Height or point");assert_eq!(app.controller.solid_preview([0.,0.,5.]).len(),264);assert_eq!(app.controller.document(),&before);
@@ -2556,7 +2571,7 @@ fn viewport_tube_center_radius_and_height() {
 
 #[test]
 fn viewport_cylinder_center_radius_and_side_height() {
-    let mut app=MatrixApp::new(Document::new("viewport cylinder")).unwrap();let ctx=egui::Context::default();
+    let mut app=MatrixApp::new(Document::with_template_tolerance("viewport cylinder")).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);let before=app.controller.document().clone();
     app.controller.submit("Cylinder").unwrap();click(&mut app,&ctx,[0.,0.,0.]);click(&mut app,&ctx,[3.,0.,0.]);
     assert_eq!(app.controller.prompt(),"Height or point");
@@ -2569,7 +2584,7 @@ fn viewport_cylinder_center_radius_and_side_height() {
 
 #[test]
 fn viewport_cylinder_three_point_radius_and_height() {
-    let mut app=MatrixApp::new(Document::new("viewport cylinder 3point radius")).unwrap();let ctx=egui::Context::default();
+    let mut app=MatrixApp::new(Document::with_template_tolerance("viewport cylinder 3point radius")).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);let before=app.controller.document().clone();
     app.controller.submit("Cylinder 3Point").unwrap();click(&mut app,&ctx,[-2.,0.,0.]);click(&mut app,&ctx,[2.,0.,0.]);
     app.controller.submit("Radius=3").unwrap();click(&mut app,&ctx,[0.,2.,0.]);assert_eq!(app.controller.prompt(),"Height or point");
@@ -2582,7 +2597,7 @@ fn viewport_cylinder_three_point_radius_and_height() {
 #[test]
 fn viewport_cylinder_around_curve_selects_source_and_center() {
     let rail=Entity::new("rail",Geometry::Curve(Curve::Line{start:[-5.,0.,0.],end:[5.,0.,0.],domain:[0.,1.]}),None);let id=rail.id;
-    let mut doc=Document::new("viewport cylinder around");doc.entities.insert(id,rail);let mut app=MatrixApp::new(doc).unwrap();let ctx=egui::Context::default();
+    let mut doc=Document::with_template_tolerance("viewport cylinder around");doc.entities.insert(id,rail);let mut app=MatrixApp::new(doc).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);let before=app.controller.document().clone();
     app.controller.submit("Cylinder AroundCurve").unwrap();click(&mut app,&ctx,[0.,0.,0.]);assert_eq!(app.controller.prompt(),"Pick center on curve or OnCurve=");
     click(&mut app,&ctx,[0.,0.,0.]);assert_eq!(app.controller.prompt(),"Base radius or point");app.controller.submit("2").unwrap();app.controller.submit("5").unwrap();
@@ -2592,7 +2607,7 @@ fn viewport_cylinder_around_curve_selects_source_and_center() {
 
 #[test]
 fn viewport_cylinder_fit_points_and_undo() {
-    let mut app=MatrixApp::new(Document::new("viewport cylinder fit")).unwrap();let ctx=egui::Context::default();
+    let mut app=MatrixApp::new(Document::with_template_tolerance("viewport cylinder fit")).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);let before=app.controller.document().clone();app.controller.submit("Cylinder FitPoints").unwrap();
     for p in [[3.,0.,0.],[0.,3.,0.],[-3.,0.,0.],[0.,-3.,0.]] {click(&mut app,&ctx,p);}
     app.controller.submit("").unwrap();assert_eq!(app.controller.prompt(),"Height or point");app.controller.submit("5").unwrap();
@@ -2604,7 +2619,7 @@ fn viewport_cylinder_fit_points_and_undo() {
 #[test]
 fn viewport_cylinder_tangent_point_selects_curve_and_contact() {
     let rail=Entity::new("rail",Geometry::Curve(Curve::Line{start:[-5.,0.,0.],end:[5.,0.,0.],domain:[0.,1.]}),None);let id=rail.id;
-    let mut doc=Document::new("viewport cylinder tangent");doc.entities.insert(id,rail);let mut app=MatrixApp::new(doc).unwrap();let ctx=egui::Context::default();
+    let mut doc=Document::with_template_tolerance("viewport cylinder tangent");doc.entities.insert(id,rail);let mut app=MatrixApp::new(doc).unwrap();let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);let before=app.controller.document().clone();
     app.controller.submit("Cylinder Tangent").unwrap();click(&mut app,&ctx,[0.,0.,0.]);click(&mut app,&ctx,[0.,0.,0.]);
     assert_eq!(app.controller.prompt(),"Choose Point for a non-tangent constraint");app.controller.submit("Point").unwrap();click(&mut app,&ctx,[3.,2.,0.]);app.controller.submit("5").unwrap();
@@ -2616,7 +2631,7 @@ fn viewport_cylinder_tangent_point_selects_curve_and_contact() {
 #[test]
 fn viewport_truncated_cone_tangent_point_selects_rail_and_contact() {
     let curve=Curve::Line {start:[-5.,0.,0.],end:[5.,0.,0.],domain:[0.,1.]};
-    let rail=Entity::new("rail",Geometry::Curve(curve),None); let id=rail.id; let mut doc=Document::new("viewport tangent cone"); doc.entities.insert(id,rail);
+    let rail=Entity::new("rail",Geometry::Curve(curve),None); let id=rail.id; let mut doc=Document::with_template_tolerance("viewport tangent cone"); doc.entities.insert(id,rail);
     let mut app=MatrixApp::new(doc).unwrap(); let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
     let before=app.controller.document().clone(); app.controller.submit("TCone").unwrap(); app.controller.submit("Tangent").unwrap();
     click(&mut app,&ctx,[0.,0.,0.]); assert_eq!(app.controller.prompt(),"Pick tangent location or OnCurve=");
@@ -2630,7 +2645,7 @@ fn viewport_truncated_cone_tangent_point_selects_rail_and_contact() {
 #[test]
 fn viewport_truncated_cone_around_curve_selects_rail_and_center() {
     let curve=Curve::Line {start:[-5.,0.,0.],end:[5.,0.,0.],domain:[0.,1.]};
-    let rail=Entity::new("rail",Geometry::Curve(curve),None); let id=rail.id; let mut doc=Document::new("viewport around curve"); doc.entities.insert(id,rail);
+    let rail=Entity::new("rail",Geometry::Curve(curve),None); let id=rail.id; let mut doc=Document::with_template_tolerance("viewport around curve"); doc.entities.insert(id,rail);
     let mut app=MatrixApp::new(doc).unwrap(); let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
     let before=app.controller.document().clone(); app.controller.submit("TCone").unwrap(); app.controller.submit("AroundCurve").unwrap();
     click(&mut app,&ctx,[0.,0.,0.]); assert_eq!(app.controller.prompt(),"Pick center on curve or OnCurve=");
@@ -2645,7 +2660,7 @@ fn viewport_truncated_cone_around_curve_selects_rail_and_center() {
 
 #[test]
 fn viewport_truncated_cone_fit_points_and_undo() {
-    let mut app=MatrixApp::new(Document::new("viewport fit cone")).unwrap();
+    let mut app=MatrixApp::new(Document::with_template_tolerance("viewport fit cone")).unwrap();
     let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
     let before=app.controller.document().clone(); app.controller.submit("TCone").unwrap(); app.controller.submit("FitPoints").unwrap();
     for point in [[6.,7.,0.],[3.,10.,0.],[0.,7.,0.],[3.,4.,0.]] {click(&mut app,&ctx,point);}
@@ -2657,7 +2672,7 @@ fn viewport_truncated_cone_fit_points_and_undo() {
 
 #[test]
 fn viewport_truncated_cone_solid_no_commits_open_face() {
-    let mut app=MatrixApp::new(Document::new("viewport cone open")).unwrap();
+    let mut app=MatrixApp::new(Document::with_template_tolerance("viewport cone open")).unwrap();
     let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
     let before=app.controller.document().clone(); app.controller.submit("TCone").unwrap(); app.controller.submit("Solid=No").unwrap();
     click(&mut app,&ctx,[3.,7.,0.]); click(&mut app,&ctx,[6.,7.,0.]); app.controller.submit("5").unwrap(); click(&mut app,&ctx,[4.,7.,0.]);
@@ -2669,7 +2684,7 @@ fn viewport_truncated_cone_solid_no_commits_open_face() {
 
 #[test]
 fn viewport_truncated_cone_three_point_radius_selects_side() {
-    let mut app=MatrixApp::new(Document::new("viewport 3Point radius cone")).unwrap();
+    let mut app=MatrixApp::new(Document::with_template_tolerance("viewport 3Point radius cone")).unwrap();
     let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
     let before=app.controller.document().clone(); app.controller.submit("TCone").unwrap(); app.controller.submit("3Point").unwrap();
     click(&mut app,&ctx,[0.,0.,0.]); click(&mut app,&ctx,[4.,0.,0.]);
@@ -2682,7 +2697,7 @@ fn viewport_truncated_cone_three_point_radius_selects_side() {
 
 #[test]
 fn viewport_truncated_cone_three_point_base_and_undo() {
-    let mut app=MatrixApp::new(Document::new("viewport 3Point cone")).unwrap();
+    let mut app=MatrixApp::new(Document::with_template_tolerance("viewport 3Point cone")).unwrap();
     let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
     let before=app.controller.document().clone(); app.controller.submit("TCone").unwrap(); app.controller.submit("3Point").unwrap();
     click(&mut app,&ctx,[6.,7.,0.]); click(&mut app,&ctx,[3.,10.,0.]); click(&mut app,&ctx,[0.,7.,0.]);
@@ -2695,7 +2710,7 @@ fn viewport_truncated_cone_three_point_base_and_undo() {
 
 #[test]
 fn viewport_truncated_cone_two_point_and_mouse_height() {
-    let mut app=MatrixApp::new(Document::new("viewport 2Point cone")).unwrap();
+    let mut app=MatrixApp::new(Document::with_template_tolerance("viewport 2Point cone")).unwrap();
     let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
     let before=app.controller.document().clone(); app.controller.dispatch("TruncatedCone2Point",InvocationOrigin::Menu).unwrap();
     click(&mut app,&ctx,[0.,7.,0.]); click(&mut app,&ctx,[6.,7.,0.]);
@@ -2712,7 +2727,7 @@ fn viewport_truncated_cone_two_point_and_mouse_height() {
 
 #[test]
 fn viewport_truncated_cone_picks_base_and_top_and_undoes() {
-    let mut app=MatrixApp::new(Document::new("viewport truncated cone")).unwrap();
+    let mut app=MatrixApp::new(Document::with_template_tolerance("viewport truncated cone")).unwrap();
     let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
     let before=app.controller.document().clone(); app.controller.dispatch("OM9-SOLID-020",InvocationOrigin::Menu).unwrap();
     click(&mut app,&ctx,[3.,7.,0.]); click(&mut app,&ctx,[6.,7.,0.]);
@@ -2726,13 +2741,13 @@ fn viewport_truncated_cone_picks_base_and_top_and_undoes() {
 
 #[test]
 fn viewport_pipe_bent_chain_picks_endpoint_radius_points() {
-    let mut doc = Document::new("Bent Pipe point input");
+    let mut doc = Document::with_template_tolerance("Bent Pipe point input");
     let body = om9_kernel::creation::primitive(
         om9_kernel::creation::Primitive::Box { x_mm: 5.0, y_mm: 5.0, z_mm: 5.0 }, 0.01, &Limits::default()).unwrap();
-    let mut entity = Entity::new("box", Geometry::Brep(body), None);
+    let mut entity = Entity::new("box", paired::body(body), None);
     entity.placement = Transform::translation([0.0, 0.0, -5.0]);
     doc.entities.insert(entity.id, entity);
-    let mut app = MatrixApp::new(doc).unwrap();
+    let mut app = paired::app(doc).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]); frame(&mut app, &ctx, vec![]);
     let before = app.controller.document().clone();
@@ -2758,8 +2773,8 @@ fn viewport_pipe_bent_chain_picks_endpoint_radius_points() {
 #[test]
 fn viewport_pipe_chain_cached_edge_rejects_deleted_source() {
     let mut doc=Document::new("stale pipe chain edge"); let body=om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Box {x_mm:5.,y_mm:5.,z_mm:5.},0.01,&Limits::default()).unwrap();
-    let mut entity=Entity::new("box",Geometry::Brep(body),None); entity.placement=Transform::translation([0.,0.,-5.]); let id=entity.id; doc.entities.insert(id,entity);
-    let mut app=MatrixApp::new(doc).unwrap(); let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
+    let mut entity=Entity::new("box",paired::body(body),None); entity.placement=Transform::translation([0.,0.,-5.]); let id=entity.id; doc.entities.insert(id,entity);
+    let mut app=paired::app(doc).unwrap(); let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
     app.controller.submit("_Pipe _C").unwrap(); click(&mut app,&ctx,[2.5,0.,0.]); click(&mut app,&ctx,[5.,2.5,0.]); app.controller.submit("").unwrap();
     assert_eq!(app.controller.solid_preview([0.,-1.,0.]).len(),64);
     assert_eq!(app.controller.delete_objects(&[id]).unwrap(),1); let after=app.controller.document().clone(); let undo_count=app.controller.coordinator().undo_len();
@@ -2773,9 +2788,9 @@ fn viewport_pipe_bent_chain_round_caps_thin_and_thick() {
         let mut doc = Document::new("Bent round Pipe");
         let body = om9_kernel::creation::primitive(
             om9_kernel::creation::Primitive::Box { x_mm: 5.0, y_mm: 5.0, z_mm: 5.0 }, 0.01, &Limits::default()).unwrap();
-        let entity = Entity::new("box", Geometry::Brep(body), None);
+        let entity = Entity::new("box", paired::body(body), None);
         doc.entities.insert(entity.id, entity);
-        let mut app = MatrixApp::new(doc).unwrap();
+        let mut app = paired::app(doc).unwrap();
         let ctx = egui::Context::default();
         frame(&mut app, &ctx, vec![]); frame(&mut app, &ctx, vec![]);
         let before = app.controller.document().clone();
@@ -2807,9 +2822,9 @@ fn viewport_pipe_thick_bent_brep_chain_makes_hollow_walls() {
         let mut doc = Document::new("Bent Thick Pipe");
         let body = om9_kernel::creation::primitive(
             om9_kernel::creation::Primitive::Box { x_mm: 5.0, y_mm: 5.0, z_mm: 5.0 }, 0.01, &Limits::default()).unwrap();
-        let entity = Entity::new("box", Geometry::Brep(body), None);
+        let entity = Entity::new("box", paired::body(body), None);
         doc.entities.insert(entity.id, entity);
-        let mut app = MatrixApp::new(doc).unwrap();
+        let mut app = paired::app(doc).unwrap();
         let ctx = egui::Context::default();
         frame(&mut app, &ctx, vec![]); frame(&mut app, &ctx, vec![]);
         let before = app.controller.document().clone();
@@ -2830,6 +2845,7 @@ fn viewport_pipe_thick_bent_brep_chain_makes_hollow_walls() {
             assert_eq!(m.solids, 0);
             assert!((m.area_mm2 - 30.0 * std::f64::consts::PI).abs() < 1e-4, "{m:?}");
             let mut signed = [0.0_f64; 2];
+            let brep = app.controller.coordinator().materialize_brep(brep).unwrap();
             for [ia, ib, ic, _] in &brep.display().triangles {
                 let a = brep.display().points[*ia as usize]; let b = brep.display().points[*ib as usize]; let c = brep.display().points[*ic as usize];
                 let center = std::array::from_fn::<_, 3, _>(|i| (a[i] + b[i] + c[i]) / 3.0);
@@ -2861,9 +2877,9 @@ fn viewport_pipe_chain_sweeps_brep_edges_at_right_angle() {
         let mut doc = Document::new("Bent Pipe chain");
         let body = om9_kernel::creation::primitive(
             om9_kernel::creation::Primitive::Box { x_mm: 5.0, y_mm: 5.0, z_mm: 5.0 }, 0.01, &Limits::default()).unwrap();
-        let entity = Entity::new("box", Geometry::Brep(body), None);
+        let entity = Entity::new("box", paired::body(body), None);
         doc.entities.insert(entity.id, entity);
-        let mut app = MatrixApp::new(doc).unwrap();
+        let mut app = paired::app(doc).unwrap();
         let ctx = egui::Context::default();
         frame(&mut app, &ctx, vec![]); frame(&mut app, &ctx, vec![]);
         let before = app.controller.document().clone();
@@ -2894,10 +2910,11 @@ fn viewport_pipe_mixed_chain_accepts_endpoint_and_station_points() {
     doc.entities.insert(line.id, line);
     let body = om9_kernel::creation::primitive(
         om9_kernel::creation::Primitive::Box { x_mm: 5.0, y_mm: 5.0, z_mm: 5.0 }, 0.01, &Limits::default()).unwrap();
-    let mut box_entity = Entity::new("box", Geometry::Brep(body), None);
+    let mut box_entity = Entity::new("box", paired::body(body), None);
     box_entity.placement = Transform::translation([5.0, 0.0, -5.0]);
     doc.entities.insert(box_entity.id, box_entity);
-    let mut app = MatrixApp::new(doc).unwrap();
+    let mut app = paired::app(doc).unwrap();
+    app.set_object_snaps_enabled(false);
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]); frame(&mut app, &ctx, vec![]);
     let before = app.controller.document().clone();
@@ -2933,10 +2950,10 @@ fn viewport_pipe_chain_mixes_curve_and_brep_edge_in_selection_order() {
         doc.entities.insert(line.id, line);
         let body = om9_kernel::creation::primitive(
             om9_kernel::creation::Primitive::Box { x_mm: 5.0, y_mm: 5.0, z_mm: 5.0 }, 0.01, &Limits::default()).unwrap();
-        let mut box_entity = Entity::new("box", Geometry::Brep(body), None);
+        let mut box_entity = Entity::new("box", paired::body(body), None);
         box_entity.placement = Transform::translation([5.0, 0.0, 0.0]);
         doc.entities.insert(box_entity.id, box_entity);
-        let mut app = MatrixApp::new(doc).unwrap();
+        let mut app = paired::app(doc).unwrap();
         let ctx = egui::Context::default();
         frame(&mut app, &ctx, vec![]); frame(&mut app, &ctx, vec![]);
         let before = app.controller.document().clone();
@@ -2969,11 +2986,11 @@ fn viewport_pipe_chain_selects_exact_brep_edges() {
     for x in [0.0, 5.0] {
         let body = om9_kernel::creation::primitive(
             om9_kernel::creation::Primitive::Box { x_mm: 5.0, y_mm: 5.0, z_mm: 5.0 }, 0.01, &limits).unwrap();
-        let mut entity = Entity::new("box", Geometry::Brep(body), None);
+        let mut entity = Entity::new("box", paired::body(body), None);
         entity.placement = Transform::translation([x, 0.0, 0.0]);
         doc.entities.insert(entity.id, entity);
     }
-    let mut app = MatrixApp::new(doc).unwrap();
+    let mut app = paired::app(doc).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]); frame(&mut app, &ctx, vec![]);
     let before = app.controller.document().clone();
@@ -3030,7 +3047,7 @@ fn viewport_pipe_chain_selects_connected_lines_in_order() {
 #[test]
 fn viewport_pipe_round_intermediate_station_on_line() {
     let rail=Entity::new("rail",Geometry::Curve(Curve::Line {start:[0.,0.,0.],end:[10.,0.,0.],domain:[0.,1.]}),None); let id=rail.id;
-    let mut doc=Document::new("viewport round station"); doc.entities.insert(id,rail); let mut app=MatrixApp::new(doc).unwrap(); let ctx=egui::Context::default();
+    let mut doc=Document::with_template_tolerance("viewport round station"); doc.entities.insert(id,rail); let mut app=MatrixApp::new(doc).unwrap(); let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]); let before=app.controller.document().clone();
     app.controller.submit("Pipe").unwrap(); click(&mut app,&ctx,[5.,0.,0.]); app.controller.submit("Cap=Round").unwrap();
     app.controller.submit("1").unwrap(); app.controller.submit("3").unwrap(); click(&mut app,&ctx,[5.,0.,0.]);
@@ -3068,7 +3085,7 @@ fn viewport_pipe_local_round_variable_radii_on_line() {
 #[test]
 fn viewport_pipe_local_intermediate_station_on_line() {
     let rail=Entity::new("rail",Geometry::Curve(Curve::Line {start:[0.,0.,0.],end:[10.,0.,0.],domain:[0.,1.]}),None); let id=rail.id;
-    let mut doc=Document::new("viewport local station"); doc.entities.insert(id,rail); let mut app=MatrixApp::new(doc).unwrap(); let ctx=egui::Context::default();
+    let mut doc=Document::with_template_tolerance("viewport local station"); doc.entities.insert(id,rail); let mut app=MatrixApp::new(doc).unwrap(); let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]); let before=app.controller.document().clone();
     app.controller.submit("Pipe").unwrap(); click(&mut app,&ctx,[5.,0.,0.]); app.controller.submit("1").unwrap(); app.controller.submit("3").unwrap();
     click(&mut app,&ctx,[5.,0.,0.]); assert!(app.controller.prompt().contains("Intermediate radius")); app.controller.submit("4").unwrap(); app.controller.submit("").unwrap();
@@ -3092,7 +3109,7 @@ fn viewport_pipe_local_thick_variable_radii_on_line() {
 #[test]
 fn viewport_pipe_local_variable_radii_on_line() {
     let rail=Entity::new("rail",Geometry::Curve(Curve::Line {start:[0.,0.,0.],end:[10.,0.,0.],domain:[0.,1.]}),None); let id=rail.id;
-    let mut doc=Document::new("viewport local pipe"); doc.entities.insert(id,rail);
+    let mut doc=Document::with_template_tolerance("viewport local pipe"); doc.entities.insert(id,rail);
     let mut app=MatrixApp::new(doc).unwrap(); let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
     let before=app.controller.document().clone(); app.controller.submit("Pipe").unwrap(); click(&mut app,&ctx,[5.,0.,0.]);
     click(&mut app,&ctx,[0.,1.,0.]); click(&mut app,&ctx,[10.,2.,0.]); app.controller.submit("").unwrap();
@@ -3106,7 +3123,7 @@ fn viewport_pipe_multiple_global_station_on_mixed_rails() {
   for round in [false,true] {
     let arc=Entity::new("arc",Geometry::Curve(om9_core::curve_build::arc_by_center([0.,0.,0.],[1.,0.,0.],[0.,1.,0.],5.,0.,std::f64::consts::FRAC_PI_2).unwrap()),None);
     let line=Entity::new("line",Geometry::Curve(Curve::Line {start:[0.,-15.,0.],end:[10.,-15.,0.],domain:[0.,1.]}),None);
-    let mut doc=Document::new("mixed viewport stations"); doc.entities.insert(arc.id,arc); doc.entities.insert(line.id,line);
+    let mut doc=Document::with_template_tolerance("mixed viewport stations"); doc.entities.insert(arc.id,arc); doc.entities.insert(line.id,line);
     let mut app=MatrixApp::new(doc).unwrap(); let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
     let before=app.controller.document().clone(); app.controller.submit("Pipe").unwrap(); app.controller.submit("Multiple").unwrap();
     click(&mut app,&ctx,[3.54,3.54,0.]); click(&mut app,&ctx,[5.,-15.,0.]); assert_eq!(app.controller.selected_ordered().len(),2); app.controller.submit("").unwrap();
@@ -3120,7 +3137,7 @@ fn viewport_pipe_multiple_global_station_on_mixed_rails() {
 
 #[test]
 fn viewport_pipe_multiple_global_station_on_straight_rails() {
-    let mut doc=Document::new("multiple viewport stations");
+    let mut doc=Document::with_template_tolerance("multiple viewport stations");
     for y in [-5.,5.] {let rail=Entity::new("rail",Geometry::Curve(Curve::Line {start:[0.,y,0.],end:[10.,y,0.],domain:[0.,1.]}),None); doc.entities.insert(rail.id,rail);}
     let mut app=MatrixApp::new(doc).unwrap(); let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
     let before=app.controller.document().clone(); app.controller.submit("Pipe").unwrap(); app.controller.submit("Multiple").unwrap();
@@ -3152,7 +3169,7 @@ fn viewport_multi_pipe_menu_and_original_macro_share_geometry() {
 #[test]
 fn viewport_pipe_multiple_selects_two_rails_and_commits_once() {
   for point_input in [false,true] {
-    let mut doc = Document::new("Multiple Pipe");
+    let mut doc = Document::with_template_tolerance("Multiple Pipe");
     for y in [-5.0, 5.0] {
         let rail = Entity::new("rail", Geometry::Curve(Curve::Line {
             start: [0.0, y, 0.0], end: [10.0, y, 0.0], domain: [0.0, 1.0],
@@ -3188,7 +3205,7 @@ fn viewport_pipe_multiple_selects_two_rails_and_commits_once() {
 
 #[test]
 fn viewport_pipe_intermediate_station_sets_radius_and_commits() {
-    let mut doc = Document::new("Pipe middle station");
+    let mut doc = Document::with_template_tolerance("Pipe middle station");
     let rail = Entity::new("rail", Geometry::Curve(Curve::Line {
         start: [0.0, 0.0, 0.0], end: [10.0, 0.0, 0.0], domain: [0.0, 1.0],
     }), None);
@@ -3220,7 +3237,7 @@ fn viewport_pipe_intermediate_station_sets_radius_and_commits() {
 fn viewport_pipe_radius_points_on_both_sides_make_expected_geometry() {
   for diameter in [false, true] {
     for sign in [-1.0, 1.0] {
-        let mut doc = Document::new("Pipe radius points");
+        let mut doc = Document::with_template_tolerance("Pipe radius points");
         let rail = Entity::new("rail", Geometry::Curve(Curve::Line {
             start: [0.0, 0.0, 0.0], end: [10.0, 0.0, 0.0], domain: [0.0, 1.0],
         }), None);
@@ -3256,12 +3273,12 @@ fn viewport_boss_smooth_nurbs_line_on_cylinder() {
     let count=om9_kernel::creation::measure(&cylinder,&Limits::default()).unwrap().faces;
     let face=(0..count).map(|i| om9_kernel::editing::extract_face(&cylinder,i,0.01,&Limits::default()).unwrap())
         .find(|b| (om9_kernel::creation::measure(b,&Limits::default()).unwrap().area_mm2-100.*std::f64::consts::PI).abs()<1e-6).unwrap();
-    let target=Entity::new("cylinder",Geometry::Brep(face),None); let id=target.id;
+    let target=Entity::new("cylinder",paired::body(face),None); let id=target.id;
     let arch=Curve::Nurbs(om9_core::geometry::NurbsCurve {degree:2,poles:vec![[-1.,0.,3.],[-1.,0.,4.],[1.,0.,4.],[1.,0.,3.]],weights:vec![1.,0.7,1.2,1.],knots:vec![0.,0.,0.,0.5,1.,1.,1.],domain:[0.,1.],periodic:false,reversed:false,seam:None});
     let line=Curve::Line {start:[1.,0.,3.],end:[-1.,0.,3.],domain:[0.,1.]};
     let rail=Entity::new("profile",Geometry::Curve(Curve::Polycurve {segments:vec![arch,line],reversed:false}),None); let rail_id=rail.id;
     let mut doc=Document::new("viewport polycurve cylinder Boss"); doc.entities.insert(id,target); doc.entities.insert(rail_id,rail);
-    let mut app=MatrixApp::new(doc).unwrap(); let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
+    let mut app=paired::app(doc).unwrap(); let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
     let before=app.controller.document().clone(); app.controller.submit("Boss").unwrap();
     click(&mut app,&ctx,[-1.,0.,3.]); app.controller.submit("").unwrap(); click(&mut app,&ctx,[0.,5.,3.]);
     let Geometry::Brep(body)=&app.controller.document().entities[&id].geometry else {panic!()};
@@ -3275,11 +3292,11 @@ fn viewport_boss_smooth_rational_nurbs_on_cylinder() {
     let count=om9_kernel::creation::measure(&cylinder,&Limits::default()).unwrap().faces;
     let face=(0..count).map(|i| om9_kernel::editing::extract_face(&cylinder,i,0.01,&Limits::default()).unwrap())
         .find(|b| (om9_kernel::creation::measure(b,&Limits::default()).unwrap().area_mm2-100.*std::f64::consts::PI).abs()<1e-6).unwrap();
-    let target=Entity::new("cylinder",Geometry::Brep(face),None); let id=target.id;
+    let target=Entity::new("cylinder",paired::body(face),None); let id=target.id;
     let n=om9_core::geometry::NurbsCurve {degree:2,poles:vec![[1.,0.,3.],[1.,0.,4.],[-1.,0.,4.],[-1.,0.,2.],[1.,0.,2.],[1.,0.,3.]],weights:vec![1.,0.7,1.2,0.8,1.3,1.],knots:vec![0.,0.,0.,0.25,0.5,0.75,1.,1.,1.],domain:[0.,1.],periodic:false,reversed:false,seam:None};
     let rail=Entity::new("profile",Geometry::Curve(Curve::Nurbs(n)),None); let rail_id=rail.id;
     let mut doc=Document::new("viewport smooth cylinder Boss"); doc.entities.insert(id,target); doc.entities.insert(rail_id,rail);
-    let mut app=MatrixApp::new(doc).unwrap(); let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
+    let mut app=paired::app(doc).unwrap(); let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
     let before=app.controller.document().clone(); app.controller.submit("Boss").unwrap();
     click(&mut app,&ctx,[1.,0.,3.]); app.controller.submit("").unwrap(); click(&mut app,&ctx,[0.,5.,3.]);
     let Geometry::Brep(body)=&app.controller.document().entities[&id].geometry else {panic!()};
@@ -3294,12 +3311,12 @@ fn viewport_boss_circle_and_ellipse_on_cylindrical_boundary() {
     let count=om9_kernel::creation::measure(&cylinder,&Limits::default()).unwrap().faces;
     let face=(0..count).map(|i| om9_kernel::editing::extract_face(&cylinder,i,0.01,&Limits::default()).unwrap())
         .find(|b| (om9_kernel::creation::measure(b,&Limits::default()).unwrap().area_mm2-100.*std::f64::consts::PI).abs()<1e-6).unwrap();
-    let target=Entity::new("cylinder",Geometry::Brep(face),None); let id=target.id;
+    let target=Entity::new("cylinder",paired::body(face),None); let id=target.id;
     let curve=if circle {om9_core::curve_build::circle_on_frame([0.,0.,3.],[1.,0.,0.],[0.,0.,1.],1.).unwrap()}
         else {Curve::Nurbs(om9_core::curve_build::ellipse([0.,0.,3.],[1.,0.,0.],[0.,0.,1.],1.,0.5,&Limits::default()).unwrap())};
     let rail=Entity::new("circle",Geometry::Curve(curve),None); let rail_id=rail.id;
     let mut doc=Document::new("viewport cylinder circle Boss"); doc.entities.insert(id,target); doc.entities.insert(rail_id,rail);
-    let mut app=MatrixApp::new(doc).unwrap(); let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
+    let mut app=paired::app(doc).unwrap(); let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
     let before=app.controller.document().clone(); app.controller.submit("Boss").unwrap();
     click(&mut app,&ctx,[1.,0.,3.]); app.controller.submit("").unwrap(); click(&mut app,&ctx,[0.,5.,3.]);
     let Geometry::Brep(body)=&app.controller.document().entities[&id].geometry else {panic!()};
@@ -3314,13 +3331,13 @@ fn viewport_boss_multiple_polygons_on_cylinder() {
     let count=om9_kernel::creation::measure(&cylinder,&Limits::default()).unwrap().faces;
     let face=(0..count).map(|i| om9_kernel::editing::extract_face(&cylinder,i,0.01,&Limits::default()).unwrap())
         .find(|b| (om9_kernel::creation::measure(b,&Limits::default()).unwrap().area_mm2-100.*std::f64::consts::PI).abs()<1e-6).unwrap();
-    let target=Entity::new("cylinder",Geometry::Brep(face),None); let id=target.id;
+    let target=Entity::new("cylinder",paired::body(face),None); let id=target.id;
     let mut doc=Document::new("viewport multi cylinder Boss"); doc.entities.insert(id,target);
     for (x0,x1) in [(-3.,-2.),(2.,3.)] {
         let curve=om9_core::curve_build::polygon(&[[x0,0.,2.],[x1,0.,2.],[x1,0.,4.],[x0,0.,4.]]).unwrap();
         let entity=Entity::new("profile",Geometry::Curve(curve),None); doc.entities.insert(entity.id,entity);
     }
-    let mut app=MatrixApp::new(doc).unwrap(); let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
+    let mut app=paired::app(doc).unwrap(); let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
     let before=app.controller.document().clone(); app.controller.submit("Boss").unwrap();
     click(&mut app,&ctx,[-2.5,0.,2.]); click(&mut app,&ctx,[2.5,0.,2.]); app.controller.submit("").unwrap(); click(&mut app,&ctx,[0.,5.,3.]);
     let Geometry::Brep(body)=&app.controller.document().entities[&id].geometry else {panic!()};
@@ -3334,12 +3351,12 @@ fn viewport_boss_oblique_circle_on_cylindrical_boundary() {
     let count=om9_kernel::creation::measure(&cylinder,&Limits::default()).unwrap().faces;
     let face=(0..count).map(|i| om9_kernel::editing::extract_face(&cylinder,i,0.01,&Limits::default()).unwrap())
         .find(|b| (om9_kernel::creation::measure(b,&Limits::default()).unwrap().area_mm2-100.*std::f64::consts::PI).abs()<1e-6).unwrap();
-    let boundary=Entity::new("cylinder face",Geometry::Brep(face),None); let id=boundary.id;
+    let boundary=Entity::new("cylinder face",paired::body(face),None); let id=boundary.id;
     let h=3.0_f64.sqrt()/2.;
     let curve=om9_core::curve_build::circle_on_frame([0.,0.,5.],[1.,0.,0.],[0.,0.5,h],1.).unwrap();
     let rail=Entity::new("profile",Geometry::Curve(curve),None); let rail_id=rail.id;
     let mut doc=Document::new("viewport oblique circle Boss"); doc.entities.insert(rail_id,rail); doc.entities.insert(id,boundary);
-    let mut app=MatrixApp::new(doc).unwrap(); let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
+    let mut app=paired::app(doc).unwrap(); let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
     let before=app.controller.document().clone(); app.controller.submit("Boss").unwrap();
     click(&mut app,&ctx,[1.,0.,5.]); app.controller.submit("").unwrap(); click(&mut app,&ctx,[0.,5.,5.]);
     let Geometry::Brep(body)=&app.controller.document().entities[&id].geometry else {panic!()};
@@ -3353,12 +3370,12 @@ fn viewport_boss_oblique_polygon_on_cylindrical_boundary() {
     let count=om9_kernel::creation::measure(&cylinder,&Limits::default()).unwrap().faces;
     let face=(0..count).map(|i| om9_kernel::editing::extract_face(&cylinder,i,0.01,&Limits::default()).unwrap())
         .find(|b| (om9_kernel::creation::measure(b,&Limits::default()).unwrap().area_mm2-100.*std::f64::consts::PI).abs()<1e-6).unwrap();
-    let boundary=Entity::new("cylinder face",Geometry::Brep(face),None); let id=boundary.id;
+    let boundary=Entity::new("cylinder face",paired::body(face),None); let id=boundary.id;
     let h=3.0_f64.sqrt()/2.;
     let curve=om9_core::curve_build::polygon(&[[-1.,0.,4.],[1.,0.,4.],[1.,0.5,4.+h],[-1.,0.5,4.+h]]).unwrap();
     let rail=Entity::new("profile",Geometry::Curve(curve),None); let rail_id=rail.id;
     let mut doc=Document::new("viewport oblique cylinder Boss"); doc.entities.insert(rail_id,rail); doc.entities.insert(id,boundary);
-    let mut app=MatrixApp::new(doc).unwrap(); let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
+    let mut app=paired::app(doc).unwrap(); let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
     let before=app.controller.document().clone(); app.controller.submit("Boss").unwrap();
     click(&mut app,&ctx,[0.,0.,4.]); app.controller.submit("").unwrap(); click(&mut app,&ctx,[0.,5.,4.]);
     let Geometry::Brep(body)=&app.controller.document().entities[&id].geometry else {panic!()};
@@ -3372,11 +3389,11 @@ fn viewport_boss_polygon_on_cylindrical_boundary() {
     let count=om9_kernel::creation::measure(&cylinder,&Limits::default()).unwrap().faces;
     let face=(0..count).map(|i| om9_kernel::editing::extract_face(&cylinder,i,0.01,&Limits::default()).unwrap())
         .find(|b| (om9_kernel::creation::measure(b,&Limits::default()).unwrap().area_mm2-100.*std::f64::consts::PI).abs()<1e-6).unwrap();
-    let boundary=Entity::new("cylinder face",Geometry::Brep(face),None); let id=boundary.id;
+    let boundary=Entity::new("cylinder face",paired::body(face),None); let id=boundary.id;
     let curve=om9_core::curve_build::polygon(&[[-1.,0.,2.],[1.,0.,2.],[1.,0.,4.],[-1.,0.,4.]]).unwrap();
     let rail=Entity::new("profile",Geometry::Curve(curve),None); let rail_id=rail.id;
     let mut doc=Document::new("viewport cylinder Boss"); doc.entities.insert(rail_id,rail); doc.entities.insert(id,boundary);
-    let mut app=MatrixApp::new(doc).unwrap(); let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
+    let mut app=paired::app(doc).unwrap(); let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
     let before=app.controller.document().clone(); app.controller.submit("Boss").unwrap();
     click(&mut app,&ctx,[0.,0.,2.]); app.controller.submit("").unwrap(); click(&mut app,&ctx,[0.,5.,3.]);
     let Geometry::Brep(body)=&app.controller.document().entities[&id].geometry else {panic!()};
@@ -3391,9 +3408,9 @@ fn viewport_boss_piecewise_nurbs_near_inclined_boundary() {
     let segments=(0..4).map(|i| Curve::Nurbs(om9_core::geometry::NurbsCurve { degree:2,poles:e.poles[2*i..=2*i+2].to_vec(),weights:e.weights[2*i..=2*i+2].to_vec(),knots:vec![0.,0.,0.,1.,1.,1.],domain:[0.,1.],periodic:false,reversed:false,seam:None })).collect();
     let rail=Entity::new("ellipse",Geometry::Curve(Curve::Polycurve {segments,reversed:false}),None); let rail_id=rail.id;
     let p=om9_kernel::creation::Profile::new(vec![[0.,0.,-1.38],[10.,0.,0.62],[10.,10.,2.62],[0.,10.,0.62]]).unwrap();
-    let boundary=Entity::new("boundary",Geometry::Brep(om9_kernel::creation::planar(&p,0.01,&Limits::default()).unwrap()),None); let id=boundary.id;
+    let boundary=Entity::new("boundary",paired::body(om9_kernel::creation::planar(&p,0.01,&Limits::default()).unwrap()),None); let id=boundary.id;
     let mut doc=Document::new("viewport piecewise Boss"); doc.entities.insert(rail_id,rail); doc.entities.insert(id,boundary);
-    let mut app=MatrixApp::new(doc).unwrap(); let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
+    let mut app=paired::app(doc).unwrap(); let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
     let before=app.controller.document().clone(); app.controller.submit("Boss").unwrap();
     click(&mut app,&ctx,[5.+2.*h,5.+2.*h,0.]); app.controller.submit("").unwrap(); click(&mut app,&ctx,[9.,1.,0.62]);
     let Geometry::Brep(body)=&app.controller.document().entities[&id].geometry else {panic!()};
@@ -3408,9 +3425,9 @@ fn viewport_boss_rotated_nurbs_near_inclined_boundary() {
     let rail=Entity::new("ellipse",Geometry::Curve(curve),None); let rail_id=rail.id;
     let p=om9_kernel::creation::Profile::new(vec![[0.,0.,-1.38],[10.,0.,0.62],[10.,10.,2.62],[0.,10.,0.62]]).unwrap();
     let face=om9_kernel::creation::planar(&p,0.01,&Limits::default()).unwrap();
-    let boundary=Entity::new("boundary",Geometry::Brep(face),None); let id=boundary.id;
+    let boundary=Entity::new("boundary",paired::body(face),None); let id=boundary.id;
     let mut doc=Document::new("viewport near plane Boss"); doc.entities.insert(rail_id,rail); doc.entities.insert(id,boundary);
-    let mut app=MatrixApp::new(doc).unwrap(); let ctx=egui::Context::default();
+    let mut app=paired::app(doc).unwrap(); let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
     let before=app.controller.document().clone(); app.controller.submit("Boss").unwrap();
     click(&mut app,&ctx,[5.+2.*h,5.+2.*h,0.]); app.controller.submit("").unwrap(); click(&mut app,&ctx,[9.,1.,0.62]);
@@ -3424,12 +3441,12 @@ fn viewport_boss_selects_curved_profiles_with_inclined_boundary() {
     for circle in [false, true] {
         let p = om9_kernel::creation::Profile::new(vec![[0.,0.,5.],[10.,0.,7.],[10.,10.,7.],[0.,10.,5.]]).unwrap();
         let face = om9_kernel::creation::planar(&p, 0.01, &Limits::default()).unwrap();
-        let boundary = Entity::new("inclined", Geometry::Brep(face), None); let id = boundary.id;
+        let boundary = Entity::new("inclined", paired::body(face), None); let id = boundary.id;
         let curve = if circle { om9_core::curve_build::circle_on_frame([5.,5.,0.],[1.,0.,0.],[0.,1.,0.],1.).unwrap() }
             else { Curve::Nurbs(om9_core::curve_build::ellipse([5.,5.,0.],[1.,0.,0.],[0.,1.,0.],2.,1.,&Limits::default()).unwrap()) };
         let rail = Entity::new("profile", Geometry::Curve(curve), None); let rail_id = rail.id;
         let mut doc = Document::new("viewport curved inclined Boss"); doc.entities.insert(rail_id, rail); doc.entities.insert(id, boundary);
-        let mut app = MatrixApp::new(doc).unwrap(); let ctx = egui::Context::default();
+        let mut app = paired::app(doc).unwrap(); let ctx = egui::Context::default();
         frame(&mut app, &ctx, vec![]); frame(&mut app, &ctx, vec![]);
         let before = app.controller.document().clone(); app.controller.submit("Boss").unwrap();
         click(&mut app, &ctx, if circle { [6.,5.,0.] } else { [7.,5.,0.] });
@@ -3445,11 +3462,11 @@ fn viewport_boss_selects_curved_profiles_with_inclined_boundary() {
 fn viewport_boss_selects_inclined_planar_boundary() {
     let p = om9_kernel::creation::Profile::new(vec![[0.,0.,5.],[10.,0.,7.],[10.,10.,7.],[0.,10.,5.]]).unwrap();
     let face = om9_kernel::creation::planar(&p, 0.01, &Limits::default()).unwrap();
-    let boundary = Entity::new("inclined", Geometry::Brep(face), None); let id = boundary.id;
+    let boundary = Entity::new("inclined", paired::body(face), None); let id = boundary.id;
     let curve = om9_core::curve_build::polygon(&[[1.,2.,0.],[3.,2.,0.],[3.,4.,0.],[1.,4.,0.]]).unwrap();
     let rail = Entity::new("profile", Geometry::Curve(curve), None); let rail_id = rail.id;
     let mut doc = Document::new("viewport inclined Boss"); doc.entities.insert(rail_id, rail); doc.entities.insert(id, boundary);
-    let mut app = MatrixApp::new(doc).unwrap(); let ctx = egui::Context::default();
+    let mut app = paired::app(doc).unwrap(); let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]); frame(&mut app, &ctx, vec![]);
     let before = app.controller.document().clone(); app.controller.submit("Boss").unwrap();
     click(&mut app, &ctx, [2.,2.,0.]); app.controller.submit("").unwrap(); click(&mut app, &ctx, [9.,1.,6.8]);
@@ -3465,11 +3482,11 @@ fn viewport_boss_selects_coplanar_two_face_boundary() {
     let b = om9_kernel::creation::Profile::new(vec![[5.,0.,5.],[10.,0.,5.],[10.,10.,5.],[5.,10.,5.]]).unwrap();
     let face = |p| om9_kernel::creation::planar(p, 0.01, &Limits::default()).unwrap();
     let shell = om9_kernel::editing::sew(&face(&a), &face(&b), 1e-7, 0.01, &Limits::default()).unwrap();
-    let boundary = Entity::new("boundary", Geometry::Brep(shell), None); let id = boundary.id;
+    let boundary = Entity::new("boundary", paired::body(shell), None); let id = boundary.id;
     let curve = om9_core::curve_build::polygon(&[[1.,2.,0.],[3.,2.,0.],[3.,4.,0.],[1.,4.,0.]]).unwrap();
     let rail = Entity::new("profile", Geometry::Curve(curve), None); let rail_id = rail.id;
     let mut doc = Document::new("viewport Boss two faces"); doc.entities.insert(rail_id, rail); doc.entities.insert(id, boundary);
-    let mut app = MatrixApp::new(doc).unwrap(); let ctx = egui::Context::default();
+    let mut app = paired::app(doc).unwrap(); let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]); frame(&mut app, &ctx, vec![]);
     let before = app.controller.document().clone(); app.controller.submit("Boss").unwrap();
     click(&mut app, &ctx, [2.,2.,0.]); app.controller.submit("").unwrap(); click(&mut app, &ctx, [9.,1.,5.]);
@@ -3490,9 +3507,9 @@ fn viewport_boss_selects_mixed_nurbs_line_in_both_directions() {
         let rail = Entity::new("profile", Geometry::Curve(Curve::Polycurve { segments: vec![arch,line], reversed }), None); let rail_id = rail.id;
         let profile = om9_kernel::creation::Profile::new(vec![[0.,0.,5.],[10.,0.,5.],[10.,10.,5.],[0.,10.,5.]]).unwrap();
         let face = om9_kernel::creation::planar(&profile, 0.01, &Limits::default()).unwrap();
-        let boundary = Entity::new("boundary", Geometry::Brep(face), None); let id = boundary.id;
+        let boundary = Entity::new("boundary", paired::body(face), None); let id = boundary.id;
         let mut doc = Document::new("Viewport NURBS Boss"); doc.entities.insert(rail_id, rail); doc.entities.insert(id, boundary);
-        let mut app = MatrixApp::new(doc).unwrap(); let ctx = egui::Context::default();
+        let mut app = paired::app(doc).unwrap(); let ctx = egui::Context::default();
         frame(&mut app, &ctx, vec![]); frame(&mut app, &ctx, vec![]);
         let before = app.controller.document().clone(); app.controller.submit("Boss").unwrap();
         click(&mut app, &ctx, [5.,7.,0.]); app.controller.submit("").unwrap(); click(&mut app, &ctx, [9.,1.,5.]);
@@ -3512,9 +3529,9 @@ fn viewport_boss_selects_mixed_arc_line_in_both_directions() {
         let rail = Entity::new("profile", Geometry::Curve(Curve::Polycurve { segments: vec![arc,line], reversed }), None); let rail_id = rail.id;
         let profile = om9_kernel::creation::Profile::new(vec![[0.0,0.0,5.0],[10.0,0.0,5.0],[10.0,10.0,5.0],[0.0,10.0,5.0]]).unwrap();
         let face = om9_kernel::creation::planar(&profile, 0.01, &Limits::default()).unwrap();
-        let boundary = Entity::new("boundary", Geometry::Brep(face), None); let id = boundary.id;
+        let boundary = Entity::new("boundary", paired::body(face), None); let id = boundary.id;
         let mut doc = Document::new("Viewport arc Boss"); doc.entities.insert(rail_id, rail); doc.entities.insert(id, boundary);
-        let mut app = MatrixApp::new(doc).unwrap(); let ctx = egui::Context::default();
+        let mut app = paired::app(doc).unwrap(); let ctx = egui::Context::default();
         frame(&mut app, &ctx, vec![]); frame(&mut app, &ctx, vec![]);
         let before = app.controller.document().clone(); app.controller.submit("Boss").unwrap();
         click(&mut app, &ctx, [5.0,7.0,0.0]); app.controller.submit("").unwrap(); click(&mut app, &ctx, [9.0,1.0,5.0]);
@@ -3531,9 +3548,9 @@ fn viewport_boss_selects_rational_ellipse() {
     let rail = Entity::new("ellipse", Geometry::Curve(Curve::Nurbs(ellipse)), None); let rail_id = rail.id;
     let profile = om9_kernel::creation::Profile::new(vec![[0.0,0.0,5.0],[12.0,0.0,5.0],[12.0,12.0,5.0],[0.0,12.0,5.0]]).unwrap();
     let face = om9_kernel::creation::planar(&profile, 0.01, &Limits::default()).unwrap();
-    let boundary = Entity::new("boundary", Geometry::Brep(face), None); let id = boundary.id;
+    let boundary = Entity::new("boundary", paired::body(face), None); let id = boundary.id;
     let mut doc = Document::new("Viewport ellipse Boss"); doc.entities.insert(rail_id, rail); doc.entities.insert(id, boundary);
-    let mut app = MatrixApp::new(doc).unwrap(); let ctx = egui::Context::default();
+    let mut app = paired::app(doc).unwrap(); let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]); frame(&mut app, &ctx, vec![]);
     let before = app.controller.document().clone(); app.controller.submit("Boss").unwrap();
     click(&mut app, &ctx, [8.0,6.0,0.0]); app.controller.submit("").unwrap(); click(&mut app, &ctx, [1.0,1.0,5.0]);
@@ -3552,8 +3569,8 @@ fn viewport_boss_selects_mixed_circle_and_polygon() {
     let b = Entity::new("polygon", Geometry::Curve(polygon), None); doc.entities.insert(b.id, b);
     let profile = om9_kernel::creation::Profile::new(vec![[0.0,0.0,5.0],[10.0,0.0,5.0],[10.0,10.0,5.0],[0.0,10.0,5.0]]).unwrap();
     let face = om9_kernel::creation::planar(&profile, 0.01, &Limits::default()).unwrap();
-    let boundary = Entity::new("boundary", Geometry::Brep(face), None); let id = boundary.id; doc.entities.insert(id, boundary);
-    let mut app = MatrixApp::new(doc).unwrap(); let ctx = egui::Context::default();
+    let boundary = Entity::new("boundary", paired::body(face), None); let id = boundary.id; doc.entities.insert(id, boundary);
+    let mut app = paired::app(doc).unwrap(); let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]); frame(&mut app, &ctx, vec![]);
     let before = app.controller.document().clone(); app.controller.submit("Boss").unwrap();
     click(&mut app, &ctx, [3.0, 2.0, 0.0]); click(&mut app, &ctx, [7.0, 6.0, 0.0]);
@@ -3573,8 +3590,8 @@ fn viewport_boss_selects_multiple_profiles_and_undoes_last_pick() {
     }
     let profile = om9_kernel::creation::Profile::new(vec![[0.0,0.0,5.0],[10.0,0.0,5.0],[10.0,10.0,5.0],[0.0,10.0,5.0]]).unwrap();
     let face = om9_kernel::creation::planar(&profile, 0.01, &Limits::default()).unwrap();
-    let boundary = Entity::new("boundary", Geometry::Brep(face), None); let id = boundary.id; doc.entities.insert(id, boundary);
-    let mut app = MatrixApp::new(doc).unwrap(); let ctx = egui::Context::default();
+    let boundary = Entity::new("boundary", paired::body(face), None); let id = boundary.id; doc.entities.insert(id, boundary);
+    let mut app = paired::app(doc).unwrap(); let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]); frame(&mut app, &ctx, vec![]);
     let before = app.controller.document().clone(); app.controller.submit("Boss").unwrap();
     click(&mut app, &ctx, [2.0, 1.0, 0.0]); click(&mut app, &ctx, [7.0, 1.0, 0.0]);
@@ -3593,9 +3610,9 @@ fn viewport_boss_selects_polygon_and_planar_boundary() {
     let rail = Entity::new("profile", Geometry::Curve(curve), None); let profile_id = rail.id;
     let profile = om9_kernel::creation::Profile::new(vec![[0.0,0.0,5.0],[10.0,0.0,5.0],[10.0,10.0,5.0],[0.0,10.0,5.0]]).unwrap();
     let face = om9_kernel::creation::planar(&profile, 0.01, &Limits::default()).unwrap();
-    let boundary = Entity::new("boundary", Geometry::Brep(face), None); let boundary_id = boundary.id;
+    let boundary = Entity::new("boundary", paired::body(face), None); let boundary_id = boundary.id;
     let mut doc = Document::new("Viewport Boss"); doc.entities.insert(profile_id, rail); doc.entities.insert(boundary_id, boundary);
-    let mut app = MatrixApp::new(doc).unwrap(); let ctx = egui::Context::default();
+    let mut app = paired::app(doc).unwrap(); let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]); frame(&mut app, &ctx, vec![]);
     let before = app.controller.document().clone();
     app.controller.dispatch("OM9-SOLID-021", InvocationOrigin::Menu).unwrap();
@@ -3612,7 +3629,7 @@ fn viewport_boss_selects_polygon_and_planar_boundary() {
 #[test]
 fn viewport_pipe_global_station_on_arc() {
     let arc=om9_core::curve_build::arc_by_center([0.,0.,0.],[1.,0.,0.],[0.,1.,0.],5.,0.,std::f64::consts::FRAC_PI_2).unwrap();
-    let rail=Entity::new("arc",Geometry::Curve(arc),None); let id=rail.id; let mut doc=Document::new("viewport arc station"); doc.entities.insert(id,rail);
+    let rail=Entity::new("arc",Geometry::Curve(arc),None); let id=rail.id; let mut doc=Document::with_template_tolerance("viewport arc station"); doc.entities.insert(id,rail);
     let mut app=MatrixApp::new(doc).unwrap(); let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
     let before=app.controller.document().clone(); app.controller.submit("Pipe").unwrap(); click(&mut app,&ctx,[3.54,3.54,0.]);
     assert!(!app.controller.solid_pipe_needs_curve()); app.controller.submit("ShapeBlending=Global").unwrap();
@@ -3641,7 +3658,7 @@ fn viewport_pipe_thick_global_on_arc() {
 #[test]
 fn viewport_pipe_global_varying_radius_on_arc() {
     let arc=om9_core::curve_build::arc_by_center([0.,0.,0.],[1.,0.,0.],[0.,1.,0.],5.,0.,std::f64::consts::FRAC_PI_2).unwrap();
-    let rail=Entity::new("arc",Geometry::Curve(arc),None); let id=rail.id; let mut doc=Document::new("viewport varying arc"); doc.entities.insert(id,rail);
+    let rail=Entity::new("arc",Geometry::Curve(arc),None); let id=rail.id; let mut doc=Document::with_template_tolerance("viewport varying arc"); doc.entities.insert(id,rail);
     let mut app=MatrixApp::new(doc).unwrap(); let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
     let before=app.controller.document().clone(); app.controller.submit("Pipe").unwrap(); click(&mut app,&ctx,[3.54,3.54,0.]);
     assert!(!app.controller.solid_pipe_needs_curve(), "{}",app.controller.prompt());
@@ -3659,7 +3676,7 @@ fn viewport_pipe_global_varying_radius_on_arc() {
 fn viewport_pipe_circle_section_points_use_endpoint_tangent() {
     let curve=om9_core::curve_build::circle_on_frame([0.,0.,0.],[1.,0.,0.],[0.,1.,0.],5.).unwrap();
     let rail=Entity::new("circle",Geometry::Curve(curve),None); let id=rail.id;
-    let mut doc=Document::new("Viewport circular Pipe points"); doc.entities.insert(id,rail);
+    let mut doc=Document::with_template_tolerance("Viewport circular Pipe points"); doc.entities.insert(id,rail);
     let mut app=MatrixApp::new(doc).unwrap(); let ctx=egui::Context::default();
     frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
     let before=app.controller.document().clone(); app.controller.submit("Pipe").unwrap();
@@ -3745,10 +3762,10 @@ fn viewport_pipe_selection_undo_and_cancel_do_not_commit() {
         om9_kernel::creation::Primitive::Box { x_mm: 2.0, y_mm: 2.0, z_mm: 2.0 },
         0.01, &Limits::default(),
     ).unwrap();
-    let body = Entity::new("box", Geometry::Brep(body), None);
+    let body = Entity::new("box", paired::body(body), None);
     let body_id = body.id;
     doc.entities.insert(body_id, body);
-    let mut app = MatrixApp::new(doc).unwrap();
+    let mut app = paired::app(doc).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]);
     frame(&mut app, &ctx, vec![]);
@@ -3809,10 +3826,10 @@ fn viewport_shell_selects_two_faces_and_undoes() {
         om9_kernel::creation::Primitive::Box { x_mm: 10.0, y_mm: 10.0, z_mm: 10.0 }, 0.01, &limits,
     ).unwrap();
     let mut doc = Document::new("Shell viewport");
-    let entity = Entity::new("box", Geometry::Brep(shape), None);
+    let entity = Entity::new("box", paired::body(shape), None);
     let id = entity.id;
     doc.entities.insert(id, entity);
-    let mut app = MatrixApp::new(doc).unwrap();
+    let mut app = paired::app(doc).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]);
     frame(&mut app, &ctx, vec![]);
@@ -3824,7 +3841,7 @@ fn viewport_shell_selects_two_faces_and_undoes() {
     let Geometry::Brep(original) = &before.entities[&id].geometry else { panic!() };
     let indices: Vec<_> = app.controller.subselection().iter().map(|item| {
         let om9_scene::scene::Subelement::BrepFace(key) = item.subset else { panic!() };
-        original.display().faces.iter().position(|face| *face == key).unwrap()
+        original.topology().faces.iter().position(|face| *face == key).unwrap()
     }).collect();
     let expected = om9_kernel::editing::shell_faces(original, &indices, 1.0, 0.01, &limits).unwrap();
     let expected_volume = om9_kernel::creation::measure(&expected, &limits).unwrap().volume_mm3;
@@ -3852,10 +3869,10 @@ fn viewport_selects_extract_surface_face_then_enter_separates_it() {
         &limits,
     )
     .unwrap();
-    let entity = Entity::new("box", Geometry::Brep(body), None);
+    let entity = Entity::new("box", paired::body(body), None);
     let id = entity.id;
     doc.entities.insert(id, entity);
-    let mut app = MatrixApp::new(doc).unwrap();
+    let mut app = paired::app(doc).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]);
     frame(&mut app, &ctx, vec![]);
@@ -3888,7 +3905,7 @@ fn viewport_selects_extract_surface_face_then_enter_separates_it() {
         panic!("face")
     };
     assert!(
-        face.display()
+        app.controller.coordinator().materialize_brep(face).unwrap().display()
             .points
             .iter()
             .all(|point| (point[2] - 10.0).abs() < 1e-8)
@@ -3913,12 +3930,12 @@ fn viewport_extract_collects_faces_from_multiple_objects() {
     let mut doc = Document::new("Extract two boxes");
     let mut ids = Vec::new();
     for x in [0.0, 20.0] {
-        let mut entity = Entity::new("box", Geometry::Brep(body.clone()), None);
+        let mut entity = Entity::new("box", paired::body(body.clone()), None);
         entity.placement = Transform::translation([x, 0.0, 0.0]);
         ids.push(entity.id);
         doc.entities.insert(entity.id, entity);
     }
-    let mut app = MatrixApp::new(doc).unwrap();
+    let mut app = paired::app(doc).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]);
     frame(&mut app, &ctx, vec![]);
@@ -3980,11 +3997,11 @@ fn viewport_extract_disambiguates_overlapping_sources() {
     let mut doc = Document::new("Overlapping extract faces");
     let mut ids = Vec::new();
     for name in ["First", "Second"] {
-        let entity = Entity::new(name, Geometry::Brep(body.clone()), None);
+        let entity = Entity::new(name, paired::body(body.clone()), None);
         ids.push(entity.id);
         doc.entities.insert(entity.id, entity);
     }
-    let mut app = MatrixApp::new(doc).unwrap();
+    let mut app = paired::app(doc).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]);
     frame(&mut app, &ctx, vec![]);
@@ -4077,10 +4094,10 @@ fn viewport_fillet_copy_handle_to_new_and_existing_location() {
         om9_kernel::creation::Primitive::Box { x_mm: 10.0, y_mm: 10.0, z_mm: 10.0 }, 0.01, &limits,
     ).unwrap();
     let mut doc = Document::new("Copy fillet handle");
-    let entity = Entity::new("box", Geometry::Brep(shape), None);
+    let entity = Entity::new("box", paired::body(shape), None);
     let id = entity.id;
     doc.entities.insert(id, entity);
-    let mut app = MatrixApp::new(doc).unwrap();
+    let mut app = paired::app(doc).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]);
     frame(&mut app, &ctx, vec![]);
@@ -4114,7 +4131,7 @@ fn viewport_fillet_copy_handle_to_new_and_existing_location() {
     assert_eq!(app.controller.solid_fillet_handles().len(), 4);
     let Geometry::Brep(original) = &before.entities[&id].geometry else { panic!() };
     let om9_scene::scene::Subelement::BrepEdge(key) = reference.subset else { panic!() };
-    let edge = original.display().edges.iter().position(|e| *e == key).unwrap();
+    let edge = original.topology().edges.iter().position(|e| *e == key).unwrap();
     let controls: Vec<_> = handles[2..].iter().map(|h| {
         let (fraction, _) = om9_kernel::editing::fillet_project_edge(original, edge, h.1, &limits).unwrap();
         (edge, fraction, h.2)
@@ -4140,10 +4157,10 @@ fn viewport_fillet_removes_only_added_handles() {
         om9_kernel::creation::Primitive::Box { x_mm: 10.0, y_mm: 10.0, z_mm: 10.0 }, 0.01, &limits,
     ).unwrap();
     let mut doc = Document::new("Remove fillet handles");
-    let entity = Entity::new("box", Geometry::Brep(shape), None);
+    let entity = Entity::new("box", paired::body(shape), None);
     let id = entity.id;
     doc.entities.insert(id, entity);
-    let mut app = MatrixApp::new(doc).unwrap();
+    let mut app = paired::app(doc).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]);
     frame(&mut app, &ctx, vec![]);
@@ -4188,11 +4205,11 @@ fn viewport_fillet_adds_and_edits_interior_handle_on_placed_edge() {
         om9_kernel::creation::Primitive::Box { x_mm: 10.0, y_mm: 10.0, z_mm: 10.0 }, 0.01, &limits,
     ).unwrap();
     let mut doc = Document::new("Add fillet handle");
-    let mut entity = Entity::new("box", Geometry::Brep(shape), None);
+    let mut entity = Entity::new("box", paired::body(shape), None);
     entity.placement = Transform::translation([5.0, 0.0, 0.0]);
     let id = entity.id;
     doc.entities.insert(id, entity);
-    let mut app = MatrixApp::new(doc).unwrap();
+    let mut app = paired::app(doc).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]);
     frame(&mut app, &ctx, vec![]);
@@ -4211,7 +4228,7 @@ fn viewport_fillet_adds_and_edits_interior_handle_on_placed_edge() {
     assert!((handle.1[2] - 10.0).abs() < 1e-6 && handle.2 == 1.5);
     let Geometry::Brep(original) = &before.entities[&id].geometry else { panic!() };
     let om9_scene::scene::Subelement::BrepEdge(key) = reference.subset else { panic!() };
-    let edge = original.display().edges.iter().position(|e| *e == key).unwrap();
+    let edge = original.topology().edges.iter().position(|e| *e == key).unwrap();
     let local = [handle.1[0] - 5.0, handle.1[1], handle.1[2]];
     let (fraction, _) = om9_kernel::editing::fillet_project_edge(original, edge, local, &limits).unwrap();
     let expected = om9_kernel::editing::fillet_with_radius_controls(original, &[(edge, 1.0, 1.0)], &[(edge, fraction, 1.5)], 0.01, &limits).unwrap();
@@ -4258,10 +4275,10 @@ fn viewport_fillet_selects_shared_tangent_vertex_handle() {
     }).collect();
     assert_eq!(edges.len(), 2);
     let mut doc = Document::new("Shared fillet handle");
-    let entity = Entity::new("prism", Geometry::Brep(shape), None);
+    let entity = Entity::new("prism", paired::body(shape), None);
     let id = entity.id;
     doc.entities.insert(id, entity);
-    let mut app = MatrixApp::new(doc).unwrap();
+    let mut app = paired::app(doc).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]);
     frame(&mut app, &ctx, vec![]);
@@ -4303,11 +4320,11 @@ fn viewport_fillet_edge_selects_then_previews_then_commits() {
     )
     .unwrap();
     let mut doc = Document::new("Viewport fillet");
-    let mut entity = Entity::new("box", Geometry::Brep(shape), None);
+    let mut entity = Entity::new("box", paired::body(shape), None);
     entity.placement = Transform::translation([5.0, 0.0, 0.0]);
     let id = entity.id;
     doc.entities.insert(id, entity);
-    let mut app = MatrixApp::new(doc).unwrap();
+    let mut app = paired::app(doc).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]);
     frame(&mut app, &ctx, vec![]);
@@ -4333,7 +4350,7 @@ fn viewport_fillet_edge_selects_then_previews_then_commits() {
                 panic!()
             };
             original
-                .display()
+                .topology()
                 .edges
                 .iter()
                 .position(|edge| *edge == key)
@@ -4495,10 +4512,10 @@ fn viewport_extract_selection_undo_and_cancel_do_not_commit() {
     )
     .unwrap();
     let mut doc = Document::new("Extract pending");
-    let entity = Entity::new("box", Geometry::Brep(body), None);
+    let entity = Entity::new("box", paired::body(body), None);
     let id = entity.id;
     doc.entities.insert(id, entity);
-    let mut app = MatrixApp::new(doc).unwrap();
+    let mut app = paired::app(doc).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]);
     frame(&mut app, &ctx, vec![]);
@@ -4524,7 +4541,7 @@ fn viewport_extract_selection_undo_and_cancel_do_not_commit() {
 #[test]
 fn viewport_clicks_select_difference_targets_and_cutters() {
     let limits = Limits::default();
-    let mut doc = Document::new("Difference viewport picks");
+    let mut doc = Document::with_template_tolerance("Difference viewport picks");
     let mut ids = Vec::new();
     for (side, placement) in [(10.0, [0.0, 0.0, 0.0]), (4.0, [8.0, 3.0, 0.0])] {
         let body = om9_kernel::creation::primitive(
@@ -4537,12 +4554,12 @@ fn viewport_clicks_select_difference_targets_and_cutters() {
             &limits,
         )
         .unwrap();
-        let mut entity = Entity::new("body", Geometry::Brep(body), None);
+        let mut entity = Entity::new("body", paired::body(body), None);
         entity.placement = Transform::translation(placement);
         ids.push(entity.id);
         doc.entities.insert(entity.id, entity);
     }
-    let mut app = MatrixApp::new(doc).unwrap();
+    let mut app = paired::app(doc).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]);
     frame(&mut app, &ctx, vec![]);
@@ -4557,6 +4574,7 @@ fn viewport_clicks_select_difference_targets_and_cutters() {
     click(&mut app, &ctx, [12.0, 5.0, 4.0]);
     assert!(app.controller.selected().contains(&ids[1]));
     app.controller.submit("").unwrap();
+    paired::finish_boolean(&mut app.controller);
     assert_eq!(app.controller.document().entities.len(), 1);
     let Geometry::Brep(body) = &app
         .controller
@@ -4578,7 +4596,7 @@ fn viewport_clicks_select_difference_targets_and_cutters() {
 #[test]
 fn overlapping_viewport_candidates_route_into_difference_cutter_selection() {
     let limits = Limits::default();
-    let mut doc = Document::new("Overlapping difference picks");
+    let mut doc = Document::with_template_tolerance("Overlapping difference picks");
     let mut ids = Vec::new();
     for (side, placement) in [(10.0, [0.0, 0.0, 0.0]), (4.0, [3.0, 3.0, 0.0])] {
         let body = om9_kernel::creation::primitive(
@@ -4591,12 +4609,12 @@ fn overlapping_viewport_candidates_route_into_difference_cutter_selection() {
             &limits,
         )
         .unwrap();
-        let mut entity = Entity::new("body", Geometry::Brep(body), None);
+        let mut entity = Entity::new("body", paired::body(body), None);
         entity.placement = Transform::translation(placement);
         ids.push(entity.id);
         doc.entities.insert(entity.id, entity);
     }
-    let mut app = MatrixApp::new(doc).unwrap();
+    let mut app = paired::app(doc).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]);
     frame(&mut app, &ctx, vec![]);
@@ -4629,6 +4647,7 @@ fn overlapping_viewport_candidates_route_into_difference_cutter_selection() {
     app.choose_ambiguous(index).unwrap();
     assert!(app.controller.selected().contains(&ids[1]));
     app.controller.submit("").unwrap();
+    paired::finish_boolean(&mut app.controller);
     let Geometry::Brep(body) = &app
         .controller
         .document()
@@ -4649,7 +4668,7 @@ fn overlapping_viewport_candidates_route_into_difference_cutter_selection() {
 #[test]
 fn viewport_clicks_collect_boolean_union_inputs() {
     let limits = Limits::default();
-    let mut doc = Document::new("Union viewport picks");
+    let mut doc = Document::with_template_tolerance("Union viewport picks");
     let mut ids = Vec::new();
     for x in [0.0, 5.0] {
         let body = om9_kernel::creation::primitive(
@@ -4662,12 +4681,12 @@ fn viewport_clicks_collect_boolean_union_inputs() {
             &limits,
         )
         .unwrap();
-        let mut entity = Entity::new("body", Geometry::Brep(body), None);
+        let mut entity = Entity::new("body", paired::body(body), None);
         entity.placement = Transform::translation([x, 0.0, 0.0]);
         ids.push(entity.id);
         doc.entities.insert(entity.id, entity);
     }
-    let mut app = MatrixApp::new(doc).unwrap();
+    let mut app = paired::app(doc).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]);
     frame(&mut app, &ctx, vec![]);
@@ -4679,6 +4698,7 @@ fn viewport_clicks_collect_boolean_union_inputs() {
     click(&mut app, &ctx, [15.0, 5.0, 10.0]);
     assert!(ids.iter().all(|id| app.controller.selected().contains(id)));
     app.controller.submit("").unwrap();
+    paired::finish_boolean(&mut app.controller);
     assert_eq!(app.controller.document().entities.len(), 3);
     let entity = app
         .controller
@@ -4700,7 +4720,7 @@ fn viewport_clicks_collect_boolean_union_inputs() {
 #[test]
 fn viewport_clicks_collect_boolean_intersection_sets() {
     let limits = Limits::default();
-    let mut doc = Document::new("Intersection viewport picks");
+    let mut doc = Document::with_template_tolerance("Intersection viewport picks");
     let mut ids = Vec::new();
     for x in [0.0, 5.0] {
         let body = om9_kernel::creation::primitive(
@@ -4713,12 +4733,12 @@ fn viewport_clicks_collect_boolean_intersection_sets() {
             &limits,
         )
         .unwrap();
-        let mut entity = Entity::new("body", Geometry::Brep(body), None);
+        let mut entity = Entity::new("body", paired::body(body), None);
         entity.placement = Transform::translation([x, 0.0, 0.0]);
         ids.push(entity.id);
         doc.entities.insert(entity.id, entity);
     }
-    let mut app = MatrixApp::new(doc).unwrap();
+    let mut app = paired::app(doc).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]);
     frame(&mut app, &ctx, vec![]);
@@ -4732,6 +4752,7 @@ fn viewport_clicks_collect_boolean_intersection_sets() {
     click(&mut app, &ctx, [15.0, 5.0, 10.0]);
     assert!(app.controller.selected().contains(&ids[1]));
     app.controller.submit("").unwrap();
+    paired::finish_boolean(&mut app.controller);
     assert_eq!(app.controller.document().entities.len(), 3);
     let entity = app
         .controller
@@ -4757,14 +4778,15 @@ fn boolean_two_common_affine_preview_is_painted_at_world_location() {
     let shifted = om9_kernel::transform_ops::transform_brep(&body, &Transform::translation([1., 0., 0.]), 0.01, &limits).unwrap();
     let placement = Transform([[2., 0., 0., 10.], [0., 1., 0., 4.], [0., 0., 1., 0.], [0., 0., 0., 1.]]);
     let mut doc = Document::new("Boolean Two affine preview");
-    let mut a = Entity::new("first", Geometry::Brep(body), None);
-    let mut b = Entity::new("second", Geometry::Brep(shifted), None);
+    let mut a = Entity::new("first", paired::body(body), None);
+    let mut b = Entity::new("second", paired::body(shifted), None);
     a.placement = placement; b.placement = placement;
     let ids = [a.id, b.id]; doc.entities.insert(a.id, a); doc.entities.insert(b.id, b);
-    let mut app = MatrixApp::new(doc).unwrap();
+    let mut app = paired::app(doc).unwrap();
     let ctx = egui::Context::default(); frame(&mut app, &ctx, vec![]); frame(&mut app, &ctx, vec![]);
     app.controller.select_objects(&ids).unwrap();
     app.controller.submit("Boolean2Objects").unwrap(); app.controller.submit("").unwrap();
+    paired::finish_boolean(&mut app.controller);
     let (preview, _) = app.controller.solid_boolean_two_preview().unwrap();
     let rect = app.view_rects[&ViewId::LookingDown];
     let viewport = Viewport { origin: [rect.min.x as f64, rect.min.y as f64], size: [rect.width() as f64, rect.height() as f64] };
@@ -4789,7 +4811,7 @@ fn boolean_two_common_affine_preview_is_painted_at_world_location() {
 #[test]
 fn viewport_clicks_collect_boolean_two_objects() {
     let limits = Limits::default();
-    let mut doc = Document::new("Boolean Two Objects viewport picks");
+    let mut doc = Document::with_template_tolerance("Boolean Two Objects viewport picks");
     let mut ids = Vec::new();
     for x in [0.0, 5.0] {
         let body = om9_kernel::creation::primitive(
@@ -4802,12 +4824,12 @@ fn viewport_clicks_collect_boolean_two_objects() {
             &limits,
         )
         .unwrap();
-        let mut entity = Entity::new("body", Geometry::Brep(body), None);
+        let mut entity = Entity::new("body", paired::body(body), None);
         entity.placement = Transform::translation([x, 0.0, 0.0]);
         ids.push(entity.id);
         doc.entities.insert(entity.id, entity);
     }
-    let mut app = MatrixApp::new(doc).unwrap();
+    let mut app = paired::app(doc).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]);
     frame(&mut app, &ctx, vec![]);
@@ -4821,17 +4843,21 @@ fn viewport_clicks_collect_boolean_two_objects() {
     assert_eq!(app.controller.coordinator().undo_len(), 0);
     app.controller.submit("DeleteInput=Yes").unwrap();
     app.controller.submit("D").unwrap();
+    paired::finish_boolean(&mut app.controller);
     assert_eq!(
         app.controller.solid_boolean_two_preview().unwrap().1,
         "Difference"
     );
     click(&mut app, &ctx, [0.0, 5.0, 10.0]);
+    paired::finish_boolean(&mut app.controller);
     assert_eq!(
         app.controller.solid_boolean_two_preview().unwrap().1,
         "ReverseDifference"
     );
     app.controller.submit("D").unwrap();
+    paired::finish_boolean(&mut app.controller);
     app.controller.submit("").unwrap();
+    paired::finish_boolean(&mut app.controller);
     assert_eq!(app.controller.document().entities.len(), 1);
     let Geometry::Brep(body) = &app
         .controller
@@ -4858,7 +4884,7 @@ fn viewport_clicks_collect_boolean_two_objects() {
 #[test]
 fn viewport_clicks_collect_boolean_split_target_and_cutter() {
     let limits = Limits::default();
-    let mut doc = Document::new("Boolean Split viewport");
+    let mut doc = Document::with_template_tolerance("Boolean Split viewport");
     let mut ids = Vec::new();
     for x in [0.0, 5.0] {
         let body = om9_kernel::creation::primitive(
@@ -4871,12 +4897,12 @@ fn viewport_clicks_collect_boolean_split_target_and_cutter() {
             &limits,
         )
         .unwrap();
-        let mut entity = Entity::new("body", Geometry::Brep(body), None);
+        let mut entity = Entity::new("body", paired::body(body), None);
         entity.placement = Transform::translation([x, 0.0, 0.0]);
         ids.push(entity.id);
         doc.entities.insert(entity.id, entity);
     }
-    let mut app = MatrixApp::new(doc).unwrap();
+    let mut app = paired::app(doc).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]);
     frame(&mut app, &ctx, vec![]);
@@ -4890,6 +4916,7 @@ fn viewport_clicks_collect_boolean_split_target_and_cutter() {
     click(&mut app, &ctx, [15.0, 5.0, 10.0]);
     assert!(app.controller.selected().contains(&ids[1]));
     app.controller.submit("").unwrap();
+    paired::finish_boolean(&mut app.controller);
     assert_eq!(app.controller.document().entities.len(), 4);
     assert!(
         ids.iter()
@@ -4925,12 +4952,13 @@ fn viewport_click_collects_create_solid_surface_and_rejects_open_set() {
     ])
     .unwrap();
     let face = om9_kernel::creation::planar(&profile, 0.01, &limits).unwrap();
-    let entity = Entity::new("surface", Geometry::Brep(face), None);
+    let entity = Entity::new("surface", paired::body(face), None);
     let id = entity.id;
-    let mut doc = Document::new("Create Solid viewport");
+    let mut doc = Document::with_template_tolerance("Create Solid viewport");
     doc.entities.insert(id, entity);
-    let before = doc.clone();
-    let mut app = MatrixApp::new(doc).unwrap();
+    
+    let mut app = paired::app(doc).unwrap();
+    let before = app.controller.document().clone();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]);
     frame(&mut app, &ctx, vec![]);
@@ -4960,11 +4988,11 @@ fn viewport_click_selects_open_shell_for_cap_planar() {
     )
     .unwrap();
     let shell = om9_kernel::editing::remove_face(&body, 0, 0.01, &limits).unwrap();
-    let entity = Entity::new("open box", Geometry::Brep(shell), None);
+    let entity = Entity::new("open box", paired::body(shell), None);
     let id = entity.id;
     let mut doc = Document::new("Cap viewport");
     doc.entities.insert(id, entity);
-    let mut app = MatrixApp::new(doc).unwrap();
+    let mut app = paired::app(doc).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]);
     frame(&mut app, &ctx, vec![]);
@@ -4981,4 +5009,16 @@ fn viewport_click_selects_open_shell_for_cap_planar() {
     let m = om9_kernel::creation::measure(body, app.controller.coordinator().limits()).unwrap();
     assert!(m.closed && m.solids == 1 && (m.volume_mm3 - 1000.0).abs() < 1e-6);
     assert_eq!(app.controller.coordinator().undo_len(), 1);
+}
+
+#[path = "common/paired.rs"]
+mod paired;
+
+fn finish_isocurve(app: &mut MatrixApp, ctx: &egui::Context) {
+    let start = std::time::Instant::now();
+    while app.controller.isocurve_face_verification_pending() || app.controller.isocurve_build_worker_pending() {
+        assert!(start.elapsed().as_secs() < 30, "isocurve worker timeout");
+        frame(app, ctx, vec![]);
+        std::thread::sleep(std::time::Duration::from_millis(3));
+    }
 }

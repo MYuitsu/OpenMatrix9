@@ -425,6 +425,20 @@ impl Gem {
         }
     }
     pub fn outline(&self, n: usize) -> Vec<[f64; 2]> {
+        // Analytic ellipses start at +X for guide and placement commands.
+        if !matches!(self.cut,Cut::Round|Cut::Oval)
+            && let Some(spec) = self.facet_spec()
+            && let Ok(rim) = om9_core::gem::girdle_outline(&spec)
+        {
+            let mut pts: Vec<_> = rim.into_iter().map(|p| {
+                let [x,y,_] = self.from_core_point(&spec,p);
+                [x,y]
+            }).collect();
+            if let Some((i,_))=pts.iter().enumerate().max_by(|a,b|a.1[0].total_cmp(&b.1[0])){
+                pts.rotate_left(i);
+            }
+            return resample(&pts,n.max(12));
+        }
         match &self.custom {
             Some(o) => resample(o, n.max(12)),
             None => outline(self.cut, self.length, self.width, n),
@@ -445,8 +459,49 @@ impl Gem {
             (gt + p.crown * self.base(), gb - p.pavilion * self.base())
         }
     }
+    // Build in a well-scaled local frame even for melee. Retain the SDK's
+    // measured table, vertical proportions and tip direction.
+    fn facet_spec(&self) -> Option<om9_core::gem::GemSpec> {
+        use om9_core::gem::{GemCut,GemShape as S,GemSpec};
+        if self.custom.is_some() || self.base()<=0. {return None}
+        let shape=match self.cut {
+            Cut::Round=>S::Round, Cut::Oval=>S::Oval, Cut::Princess=>S::Princess,
+            Cut::Emerald=>S::Emerald, Cut::Asscher=>S::EmeraldSquare,
+            Cut::Cushion=>S::Cushion, Cut::Baguette=>S::Baguette, Cut::Radiant=>S::Radiant,
+            Cut::Heart=>S::Heart, Cut::Pear=>S::Pear, Cut::Trillion=>S::Trillion,
+            Cut::Marquise=>S::Marquise,
+            _=>return None
+        };
+        let p=self.proportions();
+        let length=10.*self.length.max(self.width)/self.base();
+        let mut s=GemSpec::from_outer_dimensions(shape,GemCut::Diamond,length,10.,10.*p.depth()).ok()?;
+        s.girdle_mm=10.*p.girdle;
+        s.pavilion_depth_mm=10.*p.pavilion;
+        s.crown_height_mm=10.*p.crown;
+        let inset=5.*(1.-p.table);
+        s.crown_angle_deg=if matches!(shape,S::Round|S::Oval) {
+            (s.crown_height_mm/inset).atan()
+        } else {(inset/s.crown_height_mm).atan()}.to_degrees();
+        Some(s)
+    }
+    fn from_core_point(&self,s:&om9_core::gem::GemSpec,p:Vec3)->Vec3{
+        let (x,y)=(p[0]/s.length_mm,p[1]/s.width_mm);
+        let (x,y)=match self.cut {
+            Cut::Heart=>(-y,x), Cut::Trillion=>(y,-x), Cut::Pear=>(-x,-y), _=>(x,y)
+        };
+        [x*self.length,y*self.width,p[2]*self.base()/10.]
+    }
     /// Closed faceted mesh in the local gem frame.
     pub fn mesh(&self) -> Mesh {
+        if let Some(spec)=self.facet_spec()
+            && let Ok(body)=om9_core::gem::build_mesh(&spec)
+        {
+            return Mesh{
+                vertices:body.mesh.vertices.into_iter().map(|p|self.from_core_point(&spec,p)).collect(),
+                triangles:body.mesh.faces.iter().flat_map(|f|
+                    f[1..].windows(2).map(|e|[f[0],e[0],e[1]])).collect()
+            };
+        }
         let n = if matches!(
             self.cut,
             Cut::Round | Cut::Oval | Cut::CabochonRound | Cut::CabochonOval

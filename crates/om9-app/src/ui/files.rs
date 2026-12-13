@@ -56,10 +56,11 @@ mod tests {
         let limits = om9_core::budget::Limits::default();
         let sphere = om9_kernel::brep::sphere_brep(5., 0.1, &limits).unwrap();
         let mut document = Document::with_template_tolerance("STL background fixture");
-        let object = om9_core::model::Entity::new("sphere", om9_core::geometry::Geometry::Brep(sphere), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let object = om9_core::model::Entity::new("sphere", fixtures.body(sphere), None);
         let id = object.id;
         document.entities.insert(id, object);
-        let mut app = MatrixApp::new(document).unwrap();
+        let mut app = fixtures.app(document).unwrap();
         app.controller.select_objects(&[id]).unwrap();
         (app, id)
     }
@@ -207,13 +208,26 @@ mod tests {
     #[test]
     #[cfg(feature = "occt-brep")]
     fn stl_background_same_uuid_open_suppresses_old_completion() {
-        let (mut app, _) = stl_job_fixture();
+        let mut app = MatrixApp::new(Document::with_template_tolerance("STL reopen")).unwrap();
+        app.controller.solid_sphere_points([0., 0., 0.], 5.).unwrap();
+        let id = *app.controller.document().entities.keys().next().unwrap();
+        app.controller.select_objects(&[id]).unwrap();
         let project = StlOutput(StlOutput::new().0.with_extension("om9"));
         let target = StlOutput::new();
         std::fs::write(&target.0, b"previous STL").unwrap();
         app.controller.begin_file_operation(FileKind::SaveAs).unwrap();
         let token = app.controller.file_operation().unwrap().token();
-        assert_eq!(app.controller.accept_file_path(token, &project.0).unwrap(), FileOutcome::Saved);
+        let mut outcome = app.controller.accept_file_path(token, &project.0).unwrap();
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
+        while app.controller.file_save_worker_pending() {
+            if let Some(result) = app.controller.poll_file_save_worker() {
+                outcome = result.unwrap();
+                break;
+            }
+            assert!(std::time::Instant::now() < deadline);
+            std::thread::sleep(std::time::Duration::from_millis(2));
+        }
+        assert_eq!(outcome, FileOutcome::Saved);
         let document_id = app.controller.document().id;
         let owner = app.controller.document().owner_session;
         let ctx = egui::Context::default();

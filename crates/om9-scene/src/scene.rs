@@ -28,6 +28,33 @@ fn display_vector<T>(count: usize, reason: &'static str) -> Result<Vec<T>> {
 
 #[cfg(test)]
 mod allocation_tests {
+    #[derive(Default)]
+    struct Displays(super::BrepRepresentationStore);
+    impl Displays {
+        fn body(&mut self, body: om9_core::brep::Brep) -> om9_core::geometry::Geometry {
+            let (source, display) = body.into_canonical_and_representation();
+            self.0.insert(&source, display, &om9_core::budget::Limits::default()).unwrap();
+            om9_core::geometry::Geometry::Brep(source)
+        }
+        fn native(&mut self, body: om9_core::geometry::NativeBrep) -> om9_core::geometry::Geometry {
+            let (source, mut display) = body.into_source_and_representation();
+            let limits = om9_core::budget::Limits::default();
+            let coordinator = om9_core::transaction::TransactionCoordinator::new(
+                om9_core::transaction::World::new(vec![], &limits).unwrap(), limits).unwrap();
+            let bytes = display.display_bytes().unwrap();
+            let mut lease = coordinator.reserve_external_memory(om9_core::budget::memory::MemoryClass::CpuCache, bytes, None).unwrap();
+            lease.set_allocated_bytes(bytes).unwrap();
+            display.bind_owner(&source, std::sync::Arc::new(std::sync::Mutex::new(lease)),
+                &coordinator.external_memory_account(), &limits).unwrap();
+            self.0.insert_native(&source, display, &om9_core::budget::Limits::default()).unwrap();
+            om9_core::geometry::Geometry::NativeBrep(source)
+        }
+        fn capture(self, doc: std::sync::Arc<om9_core::model::Document>, epoch: u64, limits: &om9_core::budget::Limits)
+            -> om9_core::Result<super::Scene> {
+            super::Scene::capture_with_representations(doc, epoch, limits, std::sync::Arc::new(std::sync::Mutex::new(self.0)))
+        }
+    }
+
     #[test]
     fn history_candidate_scene_builds_on_accounted_peer_before_publication() {
         use om9_core::{brep::{Brep, BrepDisplay, BrepTopology}, budget::{Limits, Usage}, geometry::{Geometry, Transform}, model::{Document, Entity},
@@ -44,10 +71,12 @@ mod allocation_tests {
                 faces: vec![uuid::Uuid::new_v4()], edges: vec![], vertex_ids: vec![], face_edges: vec![],
             }.into(),
         }, &limits).unwrap();
-        let brep = Entity::new("BRep", Geometry::Brep(shape), None);
+        let mut displays = Displays::default();
+        let brep = Entity::new("BRep", displays.body(shape), None);
         let brep_id = brep.id;
         document.entities.insert(brep_id, brep);
         let mut coordinator = TransactionCoordinator::new(World::new(vec![document], &limits).unwrap(), limits).unwrap();
+        *coordinator.representation_store().lock().unwrap() = displays.0;
         let source = coordinator.world().documents[&doc].stamp(id).unwrap();
         let edit = coordinator.prepare(TransactionRequest::new("move", vec![Mutation::Placement {
             source, placement: Transform::translation([2., 0., 0.]),
@@ -116,9 +145,10 @@ mod allocation_tests {
             topology: BrepTopology {faces:vec![uuid::Uuid::from_u128(1)],edges:vec![edge],vertex_ids:vec![],face_edges:vec![[0,0]]}.into(),
         },&limits).unwrap();
         let mut doc=Document::new("render-only BRep wire");
-        let entity=Entity::new("face",Geometry::Brep(shape.clone()),None); let id=entity.id;
+        let mut displays = Displays::default();
+        let entity=Entity::new("face",displays.body(shape.clone()),None); let id=entity.id;
         doc.entities.insert(id,entity);
-        let scene=super::Scene::capture(Arc::new(doc),1,&limits).unwrap();
+        let scene=displays.capture(Arc::new(doc),1,&limits).unwrap();
         let stamp=scene.document.stamp(id).unwrap();
         assert_eq!(scene.root_brep_output_deflection(&stamp).unwrap(), 0.1);
         let mut stale = stamp;
@@ -160,12 +190,13 @@ mod allocation_tests {
             }.into(),
         }, &limits).unwrap();
         let mut document = Document::new("independent display leases");
-        let first = Entity::new("first", Geometry::Brep(shape.clone()), None);
-        let mut second = Entity::new("second", Geometry::Brep(shape.clone()), None);
+        let mut displays = Displays::default();
+        let first = Entity::new("first", displays.body(shape.clone()), None);
+        let mut second = Entity::new("second", first.geometry.clone(), None);
         second.placement = Transform::translation([3., 0., 0.]);
         let (a, b) = (first.id, second.id);
         document.entities.insert(a, first); document.entities.insert(b, second);
-        let scene = super::Scene::capture(Arc::new(document), 1, &limits).unwrap();
+        let scene = displays.capture(Arc::new(document), 1, &limits).unwrap();
         let (stamp_a, stamp_b) = (scene.document.stamp(a).unwrap(), scene.document.stamp(b).unwrap());
         let lease_a = Arc::new(()); let weak_a = Arc::downgrade(&lease_a);
         let lease_b = Arc::new(()); let weak_b = Arc::downgrade(&lease_b);
@@ -232,13 +263,17 @@ mod allocation_tests {
         alternate.triangles[0][3] = 1;
         alternate.triangles[1][3] = 0;
         let alternate = Brep::from_native(original.source().to_owned(), alternate, &limits).unwrap();
-        let mut document = Document::new("scene topology order");
-        let entity = Entity::new("body", Geometry::Brep(original), None);
+        let mut document = Document::with_template_tolerance("scene topology order");
+        let mut displays = Displays::default();
+        let entity = Entity::new("body", displays.body(original), None);
         document.entities.insert(entity.id, entity);
-        let mut scene = super::Scene::capture(Arc::new(document), 1, &limits).unwrap();
+        let mut scene = displays.capture(Arc::new(document), 1, &limits).unwrap();
         // Simulate an already verified buffer/display pair; this test does not
         // authorize publication or establish that a native mapping is valid.
-        scene.objects[0].buffers = super::SceneBuffers::owned(super::cache(&Geometry::Brep(alternate.clone()), &mut Usage::default(), &limits).unwrap(), None);
+        let mut second = Displays::default();
+        let geometry = second.body(alternate.clone());
+        scene.objects[0].buffers = super::SceneBuffers::owned(super::cache(&geometry, &mut Usage::default(), &limits, &second.0).unwrap(), None);
+        scene.objects[0].registered_display_bytes = alternate.display_allocation_bytes().unwrap();
         scene.objects[0].brep_pick_display = Some(alternate.pin_display(Arc::new(())));
         let stamp = scene.document.stamp(scene.objects[0].root).unwrap();
         let published = scene.root_brep_pick_display(&stamp).unwrap();
@@ -296,17 +331,20 @@ mod allocation_tests {
         let payload = Arc::downgrade(&native.payload);
         let display = Arc::downgrade(&native.display);
         let mut document = Document::new("detached pick");
-        let entity = Entity::new("body", Geometry::NativeBrep(native), None);
+        let mut displays = Displays::default();
+        let entity = Entity::new("body", displays.native(native), None);
         document.entities.insert(entity.id, entity);
         let document = Arc::new(document);
         let weak = Arc::downgrade(&document);
-        let snapshot = super::Scene::capture(Arc::clone(&document), 1, &Limits::default()).unwrap().into_pick_snapshot().unwrap();
+        let snapshot = displays.capture(Arc::clone(&document), 1, &Limits::default()).unwrap().into_pick_snapshot().unwrap();
         drop(document);
         assert!(weak.upgrade().is_none());
         assert!(payload.upgrade().is_none());
-        assert!(display.upgrade().is_none());
+        assert!(display.upgrade().is_some(), "picking pins the live display");
         assert_eq!(snapshot.objects.len(), 1);
         assert!(snapshot.spatial_index().is_ok());
+        drop(snapshot);
+        assert!(display.upgrade().is_none());
     }
 
     #[test]
@@ -320,12 +358,13 @@ mod allocation_tests {
         };
         let payload = Arc::downgrade(&native.payload);
         let mut document = Document::new("detached occlusion");
-        let entity = Entity::new("body", Geometry::NativeBrep(native), None);
+        let mut displays = Displays::default();
+        let entity = Entity::new("body", displays.native(native), None);
         let id = entity.id;
         document.entities.insert(id, entity);
         let document = Arc::new(document);
         let weak = Arc::downgrade(&document);
-        let mut scene = super::Scene::capture(Arc::clone(&document), 1, &Limits::default()).unwrap();
+        let mut scene = displays.capture(Arc::clone(&document), 1, &Limits::default()).unwrap();
         // Exercise the callback path as well as ordinary mesh intersection.
         scene.objects[0].buffers = super::SceneBuffers::owned_with_trim_fallback(scene.objects[0].buffers.as_ref().clone(), None, true);
         let camera = super::Camera::orthographic([0.,0.,10.], [0.,0.,0.], [0.,1.,0.], 8.).unwrap();
@@ -380,11 +419,14 @@ mod allocation_tests {
             payload: vec![1, 2, 3].into(), crc: 7,
         };
         let mut document = Document::new("native scene lease");
-        let entity = Entity::new("body", Geometry::NativeBrep(native), None);
+        let mut displays = Displays::default();
+        let entity = Entity::new("body", displays.native(native), None);
         let id = entity.id;
         document.entities.insert(id, entity);
-        let scene = super::Scene::capture(Arc::new(document.clone()), 1, &limits).unwrap();
+        let store = displays.0;
         let current = TransactionCoordinator::new(World::new(vec![document.clone()], &limits).unwrap(), limits).unwrap();
+        *current.representation_store().lock().unwrap() = store;
+        let scene = super::Scene::capture_with_representations(Arc::new(document.clone()), 1, &limits, current.representation_store()).unwrap();
         let lease = scene.capture_native_brep_source_for(&current, &scene.objects[0]).unwrap();
         assert_eq!(lease.payload(), &[1, 2, 3]);
         let Geometry::NativeBrep(brep) = &mut document.entities.get_mut(&id).unwrap().geometry else { panic!("native BRep") };
@@ -407,12 +449,14 @@ mod allocation_tests {
         }, &limits).unwrap();
         let display = brep.display_liveness();
         let mut document = Document::new("scene source lease");
-        let entity = Entity::new("body", Geometry::Brep(brep), None);
+        let mut displays = Displays::default();
+        let entity = Entity::new("body", displays.body(brep), None);
         let id = entity.id;
         document.entities.insert(id, entity);
         let doc = document.id;
         let mut coordinator = TransactionCoordinator::new(World::new(vec![document], &limits).unwrap(), limits).unwrap();
-        let scene = super::Scene::capture(coordinator.world().documents[&doc].clone(), 1, &limits).unwrap();
+        *coordinator.representation_store().lock().unwrap() = displays.0;
+        let scene = super::Scene::capture_with_representations(coordinator.world().documents[&doc].clone(), 1, &limits, coordinator.representation_store()).unwrap();
         let object = &scene.objects[0];
         let lease = scene.capture_brep_source_for(&coordinator, object).unwrap();
         assert_eq!(lease.source(), "CASCADE Topology source");
@@ -422,6 +466,7 @@ mod allocation_tests {
         assert!(scene.capture_brep_source_for(&coordinator, object).is_err());
         drop(scene);
         coordinator.close_document(doc).unwrap();
+        drop(coordinator);
         assert!(!display.is_alive());
         assert_eq!(lease.topology().faces, [uuid::Uuid::from_u128(1)]);
     }
@@ -449,21 +494,30 @@ mod allocation_tests {
             payload: vec![1, 2, 3].into(), crc: 1,
         };
         let mut document = Document::new("native BRep receipt");
-        let entity = Entity::new("body", Geometry::NativeBrep(body), None);
+        let mut displays = Displays::default();
+        let entity = Entity::new("body", displays.native(body.clone()), None);
         let id = entity.id;
         document.entities.insert(id, entity);
-        let old = super::Scene::capture(Arc::new(document.clone()), 1, &limits).unwrap();
+        let old = displays.capture(Arc::new(document.clone()), 1, &limits).unwrap();
         let old_object = &old.objects[0];
-        let Geometry::NativeBrep(brep) = &mut document.entities.get_mut(&id).unwrap().geometry else { panic!("native BRep") };
-        brep.payload = vec![4, 5, 6].into();
-        let changed_payload = super::Scene::capture(Arc::new(document.clone()), 2, &limits).unwrap();
+        let mut body = body;
+        body.payload = vec![4, 5, 6].into();
+        let mut displays = Displays::default();
+        document.entities.get_mut(&id).unwrap().geometry = displays.native(body.clone());
+        let changed_payload = displays.capture(Arc::new(document.clone()), 2, &limits).unwrap();
         assert_eq!(old_object.source, changed_payload.objects[0].source);
         assert!(matches!(changed_payload.entity_for(&changed_payload.document, old_object), Err(om9_core::Error::Stale(_))));
         assert!(changed_payload.entity_for(&changed_payload.document, &changed_payload.objects[0]).is_ok());
-        let Geometry::NativeBrep(brep) = &mut document.entities.get_mut(&id).unwrap().geometry else { panic!("native BRep") };
-        Arc::make_mut(&mut brep.display).vertices[1][0] = 2.;
-        let changed_display = super::Scene::capture(Arc::new(document), 3, &limits).unwrap();
-        assert!(matches!(changed_display.entity_for(&changed_display.document, &changed_payload.objects[0]), Err(om9_core::Error::Stale(_))));
+        let mut displays = Displays::default();
+        Arc::make_mut(&mut body.display).vertices[1][0] = 2.;
+        document.entities.get_mut(&id).unwrap().geometry = displays.native(body);
+        use om9_core::transaction::{TransactionCoordinator, World};
+        let current = TransactionCoordinator::new(World::new(vec![document.clone()], &limits).unwrap(), limits).unwrap();
+        *current.representation_store().lock().unwrap() = displays.0;
+        let changed_display = super::Scene::capture_with_representations(
+            Arc::new(document), 3, &limits, current.representation_store()).unwrap();
+        assert!(matches!(changed_display.capture_native_brep_source_for(&current, &changed_payload.objects[0]), Err(om9_core::Error::Stale(_))));
+        assert!(changed_display.capture_native_brep_source_for(&current, &changed_display.objects[0]).is_ok());
         assert!(changed_display.entity_for(&changed_display.document, &changed_display.objects[0]).is_ok());
     }
 
@@ -475,16 +529,17 @@ mod allocation_tests {
             display: Arc::new(Mesh { vertices: vec![], faces: vec![], normals: vec![], colors: vec![], corner_uvs: vec![] }),
             payload: vec![1].into(), crc: 7,
         };
-        let entity = Entity::new("body", Geometry::NativeBrep(body), None);
+        let display = Arc::downgrade(&body.display);
+        let entity = Entity::new("body", Geometry::NativeBrep(body.into_source_and_representation().0), None);
         let receipt = super::brep_display_fingerprint(&entity).unwrap();
         drop(entity);
-        let super::BrepDisplayReceipt::Native { payload, display, .. } = receipt else { panic!("native receipt") };
+        let super::BrepDisplayReceipt::Native { payload, .. } = receipt else { panic!("native receipt") };
         assert!(payload.upgrade().is_none());
         assert!(display.upgrade().is_none());
     }
 
     #[test]
-    fn reused_scene_refreshes_receipt_for_equal_independent_native_owners() {
+    fn scene_rejects_buffer_reuse_for_equal_independent_native_owners() {
         use om9_core::{budget::Limits, geometry::{Geometry, Mesh, NativeBrep}, model::{Document, Entity}};
         use std::sync::Arc;
         let limits = Limits::default();
@@ -493,15 +548,19 @@ mod allocation_tests {
             payload: vec![1, 2, 3].into(), crc: 1,
         };
         let mut document = Document::new("native owner replacement");
-        let entity = Entity::new("body", Geometry::NativeBrep(body), None);
+        let mut displays = Displays::default();
+        let entity = Entity::new("body", displays.native(body.clone()), None);
         let id = entity.id;
         document.entities.insert(id, entity);
-        let scene = super::Scene::capture(Arc::new(document.clone()), 1, &limits).unwrap();
-        let Geometry::NativeBrep(brep) = &mut document.entities.get_mut(&id).unwrap().geometry else { panic!("native BRep") };
+        let scene = displays.capture(Arc::new(document.clone()), 1, &limits).unwrap();
+        let mut brep = body;
         brep.payload = Arc::new((*brep.payload).clone());
         brep.display = Arc::new((*brep.display).clone());
-        let updated = scene.update_owned(Arc::new(document), 2, None, &limits).unwrap();
-        assert!(scene.objects[0].buffers.ptr_eq(&updated.objects[0].buffers));
+        let mut displays = Displays::default();
+        document.entities.get_mut(&id).unwrap().geometry = displays.native(brep);
+        assert!(matches!(scene.update_owned(Arc::new(document.clone()), 2, None, &limits), Err(om9_core::Error::Stale("scene metadata geometry"))));
+        let updated = displays.capture(Arc::new(document), 2, &limits).unwrap();
+        assert!(!scene.objects[0].buffers.ptr_eq(&updated.objects[0].buffers));
         assert!(updated.entity_for(&updated.document, &updated.objects[0]).is_ok());
         assert!(matches!(updated.entity_for(&updated.document, &scene.objects[0]), Err(om9_core::Error::Stale(_))));
     }
@@ -527,12 +586,14 @@ mod allocation_tests {
             }.into(),
         }, &limits).unwrap();
         let mut document = Document::new("BRep source receipt");
-        let entity = Entity::new("body", Geometry::Brep(body("CASCADE Topology A")), None);
+        let mut displays = Displays::default();
+        let entity = Entity::new("body", displays.body(body("CASCADE Topology A")), None);
         let id = entity.id;
         document.entities.insert(id, entity);
-        let old = super::Scene::capture(Arc::new(document.clone()), 1, &limits).unwrap();
-        document.entities.get_mut(&id).unwrap().geometry = Geometry::Brep(body("CASCADE Topology B"));
-        let new = super::Scene::capture(Arc::new(document), 2, &limits).unwrap();
+        let old = displays.capture(Arc::new(document.clone()), 1, &limits).unwrap();
+        let mut displays = Displays::default();
+        document.entities.get_mut(&id).unwrap().geometry = displays.body(body("CASCADE Topology B"));
+        let new = displays.capture(Arc::new(document), 2, &limits).unwrap();
         assert_eq!(old.objects[0].source, new.objects[0].source);
         assert!(matches!(new.entity_for(&new.document, &old.objects[0]), Err(om9_core::Error::Stale("scene BRep display source"))));
         assert!(new.entity_for(&new.document, &new.objects[0]).is_ok());
@@ -1695,7 +1756,11 @@ fn cache_entity(entity: &Entity, usage: &mut Usage, limits: &Limits, representat
     if let (Geometry::Mesh(mesh), RenderBuffers::Mesh { edges, .. }) = (&entity.geometry, &mut buffers)
         && entity.extensions.contains_key(om9_core::model::GEM_EXTENSION_SLOT)
     {
-        edges.retain(|&[a, b]| !om9_core::gem::gem_tessellation_edge(mesh, a, b));
+        if mesh.faces.first().is_some_and(|f| f.len()==3) && mesh.faces.iter().all(|f|f.len()==3) {
+            om9_core::gem::filter_triangle_wires(mesh, edges);
+        } else {
+            edges.retain(|&[a, b]| !om9_core::gem::gem_tessellation_edge(mesh, a, b));
+        }
     }
     Ok((buffers, fallback))
 }
@@ -1735,13 +1800,19 @@ fn surface_buffers(
     const SAMPLES: usize = SURFACE_SAMPLES;
     let (vertex_count, edge_count) = surface_buffer_usage_for(surface, interior, usage, l)?;
     let evaluate = om9_core::surface_kernel::point_evaluator(surface, l)?;
+    // Preserve exact domain endpoints on split faces. Interpolation at the
+    // final sample can round one ULP outside a trimmed parameter interval.
+    let parameter = |low: f64, high: f64, index: usize| {
+        if index == SAMPLES - 1 { high }
+        else { (low + (high - low) * (index as f64 / (SAMPLES - 1) as f64)).clamp(low, high) }
+    };
     let [u0, u1] = surface.domain[0];
     let [v0, v1] = surface.domain[1];
     let mut vertices = display_vector(vertex_count, "surface display vertices")?;
     for i in 0..SAMPLES {
-        let u = u0 + (u1 - u0) * i as f64 / (SAMPLES - 1) as f64;
+        let u = parameter(u0, u1, i);
         for j in 0..SAMPLES {
-            let v = v0 + (v1 - v0) * j as f64 / (SAMPLES - 1) as f64;
+            let v = parameter(v0, v1, j);
             vertices.push(evaluate(u, v)?);
         }
     }
@@ -1777,7 +1848,7 @@ fn surface_buffers(
                 let first = vertices.len();
                 let [start, end] = surface.domain[1 - axis];
                 for i in 0..SAMPLES {
-                    let varying = start + (end - start) * i as f64 / (SAMPLES - 1) as f64;
+                    let varying = parameter(start, end, i);
                     let (u, v) = if axis == 0 { (fixed, varying) } else { (varying, fixed) };
                     vertices.push(evaluate(u, v)?);
                     if i > 0 { edges.push([(first + i - 1) as u32, (first + i) as u32]); }
@@ -1952,7 +2023,12 @@ impl Capture<'_> {
                 .get(&id)
                 .ok_or(Error::Missing("scene definition"))?;
             for member in &definition.members {
-                let mut p = path.clone();
+                // Allocate the exact path once. Cloning then pushing
+                // reallocates each non-root occurrence and retains spare slots.
+                let mut p = Vec::new();
+                let count = path.len().checked_add(1).ok_or(Error::Overflow("scene path"))?;
+                p.try_reserve_exact(count).map_err(|_| Error::Budget("scene path"))?;
+                p.extend_from_slice(&path);
                 p.push(member.id);
                 self.entity(
                     root,

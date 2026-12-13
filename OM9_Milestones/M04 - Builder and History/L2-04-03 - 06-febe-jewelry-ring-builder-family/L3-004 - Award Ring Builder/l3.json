@@ -236,5 +236,15 @@
     "OM9-L4-04-03-004-05",
     "OM9-L4-04-03-004-07",
     "OM9-L4-04-03-004-06"
-  ]
+  ],
+  "runtime_implementation": {
+    "target": "standalone_om9",
+    "status": "partial",
+    "checked": "2026-12-12",
+    "command": "BuilderAwardRingBuilder",
+    "scope": "Ba bước hình viền, tiết diện và chữ hoặc họa tiết. Góc đối xứng thay cho hai góc. Giữ khoảng cách giữa nhiều đường kín.",
+    "limits": "Chưa kiểm mọi tổ hợp mặt, đá, khía, chữ và Boolean.",
+    "desktop_review": "pending",
+    "evidence": "docs/validation/2026-12-12-builder-manual.md"
+  }
 }

@@ -106,7 +106,7 @@ fn stl_memory_probe() {
             let block = om9_kernel::brep::box_brep([10.; 3], 0.1, &limits).unwrap();
             let cutter = om9_kernel::transform_ops::transform_brep(&brep, &Transform::translation([5., 5., 10.]), 0.1, &limits).unwrap();
             let pocket = om9_kernel::editing::boolean(&block, &cutter, om9_kernel::editing::BooleanOp::Difference, 0.1, &limits).unwrap();
-            Geometry::Brep(pocket.body().unwrap().clone())
+            paired::body(pocket.body().unwrap().clone())
         }
         "nurbs" => Geometry::Surface(om9_core::geometry::NurbsSurface {
             degree: [2, 2], size: [3, 3],
@@ -115,11 +115,11 @@ fn stl_memory_probe() {
             knots: [vec![0., 0., 0., 1., 1., 1.], vec![0., 0., 0., 1., 1., 1.]],
             domain: [[0., 1.], [0., 1.]], periodic: [false; 2], reversed: false,
         }),
-        _ => Geometry::Brep(brep.clone()),
+        _ => paired::body(brep.clone()),
     };
     let mut document = Document::with_template_tolerance("STL memory probe");
     let definition = if case == "repeated_instances" {
-        let definition = om9_core::model::Definition::new("shared sphere", vec![Entity::new("sphere", Geometry::Brep(brep.clone()), None)]);
+        let definition = om9_core::model::Definition::new("shared sphere", vec![Entity::new("sphere", paired::body(brep.clone()), None)]);
         let id = definition.id;
         document.definitions.insert(id, definition);
         Some(id)
@@ -132,7 +132,7 @@ fn stl_memory_probe() {
         selection.push(entity.id);
         document.entities.insert(entity.id, entity);
     }
-    let mut controller = Controller::new(document, limits).unwrap();
+    let mut controller = paired::controller(document, limits).unwrap();
     controller.select_objects(&selection).unwrap();
     if let Some(path) = std::env::var_os("OM9_STL_MEMORY_SOURCE_OUT") {
         let Geometry::Brep(body) = &geometry else { panic!("this fixture has no canonical B-Rep text"); };
@@ -190,3 +190,6 @@ fn stl_memory_probe() {
         receipt.triangles, elapsed.as_secs_f64()*1000., before.working_set_bytes, before.peak_working_set_bytes, before.private_bytes, before.peak_pagefile_bytes,
         after.working_set_bytes, after.peak_working_set_bytes, after.private_bytes, after.peak_pagefile_bytes);
 }
+
+#[path = "common/paired.rs"]
+mod paired;

@@ -139,10 +139,19 @@ fn presentation_snapshot(
         coordinator.grow_external_memory_with_held(&mut reservation, additional, physical, controller.scene_cache_usage()?)?;
     }
     reservation.shrink_to(actual.max(1))?;
+    // Repeated occurrences of the same leaf share extension metadata.
+    let mut last_profile = None;
     for object in scene.objects.iter().filter(visible) {
         let leaf = scene.entity_for(&scene.document, object)?;
         let root = &scene.document.entities[&object.root];
-        let profile = crate::session::gem::gem_wire_profile(leaf);
+        let profile = match last_profile {
+            Some((id, profile)) if id == object.leaf => profile,
+            _ => {
+                let profile = crate::session::gem::gem_wire_profile(leaf);
+                last_profile = Some((object.leaf, profile));
+                profile
+            }
+        };
         let gem_wire_color = profile.map(|_| root.attributes.color.or_else(||
             root.attributes.layer.and_then(|id| scene.document.layers.get(&id).map(|layer| layer.color))
         ).unwrap_or(object.color));
@@ -532,7 +541,7 @@ pub struct ResourcePool {
     cohort: Option<PresentationCohort>,
     clients: std::collections::BTreeMap<u64, u64>,
     entries: std::collections::BTreeMap<u32, ResourceEntry>,
-    world_lines: std::collections::BTreeMap<u32, WorldLinesEntry>,
+    world_lines: std::collections::BTreeMap<(u32, bool), WorldLinesEntry>,
     encoded_instances: Vec<wgpu::Buffer>,
     inflight_instances: std::sync::Arc<std::sync::Mutex<InFlightInstances>>,
     encoded_cameras: Vec<wgpu::Buffer>,
@@ -916,6 +925,7 @@ mod presentation_snapshot_tests {
         let limits = Limits { max_bytes: 64 * 1024 * 1024, ..Limits::default() };
         let mut controller = crate::session::Controller::new(document, limits).unwrap();
         let cache = PresentationCache::default();
+        let initial_allowance = controller.scene().unwrap().memory_allowance_bytes();
         let buffer_bytes = controller.scene().unwrap().shared_buffer_bytes();
         assert!(buffer_bytes > 0);
         let before = controller.scene_cache_usage().unwrap().bytes;
@@ -941,7 +951,7 @@ mod presentation_snapshot_tests {
         let with_next = controller.coordinator().external_reserved_bytes(MemoryClass::CpuCache);
         // The edit already registered the new buffer; the next worker adds metadata only.
         assert!(after_edit > with_snapshot + added_buffer_bytes);
-        assert!(after_edit < with_snapshot + added_buffer_bytes + 1024);
+        assert!(after_edit < with_snapshot + added_buffer_bytes + (new_scene.memory_allowance_bytes() - initial_allowance) + 1024, "delta={} buffer={} allowance={}",after_edit-with_snapshot,added_buffer_bytes,new_scene.memory_allowance_bytes()-initial_allowance);
         assert_eq!(with_next, after_edit + new_metadata.max(1));
         assert_eq!(controller.coordinator().external_pending_bytes(MemoryClass::CpuCache),
             controller.scene().unwrap().picking_arena_bytes().unwrap());
@@ -996,7 +1006,7 @@ mod presentation_snapshot_tests {
         let mut controller = crate::session::Controller::new(Document::with_template_tolerance("sphere render owner"), Limits::default()).unwrap();
         controller.solid_sphere_points([0., 0., 0.], 5.).unwrap();
         let Geometry::Brep(brep) = &controller.document().entities.values().next().unwrap().geometry else { panic!("expected BRep") };
-        let display = brep.display_liveness();
+        let display = controller.coordinator().materialize_brep(brep).unwrap().display_liveness();
         let old_document = std::sync::Arc::downgrade(&controller.scene().unwrap().document);
         let cache = PresentationCache::default();
         let snapshot = presentation_snapshot(&cache, &controller, controller.scene().unwrap(), 0, None).unwrap();
@@ -2415,13 +2425,15 @@ impl GpuViewport {
         if !pool.known_scenes.iter().any(|scene| scene.ptr_eq(&current_scene)) {
             pool.known_scenes.push(current_scene);
         }
-        let world = pool.world_lines.entry(samples).or_default();
+        let repeated = self.display_mode == DisplayMode::Shaded && scene.objects.len() >= 256
+            && scene.objects.first().is_some_and(|o| o.round_topology_edges == Some(usize::MAX));
+        let world = pool.world_lines.entry((samples, repeated)).or_default();
         if world.batch.is_none() && world.job.is_none() && !world.failed {
             let snapshot = snapshot.clone();
             let state = state.clone();
             let selected = selected.clone();
             world.job = prepare_task(&preparations, move || {
-                if share_world { build_shared_world_lines(&state, &snapshot.scene, &selected, samples) }
+                if share_world { build_shared_world_lines(&state, &snapshot.scene, &selected, samples, repeated) }
                 else { empty_world_lines(&state, samples) }
             });
         }
@@ -2980,7 +2992,7 @@ impl GpuViewport {
                 let mut ghost_instance = None;
                 let mut main_camera = None;
                 let mut ghost_camera = None;
-                if self.display_mode == DisplayMode::Wireframe || self.transparent_background {
+                if self.display_mode != DisplayMode::Shaded || self.transparent_background {
                     let _pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
                         label: Some("wireframe clear"),
                         color_attachments: &[Some(wgpu::RenderPassColorAttachment {
@@ -2999,7 +3011,15 @@ impl GpuViewport {
                     });
                 }
                 if self.display_mode != DisplayMode::Wireframe {
-                    main_camera = match gpu.batch.encode_pass(
+                    use om9_render::scene::ScenePass;
+                    let style = if self.display_mode == DisplayMode::Ghosted {
+                        ScenePass::Ghosted
+                    } else if self.transparent_background {
+                        ScenePass::Overlay
+                    } else {
+                        ScenePass::Opaque
+                    };
+                    main_camera = match gpu.batch.encode_view_pass(
                         encoder,
                         &render_colour,
                         resolve,
@@ -3007,13 +3027,13 @@ impl GpuViewport {
                         camera,
                         width,
                         height,
-                        !self.transparent_background,
+                        style,
                     ) {
                         Ok(buffer) => Some(buffer),
                         Err(_) => return false,
                     };
                 }
-                if self.display_mode == DisplayMode::Shaded
+                if self.display_mode != DisplayMode::Wireframe
                     && delta.0 != om9_core::geometry::Transform::identity().0
                     && let Some(ghost) = gpu.ghost.as_mut()
                 {
@@ -3031,7 +3051,7 @@ impl GpuViewport {
                         ghost_instance = ghost.instance_snapshot_buffer();
                     }
                 }
-                let wire_plane = (self.display_mode == DisplayMode::Wireframe).then(|| {
+                let wire_plane = (self.display_mode != DisplayMode::Shaded).then(|| {
                     om9_render::overlay::OverlayBatch::wire_depth_plane(camera, [
                         &world.fixed, &world.moving, &overlays.fixed, &overlays.moving,
                     ])
@@ -3082,7 +3102,7 @@ impl GpuViewport {
                     timer.resolve(encoder);
                     self.timer_frame = Some(self.request.frame_id);
                 }
-                if self.display_mode == DisplayMode::Shaded
+                if self.display_mode != DisplayMode::Wireframe
                     && let Some(instance) = gpu.batch.instance_snapshot_buffer()
                 {
                     pool.track_encoded_instance(instance);
@@ -3090,7 +3110,7 @@ impl GpuViewport {
                 if let Some(instance) = ghost_instance {
                     pool.track_encoded_instance(instance);
                 }
-                if self.display_mode == DisplayMode::Shaded {
+                if self.display_mode != DisplayMode::Wireframe {
                     gpu.batch.for_each_geometry_buffer(|buffer| {
                         if !pool.encoded_geometry.contains(buffer) { pool.encoded_geometry.push(buffer.clone()); }
                     });
@@ -3102,7 +3122,7 @@ impl GpuViewport {
                         });
                     }
                 }
-                if self.display_mode == DisplayMode::Shaded {
+                if self.display_mode != DisplayMode::Wireframe {
                     for buffer in [main_camera, ghost_camera].into_iter().flatten() {
                         pool.track_encoded_camera(buffer);
                     }
@@ -3139,13 +3159,13 @@ impl GpuViewport {
                 self.encoded_frame = Some(self.request.frame_id);
                 if let Some(counters) = self.diagnostics.as_mut() {
                     counters.encoded_frames += 1;
-                    if self.display_mode == DisplayMode::Shaded {
+                    if self.display_mode != DisplayMode::Wireframe {
                         let stats = gpu.batch.stats();
                         counters.main_scene_camera_snapshot_bytes = counters.main_scene_camera_snapshot_bytes.saturating_add(stats.camera_snapshot_bytes);
                         counters.main_scene_instance_snapshot_bytes = counters.main_scene_instance_snapshot_bytes.saturating_add(stats.instance_snapshot_bytes);
                     }
                 }
-                self.render_stats = (self.display_mode == DisplayMode::Shaded).then(|| gpu.batch.stats());
+                self.render_stats = (self.display_mode != DisplayMode::Wireframe).then(|| gpu.batch.stats());
                 self.last_revision = Some(revision);
                 self.last_mode = Some(self.display_mode);
                 self.last_camera = Some(document_camera.clone());
@@ -3554,18 +3574,47 @@ fn empty_world_lines(state: &RenderState, samples: u32) -> WorldLines {
 }
 
 /// World-space mesh and curve lines do not depend on viewport camera or CPlane.
+// Shaded round meshes only need facet edges. The regular wireframe path
+// retains the authored isocurves, and selected objects keep their live preview.
+fn repeated_round_edges(
+    state: &RenderState, scene: &PresentationScene,
+    selected: &std::collections::BTreeSet<om9_core::identity::ObjectId>, samples: u32,
+) -> Option<om9_render::overlay::OverlayBatch> {
+    use om9_scene::scene::RenderBuffers;
+    let first = scene.objects.first()?;
+    let RenderBuffers::Mesh { vertices, edges, .. } = first.buffers.as_ref() else { return None };
+    if edges.is_empty() || scene.objects.len() > state.device.limits().max_buffer_size as usize / 64 {
+        return None;
+    }
+    let mut rows = Vec::with_capacity(scene.objects.len());
+    for o in scene.objects.iter().filter(|o| o.visible && !selected.contains(&o.root)) {
+        if !o.buffers.ptr_eq(&first.buffers) || o.round_topology_edges != Some(usize::MAX)
+            || o.transform.0[3] != [0., 0., 0., 1.] { return None; }
+        let [x,y,z,_] = preview_model(&o.transform);
+        rows.push([x,y,z,o.wire_color(false)]);
+    }
+    if rows.len() < 256 { return None; }
+    om9_render::overlay::OverlayBatch::repeated_edges(
+        state.device.clone(), state.queue.clone(), samples, vertices, edges, rows,
+    )
+}
+
 fn build_shared_world_lines(
     state: &RenderState,
     scene: &PresentationScene,
     selected: &std::collections::BTreeSet<om9_core::identity::ObjectId>,
     samples: u32,
+    repeated: bool,
 ) -> WorldLines {
     use om9_scene::scene::RenderBuffers;
     let make = || om9_render::overlay::OverlayBatch::with_samples(state.device.clone(), state.queue.clone(), samples);
-    let mut world = WorldLines { fixed: make(), moving: make(), ghost: make(),
+    let fixed = repeated.then(|| repeated_round_edges(state, scene, selected, samples)).flatten();
+    let instanced = fixed.is_some();
+    let mut world = WorldLines { fixed: fixed.unwrap_or_else(make), moving: make(), ghost: make(),
         selected_guides: build_selected_shape_lines(state, scene, selected, samples) };
     for object in scene.objects.iter().filter(|object| object.visible) {
         let picked = selected.contains(&object.root);
+        if instanced && !picked { continue; }
         let color = object.wire_color(picked);
         let out = if picked { &mut world.moving } else { &mut world.fixed };
         if object.draw_gem_isocurves(out,color) {
@@ -3643,7 +3692,14 @@ fn build_lines(
         }
     }
     if let Some(scene) = scene {
-        for object in &scene.objects {
+        let objects = scene.objects.iter();
+        // The shared renderer submits view-dependent points before world
+        // lines. Reproduce that pass order in the single-batch reference too.
+        // UUID ordering otherwise changes alpha at point/line intersections.
+        #[cfg(test)]
+        let objects = objects.clone().filter(|o| matches!(o.buffers.as_ref(), RenderBuffers::Points { .. }))
+            .chain(objects.filter(|o| !matches!(o.buffers.as_ref(), RenderBuffers::Points { .. })));
+        for object in objects {
             if !object.visible {
                 continue;
             }

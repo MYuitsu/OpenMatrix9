@@ -416,8 +416,24 @@ impl GemCutterSession {
         }
     }
 
+    pub(crate) fn set_keep(&mut self, keep: CutterKeep) {
+        self.keep = keep;
+        if let Some(cut) = self.cut.as_mut() {
+            cut.set_keep(self.boolean, keep);
+            self.message = self.summary();
+        }
+    }
+
     /// Apply one typed option. A refused value keeps the previous preview alive.
     pub fn set_option(&mut self, text: &str) -> Result<()> {
+        if self.cut.is_some() && self.boolean.cuts() {
+            if let Some((key, value)) = text.split_once('=') {
+                if key.trim().eq_ignore_ascii_case("preserve") {
+                    self.set_keep(CutterKeep::from_tag(value.trim())?);
+                    return Ok(());
+                }
+            }
+        }
         let original = self.clone();
         if let Err(error) = self.apply_option(text) {
             *self = original;
@@ -655,6 +671,25 @@ impl CutterPayload {
 }
 
 impl Controller {
+    /// Route a single mesh target with host-readable gems to the native cutter.
+    pub(super) fn native_library_selection(&self) -> bool {
+        let mut has_gem = false;
+        let mut bodies = 0;
+        for id in self.selected_ordered() {
+            let Some(entity) = self.document().entities.get(&id) else { return false };
+            if gem_record_in(self.document(), id).is_some() {
+                has_gem = true;
+            } else if entity.extension(om9_core::model::GEM_EXTENSION_SLOT).is_some() {
+                return false;
+            } else if matches!(entity.geometry, Geometry::Mesh(_))
+                && entity.extension(CUTTER_EXTENSION_SLOT).is_none()
+            {
+                bodies += 1;
+            }
+        }
+        has_gem && bodies == 1
+    }
+
     /// Dispatch `BuilderGemCutter` / `BuilderGemCutterLibrary`.
     pub fn dispatch_gem_cutter(&mut self, feature: &str) -> Result<()> {
         let tool = CutterTool::from_feature(feature).ok_or(Error::Unsupported("cutter command"))?;

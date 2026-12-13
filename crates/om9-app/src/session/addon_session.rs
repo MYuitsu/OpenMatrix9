@@ -178,8 +178,9 @@ pub struct AddonSession {
 
 impl AddonSession {
     fn uses_setting_gems(&self) -> bool {
-        matches!(self.owner.as_str(), "om9_matrix" | "om9_settings" | "om9_setting_tools" | "om9_cutters")
-            && crate::menu_catalog::SETTING.contains(&self.code.as_str())
+        matches!(self.owner.as_str(), "om9_matrix" | "om9_settings" | "om9_setting_tools" | "om9_cutters" | "gem_cutter")
+            && (crate::menu_catalog::SETTING.contains(&self.code.as_str())
+                || matches!(self.code.as_str(), "BuilderGemCutter" | "BuilderGemCutterLibrary"))
     }
 
     /// Identity of the current advancing input state, excluding ordinary hover previews.
@@ -651,8 +652,25 @@ fn preview_lines(g: &Geo, k: f64, limits: &om9_core::budget::Limits) -> Vec<[Poi
     }
 }
 
-/// A gem record's frame (`center`, `axis`, `x`, mm at creation) moved by the object's
-/// placement, so a moved or rotated gem still reports where it really is.
+/// Read a flat Matrix stone in its own frame. Core GemRecord stones use
+/// the entity placement directly and never pass through this conversion.
+pub(super) fn matrix_row_stone(entity: &Entity, k: f64) -> Option<om9_core::settings::gems::GemStone> {
+    let payload = &entity.extension(GEM_EXTENSION_SLOT)?.payload;
+    let raw: Value = serde_json::from_str(payload).ok()?;
+    raw.get("cut")?.as_str()?;
+    let gem = gem_in_world(raw, &entity.placement, k);
+    let vector = |key: &str| serde_json::from_value::<Point3>(gem.get(key)?.clone()).ok();
+    let axis = vector("axis")?;
+    let mut stone = om9_core::settings::gems::GemStone::round(
+        entity.id.to_string(), doc(vector("center")?, k), gem["diameter_mm"].as_f64()?, axis,
+    ).ok()?;
+    if let Some(x) = vector("x") {
+        stone = stone.with_north(s::cross(axis, x)).ok()?;
+    }
+    Some(stone)
+}
+
+/// Transform an add-on gem frame (millimetres at creation) to the world frame.
 fn gem_in_world(mut g: Value, placement: &Transform, k: f64) -> Value {
     let read = |v: &Value| -> Option<[f64; 3]> {
         let a = v.as_array()?;
@@ -1150,7 +1168,30 @@ impl Controller {
         let key = (scene.epoch, scene.objects.as_ptr() as usize, scene.objects.len());
         let mut roots = self.scene_roots.lock().unwrap_or_else(|e| e.into_inner());
         // In pick order (Rhino: sections, profiles, rails are used in the order picked).
-        let ordered = self.selected_ordered();
+        let mut ordered = self.selected_ordered();
+        // Picking Artwork on the last page must not detach the signet that
+        // was selected on the first page. Re-read its current scene geometry.
+        if let Some(id) = self.addon_builder.as_ref().and_then(|b| b.award_source) {
+            ordered.retain(|root| *root != id);
+            ordered.insert(0, id);
+        }
+        // The two Pattern boxes can be filled from successive, disjoint picks.
+        // Only reuse ids actually seen in this session. Never trust arbitrary CMD ids.
+        if let Some(s) = self.addon_session.as_ref().filter(|s| s.code == "BuilderPatternBuilder")
+            && let Some(b) = self.addon_builder.as_ref()
+        {
+            let mut roots: std::collections::BTreeSet<_> = ordered.iter().copied().collect();
+            for key in ["pat_set1_ids", "pat_set2_ids"] {
+                if let Some(om9_addons::settings::SettingValue::Str(raw)) = b.value(key) {
+                    let ids: std::collections::BTreeSet<_> = raw.split(',').map(str::trim).collect();
+                    for &id in &s.seen {
+                        if ids.contains(id.to_string().as_str()) && roots.insert(id) {
+                            ordered.push(id);
+                        }
+                    }
+                }
+            }
+        }
         let lookup = |roots: &SceneRoots| -> Option<Vec<usize>> {
             let mut at = Vec::new();
             for id in &ordered {
@@ -1254,6 +1295,7 @@ impl Controller {
                 | "BuilderCustomRailAdvanced"
                 | "BuilderProfilePlacer"
                 | "BuilderPullToRail"
+                | "BuilderResize"
         )
     }
 
@@ -1362,12 +1404,14 @@ impl Controller {
         .then(|| self.document_ring_rail_id(k))
         .flatten();
         // Nothing picked (and no auto-supplied Ring Rail): nothing to walk.
-        if self.selection.is_empty() && auto_rail.is_none() {
+        let bound_inputs = session.code == "BuilderPatternBuilder"
+            || self.addon_builder.as_ref().is_some_and(|b| b.award_source.is_some());
+        if self.selection.is_empty() && auto_rail.is_none() && !bound_inputs {
             return Ok(out);
         }
         let mut index = std::collections::BTreeMap::new();
         if let Some(scene) = self.scene.as_ref()
-            && !self.selection.is_empty()
+            && (!self.selection.is_empty() || bound_inputs)
         {
             for object in self.selected_scene_objects(scene) {
                 if out.len() >= MAX_SELECTION {
@@ -1381,7 +1425,7 @@ impl Controller {
                         Geometry::Curve(_) => "curve",
                         Geometry::Mesh(_) => "mesh",
                         Geometry::Point(_) => "point",
-                        Geometry::Brep(_) => "brep",
+                        Geometry::Brep(_) | Geometry::NativeBrep(_) => "brep",
                         Geometry::Surface(_) => "surface",
                         _ => "other",
                     };
@@ -1396,17 +1440,35 @@ impl Controller {
                         exact_in_world(&entity.geometry, &entity.placement, k)
                     };
                     #[cfg(feature = "occt-brep")]
-                    if object_checker
-                        && exact.is_none()
-                        && let Geometry::Brep(brep) = &entity.geometry
-                    {
+                    if object_checker && exact.is_none() {
                         let limits = om9_core::budget::Limits::default();
-                        if let Ok(m) = om9_kernel::creation::measure(brep, &limits) {
-                            exact = Some(Geo::Brep {
-                                faces: Vec::new(),
-                                solid: m.solids >= 1 && m.closed,
-                                display: None,
-                            });
+                        match &entity.geometry {
+                            Geometry::Brep(brep) => {
+                                if let Ok(m) = om9_kernel::creation::measure(brep, &limits) {
+                                    exact = Some(Geo::Brep {
+                                        faces: Vec::new(),
+                                        solid: m.solids >= 1 && m.closed,
+                                        display: None,
+                                    });
+                                }
+                            }
+                            Geometry::NativeBrep(native) => {
+                                let tol = self.document().effective_tolerance().map(|t| t.absolute_mm).unwrap_or(0.001);
+                                if let Ok(m) = om9_kernel::creation::measure_native_3dm_cancellable_admitted(
+                                    &native.payload,
+                                    tol,
+                                    &limits,
+                                    &Default::default(),
+                                    |_, _| Ok(()),
+                                ) {
+                                    exact = Some(Geo::Brep {
+                                        faces: Vec::new(),
+                                        solid: m.solids >= 1 && m.closed,
+                                        display: None,
+                                    });
+                                }
+                            }
+                            _ => {}
                         }
                     }
                     out.push(Selected {
@@ -1528,17 +1590,35 @@ impl Controller {
                         exact_in_world(&entity.geometry, &entity.placement, k)
                     };
                     #[cfg(feature = "occt-brep")]
-                    if object_checker
-                        && exact.is_none()
-                        && let Geometry::Brep(brep) = &entity.geometry
-                    {
+                    if object_checker && exact.is_none() {
                         let limits = om9_core::budget::Limits::default();
-                        if let Ok(m) = om9_kernel::creation::measure(brep, &limits) {
-                            exact = Some(Geo::Brep {
-                                faces: Vec::new(),
-                                solid: m.solids >= 1 && m.closed,
-                                display: None,
-                            });
+                        match &entity.geometry {
+                            Geometry::Brep(brep) => {
+                                if let Ok(m) = om9_kernel::creation::measure(brep, &limits) {
+                                    exact = Some(Geo::Brep {
+                                        faces: Vec::new(),
+                                        solid: m.solids >= 1 && m.closed,
+                                        display: None,
+                                    });
+                                }
+                            }
+                            Geometry::NativeBrep(native) => {
+                                let tol = self.document().effective_tolerance().map(|t| t.absolute_mm).unwrap_or(0.001);
+                                if let Ok(m) = om9_kernel::creation::measure_native_3dm_cancellable_admitted(
+                                    &native.payload,
+                                    tol,
+                                    &limits,
+                                    &Default::default(),
+                                    |_, _| Ok(()),
+                                ) {
+                                    exact = Some(Geo::Brep {
+                                        faces: Vec::new(),
+                                        solid: m.solids >= 1 && m.closed,
+                                        display: None,
+                                    });
+                                }
+                            }
+                            _ => {}
                         }
                     }
                     index.insert(id, out.len());
@@ -1574,7 +1654,7 @@ impl Controller {
                             out[*slot].mesh = Some(source);
                         }
                     }
-                    Geometry::Brep(_) => {
+                    Geometry::Brep(_) | Geometry::NativeBrep(_) => {
                         if let Some(m) = out[*slot].mesh.as_mut() {
                             *m = weld_selected_mesh(m, 1e-5);
                         }
@@ -1593,7 +1673,7 @@ impl Controller {
         if session.uses_setting_gems() {
             for (id, slot) in &index {
                 let entity = &self.document().entities[id];
-                if let Some(record) = om9_core::gem::gem_record(entity) {
+                if let Some(record) = om9_core::gem::gem_record_in(self.document(), *id) {
                     let mut input = setting_gem_input(entity, &record.spec, k)?;
                     input["material"] = Value::String(record.material);
                     if let Some(styles) = entity.extension(SETTING_STYLES_SLOT) {
@@ -1634,21 +1714,32 @@ impl Controller {
     }
 
     /// Lines (document units) of the selection under each transform, for Move/Rotate previews.
-    fn transformed_selection_lines(&self, matrices: &[[f64; 16]], k: f64) -> Vec<[Point3; 2]> {
+    fn transformed_selection_lines(&self, reply: &Reply, k: f64) -> Vec<[Point3; 2]> {
+        let matrices = &reply.preview_transforms;
         use om9_scene::scene::RenderBuffers;
         let mut lines = Vec::new();
         // Most commands preview no transform: skip the walk over the scene.
-        if matrices.is_empty() || self.selection.is_empty() {
+        if matrices.is_empty() {
             return lines;
         }
         let Some(scene) = self.scene.as_ref() else {
             return lines;
         };
+        let groups = reply.state.get("pattern_groups")
+            .and_then(|v| serde_json::from_value::<(Vec<String>, Vec<String>, Vec<[f64; 16]>)>(v.clone()).ok());
+        let second: Vec<Transform> = groups.iter().flat_map(|(_, _, ms)| ms)
+            .filter_map(|m| to_transform(m, k).ok()).collect();
         let transforms: Vec<Transform> = matrices
             .iter()
             .filter_map(|m| to_transform(m, k).ok())
             .collect();
         for object in self.selected_scene_objects(scene) {
+            let transforms = if let Some((a, b, _)) = &groups {
+                let id = object.root.to_string();
+                if a.contains(&id) { &transforms } else if b.contains(&id) { &second } else { continue; }
+            } else {
+                &transforms
+            };
             if lines.len() > 200_000 {
                 continue;
             }
@@ -1684,7 +1775,7 @@ impl Controller {
                             if i & 4 == 0 { lo[2] } else { hi[2] },
                         ]
                     };
-                    for t in &transforms {
+                    for t in transforms {
                         for (a, b) in [
                             (0, 1),
                             (1, 3),
@@ -1707,7 +1798,7 @@ impl Controller {
                     continue;
                 }
             };
-            for t in &transforms {
+            for t in transforms {
                 let pts: Vec<Point3> = world.iter().filter_map(|p| t.point(*p).ok()).collect();
                 lines.extend(pts.windows(2).map(|w| [w[0], w[1]]));
             }
@@ -1864,6 +1955,25 @@ impl Controller {
                 (key, json)
             })
             .collect();
+        if let Some(id) = self.addon_builder.as_ref().and_then(|b| b.award_source)
+            && !self.document().entities.contains_key(&id)
+        {
+            return Err(Error::Missing("Award Ring source"));
+        }
+        if matches!(session.code.as_str(), "BuilderEternity" | "BuilderSignet") {
+            let waiting = self.addon_builder.as_ref().is_none_or(|b| !b.preview_started);
+            settings.insert("_om9_wait_for_start".into(), Value::Bool(waiting));
+        }
+        if let Some(stage) = self.addon_builder.as_ref().and_then(|b| b.raised_update) {
+            settings.insert("_om9_rb_update".into(), Value::String(stage.into()));
+        }
+        // A hovered profile only affects the temporary scene. Enter always uses
+        // the last clicked value, even while a profile popup is still open.
+        if !matches!(input, Input::Enter)
+            && let Some((key, value)) = self.addon_builder.as_ref().and_then(|b| b.profile_preview.as_ref())
+        {
+            settings.insert(key.clone(), Value::String(value.clone()));
+        }
         if mesh_op.is_some() || session.code == "BuilderBooleanBuilder" {
             settings.insert("_om9_document_tolerance_mm".into(), Value::from(boolean_tolerance.expect("Boolean tolerance")));
         }
@@ -2011,7 +2121,7 @@ impl Controller {
                 .iter()
                 .flat_map(|g| preview_lines(g, k, &limits))
                 .collect();
-            lines.extend(self.transformed_selection_lines(&reply.preview_transforms, k));
+            lines.extend(self.transformed_selection_lines(&reply, k));
             let rubber = reply.rubber_from.map(|p| doc(p, k));
             if let Some(session) = self.addon_session.as_mut() {
                 session.hover_lines = lines;
@@ -2084,7 +2194,7 @@ impl Controller {
             .iter()
             .flat_map(|g| preview_lines(g, k, &limits))
             .collect();
-        lines.extend(self.transformed_selection_lines(&reply.preview_transforms, k));
+        lines.extend(self.transformed_selection_lines(&reply, k));
         let error = reply.error.clone();
         if let Some(session) = self.addon_session.as_mut() {
             session.prompt_revision = session.prompt_revision.wrapping_add(1);
@@ -2272,6 +2382,16 @@ impl Controller {
             return Ok(false);
         };
         let t = text.trim();
+        if session.code == "BuilderRaised" && (t.eq_ignore_ascii_case("UpdateText") || t.eq_ignore_ascii_case("UpdateRing")) {
+            self.update_raised(t.eq_ignore_ascii_case("UpdateText"))?;
+            return Ok(true);
+        }
+        if session.reply.state["awaiting_start"].as_bool() == Some(true)
+            && (t.eq_ignore_ascii_case("Start") || t.is_empty())
+        {
+            self.start_ring_preview()?;
+            return Ok(true);
+        }
         if t.is_empty() || (t.eq_ignore_ascii_case("Apply")
             && matches!(session.code.as_str(), "BuilderRingRail" | "TopIconRingRail")) {
             self.session_step(Input::Enter)?;
@@ -2287,6 +2407,23 @@ impl Controller {
                 Some((n, v)) => (n.trim(), Some(v.trim())),
                 None => (t, None),
             };
+            if name.eq_ignore_ascii_case("Diameter")
+                && matches!(b.code.as_str(), "BuilderRingRail" | "TopIconRingRail")
+            {
+                let raw = value.ok_or(Error::Invalid("ring rail diameter"))?;
+                let raw = raw.trim().to_ascii_lowercase();
+                let mm = raw.strip_suffix("mm").unwrap_or(&raw).trim().replace(',', ".")
+                    .parse::<f64>().map_err(|_| Error::Invalid("ring rail diameter"))?;
+                om9_core::ring_size::rail_diameter_mm("diameter", mm)?;
+                let prefix = if b.code == "BuilderRingRail" { "rr" } else { "t11" };
+                let system = format!("{prefix}_size_system");
+                if !matches!(b.value(&system), Some(om9_addons::settings::SettingValue::Str(v)) if v == "vnm" || v == "diameter") {
+                    self.set_builder_text(&system, "diameter")?;
+                }
+                self.set_builder_text(&format!("{prefix}_ring_size"), &mm.to_string())?;
+                self.refresh_builder_preview();
+                return Ok(true);
+            }
             if let Some(spec) = b.find(name) {
                 let key = spec.key.clone();
                 let steppable = matches!(

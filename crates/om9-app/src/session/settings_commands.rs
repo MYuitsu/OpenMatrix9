@@ -726,6 +726,12 @@ impl Controller {
                 .get(&id)
                 .ok_or(Error::Missing("gem row object"))?;
             let Some(record): Option<GemRecord> = gem_record_in(self.document(), id) else {
+                if let Some(stone) = super::addon_session::matrix_row_stone(
+                    entity, self.document().page_unit.factor(),
+                ) {
+                    stones.push(stone);
+                    continue;
+                }
                 // A picked curve is the sheet's Curve mode input and rides along with the row;
                 // any other non-gem object is refused instead of being silently dropped.
                 match entity.geometry {
@@ -864,11 +870,14 @@ impl Controller {
                     }
                 } else {
                     let row = self.gem_row_from_ids(&ids, false)?;
-                    let params = ProngParams::default();
+                    let mut params = ProngParams::default();
+                    if row.len() == 1 {
+                        params.mode = ProngMode::GEM_NORTH_DEFAULT;
+                    }
                     let set = build_prong_set_with_blend(&row, &params, true)?;
                     let gem_ids = ids
                         .into_iter()
-                        .filter(|id| gem_record_in(self.document(), *id).is_some())
+                        .filter(|id| !matches!(self.document().entities[id].geometry, Geometry::Curve(_)))
                         .collect();
                     SettingsDraft::Prongs {
                         gem_ids,
@@ -2527,7 +2536,7 @@ impl Controller {
                     let built_set = build_prong_set_with_blend(&built_row, params, *blend_taper)?;
                     *gem_ids = ids
                         .into_iter()
-                        .filter(|id| gem_record_in(self.document(), *id).is_some())
+                        .filter(|id| !matches!(self.document().entities[id].geometry, Geometry::Curve(_)))
                         .collect();
                     *row = Some(built_row);
                     *set = built_set;
@@ -2617,7 +2626,11 @@ impl Controller {
                     blend_taper,
                     ..
                 } => {
-                    if gem_record_in(self.document(), id).is_none() {
+                    if gem_record_in(self.document(), id).is_none()
+                        && self.document().entities.get(&id).and_then(|e| {
+                            super::addon_session::matrix_row_stone(e, self.document().page_unit.factor())
+                        }).is_none()
+                    {
                         return Err(Error::Invalid("settings need gem objects"));
                     }
                     if !gem_ids.contains(&id) {

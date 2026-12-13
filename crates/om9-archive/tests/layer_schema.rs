@@ -37,7 +37,7 @@ fn schema4_roundtrip_keeps_preset_hidden_explicit_permissions_and_uuid() {
     e.attributes.selectable = false;
     d.entities.insert(e.id, e);
     let bytes = Archive::encode(&d, &limits).unwrap();
-    assert_eq!(u32::from_le_bytes(bytes[8..12].try_into().unwrap()), 4);
+    assert_eq!(u32::from_le_bytes(bytes[8..12].try_into().unwrap()), 5);
     assert_eq!(Archive::decode(&bytes, &limits).unwrap(), d);
 }
 #[test]
@@ -54,7 +54,7 @@ fn schema3_requires_explicit_migration_and_invents_no_slots_from_names() {
     assert!(Archive::decode(&bytes, &limits).is_err());
     let migrated = Archive::migrate_from_v3(&bytes, &limits).unwrap();
     assert_eq!(migrated.from_version, 3);
-    assert_eq!(migrated.to_version, 4);
+    assert_eq!(migrated.to_version, 5);
     let restored = Archive::decode(&migrated.bytes, &limits).unwrap();
     assert_eq!(restored, d);
     assert_eq!(restored.layers[&lid].preset_slot, None);

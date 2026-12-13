@@ -163,6 +163,7 @@ impl ToolPanel {
             Self::StlProgress => Some([300., 125.]),
             Self::ProjectManager => Some([820., 560.]),
             Self::Addons | Self::Health | Self::History => Some([560., 420.]),
+            Self::Metal => Some([560., 580.]),
             Self::GemMap => Some([460., 540.]),
             Self::GemControl => Some([360., 450.]),
             Self::GemStyle => Some([380., 520.]),

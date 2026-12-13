@@ -5,6 +5,10 @@ description: Implement or review how menus, sidebar, F6, CMD and viewports respo
 
 # Giao diện Matrix9, implementation OM9 độc lập
 
+Mặc định dùng tiếng Anh cho hồ sơ Matrix mới và giữ nguyên lựa chọn ngôn ngữ mà người dùng đã lưu.
+
+Builder giữ nguyên số nhập từ CMD và MCP khi vẽ lại giao diện. Chỉ áp dụng bước thanh trượt khi người dùng chỉnh thanh trượt.
+
 Áp dụng [nguyên tắc làm việc của bộ skill OpenMatrix9](../openmatrix9-workflow/references/nguyen-tac-lam-viec.md).
 
 Đọc [đích milestone](../openmatrix9-workflow/references/milestones-target.md) và bản ghi của thành phần đang sửa. Khi thay đổi grid, CMD hoặc bố cục mặc định, đối chiếu [workspace contract](../openmatrix9-workspace-contract/SKILL.md). Giữ UI và hành vi Matrix9. QymCAD chỉ cung cấp routine tham khảo.

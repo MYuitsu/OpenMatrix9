@@ -194,6 +194,10 @@ impl BrepSourceAccess for CanonicalBrep {
     }
 }
 impl BrepSourceAccess for Brep {
+    // A legacy pair keeps its display live even for a source-only operation.
+    fn storage_usage(&self, limits: &Limits) -> Result<Usage> {
+        Brep::storage_usage(self, limits)
+    }
     fn to_canonical(&self)->CanonicalBrep {CanonicalBrep(self.canonical.clone(), None)}
     fn source(&self)->&str { self.source() }
     fn topology(&self)->&BrepTopology { self.topology() }
@@ -206,6 +210,9 @@ impl BrepSourceAccess for Brep {
 }
 
 impl<T: BrepSourceAccess + ?Sized> BrepSourceAccess for &T {
+    fn storage_usage(&self, limits: &Limits) -> Result<Usage> {
+        (**self).storage_usage(limits)
+    }
     fn source(&self)->&str { (**self).source() }
     fn to_canonical(&self)->CanonicalBrep { (**self).to_canonical() }
     fn topology(&self)->&BrepTopology { (**self).topology() }

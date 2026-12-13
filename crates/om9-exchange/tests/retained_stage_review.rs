@@ -129,10 +129,11 @@ impl Temp {
         let parent = parent.canonicalize().unwrap();
         assert!(parent.starts_with(&root));
         let prefix = parent.components().next().unwrap();
+        assert_eq!(Some(prefix), root.components().next());
         assert!(matches!(
             prefix,
             std::path::Component::Prefix(p)
-                if matches!(p.kind(), std::path::Prefix::Disk(b'H') | std::path::Prefix::VerbatimDisk(b'H'))
+                if matches!(p.kind(), std::path::Prefix::Disk(_) | std::path::Prefix::VerbatimDisk(_))
         ));
         let path = parent.join(format!("retained-stage-review-{}", uuid::Uuid::new_v4()));
         fs::create_dir(&path).unwrap();

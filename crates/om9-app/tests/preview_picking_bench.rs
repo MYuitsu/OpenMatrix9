@@ -45,7 +45,7 @@ fn preview_picking_repeated_brep_timing() {
     let brep = om9_kernel::brep::sphere_brep(3., 0.005, &limits).unwrap();
     let points = brep.display().points.len();
     let triangles = brep.display().triangles.len();
-    let definition = Definition::new("shared sphere", vec![Entity::new("member", Geometry::Brep(brep), None)]);
+    let definition = Definition::new("shared sphere", vec![Entity::new("member", paired::body(brep), None)]);
     let definition_id = definition.id;
     let mut document = Document::with_template_tolerance("repeated brep preview timing");
     document.definitions.insert(definition_id, definition);
@@ -59,7 +59,7 @@ fn preview_picking_repeated_brep_timing() {
         instance.placement = Transform::translation([(i % 20) as f64 * 10. + 15., (i / 20) as f64 * 10. + 15., 0.]);
         document.entities.insert(instance.id, instance);
     }
-    let mut controller = Controller::new(document, limits).unwrap();
+    let mut controller = paired::controller(document, limits).unwrap();
     controller.select_objects(&[id]).unwrap();
     let scene = controller.scene().unwrap();
     let mut spheres = scene.objects.iter().filter(|object| !object.path.is_empty());
@@ -93,7 +93,7 @@ fn dispersed_surface_candidate_timing() {
     let limits = Limits::default();
     let brep = om9_kernel::brep::sphere_brep(3., 0.05, &limits).unwrap();
     let triangles = brep.display().triangles.len();
-    let definition = Definition::new("shared sphere", vec![Entity::new("member", Geometry::Brep(brep), None)]);
+    let definition = Definition::new("shared sphere", vec![Entity::new("member", paired::body(brep), None)]);
     let definition_id = definition.id;
     let mut document = Document::with_template_tolerance("dispersed surface timing");
     document.definitions.insert(definition_id, definition);
@@ -104,7 +104,7 @@ fn dispersed_surface_candidate_timing() {
         if i == 0 { target = Some(instance.id); }
         document.entities.insert(instance.id, instance);
     }
-    let controller = Controller::new(document, limits).unwrap();
+    let controller = paired::controller(document, limits).unwrap();
     let scene = controller.scene().unwrap();
     let camera = Camera::orthographic([0., 0., 100.], [0., 0., 0.], [0., 1., 0.], 12.).unwrap();
     let viewport = Viewport { origin: [0., 0.], size: [600., 600.] };
@@ -134,7 +134,7 @@ fn overlapping_surface_refinement_timing() {
     let points = brep.display().points.len();
     let triangles = brep.display().triangles.len();
     let source_bytes = brep.source().len();
-    let definition = Definition::new("shared sphere", vec![Entity::new("member", Geometry::Brep(brep), None)]);
+    let definition = Definition::new("shared sphere", vec![Entity::new("member", paired::body(brep), None)]);
     let definition_id = definition.id;
     let mut document = Document::with_template_tolerance("overlapping surface refinement timing");
     document.definitions.insert(definition_id, definition);
@@ -145,7 +145,7 @@ fn overlapping_surface_refinement_timing() {
         instance.placement = Transform::translation([0., 0., -(i as f64) * 0.05]);
         document.entities.insert(instance.id, instance);
     }
-    let controller = Controller::new(document, limits).unwrap();
+    let controller = paired::controller(document, limits).unwrap();
     let camera = Camera::orthographic([0., 0., 100.], [0., 0., 0.], [0., 1., 0.], 12.).unwrap();
     let viewport = Viewport { origin: [0., 0.], size: [600., 600.] };
     let mut samples = Vec::new();
@@ -173,3 +173,6 @@ fn overlapping_surface_refinement_timing() {
     kernel_samples.sort_by(f64::total_cmp);
     println!("surface_candidates_refine_ms n=20 surfaces={count} shared=true mesh_points={points} triangles={triangles} source_bytes={source_bytes} p50={:.3} p95={:.3} p99={:.3} max={:.3} candidate_p50={:.3} kernel_p50={:.3}", samples[10], samples[18], samples[19], samples[19], candidate_samples[10], kernel_samples[10]);
 }
+
+#[path = "common/paired.rs"]
+mod paired;

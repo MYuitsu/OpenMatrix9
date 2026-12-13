@@ -582,6 +582,32 @@ impl DockLayout {
             && let Some(rect) = self.sections.get_mut(id.key()).and_then(|s|s.float.as_mut()) {
             rect.width = 238.;
             rect.height = 136.;
+        } else if tool == ToolPanel::HostedBuilder {
+            let float = if key.ends_with("/Builder3dPrinting") {
+                Some(FloatRect { x: 380., y: 100., width: 420., height: 580. })
+            } else if key.ends_with("/BuilderMeshRepair") {
+                Some(FloatRect { x: 380., y: 110., width: 400., height: 520. })
+            } else if key.ends_with("/BuilderResize") {
+                Some(FloatRect { x: 380., y: 110., width: 380., height: 520. })
+            } else if key.ends_with("/BuilderProfilePlacer") {
+                Some(FloatRect { x: 380., y: 100., width: 380., height: 560. })
+            } else if key.ends_with("/BuilderOutsideRingRail") {
+                Some(FloatRect { x: 380., y: 110., width: 360., height: 480. })
+            } else if key.ends_with("/BuilderCustomRail") || key.ends_with("/BuilderCustomRailAdvanced") {
+                Some(FloatRect { x: 380., y: 110., width: 360., height: 480. })
+            } else if key.ends_with("/BuilderFourProfile") {
+                Some(FloatRect { x: 380., y: 100., width: 380., height: 540. })
+            } else if key.ends_with("/BuilderSurfacePullback") {
+                Some(FloatRect { x: 380., y: 110., width: 360., height: 440. })
+            } else {
+                None
+            };
+            if let Some(rect) = float
+                && let Some(state) = self.sections.get_mut(id.key())
+            {
+                state.dock = DockSide::Floating;
+                state.float = Some(rect);
+            }
         }
     }
 

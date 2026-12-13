@@ -191,7 +191,7 @@ fn actual_process_requires_explicit_v1_upgrade_and_preserves_durable_identity() 
         "migration cannot declare missing replay ready"
     );
     let after = fs::read(&path).unwrap();
-    assert_eq!(u32::from_le_bytes(after[8..12].try_into().unwrap()), 4);
+    assert_eq!(u32::from_le_bytes(after[8..12].try_into().unwrap()), 5);
     let (loaded_pid, loaded) = cold_output("--inspect", &path);
     assert!(loaded.status.success());
     let report: serde_json::Value = serde_json::from_slice(&loaded.stdout).unwrap();
@@ -208,7 +208,7 @@ fn actual_process_requires_explicit_v1_upgrade_and_preserves_durable_identity() 
             "pids":[rejected_pid,upgraded_pid,loaded_pid], "exited":true,
             "source_sha256":format!("{:x}",Sha256::digest(&bytes)),
             "destination_sha256":format!("{:x}",Sha256::digest(&after)),
-            "from_schema":1, "to_schema":4, "document_id":report["document_id"],
+            "from_schema":1, "to_schema":5, "document_id":report["document_id"],
             "object_id":report["objects"][0]["id"], "geometry":report["objects"][0]["geometry"],
             "restoration":migration_report["restoration"], "diagnostics":migration_report["diagnostics"],
             "default_open_rejected":true, "resources_empty":true
@@ -416,13 +416,13 @@ fn actual_schema2_upgrade_preserves_embedded_bytes_and_does_not_invent_native_so
     assert!(report["retained_sources"].as_object().unwrap().is_empty());
     assert!(report["import_namespaces"].as_object().unwrap().is_empty());
     let after = fs::read(&path).unwrap();
-    assert_eq!(u32::from_le_bytes(after[8..12].try_into().unwrap()), 4);
+    assert_eq!(u32::from_le_bytes(after[8..12].try_into().unwrap()), 5);
     Archive::save(&path, &doc, &Limits::default(), &Cancellation::default()).unwrap();
     receipt(
         "explicit_schema2_migration",
         serde_json::json!({"pids":[rejected_pid,pid,cold_pid],"exited":true,
         "source_sha256":format!("{:x}",Sha256::digest(&bytes)),"destination_sha256":format!("{:x}",Sha256::digest(&after)),
-        "from_schema":2,"to_schema":4,"document_id":report["document_id"],"resource":report["resources"][0],
+        "from_schema":2,"to_schema":5,"document_id":report["document_id"],"resource":report["resources"][0],
         "empty_provenance":true,"default_open_rejected":true}),
     );
     fs::remove_file(path).unwrap();

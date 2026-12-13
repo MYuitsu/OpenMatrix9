@@ -16,6 +16,7 @@ occt-brep = ["dep:om9-kernel", "om9-kernel/3dm-brep"]
 test-fixtures = []
 
 [dependencies]
+glam = "=0.32.1"
 om9-addon-geom = { path = "../../addons/geom" }
 om9-core = { path = "../om9-core" }
 om9-command-options = { path = "../om9-command-options" }
@@ -56,3 +57,8 @@ om9-addon-curves = { path = "../../addons/curves", default-features = false }
 om9-addon-transform = { path = "../../addons/transform", default-features = false }
 om9-addon-gem-cutter = { path = "../../addons/gem_cutter", default-features = false }
 om9-addon-matrix = { path = "../../addons/matrix", default-features = false }
+
+# Worker integration needs the test-only UI and background task controls.
+[[test]]
+name = "native_brep_worker"
+required-features = ["test-fixtures", "occt-brep"]

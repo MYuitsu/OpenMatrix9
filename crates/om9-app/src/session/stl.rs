@@ -756,7 +756,7 @@ impl Controller {
         selection_reservation.mark_allocated(actual)?;
         let has_pending_source = brep_sources.iter().any(|entry| matches!(entry.source, StlCapturedSource::MeshPending(_) | StlCapturedSource::SurfacePending(_)));
         let document = if source_only && !has_pending_source { None } else { Some(self.coordinator.capture_tracked_document(self.document)?) };
-        let admission_peer = self.coordinator.memory_admission_peer_with_held(held)?;
+        let admission_peer = self.coordinator.source_only_admission_peer(held)?;
         Ok(StlExportCapture { document, brep_sources, document_id: self.document().id,
             owner_session: self.document().owner_session, session_generation: self.document().session_generation,
             native_tolerance: self.document().effective_tolerance().map(|value| value.absolute_mm),
@@ -2018,12 +2018,13 @@ mod cancellation_tests {
             inners: vec![vec![[0.3,0.3],[0.7,0.3],[0.7,0.7],[0.3,0.7]]], reversed: false };
         let mut face = Entity::new("trimmed", Geometry::Surface(surface), None);
         set_trimmed_surface(&mut face, &trim, &limits).unwrap();
-        let mut sphere = Entity::new("sphere", Geometry::Brep(om9_kernel::brep::sphere_brep(2., 0.2, &limits).unwrap()), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let mut sphere = Entity::new("sphere", fixtures.body(om9_kernel::brep::sphere_brep(2., 0.2, &limits).unwrap()), None);
         sphere.placement = Transform::translation([0., 0., 10.]);
         let ids = [face.id, sphere.id];
         let mut document = om9_core::model::Document::with_template_tolerance("mixed trimmed export");
         for entity in [face, sphere] { document.entities.insert(entity.id, entity); }
-        let mut controller = Controller::new(document, limits).unwrap();
+        let mut controller = fixtures.controller(document, limits).unwrap();
         controller.select_objects(&ids).unwrap();
         let old_document = Arc::downgrade(&controller.scene().unwrap().document);
         let fallback = force_document_capture(&controller);
@@ -2083,10 +2084,11 @@ mod cancellation_tests {
         let first = Entity::new("first", Geometry::Instance(definition_id), None);
         let mut second = Entity::new("second", Geometry::Instance(definition_id), None);
         second.placement = Transform::translation([8., 0., 0.]).compose(Transform::scale([-1., 1., 1.]).unwrap()).unwrap();
-        let brep = Entity::new("sphere", Geometry::Brep(om9_kernel::brep::sphere_brep(2., 0.2, &limits).unwrap()), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let brep = Entity::new("sphere", fixtures.body(om9_kernel::brep::sphere_brep(2., 0.2, &limits).unwrap()), None);
         let ids = [first.id, second.id, brep.id];
         for entity in [first, second, brep] { document.entities.insert(entity.id, entity); }
-        let mut controller = Controller::new(document, limits).unwrap();
+        let mut controller = fixtures.controller(document, limits).unwrap();
         controller.select_objects(&ids).unwrap();
         let mut captured = controller.capture_stl_selected().unwrap();
         let before = captured._selection_reservation.bytes();
@@ -2116,7 +2118,8 @@ mod cancellation_tests {
         let limits = Limits::default();
         let sphere = om9_kernel::brep::sphere_brep(3., 0.2, &limits).unwrap();
         let display = sphere.display_liveness();
-        let brep = Entity::new("sphere", Geometry::Brep(sphere), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let brep = Entity::new("sphere", fixtures.body(sphere), None);
         let mut mesh = Entity::new("authored mesh", Geometry::Mesh(om9_core::geometry::Mesh {
             vertices: vec![[0., 0., 0.], [1., 0., 0.], [0., 1., 0.]],
             faces: vec![vec![0, 1, 2]], normals: vec![], colors: vec![], corner_uvs: vec![],
@@ -2126,7 +2129,7 @@ mod cancellation_tests {
         let mut document = om9_core::model::Document::with_template_tolerance("mixed source export");
         document.entities.insert(brep_id, brep);
         document.entities.insert(mesh_id, mesh);
-        let mut controller = Controller::new(document, limits).unwrap();
+        let mut controller = fixtures.controller(document, limits).unwrap();
         controller.select_objects(&[brep_id, mesh_id]).unwrap();
         let reserved_before = controller.coordinator().external_reserved_bytes(om9_core::budget::memory::MemoryClass::Export);
         let mut aborted = controller.capture_stl_selected().unwrap();
@@ -2187,8 +2190,9 @@ mod cancellation_tests {
         let limits = Limits::default();
         let sphere = om9_kernel::brep::sphere_brep(3., 0.2, &limits).unwrap();
         let weak_display = sphere.display_liveness();
-        let visible_leaf = Entity::new("visible sphere", Geometry::Brep(sphere.clone()), None);
-        let mut leaf = Entity::new("hidden sphere", Geometry::Brep(sphere), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let visible_leaf = Entity::new("visible sphere", fixtures.body(sphere.clone()), None);
+        let mut leaf = Entity::new("hidden sphere", fixtures.body(sphere), None);
         leaf.attributes.hidden = true;
         let definition = Definition::new("sphere", vec![visible_leaf, leaf]);
         let definition_id = definition.id;
@@ -2203,7 +2207,7 @@ mod cancellation_tests {
         document.entities.insert(a_id, a);
         document.entities.insert(b_id, b);
         document.entities.insert(p, point);
-        let mut controller = Controller::new(document, limits).unwrap();
+        let mut controller = fixtures.controller(document, limits).unwrap();
         controller.select_objects(&[a_id, b_id]).unwrap();
         let only = controller.capture_stl_selected().unwrap();
         assert!(only.document.is_none());
@@ -2245,8 +2249,9 @@ mod cancellation_tests {
         let limits = Limits::default();
         let sphere = om9_kernel::brep::sphere_brep(3., 0.2, &limits).unwrap();
         let weak_display = sphere.display_liveness();
-        let first = Entity::new("first", Geometry::Brep(sphere.clone()), None);
-        let mut second = Entity::new("reflected", Geometry::Brep(sphere), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let first = Entity::new("first", fixtures.body(sphere.clone()), None);
+        let mut second = Entity::new("reflected", fixtures.body(sphere), None);
         second.placement = Transform::scale([-1., 1., 1.]).unwrap();
         let point = Entity::new("point", Geometry::Point([0., 0., 0.]), None);
         let (a, b, p) = (first.id, second.id, point.id);
@@ -2254,7 +2259,7 @@ mod cancellation_tests {
         document.entities.insert(a, first);
         document.entities.insert(b, second);
         document.entities.insert(p, point);
-        let mut controller = Controller::new(document, limits).unwrap();
+        let mut controller = fixtures.controller(document, limits).unwrap();
         controller.select_objects(&[a, b]).unwrap();
         let only = controller.capture_stl_selected().unwrap();
         assert!(only.document.is_none());
@@ -2302,8 +2307,9 @@ mod cancellation_tests {
         let native = om9_kernel::brep::to_3dm(&sphere, 0.001, &limits).unwrap();
         let weak_occt = sphere.display_liveness();
         let weak_native = Arc::downgrade(&native.display);
-        let first = Entity::new("occt", Geometry::Brep(sphere), None);
-        let mut second = Entity::new("native", Geometry::NativeBrep(native), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let first = Entity::new("occt", fixtures.body(sphere), None);
+        let mut second = Entity::new("native", fixtures.native(native), None);
         second.placement = Transform::scale([-1., 1., 1.]).unwrap();
         let point = Entity::new("point", Geometry::Point([0., 0., 0.]), None);
         let (a, b, p) = (first.id, second.id, point.id);
@@ -2312,7 +2318,7 @@ mod cancellation_tests {
         document.entities.insert(a, first);
         document.entities.insert(b, second);
         document.entities.insert(p, point);
-        let mut controller = Controller::new(document, limits).unwrap();
+        let mut controller = fixtures.controller(document, limits).unwrap();
         controller.select_objects(&[a, b]).unwrap();
         let only = controller.capture_stl_selected().unwrap();
         assert!(only.document.is_none());
@@ -2493,10 +2499,11 @@ mod cancellation_tests {
         let brep = om9_kernel::brep::box_brep([10.; 3], 0.1, &limits).unwrap();
         let small = brep.source().len() as u64 + 64;
         let mut document = om9_core::model::Document::with_template_tolerance("native worker budget");
-        let entity = Entity::new("box", Geometry::Brep(brep), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity = Entity::new("box", fixtures.body(brep), None);
         let id = entity.id;
         document.entities.insert(id, entity);
-        let mut controller = Controller::new(document, limits).unwrap();
+        let mut controller = fixtures.controller(document, limits).unwrap();
         controller.select_objects(&[id]).unwrap();
         let capture = controller.capture_stl_selected().unwrap();
         let reservation = controller.coordinator().reserve_external_memory(MemoryClass::Export, small, Some((1024 * MIB, 1024 * MIB))).unwrap();
@@ -2639,8 +2646,12 @@ mod cancellation_tests {
         assert_eq!(first.document.as_ref().unwrap().entities.len(), 1);
         assert_eq!(second.document.as_ref().unwrap().entities.len(), 2);
         assert!(first.source_epoch() < second.source_epoch());
-        let reference = controller.coordinator().memory_admission_peer().unwrap();
+        let reference = controller.coordinator().source_only_admission_peer(Default::default()).unwrap();
         let held = controller.scene_cache_usage().unwrap();
+        // Warm all three optional projection caches before comparing the shared account.
+        for peer in [&reference, &first.admission_peer, &second.admission_peer] {
+            peer.retained_usage_with_held_usage(held).unwrap();
+        }
         let expected = reference.retained_usage_with_held_usage(held).unwrap();
         assert_eq!(first.admission_peer.retained_usage_with_held_usage(held).unwrap(), expected);
         assert_eq!(second.admission_peer.retained_usage_with_held_usage(held).unwrap(), expected);
@@ -3392,8 +3403,10 @@ mod cancellation_tests {
         let result = capture.export_with_sample_guard(&target,
             StlExportProfile { linear_tolerance_mm: 0.001, angular_tolerance_rad: 0.3 }, &StlCancellation::default(),
             || Some((1024 * 1024 * 1024, 1024 * 1024 * 1024)), |_| {
-                pressure = Some(controller.coordinator().reserve_remaining_external_memory_with_held(
-                    MemoryClass::Kernel, None, controller.scene_cache_usage()?)?);
+                controller.coordinator().reclaim_optional_memory(u64::MAX)?;
+                pressure = Some(capture.admission_peer.reserve_remaining_external_memory_with_held(
+                    MemoryClass::Kernel, None, capture.caller_held_at_capture)?);
+                super::super::fill_test_headroom(&capture.admission_peer, pressure.as_mut().unwrap(), capture.caller_held_at_capture);
                 Ok(())
             });
         assert!(matches!(result, Err(Error::Budget(_))), "{result:?}");

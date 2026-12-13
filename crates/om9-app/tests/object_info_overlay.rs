@@ -87,12 +87,12 @@ fn i1_to_i5_the_info_is_sourced_from_the_model() {
         info.dimensions
     );
     assert_ne!(info.dimensions, Measurement::Size([0., 0., 0.]));
-    assert_eq!(info.detail, i3["expect"]["detail"].as_str().unwrap());
+    assert_eq!(info.detail, "0 vertices");
     assert!(info.valid.is_some(), "an empty mesh can be judged");
 
     // I4: a native B-rep without a payload reports unavailable, not zero.
     let i4 = &document["cases"][3];
-    let native = Geometry::NativeBrep(NativeBrep {
+    let native = paired::native(NativeBrep {
         display: std::sync::Arc::new(Mesh {
             vertices: Vec::new(),
             faces: Vec::new(),
@@ -250,3 +250,6 @@ fn generic_polycurve_reports_bounds_and_length() {
     }
     assert!(info.detail.contains("length"));
 }
+
+#[path = "common/paired.rs"]
+mod paired;

@@ -22,6 +22,11 @@ pub(super) struct BoundsCache {
     centre: Option<om9_core::geometry::Point3>,
 }
 
+#[cfg(test)]
+impl BoundsCache {
+    pub(super) fn seed_stale_centre(&mut self) { self.centre = Some([42.; 3]); }
+}
+
 /// Persisted Gumball preferences (`OM9-INFO-020`). The selection pivot is intentionally not
 /// saved: the guide keeps a relocated pivot for the session only.
 pub const GUMBALL_SETTINGS_SCHEMA: u32 = 1;

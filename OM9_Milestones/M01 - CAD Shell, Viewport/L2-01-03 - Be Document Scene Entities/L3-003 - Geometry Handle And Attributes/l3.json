@@ -191,6 +191,27 @@
     }
   ],
   "runtime_implementation": {
+    "runtime_recheck_103_2026_12_13": {
+      "status": "workspace_regressions_passed",
+      "verified": "103/103 previous failures passed. Rust workspace, including doctests, in batches with 492 integration targets. 7195 passed, 0 failed, 340 ignored. Both workspace test checks and the Release build passed.",
+      "evidence": "docs/validation/2026-12-13-103-recheck.md",
+      "uncertainty": "Opt-in tests are counted separately. Real desktop presentation and high-density gemstone navigation were not measured.",
+      "next_document": "docs/validation/2026-12-13-103-recheck.md",
+      "next_action": "Profile selection, orbit and Undo on dense faceted gemstone assemblies with shared and independent sources."
+    },
+    "integration_recheck_2026_12_13": {
+      "status": "integration_compiles_runtime_failures_open",
+      "verified": "447 compiler diagnostics resolved across 43 targets. Both default and fixture workspace checks passed. Affected tests 954 passed, 52 failed, 128 ignored. Workspace in batches 7018 passed, 103 failed, 323 ignored. Seven opt-in release performance probes passed.",
+      "evidence": "docs/validation/2026-12-13-integration-inventory.md",
+      "uncertainty": "Parallel GPU suites required serial reruns. The interactive desktop was not retested.",
+      "next_document": "docs/validation/2026-12-13-integration-inventory.md",
+      "next_action": "Reproduce project_codec_acceptance on supported source and representation archive paths and test wireframe creation order across reopen."
+    },
+    "canonical_brep_library_2026_12_13": {
+      "status": "app_library_passed",
+      "verified": "Unfiltered om9-app library passed 1020 tests with zero failures and nine unchanged ignored cases. All 95 baseline failures accounted for. Across all libraries 2126 passed and 19 were ignored. Release built and 9 MCP tests passed. The separate integration check reported 447 diagnostics across 43 targets.",
+      "evidence": "docs/validation/2026-12-13-canonical-brep-library.md"
+    },
     "opaque_native_representation_2026_11_14": "Partial, compile-only: opaque imported native displays can be staged and pinned separately; document/Undo still retain the same display and accounting overlaps. Evidence: docs/validation/2026-11-14-canonical-representation-transfer.md#opaque-native-representation-in-progress",
     "native_source_owner_2026_11_14": "Partial, compile-only: native source leases use a payload-and-CRC-only value. Document NativeBrep still owns display; rebuild disposition, scene handoff and runtime validation remain open. Evidence: docs/validation/2026-11-14-canonical-representation-transfer.md#native-source-ownership-in-progress",
     "plugin_sdk_v1_attributes": {

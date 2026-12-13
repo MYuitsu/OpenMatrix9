@@ -156,11 +156,12 @@ mod receipt_tests {
                         &worker_camera,viewport,[200.,200.],target,0.001,&snapshot.limits))).unwrap()).join().unwrap();
         assert_eq!(actual,expected);
         let mut with_target=c.document().clone();
-        let mut sphere=Entity::new("behind fallback",Geometry::Brep(om9_kernel::brep::sphere_brep(0.2,0.02,&limits).unwrap()),None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let mut sphere=Entity::new("behind fallback",fixtures.body(om9_kernel::brep::sphere_brep(0.2,0.02,&limits).unwrap()),None);
         sphere.placement=Transform::translation(target);
         let sphere_id=sphere.id;
         with_target.entities.insert(sphere_id,sphere);
-        let worker_controller=Controller::new(with_target,limits).unwrap();
+        let worker_controller=fixtures.controller(with_target,limits).unwrap();
         let candidates:Vec<_>=om9_scene::osnap::candidates(worker_controller.scene().unwrap(),&camera,viewport,[200.,200.],
             Default::default(),None).unwrap().into_iter().filter(|candidate|
                 candidate.kind==SnapKind::Surface && candidate.root==Some(sphere_id)).collect();
@@ -467,8 +468,9 @@ mod receipt_tests {
         let display=brep.display_liveness();
         let mut document=Document::with_template_tolerance("mixed surface sources");
         let plane=Entity::new("surface",Geometry::Surface(surface),None);let plane_id=plane.id;document.entities.insert(plane.id,plane);
-        let body=Entity::new("body",Geometry::Brep(brep),None);let body_id=body.id;document.entities.insert(body.id,body);
-        let mut controller=Controller::new(document,limits).unwrap();
+        let mut fixtures = crate::session::TestBreps::default();
+        let body=Entity::new("body",fixtures.body(brep),None);let body_id=body.id;document.entities.insert(body.id,body);
+        let mut controller=fixtures.controller(document,limits).unwrap();
         let camera=Camera::orthographic([2.,2.,10.],[2.,2.,0.],[0.,1.,0.],10.).unwrap();
         let viewport=Viewport {origin:[0.,0.],size:[400.,400.]};let cursor=[200.,200.];
         let all=om9_scene::osnap::candidates(controller.scene().unwrap(),&camera,viewport,cursor,Default::default(),None).unwrap();
@@ -649,10 +651,11 @@ mod receipt_tests {
         }
         let body = om9_core::brep::Brep::from_native(body.source().to_owned(), display, &limits).unwrap();
         let mut document = Document::with_template_tolerance("surface snap reordered faces");
-        let entity = Entity::new("box", Geometry::Brep(body), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity = Entity::new("box", fixtures.body(body), None);
         document.entities.insert(entity.id, entity);
         let path = std::env::temp_dir().join(format!("om9-snap-order-{}.om9", uuid::Uuid::new_v4()));
-        om9_archive::Archive::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+        fixtures.save_v4(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
         let controller = Controller::from_file(&path, limits).unwrap(); std::fs::remove_file(path).unwrap();
         let camera = Camera::orthographic([2., 2.5, 20.], [2., 2.5, 0.], [0., 1., 0.], 8.).unwrap();
         let viewport = Viewport { origin: [0., 0.], size: [800., 800.] };
@@ -710,7 +713,8 @@ mod receipt_tests {
         let limits = Limits::default();
         let body = om9_kernel::brep::sphere_brep(2., 0.1, &limits).unwrap();
         let mut document = Document::with_template_tolerance("worker occlusion");
-        let entity = Entity::new("sphere", Geometry::Brep(body), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity = Entity::new("sphere", fixtures.body(body), None);
         let sphere = entity.id;
         document.entities.insert(sphere, entity);
         let blocker = Entity::new("blocker", Geometry::Mesh(Mesh {
@@ -718,7 +722,7 @@ mod receipt_tests {
             normals: vec![], colors: vec![], corner_uvs: vec![],
         }), None);
         document.entities.insert(blocker.id, blocker);
-        let controller = Controller::new(document, limits).unwrap();
+        let controller = fixtures.controller(document, limits).unwrap();
         let camera = Camera::orthographic([0.,0.,10.], [0.,0.,0.], [0.,1.,0.], 8.).unwrap();
         let viewport = Viewport { origin: [0.,0.], size: [800.,800.] };
         let cursor = [400.,400.];
@@ -772,9 +776,10 @@ mod receipt_tests {
         let limits = Limits::default();
         let body = om9_kernel::brep::sphere_brep(2., 0.1, &limits).unwrap();
         let mut document = Document::with_template_tolerance("surface publication");
-        let entity = Entity::new("body", Geometry::Brep(body), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity = Entity::new("body", fixtures.body(body), None);
         document.entities.insert(entity.id, entity);
-        let mut controller = Controller::new(document, limits).unwrap();
+        let mut controller = fixtures.controller(document, limits).unwrap();
         let camera = Camera::orthographic([0., 0., 10.], [0., 0., 0.], [0., 1., 0.], 8.).unwrap();
         let viewport = Viewport { origin: [0., 0.], size: [800., 800.] };
         let cursor = camera.project([0., 0., 0.], viewport).unwrap().unwrap().screen;
@@ -787,9 +792,7 @@ mod receipt_tests {
         let candidates = vec![candidate.clone()];
         scheduler.submit(&controller, candidates.clone(), camera.clone(), viewport, cursor, budget).unwrap();
         assert!(scheduler.matches_request(&controller, &candidates, &camera, viewport, cursor));
-        let scene = controller.scene().unwrap();
-        let replacement = om9_scene::scene::Scene::capture(Arc::clone(&scene.document), scene.epoch, &limits).unwrap();
-        controller.scene = Some(replacement);
+        controller.replace_scene_same_epoch_for_test(0.).unwrap();
         assert!(!scheduler.matches_request(&controller, &candidates, &camera, viewport, cursor));
         scheduler.cancel(); drop(occupied);
         assert!(matches!(controller.validate_surface_candidate(&candidate, &camera, viewport), Err(Error::Stale("surface snap scene"))));

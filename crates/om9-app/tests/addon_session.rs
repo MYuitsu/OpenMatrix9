@@ -405,7 +405,12 @@ fn ring_rail_addon_and_direct_share_sizes_front_placement_and_undo() {
         assert!(addon.addon_session().is_some());
         assert_eq!(addon.addon_session().unwrap().code, "BuilderRingRail");
         addon.submit(&format!("SizeSystem={system}")).unwrap();
-        addon.submit(&format!("RingSize={size}")).unwrap();
+        if system == "diameter" {
+            addon.submit("RingSize=16").unwrap();
+            addon.submit(&format!("Diameter={size}mm")).unwrap();
+        } else {
+            addon.submit(&format!("RingSize={size}")).unwrap();
+        }
         for command in ["CenterX=2", "CenterY=-3", "CenterZ=4"] { addon.submit(command).unwrap(); }
         assert!(addon.document().entities.is_empty());
         assert_eq!(addon.coordinator().undo_len(), 0);
@@ -2423,6 +2428,8 @@ fn gem_cutter_uses_its_panel_and_command_line() {
     let gid = gem.id;
     doc.entities.insert(gid, gem);
     let mut c = Controller::new(doc, Limits::default()).unwrap();
+    let row = c.gem_row_from_ids(&[gid], false).unwrap();
+    assert_eq!(row.stones[0].center, [5., 0., 1.]);
     c.attach_addons(host_with(&tmp, &["gem_cutter"]), &names);
     assert_eq!(
         c.addon_code("gvAzureCutter").as_deref(),
@@ -2530,7 +2537,13 @@ fn every_addon_command_has_an_icon_that_calls_it() {
         let target = c
             .icon_target(icon, None)
             .unwrap_or_else(|| panic!("{icon}: no command"));
-        assert!(target.addon, "{icon} → {target:?}");
+        if !target.addon {
+            let host = c.addon_host().unwrap().lock().unwrap();
+            assert!(om9_app::addons::defers_to_builtin(&host, code), "{code}");
+            assert_eq!(Some(target.command.as_str()), om9_app::icons::feature_for(icon));
+            assert!(target.enabled && c.is_available(&target.command));
+            continue;
+        }
         assert!(target.enabled, "{icon} → {target:?}");
         assert!(by_icon[icon].contains(&target.command.as_str()), "{icon}: {} is not one of {:?}", target.command, by_icon[icon]);
         if by_icon[icon].len() == 1 {
@@ -3133,7 +3146,7 @@ fn deformations_rebuild_objects_in_place() {
     fs::remove_dir_all(&tmp).unwrap();
 }
 
-/// Vietnamese (the package default): menu names, command names, sub-options and prompts are
+/// With Vietnamese selected, menu names, command names, sub-options and prompts are
 /// shown in Vietnamese; English and Vietnamese option names both work when typed.
 #[test]
 fn vietnamese_interface_keeps_english_typing() {
@@ -3279,7 +3292,7 @@ fn general_options_persist_matrix_language_and_change_line_summary() {
     find_text(&mut app, "Single-click maximize");
     let general = find_text(&mut app, "General");
     click(&mut app, general);
-    find_text(&mut app, "OM9 Matrix language");
+    find_text(&mut app, "Ngôn ngữ OM9 Matrix");
     let prefs = tmp.join("config/userprefs.toml");
     let blocked_save = prefs.with_extension("toml.tmp");
     fs::create_dir(&blocked_save).unwrap();
@@ -4096,10 +4109,18 @@ impl Scene {
         {
             return (format!("select error: {e}"), 0, 0, trail);
         }
-        if let Err(e) = self.c.submit(cmd) {
+        let deferred = self.c.addon_host().is_some_and(|h| om9_app::addons::defers_to_builtin(&h.lock().unwrap(), cmd));
+        let start = if deferred { self.c.run_addon_command(cmd) } else { self.c.submit(cmd) };
+        if let Err(e) = start {
             return (format!("start error: {e}"), 0, 0, trail);
         }
         let mut pts = points.iter();
+        while self.c.is_running() && self.c.addon_session().is_none() {
+            let Some(point) = pts.next() else { break };
+            if let Err(error) = self.c.accept_world_point(*point) {
+                return (format!("point error: {error}"), 0, 0, trail);
+            }
+        }
         let mut saw_dialog = false;
         let mut saw_builder = false;
         for _ in 0..14 {
@@ -4354,4 +4375,30 @@ fn rebuild_window_picture() {
     let out = Path::new(&dir).join(format!("rebuild-window-{lang}.png"));
     om9_app::ui_replay::screenshot(&mut app, size, 1.0, 40, &out).unwrap();
     eprintln!("screenshot: {} ({})", out.display(), app.controller.prompt_text());
+}
+
+#[test]
+fn gem_cutter_reads_native_placed_pave_stones_without_moving_them_twice() {
+    use om9_core::{gem::{GemCut, GemShape, GemSpec, gem_entity}, geometry::Transform};
+    let tmp = std::env::temp_dir().join(format!("om9-pave-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let feats = features();
+    let names: Vec<_> = feats.iter().map(|(id, command)| FeatureName { id, command: command.as_deref() }).collect();
+    let mut doc = Document::with_template_tolerance("Pave");
+    let spec = GemSpec::from_outer_dimensions(GemShape::Round, GemCut::Diamond, 1.55, 1.55, 0.95).unwrap();
+    let mut gem = gem_entity("Round Diamond Cut", &spec, doc.current_layer).unwrap();
+    gem.placement = Transform::translation([5., 0., 10.21]);
+    let id = gem.id;
+    doc.entities.insert(id, gem);
+    let mut c = Controller::new(doc, Limits::default()).unwrap();
+    c.attach_addons(host_with(&tmp, &["gem_cutter"]), &names);
+    c.select_objects(&[id]).unwrap();
+    c.submit("gvAzureCutter").unwrap();
+    c.submit("").unwrap();
+    assert_eq!(c.document().entities.len(), 2);
+    let tool = c.document().entities.values().find(|e| e.id != id).unwrap();
+    let Geometry::Mesh(mesh) = &tool.geometry else { panic!("cutter mesh") };
+    assert!(mesh.vertices.iter().all(|v| (v[0] - 5.).abs() < 1.5 && (v[2] - 10.21).abs() < 3.));
+    drop(c);
+    fs::remove_dir_all(tmp).unwrap();
 }

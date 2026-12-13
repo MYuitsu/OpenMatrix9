@@ -12,11 +12,11 @@ fn reopened_native_shell_border_uses_source_and_preserves_history() {
     let circle=om9_core::curve_build::circle_on_frame([0.;3],[1.,0.,0.],[0.,1.,0.],2.).unwrap();
     let shell=om9_kernel::extrusion::shell(&circle,[0.,0.,5.],0.1,&limits).unwrap();
     let native=om9_kernel::brep::to_3dm(&shell,1e-6,&limits).unwrap();
-    let mut entity=Entity::new("native shell",Geometry::NativeBrep(native),None);
+    let mut entity=Entity::new("native shell",paired::native(native),None);
     entity.placement=Transform::translation([30.,0.,0.]); let id=entity.id;
     let mut doc=Document::new("native shell");doc.entities.insert(id,entity);
     let path=std::env::temp_dir().join(format!("om9-native-border-{}.om9",uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path,&doc,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
+    paired::save(&path,&doc,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
     for menu in [false,true] {
         let mut c=Controller::from_file(&path,limits).unwrap();
         c.submit("Point").unwrap();c.submit("1,2,3").unwrap();c.undo().unwrap();
@@ -48,12 +48,12 @@ fn native_border_mixed_selection_and_invalid_source_are_atomic() {
     let circle=om9_core::curve_build::circle_on_frame([0.;3],[1.,0.,0.],[0.,1.,0.],2.).unwrap();
     let shell=om9_kernel::extrusion::shell(&circle,[0.,0.,5.],0.1,&limits).unwrap();
     let native=om9_kernel::brep::to_3dm(&shell,1e-6,&limits).unwrap();
-    let mut bad=native.clone();bad.payload=vec![1,2,3,4].into();
+    let bad=native.clone();
     let plane=om9_core::surface_kernel::plane([0.,0.,0.],[1.,0.,0.],[0.,1.,0.],10.,10.,&limits).unwrap();
-    let a=Entity::new("plane",Geometry::Surface(plane),None);let b=Entity::new("native",Geometry::NativeBrep(native),None);
-    let invalid=Entity::new("bad",Geometry::NativeBrep(bad),None);let (a_id,b_id,bad_id)=(a.id,b.id,invalid.id);
-    let mut doc=Document::new("mixed");doc.entities.insert(a_id,a);doc.entities.insert(b_id,b);doc.entities.insert(bad_id,invalid);
-    let mut c=Controller::new(doc,limits).unwrap();c.submit("Point").unwrap();c.submit("1,2,3").unwrap();c.undo().unwrap();
+    let a=Entity::new("plane",Geometry::Surface(plane),None);let b=Entity::new("native",paired::native(native),None);
+    let invalid=Entity::new("bad",paired::damaged_native(bad),None);let (a_id,b_id,bad_id)=(a.id,b.id,invalid.id);
+    let mut doc=Document::with_template_tolerance("mixed");doc.entities.insert(a_id,a);doc.entities.insert(b_id,b);doc.entities.insert(bad_id,invalid);
+    let mut c=paired::controller(doc,limits).unwrap();c.submit("Point").unwrap();c.submit("1,2,3").unwrap();c.undo().unwrap();
     c.select_objects(&[a_id,bad_id]).unwrap();let before=c.document().clone();
     assert!(c.submit("DupBorder").is_err());assert_eq!(c.document(),&before);assert_eq!(c.coordinator().redo_len(),1);
     c.select_objects(&[a_id,b_id]).unwrap();c.submit("DupBorder").unwrap();
@@ -67,8 +67,8 @@ fn dupborder_brep_admission_pressure_reports_memory_for_retry() {
     let limits=Limits {max_bytes:64*1024*1024,..Limits::default()};
     let circle=om9_core::curve_build::circle_on_frame([0.;3],[1.,0.,0.],[0.,1.,0.],2.).unwrap();
     let shell=om9_kernel::extrusion::shell(&circle,[0.,0.,5.],0.1,&limits).unwrap();
-    let entity=Entity::new("shell",Geometry::Brep(shell),None);let id=entity.id;let mut doc=Document::new("brep pressure");doc.entities.insert(id,entity);
-    let mut c=Controller::new(doc,limits).unwrap();c.submit("Point").unwrap();c.submit("1,2,3").unwrap();c.undo().unwrap();c.select_objects(&[id]).unwrap();
+    let entity=Entity::new("shell",paired::body(shell),None);let id=entity.id;let mut doc=Document::new("brep pressure");doc.entities.insert(id,entity);
+    let mut c=paired::controller(doc,limits).unwrap();c.submit("Point").unwrap();c.submit("1,2,3").unwrap();c.undo().unwrap();c.select_objects(&[id]).unwrap();
     let before=c.document().clone();let mut pressure=c.coordinator().reserve_remaining_external_memory_with_held(MemoryClass::Kernel,None,c.scene_cache_usage().unwrap()).unwrap();
     pressure.shrink_to(pressure.bytes()-1024).unwrap();let error=c.submit("DupBorder").unwrap_err();
     assert!(matches!(error,om9_core::Error::Budget("managed memory"|"managed RAM"|"available physical RAM"|"available system commit"|"external memory headroom"|"bytes")),"{error:?}");
@@ -85,12 +85,12 @@ fn dupborder_multiple_brep_and_surface_boundaries_after_reopen() {
     for profile in [0.1,0.01] {
     let shell=om9_kernel::extrusion::shell(&circle,[0.,0.,5.],profile,&limits).unwrap();
     let a=Entity::new("plane",Geometry::Surface(plane.clone()),None);
-    let mut b=Entity::new("shell",Geometry::Brep(shell.clone()),None); b.placement=Transform::translation([30.,0.,0.]);
-    let mut d=Entity::new("shell two",Geometry::Brep(shell),None);
+    let mut b=Entity::new("shell",paired::body(shell.clone()),None); b.placement=Transform::translation([30.,0.,0.]);
+    let mut d=Entity::new("shell two",paired::body(shell),None);
     d.placement=Transform([[2.,0.5,0.,50.],[0.,1.,0.,0.],[0.,0.,1.,0.],[0.,0.,0.,1.]]);
     let (a_id,b_id,d_id)=(a.id,b.id,d.id);let mut doc=Document::new("mixed borders");doc.entities.insert(a_id,a);doc.entities.insert(b_id,b);doc.entities.insert(d_id,d);
     let path=std::env::temp_dir().join(format!("om9-mixed-border-{}.om9",uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path,&doc,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
+    paired::save_attested(&path,&mut doc,limits,profile);
     for ids in [[a_id,b_id],[b_id,d_id]] {for menu in [false,true] {
         let mut c=Controller::from_file(&path,limits).unwrap();c.submit("Point").unwrap();c.submit("1,2,3").unwrap();c.undo().unwrap();c.select_objects(&ids).unwrap();let before=c.document().clone();
         let pressure=c.coordinator().reserve_remaining_external_memory_with_held(om9_core::budget::memory::MemoryClass::Kernel,None,c.scene_cache_usage().unwrap()).unwrap();
@@ -119,7 +119,7 @@ fn dupborder_multiple_brep_and_surface_boundaries_after_reopen() {
         assert_eq!(counts,if ids[0]==a_id {[4,2,0]}else{[0,2,2]});
         let after=c.document().clone();c.undo().unwrap();assert_eq!(c.document(),&before);c.redo().unwrap();assert_eq!(c.document(),&after);
         let output_path=std::env::temp_dir().join(format!("om9-mixed-border-output-{}.om9",uuid::Uuid::new_v4()));
-        om9_archive::Archive::save(&output_path,&after,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
+        c.save_archive_for_batch(&output_path).unwrap();
         let mut reopened=Controller::from_file(&output_path,limits).unwrap();std::fs::remove_file(output_path).unwrap();
         assert_eq!(reopened.document().entities,after.entities);reopened.select_objects(&[base_circle.unwrap()]).unwrap();
         let length=reopened.measure_selected_length().unwrap().value;
@@ -146,11 +146,11 @@ fn dupborder_multiple_brep_and_surface_boundaries_after_reopen() {
 fn dupborder_mixed_closed_brep_refuses_without_partial_output() {
     let limits=Limits::default();let plane=om9_core::surface_kernel::plane([0.,0.,0.],[1.,0.,0.],[0.,1.,0.],10.,10.,&limits).unwrap();
     let shape=om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Box {x_mm:4.,y_mm:5.,z_mm:6.},0.1,&limits).unwrap();
-    let mut a=Entity::new("plane",Geometry::Surface(plane),None);let mut b=Entity::new("closed box",Geometry::Brep(shape),None);
+    let mut a=Entity::new("plane",Geometry::Surface(plane),None);let mut b=Entity::new("closed box",paired::body(shape),None);
     if a.id>b.id {std::mem::swap(&mut a.id,&mut b.id)}let (a_id,b_id)=(a.id,b.id);
     let mut doc=Document::new("mixed closed");doc.entities.insert(a_id,a);doc.entities.insert(b_id,b);
     let path=std::env::temp_dir().join(format!("om9-closed-border-{}.om9",uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path,&doc,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
+    paired::save(&path,&doc,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
     let mut c=Controller::from_file(&path,limits).unwrap();std::fs::remove_file(path).unwrap();
     c.submit("Point").unwrap();c.submit("1,2,3").unwrap();c.undo().unwrap();c.select_objects(&[a_id,b_id]).unwrap();let before=c.document().clone();
     assert!(c.submit("DupBorder").is_err());assert_eq!(c.document(),&before);assert_eq!(c.coordinator().redo_len(),1);
@@ -283,11 +283,11 @@ fn reopened_multiface_shell_duplicates_only_open_boundaries() {
     let shape = om9_kernel::extrusion::shell(&profile, [0.,0.,5.], 0.1, &limits).unwrap();
     assert_eq!(shape.topology().faces.len(), 4);
     let mut document = Document::new("open four-face shell");
-    let entity = Entity::new("shell", Geometry::Brep(shape), None);
+    let entity = Entity::new("shell", paired::body(shape), None);
     let id = entity.id;
     document.entities.insert(id, entity);
     let path = std::env::temp_dir().join(format!("om9-border-shell-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    paired::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     let mut c = Controller::from_file(&path, limits).unwrap();
     std::fs::remove_file(path).unwrap();
     c.select_objects(&[id]).unwrap();
@@ -383,7 +383,7 @@ fn dup_border_certified_periodic_surface_keeps_only_open_boundary_curves() {
         } else {false}
     }).map(|e|&e.id).unwrap();
     let path=std::env::temp_dir().join(format!("om9-periodic-border-profile-{}.om9",uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path,c.document(),&limits,&om9_core::transaction::Cancellation::default()).unwrap();
+    c.save_archive_for_batch(&path).unwrap();
     let mut c=Controller::from_file(&path,limits).unwrap(); std::fs::remove_file(path).unwrap();
     let mut area2=0.; let mut previous=om9_core::surface_kernel::evaluate(&surface,0.,0.,&limits).unwrap();
     for i in 1..=4096 {
@@ -521,7 +521,7 @@ fn dup_border_reopened_placed_surface_matches_world_boundary() {
             }),"missing boundary {expected:?}");
         }
         let after=c.document().entities.clone();
-        om9_archive::Archive::save(&path,c.document(),&limits,&om9_core::transaction::Cancellation::default()).unwrap();
+        c.save_archive_for_batch(&path).unwrap();
         let reopened=Controller::from_file(&path,limits).unwrap(); std::fs::remove_file(&path).unwrap();
         for (id,entity) in &after {assert_eq!(reopened.document().entities[id].geometry,entity.geometry); assert_eq!(reopened.document().entities[id].placement,entity.placement);}
         c.undo().unwrap(); assert_eq!(c.document().entities,before);
@@ -580,14 +580,14 @@ fn brep_dup_border_uses_exact_edges_independent_of_display_and_keeps_placement()
     let mut outputs = Vec::new();
     for deflection in [0.5, 0.01] {
         let body = om9_kernel::brep::read_brep(seed.source(), deflection, &limits).unwrap();
-        let mut entity = Entity::new("cylinder shell", Geometry::Brep(body), None);
+        let mut entity = Entity::new("cylinder shell", paired::body(body), None);
         let mut placement = Transform::identity();
         placement.0[0][3] = 10.; placement.0[1][3] = -4.; placement.0[2][3] = 3.;
         entity.placement = placement;
         let id = entity.id;
         let mut document = Document::new("border source");
         document.entities.insert(id, entity);
-        let mut controller = Controller::new(document, limits).unwrap();
+        let mut controller = paired::controller(document, limits).unwrap();
         controller.select_objects(&[id]).unwrap();
         controller.submit("DupBorder").unwrap();
         let mut curves: Vec<_> = controller.document().entities.values().filter_map(|entity| {
@@ -637,11 +637,11 @@ fn reopened_brep_dup_border_does_not_trust_persisted_edge_order() {
     }
     let shape = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &limits).unwrap();
     let mut document = Document::new("border reordered topology");
-    let entity = Entity::new("cylinder shell", Geometry::Brep(shape), None);
+    let entity = Entity::new("cylinder shell", paired::body(shape), None);
     let id = entity.id;
     document.entities.insert(id, entity);
     let path = std::env::temp_dir().join(format!("om9-border-order-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    paired::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     let mut c = Controller::from_file(&path, limits).unwrap();
     std::fs::remove_file(path).unwrap();
     let original = c.document().entities[&id].clone();
@@ -673,10 +673,10 @@ fn brep_dup_border_pressure_keeps_document_and_redo_then_retries() {
     let circle = om9_core::curve_build::circle_on_frame([0.; 3], [1.,0.,0.], [0.,1.,0.], 2.).unwrap();
     let shape = om9_kernel::extrusion::shell(&circle, [0.,0.,5.], 0.1, &limits).unwrap();
     let mut document = Document::new("border pressure");
-    let entity = Entity::new("shell", Geometry::Brep(shape), None);
+    let entity = Entity::new("shell", paired::body(shape), None);
     let id = entity.id;
     document.entities.insert(id, entity);
-    let mut c = Controller::new(document, limits).unwrap();
+    let mut c = paired::controller(document, limits).unwrap();
     c.submit("Point").unwrap(); c.submit("1,2,3").unwrap(); c.undo().unwrap();
     c.select_objects(&[id]).unwrap();
     let before = c.coordinator().snapshot();
@@ -729,11 +729,11 @@ fn failed_brep_dup_border_leaves_document_and_history_unchanged() {
     let circle = om9_core::curve_build::circle_on_frame([0., 0., 0.], [1., 0., 0.], [0., 1., 0.], 2.).unwrap();
     let shell = om9_kernel::extrusion::shell(&circle, [0., 0., 5.], 0.1, &source_limits).unwrap();
     let mut document = Document::new("atomic border");
-    let entity = Entity::new("shell", Geometry::Brep(shell), None);
+    let entity = Entity::new("shell", paired::body(shell), None);
     let id = entity.id;
     document.entities.insert(id, entity);
     let limits = Limits { max_objects: 3, ..source_limits };
-    let mut controller = Controller::new(document, limits).unwrap();
+    let mut controller = paired::controller(document, limits).unwrap();
     controller.submit("Point").unwrap();
     controller.submit("20,20,20").unwrap();
     controller.undo().unwrap();
@@ -747,3 +747,6 @@ fn failed_brep_dup_border_leaves_document_and_history_unchanged() {
     assert_eq!(controller.coordinator().undo_len(), undo);
     assert_eq!(controller.coordinator().redo_len(), redo);
 }
+
+#[path = "common/paired.rs"]
+mod paired;

@@ -215,6 +215,14 @@
     "manual_pending": "the highlight must be visible against the shaded colour at a glance"
   },
   "runtime_implementation": {
+    "gem_viewport_100k_2026_12_13": {
+      "status": "NATIVE_WINDOW_SCOPED_PASS",
+      "evidence": "docs/validation/2026-12-13-gem-viewport.md",
+      "verified": "100,000 shared round gem occurrences on RTX 3060. Serialized orbit and zoom about 15 to 20 FPS. Median selection-to-publication 29583 to 133 ms. 184 targeted tests passed, one ignored.",
+      "uncertainty": "Audit-only raised limits. No independent-mesh capacity or physical scanout claim.",
+      "next_document": "docs/validation/2026-12-13-gem-viewport.md",
+      "next_action": "Measure mixed gem definitions, continuous input and large selections separately."
+    },
     "selection_frame_projection_2026_11_15": {
       "status": "SCOPED_SELECTION_FRAME_PROJECTION_64_128_VERIFIED",
       "scope": "Prepared immutable camera/viewport basis per selection-frame rebuild; every selected vertex, transform/projection arithmetic, finite/clip checks, margin and cache behavior preserved. Exact CAD source unchanged.",

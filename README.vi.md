@@ -48,8 +48,9 @@ Tệp thực thi nằm trong `target/release/`, nhật ký trong `build/logs/` v
 
 OpenMatrix9 chạy độc lập. Rust quản lý tài liệu, lịch sử hoàn tác và giao diện. OCCT xử lý hình khối, còn openNURBS đảm nhiệm việc đọc và ghi tệp 3DM.
 
-| Hạng mục | Tiến độ đến 09/12/2026 |
+| Hạng mục | Tiến độ đến 13/12/2026 |
 | :--- | :--- |
+| [Hiển thị viewport](docs/validation/2026-12-13-grid-ghosted.md) | F7 bật/tắt lưới ở ô hiện hành. Display → Show Grid áp dụng cho cả bốn ô. Ghosted cho thấy cạnh phía sau mặt bán trong suốt. Đã kiểm bằng ảnh GPU ngoài màn hình với hai khối mesh chồng nhau. |
 | [Thiết kế nhẫn](addons/tools/src/tests.rs) | Chọn từ 14 kiểu tiết diện, chỉnh đường dẫn và đổi ni nhẫn mà vẫn giữ phần đầu nhẫn và chấu. |
 | [Bố trí đá](docs/validation/2026-11-29-gems-current-run.md) | Đặt từng viên đá, xếp đá dọc đường cong hoặc trên bề mặt. |
 | [Điêu khắc](docs/validation/2026-12-03-sculpt-panel-latency.md) | Phản chiếu nét cọ theo trục của vật thể và hoàn tác cả nét trong một bước. Khi kéo cọ liên tục, độ trễ hiển thị vẫn vượt mục tiêu 33 ms. |

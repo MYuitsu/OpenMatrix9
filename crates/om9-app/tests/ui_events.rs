@@ -2080,6 +2080,8 @@ fn click_factory_extrude_lines_hover_then_pick_through_finger_matches_cmd() {
     app.controller.workspace.active = ViewId::LookingDown;
     app.controller.select_objects(&ids).unwrap();
     scroll_click_f6(&mut app, &ctx, "ts Extrude Lines");
+    app.focus_command_editor();
+    frame(&mut app, &ctx, vec![]);
     text(&mut app, &ctx, "Direction");
     assert!(
         app.controller
@@ -2087,7 +2089,7 @@ fn click_factory_extrude_lines_hover_then_pick_through_finger_matches_cmd() {
             .unwrap()
             .reply
             .prompt
-            .contains("Start of extrusion direction")
+            .contains("Start of extrusion direction"), "{} / {}",app.controller.prompt(), app.transcript.text()
     );
     for (i, p) in [[-7., 0., -5.], [-3., 0., 3.], [6., 0., 12.]]
         .into_iter()

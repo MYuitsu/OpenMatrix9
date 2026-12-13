@@ -34,7 +34,8 @@ fn batch_capture_preserves_requested_order_and_refuses_atomically_without_losing
     let mut invalid=ids.clone();invalid[2]=om9_core::identity::ObjectId::new();
     assert!(coordinator.capture_brep_sources_into(before.id,&invalid,&mut captures).is_err());
     assert!(captures.is_empty());
-    let pressure=coordinator.reserve_remaining_external_memory_with_held(MemoryClass::Kernel,None,Default::default()).unwrap();
+    coordinator.reclaim_optional_memory(u64::MAX).unwrap();
+    let pressure=coordinator.reserve_remaining_external_memory_with_held(MemoryClass::Kernel,None,app.controller.scene_cache_usage().unwrap()).unwrap();
     assert!(matches!(coordinator.capture_brep_sources_into(before.id,&ids,&mut captures),Err(Error::Budget(_))));
     assert!(captures.is_empty());drop(pressure);
     coordinator.capture_brep_sources_into(before.id,&ids,&mut captures).unwrap();

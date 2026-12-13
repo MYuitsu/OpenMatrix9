@@ -17,7 +17,7 @@ use om9_core::{
     history::{HistoryGraph, Recipe, ReplayEnvironment, Tolerance},
     identity::{HistoryId, ObjectId},
     model::{Document, Entity},
-    producers::{TopologyProvider, recompute_registered},
+    producers::{TopologyProvider, recompute_registered_with_candidates},
     request::{Selection, SourceBinding, Value},
 };
 use om9_kernel::{
@@ -102,7 +102,7 @@ fn placeholder_brep() -> Geometry {
             DEFAULT_DEFLECTION_MM,
             &limits(),
         )
-        .expect("placeholder pipe shell"),
+        .expect("placeholder pipe shell").into_canonical_and_representation().0,
     )
 }
 
@@ -182,7 +182,7 @@ fn the_occt_registry_sweeps_a_real_brep_and_publishes_its_topology() {
     let mut outcomes = Vec::new();
     for id in [chain.rail, chain.profile, chain.sweep] {
         outcomes
-            .push(recompute_registered(&mut chain.document, &mut cache, id, &registry).unwrap());
+            .push(recompute_registered_with_candidates(&mut chain.document, &mut cache, id, &registry, &mut Vec::new()).unwrap());
     }
     assert!(matches!(outcomes[2], RecomputeOutcome::Rebuilt { .. }));
     let Geometry::Brep(brep) = &chain.document.entities[&chain.out_sweep].geometry else {
@@ -215,7 +215,7 @@ fn the_occt_registry_sweeps_a_real_brep_and_publishes_its_topology() {
         )
         .unwrap();
     let finer = om9_kernel::brep::read_brep(brep.source(), 0.02, &limits()).unwrap();
-    let via_remesh = OcctTopology.subshapes(&Geometry::Brep(finer), &limits()).unwrap();
+    let via_remesh = OcctTopology.subshapes(&Geometry::Brep(finer.into_canonical_and_representation().0), &limits()).unwrap();
     assert_eq!(via_occt, via_remesh);
 }
 
@@ -227,7 +227,7 @@ fn an_occt_sweep_reference_resolves_after_a_profile_edit() {
     let mut outcomes = Vec::new();
     for id in [chain.rail, chain.profile, chain.sweep] {
         outcomes
-            .push(recompute_registered(&mut chain.document, &mut cache, id, &registry).unwrap());
+            .push(recompute_registered_with_candidates(&mut chain.document, &mut cache, id, &registry, &mut Vec::new()).unwrap());
     }
     let RecomputeOutcome::Rebuilt { subshapes, .. } = &outcomes[2] else {
         panic!("sweep must rebuild");
@@ -273,9 +273,9 @@ fn an_occt_sweep_reference_resolves_after_a_profile_edit() {
         .unwrap()
         .parameters
         .insert("width_mm".into(), length(2.000001));
-    recompute_registered(&mut chain.document, &mut cache, chain.profile, &registry).unwrap();
+    recompute_registered_with_candidates(&mut chain.document, &mut cache, chain.profile, &registry, &mut Vec::new()).unwrap();
     let outcome =
-        recompute_registered(&mut chain.document, &mut cache, chain.sweep, &registry).unwrap();
+        recompute_registered_with_candidates(&mut chain.document, &mut cache, chain.sweep, &registry, &mut Vec::new()).unwrap();
     let RecomputeOutcome::Rebuilt { subshapes, .. } = &outcome else {
         panic!("the OCCT rebuild must succeed, got {outcome:?}");
     };
@@ -301,7 +301,7 @@ fn a_legacy_display_role_refuses_rebuild_without_replacing_output() {
     let mut cache = RecomputeCache::default();
     let mut outcome = None;
     for id in [chain.rail, chain.profile, chain.sweep] {
-        outcome = Some(recompute_registered(&mut chain.document, &mut cache, id, &registry).unwrap());
+        outcome = Some(recompute_registered_with_candidates(&mut chain.document, &mut cache, id, &registry, &mut Vec::new()).unwrap());
     }
     let Some(RecomputeOutcome::Rebuilt { subshapes, .. }) = outcome else { panic!("initial sweep"); };
     let edge = subshapes[0].subshapes.iter().find(|shape| shape.kind == SubshapeKind::Edge).unwrap();
@@ -309,8 +309,8 @@ fn a_legacy_display_role_refuses_rebuild_without_replacing_output() {
         ReferenceAnchor { kind: SubshapeKind::Edge, fingerprint: edge.signature, tolerance_mm: 100. }).unwrap();
     let previous = chain.document.entities[&chain.out_sweep].geometry.clone();
     chain.document.history.recipes.get_mut(&chain.profile).unwrap().parameters.insert("width_mm".into(), length(3.0));
-    recompute_registered(&mut chain.document, &mut cache, chain.profile, &registry).unwrap();
-    let failed = recompute_registered(&mut chain.document, &mut cache, chain.sweep, &registry).unwrap();
+    recompute_registered_with_candidates(&mut chain.document, &mut cache, chain.profile, &registry, &mut Vec::new()).unwrap();
+    let failed = recompute_registered_with_candidates(&mut chain.document, &mut cache, chain.sweep, &registry, &mut Vec::new()).unwrap();
     assert!(matches!(failed, RecomputeOutcome::Failed { previous_retained: true, .. }));
     assert_eq!(chain.document.entities[&chain.out_sweep].geometry, previous);
 }
@@ -326,10 +326,10 @@ fn history_output_hash_survives_attested_occt_remesh() {
     let (finer, _) = finer.into_parts();
     assert_ne!(original.display().triangles.len(), finer.display().triangles.len());
     let mut document = Document::new("attested remesh hash");
-    let entity = Entity::new("sphere", Geometry::Brep(original), None);
+    let entity = Entity::new("sphere", Geometry::Brep(original.into_canonical_and_representation().0), None);
     let id = entity.id;
     document.entities.insert(id, entity);
     let before = om9_core::associative::output_hash(&document, &[id]).unwrap();
-    document.entities.get_mut(&id).unwrap().geometry = Geometry::Brep(finer);
+    document.entities.get_mut(&id).unwrap().geometry = Geometry::Brep(finer.into_canonical_and_representation().0);
     assert_eq!(before, om9_core::associative::output_hash(&document, &[id]).unwrap());
 }

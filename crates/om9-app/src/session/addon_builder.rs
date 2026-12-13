@@ -47,6 +47,13 @@ pub struct AddonBuilder {
     pub values: BTreeMap<String, SettingValue>,
     /// Bumped on every value change; the preview is recomputed when it or the selection moves.
     pub revision: u64,
+    pub(crate) award_step: u8,
+    pub(super) award_source: Option<om9_core::identity::ObjectId>,
+    pub(super) preview_started: bool,
+    pub(crate) raised_update: Option<&'static str>,
+    pub(crate) rail_diameter: Option<f64>,
+    pub(crate) circle_driven: bool,
+    pub(super) profile_preview: Option<(String, String)>,
     preview_key: Option<(u64, u64, u64)>,
     pub preview: BuilderPreview,
     /// The panel of an interactive command: the session previews and Enter goes to it.
@@ -58,6 +65,17 @@ pub struct AddonBuilder {
 
 impl AddonBuilder {
     const CLAY_LENGTHS: [&'static str; 2] = ["sdb_seat_length", "sdb_dome_height"];
+
+    fn note_raised_change(&mut self, key: &str) {
+        if self.code == "BuilderRaised" {
+            if matches!(key, "rb_text" | "rb_font" | "rb_font_other" | "rb_bold" | "rb_italic"
+                | "rb_center_text" | "rb_edge_offset" | "rb_text_profile") {
+                self.raised_update = Some("text");
+            } else if self.raised_update.is_none() {
+                self.raised_update = Some("ring");
+            }
+        }
+    }
 
     fn remember_clay_input(&mut self, key: &str) {
         if self.clay_bezel_scale.is_none()
@@ -122,10 +140,61 @@ impl AddonBuilder {
     pub fn value(&self, key: &str) -> Option<&SettingValue> {
         self.values.get(key)
     }
+    /// Show only meaningful options in both the panel and CMD. Keep the values
+    /// intact when switching modes so the user can switch back.
+    pub(crate) fn visible_option(&self, spec: &SettingSpec) -> bool {
+        if !crate::menu_catalog::BUILDER.contains(&self.code.as_str()) {
+            return true;
+        }
+        let key = spec.key.as_str();
+        let on = |k| matches!(self.value(k), Some(SettingValue::Bool(true)));
+        if !spec.enabled(|k| self.value(k).cloned()) {
+            return false;
+        }
+        match key {
+            "pat_set1_ids" | "pat_set2_ids" | "knot_grid" | "ffk_cross_segs"
+            | "ffk_loop_x_segs" | "ffk_loop_y_segs" | "jr_diameter" | "jr_ratio" => false,
+            "et_ring_size" | "et_size_system" | "sg_ring_size" | "sg_size_system" => self.rail_diameter.is_none(),
+            "nau_radius" | "nau_spiral_curve" => !self.circle_driven,
+            "mla_fixture_x" | "mla_fixture_y" => matches!(self.value("mla_mode"), Some(SettingValue::Str(v)) if v == "fixture_outline"),
+            "mla_angle" | "mla_cross" | "mla_depth" => !matches!(self.value("mla_mode"), Some(SettingValue::Str(v)) if v == "fixture_outline"),
+            "rb_ring_size" | "rb_size_system" | "rb_height" | "rb_shank_profile" => !on("rb_pick_surface"),
+            "rope_size_system" | "rope_ring_size" => on("rope_ring"),
+            "toc_both_sides" => matches!(self.value("toc_extrusion"), Some(SettingValue::Float(x)) if *x > 0.),
+            "aw_base_profile" => matches!(self.value("aw_top_mode"), Some(SettingValue::Str(v)) if v == "profile"),
+            k if k.starts_with("aw_flute") => on("aw_bezel"),
+            "aw_artwork_mode" | "aw_text_height" => true,
+            "aw_text" | "aw_font" | "aw_font_other" | "aw_bold" | "aw_italic"
+            | "aw_mirror_angle" | "aw_start_angle" | "aw_end_angle" => !on("aw_artwork_mode"),
+            k if k.starts_with("aw_text_") => !on("aw_artwork_mode"),
+            _ => true,
+        }
+    }
+
+    pub(crate) fn award_page(key: &str) -> u8 {
+        match key {
+            "aw_outer_rail" | "aw_inner_rail" | "aw_x" | "aw_y" | "aw_z" | "aw_z_offset"
+            | "aw_inner_x" | "aw_inner_y" | "aw_inner_z" | "aw_bevel" | "aw_bevel_height" => 0,
+            "aw_top_mode" | "aw_base_profile" | "aw_bezel" | "aw_flutes" => 1,
+            k if k.starts_with("aw_star_") || k.starts_with("aw_bezel_") || k.starts_with("aw_flute") => 1,
+            _ => 2,
+        }
+    }
+
+    pub(crate) fn on_page(&self, spec: &SettingSpec) -> bool {
+        self.visible_option(spec)
+            && (self.code != "BuilderAwardRingBuilder" || Self::award_page(&spec.key) == self.award_step)
+    }
+
+    pub(crate) fn mirrored_angle(&self, spec: &SettingSpec) -> bool {
+        spec.key == "aw_start_angle" && self.value("aw_mirror_angle") == Some(&SettingValue::Bool(true))
+    }
+
     /// `Size=1.5`, `Layout=Dàn đều` … in declaration order.
     pub fn tokens(&self) -> Vec<(String, String)> {
         self.specs
             .iter()
+            .filter(|spec| self.on_page(spec))
             .map(|s| {
                 let v = self.values.get(&s.key).unwrap_or(&s.default);
                 (
@@ -139,9 +208,12 @@ impl AddonBuilder {
     pub fn tokens_tr(&self, tr: &Tr) -> Vec<(String, String)> {
         self.specs
             .iter()
+            .filter(|spec| self.on_page(spec))
             .map(|s| {
                 let v = self.values.get(&s.key).unwrap_or(&s.default);
-                let opt = if tr.lang() == Lang::Vi {
+                let opt = if self.mirrored_angle(s) {
+                    if tr.lang() == Lang::Vi { "Góc chữ đối xứng" } else { "TextAngleMirrored" }.to_owned()
+                } else if tr.lang() == Lang::Vi {
                     let translated = tr.option(&s.option);
                     if translated != s.option {
                         translated
@@ -162,6 +234,18 @@ impl AddonBuilder {
     /// or a unique prefix of an option name.
     pub fn find(&self, name: &str) -> Option<&SettingSpec> {
         let n = name.trim().to_lowercase();
+        let alias = match (self.code.as_str(), n.as_str()) {
+            ("BuilderEternity", "width" | "ringwidth") => Some("et_width"),
+            ("BuilderAwardRingBuilder", "textanglemirrored") => Some("aw_start_angle"),
+            ("BuilderJump", "wire" | "shapeprofiledepth") => Some("jr_wire"),
+            ("BuilderJump", "width" | "shapeprofilewidth") => Some("jr_width"),
+            ("TextOnCurve", "textheight") => Some("toc_height"),
+            ("TextOnCurve", "textspacing") => Some("toc_spacing"),
+            _ => None,
+        };
+        if let Some(key) = alias {
+            return self.specs.iter().find(|s| s.key == key);
+        }
         if n.is_empty() {
             return None;
         }
@@ -556,12 +640,28 @@ impl Controller {
             specs: info.settings.iter().map(|(s, _)| s.clone()).collect(),
             values: info.settings.into_iter().map(|(s, v)| (s.key, v)).collect(),
             revision: 0,
+            award_step: 0,
+            award_source: None,
+            preview_started: false,
+            raised_update: None,
+            circle_driven: false,
+            rail_diameter: None,
+            profile_preview: None,
             preview_key: None,
             preview: BuilderPreview::default(),
             interactive: false,
             clay_bezel_scale: None,
             clay_length_entered: [false; 2],
         });
+        if code == "BuilderMillArea" && self.selection.is_empty() {
+            self.set_builder_text("mla_mode", "fixture_outline")?;
+        }
+        // Object ids belong to this document and this invocation only.
+        if code == "BuilderPatternBuilder" {
+            for key in ["pat_set1_ids", "pat_set2_ids"] {
+                self.addon_builder.as_mut().unwrap().values.insert(key.into(), SettingValue::Str(String::new()));
+            }
+        }
         self.events.emit(
             crate::command_events::EventKind::Started,
             code,
@@ -604,6 +704,7 @@ impl Controller {
             .map_err(|e| Error::Io(format!("{}: {e}", spec.label)))?;
         b.adjust_ring_size(key, &value)?;
         b.remember_clay_input(key);
+        b.note_raised_change(key);
         b.values.insert(key.to_owned(), value);
         b.revision += 1;
         Ok(())
@@ -626,6 +727,7 @@ impl Controller {
         b.remember_clay_input(key);
         if b.values.get(key) != Some(&value) {
             b.adjust_ring_size(key, &value)?;
+            b.note_raised_change(key);
             b.values.insert(key.to_owned(), value);
             b.revision += 1;
         }
@@ -654,9 +756,62 @@ impl Controller {
         self.set_builder_value(key, next)
     }
 
+    pub(crate) fn update_raised(&mut self, text: bool) -> Result<()> {
+        let b = self.addon_builder.as_mut().ok_or(Error::Missing("builder"))?;
+        if !text && b.raised_update == Some("text") {
+            return Err(Error::Invalid("Update Text"));
+        }
+        b.raised_update = text.then_some("ring");
+        b.revision += 1;
+        self.refresh_builder_preview();
+        Ok(())
+    }
+
+    pub(crate) fn start_ring_preview(&mut self) -> Result<()> {
+        if let Some(b) = self.addon_builder.as_mut() {
+            b.preview_started = true;
+            self.session_step(om9_addon_abi::session::Input::Selection)?;
+        }
+        Ok(())
+    }
+
+    pub(crate) fn set_award_step(&mut self, step: u8) {
+        if let Some(b) = self.addon_builder.as_ref()
+            && b.award_step == 0 && step != 0
+        {
+            let source = self.selected_ordered().into_iter().find(|id| {
+                self.document().entities.get(id).is_some_and(|entity|
+                    matches!(entity.geometry, om9_core::geometry::Geometry::Mesh(_)))
+            });
+            if let Some(b) = self.addon_builder.as_mut() {
+                b.award_source = source;
+            }
+        }
+        if let Some(b) = self.addon_builder.as_mut() {
+            if step == 0 && b.award_source.take().is_some() {
+                b.revision += 1;
+            }
+            b.award_step = step.min(2);
+        }
+    }
+
+    pub(crate) fn preview_profile(&mut self, profile: Option<(String, String)>) {
+        if let Some(b) = self.addon_builder.as_mut()
+            && b.profile_preview != profile
+        {
+            b.profile_preview = profile;
+            b.revision += 1;
+            self.refresh_builder_preview();
+        }
+    }
+
     /// Back to the values the add-on ships with.
     pub fn reset_builder_defaults(&mut self) {
         if let Some(b) = self.addon_builder.as_mut() {
+            b.award_source = None;
+            b.raised_update = None;
+            b.award_step = 0;
+            b.profile_preview = None;
             b.clay_length_entered = [false; 2];
             b.values = b
                 .specs
@@ -681,6 +836,8 @@ impl Controller {
         if let (Some(b), Some(s)) = (self.addon_builder.as_mut(), self.addon_session.as_ref())
             && b.interactive
         {
+            b.rail_diameter = s.reply.state["ring_diameter"].as_f64();
+            b.circle_driven = s.reply.state["circle_driven"].as_bool().unwrap_or(false);
             let explicit_ready = s.reply.state.get("can_accept").and_then(serde_json::Value::as_bool);
             let raw_count = s.reply.preview.len() + s.reply.preview_transforms.len();
             b.preview.count = match explicit_ready {
@@ -783,7 +940,17 @@ impl Controller {
 
     pub(super) fn store_builder_values(&mut self, b: &AddonBuilder) {
         let mut normalized;
-        let values = if let Some(scale) = b.clay_bezel_scale {
+        let values = if b.code == "BuilderMillArea" && matches!(b.value("mla_mode"), Some(SettingValue::Str(v)) if v == "fixture_outline") {
+            normalized = b.values.clone();
+            normalized.remove("mla_mode");
+            &normalized
+        } else if b.code == "BuilderPatternBuilder" {
+            normalized = b.values.clone();
+            for key in ["pat_set1_ids", "pat_set2_ids"] {
+                normalized.insert(key.into(), SettingValue::Str(String::new()));
+            }
+            &normalized
+        } else if let Some(scale) = b.clay_bezel_scale {
             normalized = b.values.clone();
             for key in AddonBuilder::CLAY_LENGTHS {
                 if let Some(SettingValue::Float(v)) = normalized.get_mut(key) { *v /= scale; }

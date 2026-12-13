@@ -81,5 +81,12 @@
     "execution_status": "SPEC_ONLY; NOT READY TO CODE UNTIL M00 AND TASK L4 AUDIT"
   },
   "children_l4": [],
-  "l4_status": "NOT_PLANNED_YET"
+  "l4_status": "NOT_PLANNED_YET",
+  "runtime_implementation": {
+    "oval_pave_2026_12_13": {
+      "status": "PARTIAL",
+      "scope": "Session CPU preview from visible display triangles and object poses. No persistent render scene or external renderer.",
+      "evidence": "docs/validation/2026-12-13-oval-pave-fixes.md"
+    }
+  }
 }

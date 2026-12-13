@@ -195,7 +195,10 @@ impl MatrixApp {
         let query = draft.trim().to_owned();
         // An exact snap word is point input. A fuzzy command match must not replace it.
         let exact_snap = self.has_nested_point_prompt() && Self::one_shot_snap_kind(&query).is_some();
+        // An add-on prompt consumes its own options (e.g. Direction).
+        // Avoid searching and replacing them with unrelated command names.
         let suggestions_visible = focused
+            && self.controller.addon_session().is_none()
             && self.between.is_none() && !(self.surface_constraint.is_some() && self.has_nested_point_prompt()) && self.elevator.is_none()
             && !popup_open
             && !composing

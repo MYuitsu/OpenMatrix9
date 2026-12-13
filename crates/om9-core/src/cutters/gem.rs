@@ -254,12 +254,15 @@ impl GemCutterParams {
         let profile = profile_points(spec)?;
         let girdle = reference.min_radius_mm();
         let at = |z: f64| reference.radius_at(&profile, z, 1.0);
-        let percent = |radius: f64, margin: f64| ((radius / girdle) * 100.0 + margin).max(20.0);
         let mut params = Self::default();
+        // A fixed 4% allowance on a 1.55 mm stone is only 0.031 mm.
+        // Preserve the absolute clearance gate at every default station.
+        let allowance = 100.0 * params.clearance_mm / girdle;
+        let percent = |radius: f64, margin: f64| ((radius / girdle) * 100.0 + margin.max(allowance)).max(20.0);
         params.lower_seat_depth_percent = 25.0;
         let seat_z = -(reference.girdle_half_mm + reference.pavilion_depth_mm * 0.25);
         params.lower_seat_size_percent = percent(at(seat_z), 6.0).min(120.0);
-        params.girdle_scale_percent = 104.0;
+        params.girdle_scale_percent = percent(girdle, 4.0);
         let upper_seat_z = reference.girdle_half_mm + reference.crown_height_mm * 0.08;
         let top_z = reference.girdle_half_mm + reference.crown_height_mm * 0.20;
         params.upper_seat_size_percent = percent(at(upper_seat_z), 4.0).clamp(100.0, 140.0);

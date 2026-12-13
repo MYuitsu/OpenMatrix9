@@ -71,7 +71,7 @@ interactive = true
 builder = true
 aliases = ["RaisedBand", "gvBuilderRaisedBand"]
 summary = "Nhẫn chữ nổi / chìm: chữ hoặc đường cong kín chạy quanh đai nhẫn."
-steps = ["Chọn Ring Rail hoặc cỡ nhẫn (và đường cong kín tuỳ chọn).", "Gõ chữ, chỉnh cao nổi (+) / chìm (-), lề chữ, hiện khung UV.", "Enter."]
+steps = ["Chọn Ring Rail hoặc cỡ nhẫn (và đường cong kín tuỳ chọn).", "Hoặc bật Pick Surface và chọn một mặt NURBS chưa cắt.", "Gõ chữ và chỉnh lề, bấm Update Text rồi Update Ring. Chiều cao âm trên mặt riêng tạo khối cắt.", "Enter."]
 
 [[commands]]
 id = "BuilderAwardRingBuilder"
@@ -82,7 +82,7 @@ builder = true
 mesh_data = true
 aliases = ["AwardRing", "gvAwardRing", "AwardRingBuilder"]
 summary = "Mặt nhẫn kỷ niệm 3 bước: khung trên/trong, mặt vát hoặc starburst + bezel khía, chữ và đá giữa."
-steps = ["Chọn signet (tuỳ chọn).", "Chỉnh bước 1 Khung, bước 2 Mặt & Bezel, bước 3 Chữ & Đá.", "Enter."]
+steps = ["Chọn signet (tuỳ chọn).", "Chỉnh bước 1 Biên dạng và kích thước, bước 2 Tiết diện, tia và viền, bước 3 Chữ và họa tiết.", "Enter."]
 
 [[commands]]
 id = "Builder_Rope"
@@ -92,7 +92,7 @@ interactive = true
 builder = true
 aliases = ["Rope", "gvRopeBuilder", "RopeBuilder"]
 summary = "Dây xoắn: nhiều sợi xoắn theo đường cong (hoặc vòng nhẫn) với kiểu bịt đầu."
-steps = ["Chọn đường cong (hoặc không chọn để tạo vòng nhẫn).", "Chỉnh số sợi, cỡ dây, số vòng xoắn, khoảng cách sợi, kiểu đầu.", "Enter."]
+steps = ["Chọn đường cong, hoặc bật Ring để tạo vòng khi không có đường dẫn.", "Chỉnh số sợi, cỡ dây, số vòng xoắn, khoảng cách sợi, kiểu đầu.", "Enter."]
 
 [[commands]]
 id = "BuilderJump"
@@ -161,8 +161,8 @@ handler = "om9_addon_session"
 interactive = true
 builder = true
 aliases = ["MillArea", "MillLargeFixtureArea"]
-summary = "Dao cắt rãnh V phủ vùng (florentine) trong đường cong kín."
-steps = ["Chọn đường cong kín.", "Chỉnh khoảng cách, góc, đan chéo hoặc kéo tay nắm.", "Enter."]
+summary = "Đường bao đồ gá theo kích thước nhập hoặc dao cắt vùng kín."
+steps = ["Chọn Fixture Outline và nhập kích thước đồ gá, hoặc chọn đường cong kín cho chế độ dao cắt.", "Kiểm tra bản xem trước rồi Enter."]
 
 [[commands]]
 id = "BuilderMillWorkC"
@@ -210,7 +210,7 @@ commands = ["BuilderEternity"]
 [[settings]]
 key = "et_width"
 type = "length"
-option = "Width"
+option = "RingWidth"
 label = "Rộng bản"
 default = 3.0
 min = 1.0
@@ -545,7 +545,7 @@ type = "length"
 option = "CornerWidth"
 label = "Bo góc rộng"
 default = 3.5
-min = 0.01
+min = 0.0001
 max = 12.0
 step = 0.1
 commands = ["ClayooCreationSignetRing"]
@@ -556,7 +556,7 @@ type = "length"
 option = "CornerDepth"
 label = "Bo góc dài"
 default = 3.5
-min = 0.01
+min = 0.0001
 max = 12.0
 step = 0.1
 commands = ["ClayooCreationSignetRing"]
@@ -578,9 +578,9 @@ type = "length"
 option = "TopThickness"
 label = "Dày đỉnh"
 default = 5.0
-min = 0.4
+min = 0.1
 max = 20.0
-step = 0.05
+step = 0.01
 commands = ["ClayooCreationSignetRing"]
 
 [[settings]]
@@ -963,6 +963,14 @@ step = 0.01
 commands = ["TextOnCurve"]
 
 # ---- Raised Band ----
+
+[[settings]]
+key = "rb_pick_surface"
+type = "bool"
+option = "PickSurface"
+label = "Chọn mặt"
+default = false
+commands = ["BuilderRaised"]
 
 [[settings]]
 key = "rb_size_system"
@@ -1595,6 +1603,14 @@ commands = ["BuilderAwardRingBuilder"]
 # ---- Rope ----
 
 [[settings]]
+key = "rope_ring"
+type = "bool"
+option = "Ring"
+label = "Tạo vòng khi thiếu đường dẫn"
+default = false
+commands = ["Builder_Rope"]
+
+[[settings]]
 key = "rope_size_system"
 type = "enum"
 option = "SizeSystem"
@@ -1739,7 +1755,7 @@ commands = ["BuilderJump"]
 [[settings]]
 key = "jr_wire"
 type = "length"
-option = "Wire"
+option = "ShapeProfileDepth"
 label = "Dày dây"
 default = 0.8
 min = 0.1
@@ -1750,7 +1766,7 @@ commands = ["BuilderJump"]
 [[settings]]
 key = "jr_width"
 type = "length"
-option = "Width"
+option = "ShapeProfileWidth"
 label = "Rộng dây"
 default = 0.8
 min = 0.1
@@ -2358,9 +2374,31 @@ key = "mla_mode"
 type = "enum"
 option = "Mode"
 label = "Chế độ"
-choices = ["cutter", "fixture_cam"]
-choice_labels = ["Dao cắt hình học", "Phay vùng Fixture CAM"]
+choices = ["cutter", "fixture_cam", "fixture_outline"]
+choice_labels = ["Dao cắt hình học", "Phay vùng Fixture CAM", "Đường bao đồ gá"]
 default = "cutter"
+commands = ["BuilderMillArea"]
+
+[[settings]]
+key = "mla_fixture_x"
+type = "length"
+option = "FixtureX"
+label = "Rộng đồ gá X"
+default = 40.0
+min = 0.1
+max = 1000.0
+step = 0.1
+commands = ["BuilderMillArea"]
+
+[[settings]]
+key = "mla_fixture_y"
+type = "length"
+option = "FixtureY"
+label = "Dài đồ gá Y"
+default = 30.0
+min = 0.1
+max = 1000.0
+step = 0.1
 commands = ["BuilderMillArea"]
 
 [[settings]]

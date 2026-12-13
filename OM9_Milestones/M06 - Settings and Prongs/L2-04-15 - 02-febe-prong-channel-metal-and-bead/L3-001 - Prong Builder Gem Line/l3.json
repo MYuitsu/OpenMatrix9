@@ -218,5 +218,12 @@
       "A tight row can put the facing prongs of two stones on one point; the builder merges that pair into one shared prong and reports merged_prongs rather than refusing the style.",
       "A selection without gem objects is refused: the builder consumes the shared gem row instead of guessing."
     ]
+  },
+  "runtime_implementation": {
+    "oval_pave_2026_12_13": {
+      "status": "PARTIAL",
+      "scope": "Prong Builder accepts flat Matrix gems and core records. Default paired centres are separated by 1.1 diameters. Explicit spacing remains available.",
+      "evidence": "docs/validation/2026-12-13-oval-pave-fixes.md"
+    }
   }
 }

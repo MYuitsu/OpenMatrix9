@@ -382,7 +382,7 @@ fn large_scene_hover_tracks_latest_pointer_during_sustained_motion() {
     let brep_target = std::env::var_os("OM9_HOVER_BREP_TARGET").is_some();
     let target_geometry = if brep_target {
         #[cfg(feature = "occt-brep")]
-        { Geometry::Brep(om9_kernel::brep::sphere_brep(3., 0.005, &Limits::default()).unwrap()) }
+        { paired::body(om9_kernel::brep::sphere_brep(3., 0.005, &Limits::default()).unwrap()) }
         #[cfg(not(feature = "occt-brep"))]
         panic!("OM9_HOVER_BREP_TARGET requires the occt-brep feature");
     } else { Geometry::Point([0., 0., 0.]) };
@@ -395,7 +395,7 @@ fn large_scene_hover_tracks_latest_pointer_during_sustained_motion() {
         {
             use om9_core::model::Definition;
             let brep = om9_kernel::brep::sphere_brep(3., 0.005, &Limits::default()).unwrap();
-            let definition = Definition::new("shared sphere", vec![Entity::new("sphere", Geometry::Brep(brep), None)]);
+            let definition = Definition::new("shared sphere", vec![Entity::new("sphere", paired::body(brep), None)]);
             let definition_id = definition.id;
             document.definitions.insert(definition_id, definition);
             for index in 0..200 {
@@ -417,7 +417,7 @@ fn large_scene_hover_tracks_latest_pointer_during_sustained_motion() {
     let interval_ms = std::env::var("OM9_HOVER_INTERVAL_MS").ok().and_then(|value| value.parse::<u64>().ok()).unwrap_or(0);
     assert!(interval_ms <= 100, "fixture interval must be at most 100 ms");
     let context = egui::Context::default();
-    let mut app = MatrixApp::new(document).unwrap();
+    let mut app = paired::app(document).unwrap();
     frames(&mut app, &context, 3);
     let screen = screen_of(&app, [0., 0., 0.]);
     let inside = if brep_target { screen } else { screen + Vec2::new(4., 0.) };
@@ -620,3 +620,6 @@ fn a_single_selection_has_no_frame_but_two_do() {
         "two selected objects get the set frame"
     );
 }
+
+#[path = "common/paired.rs"]
+mod paired;
