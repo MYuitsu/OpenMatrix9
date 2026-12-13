@@ -1,4 +1,20 @@
 {
+  "dev_test_disk_2026_12_14": {
+    "status": "verified_om9_addon_abi",
+    "verified": "Dev and Test use debug = 0 and incremental = false. Both rustc invocations used strip=debuginfo with no incremental argument. One library test passed. Removing three Cargo debug trees recovered 8.14 GiB.",
+    "evidence": "build/logs/cargo-20261214-002222-750554-3468.log and build/logs/cargo-20261214-002223-660681-45972.log",
+    "uncertainty": "MSVC can still emit PDBs. Future Dev and Test builds recreate target/debug.",
+    "next_document": "Cargo.toml",
+    "next_action": "Use a one-run debug override only for profiling when needed."
+  },
+  "test_profile_disk_2026_12_13": {
+    "status": "verified_om9_core",
+    "verified": "Workspace test profile uses debug = 0 and incremental = false. om9-core library passed 408 tests with 1 ignored. rustc used strip=debuginfo without incremental. No incremental entries remained.",
+    "evidence": "build/logs/cargo-20261213-235759-915711-33404.log",
+    "uncertainty": "MSVC produced a 14708736-byte PDB. Full workspace disk savings were not measured.",
+    "next_document": "Cargo.toml",
+    "next_action": "Measure target/debug after the next full integration run."
+  },
   "gem_viewport_100k_2026_12_13": {
     "status": "NATIVE_WINDOW_SCOPED_PASS",
     "evidence": "docs/validation/2026-12-13-gem-viewport.md",

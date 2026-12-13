@@ -18,6 +18,15 @@ serde_json = { version = "=1.0.150", features = ["float_roundtrip"] }
 sha2 = "=0.10.9"
 uuid = { version = "=1.23.3", features = ["v4", "serde"] }
 
+# Keep local builds small. For one profiling build, pass --config profile.release.debug=1 with --release.
+[profile.dev]
+debug = 0
+incremental = false
+
+[profile.test]
+debug = 0
+incremental = false
+
 [profile.release]
 opt-level = 3
 lto = "thin"
