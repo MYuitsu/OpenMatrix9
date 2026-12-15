@@ -818,7 +818,7 @@ group = "Clayoo"
 mesh_data = true
 aliases = ["tsSmooth", "ClaySmoothVertices", "SmoothVertices"]
 summary = "Làm mượt lồng như Smooth Vertices của Blender: mỗi lần đưa điểm nửa đường về trung bình các điểm kề; giữ mép hở, crease và điểm ngoài vùng chọn."
-steps = ["Chọn vật SubD (lồng) hoặc các mặt.", "Gõ số lần lặp (Enter = 1)."]
+steps = ["Chọn vật SubD (lồng), hoặc các điểm / cạnh / mặt cần làm mượt.", "Kéo thanh Độ mượt trong Hub (hoặc gõ Strength=, mặc định 0.5) để xem trước.", "Gõ số lần lặp hoặc Enter để áp dụng."]
 
 [[commands]]
 id = "TSClayExtrudeAlongCurve"

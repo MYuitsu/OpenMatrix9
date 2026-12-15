@@ -63,13 +63,72 @@ fn numeric_range(spec: &SettingSpec) -> Option<(f64, f64, f64, Unit)> {
     }
 }
 
-/// The panel slider of a value: logarithmic when the range is wide for its step (a 0.1 mm
-/// step up to 1000 mm, a 0.01 mm step up to 40 mm), so small values stay as easy to set as
-/// large ones; plain otherwise, moving by the step.
-fn range_slider(v: &mut f64, lo: f64, hi: f64, step: f64) -> egui::Slider<'_> {
+/// Pixels of drag for one step of a value: whole numbers (segments, counts) move slower so
+/// one count is easy to hit; Shift is five times finer, Ctrl five times coarser.
+fn pixels_per_step(step: f64, modifiers: egui::Modifiers) -> f32 {
+    let base = if step >= 1.0 { 8.0 } else { 3.0 };
+    if modifiers.shift {
+        base * 5.0
+    } else if modifiers.ctrl || modifiers.command {
+        base / 5.0
+    } else {
+        base
+    }
+}
+
+/// Where the knob sits for `v` (0..=1): logarithmic when the range is wide for its step (a
+/// 0.1 mm step up to 1000 mm), so small values do not all sit at the left end.
+fn knob_fraction(v: f64, lo: f64, hi: f64, step: f64) -> f32 {
+    if hi <= lo {
+        return 0.0;
+    }
     let wide = lo >= 0.0 && (hi - lo) / step > 600.0 && hi / lo.max(step) >= 50.0;
-    let s = egui::Slider::new(v, lo..=hi).show_value(false);
-    if wide { s.logarithmic(true).smallest_positive(lo.max(step)) } else { s.step_by(step) }
+    let t = if wide {
+        let floor = lo.max(step);
+        (v.max(floor) / floor).ln() / (hi / floor).ln()
+    } else {
+        (v - lo) / (hi - lo)
+    };
+    t.clamp(0.0, 1.0) as f32
+}
+
+/// The panel slider of a value, dragged like a Blender field: the value moves by its step for
+/// every few pixels the pointer travels (Shift finer, Ctrl coarser) and never jumps to where
+/// the pointer is, however short the slider; a click without a drag changes nothing. The knob
+/// only shows where the value sits in its range.
+pub(super) fn range_slider(ui: &mut egui::Ui, v: &mut f64, lo: f64, hi: f64, step: f64) -> egui::Response {
+    let size = egui::vec2(ui.spacing().slider_width, ui.spacing().interact_size.y);
+    let (rect, mut response) = ui.allocate_exact_size(size, egui::Sense::drag());
+    let carry_id = response.id.with("drag-carry");
+    if response.drag_started() {
+        ui.data_mut(|d| d.insert_temp(carry_id, 0.0f32));
+    }
+    if response.dragged() {
+        let modifiers = ui.input(|i| i.modifiers);
+        let per = pixels_per_step(step, modifiers);
+        let carry = ui.data(|d| d.get_temp::<f32>(carry_id).unwrap_or(0.0)) + response.drag_delta().x;
+        let steps = (carry / per).trunc();
+        ui.data_mut(|d| d.insert_temp(carry_id, carry - steps * per));
+        if steps != 0.0 {
+            let next = (*v + steps as f64 * step).clamp(lo, hi);
+            if next != *v {
+                *v = next;
+                response.mark_changed();
+            }
+        }
+    }
+    if response.hovered() || response.dragged() {
+        ui.ctx().set_cursor_icon(egui::CursorIcon::ResizeHorizontal);
+    }
+    if ui.is_rect_visible(rect) {
+        let visuals = ui.style().interact(&response);
+        let rail = egui::Rect::from_center_size(rect.center(), egui::vec2(rect.width() - 8.0, 4.0));
+        ui.painter().rect_filled(rail, 2.0, ui.visuals().widgets.inactive.bg_fill);
+        let x = egui::lerp(rail.left()..=rail.right(), knob_fraction(*v, lo, hi, step));
+        let radius = (rect.height() * 0.3).max(4.0);
+        ui.painter().circle(egui::pos2(x, rect.center().y), radius, visuals.bg_fill, visuals.fg_stroke);
+    }
+    response.on_hover_text("Kéo trái/phải để đổi giá trị từng bước · giữ Shift: chậm hơn · giữ Ctrl: nhanh hơn")
 }
 
 /// `v` on the value's step (from `lo`).
@@ -627,7 +686,7 @@ impl MatrixApp {
                     ui.add_space(2.);
                     ui.label(RichText::new(format!("{}  {}", spec.label, display_value(spec, &number_value(spec, v)))).small().strong());
                     ui.spacing_mut().slider_width = (ui.available_width() - 8.).max(60.);
-                    let r = ui.add(range_slider(&mut v, lo, hi, step));
+                    let r = range_slider(ui, &mut v, lo, hi, step);
                     if r.changed() { changes.push((spec.key.clone(), number_value(spec, on_step(v, lo, step)))); }
                 }
             });
@@ -681,10 +740,7 @@ impl MatrixApp {
                     if let Some((lo, hi, step, _)) = numeric_range(spec) {
                         let mut v = as_f64(&value);
                         ui.spacing_mut().slider_width = slider_w;
-                        if ui
-                            .add(range_slider(&mut v, lo, hi, step))
-                            .changed()
-                        {
+                        if range_slider(ui, &mut v, lo, hi, step).changed() {
                             changes.push((spec.key.clone(), number_value(spec, on_step(v, lo, step))));
                         }
                     } else {

@@ -617,33 +617,85 @@ pub fn make_uniform(e: &Event) -> Reply {
 /// Repeat = how many passes, each moving a point half way to its neighbours' average.
 pub fn smooth(e: &Event) -> Reply {
     let label = "Smooth";
-    let flow = Flow::new(label).number("Repeat", 1.0);
+    // Strength: how far one pass goes, in passes of Blender's factor 0.5 (0.05 = a touch,
+    // 1 = one full pass, 10 = very soft). The Hub's Smooth slider drives it live.
+    let flow = Flow::new(label).num("Strength", SMOOTH_STRENGTH).number("Repeat", 1.0);
     let Some((s, p)) = target(e) else {
         return need_target(e, label);
     };
     let sh = sharpness(&s.id, &p);
     let faces = selected_faces(&s.id, &p);
-    let fixed: BTreeSet<u32> = if faces.is_empty() {
+    let free = smooth_free_verts(&s.id, &p, &faces);
+    let fixed: BTreeSet<u32> = if free.is_empty() {
         BTreeSet::new()
     } else {
-        let free = p.face_verts(&faces);
         (0..p.verts.len() as u32).filter(|v| !free.contains(v)).collect()
     };
-    let make = |n: f64| ts::smooth(&p, &sh, &fixed, 0.5, n.round().clamp(1.0, 200.0) as usize);
+    let amount = |c: &Collected| -> f64 {
+        let k = c.num(&flow, "Strength");
+        let k = if k.is_finite() && k > 0.0 { k } else { SMOOTH_STRENGTH };
+        (k * c.n(0).unwrap_or(1.0).max(0.0)).clamp(0.0, 200.0)
+    };
+    let make = |a: f64| smooth_amount(&p, &sh, &fixed, a);
     flow.step(
         e,
         &|c, _| Show {
-            geo: wire(&make(c.n(0).unwrap_or(1.0))),
+            geo: wire(&make(amount(c))),
             ..Default::default()
         },
         &|c| {
             let n = c.n(0).unwrap_or(1.0);
-            if !(n >= 1.0) {
-                return Err(format!("{label}: type at least 1 pass"));
+            if !(n > 0.0) {
+                return Err(format!("{label}: type a repeat count above 0"));
             }
-            Ok(commit(&s.id, &p, &make(n), Carry::Index(vec![]), Some(faces.clone()), label, format!("{} passes", fmt(n.round()))))
+            let a = amount(c);
+            let r = commit(&s.id, &p, &make(a), Carry::Index(vec![]), Some(faces.clone()), label, format!("strength {}", fmt((a * 100.0).round() / 100.0)));
+            // Smooth moves points only: the picked points / edges / faces stay picked, so the
+            // next Smooth works on the same part.
+            if host_cages() {
+                let picks = host_picks(&s.id);
+                if !picks.is_empty() {
+                    show_picks(&s.id, &picks);
+                }
+            }
+            Ok(r)
         },
     )
+}
+
+/// The Hub's Smooth strength before the slider is moved: a gentle half pass, so one click
+/// evens a cage out without melting its shape.
+pub const SMOOTH_STRENGTH: f64 = 0.5;
+
+/// The points Smooth may move: the selected points, the ends of the selected edges and the
+/// points of the selected faces; none selected = the whole cage (empty set).
+fn smooth_free_verts(id: &str, p: &Poly, faces: &BTreeSet<usize>) -> BTreeSet<u32> {
+    let mut free = p.face_verts(faces);
+    if host_cages() {
+        let picks = host_picks(id);
+        let n = p.verts.len() as u32;
+        free.extend(picks.verts.iter().copied().filter(|&v| v < n));
+        for &(a, b) in &picks.edges {
+            if a < n && b < n {
+                free.insert(a);
+                free.insert(b);
+            }
+        }
+    }
+    free
+}
+
+/// Smooth by a continuous amount: whole passes of factor 0.5, then one partial pass for the
+/// rest, so the slider moves the shape smoothly instead of in jumps.
+pub fn smooth_amount(p: &Poly, sh: &Sharpness, fixed: &BTreeSet<u32>, amount: f64) -> Poly {
+    let whole = amount.floor().max(0.0) as usize;
+    let rest = amount - whole as f64;
+    let q = ts::smooth(p, sh, fixed, 0.5, whole);
+    if rest > 1e-6 {
+        ts::smooth(&q, sh, fixed, 0.5 * rest, 1)
+    } else {
+        q
+    }
 }
 
 // ---- Extrude Along Curve ---------------------------------------------------------------------

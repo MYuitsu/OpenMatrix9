@@ -33,6 +33,23 @@ pub struct ClayToolbar {
     pub(super) want: Option<(Mode, PickKind)>,
     /// The floating position chosen by dragging, if any.
     floating_at: Option<Pos2>,
+    /// The Smooth slider's last strength (None: the add-on's gentle default).
+    smooth_strength: Option<f64>,
+    /// The running TSClaySmooth has been given the slider's strength (however it was started:
+    /// the Hub button or typed).
+    smooth_synced: bool,
+}
+
+/// TSClaySmooth, run from the Hub with its strength slider.
+const SMOOTH_CODE: &str = "TSClaySmooth";
+/// The slider's start: a gentle half pass (the add-on's own default).
+const SMOOTH_DEFAULT: f64 = 0.5;
+const SMOOTH_MIN: f64 = 0.05;
+const SMOOTH_MAX: f64 = 10.0;
+
+fn strength_text(v: f64) -> String {
+    let s = format!("{v:.2}");
+    s.trim_end_matches('0').trim_end_matches('.').to_owned()
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -329,7 +346,10 @@ fn paint(painter: &egui::Painter, rect: Rect, icon: Icon, on: bool) {
 }
 
 fn icon_button(ui: &mut egui::Ui, icon: Icon, selected: bool, on: bool, tip: &str) -> egui::Response {
-    let sense = if icon == Icon::Grip { Sense::click_and_drag() } else { Sense::click() };
+    // Not focusable: a clicked Hub button must not keep the keyboard, or the next Enter (meant
+    // for a typed command) re-clicks whichever button now sits at that place in the bar, e.g.
+    // the cage/smooth toggle once Hub off has shrunk the bar, and the typed command is lost.
+    let sense = if icon == Icon::Grip { Sense::CLICK | Sense::DRAG } else { Sense::CLICK };
     let (rect, response) = ui.allocate_exact_size(Vec2::splat(SIZE), sense);
     if ui.is_rect_visible(rect) {
         let painter = ui.painter();
@@ -359,6 +379,11 @@ struct Clicks {
     multiple: bool,
     select: Option<Operation>,
     points_on_surface: bool,
+    /// The Hub's Smooth button: open the strength slider (or apply when it is open).
+    smooth_points: bool,
+    smooth_set: Option<f64>,
+    smooth_apply: bool,
+    smooth_cancel: bool,
     command: Option<&'static str>,
     dock: bool,
     close: bool,
@@ -475,6 +500,19 @@ impl MatrixApp {
         let points_on_surface = self.clay_toolbar.points_on_surface;
         let parts = self.controller.cage_component_mode().is_some();
         let hotkeys = self.clay_hotkeys;
+        let smoothing = self.controller.addon_session().is_some_and(|s| s.code == SMOOTH_CODE);
+        // A Strength= typed at the command line moves the slider too.
+        if smoothing && self.clay_toolbar.smooth_synced {
+            let live = self.controller.addon_session()
+                .and_then(|s| s.reply.options.iter().find(|o| o.name == "Strength"))
+                .and_then(|o| o.value.as_deref())
+                .and_then(|v| v.trim().parse::<f64>().ok())
+                .filter(|v| v.is_finite() && *v > 0.0);
+            if let Some(v) = live {
+                self.clay_toolbar.smooth_strength = Some(v.clamp(SMOOTH_MIN, SMOOTH_MAX));
+            }
+        }
+        let strength = self.clay_toolbar.smooth_strength.unwrap_or(SMOOTH_DEFAULT);
         let hub_on = self.clay_toolbar.hub_on;
         let dock = self.clay_toolbar.dock;
         let vertical = matches!(dock, ClayDock::Left | ClayDock::Right);
@@ -532,9 +570,8 @@ impl MatrixApp {
                 if icon_button(ui, Icon::SmoothBox, false, false, "Bản mịn / lồng (Tab)").clicked() {
                     clicks.smooth = true;
                 }
-                if icon_button(ui, Icon::SmoothPoints, false, false, "Smooth (Blender): làm mượt lồng, mỗi lần bấm 1 lượt (mặt đang chọn hoặc cả vật)").clicked() {
-                    clicks.command = Some("TSClaySmooth");
-                    clicks.run_now = true;
+                if icon_button(ui, Icon::SmoothPoints, smoothing, smoothing, "Smooth (Blender): mở thanh trượt độ mượt cho điểm / cạnh / mặt đang chọn (không chọn = cả vật); kéo để xem trước, Enter hoặc Áp dụng để làm").clicked() {
+                    clicks.smooth_points = true;
                 }
                 if icon_button(ui, Icon::PointsOnSurface, points_on_surface, points_on_surface, "Points on Surface: hiện và chọn điểm lồng ngay trên bề mặt mịn").clicked() {
                     clicks.points_on_surface = true;
@@ -638,6 +675,78 @@ impl MatrixApp {
             });
         });
         let size = shown.response.rect.size();
+        // The Smooth slider: open while TSClaySmooth runs from the Hub. Dragging previews the
+        // result live; Enter / Áp dụng applies it, Esc / Huỷ leaves the cage as it was.
+        if smoothing && hub_on {
+            let bar = shown.response.rect;
+            let panel = egui::Area::new(egui::Id::new("tsclay-smooth-slider")).order(egui::Order::Foreground).movable(false);
+            let panel = if dock == ClayDock::Bottom {
+                panel.pivot(egui::Align2::LEFT_BOTTOM).current_pos(bar.left_top() + Vec2::new(0.0, -4.0))
+            } else if dock == ClayDock::Right {
+                panel.pivot(egui::Align2::RIGHT_TOP).current_pos(bar.left_top() + Vec2::new(-4.0, 0.0))
+            } else if dock == ClayDock::Left {
+                panel.current_pos(bar.right_top() + Vec2::new(4.0, 0.0))
+            } else {
+                panel.current_pos(bar.left_bottom() + Vec2::new(0.0, 4.0))
+            };
+            panel.show(ctx, |ui| {
+                frame.show(ui, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.label("Độ mượt");
+                        let mut v = strength;
+                        let r = super::builder_panel::range_slider(ui, &mut v, SMOOTH_MIN, SMOOTH_MAX, SMOOTH_MIN);
+                        if r.changed() {
+                            clicks.smooth_set = Some(v);
+                        }
+                        ui.monospace(format!("{:>5}", strength_text(v)));
+                        if ui.add(egui::Button::new("Áp dụng").sense(Sense::CLICK)).on_hover_text("Làm mượt với độ này (Enter)").clicked() {
+                            clicks.smooth_apply = true;
+                        }
+                        if ui.add(egui::Button::new("Huỷ").sense(Sense::CLICK)).on_hover_text("Bỏ, giữ lồng như cũ (Esc)").clicked() {
+                            clicks.smooth_cancel = true;
+                        }
+                    });
+                });
+            });
+        }
+        if clicks.smooth_points {
+            if smoothing {
+                clicks.smooth_apply = true;
+            } else if !running {
+                let result = self.controller.submit(SMOOTH_CODE);
+                self.feedback(result);
+            }
+            self.focus_cmd = true;
+        }
+        // However Smooth was started (this button or typed), it starts at the slider's
+        // strength, so the slider and the preview always agree.
+        let smoothing_now = self.controller.addon_session().is_some_and(|s| s.code == SMOOTH_CODE);
+        if !smoothing_now {
+            self.clay_toolbar.smooth_synced = false;
+        } else if !self.clay_toolbar.smooth_synced && hub_on {
+            self.clay_toolbar.smooth_synced = true;
+            if clicks.smooth_set.is_none() {
+                let result = self.controller.submit(&format!("Strength={}", strength_text(strength)));
+                self.feedback(result);
+            }
+        }
+        if let Some(v) = clicks.smooth_set {
+            let v = v.clamp(SMOOTH_MIN, SMOOTH_MAX);
+            self.clay_toolbar.smooth_strength = Some(v);
+            if smoothing {
+                let result = self.controller.submit(&format!("Strength={}", strength_text(v)));
+                self.feedback(result);
+            }
+        }
+        if clicks.smooth_apply && smoothing {
+            let result = self.controller.submit("");
+            self.feedback(result);
+            self.focus_cmd = true;
+        }
+        if clicks.smooth_cancel && smoothing {
+            self.controller.cancel();
+            self.focus_cmd = true;
+        }
         if let Some(pointer) = clicks.grip_drag {
             // The grip sits at the strip's start: keep it under the pointer.
             self.clay_toolbar.dock = ClayDock::Floating;
@@ -675,6 +784,8 @@ impl MatrixApp {
                 // Off: cages go back to ordinary objects; the modes are kept for next time.
                 self.clay_hub_off();
             }
+            // Typing goes straight back to the command line, as after any Matrix button.
+            self.focus_cmd = true;
         }
         if clicks.hotkeys {
             self.clay_hotkeys = !hotkeys;

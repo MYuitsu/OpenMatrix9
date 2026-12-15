@@ -633,6 +633,17 @@ fn merge_flatten_uniform_extrude_along_weight_smooth_toggle() {
     let (_, q) = back("sm", &r);
     assert!(q.verts[12][2] < 0.5, "smoothed bump {:?}", q.verts[12]);
     assert_eq!(q.verts[0], bump.verts[0], "open border stays");
+    // The Hub's slider: a small strength barely moves the bump, a big one flattens it, and the
+    // result grows steadily with the strength (no jumps between whole passes).
+    let height = |k: &str| {
+        let r = run(SMOOTH, vec![obj("sm", &bump)], json!({}), vec![opt("Strength", k), Input::Enter]);
+        back("sm", &r).1.verts[12][2]
+    };
+    let (soft, half, one, strong) = (height("0.1"), height("0.5"), height("1"), height("6"));
+    assert!(soft > 0.9 && soft < 1.0, "a touch {soft}");
+    assert!(soft > half && half > one && one > strong, "{soft} {half} {one} {strong}");
+    assert!((one - 0.5).abs() < 1e-9, "one pass halves the bump ({one})");
+    assert!(strong < 0.2, "strong {strong}");
 
     // Make Uniform pulls a displaced inner point back between its neighbours.
     let (_, mut uneven) = plate("mu");
