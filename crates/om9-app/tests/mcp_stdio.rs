@@ -97,7 +97,7 @@ fn executable_reopens_mixed_wire_sources_and_saves_one_undo_transaction() {
     use om9_kernel::creation::{self, Primitive};
     let limits = Limits::default();
     let box_entity = Entity::new("box", Geometry::Brep(creation::primitive(
-        Primitive::Box { x_mm:4., y_mm:5., z_mm:6. },0.1,&limits).unwrap()), None);
+        Primitive::Box { x_mm:4., y_mm:5., z_mm:6. },0.1,&limits).unwrap().into_canonical_and_representation().0), None);
     let mut mesh = Entity::new("mesh", Geometry::Mesh(Mesh { vertices: vec![[0.,0.,0.],[2.,0.,0.],[0.,2.,0.]],
         faces: vec![vec![0,1,2]], normals: vec![], colors: vec![], corner_uvs: vec![] }), None);
     mesh.placement = Transform::translation([20.,0.,0.]);
@@ -169,7 +169,7 @@ fn executable_reopens_native_fit_selection_and_undoes() {
     let limits = Limits::default();
     let source = om9_kernel::brep::box_brep([4., 5., 6.], 0.1, &limits).unwrap();
     let native = om9_kernel::brep::to_3dm(&source, 0.001, &limits).unwrap();
-    let mut shape = Entity::new("native box", Geometry::NativeBrep(native), None);
+    let mut shape = Entity::new("native box", Geometry::NativeBrep(native.into_source_and_display().0), None);
     shape.placement = Transform::translation([10., -3., 7.]);
     let mut document = Document::with_template_tolerance("native fit executable");
     document.entities.insert(shape.id, shape);
@@ -232,7 +232,7 @@ fn executable_reopens_certified_box_intersection_and_undoes() {
     let block = transform_ops::transform_brep(&block, &placement, 0.01, &limits).unwrap();
     let mut doc = Document::new("certified intersection");
     for (name, body) in [("sphere", sphere), ("box", block)] {
-        let entity = Entity::new(name, Geometry::Brep(body), None);
+        let entity = Entity::new(name, Geometry::Brep(body.into_canonical_and_representation().0), None);
         doc.entities.insert(entity.id, entity);
     }
     let base = std::env::temp_dir().join(format!("om9-mcp-intersection-{}", uuid::Uuid::new_v4()));
@@ -585,4 +585,189 @@ fn a_client_can_build_read_undo_save_and_reopen_without_a_screenshot() {
     assert_eq!(by_id[&13]["error"]["code"], -32601);
 
     let _ = std::fs::remove_dir_all(&directory);
+}
+
+#[test]
+#[cfg(feature = "occt-brep")]
+fn mcp_select_subobjects_and_dupedge_on_brep_box() {
+    let mut server = om9_app::mcp::Server::new();
+    let mut call = |name: &str, args: Value| {
+        server
+            .handle(&json!({
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "tools/call",
+                "params": {"name": name, "arguments": args}
+            }))
+            .unwrap()
+    };
+    ok(&call("om9_new", json!({"name": "subobj"})));
+    let created = ok(&call("om9_command", json!({"text": "Box 4 5 6"})));
+    let box_obj = &created["state"]["objects"][0];
+    let box_id = box_obj["id"].as_str().unwrap().to_owned();
+    assert_eq!(box_obj["geometry"]["kind"], "Brep");
+    assert_eq!(box_obj["geometry"]["faces"], 6);
+    assert_eq!(box_obj["geometry"]["edges"], 12);
+    assert_eq!(box_obj["geometry"]["edge_ids"].as_array().unwrap().len(), 12);
+
+    let selected = ok(&call(
+        "om9_select",
+        json!({"subobjects": [{"id": box_id, "kind": "brep_edge", "index": 0}]}),
+    ));
+    assert_eq!(selected["subselection"].as_array().unwrap().len(), 1);
+    assert_eq!(selected["subselection"][0]["kind"], "brep_edge");
+    assert_eq!(
+        selected["subselection"][0]["sub_id"],
+        box_obj["geometry"]["edge_ids"][0]
+    );
+
+    let dup = ok(&call("om9_command", json!({"text": "DupEdge"})));
+    assert_eq!(dup["result"]["ok"], true, "{dup}");
+    assert_eq!(dup["state"]["document"]["objects"], 2);
+    assert!(
+        dup["state"]["objects"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|obj| obj["kind"] == "Curve")
+    );
+
+    let cleared = ok(&call("om9_select", json!({"clear": true})));
+    assert!(cleared["selection"].as_array().unwrap().is_empty());
+    assert!(cleared["subselection"].as_array().unwrap().is_empty());
+}
+
+#[test]
+fn mcp_state_exposes_extensions_gem_head_options_point_and_saves_brep_gems() {
+    let project = std::env::temp_dir().join(format!(
+        "om9-mcp-gem-head-halo-{}.om9",
+        uuid::Uuid::new_v4()
+    ));
+    let mut server = om9_app::mcp::Server::new();
+    let mut call = |name: &str, args: Value| {
+        server
+            .handle(&json!({
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "tools/call",
+                "params": {"name": name, "arguments": args}
+            }))
+            .unwrap()
+    };
+    ok(&call("om9_new", json!({"name": "jewelry mcp"})));
+
+    let loader = ok(&call("om9_command", json!({"text": "gvLoader"})));
+    let loader_opts = loader["state"]["command"]["options"].as_array().unwrap();
+    assert!(loader_opts.iter().any(|opt| opt == "Shape="), "{loader_opts:?}");
+    assert!(loader_opts.iter().any(|opt| opt == "Size="), "{loader_opts:?}");
+
+    ok(&call("om9_command", json!({"text": "Shape=Round"})));
+    ok(&call("om9_command", json!({"text": "Size=6.5"})));
+    let pt = ok(&call("om9_point", json!({"point": [0.0, 0.0, 12.2]})));
+    assert_eq!(pt["result"]["ok"], true, "{pt}");
+    let committed_gem = ok(&call("om9_command", json!({"text": ""})));
+    assert_eq!(committed_gem["result"]["ok"], true, "{committed_gem}");
+
+    let state = ok(&call("om9_state", json!({"limit": 100})));
+    let gem = &state["objects"][0];
+    let gem_id = gem["id"].as_str().unwrap().to_owned();
+    assert!(gem["extensions"]["om9.gem"]["payload"].is_object(), "{gem}");
+
+    ok(&call("om9_select", json!({"ids": [gem_id]})));
+    let head = ok(&call("om9_command", json!({"text": "gvHeadBuilder"})));
+    let head_opts = head["state"]["command"]["options"].as_array().unwrap();
+    assert!(head_opts.iter().any(|opt| opt == "Prongs="), "{head_opts:?}");
+    let head_done = ok(&call("om9_command", json!({"text": ""})));
+    assert_eq!(head_done["result"]["ok"], true, "{head_done}");
+
+    let after_head = ok(&call("om9_state", json!({"limit": 100})));
+    assert!(
+        after_head["objects"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|obj| obj["extensions"]["om9.settings.head"]["payload"].is_object())
+    );
+
+    ok(&call("om9_select", json!({"ids": [gem_id]})));
+    let halo = ok(&call("om9_command", json!({"text": "gvHaloBuilder"})));
+    let halo_opts = halo["state"]["command"]["options"].as_array().unwrap();
+    assert!(halo_opts.iter().any(|opt| opt == "Count="), "{halo_opts:?}");
+    ok(&call("om9_command", json!({"text": "Count=4"})));
+    let halo_done = ok(&call("om9_command", json!({"text": ""})));
+    assert_eq!(halo_done["result"]["ok"], true, "{halo_done}");
+
+    let after_halo = ok(&call("om9_state", json!({"limit": 500})));
+    let halo_gem_ids: Vec<String> = after_halo["objects"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|obj| {
+            obj["id"] != gem_id && obj["extensions"]["om9.gem"]["payload"].is_object()
+        })
+        .map(|obj| obj["id"].as_str().unwrap().to_owned())
+        .collect();
+    assert!(!halo_gem_ids.is_empty());
+
+    ok(&call("om9_select", json!({"ids": halo_gem_ids})));
+    let prong = ok(&call("om9_command", json!({"text": "gvProngAdder"})));
+    assert_eq!(prong["result"]["ok"], true, "{prong}");
+    let prong_done = ok(&call("om9_command", json!({"text": ""})));
+    assert_eq!(prong_done["result"]["ok"], true, "{prong_done}");
+
+    ok(&call("om9_select", json!({"ids": [gem_id]})));
+    let cutter = ok(&call("om9_command", json!({"text": "gvAzureCutter"})));
+    assert_eq!(cutter["result"]["ok"], true, "{cutter}");
+    let cut_done = ok(&call("om9_command", json!({"text": ""})));
+    assert_eq!(cut_done["result"]["ok"], true, "{cut_done}");
+
+    let after_cutter = ok(&call("om9_state", json!({"limit": 500})));
+    assert!(
+        after_cutter["objects"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|obj| obj["extensions"]["om9.settings.prong"]["payload"].is_object())
+    );
+    assert!(
+        after_cutter["objects"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|obj| obj["extensions"]["om9.cutter"]["payload"].is_object())
+    );
+
+    let saved = ok(&call("om9_save", json!({"path": project})));
+    assert!(saved["bytes"].as_u64().unwrap_or(0) > 0);
+    let reopened = ok(&call("om9_open", json!({"path": project})));
+    assert_eq!(
+        reopened["objects_total"],
+        after_cutter["objects_total"]
+    );
+    let _ = std::fs::remove_file(project);
+}
+
+#[test]
+fn mcp_new_accepts_load_addons_and_isolated_addons_dir() {
+    let dir = std::env::temp_dir().join(format!("om9-mcp-addons-{}", uuid::Uuid::new_v4()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut server = om9_app::mcp::Server::new();
+    let reply = server
+        .handle(&json!({
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+                "name": "om9_new",
+                "arguments": {
+                    "name": "addons test",
+                    "load_addons": true,
+                    "addons_dir": dir
+                }
+            }
+        }))
+        .unwrap();
+    let state = ok(&reply);
+    assert_eq!(state["document"]["name"], "addons test");
+    let _ = std::fs::remove_dir_all(&dir);
 }

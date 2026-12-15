@@ -36,7 +36,7 @@ jobs:
       - name: Run the kernel test against OCCT
         shell: pwsh
         env:
-          CARGO_TARGET_DIR: ${{ runner.temp }}/om9-target
+          CARGO_TARGET_DIR: ${{ github.workspace }}/target
           TEST_TARGET: ${{ inputs.test || 'trimmed_face' }}
         run: |
           if ($env:TEST_TARGET -notmatch '^[A-Za-z0-9_]+$') { throw 'Invalid test target' }

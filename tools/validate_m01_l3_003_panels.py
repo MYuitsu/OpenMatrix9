@@ -472,8 +472,6 @@ def main() -> int:
     if args.self_test:
         return self_test()
 
-    # The workspace builds with CARGO_TARGET_DIR outside the checkout (AGENTS.md,
-    # 2026-10-17): honour it, then fall back to the in-tree target.
     if args.binary:
         binary = Path(args.binary)
     else:

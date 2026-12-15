@@ -1,5 +1,6 @@
 """Authored Setting icons; shared SubD Bezel retains its approved vector and palette."""
 import argparse
+from menu_layout import menu_commands
 import configparser
 import hashlib
 import html
@@ -137,15 +138,8 @@ def write_asset(output_root, key, tooltip=None):
 
 
 def settings_keys(resources):
-    menu = configparser.ConfigParser(interpolation=None)
-    menu.optionxform = str
-    menu.read(Path(resources) / 'menu/MainMenu.ini', encoding='utf-8')
-    groups = [s for s in menu.values() if s.get('Name') == 'Settings']
-    if len(groups) != 1:
-        raise ValueError('Expected one Settings group')
-    group = groups[0]
-    keys = [v for k,v in group.items() if re.fullmatch(r'Icon\d+', k)]
-    if len(keys) != int(group['IconCount']) or set(keys) != set(SETTINGS_ICONS):
+    keys = menu_commands(resources, 'Settings')
+    if len(keys) != len(set(keys)) or set(keys) != set(SETTINGS_ICONS):
         raise ValueError('Settings menu and authored catalog disagree')
     return keys
 

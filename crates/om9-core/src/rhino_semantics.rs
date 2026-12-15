@@ -602,6 +602,21 @@ impl TrimmedSurface {
         Ok(())
     }
 
+    /// A UV hit belongs to the trimmed face only inside its outer boundary and outside holes.
+    /// Both outer and inner edges are part of the face.
+    pub fn contains_uv(&self, uv:[f64;2]) -> bool {
+        if !uv.iter().all(|x|x.is_finite()){return false;}
+        let on_edge=|points:&[[f64;2]]| points.iter().zip(points.iter().cycle().skip(1)).any(|(a,b)|{
+            let dx=b[0]-a[0]; let dy=b[1]-a[1];
+            let t=((uv[0]-a[0])*dx+(uv[1]-a[1])*dy)/(dx*dx+dy*dy);
+            let t=t.clamp(0.,1.);
+            let eps=64.*f64::EPSILON*(1.+a[0].abs()+a[1].abs()+dx.abs()+dy.abs());
+            (uv[0]-a[0]-t*dx).hypot(uv[1]-a[1]-t*dy)<=eps
+        });
+        (point_in_polygon(uv,&self.outer) || on_edge(&self.outer))
+            && !self.inners.iter().any(|ring|point_in_polygon(uv,ring) && !on_edge(ring))
+    }
+
     pub fn is_trimmed(&self) -> bool {
         true
     }

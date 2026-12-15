@@ -1,6 +1,13 @@
 {
   "level": "L3",
   "id": "OM9-L3-09-09-003",
+  "runtime_implementation": {
+    "status": "partial_mesh_builder",
+    "parameters": ["Seat Length", "Seat Angle", "Dome Height", "Seat Height", "Top Thickness", "Bottom Thickness", "Global Height", "Bezel Angle"],
+    "viewport_evidence": "docs/validation/2026-12-02-settings-mouse-audit.md",
+    "evidence": "docs/validation/2026-12-02-clayoo-bezel.md",
+    "open": ["Clayoo limit surface comparison", "editable SubD output", "desktop acceptance"]
+  },
   "milestone": "AFTER",
   "parent_l2_id": "OM9-L2-09-09",
   "title": "Clayoo Bezel Around Gem",

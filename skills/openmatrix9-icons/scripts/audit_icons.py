@@ -27,20 +27,17 @@ def audit(root, group, output):
     output = output.resolve()
     if output.is_relative_to(resources):
         raise ValueError('Review output must be outside product Resources')
-    menu = config(resources / 'menu/MainMenu.ini')
+    menu = json.loads((resources / 'menu/layout.json').read_text(encoding='utf-8'))
     bindings = config(resources / 'menu/icons.ini')
     manifest = json.loads((resources / 'menu/source-manifest.json').read_text(encoding='utf-8'))
-    groups = [s for s in menu.values() if s.get('Name')
-              and (group == 'All' or s.get('Name', '').casefold() == group.casefold())]
+    groups = [s for s in menu['menus'] if group == 'All' or s['name'].casefold() == group.casefold()]
     if not groups:
         raise ValueError(f'Unknown menu group: {group}')
     errors, items, duplicates, artwork = [], [], defaultdict(list), {}
     for section in groups:
-        keys = [v for k, v in section.items() if re.fullmatch(r'Icon\d+', k)]
-        if section.get('IconCount') and len(keys) != int(section['IconCount']):
-            errors.append(f"{section['Name']}: declared icon count disagrees")
+        keys = section['commands']
         for key in keys:
-            item = {'key': key, 'group': section['Name'], 'issues': []}
+            item = {'key': key, 'group': section['name'], 'issues': []}
             if key not in bindings or not bindings[key].get('image'):
                 item['issues'].append('Missing direct image binding')
                 items.append(item)

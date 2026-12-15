@@ -11,7 +11,7 @@ use om9_addons::settings::Kind;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-const USAGE: &str = "om9-addon [--config DIR] [--system DIR] [--catalog MainMenu.ini] [--om9-version X.Y.Z] [--declare-only] <lệnh>
+const USAGE: &str = "om9-addon [--config DIR] [--system DIR] [--catalog layout.json] [--om9-version X.Y.Z] [--declare-only] <lệnh>
 
   build <thư_mục> [-o gói.zip]     đóng gói (tất định) và tự kiểm tra
   validate <gói.zip>               kiểm tra an toàn + manifest
@@ -84,9 +84,14 @@ fn run() -> Result<(), String> {
         .opt("--catalog")?
         .or_else(|| std::env::var("OM9_CATALOG").ok())
     {
-        Some(p) => Some(Catalog::from_main_menu_ini(
-            &std::fs::read_to_string(&p).map_err(|e| format!("{p}: {e}"))?,
-        )?),
+        Some(p) => {
+            let text = std::fs::read_to_string(&p).map_err(|e| format!("{p}: {e}"))?;
+            Some(if text.trim_start().starts_with('{') {
+                Catalog::from_layout(&text)?
+            } else {
+                Catalog::from_main_menu_ini(&text)?
+            })
+        }
         None => None,
     };
     let config = a

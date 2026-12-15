@@ -40,6 +40,9 @@ use crate::{
 };
 use serde::{Deserialize, Serialize};
 
+mod construction;
+pub use construction::ClusterBoundary;
+
 /// Version of the persisted halo/cluster feature record.
 pub const CLUSTER_SCHEMA_VERSION: u32 = 1;
 /// Extension slot of a halo/cluster/baguette feature record.
@@ -504,6 +507,56 @@ fn default_cluster_prong_height() -> f64 {
     1.6
 }
 
+/// Section used by the Under Bezels stage. Dimensions are relative to each edge stone.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ClusterBezelSection {
+    pub profile: String,
+    pub height_percent: f64,
+    pub diameter_percent: f64,
+    pub girdle_distance_mm: f64,
+}
+
+impl Default for ClusterBezelSection {
+    fn default() -> Self {
+        Self {
+            profile: "Circle".into(),
+            height_percent: 50.0,
+            diameter_percent: 50.0,
+            girdle_distance_mm: 0.0,
+        }
+    }
+}
+
+impl ClusterBezelSection {
+    /// Unit cross sections shared by the illustrated picker and the seat generator.
+    pub fn profiles() -> Vec<crate::settings::head::Profile> {
+        use crate::settings::head::{Profile, ProfileKind, ProfileLibrary};
+        let mut profiles = vec![Profile {
+            name: "Circle".into(),
+            points: (0..24).map(|i| {
+                let (sin, cos) = (std::f64::consts::TAU * i as f64 / 24.0).sin_cos();
+                ((1.0 + cos) / 2.0, (1.0 + sin) / 2.0)
+            }).collect(),
+        }];
+        profiles.extend(ProfileLibrary::builtin(ProfileKind::Edge));
+        profiles
+    }
+
+    pub fn find(name: &str) -> Result<crate::settings::head::Profile> {
+        Self::profiles().into_iter().find(|p| p.name.eq_ignore_ascii_case(name))
+            .ok_or(Error::Invalid("cluster edge profile"))
+    }
+
+    fn validate(&self) -> Result<()> {
+        Self::find(&self.profile)?;
+        in_range(self.height_percent, 1.0, 200.0, "bezel height percentage")?;
+        in_range(self.diameter_percent, 1.0, 200.0, "bezel diameter percentage")?;
+        finite(self.girdle_distance_mm, "bezel distance from girdle")?;
+        Ok(())
+    }
+}
+
 /// Parameters of the Cluster Builder (`OM9-L3-04-11-002`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -522,7 +575,10 @@ pub struct ClusterParams {
     pub rings: u32,
     /// Radial gap between two rings, in mm.
     pub ring_spacing_mm: f64,
-    /// Step 2: generate under-bezel seats beneath center and accent stones.
+    /// Absent in drawings with fixed-wall seats, which retain their original geometry.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bezel_section: Option<ClusterBezelSection>,
+    /// Step 2: generate under-bezel seats.
     #[serde(default)]
     pub build_under_bezels: bool,
     /// Step 2: wall thickness of each under-bezel ring, in mm.
@@ -554,6 +610,7 @@ impl ClusterParams {
             start: ClusterStart::Bottom,
             rings: 1,
             ring_spacing_mm,
+            bezel_section: Some(ClusterBezelSection::default()),
             build_under_bezels: false,
             bezel_wall_mm: default_cluster_bezel_wall(),
             bezel_height_mm: default_cluster_bezel_height(),
@@ -573,6 +630,9 @@ impl ClusterParams {
             return Err(Error::Invalid("cluster ring count"));
         }
         in_range(self.ring_spacing_mm, 0.0, 100.0, "cluster ring spacing")?;
+        if let Some(section) = &self.bezel_section {
+            section.validate()?;
+        }
         in_range(self.bezel_wall_mm, 0.1, 10.0, "cluster bezel wall")?;
         in_range(self.bezel_height_mm, 0.2, 20.0, "cluster bezel height")?;
         in_range(self.prong_diameter_mm, 0.15, 6.0, "cluster prong diameter")?;
@@ -597,7 +657,7 @@ impl ClusterParams {
 pub struct ClusterLayout {
     pub params: ClusterParams,
     pub accents: Vec<GemInstance>,
-    /// Ring radii in the center stone's local frame, inner ring first.
+    /// Radii of analytic circular rings, inner first. Freeform rings have no single radius.
     pub ring_radii_mm: Vec<f64>,
 }
 
@@ -610,6 +670,10 @@ pub struct ClusterLayout {
 pub fn cluster_layout(center: &GemInstance, params: &ClusterParams) -> Result<ClusterLayout> {
     center.spec.validate()?;
     params.validate()?;
+    if !center.spec.shape.is_round() || center.spec.profile.is_some()
+        || (center.spec.length_mm - center.spec.width_mm).abs() > 1e-9 {
+        return ClusterBoundary::from_girdle(center)?.layout(params);
+    }
     let half = center.spec.length_mm.max(center.spec.width_mm) * 0.5;
     let mut accents = Vec::new();
     let mut ring_radii = Vec::with_capacity(params.rings as usize);
@@ -690,14 +754,6 @@ pub fn cluster_layout(center: &GemInstance, params: &ClusterParams) -> Result<Cl
 
 /* --------------------------- channel / between curves --------------------- */
 
-fn curve_span(curve: &Curve, from: f64, to: f64, limits: &Limits) -> Result<(f64, f64, f64)> {
-    let total = curve_ops::arc_length(curve, limits)?;
-    if !total.is_finite() || total <= 1.0e-9 {
-        return Err(Error::Invalid("channel curve length"));
-    }
-    Ok((total, total * from, total * to))
-}
-
 fn tapered_spec(
     base: &GemSpec,
     length_mm: f64,
@@ -757,6 +813,16 @@ pub struct ChannelParams {
     pub point_a: f64,
     /// End fraction of both curves (`0..=1`, greater than `point_a`).
     pub point_b: f64,
+    /// Candidate values entered in the Channel panel. Absent lists use the legacy scalar.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lengths_mm: Option<Vec<f64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub aspects_pct: Option<Vec<f64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub angles_deg: Option<Vec<f64>>,
+    /// Picked station on the first rail as an arc-length fraction. Older layouts use point_a.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub start_fraction: Option<f64>,
     /// Put the stone table, not its girdle, on the wall plane.
     pub gem_top: bool,
     /// Let the end stone end at the end of the walls instead of honouring the spacing exactly.
@@ -775,6 +841,10 @@ impl ChannelParams {
             taper: 1.0,
             point_a: 0.0,
             point_b: 1.0,
+            start_fraction: None,
+            lengths_mm: None,
+            aspects_pct: None,
+            angles_deg: None,
             gem_top: false,
             auto_spacing: false,
         };
@@ -788,6 +858,22 @@ impl ChannelParams {
         in_range(self.taper, 0.05, 1.0, "channel taper")?;
         in_range(self.point_a, 0.0, 1.0, "channel point a")?;
         in_range(self.point_b, 0.0, 1.0, "channel point b")?;
+        for (list, minimum, maximum, name, allow_empty) in [
+            (&self.lengths_mm, crate::gem::MIN_DIMENSION_MM, crate::gem::MAX_DIMENSION_MM, "channel sizes", false),
+            (&self.aspects_pct, 5.0, 100.0, "channel aspects", self.straight),
+            (&self.angles_deg, 0.0, 90.0, "channel banking angles", false),
+        ] {
+            if let Some(values) = list {
+                if values.is_empty() && !allow_empty {
+                    return Err(Error::Missing(name));
+                }
+                if values.len() > MAX_ACCENTS { return Err(Error::Budget(name)); }
+                for value in values { in_range(*value, minimum, maximum, name)?; }
+            }
+        }
+        if let Some(start) = self.start_fraction {
+            in_range(start, 0.0, 1.0, "channel start")?;
+        }
         Ok(())
     }
 }
@@ -842,26 +928,40 @@ fn channel_gem(
     a: &Curve,
     b: &Curve,
     length_mm: f64,
+    end_gaps: Option<(f64, f64)>,
     limits: &Limits,
 ) -> Result<ChannelGem> {
     let (pa, pb, ta, tb, gap) = channel_point(a, b, fraction, limits)?;
     let center = mul(add(pa, pb), 0.5);
-    let mut across = unit(sub(pb, pa), "channel wall direction")?;
+    let across = unit(sub(pb, pa), "channel wall direction")?;
     let tangent = unit(add(ta, tb), "channel tangent")?;
-    if params.flip {
-        across = mul(across, -1.0);
-    }
     // The channel is right-handed with Z as the table axis. Z points up when the walls are
     // horizontal; banking then rolls the frame about the channel direction.
     let mut x = tangent;
     let mut y = across;
     let mut z = unit(cross(x, y), "channel normal")?;
     if z[2] < 0.0 {
-        // Keep the table up by reversing the channel direction, not by undoing `flip`.
         x = mul(x, -1.0);
         z = unit(cross(x, y), "channel normal")?;
     }
-    if params.banking_deg > 0.0 {
+    if let Some(angles) = &params.angles_deg {
+        // Roll around the local tangent, measured from its horizontal transverse axis.
+        let horizontal = cross([0., 0., 1.], x);
+        if norm(horizontal) > 1.0e-9 {
+            let level_y = unit(horizontal, "channel level side")?;
+            let level_z = cross(x, level_y);
+            let natural = dot(y, level_z).atan2(dot(y, level_y)).to_degrees();
+            let allowed = if natural.abs() < 1e-9 { 0.0 } else { nearest_choice(angles, natural.abs())?.copysign(natural) };
+            y = rotate_about(x, level_y, allowed);
+            z = rotate_about(x, level_z, allowed);
+        }
+    }
+    // Flip the table relative to its oriented frame, including on horizontal rails.
+    if params.flip {
+        y = mul(y, -1.0);
+        z = mul(z, -1.0);
+    }
+    if params.angles_deg.is_none() && params.banking_deg > 0.0 {
         let roll = params.banking_deg;
         y = rotate_about(x, y, roll);
         z = rotate_about(x, z, roll);
@@ -876,6 +976,19 @@ fn channel_gem(
     } else if params.section.shape.is_round() {
         // A round stone spans the two walls: the width is the diameter.
         params.section.clone().set_girdle_mm(width, width)?
+    } else if let Some((first, last)) = end_gaps {
+        let (negative, positive) = if dot(x, tangent) >= 0.0 { (first, last) } else { (last, first) };
+        let wide = negative.max(positive);
+        let narrow = negative.min(positive);
+        let aspects = params.aspects_pct.as_deref().ok_or(Error::Missing("channel aspects"))?;
+        let ratio = nearest_choice(aspects, 100.0 * narrow / wide)? / 100.0;
+        let width = wide.min(narrow / ratio).min(2.0 * gap / (1.0 + ratio));
+        if ratio == 1.0 {
+            params.section.clone().set_girdle_mm(length_mm, width)?
+        } else {
+            let ends = if negative >= positive { (width, width * ratio) } else { (width * ratio, width) };
+            tapered_spec(&params.section, length_mm, ends.0, ends.1)?
+        }
     } else if params.taper >= 1.0 {
         params.section.clone().set_girdle_mm(length_mm, width)?
     } else {
@@ -900,25 +1013,61 @@ fn channel_gem(
     })
 }
 
-/// Number of stones and the effective pitch that fit `usable - section.length` for the params.
-fn channel_fit(usable_mm: f64, length_mm: f64, params: &ChannelParams) -> Result<(usize, f64)> {
-    if usable_mm + 1.0e-9 < length_mm {
-        return Err(Error::Invalid("channel is shorter than one stone"));
+fn nearest_choice(values: &[f64], target: f64) -> Result<f64> {
+    values.iter().copied().min_by(|a, b| (a - target).abs().total_cmp(&(b - target).abs()))
+        .ok_or(Error::Missing("channel choices"))
+}
+
+/// Select at each station from the supplied lengths. A shorter candidate is useful only if
+/// its actual stone can fit across the walls at that station.
+fn fit_channel_choices(
+    usable: f64,
+    params: &ChannelParams,
+    closed: bool,
+    gem_at: impl Fn(f64, f64) -> Result<ChannelGem>,
+) -> Result<Vec<ChannelGem>> {
+    let mut choices = params.lengths_mm.clone().unwrap_or_else(|| vec![params.section.length_mm]);
+    choices.sort_unstable_by(|a, b| b.total_cmp(a));
+    let mut remaining = usable - if closed { params.spacing_mm } else { 0.0 };
+    let mut gems: Vec<ChannelGem> = Vec::new();
+    let mut edge = 0.;
+    loop {
+        let mut pick = None;
+        let mut mismatch = None;
+        for &length in choices.iter().filter(|&&l| l <= remaining + 1e-9) {
+            let start = if gems.is_empty() && params.middle { -length * 0.5 } else { edge };
+            match gem_at(start, length) {
+                Ok(gem) => { pick = Some((start, gem)); break; }
+                Err(error @ Error::Invalid("gem width exceeds length" | "channel gem width exceeds length"))
+                    if choices.len() > 1 => mismatch = Some(error),
+                Err(error) => return Err(error),
+            }
+        }
+        let Some((start, gem)) = pick else {
+            if let Some(error) = mismatch && (gems.is_empty() || remaining >= choices[0]) {
+                return Err(error);
+            }
+            break;
+        };
+        if gems.len() == MAX_ACCENTS { return Err(Error::Budget("channel stone count")); }
+        edge = start + gem.length_mm + params.spacing_mm;
+        remaining -= gem.length_mm + params.spacing_mm;
+        gems.push(gem);
     }
-    let pitch = length_mm + params.spacing_mm;
-    let count = ((usable_mm - length_mm) / pitch).floor() as usize + 1;
-    if count == 0 {
-        return Err(Error::Invalid("channel does not fit a stone"));
+    if gems.is_empty() { return Err(Error::Invalid("channel is shorter than one stone")); }
+    let gaps = if closed { gems.len() } else { gems.len() - 1 };
+    if params.auto_spacing && gaps > 0 {
+        let used: f64 = gems.iter().map(|gem| gem.length_mm).sum();
+        let gap = (usable - used) / gaps as f64;
+        if (gap - params.spacing_mm).abs() > 1e-9 {
+            edge = if params.middle { -gems[0].length_mm * 0.5 } else { 0.0 };
+            for gem in &mut gems {
+                *gem = gem_at(edge, gem.length_mm)?;
+                edge += gem.length_mm + gap;
+            }
+        }
     }
-    if count > MAX_ACCENTS {
-        return Err(Error::Budget("channel stone count"));
-    }
-    let effective = if params.auto_spacing && count > 1 {
-        (usable_mm - length_mm) / (count - 1) as f64
-    } else {
-        pitch
-    };
-    Ok((count, effective))
+    Ok(gems)
 }
 
 /// Lay baguettes between two wall curves (`OM9-L3-04-11-003`).
@@ -936,27 +1085,35 @@ pub fn baguette_channel(
     if params.point_b <= params.point_a {
         return Err(Error::Invalid("channel range"));
     }
-    let (total_a, start_a, end_a) = curve_span(a, params.point_a, params.point_b, limits)?;
-    let (total_b, start_b, end_b) = curve_span(b, params.point_a, params.point_b, limits)?;
-    let usable = (end_a - start_a).min(end_b - start_b);
-    let length = params.section.length_mm;
-    let (count, pitch) = channel_fit(usable, length, params)?;
-    let first_center = if params.middle { 0.0 } else { length * 0.5 };
-    let mut gems = Vec::with_capacity(count);
-    let mut min_gap = f64::INFINITY;
-    let mut max_gap = f64::NEG_INFINITY;
-    for index in 0..count {
-        let along = first_center + index as f64 * pitch;
-        let fraction = (start_a + along) / total_a;
-        let fraction_b = (start_b + along) / total_b;
-        if fraction < 0.0 || fraction > 1.0 || fraction_b < 0.0 || fraction_b > 1.0 {
-            return Err(Error::Invalid("channel stone outside the walls"));
-        }
-        let gem = channel_gem(params, fraction, a, b, length, limits)?;
-        min_gap = min_gap.min(gem.gap_mm);
-        max_gap = max_gap.max(gem.gap_mm);
-        gems.push(gem);
+    let total_a = curve_ops::arc_length(a, limits)?;
+    let total_b = curve_ops::arc_length(b, limits)?;
+    let shorter = total_a.min(total_b);
+    if !shorter.is_finite() || shorter <= 1.0e-9 {
+        return Err(Error::Invalid("channel curve length"));
     }
+    let start = params.start_fraction.unwrap_or(params.point_a);
+    let full_loop = params.point_a == 0.0 && params.point_b == 1.0
+        && curve_ops::is_closed(a, 1.0e-9 * total_a.max(1.0), limits)?
+        && curve_ops::is_closed(b, 1.0e-9 * total_b.max(1.0), limits)?;
+    if !full_loop && (start < params.point_a || start >= params.point_b) {
+        return Err(Error::Invalid("channel start outside wall range"));
+    }
+    let usable = if full_loop { shorter } else { shorter * (params.point_b - start) };
+    let station = |distance: f64| {
+        let f = start + distance / shorter;
+        if full_loop { f.rem_euclid(1.0) } else { f.clamp(params.point_a, params.point_b) }
+    };
+    let gems = fit_channel_choices(usable, params, full_loop, |leading_edge, length| {
+        let fraction = station(leading_edge + length * 0.5);
+        let end_gaps = if params.aspects_pct.is_some() && !params.straight {
+            let first = channel_point(a, b, station(leading_edge), limits)?.4;
+            let last = channel_point(a, b, station(leading_edge + length), limits)?.4;
+            Some((first, last))
+        } else { None };
+        channel_gem(params, fraction, a, b, length, end_gaps, limits)
+    })?;
+    let min_gap = gems.iter().map(|stone| stone.gap_mm).fold(f64::INFINITY, f64::min);
+    let max_gap = gems.iter().map(|stone| stone.gap_mm).fold(0.0, f64::max);
     Ok(ChannelLayout {
         params: params.clone(),
         gems,
@@ -1200,7 +1357,7 @@ pub fn gems_between_curves(
     let mut min_gap = f64::INFINITY;
     let mut max_gap = f64::NEG_INFINITY;
     for (_, fraction, diameter) in stations {
-        let gem = channel_gem(params, fraction, a, b, diameter, limits)?;
+        let gem = channel_gem(params, fraction, a, b, diameter, None, limits)?;
         min_gap = min_gap.min(gem.gap_mm);
         max_gap = max_gap.max(gem.gap_mm);
         gems.push(gem);
@@ -1319,6 +1476,9 @@ pub struct ClusterFeature {
     /// Optional generated metal entities (halo rail/prongs, cluster under-bezels/prongs).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub metal_objects: Vec<ObjectId>,
+    /// Construction profile generated by the explicit Edge Gems stage.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub edge_profile_object: Option<ObjectId>,
     pub kind: ClusterKind,
     /// Distinguishes the three channel commands that share the same parameters.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1333,6 +1493,7 @@ impl ClusterFeature {
             curves,
             accents: Vec::new(),
             metal_objects: Vec::new(),
+            edge_profile_object: None,
             kind,
             channel_builder: None,
         }
@@ -1342,6 +1503,13 @@ impl ClusterFeature {
             return Err(Error::Invalid("cluster feature version"));
         }
         self.kind.validate()?;
+        if let Some(profile) = self.edge_profile_object {
+            if !matches!(self.kind, ClusterKind::Cluster { .. }) || profile.is_nil()
+                || self.center == Some(profile) || self.metal_objects.contains(&profile)
+                || self.accents.iter().any(|id| id.object() == profile) {
+                return Err(Error::Invalid("cluster edge profile object"));
+            }
+        }
         if self.channel_builder.is_some() && !matches!(self.kind, ClusterKind::Channel { .. }) {
             return Err(Error::Invalid("channel builder on non-channel feature"));
         }
@@ -1555,8 +1723,8 @@ pub fn halo_metal_meshes(
 }
 
 /// Build Cluster Step 2 under-bezel seat rings beneath center and accent stones.
-pub fn cluster_under_bezel_meshes(
-    center: &GemInstance,
+pub fn cluster_under_bezel_meshes<'a>(
+    center: impl Into<Option<&'a GemInstance>>,
     layout: &ClusterLayout,
 ) -> Result<Vec<(String, crate::geometry::Mesh)>> {
     let params = &layout.params;
@@ -1570,17 +1738,42 @@ pub fn cluster_under_bezel_meshes(
         colors: Vec::new(),
         corner_uvs: Vec::new(),
     };
-    for gem in std::iter::once(center).chain(layout.accents.iter()) {
-        let pos = position_of(&gem.placement);
-        let basis = gem.basis();
-        let rx = gem.spec.length_mm * 0.5;
-        let ry = gem.spec.width_mm * 0.5;
-        let inner = [(rx - 0.14).max(0.15), (ry - 0.14).max(0.15)];
-        let outer = [rx + params.bezel_wall_mm, ry + params.bezel_wall_mm];
-        let z_top = -gem.spec.girdle_mm * 0.5;
-        let z_bottom = z_top - params.bezel_height_mm;
-        if let Ok(ring) = build_closed_ring_tube(pos, basis, inner, outer, z_bottom, z_top, 24) {
+    if let Some(section) = &params.bezel_section {
+        section.validate()?;
+        let profile = ClusterBezelSection::find(&section.profile)?;
+        for gem in &layout.accents {
+            let rx = gem.spec.length_mm * section.diameter_percent / 200.0;
+            let ry = gem.spec.width_mm * section.diameter_percent / 200.0;
+            let height = gem.spec.depth_mm() * section.height_percent / 100.0;
+            let top = -section.girdle_distance_mm;
+            // Preserve an open bore when the requested stone diameter is very small.
+            let wall_fraction = (params.bezel_wall_mm / rx.min(ry)).min(0.5);
+            let contour: Vec<_> = profile.points.iter().map(|&(r, z)| {
+                (rx * (1.0 - wall_fraction * (1.0 - r)), top - height * (1.0 - z))
+            }).collect();
+            let mut ring = crate::settings::triangulate_mesh(
+                &crate::settings::revolve_profile(&contour, 32)?
+            )?;
+            for vertex in &mut ring.vertices {
+                vertex[1] *= ry / rx;
+                *vertex = gem.placement.point(*vertex)?;
+            }
             append_mesh(&mut combined, &ring);
+        }
+    } else {
+        // Drawings and macros using the original fixed-mm parameters also seat the centre.
+        for gem in center.into().into_iter().chain(layout.accents.iter()) {
+            let pos = position_of(&gem.placement);
+            let basis = gem.basis();
+            let rx = gem.spec.length_mm * 0.5;
+            let ry = gem.spec.width_mm * 0.5;
+            let inner = [(rx - 0.14).max(0.15), (ry - 0.14).max(0.15)];
+            let outer = [rx + params.bezel_wall_mm, ry + params.bezel_wall_mm];
+            let z_top = -gem.spec.girdle_mm * 0.5;
+            let z_bottom = z_top - params.bezel_height_mm;
+            if let Ok(ring) = build_closed_ring_tube(pos, basis, inner, outer, z_bottom, z_top, 24) {
+                append_mesh(&mut combined, &ring);
+            }
         }
     }
     if combined.faces.is_empty() {
@@ -1591,8 +1784,8 @@ pub fn cluster_under_bezel_meshes(
 }
 
 /// Build Cluster Step 3 prong work around center and accent stones.
-pub fn cluster_prong_meshes(
-    center: &GemInstance,
+pub fn cluster_prong_meshes<'a>(
+    center: impl Into<Option<&'a GemInstance>>,
     layout: &ClusterLayout,
 ) -> Result<Vec<(String, crate::geometry::Mesh)>> {
     let params = &layout.params;
@@ -1607,16 +1800,18 @@ pub fn cluster_prong_meshes(
         corner_uvs: Vec::new(),
     };
     let radius = params.prong_diameter_mm * 0.5;
-    let center_pos = position_of(&center.placement);
-    let center_basis = center.basis();
-    let center_r = center.spec.length_mm.max(center.spec.width_mm) * 0.5 + radius * 0.45;
-    let center_top = center.spec.girdle_mm * 0.5 + center.spec.crown_height_mm + 0.25;
-    let center_bot = center_top - params.prong_height_mm.max(center.spec.depth_mm() * 0.8);
-    for corner in 0..4 {
-        let a = std::f64::consts::FRAC_PI_4 + std::f64::consts::FRAC_PI_2 * corner as f64;
-        let site = map_local(center_pos, center_basis, [center_r * a.cos(), center_r * a.sin(), 0.0]);
-        if let Ok(piece) = build_domed_prong(site, center_basis[2], center_bot, center_top, radius, radius * 0.9, 0.7) {
-            append_mesh(&mut combined, &piece);
+    if let Some(center) = center.into() {
+        let center_pos = position_of(&center.placement);
+        let center_basis = center.basis();
+        let center_r = center.spec.length_mm.max(center.spec.width_mm) * 0.5 + radius * 0.45;
+        let center_top = center.spec.girdle_mm * 0.5 + center.spec.crown_height_mm + 0.25;
+        let center_bot = center_top - params.prong_height_mm.max(center.spec.depth_mm() * 0.8);
+        for corner in 0..4 {
+            let a = std::f64::consts::FRAC_PI_4 + std::f64::consts::FRAC_PI_2 * corner as f64;
+            let site = map_local(center_pos, center_basis, [center_r * a.cos(), center_r * a.sin(), 0.0]);
+            if let Ok(piece) = build_domed_prong(site, center_basis[2], center_bot, center_top, radius, radius * 0.9, 0.7) {
+                append_mesh(&mut combined, &piece);
+            }
         }
     }
     let accent_r = params.accent.length_mm * 0.5 + radius * 0.4;

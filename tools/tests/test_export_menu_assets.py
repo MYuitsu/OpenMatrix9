@@ -246,6 +246,7 @@ class AssetsTests(unittest.TestCase):
             bindings=Path(t)/'bindings.json';bindings.write_text(json.dumps({'FileNew':{'file':'01-core/new.png','feature_id':'OM9-FILE-002','feature_name':'New','evidence':'explicit'}}))
             output=Path(t)/'Resources'
             report=export_assets(root,output,named,bindings)
+            self.assertFalse((Path(t)/'Resources/menu/MainMenu.ini').exists())
             self.assertEqual(report['resolved'],['FileNew'])
             self.assertEqual(report['named_crops']['FileNew']['source_used'],'generated_modern_icon_board.png')
             self.assertEqual((output/'icons/named/01-core/new.png').read_bytes(),raw)
@@ -292,6 +293,7 @@ class AssetsTests(unittest.TestCase):
             (root/'Matrix.rui').write_text(rui())
             before={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in root.iterdir()}
             report=export_assets(root,Path(t)/'Resources',allow_original=True)
+            self.assertFalse((Path(t)/'Resources/menu/MainMenu.ini').exists())
             self.assertEqual(report['resolved'],['FileNew'])
             self.assertIn('Unknown',report['missing'])
             self.assertEqual(before,{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in root.iterdir()})

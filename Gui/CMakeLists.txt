@@ -69,7 +69,7 @@ add_custom_command(
     DEPENDS
         "${OPENMATRIX9_RUST_DIR}/Cargo.toml"
         "${OPENMATRIX9_RUST_DIR}/Cargo.lock"
-        "${CMAKE_CURRENT_SOURCE_DIR}/../Resources/menu/MainMenu.ini"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../Resources/menu/layout.json"
         "${CMAKE_CURRENT_SOURCE_DIR}/../Resources/menu/CommandNames.txt"
         ${OPENMATRIX9_RUST_SOURCES}
 

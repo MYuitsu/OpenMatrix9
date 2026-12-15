@@ -6,6 +6,7 @@ use crate::session::gem_cluster::ClusterTool;
 use crate::session::gem_cutters::CutterTool;
 use crate::session::gem_pave::PaveTool;
 use crate::session::gem_placement::GemPlacementTool;
+use crate::session::settings_commands::ProngTool;
 use om9_core::builder::BuilderKind;
 use serde::{Deserialize, Serialize};
 
@@ -17,6 +18,9 @@ pub enum ToolPanel {
     Pave(PaveTool),
     Cutter(CutterTool),
     Row(RowTool),
+    Prong(ProngTool),
+    BezelCutter,
+    RingCutter(crate::session::ring_cutters::RingCutterTool),
     Builder(BuilderKind),
     HostedBuilder,
     Metal,
@@ -52,6 +56,8 @@ impl ToolPanel {
         match self {
             Self::Gem(GemTool::Loader) => Some([320., 525.]),
             Self::Placement(_) => Some([370., 475.]),
+            Self::Prong(ProngTool::Builder) => Some([340., 510.]),
+            Self::Prong(_) => Some([320., 430.]),
             Self::ObjectBrowser => Some([460., 450.]),
             _ => None,
         }
@@ -92,6 +98,14 @@ impl ToolPanel {
         ToolPanel::Row(RowTool::MicroProng),
         ToolPanel::Row(RowTool::BrightCutChannel),
         ToolPanel::Row(RowTool::BrightCutter),
+        ToolPanel::Prong(ProngTool::Builder),
+        ToolPanel::Prong(ProngTool::Editor),
+        ToolPanel::Prong(ProngTool::OnSurface),
+        ToolPanel::BezelCutter,
+        ToolPanel::RingCutter(crate::session::ring_cutters::RingCutterTool::CutToFingerRail),
+        ToolPanel::RingCutter(crate::session::ring_cutters::RingCutterTool::PlaneAndCube),
+        ToolPanel::RingCutter(crate::session::ring_cutters::RingCutterTool::QuadFlip),
+        ToolPanel::RingCutter(crate::session::ring_cutters::RingCutterTool::BooleanBuilder),
         ToolPanel::Builder(BuilderKind::RingRail),
         ToolPanel::Builder(BuilderKind::RailProfile),
         ToolPanel::Builder(BuilderKind::RailSweep),
@@ -135,6 +149,8 @@ impl ToolPanel {
     pub fn initial_float_size(self) -> Option<[f32; 2]> {
         match self {
             Self::CommandHistory => Some([640., 280.]),
+            Self::Prong(ProngTool::Builder) => Some([340., 510.]),
+            Self::Prong(_) => Some([320., 430.]),
             Self::F6 => {
                 let rect = crate::dock_layout::FloatRect::command_search_default();
                 Some([rect.width,rect.height])
@@ -171,6 +187,9 @@ impl ToolPanel {
             Self::Pave(tool) => tool.command(),
             Self::Cutter(tool) => tool.feature(),
             Self::Row(tool) => tool.feature(),
+            Self::Prong(tool) => tool.command(),
+            Self::BezelCutter => crate::session::head_commands::BEZEL_CUTTER,
+            Self::RingCutter(tool) => tool.feature(),
             Self::Builder(tool) => tool.command(),
             Self::HostedBuilder => "hosted-builder",
             Self::Metal => "metal-weights",
@@ -209,6 +228,9 @@ impl ToolPanel {
             Self::Pave(tool) => tool.title(),
             Self::Cutter(tool) => tool.label(),
             Self::Row(tool) => tool.label(),
+            Self::Prong(tool) => tool.title(),
+            Self::BezelCutter => "Scallop Bezel Cutter",
+            Self::RingCutter(tool) => tool.label(),
             Self::Builder(tool) => tool.title(),
             Self::HostedBuilder => "Builder",
             Self::Metal => "Metal Weights",

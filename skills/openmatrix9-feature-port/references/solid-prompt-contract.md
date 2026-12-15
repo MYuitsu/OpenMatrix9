@@ -673,3 +673,27 @@ After the second base corner, anchor the height-picking plane at that corner pro
 ## Sphere construction grid — user instruction 2026-11-01
 
 During Sphere preview, show three full meridian circles (six pole-to-pole arcs) and three latitude circles. After commit, show two meridian circles (four arcs) and the equator. These are display-only, not document curves. The extra preview latitudes at ± half the radius are OM9's interpretation; exact spacing and desktop image parity are not established by the screenshot. Current completed-guide recognition is limited to tested full single-face sphere meshes. See `docs/validation/2026-11-01-sphere-preview-grid.md`.
+
+## Extrude, Pipe, Truncated Cone và Boss
+
+- Extrude Tapered trong F6 và CMD giữ cùng tùy chọn DraftAngle, FlipAngle, Corners, Solid và DeleteInput. Khi đùn nhiều đường, một lần Undo khôi phục toàn bộ. Người dùng duyệt ngày 2026-11-23. Bằng chứng và giới hạn trong `docs/validation/2026-11-22-f6-matrix9.md#extrudecrvtapered-om9`.
+
+- ExtrudeCrv: trong các fixture chữ nhật đã kiểm, kết quả giữ placement của curve và chiều cao theo hướng làm việc; Undo/Redo khôi phục document. Người dùng duyệt ghi phạm vi này ngày 2026-11-12; không suy rộng sang mọi curve, phép biến đổi hoặc hành vi Matrix gốc. Bằng chứng và giới hạn: `docs/validation/2026-11-12-extrude-curve-placement.md`.
+
+- Pipe `OM9-SOLID-011`: Trên đường tròn đầy đủ, bán kính không đổi, Cap=Round tạo cùng khối xuyến như Flat, kể cả Thick; người dùng duyệt lưu 2026-10-28, chưa xác minh Matrix gốc.
+
+- Truncated Cone `OM9-SOLID-020`: Đáy hỗ trợ tâm, 2Point, 3Point, FitPoints, AroundCurve và một nhánh Tangent + Point; các mode và hình học tổng quát còn mở.
+
+- Solid đùn và Boss: Boss đã kiểm polygon, tròn và ellipse NURBS với mặt trụ nguyên, kể cả đùn xiên; polygon, tròn, ellipse NURBS với biên phẳng nghiêng; hình học tổng quát còn mở.
+
+## Extrude, Pipe, Truncated Cone và Boss
+
+- Extrude Tapered trong F6 và CMD giữ cùng tùy chọn DraftAngle, FlipAngle, Corners, Solid và DeleteInput. Khi đùn nhiều đường, một lần Undo khôi phục toàn bộ. Người dùng duyệt ngày 2026-11-23. Bằng chứng và giới hạn trong `docs/validation/2026-11-22-f6-matrix9.md#extrudecrvtapered-om9`.
+
+- ExtrudeCrv: trong các fixture chữ nhật đã kiểm, kết quả giữ placement của curve và chiều cao theo hướng làm việc; Undo/Redo khôi phục document. Người dùng duyệt ghi phạm vi này ngày 2026-11-12; không suy rộng sang mọi curve, phép biến đổi hoặc hành vi Matrix gốc. Bằng chứng và giới hạn: `docs/validation/2026-11-12-extrude-curve-placement.md`.
+
+- Pipe `OM9-SOLID-011`: Trên đường tròn đầy đủ, bán kính không đổi, Cap=Round tạo cùng khối xuyến như Flat, kể cả Thick; người dùng duyệt lưu 2026-10-28, chưa xác minh Matrix gốc.
+
+- Truncated Cone `OM9-SOLID-020`: Đáy hỗ trợ tâm, 2Point, 3Point, FitPoints, AroundCurve và một nhánh Tangent + Point; các mode và hình học tổng quát còn mở.
+
+- Solid đùn và Boss: Boss đã kiểm polygon, tròn và ellipse NURBS với mặt trụ nguyên, kể cả đùn xiên; polygon, tròn, ellipse NURBS với biên phẳng nghiêng; hình học tổng quát còn mở.

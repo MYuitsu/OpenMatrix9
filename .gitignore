@@ -4,7 +4,7 @@
 /rust/target/
 /cargo-target/
 /target/
-/cargo-target/
+/.om9/
 /.superpowers/
 
 # Python caches

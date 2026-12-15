@@ -65,6 +65,9 @@ pub fn default_settings_path() -> Option<PathBuf> {
     if let Some(path) = std::env::var_os(GUMBALL_SETTINGS_ENV) {
         return Some(PathBuf::from(path));
     }
+    if let Some(dir) = om9_addons::host::source_settings_dir() {
+        return Some(dir.join("gumball.json"));
+    }
     let base = std::env::var_os("APPDATA")
         .or_else(|| std::env::var_os("XDG_CONFIG_HOME"))
         .map(PathBuf::from)

@@ -24,7 +24,7 @@ pub struct TransformMenuBinding {
     pub label: &'static str,
     /// Matrix command-line name, so typing it starts the same command as clicking.
     pub command_line: &'static str,
-    /// The authored icon/command key of the row: `MainMenu.ini` `IconN=` and the `icons.rs`
+    /// The authored icon/command key of the row: the OM9 menu layout and the `icons.rs`
     /// entry both use it, so the catalog, the authored menu and the icon table cannot drift
     /// apart.
     pub command_key: &'static str,

@@ -250,7 +250,7 @@ impl Controller {
             reply.preview = Vec::new();
             let session = self.addon_session.as_ref().ok_or(Error::Stale("Boolean session"))?;
             let (code, label, seen) = (session.code.clone(), session.label.clone(), session.seen.clone());
-            let created = self.commit_session_result(&code, &label, &reply, &seen)?;
+            let created = self.commit_session_result(&code, &label, &reply, &seen, false)?;
             self.addon_messages.extend(reply.messages.iter().map(|message| self.tr.text(message)));
             self.addon_session = None;
             if super::mesh_boolean::MeshBoolean::from_name(&code).is_some() { self.addon_last = Some(code.clone()); }

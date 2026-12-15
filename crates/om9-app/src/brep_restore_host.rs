@@ -486,9 +486,12 @@ impl NativeBrepRestoreHost {
         let mut decode = coordinator.reserve_external_memory_with_held(MemoryClass::CpuCache, 1, physical(), held)?;
         let estimated = om9_archive::admit_json_usage_with_admission(&output.stdout, &limits, |needed| {
             if cancel.is_canceled() { return Err(Error::Canceled); }
-            if needed > decode.bytes() {
-                let extra = needed - decode.bytes();
-                coordinator.grow_external_memory_with_held(&mut decode, extra, physical(), held)?;
+            if needed <= decode.bytes() { return Ok(()); }
+            let extra = needed - decode.bytes();
+            let batch = extra.max(64 * 1024);
+            match coordinator.grow_external_memory_with_held(&mut decode, batch, physical(), held) {
+                Err(Error::Budget(_)) if batch > extra => coordinator.grow_external_memory_with_held(&mut decode, extra, physical(), held)?,
+                other => other?,
             }
             decode.recheck_pending()
         })?;
@@ -631,7 +634,7 @@ impl BrepRestoreHost {
             let owner = coordinator.reserve_external_memory_with_held(MemoryClass::CpuCache, 1, physical(), held)?;
             let packet = om9_archive::canonical_brep::decode_packet_growing(bytes, &limits,
                 &coordinator.external_memory_account(), owner,
-                |owner, extra| coordinator.grow_external_memory_with_held(owner, extra, physical(), held), || cancel.is_canceled())?;
+                |owner, extra| grow_batched(coordinator, owner, extra, held), || cancel.is_canceled())?;
             if wanted.remove(&packet.record().record().binding_fingerprint()) { packets.push(packet); }
         }
         if !wanted.is_empty() { return Err(Error::Missing("BRep cached source packet")); }
@@ -745,9 +748,12 @@ impl BrepRestoreHost {
             let mut admit_cached = |peak: u64| {
                 if cancel.is_canceled() { return Err(Error::Canceled); }
                 let needed = peak.saturating_sub(input.len() as u64).max(1);
-                if needed > cached_owner.bytes() {
-                    let extra = needed - cached_owner.bytes();
-                    coordinator.grow_external_memory_with_held(&mut cached_owner, extra, physical(), held)?;
+                if needed <= cached_owner.bytes() { return Ok(()); }
+                let extra = needed - cached_owner.bytes();
+                let batch = extra.max(64 * 1024);
+                match coordinator.grow_external_memory_with_held(&mut cached_owner, batch, physical(), held) {
+                    Err(Error::Budget(_)) if batch > extra => coordinator.grow_external_memory_with_held(&mut cached_owner, extra, physical(), held)?,
+                    other => other?,
                 }
                 cached_owner.recheck_pending()
             };
@@ -768,7 +774,7 @@ impl BrepRestoreHost {
                 let receipt = coordinator.reserve_external_memory_with_held(MemoryClass::CpuCache, 1, physical(), held)?;
                 let packet = om9_archive::canonical_brep::decode_packet_growing(bytes, &limits,
                     &coordinator.external_memory_account(), receipt,
-                    |owner, extra| coordinator.grow_external_memory_with_held(owner, extra, physical(), held), || cancel.is_canceled())?;
+                    |owner, extra| grow_batched(coordinator, owner, extra, held), || cancel.is_canceled())?;
                 if wanted.remove(&packet.record().record().binding_fingerprint()) {
                     let requested = (bytes.len() as u64).max(1);
                     let mut owner = coordinator.reserve_external_memory_with_held(MemoryClass::CpuCache, requested, physical(), held)?;
@@ -840,7 +846,7 @@ impl BrepRestoreHost {
             let owner = coordinator.reserve_external_memory_with_held(MemoryClass::CpuCache, 1, physical(), held)?;
             packets.push(om9_archive::canonical_brep::decode_packet_growing(&envelope.bytes, &limits,
                 &coordinator.external_memory_account(), owner,
-                |owner, extra| coordinator.grow_external_memory_with_held(owner, extra, physical(), held), || cancel.is_canceled())?);
+                |owner, extra| grow_batched(coordinator, owner, extra, held), || cancel.is_canceled())?);
         }
         if coordinator.capture_context(None)?.0 != context { return Err(Error::Stale("BRep capture context")); }
         for source in sources { source.proof().verify_unchanged_source(coordinator)?; }
@@ -1046,9 +1052,14 @@ impl BrepRestoreHost {
         let mut admit = |live: u64, pending: u64| -> Result<()> {
             if cancel.is_canceled() { return Err(Error::Canceled); }
             let needed = live.checked_add(pending).ok_or(Error::Overflow("BRep save admission"))?.max(1);
+            if pending != 0 && needed <= owner.bytes() && owner.bytes() - owner.pending_bytes() == live { return Ok(()); }
             if needed > owner.bytes() {
                 let extra = needed - owner.bytes();
-                coordinator.grow_external_memory_with_held(&mut owner, extra, physical(), held)?;
+                let batch = extra.max(64 * 1024);
+                match coordinator.grow_external_memory_with_held(&mut owner, batch, physical(), held) {
+                    Err(Error::Budget(_)) if batch > extra => coordinator.grow_external_memory_with_held(&mut owner, extra, physical(), held)?,
+                    other => other?,
+                }
             }
             owner.set_allocated_bytes(live)?;
             owner.recheck_pending()
@@ -1184,7 +1195,7 @@ impl BrepRestoreHost {
             let owner = coordinator.reserve_external_memory_with_held(MemoryClass::CpuCache, 1, physical(), held)?;
             packets.push(om9_archive::canonical_brep::decode_packet_growing(bytes, &limits,
                 &coordinator.external_memory_account(), owner,
-                |owner, extra| coordinator.grow_external_memory_with_held(owner, extra, physical(), held), || cancel.is_canceled())?);
+                |owner, extra| grow_batched(coordinator, owner, extra, held), || cancel.is_canceled())?);
         }
         let mut scratch = coordinator.reserve_external_memory_with_held(MemoryClass::CpuCache, 1, physical(), held)?;
         document.validate_packets(&packets, &coordinator.external_memory_account(), &limits, |live, pending| {
@@ -1249,9 +1260,12 @@ impl BrepRestoreHost {
         let mut decode = coordinator.reserve_external_memory_with_held(MemoryClass::CpuCache, 1, physical(), held)?;
         let estimated = om9_archive::admit_json_usage_with_admission(&output.stdout, &limits, |needed| {
             if cancel.is_canceled() { return Err(Error::Canceled); }
-            if needed > decode.bytes() {
-                let extra = needed - decode.bytes();
-                coordinator.grow_external_memory_with_held(&mut decode, extra, physical(), held)?;
+            if needed <= decode.bytes() { return Ok(()); }
+            let extra = needed - decode.bytes();
+            let batch = extra.max(64 * 1024);
+            match coordinator.grow_external_memory_with_held(&mut decode, batch, physical(), held) {
+                Err(Error::Budget(_)) if batch > extra => coordinator.grow_external_memory_with_held(&mut decode, extra, physical(), held)?,
+                other => other?,
             }
             decode.recheck_pending()
         })?;
@@ -1272,7 +1286,22 @@ impl BrepRestoreHost {
         validate_topology(topology, candidate.topology(), &limits, coordinator, &mut decode, held, cancel)?;
         drop((output, verified, staging, process_guard));
         decode.set_allocated_bytes(actual)?;
+        decode.shrink_to(actual.max(1))?;
         Ok(ReservedBrepCandidate { candidate, reservation: decode, context })
+    }
+}
+
+fn grow_batched(
+    coordinator: &TransactionCoordinator,
+    owner: &mut ExternalMemoryReservation,
+    extra: u64,
+    held: Usage,
+) -> Result<()> {
+    let physical = om9_native_owner::physical_memory().map(|sample| (sample.total_bytes, sample.available_bytes));
+    let batch = extra.max(64 * 1024);
+    match coordinator.grow_external_memory_with_held(owner, batch, physical, held) {
+        Err(Error::Budget(_)) if batch > extra => coordinator.grow_external_memory_with_held(owner, extra, physical, held),
+        other => other,
     }
 }
 

@@ -5,6 +5,8 @@ description: Build and validate OpenMatrix9 standalone Rust, selected OCCT/openN
 
 # Kiểm chứng đúng target OM9
 
+Áp dụng [nguyên tắc làm việc của bộ skill OpenMatrix9](../openmatrix9-workflow/references/nguyen-tac-lam-viec.md).
+
 Với thay đổi CAD, kiểm theo [hợp đồng nguồn và viewport](../openmatrix9-workflow/references/source-and-viewport-contract.md): bằng chứng phải bao gồm hình học nguồn, viewport chịu ảnh hưởng và binding chọn nguồn; phân biệt semantic/scene với GPU/desktop. Hai profile display khi liên quan phải giữ cùng nguồn và dung sai tính toán, ngoại trừ thay đổi mà hợp đồng lệnh cho phép.
 
 Kiểm tra một lệnh còn phải áp dụng mục “Kiểm tra từng lệnh” của hợp đồng: ghi phần nguồn/representation/preview sớm/commit-Undo đã có và còn thiếu vào `docs/validation/command-source-viewport-checklist.md` của checkout, bổ sung trong phạm vi được giao. Khi đo preview, phân biệt thời gian thấy hình tạm với exact commit và publish cuối; không gộp chúng thành một FPS hay suy ra tất cả đã đạt từ build pass. Yêu cầu chỉ chạy test hoặc chỉ đọc không tự mở triển khai.
@@ -29,7 +31,7 @@ Chỉ đạo người dùng 2026-11-14: khi ổ workspace hoặc ổ build thi�
 - Ổ L: với cache incremental OM9, chạy `rtk proxy powershell -NoProfile -ExecutionPolicy Bypass -File tools/clean-l-rust-build.ps1 -Apply`; script mặc định chỉ dọn cache quá 30 ngày và không xóa dependencies/executable.
 - Với run validation, dùng `rtk proxy python tools/prune_build_artifacts.py --apply`; giữ 10 run mới nhất và mọi run được `implementation/**` hoặc `docs/**` trích dẫn.
 
-Đo lại dung lượng, sau đó tiếp tục thao tác/build bị gián đoạn. Nếu vẫn thiếu, có thể giảm ngưỡng tuổi của các script cache được phép xuống 1 ngày, sau khi kiểm tra không có build đang hoạt động; không tự dừng hoặc giết build. Giữ tối đa hai target build, tái dùng `L:/om9-target`, dùng `-j 2`; không tạo target mới để né thiếu chỗ. Không xóa source, model, tài liệu, SDK, artifact bằng chứng được tham chiếu, file người dùng hay dữ liệu ngoài phạm vi script. Chỉ báo cần người dùng xử lý khi không còn cache được phép dọn hoặc đã dọn mà vẫn thiếu chỗ.
+Đo lại dung lượng, sau đó tiếp tục thao tác/build bị gián đoạn. Nếu vẫn thiếu, có thể giảm ngưỡng tuổi của các script cache được phép xuống 1 ngày, sau khi kiểm tra không có build đang hoạt động; không tự dừng hoặc giết build. Giữ tối đa hai target build, tái dùng `target/` trong checkout, dùng `-j 2`; không tạo target mới để né thiếu chỗ. Không xóa source, model, tài liệu, SDK, artifact bằng chứng được tham chiếu, file người dùng hay dữ liệu ngoài phạm vi script. Chỉ báo cần người dùng xử lý khi không còn cache được phép dọn hoặc đã dọn mà vẫn thiếu chỗ.
 
 ## Cập nhật nghiệp vụ sau khi code
 

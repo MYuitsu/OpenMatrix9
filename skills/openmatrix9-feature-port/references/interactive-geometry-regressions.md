@@ -31,3 +31,11 @@ Người dùng duyệt lưu ngày 2026-10-26 sau khi kiểm tra lỗi Rectangle.
 ## Bằng chứng của lỗi thúc đẩy quy tắc
 
 Resolve checkout OpenMatrix9 rồi xem `docs/validation/2026-10-26-rectangle-diagnosis/README.md` và `results.json`: 16 test cũ qua; batch chẩn đoán có 8 case hướng kéo, 6 sai, cùng một fixture CMD từ chối điểm đầu. Đây là bằng chứng lỗi tồn tại lúc đo, không phải kết quả sửa. Cập nhật skill chỉ bổ sung quy tắc triển khai/kiểm chứng; không đóng lỗi Rectangle hoặc manual gate.
+
+## Nhấp phải trong lệnh Curve
+
+- Curve `OM9-L2-03-16`: với lệnh Curve đang chạy, nhấp phải không kèm phím bổ trợ trong viewport gửi input theo cùng đường xử lý như Enter; kéo phải vẫn điều hướng. Lệnh giữ kiểm tra dữ liệu và không hoàn tất khi chưa đủ input hợp lệ. Quy tắc áp dụng cho phiên đang chờ; lệnh đã thực thi xong không có bước xác nhận giả. Người dùng duyệt 2026-10-28; đây là quy tắc OM9, không tự chứng nhận hành vi Matrix gốc. Kiểm cả Enter/nhấp phải, kéo phải, input thiếu và kết quả thực theo từng command/stage; evidence một phần không chứng minh toàn bộ command.
+
+## Nhấp phải trong lệnh Curve
+
+- Curve `OM9-L2-03-16`: với lệnh Curve đang chạy, nhấp phải không kèm phím bổ trợ trong viewport gửi input theo cùng đường xử lý như Enter; kéo phải vẫn điều hướng. Lệnh giữ kiểm tra dữ liệu và không hoàn tất khi chưa đủ input hợp lệ. Quy tắc áp dụng cho phiên đang chờ; lệnh đã thực thi xong không có bước xác nhận giả. Người dùng duyệt 2026-10-28; đây là quy tắc OM9, không tự chứng nhận hành vi Matrix gốc. Kiểm cả Enter/nhấp phải, kéo phải, input thiếu và kết quả thực theo từng command/stage; evidence một phần không chứng minh toàn bộ command.

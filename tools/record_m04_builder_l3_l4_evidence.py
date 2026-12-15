@@ -22,7 +22,7 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-TARGET_DIR = os.environ.get("CARGO_TARGET_DIR", r"L:\om9-target")
+TARGET_DIR = os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target"))
 EVIDENCE = ROOT / "implementation" / "evidence" / "M04"
 
 L3_SPECS = {
@@ -630,7 +630,7 @@ artefacts present (6/6, or 7/7 where the plan adds an adversarial task).
         "date": "2026-10-27",
         "stage": "feature-port",
         "status": "l4_automated_evidence_ready_manual_gate_open",
-        "target": "Standalone Rust OM9; Windows x64; CARGO_TARGET_DIR=L:/om9-target; -j 2",
+        "target": f"Standalone Rust OM9; Windows x64; CARGO_TARGET_DIR={TARGET_DIR}; -j 2",
         "feature_ids": list(L3_SPECS),
         "scope": (
             "L4 evidence package cho toàn bộ L2-03-11 (9 L3 builder UI): source crosswalk, API contract, "

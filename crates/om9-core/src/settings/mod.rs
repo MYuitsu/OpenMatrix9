@@ -255,7 +255,7 @@ pub(crate) fn signed_volume(vertices: &[Point3], faces: &[Vec<u32>]) -> f64 {
     volume
 }
 
-fn outward(mut mesh: Mesh) -> Mesh {
+pub(crate) fn outward(mut mesh: Mesh) -> Mesh {
     if signed_volume(&mesh.vertices, &mesh.faces) < 0.0 {
         for face in &mut mesh.faces {
             face.reverse();

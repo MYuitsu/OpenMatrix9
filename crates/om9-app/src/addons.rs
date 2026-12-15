@@ -82,7 +82,7 @@ pub fn defers_to_builtin(host: &Host, code: &str) -> bool {
 
 /// The OM9 command catalog shipped in the binary.
 pub fn catalog() -> Result<Catalog, String> {
-    Catalog::from_main_menu_ini(include_str!("../../../Resources/menu/MainMenu.ini"))
+    Catalog::builtin()
 }
 
 pub fn om9_version() -> Version {
@@ -102,8 +102,14 @@ pub fn new_host(config: HostConfig) -> Host {
 /// - system repository: `addons/` beside the executable or in macOS bundle Resources;
 /// - `OM9_SAFE_MODE=1` starts without enabling any add-on and without rewriting preferences.
 pub fn open_host() -> Result<(SharedHost, Vec<String>), String> {
+    open_host_in(None)
+}
+
+/// Open the add-on host using an explicit user configuration directory when supplied.
+pub fn open_host_in(config_dir: Option<std::path::PathBuf>) -> Result<(SharedHost, Vec<String>), String> {
     let version = om9_version();
-    let mut config = HostConfig::new(version, catalog()?, default_config_dir(version));
+    let dir = config_dir.unwrap_or_else(|| default_config_dir(version));
+    let mut config = HostConfig::new(version, catalog()?, dir);
     config.system_dir = std::env::current_exe()
         .ok()
         .and_then(|exe| {

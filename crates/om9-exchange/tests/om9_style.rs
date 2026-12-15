@@ -13,6 +13,12 @@ fn converted_style_preserves_bits_and_rejects_corruption() {
     let converted = convert_matrix_style(&input, &limits).unwrap();
     assert_eq!(read_converted_style(&converted, &limits).unwrap(), style);
     let mut damaged: serde_json::Value = serde_json::from_slice(&converted).unwrap();
+    assert_eq!(damaged["metadata"]["payload"], "converted_matrix_mss");
+    let metadata = damaged.as_object_mut().unwrap().remove("metadata").unwrap();
+    assert_eq!(read_converted_style(&serde_json::to_vec(&damaged).unwrap(), &limits).unwrap(), style);
+    damaged["metadata"] = serde_json::json!({"container":"OpenMatrix9 Style","payload":"gem_recipes"});
+    assert!(read_converted_style(&serde_json::to_vec(&damaged).unwrap(), &limits).is_err());
+    damaged["metadata"] = metadata;
     damaged["fields"]["entries"][0]["value"][0] = serde_json::json!(4);
     assert!(read_converted_style(&serde_json::to_vec(&damaged).unwrap(), &limits).is_err());
     assert!(read_converted_style(&converted[..converted.len()-1], &limits).is_err());

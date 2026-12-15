@@ -200,6 +200,11 @@
     }
   ],
   "runtime_implementation": {
+    "source_checkout_profile_2026_12_03": {
+      "scope": "The default layout path for a source executable is .om9/settings/ui-layout.json in its checkout. OM9_UI_LAYOUT takes precedence.",
+      "evidence": "crates/om9-app/tests/dock_layout_persistence.rs",
+      "test": "interactive_source_build_resolves_checkout_preferences"
+    },
     "dock_profiles_2026_11_22": {
       "date": "2026-11-22",
       "target": "standalone Rust OM9 on Windows",

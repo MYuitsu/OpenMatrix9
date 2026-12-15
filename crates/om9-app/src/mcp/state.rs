@@ -32,6 +32,11 @@ impl Server {
                 })
             })
             .collect();
+        let subselection: Vec<Value> = controller
+            .subselection()
+            .iter()
+            .map(subobject_view)
+            .collect();
         let layers: Vec<Value> = document
             .layers
             .values()
@@ -66,6 +71,7 @@ impl Server {
                     "locked": entity.attributes.locked,
                     "placement": entity.placement,
                     "geometry": geometry_view(&entity.geometry, controller),
+                    "extensions": extensions_view(&entity.extensions),
                 })
             })
             .collect();
@@ -96,6 +102,7 @@ impl Server {
                     .collect::<Vec<_>>(),
             },
             "selection": selection,
+            "subselection": subselection,
             "undo": controller.coordinator().undo_len(),
             "benchmark_no_undo": controller.coordinator().benchmark_no_undo(),
             "redo": controller.coordinator().redo_len(),
@@ -156,7 +163,22 @@ fn geometry_view(geometry: &Geometry, controller: &crate::session::Controller) -
             "faces": mesh.faces.len(),
         }),
         Geometry::Cloud(cloud) => json!({"kind": "Cloud", "points": cloud.points.len()}),
-        Geometry::Brep(_) => json!({"kind": "Brep"}),
+        Geometry::Brep(brep) => {
+            let topo = brep.topology();
+            let mut view = json!({
+                "kind": "Brep",
+                "faces": topo.faces.len(),
+                "edges": topo.edges.len(),
+                "vertices": topo.vertex_ids.len(),
+            });
+            if topo.faces.len() <= 128 {
+                view["face_ids"] = json!(topo.faces.iter().map(ToString::to_string).collect::<Vec<_>>());
+            }
+            if topo.edges.len() <= 128 {
+                view["edge_ids"] = json!(topo.edges.iter().map(ToString::to_string).collect::<Vec<_>>());
+            }
+            view
+        }
         Geometry::NativeBrep(brep) => json!({
             "kind": "NativeBrep",
             "display_vertices": controller.coordinator().representation_store().lock().unwrap_or_else(|e| e.into_inner())
@@ -181,4 +203,67 @@ pub(super) fn limit(args: &Value) -> usize {
         .and_then(Value::as_u64)
         .unwrap_or(100)
         .clamp(1, 5000) as usize
+}
+
+fn subobject_view(sub: &crate::session::SelectedSubobject) -> Value {
+    use om9_scene::scene::Subelement;
+    let path: Vec<String> = sub.path.iter().map(ToString::to_string).collect();
+    let mut entry = json!({
+        "root": sub.root.to_string(),
+        "path": path,
+    });
+    match &sub.subset {
+        Subelement::BrepFace(id) => {
+            entry["kind"] = json!("brep_face");
+            entry["sub_id"] = json!(id.to_string());
+        }
+        Subelement::BrepEdge(id) => {
+            entry["kind"] = json!("brep_edge");
+            entry["sub_id"] = json!(id.to_string());
+        }
+        Subelement::BrepVertex(id) => {
+            entry["kind"] = json!("brep_vertex");
+            entry["sub_id"] = json!(id.to_string());
+        }
+        Subelement::Whole => {
+            entry["kind"] = json!("whole");
+        }
+        Subelement::CurveParameter(t) => {
+            entry["kind"] = json!("curve_parameter");
+            entry["parameter"] = json!(t);
+        }
+        Subelement::MeshFace(index) => {
+            entry["kind"] = json!("mesh_face");
+            entry["index"] = json!(index);
+        }
+        Subelement::MeshEdge { a, b } => {
+            entry["kind"] = json!("mesh_edge");
+            entry["a"] = json!(a);
+            entry["b"] = json!(b);
+        }
+        Subelement::MeshVertex(index) => {
+            entry["kind"] = json!("mesh_vertex");
+            entry["index"] = json!(index);
+        }
+        Subelement::CloudPoint(index) => {
+            entry["kind"] = json!("cloud_point");
+            entry["index"] = json!(index);
+        }
+    }
+    entry
+}
+
+fn extensions_view(extensions: &std::collections::BTreeMap<String, om9_core::model::Extension>) -> Value {
+    let mut map = serde_json::Map::new();
+    for (slot, ext) in extensions {
+        let entry = if ext.payload.len() <= 4096 {
+            let payload = serde_json::from_str::<Value>(&ext.payload)
+                .unwrap_or_else(|_| Value::String(ext.payload.clone()));
+            json!({"version": ext.version, "payload": payload})
+        } else {
+            json!({"version": ext.version, "omitted_bytes": ext.payload.len()})
+        };
+        map.insert(slot.clone(), entry);
+    }
+    Value::Object(map)
 }

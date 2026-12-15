@@ -28,13 +28,13 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-TARGET_DIR = os.environ.get("CARGO_TARGET_DIR", r"L:\om9-target")
+TARGET_DIR = os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target"))
 KEY = "m05-l2-04-12-gem-pave-2026-10-28"
 BATCH = ROOT / "implementation" / "evidence" / "M05" / "OM9-L2-04-12"
 DIRECT = ROOT / "implementation" / "evidence" / "M05"
 SPEC = ROOT / "OM9_Milestones" / "M05 - Gems and Layout" / "L2-04-12 - 04-febe-gem-pave-layout-and-azure"
 SOURCE_REVISION = "71852257e59f4117c3b3bfca73f047ac546f76c2"
-TARGET = "Standalone Rust OM9; Windows x64; CARGO_TARGET_DIR=L:/om9-target; -j 2"
+TARGET = f"Standalone Rust OM9; Windows x64; CARGO_TARGET_DIR={TARGET_DIR}; -j 2"
 
 CHANGED = [
     "crates/om9-core/src/gem_pave.rs",

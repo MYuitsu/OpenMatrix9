@@ -4,8 +4,11 @@
 
 The standalone tree was merged into the repository root: `crates/` (six crates), `native/`, and the
 workspace `Cargo.toml`/`Cargo.lock` live at the root; the `standalone/` directory no longer exists and
-must not be recreated. Build with `CARGO_TARGET_DIR` outside the checkout (this machine uses
-`L:\om9-target`) and with **`-j 2`**: the 8 GiB paging file cannot hold the default parallelism (rustc
+must not be recreated. As of 2026-12-03, build in the checkout's existing `target/` and keep build
+and test logs in `build/logs/`. This supersedes the external target in older run records and
+installed skill copies. Use `python tools/cargo_logged.py build ...` or `test ...` for a
+logged run. Source builds store interface preferences under `.om9/settings/`. Use **`-j 2`**:
+the 8 GiB paging file cannot hold the default parallelism (rustc
 dies with `os error 1455`).
 
 User instruction (2026-11-12): keep at most two OM9 build target directories. Reuse the existing

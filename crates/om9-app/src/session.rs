@@ -4860,6 +4860,7 @@ pub mod gem;
 pub mod gem_cluster;
 pub mod channel_cutters;
 pub mod gem_cutters;
+pub mod ring_cutters;
 pub mod gem_edits;
 #[cfg(feature = "occt-brep")]
 mod gem_style_worker;
@@ -4954,7 +4955,11 @@ pub(crate) mod tspline_manipulator;
 pub use addon_session::AddonSession;
 pub mod addon_command;
 pub use addon_command::IconTarget;
-pub use addon_builder::{AddonBuilder, BuilderPreview, display_value};
+pub use addon_builder::{
+    AddonBuilder, BuilderPreview, display_value, display_value_tr, humanize_ident,
+    is_vietnamese_text, localize_choice_label, localize_command_title, localize_description,
+    localize_field_label,
+};
 pub(crate) mod display_state;
 pub(crate) mod f6_state;
 mod files;
@@ -5455,6 +5460,8 @@ pub struct Controller {
     /// Open Channel / Micro Prong / Bright Cut builder (`OM9-L2-04-17`). One staged session
     /// for the four row commands; Enter commits the Boolean cuts and the cutter bodies.
     row_cutters: Option<self::channel_cutters::RowCutterSession>,
+    /// Open Finger Rail / Plane & Cube / Quad Flip / Boolean Builder (`OM9-L2-04-18`).
+    ring_cutters: Option<self::ring_cutters::RingCutterSession>,
     /// Inactive builder tabs, each keeping its own parameters while another tab is active.
     builder_saved: std::collections::BTreeMap<
         om9_core::builder::BuilderKind,
@@ -5611,6 +5618,7 @@ pub struct Controller {
     pub(crate) settings_border: Option<om9_core::settings::channel_border::ChannelBorder>,
     settings_sequence: u64,
     last_settings_mass: Option<self::settings_commands::SettingsMassReport>,
+    pub(crate) prong_styles: Vec<self::settings_commands::ProngStylePreset>,
     /// Active edit/control point display for the selected curves.
     grip_owners: std::collections::BTreeMap<om9_core::identity::ObjectId, (u64, om9_core::top11::GripMode)>,
     grip_revision: u64,
@@ -5688,6 +5696,8 @@ pub struct Controller {
     /// New add-on commands with their own icon, shown on their menu page (see
     /// `Controller::addon_menu_commands`).
     addon_menu: Vec<crate::session::addon_command::AddonMenuCommand>,
+    /// Last created entity IDs per add-on command (`Select` action in builders like Knot Builder).
+    last_addon_created: std::collections::BTreeMap<String, Vec<om9_core::identity::ObjectId>>,
     /// The open builder of an add-on command, if any.
     addon_builder: Option<addon_builder::AddonBuilder>,
     /// The running interactive add-on command (Polyline, Move, Gem Cutter …), if any.
@@ -6009,6 +6019,7 @@ impl Controller {
             gem_pave: None,
             gem_cutters: None,
             row_cutters: None,
+            ring_cutters: None,
             builder_saved: std::collections::BTreeMap::new(),
             style_library: {
                 let mut library = om9_core::builder_style::StyleLibrary::builtin();
@@ -6153,6 +6164,7 @@ impl Controller {
             settings_border: None,
             settings_sequence: 0,
             last_settings_mass: None,
+            prong_styles: self::settings_commands::default_prong_styles(),
             grip_owners: Default::default(),
             grip_revision: 0,
             grip_selection: Vec::new(),
@@ -6198,6 +6210,7 @@ impl Controller {
             addon_typed: Default::default(),
             addon_typeable: Vec::new(),
             addon_menu: Vec::new(),
+            last_addon_created: Default::default(),
             addon_builder: None,
             addon_session: None,
             addon_last: None,
@@ -6626,6 +6639,8 @@ impl Controller {
     pub fn recent(&self) -> &VecDeque<String> {
         &self.recent
     }
+
+    pub(crate) fn command_run_id(&self) -> u64 { self.command_run }
     pub fn is_running(&self) -> bool {
         if self.sculpt_pending.is_some(){return true;}
         if self.view_capture.is_some() || self.curve_direction.is_some() { return true; }
@@ -6715,6 +6730,7 @@ impl Controller {
             || self.gem_pave.is_some()
             || self.gem_cutters.is_some()
             || self.row_cutters.is_some()
+            || self.ring_cutters.is_some()
         {
             return true;
         }
@@ -6755,12 +6771,13 @@ impl Controller {
         false
     }
     pub fn availability(feature: &str) -> Result<()> {
+        let feature = registry::setting_command_key(feature);
         if matches!(feature, "OM9-VIEW-005" | "OM9-UTIL-001")
             || feature.eq_ignore_ascii_case("ViewCaptureToFile") || feature.eq_ignore_ascii_case("Dir")
         {
             return Ok(());
         }
-        if matches!(feature, "OM9-TOOLS-001" | "OM9-TOP11-011" | "OM9-TSPLINE-048" | "tsPlane" | "OM9-TSPLINE-055" | "tsDuplicateFaces" | "OM9-TSPLINE-067" | "tsExtractEdges" | "OM9-TSPLINE-069" | "tsSplitCurves" | "tsFromLines" | "OM9-TSPLINE-072" | "tsExtrudeLines" | "OM9-TSPLINE-073") { return Ok(()); }
+        if matches!(feature, "OM9-TOOLS-001" | "OM9-TOP11-011" | "OM9-TOOLS-017" | "gvJoinHistory" | "JoinHistory" | "OM9-TSPLINE-048" | "tsPlane" | "OM9-TSPLINE-055" | "tsDuplicateFaces" | "OM9-TSPLINE-067" | "tsExtractEdges" | "OM9-TSPLINE-069" | "tsSplitCurves" | "tsFromLines" | "OM9-TSPLINE-072" | "tsExtrudeLines" | "OM9-TSPLINE-073") { return Ok(()); }
         if self::gem::handles(feature) || feature == self::gem_placement::EDIT_CURVE_ROW {
             return Ok(());
         }
@@ -6795,6 +6812,11 @@ impl Controller {
         }
         if self::channel_cutters::RowTool::handles(feature)
             || self::channel_cutters::RowTool::command_name(feature).is_some()
+        {
+            return Ok(());
+        }
+        if self::ring_cutters::RingCutterTool::handles(feature)
+            || self::ring_cutters::RingCutterTool::command_name(feature).is_some()
         {
             return Ok(());
         }
@@ -6986,6 +7008,7 @@ impl Controller {
         feature: &str,
         origin: InvocationOrigin,
     ) -> Result<DispatchOutcome> {
+        let feature = registry::setting_command_key(feature);
         if self.request_command_history(feature) {
             return Ok(DispatchOutcome::Command);
         }
@@ -7451,6 +7474,7 @@ impl Controller {
         self.gem_pave_cancel();
         self.gem_cutter_cancel();
         self.row_cutter_cancel();
+        self.ring_cutter_cancel();
         self.gem_editor = None;
         self.solid_pending = None;
         self.circle_pending = None;
@@ -7872,6 +7896,10 @@ impl Controller {
         if let Some(result) = self.row_cutter_text(text) {
             return result.map(|_| DispatchOutcome::Command);
         }
+        // Cut to Finger Rail / Plane & Cube / Quad Flip / Boolean Builder (`OM9-L2-04-18`).
+        if let Some(result) = self.ring_cutter_text(text) {
+            return result.map(|_| DispatchOutcome::Command);
+        }
         // Matrix History switches/report live on the same command line (`-006`).
         if let Some(result) = self.submit_history_text(text) {
             return result.map(|_| DispatchOutcome::Command);
@@ -7948,6 +7976,12 @@ impl Controller {
                 .calculate_settings_mass(material.as_deref())
                 .map(|_| DispatchOutcome::Command);
         }
+        if matches!(
+            text.trim().to_ascii_lowercase().as_str(),
+            "gvjoinhistory" | "joinhistory" | "join history" | "om9-tools-017"
+        ) {
+            return self.create_join_history().map(|_| DispatchOutcome::Command);
+        }
         if let Some(feature) = self::ring_tools::command_name(text) {
             return self
                 .dispatch_ring_tool(feature)
@@ -7986,6 +8020,21 @@ impl Controller {
         if let Some(feature) = self::channel_cutters::RowTool::command_name(text) {
             return self
                 .dispatch_row_cutter(feature)
+                .map(|_| DispatchOutcome::Command);
+        }
+        if let Some(feature) = self::ring_cutters::RingCutterTool::command_name(text) {
+            return self
+                .dispatch_ring_cutter(feature)
+                .map(|_| DispatchOutcome::Command);
+        }
+        if let Some(feature) = self::head_commands::from_alias(text) {
+            return self
+                .dispatch_head_tool(feature)
+                .map(|_| DispatchOutcome::Command);
+        }
+        if let Some(feature) = self::settings_commands::from_alias(text) {
+            return self
+                .dispatch_settings_tool(feature)
                 .map(|_| DispatchOutcome::Command);
         }
         // The three builder command names start their mode from the command line too.

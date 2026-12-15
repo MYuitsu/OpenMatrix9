@@ -35,7 +35,7 @@ jobs:
       - name: Build standalone Rust OM9, pinned native adapters and portable ZIP
         shell: pwsh
         env:
-          CARGO_TARGET_DIR: ${{ runner.temp }}/om9-target
+          CARGO_TARGET_DIR: ${{ github.workspace }}/target
         run: |
           New-Item -ItemType Directory -Force build/ci/standalone | Out-Null
           Start-Transcript -Path build/ci/standalone/build.log
@@ -44,7 +44,7 @@ jobs:
       - name: Build add-on packages (Tools > Add-ons > Install from Disk)
         shell: pwsh
         env:
-          CARGO_TARGET_DIR: ${{ runner.temp }}/om9-target
+          CARGO_TARGET_DIR: ${{ github.workspace }}/target
         run: ./tools/ci/build-addons-windows.ps1
       - name: Assemble the Windows all-in-one package
         shell: pwsh
@@ -56,7 +56,7 @@ jobs:
       - name: Smoke-test the Windows all-in-one
         shell: pwsh
         env:
-          CARGO_TARGET_DIR: ${{ runner.temp }}/om9-target
+          CARGO_TARGET_DIR: ${{ github.workspace }}/target
         run: |
           $zip = Get-ChildItem -LiteralPath build/ci/standalone/all-in-one -Filter '*.zip'
           if (@($zip).Count -ne 1) { throw 'Expected exactly one all-in-one ZIP' }

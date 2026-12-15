@@ -1,5 +1,6 @@
 """Authored Emboss vectors, preserving each reference icon's color family."""
 import argparse
+from menu_layout import menu_commands
 import configparser
 import hashlib
 import html
@@ -96,15 +97,8 @@ def write_asset(output_root, key, tooltip=None):
 
 
 def emboss_keys(resources):
-    menu = configparser.ConfigParser(interpolation=None)
-    menu.optionxform = str
-    menu.read(Path(resources) / 'menu/MainMenu.ini', encoding='utf-8')
-    groups = [s for s in menu.values() if s.get('Name') == 'Emboss']
-    if len(groups) != 1:
-        raise ValueError('Expected one Emboss group')
-    group = groups[0]
-    keys = [v for k,v in group.items() if re.fullmatch(r'Icon\d+', k)]
-    if len(keys) != int(group['IconCount']) or set(keys) != set(EMBOSS_ICONS):
+    keys = menu_commands(resources, 'Emboss')
+    if len(keys) != len(set(keys)) or set(keys) != set(EMBOSS_ICONS):
         raise ValueError('Emboss menu and authored catalog disagree')
     return keys
 

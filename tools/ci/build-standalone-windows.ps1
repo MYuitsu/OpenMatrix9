@@ -9,12 +9,8 @@ $Root = [IO.Path]::GetFullPath($Root)
 New-Item -ItemType Directory -Force $Root | Out-Null
 . (Join-Path $PSScriptRoot 'msvc.ps1')
 Initialize-OM9Msvc
-if (-not $env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR = Join-Path ([IO.Path]::GetTempPath()) 'om9-target' }
+if (-not $env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR = Join-Path $source 'target' }
 $env:CARGO_TARGET_DIR = [IO.Path]::GetFullPath($env:CARGO_TARGET_DIR)
-if ($env:CARGO_TARGET_DIR.Equals($source, [StringComparison]::OrdinalIgnoreCase) -or
-    $env:CARGO_TARGET_DIR.StartsWith($source + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) {
-    throw 'CARGO_TARGET_DIR must be outside the checkout'
-}
 $env:CARGO_BUILD_JOBS = '2'
 $hostInfo = & rustc -vV
 if ($LASTEXITCODE -ne 0 -or -not ($hostInfo -match '^host: x86_64-pc-windows-msvc$')) {
@@ -47,13 +43,13 @@ $env:OM9_OPENNURBS_LIB = $openLibrary.DirectoryName
 $env:OM9_OPENNURBS_ZLIB = $openZlib.DirectoryName
 Push-Location $source
 try {
-    & cargo build --locked --release -p om9-kernel --features isolated-brep-worker --bin om9-brep-restore-worker --bin om9-native-brep-worker -j 2
+    & python tools/cargo_logged.py build --locked --release -p om9-kernel --features isolated-brep-worker --bin om9-brep-restore-worker --bin om9-native-brep-worker -j 2
     if ($LASTEXITCODE -ne 0) { throw 'BRep worker build failed' }
     $restoreWorker = Join-Path $env:CARGO_TARGET_DIR 'release/om9-brep-restore-worker.exe'
     $nativeWorker = Join-Path $env:CARGO_TARGET_DIR 'release/om9-native-brep-worker.exe'
     $env:OM9_BREP_WORKER_SHA256 = (Get-FileHash -LiteralPath $restoreWorker).Hash.ToLowerInvariant()
     $env:OM9_NATIVE_BREP_WORKER_SHA256 = (Get-FileHash -LiteralPath $nativeWorker).Hash.ToLowerInvariant()
-    & cargo build --locked --release -p om9-app --bin om9 -j 2
+    & python tools/cargo_logged.py build --locked --release -p om9-app --bin om9 -j 2
     if ($LASTEXITCODE -ne 0) { throw 'Standalone Rust application build failed' }
 } finally { Pop-Location }
 $crt = Get-ChildItem (Join-Path $env:VCToolsRedistDir 'x64') -Directory -Filter 'Microsoft.VC*.CRT' | Select-Object -First 1

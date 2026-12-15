@@ -1,5 +1,7 @@
 # Đối chiếu 35 lệnh Gems — 2026-11-29
 
+Đối chiếu mới nhất ngày 02/12 cho đủ 35 lệnh ghi rõ thao tác đã chạy, kết quả và các điểm còn khác manual. [Bảng kiểm UI Gems](2026-12-02-gems-manual-gestures.md)
+
 ## Trạng thái cập nhật
 
 - **35/35 có mã UI**, theo kiểm kê tĩnh; không suy ra đã hoàn thiện giao diện.

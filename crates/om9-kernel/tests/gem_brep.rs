@@ -6,6 +6,73 @@ use om9_kernel::brep::source_volume;
 use om9_kernel::gem::gem_brep;
 
 #[test]
+fn catalog_face_wires_cover_the_mesh_and_the_editable_body() {
+    use om9_core::gem::{GemLibrary,gem_surface_wires,gem_tessellation_edge};
+    for asset in GemLibrary::canonical().assets() {
+        let spec = asset.spec_for(&asset.sizes[asset.sizes.len()/2]).unwrap();
+        let gem = build_mesh(&spec).expect(&asset.key);
+        let mesh = &gem.mesh;
+        let tris: Vec<_> = mesh.faces.iter().enumerate().flat_map(|(i,f)|
+            f[1..].windows(2).map(move |p| ([f[0],p[0],p[1]],i as u32))).collect();
+        let wires=gem_surface_wires(&mesh.vertices,&tris,spec.cut).expect(&asset.key);
+        assert!(!wires.guides.is_empty(), "{}",asset.key);
+        let body=gem_brep(&gem,&Limits::default()).expect(&asset.key);
+        let native=body.display();
+        if matches!(spec.cut,GemCut::Pearl|GemCut::Cabochon) {
+            let native_tris: Vec<_>=native.triangles.iter().map(|&[a,b,c,f]|([a,b,c],f)).collect();
+            let display=gem_surface_wires(&native.points,&native_tris,spec.cut).expect(&asset.key);
+            assert!(!display.guides.is_empty() && display.guides.len()<native.segments.len(),"{}",asset.key);
+            if spec.cut==GemCut::Pearl {assert!(wires.boundaries.is_empty());}
+        } else {
+            let top=mesh.vertices.iter().map(|p|p[2]).fold(f64::NEG_INFINITY,f64::max);
+            let mut incidences=std::collections::BTreeMap::new();
+            for face in &mesh.faces {
+                if !face.iter().all(|&i|mesh.vertices[i as usize][2]==top) {continue;}
+                for (&a,&b) in face.iter().zip(face.iter().cycle().skip(1)) {
+                    *incidences.entry((a.min(b),a.max(b))).or_insert(0)+=1;
+                }
+            }
+            for (&(a,b),&count) in &incidences {
+                assert_eq!(gem_tessellation_edge(mesh,a,b),count==2,"{} {a}-{b}",asset.key);
+            }
+            let topology: std::collections::BTreeSet<_>=native.segments.iter()
+                .filter(|s|s[..2].iter().all(|&i|(native.points[i as usize][2]-top).abs()<1e-7))
+                .map(|s|s[2]).collect();
+            assert_eq!(topology.len(),incidences.values().filter(|&&c|c==1).count(),"{}",asset.key);
+        }
+    }
+}
+
+#[test]
+fn oval_diamond_has_one_planar_table_in_the_editable_solid() {
+    for station_count in [4, 16, 128] {
+        let mut spec = GemSpec::oval(6., 3., 2.).unwrap();
+        spec.facet_count = station_count;
+        check_oval_table(&spec, station_count as usize);
+    }
+}
+
+fn check_oval_table(spec: &GemSpec, station_count: usize) {
+    let limits = Limits::default();
+    let gem = build_mesh(spec).unwrap();
+    let top = spec.girdle_mm * 0.5 + spec.crown_height_mm;
+    let facets = gem.authored_faces().unwrap();
+    let table: Vec<_> = facets.iter().filter(|face| {
+        face.iter().all(|&i| gem.mesh.vertices[i as usize][2] == top)
+    }).collect();
+    assert_eq!(table.len(), 1);
+    assert_eq!(table[0].len(), station_count);
+    let body = gem_brep(&gem, &limits).unwrap();
+    let display = body.display();
+    let table_edges: std::collections::BTreeSet<_> = display.segments.iter()
+        .filter(|&&[a, b, _]| [a, b].iter().all(|&i| (display.points[i as usize][2] - top).abs() < 1e-7))
+        .map(|segment| segment[2]).collect();
+    assert_eq!(table_edges.len(), table[0].len());
+    assert_eq!(display.faces.len(), facets.len());
+    assert!((source_volume(&body, &limits).unwrap() - gem.volume_mm3).abs() < 1e-6);
+}
+
+#[test]
 fn round_diamond_table_has_only_its_eight_boundary_edges() {
     let limits = Limits::default();
     for diameter in [1.0, 3.10, 11.20] {

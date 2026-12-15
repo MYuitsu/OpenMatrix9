@@ -5,6 +5,8 @@ description: Use when implementing, reviewing or resuming the OpenMatrix9 Layers
 
 # OpenMatrix9 Layers business contract
 
+Áp dụng [nguyên tắc làm việc của bộ skill OpenMatrix9](../openmatrix9-workflow/references/nguyen-tac-lam-viec.md).
+
 Đọc [đích milestone và giao diện Matrix9](../openmatrix9-workflow/references/milestones-target.md) trước lựa chọn kiến trúc, spec hoặc runtime. Nguồn nền tảng `OM9_Milestones/M01 - CAD Shell, Viewport`; QymCAD chỉ cho code mẫu/routine, giao diện giữ Matrix9 như mô tả hiện tại.
 
 Áp dụng cho **OM9-LAYER-001**. Người dùng đồng ý lưu thành skill mới ngày 2026-10-11: “có lưu trong skill mới”. Các quy tắc dưới đây là hợp đồng OM9 đã kiểm chứng; không chứng nhận toàn bộ Matrix/Rhino.

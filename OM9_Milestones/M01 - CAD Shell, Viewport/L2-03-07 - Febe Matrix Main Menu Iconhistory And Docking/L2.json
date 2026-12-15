@@ -77,6 +77,7 @@
     }
   ],
   "runtime_implementation": {
+    "builtin_menu_layout": "Resources/menu/layout.json (18 ordered menus, 441 slots and 11 quick positions). See docs/validation/2026-12-02-rhino5-matrix9-copyright-audit.md.",
     "options_tree_2026_11_19": {
       "scope": "Shared Options dialog for the RhinoOptions icon, command line, and File Properties. Two category trees and detail panels with 34 display modes.",
       "evidence": "docs/validation/2026-11-19-options-full-tree.md",

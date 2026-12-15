@@ -77,6 +77,12 @@ impl Controller {
         if super::channel_cutters::RowTool::handles(feature) {
             return self.dispatch_row_cutter(feature);
         }
+        if super::ring_cutters::RingCutterTool::handles(feature) {
+            return self.dispatch_ring_cutter(feature);
+        }
+        if matches!(feature, "OM9-TOOLS-017" | "gvJoinHistory" | "JoinHistory") {
+            return self.create_join_history();
+        }
         if super::ring_tools::handles_command(feature) {
             return self.dispatch_ring_tool(feature);
         }

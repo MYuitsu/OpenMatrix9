@@ -51,8 +51,7 @@ fn stage_package(tmp: &Path) -> PathBuf {
 }
 
 fn catalog() -> Catalog {
-    let ini = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../Resources/menu/MainMenu.ini");
-    Catalog::from_main_menu_ini(&fs::read_to_string(ini).unwrap()).unwrap()
+    Catalog::builtin().unwrap()
 }
 
 fn ring(d: f64, n: usize) -> Vec<[f64; 3]> {

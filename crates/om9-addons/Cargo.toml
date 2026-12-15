@@ -12,6 +12,8 @@ default = []
 native = ["dep:libloading", "dep:om9-addon-abi"]
 
 [dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
 libloading = { version = "=0.8.9", optional = true }
 om9-addon-abi = { path = "../om9-addon-abi", optional = true }
 

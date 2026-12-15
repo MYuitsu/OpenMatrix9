@@ -5,6 +5,8 @@ description: Create, replace or review minimal SVG menu icons for OpenMatrix9, p
 
 # OpenMatrix9 icons
 
+Áp dụng [nguyên tắc làm việc của bộ skill OpenMatrix9](../openmatrix9-workflow/references/nguyen-tac-lam-viec.md).
+
 Đọc [đích milestone và giao diện Matrix9](../openmatrix9-workflow/references/milestones-target.md) trước lựa chọn kiến trúc, spec hoặc runtime. Nguồn nền tảng `OM9_Milestones/M01 - CAD Shell, Viewport`; QymCAD chỉ cho code mẫu/routine, giao diện giữ Matrix9 như mô tả hiện tại.
 
 Rust là ưu tiên số 1 khi viết/chuyển code hỗ trợ OM9. Đọc [quy tắc Rust và ranh giới native](../openmatrix9-workflow/references/rust-first.md) trước khi chọn ngôn ngữ/FFI/worker. Logic sản phẩm và dữ liệu độc lập thuộc safe Rust; giữ generator/audit Python hiện hữu khi cần để kiểm chứng. Quy tắc này không chuyển SVG thành Rust, không đổi palette/ý nghĩa/lệnh và không coi native FFI là memory-safe.
@@ -20,7 +22,7 @@ exception to other groups. Changing artwork does not authorize changing command
 behavior, menu order or disabled-command availability.
 
 Read [the style and review guide](references/style-and-review.md) before drawing.
-For an existing group, inspect `Resources/menu/MainMenu.ini`, `icons.ini`, its
+For an existing group, inspect `Resources/menu/layout.json`, `icons.ini`, its
 generator and the local feature specs. Menu order and spec IDs can differ;
 match actual command keys. Do not invent meaning from a filename: for example
 `gvExtractIsocurve` extracts **at an angle**, not multiple isocurves.

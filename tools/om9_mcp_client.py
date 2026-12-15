@@ -6,6 +6,10 @@ can be compared without a window.
 """
 import json
 import subprocess
+import os
+from pathlib import Path
+
+DEBUG_EXE = str(Path(os.environ.get("CARGO_TARGET_DIR", Path(__file__).resolve().parents[1] / "target")) / "debug/om9.exe")
 
 
 class Client:
@@ -41,8 +45,15 @@ class Client:
             value = {"raw": text}
         return {"is_error": result.get("isError", False), "data": value}
 
-    def new(self, name="audit"):
-        return self.tool("om9_new", name=name)
+    def new(self, name="audit", **args):
+        return self.tool("om9_new", name=name, **args)
+
+    def open(self, path, **args):
+        return self.tool("om9_open", path=path, **args)
+
+    def save(self, path=None):
+        args = {"path": path} if path is not None else {}
+        return self.tool("om9_save", **args)
 
     def command(self, text):
         return self.tool("om9_command", text=text)

@@ -144,6 +144,10 @@ impl CutterPreset {
     }
 }
 
+fn default_true() -> bool {
+    true
+}
+
 /// The four library controls of the manual, plus the shared segment budget.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct LibraryParams {
@@ -157,6 +161,9 @@ pub struct LibraryParams {
     /// Z offset, mm.
     pub z_offset_mm: f64,
     pub segments: usize,
+    /// When false in multi-stone preview, only the first stone builds for fast adjustment.
+    #[serde(default = "default_true")]
+    pub draw_all: bool,
 }
 
 impl Default for LibraryParams {
@@ -168,6 +175,7 @@ impl Default for LibraryParams {
             z_scale_percent: 100.0,
             z_offset_mm: 0.0,
             segments: CUTTER_SEGMENTS,
+            draw_all: true,
         }
     }
 }

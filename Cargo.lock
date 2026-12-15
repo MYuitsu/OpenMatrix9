@@ -1904,7 +1904,7 @@ dependencies = [
 
 [[package]]
 name = "om9-addon-matrix"
-version = "0.9.23"
+version = "0.9.25"
 dependencies = [
  "om9-addon-abi",
  "om9-addon-builders",
@@ -2037,6 +2037,8 @@ version = "0.1.0"
 dependencies = [
  "libloading",
  "om9-addon-abi",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -2098,6 +2100,7 @@ dependencies = [
 name = "om9-core"
 version = "0.1.0"
 dependencies = [
+ "i_overlay",
  "serde",
  "serde_json",
  "sha2",

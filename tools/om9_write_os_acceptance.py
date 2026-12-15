@@ -1,6 +1,7 @@
 import hashlib
 import json
 import os
+from om9_mcp_client import DEBUG_EXE
 import platform
 
 out = os.path.abspath(r"build\gumball-os-audit")
@@ -16,7 +17,7 @@ with open(os.path.join(out, "state.json"), encoding="utf-8") as handle:
     state = json.load(handle)
 with open(os.path.join(out, "gumball-os-audit.png"), "rb") as handle:
     screenshot = hashlib.sha256(handle.read()).hexdigest()
-with open(r"L:\om9-target\debug\om9.exe", "rb") as handle:
+with open(DEBUG_EXE, "rb") as handle:
     exe = hashlib.sha256(handle.read()).hexdigest()
 
 record = {

@@ -72,18 +72,26 @@ impl GemSizeKey {
 
 /// Some add-ons attach generic tool metadata in the same slot. Only records
 /// describing a stone inherit the gem palette in the viewport.
-pub(crate) fn gem_wire_profile(entity: &Entity) -> Option<bool> {
+pub(crate) fn gem_wire_profile(entity: &Entity) -> Option<GemWireStyle> {
     let ext = entity.extension(GEM_EXTENSION_SLOT)?;
     if let Some(record) = gem_record(entity) {
         let spec = record.spec;
-        return Some(
-            spec.shape == GemShape::Round
+        return Some(if spec.shape == GemShape::Round
                 && spec.cut == GemCut::Diamond
                 && spec.profile.is_none()
-                && spec.facet_count == spec.cut.default_facet_count(),
-        );
+                && spec.facet_count == spec.cut.default_facet_count() { GemWireStyle::Round }
+            else if matches!(spec.cut,GemCut::Cabochon|GemCut::Pearl) || matches!(entity.geometry, Geometry::Mesh(_)) {
+                GemWireStyle::Procedural(spec.cut)
+            } else { GemWireStyle::Source });
     }
-    GemSizeKey::from_sdk(&ext.payload).map(|_| false)
+    GemSizeKey::from_sdk(&ext.payload).map(|_| GemWireStyle::Source)
+}
+
+#[derive(Clone,Copy,PartialEq,Eq)]
+pub(crate) enum GemWireStyle {
+    Source,
+    Round,
+    Procedural(GemCut),
 }
 
 #[derive(Default)]

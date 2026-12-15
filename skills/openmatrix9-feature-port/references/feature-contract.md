@@ -6,7 +6,7 @@ Record the following in `docs/features/<ID>.md`, derived separately from the ori
 
 | Contract field | Required evidence/decision |
 |---|---|
-| Identity | Exact ID/name/command/domain/spec path; source manual and printed/PDF page range, including command continuation pages up to the next feature heading |
+| Identity | Exact milestone ID, name, command, domain and spec path. Include manual pages only when they supply evidence for an unresolved detail. |
 | Evidence | Quote or summarize narrowly with file/page/line; separate inference and design choice |
 | Inputs | Supported object types, selection order, preconditions, empty/invalid selection |
 | Parameters | Meaning, units, ranges, default values and why supported; explicit `TODO_EVIDENCE` for missing facts |
@@ -26,20 +26,19 @@ Source dependency cues such as “History”, “Mesh” and “Builder” are d
 
 | Condition | Read next |
 |---|---|
-| Interactive builder confirmed | `specs/01-core/om9-buildercore-001-builder-framework.md` |
-| Source or behavior uses History | `specs/01-core/om9-history-001-history-workflow.md` |
-| Styles presets are part of selected feature | `specs/01-core/om9-style-001-styles-framework.md` |
-| Clayoo feature | `specs/14-subd/README.md`, then exact ID spec |
-| T-Splines feature | `specs/06-tsplines/README.md`, then exact ID spec |
-| Original code resolves a missing behavior | Native mapping skill, selected container/event/VA |
+| Interactive builder and live handles | `feature OM9-L2-03-11` |
+| Associative rebuild or Matrix History | `feature OM9-L2-01-04` or `feature OM9-L2-03-13`, according to the dependency |
+| Builder styles and presets | `feature OM9-L2-03-12` |
+| Clayoo or T-Splines | Search the feature name within `--domain AFTER`, then open the exact milestone record. |
+| Original code resolves a missing behavior | [Native mapping](../../openmatrix9-native-mapping/SKILL.md), selected container/event/VA |
 
 ## Example: Gem Loader
 
-Helper `feature OM9-GEM-001` resolves `gvLoader` and its v2 spec. Historical source mapping places Gem Loader at Matrix8 Book2 printed402/PDF176; this manual/page is provenance, not a required field of the v2 catalog.
+Run `feature OM9-L3-04-09-003` for the Gem Loader shape, cut and size picker. `gvLoader` and `OM9-GEM-001` are historical lookup labels. Matrix8 Book2 printed 402/PDF 176 is the source mapping.
 
-The supported workflow cues select the loader, shape and size. Cut Type, Keep Original Size, Gem Shape, Gem Size, On Surface and Custom Gem Sizes are option names. They do not supply values, units, placement rules or cancellation behavior. The catalog marks it `kind: command`; a detected Builder mention does not change that fact.
+The historical command catalog lists Cut Type, Keep Original Size, Gem Shape, Gem Size, On Surface and Custom Gem Sizes. Verify defaults, units, placement and cancellation against the relevant milestone and approved rules below.
 
-The historical Gem Loader section spans PDF176–177/printed402–403. For an unresolved parameter/UI question read that bounded range; v2 normalized semantics do not require a PDF reread. If implementing On Surface, resolve the separate OM9-GEM-011 spec rather than treating the branch as fully described here.
+The historical section spans PDF 176–177/printed 402–403. Consult it for unresolved behavior only. For Gem On Surface, use `feature OM9-L3-04-10-007`.
 
 The package intentionally excludes its PDFs. Local files discovered during retrieval testing are registered in `docs/openmatrix9-reference-locations.json`; validate paths when used and update the project registry if files move. Resolve the current private paths from the registry; old Downloads/ref observations are not defaults. If a cited file is absent, record the exact missing page; do not invent values to claim fidelity. Menu wiring, feature identity and independent infrastructure may proceed without that page.
 

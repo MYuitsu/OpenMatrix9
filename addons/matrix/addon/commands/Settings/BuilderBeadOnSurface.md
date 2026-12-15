@@ -24,4 +24,7 @@ Bấm lên mặt để đặt bi (hoặc vật thể dựng ở gốc F4).
 | `Scale=` | Đường kính bi | 0.8 | 0.1 … 10 |
 | `VerticalOffset=` | Lệch theo pháp tuyến | 0 | -5 … 5 |
 | `Mode=` | Kiểu | bead | bead, object |
+| `Curve=` | Theo đường trên mặt | No |  |
 | `Copy=` | Đặt liên tục | Yes |  |
+| `ObjectAngle=` | Góc xoay vật thể | 0 | -180 … 180 |
+| `Flip=` | Đảo hướng vật thể | No |  |

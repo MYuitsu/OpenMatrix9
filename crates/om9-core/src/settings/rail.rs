@@ -122,6 +122,8 @@ pub enum RailPullMode {
     Rigid,
     /// Keep the part's axial position, pull it radially only.
     Deform,
+    /// Pull only the bottom `zone` of the part radially down onto the rail, preserving the top.
+    Conform,
 }
 
 /// A completed pull.
@@ -163,7 +165,7 @@ pub fn pull_to_rail(
             let target = projection.point;
             (target, norm(sub(target, origin)))
         }
-        RailPullMode::Deform => {
+        RailPullMode::Deform | RailPullMode::Conform => {
             let target = add(self_center(rail, axial), mul(radial_direction, rail.radius_mm));
             (target, (projection.radial_mm - rail.radius_mm).abs())
         }
@@ -245,6 +247,7 @@ pub fn pull_mesh(mesh: &Mesh, rail: &Rail, mode: RailPullMode) -> Result<(Mesh, 
                 *vertex = target;
             }
         }
+        RailPullMode::Conform => return pull_mesh_conform(mesh, rail, 0.35, 0.0),
     }
     let axial_span = if min_axial.is_finite() && max_axial.is_finite() {
         max_axial - min_axial
@@ -255,6 +258,77 @@ pub fn pull_mesh(mesh: &Mesh, rail: &Rail, mode: RailPullMode) -> Result<(Mesh, 
         out,
         MeshPullReport {
             mode,
+            vertices: mesh.vertices.len(),
+            max_displacement_mm: max_displacement,
+            max_radial_error_mm: max_radial_error,
+            axial_span_mm: axial_span,
+        },
+    ))
+}
+
+/// Pull only the base `zone_fraction` (closest to the rail center radially) of a mesh onto
+/// `rail.radius_mm + gap_mm` with linear falloff, leaving the upper gem/crown area untouched.
+pub fn pull_mesh_conform(
+    mesh: &Mesh,
+    rail: &Rail,
+    zone_fraction: f64,
+    gap_mm: f64,
+) -> Result<(Mesh, MeshPullReport)> {
+    if mesh.vertices.is_empty() || mesh.faces.is_empty() {
+        return Err(Error::Invalid("rail mesh"));
+    }
+    if !zone_fraction.is_finite() || !(0.05..=1.0).contains(&zone_fraction) {
+        return Err(Error::Invalid("rail conform zone"));
+    }
+    if !gap_mm.is_finite() || !(-5.0..=5.0).contains(&gap_mm) {
+        return Err(Error::Invalid("rail conform gap"));
+    }
+    let mut radial_dists = Vec::with_capacity(mesh.vertices.len());
+    let mut min_r = f64::INFINITY;
+    let mut max_r = f64::NEG_INFINITY;
+    for vertex in &mesh.vertices {
+        let relative = sub(*vertex, rail.center);
+        let axial = dot(relative, rail.axis);
+        let radial = sub(relative, mul(rail.axis, axial));
+        let d = norm(radial);
+        if d <= 1.0e-9 {
+            return Err(Error::Invalid("rail mesh on axis"));
+        }
+        min_r = min_r.min(d);
+        max_r = max_r.max(d);
+        radial_dists.push((d, axial, unit(radial)?));
+    }
+    let span = (max_r - min_r).max(1.0e-6);
+    let cutoff = min_r + span * zone_fraction;
+    let target_r = rail.radius_mm + gap_mm;
+    let delta_r = target_r - min_r;
+    let mut out = mesh.clone();
+    let mut max_displacement = 0.0_f64;
+    let mut max_radial_error = 0.0_f64;
+    let mut min_axial = f64::INFINITY;
+    let mut max_axial = f64::NEG_INFINITY;
+    for (idx, vertex) in out.vertices.iter_mut().enumerate() {
+        let (r, axial, dir) = radial_dists[idx];
+        min_axial = min_axial.min(axial);
+        max_axial = max_axial.max(axial);
+        if r <= cutoff {
+            let weight = ((cutoff - r) / (span * zone_fraction)).clamp(0.0, 1.0);
+            let next_r = (r + delta_r * weight).max(1.0e-3);
+            let moved = add(self_center(rail, axial), mul(dir, next_r));
+            max_displacement = max_displacement.max(norm(sub(moved, *vertex)));
+            max_radial_error = max_radial_error.max((next_r - target_r).abs() * weight);
+            *vertex = moved;
+        }
+    }
+    let axial_span = if min_axial.is_finite() && max_axial.is_finite() {
+        max_axial - min_axial
+    } else {
+        0.0
+    };
+    Ok((
+        out,
+        MeshPullReport {
+            mode: RailPullMode::Conform,
             vertices: mesh.vertices.len(),
             max_displacement_mm: max_displacement,
             max_radial_error_mm: max_radial_error,
@@ -352,5 +426,18 @@ mod tests {
         }
         assert!(report.max_radial_error_mm < 1.0e-9);
         assert!(report.axial_span_mm > 0.0);
+    }
+
+    #[test]
+    fn phase1_conform_pull_moves_base_to_rail_and_preserves_crown() {
+        let mesh = sphere([14.0, 0.0, 0.0], 4.0, 24).unwrap();
+        let rail = rail();
+        let max_before = mesh.vertices.iter().map(|v| v[0]).fold(f64::NEG_INFINITY, f64::max);
+        let (conformed, report) = pull_mesh_conform(&mesh, &rail, 0.35, 0.0).unwrap();
+        let min_after = conformed.vertices.iter().map(|v| v[0]).fold(f64::INFINITY, f64::min);
+        let max_after = conformed.vertices.iter().map(|v| v[0]).fold(f64::NEG_INFINITY, f64::max);
+        assert_eq!(report.mode, RailPullMode::Conform);
+        assert!((min_after - 10.0).abs() < 0.05, "base should touch rail: {min_after}");
+        assert!((max_after - max_before).abs() < 1.0e-9, "upper half preserved");
     }
 }

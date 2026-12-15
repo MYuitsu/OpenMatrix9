@@ -22,7 +22,7 @@ use std::collections::BTreeMap;
 /// power-of-two segment counts; the tangent error at this density is far below 0.01°.
 pub const CURVE_SAMPLES: usize = 1025;
 
-fn join_history_unavailable(name: &str) -> bool {
+fn is_join_history(name: &str) -> bool {
     ["gvJoinHistory", "JoinHistory", "OM9-TOOLS-017"]
         .iter()
         .any(|candidate| name.trim().eq_ignore_ascii_case(candidate))
@@ -184,7 +184,11 @@ impl Controller {
     }
     /// The catalog code an add-on provides for a typed name, feature id or code.
     pub fn addon_code(&self, name: &str) -> Option<String> {
-        let key = name.trim().to_ascii_lowercase();
+        let key = name
+            .trim()
+            .trim_start_matches(['!', '_'])
+            .trim()
+            .to_ascii_lowercase();
         let code = (!key.is_empty())
             .then(|| self.addon_names.get(&key).cloned())
             .flatten()?;
@@ -193,7 +197,7 @@ impl Controller {
         }
         Some(code)
     }
-    /// The add-on command an OM9 icon names: by the icon's catalog code (MainMenu.ini key),
+    /// The add-on command an OM9 icon names: by the icon's catalog code (OM9 layout ID),
     /// else by its name as a manifest alias (`Circle`).
     pub fn icon_addon(&self, icon: &str) -> Option<String> {
         crate::icons::command_key_for(icon)
@@ -212,10 +216,9 @@ impl Controller {
 
     pub fn icon_target(&self, icon: &str, fallback: Option<&str>) -> Option<IconTarget> {
         if let Some(code) = self.icon_addon(icon) {
-            let enabled = !join_history_unavailable(&code);
             return Some(IconTarget {
                 command: code,
-                enabled,
+                enabled: true,
                 addon: true,
             });
         }
@@ -225,14 +228,21 @@ impl Controller {
             .map(|binding| binding.feature)
             .or_else(|| surface.map(|binding| binding.feature))
             .or_else(|| crate::icons::feature_for(icon))
-            .or(fallback)?;
+            .or(fallback)
+            .or_else(|| {
+                let candidate = crate::icons::command_key_for(icon).unwrap_or(icon);
+                (super::gem_cutters::CutterTool::handles(candidate)
+                    || super::channel_cutters::RowTool::handles(candidate)
+                    || super::ring_cutters::RingCutterTool::handles(candidate)
+                    || candidate == super::head_commands::BEZEL_CUTTER)
+                    .then_some(candidate)
+            })?;
         let catalog_enabled = curve.is_none_or(crate::curve_menu::CurveMenuBinding::enabled)
             && surface.is_none_or(crate::surface_menu::SurfaceMenuBinding::enabled);
         Some(IconTarget::builtin(
             builtin,
             Self::availability(builtin).is_ok()
                 && catalog_enabled
-                && !join_history_unavailable(builtin)
                 && icon != "BuilderProfile",
         ))
     }
@@ -241,17 +251,51 @@ impl Controller {
         if feature == "OM9-UTIL-001" && self.curve_direction_unavailable().is_some() {
             return false;
         }
-        if join_history_unavailable(feature) {
-            return false;
-        }
         let addon = self.addon_code(feature);
-        if addon.as_deref().is_some_and(join_history_unavailable) {
-            return false;
-        }
-        Self::availability(feature).is_ok() || addon.is_some()
+        Self::availability(feature).is_ok() || is_join_history(feature) || addon.is_some()
     }
     pub fn take_addon_messages(&mut self) -> Vec<String> {
         std::mem::take(&mut self.addon_messages)
+    }
+
+    /// Extra add-on commands (`new = true, group = ...`) appended to the end of a menu.
+    pub fn extra_menu_commands(&self, group: &str) -> Vec<String> {
+        let Some(host) = self.addons.as_ref() else {
+            return Vec::new();
+        };
+        host.lock()
+            .map(|h| {
+                h.extra_menu_commands(group)
+                    .into_iter()
+                    .map(|(code, _)| code)
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
+    /// Use the same interactive geometry owner for the packaged menu and the standalone CMD.
+    /// The add-on still handles its multi-guide, multi-head and untagged mesh inputs.
+    pub(super) fn start_settings_with_handles(&mut self, code:&str) -> Result<bool> {
+        use super::{head_commands as head,settings_commands as setting};
+        let ids=self.selected_ordered();
+        let ready=match code {
+            head::HEAD_BUILDER | head::BEZEL_BUILDER => ids.len()==1 && om9_core::gem::gem_record_in(self.document(),ids[0]).is_some(),
+            head::BEZEL_CUTTER | setting::PRONG_BUILDER | setting::PRONG_ON_SURFACE=>true,
+            setting::PRONG_EDITOR=>ids.iter().all(|id| self.document().entities.get(id).is_some_and(|e|e.extension(setting::PRONG_SLOT).is_some())),
+            setting::CHANNEL_BORDER | setting::METAL_PIECE=>ids.iter().filter(|id|om9_core::gem::gem_record_in(self.document(),**id).is_some()).count()>=2,
+            setting::PULL_TO_RAIL=>!ids.is_empty() && self.document().entities.values().any(|e|{
+                let label=e.label.to_ascii_lowercase();
+                (label.contains("ring rail") || label.contains("finger rail") || e.extensions.keys().any(|k|k.contains("ring_rail")))
+                    && matches!(e.geometry,om9_core::geometry::Geometry::Curve(om9_core::geometry::Curve::Circle{..}))
+            }),
+            setting::BEAD_ON_CURVE=>ids.len()==1 && self.document().entities.get(&ids[0]).is_some_and(|e|matches!(e.geometry,Geometry::Curve(_))),
+            _=>false,
+        };
+        if !ready {return Ok(false);}
+        if head::handles_command(code) {self.dispatch_head_tool(code)?;} else {self.dispatch_settings_tool(code)?;}
+        self.cancel_addon_builder();
+        self.cancel_addon_session();
+        Ok(true)
     }
 
     /// Run an add-on command: a builder command opens its builder, any other runs at once
@@ -259,8 +303,10 @@ impl Controller {
     pub fn run_addon_command(&mut self, code: &str) -> Result<()> {
         let ring_rail = (code == "TopIconRingRail").then(|| self.addon_code(code)).flatten();
         let code = ring_rail.as_deref().unwrap_or(code);
-        if join_history_unavailable(code) {
-            return Err(Error::Unsupported("Join History creation"));
+        if is_join_history(code) {
+            self.cancel_addon_builder();
+            self.cancel_addon_session();
+            return self.create_join_history();
         }
         if self.is_running() {
             return Err(Error::Busy);
@@ -294,6 +340,10 @@ impl Controller {
             .lock()
             .map_err(|_| Error::Io("add-on host poisoned".into()))?
             .command_info(code);
+        if info.as_ref().is_some_and(|i|matches!(i.owner.as_str(),"om9_matrix"|"om9_settings"|"om9_setting_tools"))
+            && self.start_settings_with_handles(code)? {
+            return Ok(());
+        }
         if let Some(i) = info.as_ref().filter(|i| i.command.interactive) {
             let label = i.command.label.clone();
             let panel = i.command.builder;
@@ -306,6 +356,9 @@ impl Controller {
                 self.start_addon_builder(code)?;
                 if let Some(b) = self.addon_builder.as_mut() {
                     b.interactive = true;
+                }
+                if matches!(code, "TSClayBezel" | "ClayooCreationClayooBezel") {
+                    self.session_step(om9_addon_abi::session::Input::Selection)?;
                 }
             }
             return Ok(());

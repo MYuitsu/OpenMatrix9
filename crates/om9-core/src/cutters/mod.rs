@@ -27,11 +27,15 @@ use crate::{
 
 pub mod bezel;
 pub mod boolean;
+pub mod boolean_builder;
 pub mod brightcut;
 pub mod channel;
+pub mod finger_rail;
 pub mod gem;
 pub mod library;
 pub mod microprong;
+pub mod plane_cube;
+pub mod quad_flip;
 
 /// Circumferential segments of one cutter ring. Fixed so a rebuild reproduces the same vertex
 /// count, volume and Boolean result.
@@ -429,7 +433,87 @@ pub fn sweep(sections: &[Vec<Point3>]) -> Result<Mesh> {
     solid(vertices, faces)
 }
 
+/// Sweep equal-length corner rings along a closed loop into one closed torus-like body.
+pub fn sweep_closed(sections: &[Vec<Point3>]) -> Result<Mesh> {
+    if sections.len() < 3 {
+        return Err(Error::Invalid("cutter sweep"));
+    }
+    let count = sections[0].len();
+    if count < 3 || sections.iter().any(|section| section.len() != count) {
+        return Err(Error::Invalid("cutter sweep"));
+    }
+    let mut vertices = Vec::with_capacity(sections.len() * count);
+    let mut rings = Vec::with_capacity(sections.len());
+    for section in sections {
+        let mut ring = Vec::with_capacity(count);
+        for point in section {
+            ring.push(vertices.len() as u32);
+            vertices.push(*point);
+        }
+        rings.push(ring);
+    }
+    let ring_count = rings.len();
+    let mut faces = Vec::with_capacity(ring_count * count);
+    for span in 0..ring_count {
+        let next_ring = (span + 1) % ring_count;
+        for corner in 0..count {
+            let next = (corner + 1) % count;
+            faces.push(vec![
+                rings[span][corner],
+                rings[span][next],
+                rings[next_ring][next],
+                rings[next_ring][corner],
+            ]);
+        }
+    }
+    solid(vertices, faces)
+}
+
 /// Move a mesh from the gem's local frame into world space.
+/// Invert a 3D affine placement matrix.
+pub fn invert_transform(placement: &crate::geometry::Transform) -> Result<crate::geometry::Transform> {
+    placement.validate()?;
+    let m = placement.0;
+    let a00 = m[0][0];
+    let a01 = m[0][1];
+    let a02 = m[0][2];
+    let a10 = m[1][0];
+    let a11 = m[1][1];
+    let a12 = m[1][2];
+    let a20 = m[2][0];
+    let a21 = m[2][1];
+    let a22 = m[2][2];
+    let c00 = a11 * a22 - a12 * a21;
+    let c01 = -(a10 * a22 - a12 * a20);
+    let c02 = a10 * a21 - a11 * a20;
+    let c10 = -(a01 * a22 - a02 * a21);
+    let c11 = a00 * a22 - a02 * a20;
+    let c12 = -(a00 * a21 - a01 * a20);
+    let c20 = a01 * a12 - a02 * a11;
+    let c21 = -(a00 * a12 - a02 * a10);
+    let c22 = a00 * a11 - a01 * a10;
+    let det = a00 * c00 + a01 * c01 + a02 * c02;
+    if !det.is_finite() || det.abs() < 1.0e-12 {
+        return Err(Error::Invalid("singular cutter transform"));
+    }
+    let inv = 1.0 / det;
+    let r = [
+        [c00 * inv, c10 * inv, c20 * inv],
+        [c01 * inv, c11 * inv, c21 * inv],
+        [c02 * inv, c12 * inv, c22 * inv],
+    ];
+    let t = [m[0][3], m[1][3], m[2][3]];
+    let tx = -(r[0][0] * t[0] + r[0][1] * t[1] + r[0][2] * t[2]);
+    let ty = -(r[1][0] * t[0] + r[1][1] * t[1] + r[1][2] * t[2]);
+    let tz = -(r[2][0] * t[0] + r[2][1] * t[1] + r[2][2] * t[2]);
+    Ok(crate::geometry::Transform([
+        [r[0][0], r[0][1], r[0][2], tx],
+        [r[1][0], r[1][1], r[1][2], ty],
+        [r[2][0], r[2][1], r[2][2], tz],
+        [0.0, 0.0, 0.0, 1.0],
+    ]))
+}
+
 pub fn place(mesh: &Mesh, placement: &crate::geometry::Transform) -> Result<Mesh> {
     placement.validate()?;
     let vertices = mesh

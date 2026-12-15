@@ -7,7 +7,7 @@ gọi được từ icon trên menu, từ dòng lệnh (tên lệnh hoặc tên 
 
 Mỗi lệnh có một trang trong `commands/<Menu>/`.
 
-Tổng cộng: 348 lệnh.
+Tổng cộng: 349 lệnh.
 
 ## Builder (13 lệnh)
 
@@ -198,7 +198,7 @@ Tổng cộng: 348 lệnh.
 | `SolidShell` | [Shell](commands/Solid/SolidShell.md) | Solid #29 |
 | `SolidPtOn` | [Solid Points On](commands/Solid/SolidPtOn.md) | Solid #30 |
 
-## SubD (68 lệnh)
+## SubD (69 lệnh)
 
 | Mã lệnh | Lệnh | Vị trí menu |
 |---|---|---|
@@ -266,6 +266,7 @@ Tổng cộng: 348 lệnh.
 | `TSClayMerge` | [Merge](commands/SubD/TSClayMerge.md) | — |
 | `TSClayFlattenPoints` | [Flatten Points](commands/SubD/TSClayFlattenPoints.md) | — |
 | `TSClayMakeUniform` | [Make Uniform](commands/SubD/TSClayMakeUniform.md) | — |
+| `TSClaySmooth` | [Smooth](commands/SubD/TSClaySmooth.md) | — |
 | `TSClayExtrudeAlongCurve` | [Extrude Along Curve](commands/SubD/TSClayExtrudeAlongCurve.md) | — |
 | `TSClayWeight` | [Weight](commands/SubD/TSClayWeight.md) | — |
 | `TSClaySmoothToggle` | [Smooth Toggle](commands/SubD/TSClaySmoothToggle.md) | — |

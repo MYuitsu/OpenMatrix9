@@ -24,7 +24,7 @@ BRep workers and the Matrix and Ring Sizes add-ons.
 `.github/workflows/release-windows.yml` builds the root Rust workspace on Windows 2022
 with Rust 1.98.1 and the default `occt-brep` feature. `build-standalone-windows.ps1`
 uses `cargo build --locked --release -p om9-app --bin om9 -j 2`; Cargo output is
-outside the checkout (`runner.temp/om9-target` on Actions). MSVC x64 is initialized
+in the checkout’s `target/` and Cargo logs are in `build/logs/`. MSVC x64 is initialized
 for every native build. The openNURBS CMake generator is explicitly Visual Studio
 2022/x64, so MinGW on the runner PATH cannot be selected.
 
@@ -49,8 +49,7 @@ the extracted ZIP. Windows provenance attestations cover both ZIPs.
 For a local product build (preserve existing build output; choose a fresh root):
 
 ```powershell
-$env:CARGO_TARGET_DIR = 'L:/om9-target'
-./tools/ci/build-standalone-windows.ps1 -Root H:/OpenMatrix9/build/ci/my-new-run
+./tools/ci/build-standalone-windows.ps1 -Root ./build/ci/my-new-run
 ```
 
 [2026-10-21 correction and verification](../../docs/validation/2026-10-21-standalone-github-actions.md).

@@ -48,26 +48,19 @@ fn blocks(text: &str) -> Vec<(String, String)> {
     out
 }
 
-/// Menu → (position, menu name) of every catalog code in MainMenu.ini.
+/// First visible position for each command, including the quick toolbar.
 fn menu_positions() -> BTreeMap<String, (String, usize)> {
-    let text = fs::read_to_string(root().join("Resources/menu/MainMenu.ini")).unwrap();
-    let mut out = BTreeMap::new();
-    let mut section = String::new();
-    let mut name = String::new();
-    for line in text.lines().map(str::trim) {
-        if line.starts_with('[') {
-            section = line.trim_matches(['[', ']']).to_owned();
-            name = if section == "Top11" { "Top 11".into() } else { String::new() };
-        } else if let Some(n) = line.strip_prefix("Name=") {
-            name = n.to_owned();
-        } else if let Some((k, v)) = line.split_once('=')
-            && let Some(i) = k.strip_prefix("Icon").and_then(|i| i.parse::<usize>().ok())
-            && (section.starts_with("Menu") || section == "Top11")
-        {
-            out.entry(v.to_owned()).or_insert((name.clone(), i));
+    let layout: om9_addons::catalog::MenuLayout =
+        serde_json::from_str(om9_addons::catalog::BUILTIN_LAYOUT).unwrap();
+    let mut positions = BTreeMap::new();
+    for (name, commands) in std::iter::once(("Top 11".to_owned(), layout.quick))
+        .chain(layout.menus.into_iter().map(|menu| (menu.name, menu.commands)))
+    {
+        for (index, code) in commands.into_iter().enumerate() {
+            positions.entry(code).or_insert_with(|| (name.clone(), index + 1));
         }
     }
-    out
+    positions
 }
 
 fn icon_file(code: &str) -> Option<String> {

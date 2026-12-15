@@ -5,7 +5,7 @@
 | Câu hỏi | Nguồn trước |
 |---|---|
 | Target/architecture | Root AGENTS + M01 L1 và L2/L3 owner liên quan |
-| UI và workflow | M01 shell/viewport/menu/CMD/Layers + exact feature/ref; authored Resources/menu/MainMenu.ini cho IDs/order |
+| UI và workflow | M01 shell/viewport/menu/CMD/Layers + exact feature/ref; authored Resources/menu/layout.json cho IDs/order |
 | Parameters/defaults/units/tolerance | Exact milestone feature và engineering contracts; unknown chỉ tra đúng source/manual/procedure còn thiếu |
 | Status | Code/test/runtime fingerprint + docs/openmatrix9-progress.json, không catalog/source presence |
 | Port hiện hữu | Live ledger và milestone runtime_implementation; migration/legacy-* evidence; source slices/native reports là historical |

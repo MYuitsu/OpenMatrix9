@@ -1,5 +1,6 @@
 """Authored Render SVGs with light-specific whites and reference teal color roles."""
 import argparse
+from menu_layout import menu_commands
 import configparser
 import hashlib
 import html
@@ -192,15 +193,8 @@ def write_asset(output_root, key, tooltip=None):
 
 
 def render_keys(resources):
-    menu = configparser.ConfigParser(interpolation=None)
-    menu.optionxform = str
-    menu.read(Path(resources) / 'menu/MainMenu.ini', encoding='utf-8')
-    groups = [s for s in menu.values() if s.get('Name') == 'Render']
-    if len(groups) != 1:
-        raise ValueError('Expected one Render group')
-    group = groups[0]
-    keys = [v for k,v in group.items() if re.fullmatch(r'Icon\d+', k)]
-    if len(keys) != int(group['IconCount']) or set(keys) != set(RENDER_ICONS):
+    keys = menu_commands(resources, 'Render')
+    if len(keys) != len(set(keys)) or set(keys) != set(RENDER_ICONS):
         raise ValueError('Render menu and authored catalog disagree')
     return keys
 

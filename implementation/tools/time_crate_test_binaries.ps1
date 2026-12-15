@@ -11,7 +11,7 @@ param(
     [Parameter(Mandatory = $true)][string]$Crate,
     [int]$Top = 10,
     [int]$TestThreads = 0,
-    [string]$TargetDir = 'L:\om9-target',
+    [string]$TargetDir = $env:CARGO_TARGET_DIR,
     # This host's 8 GiB paging file cannot hold default parallelism (rustc: os error 1455).
     [int]$Jobs = 2
 )

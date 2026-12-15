@@ -1,7 +1,7 @@
 import json, os, sys, time
 sys.path.insert(0, os.path.abspath('tools'))
-from om9_mcp_client import Client
-c=Client(r'L:\om9-target\debug\om9.exe')
+from om9_mcp_client import Client, DEBUG_EXE
+c=Client(DEBUG_EXE)
 def call(label, fn, *args, **kw):
     t=time.perf_counter(); r=fn(*args,**kw); elapsed=time.perf_counter()-t
     print(json.dumps({'step':label,'seconds':round(elapsed,4),'error':r.get('is_error',False),'result':r.get('data',{}).get('result')}),flush=True)

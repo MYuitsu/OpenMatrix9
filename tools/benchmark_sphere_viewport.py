@@ -290,7 +290,7 @@ def analyze_viewport(rows,path,start):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--exe", type=Path, default=Path("L:/om9-target/release/om9.exe"))
+    parser.add_argument("--exe", type=Path, default=(Path(os.environ.get("CARGO_TARGET_DIR", Path(__file__).resolve().parents[1] / "target")) / "release/om9.exe"))
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--analyze-only", action="store_true")
     parser.add_argument("--motion-comparison", action="store_true", help="compare baseline Light with optimized pointer-event handling and transient render targets")
@@ -411,7 +411,7 @@ def main():
             env.update(OM9_SPHERE_BOOLEAN_AUDIT="light" if args.motion_comparison else profile,OM9_INTERACTION_LOG=str(path),OM9_STARTUP_DIALOG="0",
                 OM9_FRAME_HZ="30",OM9_SPHERE_BOOLEAN_AUDIT_DISPLAY=display,
                 OM9_SPHERE_BOOLEAN_AUDIT_ORIGIN="cmd" if args.motion_comparison or args.pairs>1 else ("menu" if index%2==0 else "cmd"))
-            env["PATH"]="L:/om9-target/debug;"+env.get("PATH","")
+            env["PATH"]=str(executable.parent.parent / "debug") + os.pathsep+env.get("PATH","")
             print(f"running {path.name}",flush=True)
             with path.with_suffix(".stderr.txt").open("w",encoding="utf-8") as stderr:
                 proc=subprocess.Popen([str(executable)],env=env,stderr=stderr)

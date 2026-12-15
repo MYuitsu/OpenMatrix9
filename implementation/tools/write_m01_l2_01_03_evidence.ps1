@@ -1,7 +1,7 @@
-# Evidence writer for OM9-L2-01-03 (scratch; run from H:\OpenMatrix9 with the L: target dir).
+# Evidence writer for OM9-L2-01-03.
 $ErrorActionPreference = 'Stop'
-$env:CARGO_TARGET_DIR = 'L:\om9-target'
-$root = 'H:\OpenMatrix9'
+$root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
+if (-not $env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR = Join-Path $root 'target' }
 $sa = $root   # crates live at the repository root now
 $ev = Join-Path $root 'implementation\evidence\M01'
 $stamp = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')

@@ -1,6 +1,7 @@
 import importlib.util
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -38,12 +39,21 @@ class ReferenceIndexTests(unittest.TestCase):
 
     def test_all_required_stage_documents_exist(self):
         routes = json.loads(router.ROUTES.read_text(encoding="utf-8"))
+        project_skills = {path.parent.name for path in (ROOT / "skills").glob("openmatrix9-*/SKILL.md")}
+        self.assertEqual({stage["skill"] for stage in routes["stages"].values()}, project_skills)
         for stage in routes["stages"]:
             with self.subTest(stage=stage):
                 data = self.call("route", stage)
                 self.assertTrue((ROOT / "skills" / data["skill"] / "SKILL.md").is_file())
                 self.assertTrue(all(x["exists"] for x in data["read_now"]))
                 self.assertFalse(any(x["path"].endswith("Matrix90.exe.c") for x in data["read_now"]))
+
+    def test_documented_feature_commands_resolve_current_milestones(self):
+        identifiers = {entry["id"] for entry in router.catalog(ROOT)}
+        for guide in (ROOT / "skills").glob("openmatrix9-*/**/*.md"):
+            for example in re.findall(r"`feature (OM9-[\w-]+)`", guide.read_text(encoding="utf-8")):
+                with self.subTest(guide=guide, example=example):
+                    self.assertIn(example, identifiers)
 
     def test_unknown_id_is_a_clear_error(self):
         data = self.call("feature", "OM9-UNKNOWN-999", expected=2)

@@ -3,7 +3,7 @@
 # gumball with Win32 mouse input, then checks the committed line placement and screenshot.
 param(
     [string]$OutDir = "build\gumball-os-audit",
-    [string]$Exe = "L:\om9-target\debug\om9.exe"
+    [string]$Exe = (Join-Path $PSScriptRoot '../target/debug/om9.exe')
 )
 
 $ErrorActionPreference = "Stop"

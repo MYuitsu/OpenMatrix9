@@ -589,7 +589,7 @@ extern "C" int om9_occt_brep_from_facets(
   size_t offset = 0;
   for (size_t i = 0; i < face_count; ++i) {
    const size_t size = face_sizes ? face_sizes[i] : 3;
-   if (size < 3 || size > 32 || size > index_count - offset)
+   if (size < 3 || size > 128 || size > index_count - offset)
     throw std::invalid_argument("mesh BRep facet corner count");
    BRepBuilderAPI_MakePolygon polygon;
    const uint32_t* face_indices = indices + offset;

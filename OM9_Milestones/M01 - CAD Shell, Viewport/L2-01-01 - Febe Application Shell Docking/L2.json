@@ -84,6 +84,11 @@
     }
   ],
   "runtime_implementation": {
+    "source_checkout_profile_2026_12_03": {
+      "owner": "OM9-L3-01-01-005",
+      "scope": "Source builds load their interface settings from the checkout profile.",
+      "evidence": "crates/om9-app/tests/dock_layout_persistence.rs"
+    },
     "left_default_width": {
       "date": "2026-10-20",
       "status": "DEFAULT_WIDTH_VALIDATED_MANUAL_UI_PENDING",

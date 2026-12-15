@@ -227,6 +227,8 @@ fn flipping_and_banking_the_channel_changes_the_frame_not_the_footprint() {
     let flipped = baguette_channel(&a, &b, &params, &limits()).expect("flipped channel");
     assert_eq!(plain.gems.len(), flipped.gems.len());
     for (left, right) in plain.gems.iter().zip(&flipped.gems) {
+        assert!(dot(axis(&left.instance.placement, 2), axis(&right.instance.placement, 2)) < -0.999,
+            "Flip must reverse the direction indicated by the table preview");
         assert!(
             dot(
                 axis(&left.instance.placement, 1),
@@ -358,4 +360,97 @@ fn a_broken_feature_record_is_refused() {
     // A channel is hosted by two curves, so a feature with no curve ids is invalid.
     let error = feature.validate().expect_err("channel without walls");
     assert!(format!("{error}").contains("curve"), "{error}");
+}
+
+#[test]
+fn cluster_construction_ellipse_uses_its_plane_and_max_count_closes_the_seam() {
+    use om9_core::gem_cluster::ClusterBoundary;
+    use om9_core::curve_build::ellipse;
+    let limits = Limits::default();
+    let (sin, cos) = 30_f64.to_radians().sin_cos();
+    let curve = Curve::Nurbs(ellipse([3., 7., 4.], [1.,0.,0.], [0.,cos,sin], 6., 2., &limits).unwrap());
+    let boundary = ClusterBoundary::from_curve(&curve, 0.001, &limits).unwrap();
+    let mut params = ClusterParams::new(round(1.0)).unwrap();
+    params.xy_offset_mm = 0.5;
+    params.z_offset_mm = 1.0;
+    for (start, [x,y]) in [(ClusterStart::Top, [0.,3.]), (ClusterStart::Bottom, [0.,-3.]),
+        (ClusterStart::Left, [-7.,0.]), (ClusterStart::Right, [7.,0.])] {
+        params.start = start;
+        let layout = boundary.layout(&params).unwrap();
+        let actual = origin(&layout.accents[0].placement);
+        let expected = [3.+x, 7.+y*cos+sin, 4.+y*sin-cos];
+        assert!(actual.iter().zip(expected).all(|(a,b)| (a-b).abs() < 0.005), "{actual:?} vs {expected:?}");
+        let centers: Vec<_> = layout.accents.iter().map(|g| origin(&g.placement)).collect();
+        assert!(centers.len() > 20);
+        for (a,b) in centers.iter().zip(centers.iter().cycle().skip(1)) {
+            assert!((0..3).map(|i| (a[i]-b[i]).powi(2)).sum::<f64>().sqrt() >= 1.0 - 1e-6);
+        }
+    }
+}
+
+#[test]
+fn cluster_follows_the_placed_oval_girdle() {
+    let mut oval = round(8.);
+    oval.shape = om9_core::gem::GemShape::Oval;
+    oval.width_mm = 4.;
+    let mut gem = instance(oval, [0.;3]);
+    gem.placement = Transform([[0.,-1.,0.,2.], [1.,0.,0.,3.], [0.,0.,1.,4.], [0.,0.,0.,1.]]);
+    let mut params = ClusterParams::new(round(1.)).unwrap();
+    params.count = Some(4);
+    for (start, expected) in [(ClusterStart::Right,[4.5,3.,4.]), (ClusterStart::Top,[2.,7.5,4.])] {
+        params.start = start;
+        let layout = cluster_layout(&gem, &params).unwrap();
+        let actual = origin(&layout.accents[0].placement);
+        assert!(actual.iter().zip(expected).all(|(a,b)| (a-b).abs() < 0.01), "{actual:?}");
+    }
+}
+
+#[test]
+fn cluster_under_bezel_profile_dimensions_follow_each_inclined_accent() {
+    use om9_core::gem_cluster::cluster_under_bezel_meshes;
+    let center = center();
+    let mut params = ClusterParams::new(baguette(3., 1.5)).unwrap();
+    params.build_under_bezels = true;
+    params.degree_deg = 17.;
+    params.count = Some(4);
+    let default = params.bezel_section.as_ref().unwrap();
+    assert_eq!((default.profile.as_str(), default.height_percent, default.diameter_percent,
+        default.girdle_distance_mm), ("Circle", 50., 50., 0.));
+    let mut old_json = serde_json::to_value(&params).unwrap();
+    old_json.as_object_mut().unwrap().remove("bezel_section");
+    let old_params: ClusterParams = serde_json::from_value(old_json).unwrap();
+    assert!(old_params.bezel_section.is_none());
+    let old = cluster_layout(&center, &old_params).unwrap();
+    let counts = |source| cluster_under_bezel_meshes(source, &old).unwrap()[0].1.vertices.len();
+    assert!(counts(Some(&center)) > counts(None), "legacy drawing retains its centre seat");
+    for name in ["Circle", "Step"] {
+        let section = params.bezel_section.as_mut().unwrap();
+        section.profile = name.into();
+        section.height_percent = 60.;
+        section.diameter_percent = 75.;
+        section.girdle_distance_mm = 0.26;
+        let layout = cluster_layout(&center, &params).unwrap();
+        let metal = cluster_under_bezel_meshes(&center, &layout).unwrap();
+        assert_eq!(metal, cluster_under_bezel_meshes(None, &layout).unwrap());
+        let mesh = &metal[0].1;
+        om9_core::settings::inspect_oriented_solid(mesh).unwrap();
+        let samples = if name == "Circle" { 24 } else { 6 };
+        assert_eq!(mesh.vertices.len(), layout.accents.len() * samples * 32);
+        for (gem, ring) in layout.accents.iter().zip(mesh.vertices.chunks_exact(samples * 32)) {
+            let inverse = om9_core::top11::inverse_affine(gem.placement).unwrap();
+            let mut lo = [f64::INFINITY; 3];
+            let mut hi = [f64::NEG_INFINITY; 3];
+            for &v in ring {
+                let local = inverse.point(v).unwrap();
+                for i in 0..3 {
+                    lo[i] = lo[i].min(local[i]);
+                    hi[i] = hi[i].max(local[i]);
+                }
+            }
+            assert!((hi[0] - lo[0] - 0.75 * gem.spec.length_mm).abs() < 1e-8);
+            assert!((hi[1] - lo[1] - 0.75 * gem.spec.width_mm).abs() < 1e-8);
+            assert!((hi[2] - lo[2] - 0.60 * gem.spec.depth_mm()).abs() < 1e-8);
+            assert!((hi[2] + 0.26).abs() < 1e-8);
+        }
+    }
 }

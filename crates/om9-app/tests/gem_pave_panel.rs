@@ -3128,3 +3128,49 @@ fn manual_pave_supports_multi_size_list_and_start_point_pick() {
     controller.undo().unwrap();
     assert_eq!(gem_count(&controller), 0);
 }
+
+#[cfg(feature = "test-fixtures")]
+#[test]
+fn manual_pave_add_gems_clicks_multiple_loader_sizes_in_one_popup() {
+    use eframe::egui;
+    use om9_app::ui::MatrixApp;
+    let ctx = egui::Context::default();
+    let mut document = base_document();
+    let surface = add_surface(&mut document, 16.);
+    let mut app = MatrixApp::new(document).unwrap();
+    app.controller.select_objects(&[surface]).unwrap();
+    app.controller.dispatch(PaveTool::Manual.command(), InvocationOrigin::Menu).unwrap();
+    let mut frame = |events| {
+        let mut output = ctx.run_ui(egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800., 900.))),
+            events, focused: true, ..Default::default()
+        }, |ui| {
+            ui.set_width(280.);
+            app.test_gem_pave_panel_ui(ui);
+        });
+        output.textures_delta.clear();
+    };
+    for _ in 0..3 { frame(vec![]); }
+    let mut click = |id| {
+        let pos = ctx.data(|d| d.get_temp::<egui::Rect>(id)).expect("visible picker control").center();
+        frame(vec![egui::Event::PointerMoved(pos)]);
+        for pressed in [true, false] {
+            frame(vec![egui::Event::PointerButton { pos, pressed, button: egui::PointerButton::Primary,
+                modifiers: egui::Modifiers::NONE }]);
+        }
+        for _ in 0..3 { frame(vec![]); }
+    };
+    click(egui::Id::new("pave-add-gems-hit"));
+    for index in [2usize, 5] { click(egui::Id::new(("gem-dial-test-hit", index))); }
+    let session = app.controller.gem_pave_session().unwrap();
+    assert_eq!(session.manual_sizes.len(), 2);
+    assert_eq!(session.quantity, Some(2));
+    for (entry, diameter) in session.manual_sizes.iter().zip([1.2, 1.5]) {
+        assert!((entry.size_mm - diameter).abs() < 1e-8);
+        assert_eq!(entry.quantity, Some(1));
+    }
+    let layout = session.layout.as_ref().unwrap();
+    assert_eq!(layout.stations.len(), 2);
+    assert_eq!(layout.stations[0].spec.length_mm, session.manual_sizes[0].size_mm);
+    assert_eq!(layout.stations[1].spec.length_mm, session.manual_sizes[1].size_mm);
+}

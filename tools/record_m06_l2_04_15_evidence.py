@@ -432,7 +432,7 @@ def merge_path(*paths: Path) -> str:
 
 def run(name: str, argv: list[str], log_path: Path) -> dict:
     env = dict(os.environ)
-    env["CARGO_TARGET_DIR"] = str(ROOT / "cargo-target")
+    env.setdefault("CARGO_TARGET_DIR", str(ROOT / "target"))
     env["PATH"] = merge_path(OCCT_BIN, RUNTIME)
     started = time.monotonic()
     completed = subprocess.run(

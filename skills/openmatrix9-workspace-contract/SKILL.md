@@ -5,6 +5,8 @@ description: Use when implementing or reviewing OpenMatrix9 workspace startup de
 
 # Matrix workspace business contract
 
+Áp dụng [nguyên tắc làm việc của bộ skill OpenMatrix9](../openmatrix9-workflow/references/nguyen-tac-lam-viec.md).
+
 Với thay đổi CAD Wireframe/Shaded, preview hoặc Line/Polyline/snap, tuân theo [hợp đồng nguồn và viewport](../openmatrix9-workflow/references/source-and-viewport-contract.md), người dùng yêu cầu 2026-11-13: làm cả phần viewport và dữ liệu nguồn chịu ảnh hưởng, xác minh liên kết giữa chúng. Thay đổi layout/Command thuần túy chỉ cần ghi căn cứ không tác động hình học; không tự mở rộng thành sửa kernel.
 
 Khi kiểm tra lệnh trong nhóm này, áp dụng thêm mục “Kiểm tra từng lệnh” được duyệt 2026-11-16 của hợp đồng trên và cập nhật `docs/validation/command-source-viewport-checklist.md` trong checkout. Tái dùng phần đã có, bổ sung phần thiếu đúng phạm vi; lệnh tức thời hoặc không tạo hình ghi căn cứ preview KHONG_AP_DUNG thay vì thêm worker hình thức.

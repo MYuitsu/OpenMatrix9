@@ -1468,7 +1468,7 @@ pub(crate) fn from_planar_facets(
 ) -> Result<Brep, KernelError> {
     let invalid = || KernelError::InvalidInput("mesh BRep facet corners".into());
     let count = faces.iter().try_fold(0usize, |sum, face| {
-        if !(3..=32).contains(&face.len()) {
+        if !(3..=128).contains(&face.len()) {
             return Err(invalid());
         }
         sum.checked_add(face.len()).ok_or_else(invalid)

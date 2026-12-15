@@ -4338,8 +4338,87 @@ fn match_picker_can_deselect_an_incompatible_style_and_apply_the_rest() {
 }
 
 #[test]
+fn gem_map_page_opens_from_panel_switches_model_and_survives_save_reopen() {
+    use eframe::egui;
+    use om9_app::ui::MatrixApp;
+    use om9_core::geometry::Transform;
+
+    let mut oval = round(8.);
+    oval.shape = GemShape::Oval;
+    oval.width_mm = 4.;
+    let expected_carats = 12.0 * 4.0 * oval.depth_mm() * 0.0061;
+    let mut stone = gem_entity(oval, "rotated oval");
+    stone.placement = Transform([[0., -1., 0., 12.], [1.5, 0., 0., 7.],
+        [0., 0., 1., 0.], [0., 0., 0., 1.]]);
+    let mut document = Document::with_template_tolerance("Gem Map layout");
+    document.entities.insert(stone.id, stone);
+    let mut app = MatrixApp::new(document).unwrap();
+    app.controller.dispatch(MAP, InvocationOrigin::Menu).unwrap();
+    let ctx = egui::Context::default();
+    let frame = |app: &mut MatrixApp, events| {
+        let mut output = ctx.run_ui(egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1280., 900.))),
+            focused: true, events, ..Default::default()
+        }, |ui| app.show(ui));
+        output.textures_delta.clear();
+        output
+    };
+    let click_text = |app: &mut MatrixApp, label: &str| {
+        frame(app, vec![]);
+        let output = frame(app, vec![]);
+        let pos = output.shapes.iter().find_map(|item| match &item.shape {
+            egui::Shape::Text(text) if text.galley.job.text == label
+                && item.clip_rect.contains(text.visual_bounding_rect().center()) => Some(text.visual_bounding_rect().center()),
+            _ => None,
+        }).unwrap_or_else(|| panic!("visible {label}"));
+        for pressed in [true, false] {
+            frame(app, vec![egui::Event::PointerMoved(pos), egui::Event::PointerButton {
+                pos, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE,
+            }]);
+        }
+        frame(app, vec![]);
+    };
+    click_text(&mut app, "Create Layout");
+    assert!(app.view_rects.is_empty(), "new paper page has focus");
+    assert_eq!(app.controller.document().entities.len(), 1);
+    let resource = app.controller.document().resources.values().find(|r| r.name == "om9.gem-map.layout.v1.1").unwrap();
+    let page = resource.id;
+    let snapshot: serde_json::Value = serde_json::from_slice(resource.payload().unwrap()).unwrap();
+    assert!((snapshot["estimated_carats"][0].as_f64().unwrap() - expected_carats).abs() < 1e-9);
+    let outline = snapshot["outlines"][0].as_array().unwrap();
+    let span = |axis: usize| {
+        let values = || outline.iter().map(|p| p[axis].as_f64().unwrap());
+        values().fold(f64::NEG_INFINITY, f64::max) - values().fold(f64::INFINITY, f64::min)
+    };
+    assert!((span(1) - 12.).abs() < 0.1 && (span(0) - 4.).abs() < 0.1);
+    app.controller.gem_edits_cancel();
+    click_text(&mut app, "Model");
+    assert_eq!(app.view_rects.len(), 4);
+    click_text(&mut app, "Gem Map");
+    assert!(app.view_rects.is_empty());
+    app.controller.undo().unwrap();
+    frame(&mut app, vec![]);
+    assert_eq!(app.view_rects.len(), 4, "undo removes the active page");
+    app.controller.redo().unwrap();
+    let path = std::env::temp_dir().join(format!("om9-gem-map-page-{}.om9", ObjectId::new()));
+    app.controller.save_archive_for_batch(&path).unwrap();
+    let mut reopened = MatrixApp::from_file(&path).unwrap();
+    std::fs::remove_file(path).unwrap();
+    assert!(reopened.controller.document().resources.contains_key(&page));
+    click_text(&mut reopened, "Gem Map");
+    assert!(reopened.view_rects.is_empty());
+    let output = frame(&mut reopened, vec![]);
+    assert!(output.shapes.iter().any(|item| matches!(&item.shape, egui::Shape::Text(t)
+        if t.galley.job.text.starts_with("Legend · 1 stone(s)"))));
+    if let Some(folder) = std::env::var_os("OM9_SHOT_DIR") {
+        let path = std::path::PathBuf::from(folder).join("gem-map-layout.png");
+        om9_app::ui_replay::screenshot(&mut reopened, [1280., 900.], 1., 3, &path).unwrap();
+    }
+}
+
+#[test]
 fn gem_map_create_layout_style_metadata_and_flow_options_work() {
-    // 1. Gem Map Create Layout creates 2D color-coded girdle curves in one Undo step.
+    // 1. Create Layout stores a separate page and leaves model space intact.
     let g1 = gem_entity(round(6.0), "center");
     let mut g2 = gem_entity(round(2.0), "accent");
     g2.placement = om9_core::geometry::Transform::translation([5.0, 0.0, 0.0]);
@@ -4371,10 +4450,15 @@ fn gem_map_create_layout_style_metadata_and_flow_options_work() {
     controller.dispatch(MAP, InvocationOrigin::Cmd).unwrap();
     let created = controller.gem_map_create_layout().unwrap();
     assert_eq!(created, 2);
-    assert_eq!(controller.document().entities.len(), before_count + 2);
+    assert_eq!(controller.document().entities.len(), before_count);
+    let page = controller.document().resources.values().find(|r| r.name == "om9.gem-map.layout.v1.1").unwrap().id;
     controller.gem_edits_cancel();
     controller.undo().unwrap();
     assert_eq!(controller.document().entities.len(), before_count);
+
+    assert!(!controller.document().resources.contains_key(&page));
+    controller.redo().unwrap();
+    assert!(controller.document().resources.contains_key(&page));
 
     // 2. SaveStyle persists Matrix 9 Category & Description in .om9s.
     let path = style_file("m9-category-desc").with_extension("om9s");

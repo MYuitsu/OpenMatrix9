@@ -29,13 +29,13 @@ set "OM9_GPU_OCCLUSION=1"
 set "OM9_GPU_STREAM_MB=512"
 set "OM9_GPU_STRESS=%~1"
 if not defined OM9_GPU_STRESS set "OM9_GPU_STRESS=2000"
-if not defined CARGO_TARGET_DIR set "CARGO_TARGET_DIR=L:\om9-target"
+if not defined CARGO_TARGET_DIR set "CARGO_TARGET_DIR=%CD%\target"
 
 echo [om9] building in release with the gpu-sphere feature (target dir %CARGO_TARGET_DIR%)
-cargo build --release -p om9-app --features gpu-sphere --bin om9 -j 2
+python tools\cargo_logged.py build --release -p om9-app --features gpu-sphere --bin om9 -j 2
 if errorlevel 1 exit /b 1
 
 echo [om9] cluster path: %OM9_GPU_STRESS% boxes, occlusion on, budget %OM9_GPU_STREAM_MB% MiB
 echo [om9] right-drag orbits, middle-drag pans, wheel zooms. Close the window to stop.
 "%CARGO_TARGET_DIR%\release\om9.exe"
-endlocal
+exit /b %errorlevel%

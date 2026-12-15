@@ -387,11 +387,10 @@ fn decode_reserved_growing(input: &[u8], limits: &Limits, account: &ExternalMemo
     }
     let (record, usage) = decode_with_admission(input, limits, |peak| {
         if cancelled() { return Err(Error::Canceled); }
-        if peak > reservation.bytes() {
-            let extra = peak - reservation.bytes();
-            grow(&mut reservation, extra)?;
-            if peak > reservation.bytes() { return Err(Error::Budget("canonical BRep reservation")); }
-        }
+        if peak <= reservation.bytes() { return Ok(()); }
+        let extra = peak - reservation.bytes();
+        grow(&mut reservation, extra)?;
+        if peak > reservation.bytes() { return Err(Error::Budget("canonical BRep reservation")); }
         reservation.recheck_pending()
     })?;
     if cancelled() { return Err(Error::Canceled); }

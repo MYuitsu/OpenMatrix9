@@ -764,7 +764,7 @@ impl MatrixApp {
                 .addon_builder()
                 .filter(|b| b.code == session.code)
             {
-                for (key, label) in b.tokens() {
+                for (key, label) in b.tokens_tr(self.controller.tr()) {
                     let spec = b.specs.iter().find(|s| s.key == key).expect("token spec");
                     let kind = match &spec.kind {
                         om9_addons::settings::Kind::Bool => OptionKind::Toggle,

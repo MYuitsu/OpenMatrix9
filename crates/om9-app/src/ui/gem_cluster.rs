@@ -50,9 +50,26 @@ impl MatrixApp {
                         for object in scene.objects.iter().filter(|object| object.root == stamp.object && object.visible) {
                             if scene.entity_for(self.controller.document(), object).is_err() { continue; }
                             let Ok(transform) = placement.compose(inverse).and_then(|delta| delta.compose(object.transform)) else { continue; };
-                            super::gem::draw_pattern_occurrence(&painter, object, transform, &project, color);
+                            super::gem::draw_pattern_occurrence(&painter, scene, object, transform, &project, color);
                         }
                     }
+                }
+            }
+        }
+        if let Some(session) = self.controller.gem_cluster_session()
+            && matches!(session.tool, ClusterTool::Channel | ClusterTool::Between)
+            && session.layout_sources_current(self.controller.document())
+        {
+            let project = |p| view.camera.project(p, viewport).ok().flatten()
+                .map(|p| egui::pos2(p.screen[0] as f32, p.screen[1] as f32));
+            for (i, gem) in session.accents.iter().enumerate() {
+                let (Ok(center), Ok(tip)) = (gem.placement.point([0.; 3]),
+                    gem.placement.point([0., 0., gem.spec.depth_mm()])) else { continue; };
+                let (Some(from), Some(to)) = (project(center), project(tip)) else { continue; };
+                painter.line_segment([from, to], egui::Stroke::new(1.5, egui::Color32::WHITE));
+                if i == 0 && session.tool == ClusterTool::Between {
+                    painter.text(from + egui::vec2(4., -4.), egui::Align2::LEFT_BOTTOM, "Start",
+                        egui::FontId::proportional(12.), egui::Color32::WHITE);
                 }
             }
         }
@@ -73,6 +90,7 @@ impl MatrixApp {
             }
         }
         if let Some(session) = self.controller.gem_cluster_session()
+            && !session.stage_preview_clean
             && !session.metal_previews.is_empty()
         {
             let metal_color = egui::Color32::from_rgb(175, 225, 200);
@@ -139,10 +157,35 @@ impl MatrixApp {
         viewport: Viewport,
         rect: egui::Rect,
     ) {
-        let Some(session) = self.controller.gem_cluster_session().cloned() else {
+        let Some(session) = self.controller.gem_cluster_session() else {
             return;
         };
-        if session.layout_pick || session.accents.is_empty() {
+        if session.layout_pick || !session.layout_sources_current(self.controller.document()) {
+            return;
+        }
+        if session.tool == ClusterTool::Channel {
+            let Some(point) = session.channel_start_point else { return; };
+            let project = |world| view.camera.project(world, viewport).ok().flatten()
+                .map(|p| egui::pos2(p.screen[0] as f32, p.screen[1] as f32));
+            let Some(at) = project(point).filter(|p| rect.contains(*p)) else { return; };
+            let painter = ui.painter().with_clip_rect(rect);
+            painter.circle_filled(at, 4.5, super::theme::ACCENT);
+            painter.text(at + egui::vec2(6., -4.), egui::Align2::LEFT_BOTTOM, "Start",
+                egui::FontId::proportional(12.), egui::Color32::WHITE);
+            if !session.picking_channel_start {
+                let handle = ui.interact(egui::Rect::from_center_size(at, egui::Vec2::splat(14.)),
+                    ui.id().with(("baguette-channel-start", view_id as u8)), egui::Sense::drag())
+                    .on_hover_text("Drag to change the channel start");
+                let limits = self.controller.coordinator().limits();
+                if handle.dragged() && let Some(pointer) = handle.interact_pointer_pos()
+                    && let Some((_, rail)) = session.curves.first()
+                    && let Ok(length) = om9_core::curve_ops::arc_length(rail, limits)
+                    && let Some(next) = super::gem::pointer_curve_fraction(rail, limits, length, &project, pointer) {
+                    let result = self.controller.submit(&format!("ChangeStart={}", next * 100.0));
+                    self.feedback(result);
+                    ui.ctx().request_repaint();
+                }
+            }
             return;
         }
         let Some(first) = session.accents.first() else {
@@ -203,6 +246,50 @@ impl MatrixApp {
                     option = Some(val);
                 }
             }
+            LayoutKind::Channel(params) if session.tool == ClusterTool::Tapered => {
+                let limits = self.controller.coordinator().limits();
+                let pink = egui::Color32::from_rgb(255, 140, 195);
+                let ends = [
+                    ("PointA", params.point_a, "WidthBottom", params.section.width_mm),
+                    ("PointB", params.point_b, "WidthTop", params.section.width_mm * params.taper),
+                ];
+                for ((_, curve), (key, fraction, width_key, width)) in session.curves.iter().zip(ends) {
+                    use om9_core::curve_ops::{arc_length, parameter_at_length, point_at};
+                    let Ok(length) = arc_length(curve, limits) else { continue; };
+                    let Ok(point) = parameter_at_length(curve, fraction * length, limits)
+                        .and_then(|parameter| point_at(curve, parameter, limits)) else { continue; };
+                    if !params.straight || width_key == "WidthBottom" {
+                        let girdle = if params.gem_top {
+                            std::array::from_fn(|i| point[i] - up[i] * (params.section.girdle_mm * 0.5 + params.section.crown_height_mm))
+                        } else { point };
+                        if let Some(value) = super::gem::count_linear_handle_pub(ui, view_id, width_key,
+                            girdle, tangent, width * 0.5, width, 2.0, pink, &project, rect) {
+                            option = Some(value);
+                        }
+                    }
+                    let Some(pos) = project(point).filter(|p| rect.contains(*p)) else { continue; };
+                    let response = ui.interact(egui::Rect::from_center_size(pos, egui::Vec2::splat(14.0)),
+                        ui.id().with(("baguette-wall-point", view_id as u8, key)), egui::Sense::drag())
+                        .on_hover_text(key);
+                    let painter = ui.painter().with_clip_rect(rect);
+                    painter.circle_filled(pos, 5.0, pink);
+                    painter.circle_stroke(pos, 5.5, egui::Stroke::new(1.0, egui::Color32::BLACK));
+                    if response.dragged() && let Some(pointer) = response.interact_pointer_pos()
+                        && let Some(next) = super::gem::pointer_curve_fraction(curve, limits, length, &project, pointer) {
+                        option = Some(format!("{key}={next}"));
+                    }
+                }
+                for (key, value, side) in [
+                    ("Depth", params.section.depth_mm(), 0.0),
+                    ("Girdle", params.section.girdle_mm, 0.35),
+                ] {
+                    let base = std::array::from_fn(|i| origin[i] + radial[i] * first.spec.length_mm * side);
+                    let height = if key == "Depth" { params.section.crown_height_mm + params.section.girdle_mm * 0.5 }
+                        else { params.section.girdle_mm * 0.5 };
+                    if let Some(value) = super::gem::count_linear_handle_pub(ui, view_id, key, base, up,
+                        height, value, 1.0, pink, &project, rect) { option = Some(value); }
+                }
+            }
             LayoutKind::Channel(_) => {}
         }
         if let Some(option) = option {
@@ -220,11 +307,13 @@ impl MatrixApp {
         };
         let mut session = session;
 
+        let mut stage_action = None;
         let mut apply = false;
         let mut cancel = false;
         let mut dirty = false;
         let mut orient_pick = None;
         let mut select_center = false;
+        let mut change_start = false;
         let mut orient_done = false;
         let mut orient_back = false;
         let mut show_guide = false;
@@ -276,16 +365,52 @@ impl MatrixApp {
                     if ui.add_enabled(self.controller.gem_orient_guide_preview().is_some(), egui::Button::new("Show Guide"))
                         .on_hover_text("Create a locked reference gem at the world origin.").clicked() { show_guide = true; }
                 } else {
+                    if session.tool == ClusterTool::Cluster {
+                        use crate::session::gem_cluster::{ClusterStageAction, ClusterStep};
+                        let step = session.cluster_step;
+                        let current = !session.layout_pick && session.status.is_none()
+                            && session.layout_sources_current(self.controller.document());
+                        ui.horizontal_wrapped(|ui| {
+                            let can_add = current && (step == ClusterStep::Gems
+                                || session.edit.as_ref().is_some_and(|f| !f.accents.is_empty()));
+                            if ui.add_enabled(can_add, super::theme::primary_button(step.add_label())).clicked() {
+                                stage_action = Some(ClusterStageAction::Add);
+                            }
+                            if step != ClusterStep::Prongs {
+                                let has_outputs = current && session.has_cluster_stage_objects(step);
+                                if ui.add_enabled(has_outputs, egui::Button::new("Select")).clicked() {
+                                    stage_action = Some(ClusterStageAction::Select);
+                                }
+                                if ui.add_enabled(has_outputs, egui::Button::new("Undo")).clicked() {
+                                    stage_action = Some(ClusterStageAction::Undo);
+                                }
+                            }
+                            if session.stages_used && ui.button("Done").clicked() {
+                                apply = true;
+                            }
+                        });
+                    }
                     if matches!(session.tool, ClusterTool::Halo | ClusterTool::Cluster) {
                         ui.horizontal(|ui| {
                             if let Some(gem) = &session.center_instance {
                                 super::gem::paint_gem_thumbnail(ui, &gem.spec, 48.);
+                            } else if let Some(boundary) = &session.construction {
+                                let (rect, _) = ui.allocate_exact_size(egui::vec2(48., 48.), egui::Sense::hover());
+                                let outline = boundary.outline();
+                                let bounds = |axis: usize| outline.iter().fold([f64::INFINITY, f64::NEG_INFINITY],
+                                    |[lo,hi], p| [lo.min(p[axis]),hi.max(p[axis])]);
+                                let [left,right] = bounds(0);
+                                let [bottom,top] = bounds(1);
+                                let scale = 42. / (right-left).max(top-bottom);
+                                let points = outline.iter().map(|p| rect.center() + egui::vec2(
+                                    ((p[0]-(left+right)*0.5)*scale) as f32, (((top+bottom)*0.5-p[1])*scale) as f32)).collect();
+                                ui.painter().add(egui::Shape::closed_line(points, egui::Stroke::new(1.5, super::theme::ACCENT)));
                             } else {
                                 let (rect, _) = ui.allocate_exact_size(egui::vec2(48., 48.), egui::Sense::hover());
                                 ui.painter().circle_stroke(rect.center(), 18., egui::Stroke::new(1.5, super::theme::INK));
                             }
                             ui.vertical(|ui| {
-                                ui.label("Center gem");
+                                ui.label(if session.construction.is_some() { "Construction curve" } else { "Center gem" });
                                 if ui.button("Select center…").clicked() { select_center = true; }
                             });
                         });
@@ -307,8 +432,19 @@ impl MatrixApp {
                         });
                     }
                     if session.layout_pick {
-                        if session.tool.uses_center() { ui.label("Select the center gem in the viewport."); }
+                        if session.tool == ClusterTool::Cluster { ui.label("Select a center gem or a closed construction curve."); }
+                        else if session.tool.uses_center() { ui.label("Select the center gem in the viewport."); }
                         else { ui.label(format!("Select curve {} of 2 in the viewport.", session.curves.len() + 1)); }
+                    }
+                    if session.tool == ClusterTool::Channel {
+                        if session.picking_channel_start {
+                            ui.label("Pick a point on either wall.");
+                        } else if let LayoutKind::Channel(params) = &session.kind {
+                            ui.horizontal(|ui| {
+                                change_start = ui.add_enabled(!session.layout_pick, egui::Button::new("Change Start")).clicked();
+                                ui.label(format!("{:.1}%", params.start_fraction.unwrap_or(params.point_a) * 100.0));
+                            });
+                        }
                     }
                     egui::ScrollArea::vertical()
                         .id_salt(("gem-cluster-params", session.tool.command()))
@@ -319,10 +455,10 @@ impl MatrixApp {
                                     dirty |= halo_ui(ui, params, session.tool);
                                 }
                                 LayoutKind::Cluster(params) => {
-                                    dirty |= cluster_ui(ui, params, &mut session.cluster_step);
+                                    dirty |= cluster_ui(ui, params, &mut session.cluster_step, session.stages_used);
                                 }
                                 LayoutKind::Channel(params) => {
-                                    dirty |= channel_ui(ui, params, session.tool);
+                                    dirty |= ui.push_id(self.controller.command_run_id(), |ui| channel_ui(ui, params, session.tool)).inner;
                                 }
                             }
                         });
@@ -334,24 +470,26 @@ impl MatrixApp {
                 if let Some(error) = &session.status {
                     ui.colored_label(super::theme::TITLE, error);
                 }
-                if session.edit.is_some() {
+                if session.edit.is_some() && !session.stages_used {
                     ui.label("Apply edits the existing layout and keeps the child GemIds.");
                 }
-                ui.horizontal(|ui| {
-                    let apply_label = if session.tool == ClusterTool::Orient { "Set to Gems" } else { "Apply" };
-                    let current = if session.tool == ClusterTool::Orient {
-                        session.orient_pick.is_none() && session.orient_sources_current(self.controller.document())
-                            && session.orient_guide_current(self.controller.document())
-                            && session.orient_objects.iter().all(|stamp| self.controller.document().resolve(stamp)
-                                .is_ok_and(|entity| entity.extensions.is_empty()))
-                    } else { !session.layout_pick && session.status.is_none() && session.layout_sources_current(self.controller.document()) };
-                    if ui.add_enabled(current, super::theme::primary_button(apply_label)).clicked() {
-                        apply = true;
-                    }
-                    if ui.button("Cancel").clicked() {
-                        cancel = true;
-                    }
-                });
+                if !session.stages_used {
+                    ui.horizontal(|ui| {
+                        let apply_label = if session.tool == ClusterTool::Orient { "Set to Gems" } else { "Apply" };
+                        let current = if session.tool == ClusterTool::Orient {
+                            session.orient_pick.is_none() && session.orient_sources_current(self.controller.document())
+                                && session.orient_guide_current(self.controller.document())
+                                && session.orient_objects.iter().all(|stamp| self.controller.document().resolve(stamp)
+                                    .is_ok_and(|entity| entity.extensions.is_empty()))
+                        } else { !session.picking_channel_start && !session.layout_pick && session.status.is_none() && session.layout_sources_current(self.controller.document()) };
+                        if ui.add_enabled(current, super::theme::primary_button(apply_label)).clicked() {
+                            apply = true;
+                        }
+                        if ui.button("Cancel").clicked() {
+                            cancel = true;
+                        }
+                    });
+                }
                 if session.tool == ClusterTool::Orient && session.orient_pick.is_none() && !session.orient_sources_current(self.controller.document()) {
                     ui.colored_label(super::theme::TITLE, "Source changed; reopen Orient to Gem.");
                 }
@@ -378,6 +516,15 @@ impl MatrixApp {
         }
         if dirty && let Err(error) = self.controller.gem_cluster_set(session.clone()) {
             self.status.error(&error.to_string());
+            return;
+        }
+        if let Some(action) = stage_action {
+            let result = self.controller.cluster_stage_action(session.cluster_step, action);
+            self.feedback(result);
+        }
+        if change_start {
+            let result = self.controller.submit("ChangeStart");
+            self.feedback(result);
         }
         if show_guide {
             match self.controller.gem_orient_show_guide() {
@@ -386,7 +533,7 @@ impl MatrixApp {
             }
         }
         if apply {
-            if let Err(error) = self.controller.gem_cluster_set(session) {
+            if !session.stages_used && let Err(error) = self.controller.gem_cluster_set(session) {
                 self.status.error(&error.to_string());
                 return;
             }
@@ -632,18 +779,93 @@ fn halo_ui(
     dirty
 }
 
+fn edge_profile_tile(
+    ui: &mut egui::Ui,
+    profile: &om9_core::settings::head::Profile,
+    selected: bool,
+) -> egui::Response {
+    let (bounds, response) = ui.allocate_exact_size(egui::vec2(70., 52.), egui::Sense::click());
+    response.widget_info(|| egui::WidgetInfo::selected(
+        egui::WidgetType::Button, ui.is_enabled(), selected, &profile.name,
+    ));
+    let style = ui.style().interact_selectable(&response, selected);
+    let painter = ui.painter().with_clip_rect(bounds.intersect(ui.clip_rect()));
+    painter.rect(bounds, style.corner_radius, style.bg_fill, style.bg_stroke, egui::StrokeKind::Inside);
+    let origin = bounds.center_top() + egui::vec2(-12., 29.);
+    let points = profile.points.iter().map(|&(x, y)| {
+        origin + egui::vec2(x as f32 * 24., -y as f32 * 24.)
+    }).collect();
+    painter.add(egui::Shape::closed_line(points, egui::Stroke::new(1.8, super::theme::TITLE)));
+    painter.text(bounds.center_bottom() - egui::vec2(0., 4.), egui::Align2::CENTER_BOTTOM,
+        &profile.name, egui::FontId::proportional(12.), super::theme::INK);
+    response
+}
+
+fn cluster_bezel_controls(ui: &mut egui::Ui, params: &mut om9_core::gem_cluster::ClusterParams) -> bool {
+    use om9_core::gem_cluster::ClusterBezelSection;
+    let mut dirty = false;
+    if params.bezel_section.is_none() {
+        dirty |= ui.add(egui::Slider::new(&mut params.bezel_wall_mm, 0.1..=10.).text("Wall thickness").suffix(" mm")).changed();
+        dirty |= ui.add(egui::Slider::new(&mut params.bezel_height_mm, 0.2..=20.).text("Bezel height").suffix(" mm")).changed();
+        if ui.button("Choose Edge Profile").clicked() {
+            params.bezel_section = Some(ClusterBezelSection::default());
+            dirty = true;
+        }
+    }
+    if let Some(section) = &mut params.bezel_section {
+        let profiles = ClusterBezelSection::profiles();
+        if let Some(current) = profiles.iter().find(|p| p.name.eq_ignore_ascii_case(&section.profile)) {
+            ui.label("Edge Profile");
+            let response = edge_profile_tile(ui, current, true);
+            super::theme::menu(&response).show(|ui| {
+                ui.set_max_width(240.);
+                ui.horizontal_wrapped(|ui| {
+                    for profile in &profiles {
+                        if edge_profile_tile(ui, profile, current.name == profile.name).clicked() {
+                            section.profile.clone_from(&profile.name);
+                            dirty = true;
+                            ui.close();
+                        }
+                    }
+                });
+            });
+        }
+        dirty |= ui.add(egui::Slider::new(&mut section.height_percent, 1.0..=200.0)
+            .text("Height").suffix(" %")).changed();
+        dirty |= ui.add(egui::Slider::new(&mut section.diameter_percent, 1.0..=200.0)
+            .text("Diameter").suffix(" %")).changed();
+        ui.horizontal(|ui| {
+            ui.label("Distance from girdle");
+            dirty |= ui.add(egui::DragValue::new(&mut section.girdle_distance_mm)
+                .speed(0.01).suffix(" mm")).changed();
+        });
+    }
+    dirty
+}
+
 fn cluster_ui(
     ui: &mut egui::Ui,
     params: &mut om9_core::gem_cluster::ClusterParams,
     step: &mut crate::session::gem_cluster::ClusterStep,
+    staged: bool,
 ) -> bool {
     use crate::session::gem_cluster::ClusterStep;
     let mut dirty = false;
+    let previous = *step;
     ui.horizontal(|ui| {
         ui.selectable_value(step, ClusterStep::Gems, "1. Gems");
         ui.selectable_value(step, ClusterStep::UnderBezels, "2. Bezels");
         ui.selectable_value(step, ClusterStep::Prongs, "3. Prongs");
     });
+    ui.horizontal(|ui| {
+        if ui.add_enabled(*step != ClusterStep::Gems, egui::Button::new("Back")).clicked() {
+            *step = if *step == ClusterStep::Prongs { ClusterStep::UnderBezels } else { ClusterStep::Gems };
+        }
+        if ui.add_enabled(*step != ClusterStep::Prongs, egui::Button::new("Next")).clicked() {
+            *step = if *step == ClusterStep::Gems { ClusterStep::UnderBezels } else { ClusterStep::Prongs };
+        }
+    });
+    dirty |= previous != *step;
     ui.separator();
     match *step {
         ClusterStep::Gems => {
@@ -714,31 +936,12 @@ fn cluster_ui(
             });
         }
         ClusterStep::UnderBezels => {
-            dirty |= ui
-                .checkbox(&mut params.build_under_bezels, "Build under bezels")
-                .changed();
-            ui.add_enabled_ui(params.build_under_bezels, |ui| {
-                dirty |= ui
-                    .add(
-                        egui::Slider::new(&mut params.bezel_wall_mm, 0.2..=2.5)
-                            .text("Wall thickness")
-                            .suffix(" mm"),
-                    )
-                    .changed();
-                dirty |= ui
-                    .add(
-                        egui::Slider::new(&mut params.bezel_height_mm, 0.5..=6.0)
-                            .text("Bezel height")
-                            .suffix(" mm"),
-                    )
-                    .changed();
-            });
+            if !staged { dirty |= ui.checkbox(&mut params.build_under_bezels, "Build under bezels").changed(); }
+            dirty |= cluster_bezel_controls(ui, params);
         }
         ClusterStep::Prongs => {
-            dirty |= ui
-                .checkbox(&mut params.build_prongs, "Build cluster prongs")
-                .changed();
-            ui.add_enabled_ui(params.build_prongs, |ui| {
+            if !staged { dirty |= ui.checkbox(&mut params.build_prongs, "Build cluster prongs").changed(); }
+            ui.add_enabled_ui(staged || params.build_prongs, |ui| {
                 dirty |= ui
                     .add(
                         egui::Slider::new(&mut params.prong_diameter_mm, 0.3..=2.5)
@@ -757,6 +960,68 @@ fn cluster_ui(
         }
     }
     dirty
+}
+
+/// The three Matrix lists have independent entries and selections. Drafts belong to the panel
+/// instance; only Add and Remove change the persisted layout or rebuild its preview.
+fn channel_catalog_ui(ui: &mut egui::Ui, params: &mut om9_core::gem_cluster::ChannelParams) -> bool {
+    let mut changed = false;
+    ui.columns(3, |columns| {
+        changed |= channel_catalog_list(&mut columns[0], "Size", "mm", &mut params.lengths_mm,
+            params.section.length_mm, om9_core::gem::MIN_DIMENSION_MM..=om9_core::gem::MAX_DIMENSION_MM);
+        columns[1].add_enabled_ui(!params.straight, |ui| {
+            changed |= channel_catalog_list(ui, "Aspect", "%", &mut params.aspects_pct,
+                params.taper * 100., 5.0..=100.0);
+        });
+        changed |= channel_catalog_list(&mut columns[2], "Banking", "°", &mut params.angles_deg,
+            params.banking_deg, 0.0..=90.0);
+    });
+    changed
+}
+
+fn channel_catalog_list(
+    ui: &mut egui::Ui, label: &str, units: &str, list: &mut Option<Vec<f64>>,
+    scalar: f64, range: std::ops::RangeInclusive<f64>,
+) -> bool {
+    let id = ui.id().with(label);
+    let mut draft = ui.data(|d| d.get_temp::<String>(id)).unwrap_or_default();
+    let values = list.as_deref().unwrap_or(std::slice::from_ref(&scalar));
+    let mut selected = ui.data(|d| d.get_temp::<f64>(id)).filter(|v| values.contains(v));
+    ui.strong(label);
+    egui::Frame::group(ui.style()).inner_margin(2.0).show(ui, |ui| {
+        egui::ScrollArea::vertical().id_salt(id.with("list")).max_height(92.0)
+            .auto_shrink([false, false]).show(ui, |ui| {
+                for &value in values {
+                    if ui.selectable_label(selected == Some(value), format!("{value} {units}")).clicked() {
+                        selected = Some(value);
+                    }
+                }
+            });
+    });
+    let mut add = None;
+    ui.horizontal(|ui| {
+        let width = (ui.available_width() - 29.).max(20.);
+        ui.add(egui::TextEdit::singleline(&mut draft).id(id.with("input")).hint_text(units).desired_width(width));
+        let parsed = draft.trim().parse::<f64>().ok().filter(|v| range.contains(v));
+        let valid = parsed.is_some_and(|v| !values.contains(&v)) && values.len() < om9_core::gem_cluster::MAX_ACCENTS;
+        if ui.add_enabled(valid, super::theme::primary_button("▶").min_size(egui::vec2(19., 20.))).on_hover_text(format!("Add {label}")).clicked() {
+            add = parsed;
+        }
+    });
+    let remove = ui.add_enabled(selected.is_some(), egui::Button::new("Remove")).clicked();
+    if let Some(value) = add {
+        list.get_or_insert_with(|| vec![scalar]).push(value);
+        selected = Some(value);
+        draft.clear();
+    } else if remove {
+        list.get_or_insert_with(|| vec![scalar]).retain(|v| Some(*v) != selected);
+        selected = None;
+    }
+    ui.data_mut(|d| {
+        d.insert_temp(id, draft);
+        if let Some(value) = selected { d.insert_temp(id, value); } else { d.remove::<f64>(id); }
+    });
+    add.is_some() || remove
 }
 
 fn channel_ui(
@@ -829,12 +1094,13 @@ fn channel_ui(
                 }
                 dirty = true;
             }
-            dirty |= ui
-                .add(egui::Slider::new(&mut params.point_a, 0.0..=1.0).text("Point A"))
-                .changed();
-            dirty |= ui
-                .add(egui::Slider::new(&mut params.point_b, 0.0..=1.0).text("Point B"))
-                .changed();
+            for (label, fraction) in [("Point A", &mut params.point_a), ("Point B", &mut params.point_b)] {
+                let mut percent = *fraction * 100.0;
+                if ui.add(egui::Slider::new(&mut percent, 0.0..=100.0).text(label).suffix(" %")).changed() {
+                    *fraction = percent / 100.0;
+                    dirty = true;
+                }
+            }
             ui.horizontal(|ui| {
                 if ui.checkbox(&mut params.flip, "Flip").changed() {
                     dirty = true;
@@ -873,26 +1139,13 @@ fn channel_ui(
             });
         }
         _ => {
-            dirty |= accent_ui(ui, &mut params.section);
+            dirty |= channel_catalog_ui(ui, params);
+            ui.collapsing("Stone dimensions", |ui| { dirty |= accent_ui(ui, &mut params.section); });
             dirty |= ui
                 .add(
                     egui::Slider::new(&mut params.spacing_mm, 0.0..=2.0)
                         .text("Spacing")
                         .suffix(" mm"),
-                )
-                .changed();
-            dirty |= ui
-                .add(
-                    egui::Slider::new(&mut params.taper, 0.05..=1.0)
-                        .text("Taper")
-                        .suffix(" ×"),
-                )
-                .changed();
-            dirty |= ui
-                .add(
-                    egui::Slider::new(&mut params.banking_deg, 0.0..=90.0)
-                        .text("Banking")
-                        .suffix("°"),
                 )
                 .changed();
             ui.horizontal(|ui| {

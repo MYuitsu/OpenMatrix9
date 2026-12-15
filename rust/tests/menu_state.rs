@@ -2,11 +2,12 @@ use openmatrix9_rust::{
     menu::{MenuCatalog, MenuKind},
     state::UiState,
 };
-const REFERENCE: &str = include_str!("../../Resources/menu/MainMenu.ini");
+// Synthetic legacy input for parser diagnostics.
+const REFERENCE: &str = "[Settings]\nMenuCount=2\n[Menu1]\nName=File\nColor=Grey\nType=IconList\nIconCount=2\nIcon1=FileNew\nIcon2=FileOpen\n[Menu2]\nName=Custom\nColor=Grey\nType=Custom\n[Top11]\nIcon1=A\nIcon2=B\nIcon3=C\nIcon4=D\nIcon5=E\nIcon6=F\nIcon7=G\nIcon8=H\nIcon9=I\nIcon10=J\nIcon11=K";
 
 #[test]
 fn reference_catalog_has_18_groups_and_11_quick_icons() {
-    let c = MenuCatalog::parse(REFERENCE).unwrap();
+    let c = MenuCatalog::builtin().unwrap();
     assert_eq!(c.groups.len(), 18);
     assert_eq!(c.quick_icons.len(), 11);
     assert_eq!(c.groups[0].title, "File");
@@ -34,27 +35,27 @@ fn bom_crlf_and_unicode_titles_are_preserved() {
 fn malformed_catalog_has_section_and_key_diagnostics() {
     for (input, section, key) in [
         (
-            REFERENCE.replace("MenuCount=18", "MenuCount=18\nMenuCount=18"),
+            REFERENCE.replace("MenuCount=2", "MenuCount=2\nMenuCount=2"),
             "Settings",
             "MenuCount",
         ),
         (
-            REFERENCE.replace("MenuCount=18", "MenuCount=19"),
-            "Menu19",
+            REFERENCE.replace("MenuCount=2", "MenuCount=3"),
+            "Menu3",
             "Name",
         ),
         (
-            REFERENCE.replace("MenuCount=18", "MenuCount=17"),
+            REFERENCE.replace("MenuCount=2", "MenuCount=1"),
             "Settings",
             "MenuCount",
         ),
         (
-            REFERENCE.replace("IconCount=13", "IconCount=14"),
+            REFERENCE.replace("IconCount=2", "IconCount=3"),
             "Menu1",
-            "Icon14",
+            "Icon3",
         ),
         (
-            REFERENCE.replace("IconCount=13", "IconCount=12"),
+            REFERENCE.replace("IconCount=2", "IconCount=1"),
             "Menu1",
             "IconCount",
         ),
@@ -65,7 +66,7 @@ fn malformed_catalog_has_section_and_key_diagnostics() {
         ),
         (
             REFERENCE.replace("Type=Custom", "Type=Unknown"),
-            "Menu5",
+            "Menu2",
             "Type",
         ),
     ] {

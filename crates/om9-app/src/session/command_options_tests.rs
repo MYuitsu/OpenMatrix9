@@ -282,7 +282,16 @@ fn every_declared_owner_has_unique_options_and_safe_value_entry() {
                 let set = om9_core::settings::prong::build_prong_set(&row, &params).unwrap();
                 c.settings_pending = Some(super::settings_commands::SettingsPending {
                     tool: super::settings_commands::SettingsTool::ProngBuilder,
-                    draft: super::settings_commands::SettingsDraft::Prongs { row, params, set },
+                    draft: super::settings_commands::SettingsDraft::Prongs {
+                        gem_ids: Vec::new(),
+                        row: Some(row),
+                        params,
+                        set,
+                        closed: false,
+                        blend_taper: true,
+                        pick_gems: false,
+                        style_name: "Default".to_owned(),
+                    },
                     message: "Prong Builder".to_owned(),
                 })
             }

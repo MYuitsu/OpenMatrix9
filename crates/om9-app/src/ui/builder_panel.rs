@@ -1156,6 +1156,13 @@ impl MatrixApp {
         if b.specs.is_empty() || b.code.starts_with("TSClayHub") {
             return;
         }
+        // A session with its own viewport handles (TSClay Bezel's discs and arrows) edits its
+        // values there; the value chips would cover them.
+        if self.controller.addon_session().is_some_and(|s| {
+            s.reply.state.get("clay_bezel_handles").is_some() || s.reply.state.get("builder_handles").is_some()
+        }) {
+            return;
+        }
         let b = b.clone();
         let is_input = |s: &SettingSpec| s.key.ends_with("size_system") || s.key.ends_with("ring_size");
         let dims: Vec<&SettingSpec> = b.specs.iter().filter(|s| !is_input(s) && numeric_range(s).is_some()).take(12).collect();

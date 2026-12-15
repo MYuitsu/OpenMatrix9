@@ -33,7 +33,7 @@ use om9_core::{
 
 use super::Controller;
 mod palette;
-pub(crate) use palette::gem_wire_profile;
+pub(crate) use palette::{gem_wire_profile,GemWireStyle};
 
 /// `Builder Gem Loader` palette icon / `gvLoader` command (`OM9-GEM-001`).
 pub const LOADER: &str = "OM9-GEM-001";
@@ -1247,7 +1247,7 @@ impl Controller {
         #[cfg(feature = "occt-brep")]
         if brep {
             let shape = om9_kernel::gem::gem_brep(&mesh, self.coordinator.limits())
-                .map_err(|_| Error::Invalid("gem B-Rep conversion"))?;
+                .map_err(|error| Error::Io(format!("gem B-Rep conversion: {error}")))?;
             return Ok(Geometry::Brep(self.coordinator.register_brep_candidate(shape)?));
         }
         #[cfg(not(feature = "occt-brep"))]
@@ -1259,7 +1259,7 @@ impl Controller {
         #[cfg(feature = "occt-brep")]
         if brep {
             let shape = om9_kernel::gem::gem_brep(&mesh, self.coordinator.limits())
-                .map_err(|_| Error::Invalid("gem B-Rep conversion"))?;
+                .map_err(|error| Error::Io(format!("gem B-Rep conversion: {error}")))?;
             let (source, guard) = self.reserve_solid_candidate(shape)?;
             return Ok((Geometry::Brep(source), Some(guard)));
         }
@@ -1274,7 +1274,7 @@ impl Controller {
             Option<(om9_kernel::brep::TopologyAttestation, om9_core::transaction::ExternalMemoryReservation)>)> {
         if !brep { return Ok((Geometry::Mesh(mesh.mesh), None, None)); }
         let shape = om9_kernel::gem::gem_brep(&mesh, self.coordinator.limits())
-            .map_err(|_| Error::Invalid("gem B-Rep conversion"))?;
+            .map_err(|error| Error::Io(format!("gem B-Rep conversion: {error}")))?;
         let (source, guard, proof, storage) = self.reserve_attested_brep_candidate(shape)?;
         Ok((Geometry::Brep(source), Some(guard), Some((proof, storage))))
     }
@@ -1534,8 +1534,10 @@ impl Controller {
         let mut record = editor.record.clone();
         record.material = editor.material.clone();
         record.color = editor.color;
-        let mut mutations = Vec::new();
+        let mut mutations = Vec::with_capacity(4);
         let mut reservation = None;
+        #[cfg(feature = "occt-brep")]
+        let mut brep_proof = None;
         if geometry_changed {
             if matches!(entity.geometry, Geometry::Instance(_)) {
                 return Err(Error::Invalid(
@@ -1551,8 +1553,15 @@ impl Controller {
             record.spec = spec;
             let mesh = build_mesh(&record.spec)?;
             let keep_brep = matches!(&entity.geometry, Geometry::Brep(_));
+            #[cfg(feature = "occt-brep")]
+            let (geometry, guard, proof) = self.gem_geometry_with_attestation(mesh, keep_brep)?;
+            #[cfg(not(feature = "occt-brep"))]
             let (geometry, guard) = self.gem_geometry_with_guard(mesh, keep_brep)?;
             reservation = guard;
+            #[cfg(feature = "occt-brep")]
+            {
+                brep_proof = proof;
+            }
             mutations.push(Mutation::Geometry { source, geometry });
         }
         let mut extensions = entity.extensions.clone();
@@ -1571,6 +1580,17 @@ impl Controller {
             });
         }
         self.commit_gem_with_guard("Gem properties", mutations, reservation.as_mut())?;
+        #[cfg(feature = "occt-brep")]
+        if let Some((proof, storage)) = brep_proof {
+            if let Err(error) = self.retain_published_brep_proof(editor.target, proof, storage) {
+                self.events.emit(
+                    crate::command_events::EventKind::Warn,
+                    PROPERTIES,
+                    &format!("Could not retain BRep save evidence: {error}"),
+                    None,
+                );
+            }
+        }
         // A property edit is one command: once committed the editor closes, so the panel never
         // keeps the controller busy and Undo is immediately available.
         self.gem_editor = None;

@@ -229,7 +229,7 @@ def api_scope(l3_id: str) -> str:
         "## Current standalone scope\n\n"
         "The Curve menu row and the typed command resolve to one command id and one Rust\n"
         "session; the session owns its prompts, options, preview and commit. The icon shown in\n"
-        "the palette is the authored MainMenu.ini icon for this row and maps back to this same\n"
+        "the palette is the authored layout.json icon for this row and maps back to this same\n"
         "command. Parameter options are parsed by the session before the first mutation, and a\n"
         "cancelled or invalid session writes nothing. Manual M03-UI click/preview acceptance\n"
         "remains unsigned.\n"

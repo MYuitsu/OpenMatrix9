@@ -829,8 +829,8 @@ fn gem_follow_rotates_linked_prongs_and_undoes_together() {
 
 #[test]
 fn gem_follow_panel_and_viewport_z_change_preview() {
-    use om9_app::{ui::MatrixApp, ui_replay::replay_app};
-    use serde_json::json;
+    use om9_app::ui::MatrixApp;
+    use eframe::egui;
     let spec = GemSpec::round(2., 1.3).unwrap();
     let mut document = Document::with_template_tolerance("gem follow UI");
     let mut ids = Vec::new();
@@ -844,16 +844,33 @@ fn gem_follow_panel_and_viewport_z_change_preview() {
     let mut app = MatrixApp::new(document).unwrap();
     app.controller.select_objects(&ids).unwrap();
     app.controller.dispatch(FOLLOW, InvocationOrigin::Menu).unwrap();
-    replay_app(&mut app, [1280.,800.], 1., &[json!({"key":"Z"}), json!({"key":"Z"}),
-        json!({"key":"Z"}), json!({"key":"Z"})]).unwrap();
+    let ctx = egui::Context::default();
+    let frame = |app: &mut MatrixApp, events| {
+        let mut out = ctx.run_ui(egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1280., 800.))),
+            focused: true, events, ..Default::default()
+        }, |ui| app.show(ui));
+        out.textures_delta.clear();
+    };
+    for _ in 0..8 { frame(&mut app, vec![]); }
+    let press_z = |app: &mut MatrixApp| {
+        let key = |pressed| egui::Event::Key { key: egui::Key::Z, physical_key: None,
+            pressed, repeat: false, modifiers: egui::Modifiers::NONE };
+        frame(app, vec![key(true), egui::Event::Text("z".to_owned())]);
+        frame(app, vec![key(false)]);
+    };
+    for _ in 0..4 { press_z(&mut app); }
     assert!(app.controller.gem_placement_session().unwrap().preview_stations().all(|s| s.transform.0[0][0] > 0.999),
         "four consecutive Z presses must restore the original orientation");
-    replay_app(&mut app, [1280.,800.], 1., &[json!({"key":"Z"})]).unwrap();
+    press_z(&mut app);
     assert!(app.controller.gem_placement_session().unwrap().preview_stations().all(|s| s.transform.0[0][0] < -0.999));
     app.focus_command_editor();
-    replay_app(&mut app, [1280.,800.], 1., &[json!({"key":"Z"})]).unwrap();
+    frame(&mut app, vec![]);
+    assert!(ctx.memory(|m| m.has_focus(egui::Id::new("matrix-command-transcript"))));
+    press_z(&mut app);
     assert!(app.controller.gem_placement_session().unwrap().preview_stations().all(|s| s.transform.0[0][0] < -0.999),
         "focused CMD input must not change the preview");
+    assert_eq!(app.transcript.draft(), "z");
     assert!(ids.iter().all(|id| app.controller.document().entities[id].placement.0[0][0] == 1.));
 }
 
@@ -9589,3 +9606,7 @@ fn nonrigid_splop_curved_trim_hole_keeps_valid_result_and_rejects_crossing() {
     assert!(controller.gem_splop_click(ray([0.36,0.5])).is_err());
     assert_eq!(controller.document().entities, before);
 }
+
+#[cfg(feature = "test-fixtures")]
+#[path = "gem_placement/viewport_drag.rs"]
+mod viewport_drag;

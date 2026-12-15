@@ -228,9 +228,14 @@ impl StartupFailure {
         Ok(path)
     }
 
-    /// Write the receipt into the directory owning the application layout, when
-    /// one is defined. Returns the receipt path that was written.
+    /// Source builds keep receipts with build logs. An explicit layout path
+    /// keeps the receipt in the caller's isolated profile.
     pub fn report(&self) -> Result<Option<PathBuf>> {
+        if std::env::var_os("OM9_UI_LAYOUT").is_none()
+            && let Some(root) = om9_addons::host::source_checkout()
+        {
+            return self.write_receipt(&root.join("build/logs")).map(Some);
+        }
         let Some(layout) = crate::dock_layout::DockLayout::default_store_path() else {
             return Ok(None);
         };

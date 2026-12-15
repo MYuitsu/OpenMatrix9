@@ -18,8 +18,8 @@ pub const OUTSIDE_RING_RAIL: &str = "OM9-TOOLS-003";
 /// command when five or more curves are selected; a smaller selection is treated as a custom
 /// closed rail instead of failing with an unrelated "four rails" message.
 pub const CUSTOM_RAIL: &str = "OM9-TOOLS-004";
-/// `Builder Four Profile` icon (`OM9-TOOLS-032`).
-pub const FOUR_RAIL_PROFILE: &str = "OM9-TOOLS-032";
+/// `Builder Four Profile` icon (`OM9-TOOLS-005`).
+pub const FOUR_RAIL_PROFILE: &str = "OM9-TOOLS-005";
 /// `Builder Profile End Cap` icon (`OM9-TOOLS-033`).
 pub const PROFILE_END_CAP: &str = "OM9-TOOLS-033";
 /// `Builder Profile Merge` icon (`OM9-TOOLS-034`).

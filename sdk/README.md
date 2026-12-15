@@ -65,7 +65,7 @@ the evaluated tangent and the corresponding perpendicular guide. Raw
 Create a source SDK ZIP for developers who do not have the full OM9 checkout:
 
 ```powershell
-rtk cargo run -p om9-plugin-host --bin om9-plugin -j 2 -- sdk-bundle H:/OpenMatrix9 L:/om9-target/openmatrix9-sdk-0.1.0.zip
+rtk cargo run -p om9-plugin-host --bin om9-plugin -j 2 -- sdk-bundle . target/openmatrix9-sdk-0.1.0.zip
 ```
 
 Extract into a new directory and start with `BUNDLE-README.md`. The SDK crate's
@@ -156,10 +156,9 @@ Use the example's manifest and the package tool to collect these outputs. A sing
 From the repository root on this Windows machine:
 
 ```powershell
-$env:CARGO_TARGET_DIR = 'L:/om9-target'
 rtk cargo build -p om9-hello-plugin --release --target x86_64-pc-windows-msvc -j 2
-rtk cargo run -p om9-plugin-host --bin om9-plugin -j 2 -- pack sdk/examples/hello-plugin/descriptor.json L:/om9-target/hello-0.1.0.om9p x86_64-pc-windows-msvc=L:/om9-target/x86_64-pc-windows-msvc/release/om9_hello_plugin.dll
-rtk cargo run -p om9-plugin-host --bin om9-plugin -j 2 -- inspect L:/om9-target/hello-0.1.0.om9p
+rtk cargo run -p om9-plugin-host --bin om9-plugin -j 2 -- pack sdk/examples/hello-plugin/descriptor.json target/hello-0.1.0.om9p x86_64-pc-windows-msvc=target/x86_64-pc-windows-msvc/release/om9_hello_plugin.dll
+rtk cargo run -p om9-plugin-host --bin om9-plugin -j 2 -- inspect target/hello-0.1.0.om9p
 ```
 
 `pack` takes `descriptor.json output.om9p target-triple=library [...]`, calculates digests and refuses to overwrite an existing output. Use a fresh output filename for another build. `inspect` validates package bytes, manifest, hashes and library target format without loading native code. To add a Mac build to the same package, supply another `target-triple=library` argument pointing to the actual Mac-produced `.dylib`; no Mac compilation is performed by `pack`.
@@ -200,13 +199,13 @@ Native plugins execute trusted machine code in the host process. Rust unwinding 
 With the matching OM9 host built, execute `CreateProfile` and save the result:
 
 ```powershell
-rtk cargo run -p om9-app --bin om9 -j 2 -- --plugin-run L:/om9-target/hello-0.1.0.om9p CreateProfile sdk/examples/hello-plugin/arguments.json L:/om9-target/hello-result.om9
+rtk cargo run -p om9-app --bin om9 -j 2 -- --plugin-run target/hello-0.1.0.om9p CreateProfile sdk/examples/hello-plugin/arguments.json target/hello-result.om9
 ```
 
 `--plugin-run-on package.om9p command args.json input.om9 output.om9` runs against a loaded document. In the OM9 Command area, load and invoke the example using:
 
 ```text
-PluginLoad "L:/om9-target/hello-0.1.0.om9p"
+PluginLoad "target/hello-0.1.0.om9p"
 PluginRun org.openmatrix9.hello CreateProfile {"radius_mm":5}
 ```
 
@@ -216,7 +215,7 @@ PluginRun org.openmatrix9.hello CreateProfile {"radius_mm":5}
 
 Check observable outcomes for the target command: geometry and units, placement, permission refusal, selected-object identity, one successful command transaction, Undo/Redo and failure/Cancel preserving the document and previous Redo. A library loading or returning an object ID alone is insufficient proof. Unsupported NURBS/BRep/UI requests must report a capability gap rather than silently emit substitute geometry.
 
-Use `CARGO_TARGET_DIR=L:/om9-target` and `-j 2` for builds on this machine. Keep build outputs outside the checkout. See the root [AGENTS.md](../AGENTS.md) for validation retention and public-source requirements.
+The workspace defaults to `target/` and two parallel jobs. See the root [AGENTS.md](../AGENTS.md) for validation retention and public-source requirements.
 
 ## Platform and compatibility status
 

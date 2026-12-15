@@ -20,3 +20,11 @@ Offline conversion retains the source data and its provenance; changing its form
 does not change the rights associated with that data. Converted builder styles
 can be inspected. Applying them requires a separately implemented mapping to
 the corresponding OM9 builder; currently only a limited subset is supported.
+
+New OM9S files contain a top-level `metadata` object. Its `container` is
+`OpenMatrix9 Style`. Its `payload` is `gem_recipes` for an OM9 recipe store,
+including stores with imported recipe parameters, or `converted_matrix_mss`
+for a converted archive. Converted archives retain their source SHA-256.
+The current reader accepts earlier files without metadata and checks that
+any supplied payload type agrees with the schema. Older applications with
+strict readers may reject a new file containing metadata.

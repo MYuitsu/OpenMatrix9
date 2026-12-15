@@ -10,11 +10,13 @@
 //! both share the one gem record the gems owner publishes and never keep a second gem store.
 use om9_core::{
     Error, Result,
+    cutters::boolean::{BooleanMode, CutterCut, CutterKeep, apply as apply_boolean},
     gem::gem_record_in,
-    geometry::{Geometry, Mesh},
+    geometry::{Geometry, Mesh, Transform},
+    mesh_csg::CsgOptions,
     model::{
-        Entity, Extension, SETTINGS_BEZEL_SLOT, SETTINGS_HEAD_SEAT_SLOT, SETTINGS_HEAD_SLOT,
-        SETTINGS_SCALLOP_SLOT,
+        CUTTER_CUT_EXTENSION_SLOT, CUTTER_EXTENSION_SLOT, Entity, Extension, SETTINGS_BEZEL_SLOT,
+        SETTINGS_HEAD_SEAT_SLOT, SETTINGS_HEAD_SLOT, SETTINGS_SCALLOP_SLOT,
     },
     settings::{
         bezel::{
@@ -75,6 +77,9 @@ impl HeadTool {
     }
 
     pub fn from_feature(feature: &str) -> Option<Self> {
+        if feature == "OM9-CUTTER-007" {
+            return Some(Self::BezelCutter);
+        }
         Self::ALL
             .into_iter()
             .find(|(id, _)| *id == feature)
@@ -89,12 +94,18 @@ pub fn handles_command(feature: &str) -> bool {
 
 /// Typed command aliases that reach the same owner.
 pub fn from_alias(text: &str) -> Option<&'static str> {
-    let wanted = text.trim().to_ascii_lowercase();
+    let wanted = text.trim().trim_start_matches('_').to_ascii_lowercase();
     let wanted = match wanted.as_str() {
         "headbuilder" | "head builder" | "heads" | "gvheadbuilder" => HEAD_BUILDER,
         "bezelbuilder" | "bezel builder" | "bezel" | "gvbezelbuilder" | "gvbezel" => BEZEL_BUILDER,
-        "scallopbezel" | "scallop bezel" | "bezelcutter" | "bezel cutter" | "gvbezeltcutter"
-        | "gvbezelcutter" => BEZEL_CUTTER,
+        "builderbezelcutter"
+        | "scallopbezel"
+        | "scallop bezel"
+        | "bezelcutter"
+        | "bezel cutter"
+        | "gvbezeltcutter"
+        | "gvbezelcutter"
+        | "om9-cutter-007" => BEZEL_CUTTER,
         _ => return None,
     };
     Some(wanted)
@@ -227,9 +238,17 @@ pub enum HeadDraft {
         bezel: BezelSetting,
     },
     Scallop {
-        girdle: GemGirdle,
+        girdle: Option<GemGirdle>,
         params: ScallopParams,
-        scallop: ScallopSetting,
+        scallop: Option<ScallopSetting>,
+        boolean: BooleanMode,
+        keep: CutterKeep,
+        target: Option<om9_core::identity::ObjectId>,
+        target_mesh: Option<Mesh>,
+        target_placement: Transform,
+        cut: Option<CutterCut>,
+        pick_gem: bool,
+        pick_surface: bool,
     },
 }
 
@@ -250,7 +269,9 @@ impl HeadPending {
             HeadTool::BezelBuilder => {
                 "Mode=, Profile=, Height=, Top=, Base=, Angle=, Seat=, Boolean=, or Enter"
             }
-            HeadTool::BezelCutter => "Profile=, Count=, Angle=, Offset=, Depth=, Dims=on, or Enter",
+            HeadTool::BezelCutter => {
+                "Profile=, Count=, Position=, Angle=, Offset=, Depth=, Dims=, Boolean=, Preserve=, or Enter"
+            }
         }
     }
 }
@@ -361,6 +382,93 @@ impl Controller {
         self.head_pending.as_ref()
     }
 
+    pub fn head_pending_mut(&mut self) -> Option<&mut HeadPending> {
+        self.head_pending.as_mut()
+    }
+
+    pub fn bezel_cutter_active(&self) -> bool {
+        self.head_pending
+            .as_ref()
+            .is_some_and(|p| p.tool == HeadTool::BezelCutter)
+    }
+
+    pub fn bezel_cutter_cancel(&mut self) -> bool {
+        if self.bezel_cutter_active() {
+            self.head_pending = None;
+            true
+        } else {
+            false
+        }
+    }
+
+    pub fn bezel_cutter_needs_pick(&self) -> bool {
+        matches!(
+            self.head_pending.as_ref().map(|p| &p.draft),
+            Some(HeadDraft::Scallop {
+                pick_gem: true,
+                ..
+            }) | Some(HeadDraft::Scallop {
+                pick_surface: true,
+                ..
+            })
+        )
+    }
+
+    /// Resolve gem girdle + optional bezel/metal boolean target from selection for Bezel Cutter.
+    fn scallop_inputs_from_selection(
+        &self,
+    ) -> Result<(
+        Option<GemGirdle>,
+        Option<(om9_core::identity::ObjectId, Mesh, Transform)>,
+    )> {
+        let mut gem = None;
+        let mut target = None;
+        for id in self.selected_ordered() {
+            let Some(entity) = self.document().entities.get(&id) else {
+                continue;
+            };
+            if gem.is_none()
+                && let Some(record) = gem_record_in(self.document(), id)
+            {
+                let mut girdle = GemGirdle::from_spec(&record.spec, &entity.placement)?;
+                girdle.gem_id = format!("gem:{}", record.gem_id.object());
+                girdle.validate()?;
+                gem = Some(girdle);
+                continue;
+            }
+            if target.is_none()
+                && let Geometry::Mesh(mesh) = &entity.geometry
+                && entity.extension(CUTTER_EXTENSION_SLOT).is_none()
+                && entity.extension(SETTINGS_SCALLOP_SLOT).is_none()
+            {
+                if gem.is_none()
+                    && let Some(ext) = entity.extension(SETTINGS_BEZEL_SLOT)
+                    && let Some(bezel_payload) = BezelPayload::from_extension(ext)
+                {
+                    gem = self.find_gem_by_label_id(&bezel_payload.gem_id);
+                }
+                target = Some((id, mesh.clone(), entity.placement));
+            }
+        }
+        Ok((gem, target))
+    }
+
+    fn find_gem_by_label_id(&self, gem_id: &str) -> Option<GemGirdle> {
+        for (&id, entity) in &self.document().entities {
+            let Some(record) = gem_record_in(self.document(), id) else {
+                continue;
+            };
+            let formatted = format!("gem:{}", record.gem_id.object());
+            if formatted == gem_id || record.asset == gem_id || entity.label == gem_id {
+                let mut girdle = GemGirdle::from_spec(&record.spec, &entity.placement).ok()?;
+                girdle.gem_id = formatted;
+                girdle.validate().ok()?;
+                return Some(girdle);
+            }
+        }
+        None
+    }
+
     /// The session's editable profile library: the Bezier profiles saved with `ProfileSave=`.
     pub fn head_profile_names(&self) -> Vec<String> {
         self.head_profiles
@@ -394,10 +502,10 @@ impl Controller {
         if self.head_pending.is_some() || self.settings_pending.is_some() || self.is_running() {
             return Err(Error::Busy);
         }
-        let (girdle, gem_object) = self.head_gem_from_selection()?;
         let sequence = self.head_sequence.wrapping_add(1);
         let draft = match tool {
             HeadTool::HeadBuilder => {
+                let (girdle, gem_object) = self.head_gem_from_selection()?;
                 let mut params = HeadParams::basket(4);
                 // Builder defaults follow the stone: the head base must stay above the culet and
                 // the rails must hang outside the pavilion cone.
@@ -427,6 +535,7 @@ impl Controller {
                 }
             }
             HeadTool::BezelBuilder => {
+                let (girdle, _) = self.head_gem_from_selection()?;
                 let params = BezelParams::default();
                 let bezel = build_bezel(&girdle, &params)?;
                 HeadDraft::Bezel {
@@ -436,12 +545,31 @@ impl Controller {
                 }
             }
             HeadTool::BezelCutter => {
+                let (girdle, target_info) = self.scallop_inputs_from_selection()?;
+                if girdle.is_none() && !self.selection.is_empty() {
+                    return Err(Error::Missing("head gem selection"));
+                }
                 let params = ScallopParams::default();
-                let scallop = build_scallop(&girdle, &params)?;
+                let scallop = match &girdle {
+                    Some(g) => Some(build_scallop(g, &params)?),
+                    None => None,
+                };
+                let (target, target_mesh, target_placement) = match target_info {
+                    Some((id, mesh, placement)) => (Some(id), Some(mesh), placement),
+                    None => (None, None, Transform::identity()),
+                };
                 HeadDraft::Scallop {
+                    pick_gem: girdle.is_none(),
                     girdle,
                     params,
                     scallop,
+                    boolean: BooleanMode::Off,
+                    keep: CutterKeep::Preserve,
+                    target,
+                    target_mesh,
+                    target_placement,
+                    cut: None,
+                    pick_surface: false,
                 }
             }
         };
@@ -477,8 +605,15 @@ impl Controller {
                     ("Rails=", "Rails="),
                     ("Height=", "Height="),
                     ("Drop=", "Drop="),
+                    ("Size=", "Size="),
+                    ("HeadAngleX=", "HeadAngleX="),
+                    ("TopAngle=", "TopAngle="),
+                    ("Nudge=", "Nudge="),
+                    ("Dome=", "Dome="),
+                    ("Shear=", "Shear="),
                     ("SeatDepth=", "SeatDepth="),
                     ("Level=", "Level="),
+                    ("Reset", ""),
                     ("Enter", ""),
                     ("Cancel", ""),
                 ],
@@ -487,16 +622,22 @@ impl Controller {
                     ("Prong=", "Prong="),
                     ("Rail=", "Rail="),
                     ("Size=", "Size="),
+                    ("ProngX=", "ProngX="),
+                    ("ProngY=", "ProngY="),
                     ("RailDrop=", "RailDrop="),
                     ("RailSize=", "RailSize="),
+                    ("RailY=", "RailY="),
                     ("Enter", ""),
                     ("Cancel", ""),
                 ],
                 HeadLevel::Grouped | HeadLevel::Ends => vec![
                     ("Level=", "Level="),
                     ("Size=", "Size="),
+                    ("ProngX=", "ProngX="),
+                    ("ProngY=", "ProngY="),
                     ("RailDrop=", "RailDrop="),
                     ("RailSize=", "RailSize="),
+                    ("RailY=", "RailY="),
                     ("RailOffset=", "RailOffset="),
                     ("Enter", ""),
                     ("Cancel", ""),
@@ -509,9 +650,18 @@ impl Controller {
                 ("Height=", "Height="),
                 ("Top=", "Top="),
                 ("Base=", "Base="),
-                ("Seat=", "Seat="),
+                ("Dome=", "Dome="),
+                ("Angle=", "Angle="),
+                ("SeatAngle=", "SeatAngle="),
+                ("SeatDepth=", "SeatDepth="),
+                ("SeatLength=", "SeatLength="),
+                ("Placement=", "Placement="),
+                ("Scale=", "Scale="),
+                ("ChamferX=", "ChamferX="),
+                ("ChamferZ=", "ChamferZ="),
                 ("Shear=", "Shear="),
                 ("Boolean=", "Boolean="),
+                ("Reset", ""),
                 ("Enter", ""),
                 ("Cancel", ""),
             ],
@@ -519,9 +669,14 @@ impl Controller {
                 ("Profile=", "Profile="),
                 ("ProfileSave=", "ProfileSave="),
                 ("Count=", "Count="),
+                ("Position=", "Position="),
                 ("Angle=", "Angle="),
                 ("Offset=", "Offset="),
                 ("Depth=", "Depth="),
+                ("Dims=", "Dims="),
+                ("Boolean=", "Boolean="),
+                ("Preserve=", "Preserve="),
+                ("Reset", ""),
                 ("Enter", ""),
                 ("Cancel", ""),
             ],
@@ -585,6 +740,15 @@ impl Controller {
                 level,
                 element,
             } => {
+                if text.trim().eq_ignore_ascii_case("reset") {
+                    feature.params = HeadParams::default();
+                    *seat_params = SeatParams::default();
+                    *level = HeadLevel::Overall;
+                    *element = None;
+                    setting_apply(feature, girdle, setting)?;
+                    *seats = seat_frames(girdle, seat_params)?;
+                    return Ok(());
+                }
                 if let Some(value) = key_value(text, "mode") {
                     feature.params.mode = match value.to_ascii_lowercase().as_str() {
                         "basket" | "prong" | "prongs" => HeadMode::Basket,
@@ -629,6 +793,45 @@ impl Controller {
                 if let Some(value) = count(text, "rails")? {
                     feature.params.rail_count = value;
                 }
+                if let Some(value) = number(text, "headanglex")?.or(number(text, "headangle")?) {
+                    feature.params.head_angle_x_deg = value;
+                }
+                if let Some(value) = number(text, "topangle")? {
+                    feature.params.top_angle_deg = value;
+                }
+                if let Some(value) = number(text, "prongnudge")?.or(number(text, "nudge")?) {
+                    feature.params.prong_nudge = if value > 0.5 && value <= 50.0 {
+                        value / 100.0
+                    } else {
+                        value
+                    };
+                }
+                if let Some(raw_dome) = key_value(text, "dome") {
+                    if let Ok(Some(flag)) = yes_no_value(text, "dome") {
+                        feature.params.dome = flag;
+                        feature.params.dome_ratio = None;
+                    } else if let Ok(v) = raw_dome.parse::<f64>()
+                        && v.is_finite()
+                    {
+                        let ratio = if v > 1.0 && v <= 100.0 { v / 100.0 } else { v };
+                        feature.params.dome_ratio = Some(ratio);
+                        feature.params.dome = ratio > 0.0;
+                    } else {
+                        return Err(Error::Invalid("head prong dome"));
+                    }
+                }
+                if let Some(value) = yes_no_value(text, "shearrails")?.or(yes_no_value(text, "shear")?) {
+                    feature.params.shear_rails = value;
+                }
+                if let Some(value) = number(text, "prongx")? {
+                    feature.params.prong_x_size_mm = Some(value);
+                }
+                if let Some(value) = number(text, "prongy")? {
+                    feature.params.prong_y_size_mm = Some(value);
+                }
+                if let Some(value) = number(text, "raily")? {
+                    feature.params.rail_y_size_mm = Some(value);
+                }
                 if let Some(value) = number(text, "span")? {
                     feature.params.half_bezel.span_deg = value;
                 }
@@ -653,27 +856,73 @@ impl Controller {
                     if *level != HeadLevel::Individual {
                         *element = None;
                     }
+                    return Ok(());
                 }
                 if let Some(value) = count(text, "prong")? {
-                    if value == 0 {
+                    if value == 0 || value as usize > setting.prongs.len() {
                         return Err(Error::Invalid("head prong index"));
                     }
                     *element = Some(HeadElement::Prong(value as usize - 1));
+                    return Ok(());
+                }
+                if let Some(value) = count(text, "prongbase")? {
+                    if value == 0 || value as usize > setting.prongs.len() {
+                        return Err(Error::Invalid("head prong index"));
+                    }
+                    *element=Some(HeadElement::ProngBase(usize::from(value)-1));
+                    return Ok(());
                 }
                 if let Some(value) = count(text, "rail")? {
-                    if value == 0 {
+                    if value == 0 || value as usize > setting.rails.len() {
                         return Err(Error::Invalid("head rail index"));
                     }
                     *element = Some(HeadElement::Rail(value as usize - 1));
+                    return Ok(());
                 }
                 let mut edited = false;
+                for key in ["selectedrailx","selectedraily","selectedrailoffset","selectedraildrop"] {
+                    let Some(v)=number(text,key)? else {continue};
+                    let Some(HeadElement::Rail(index))=*element else {return Err(Error::Invalid("select a rail"));};
+                    if key!="selectedrailoffset" && v<0. {return Err(Error::Invalid("rail dimension"));}
+                    for i in 0..setting.rails.len() {
+                        if *level!=HeadLevel::Grouped && i!=index {continue;}
+                        let d=feature.params.rail_dims.entry(i).or_default();
+                        match key {
+                            "selectedrailx"=>d.x_mm=Some(v),
+                            "selectedraily"=>d.y_mm=Some(v),
+                            "selectedrailoffset"=>d.offset_mm=Some(v),
+                            _=>d.drop_mm=Some(v+if *level==HeadLevel::Grouped {(i as f64-index as f64)*feature.params.rail_step_mm} else {0.}),
+                        }
+                    }
+                }
+                for key in ["endx","endy","endnudge","endangle"] {
+                    let Some(value)=number(text,key)? else {continue};
+                    let (index,top)=match *element {
+                        Some(HeadElement::Prong(i))=>(i,1),
+                        Some(HeadElement::ProngBase(i))=>(i,0),
+                        None=>(0,1),
+                        _=>return Err(Error::Invalid("pick a prong end")),
+                    };
+                    for i in 0..setting.prongs.len() {
+                        if *level==HeadLevel::Individual && i!=index {continue;}
+                        let end=&mut feature.params.prong_ends.entry(i).or_default()[top];
+                        match key {
+                            "endx"=>end.x_mm=Some(value),
+                            "endy"=>end.y_mm=Some(value),
+                            "endnudge"=>end.radial_mm=value,
+                            _=>end.angle_deg=value,
+                        }
+                    }
+                }
                 for (key, field) in [
                     ("height", HeadField::HeightAboveGirdle),
                     ("headdrop", HeadField::HeadDrop),
+                    ("drop", HeadField::HeadDrop),
                     ("size", HeadField::ProngSize),
                     ("prongangle", HeadField::ProngAngle),
-                    ("railDrop", HeadField::RailDrop),
+                    ("raildrop", HeadField::RailDrop),
                     ("railsize", HeadField::RailSize),
+                    ("railx", HeadField::RailSize),
                     ("railoffset", HeadField::RailOffset),
                 ] {
                     if let Some(value) = number(text, &key.to_ascii_lowercase())? {
@@ -699,6 +948,11 @@ impl Controller {
                 params,
                 bezel,
             } => {
+                if text.trim().eq_ignore_ascii_case("reset") {
+                    *params = BezelParams::mode(params.mode);
+                    *bezel = build_bezel(girdle, params)?;
+                    return Ok(());
+                }
                 if let Some(value) = key_value(text, "mode") {
                     params.mode = BezelMode::from_tag(value)?;
                 }
@@ -740,7 +994,7 @@ impl Controller {
                 if let Some(value) = number(text, "angle")? {
                     params.angle_deg = value;
                 }
-                if let Some(value) = number(text, "seat")? {
+                if let Some(value) = number(text, "seatangle")?.or(number(text, "seat")?) {
                     params.seat_angle_deg = value;
                 }
                 if let Some(value) = number(text, "seatdepth")? {
@@ -774,7 +1028,30 @@ impl Controller {
                 girdle,
                 params,
                 scallop,
+                boolean,
+                keep,
+                target,
+                target_mesh,
+                target_placement,
+                cut,
+                pick_gem,
+                pick_surface,
             } => {
+                let lower = text.trim().to_ascii_lowercase();
+                if lower == "reset" {
+                    *params = ScallopParams::default();
+                    *boolean = BooleanMode::Off;
+                    *keep = CutterKeep::Preserve;
+                    *cut = None;
+                    if let Some(g) = girdle {
+                        *scallop = Some(build_scallop(g, params)?);
+                    }
+                    return Ok(());
+                }
+                if lower == "surface" {
+                    *pick_surface = true;
+                    return Ok(());
+                }
                 if let Some(value) = key_value(text, "profile") {
                     match bezier_section(value)? {
                         Some(points) => {
@@ -809,6 +1086,18 @@ impl Controller {
                 }
                 if let Some(value) = number(text, "depth")? {
                     params.depth_mm = value;
+                }
+                if let Some(value) = key_value(text, "boolean") {
+                    *boolean = BooleanMode::from_tag(value)?;
+                    if boolean.cuts() && target.is_none() {
+                        return Err(Error::Missing("cutter boolean surface"));
+                    }
+                }
+                if let Some(value) = key_value(text, "preserve") {
+                    *keep = CutterKeep::from_tag(value)?;
+                    if !keep.keeps() && !boolean.cuts() {
+                        return Err(Error::Invalid("cutter preserve needs a boolean"));
+                    }
                 }
                 // The dimensional Bezel Cutter Builder (`OM9-L3-04-16-004`): the Cutters
                 // chapter's `gvBezelCutter` controls, carried by this shared owner.
@@ -872,7 +1161,34 @@ impl Controller {
                     params.count = dims.count;
                     params.dims = Some(dims);
                 }
-                *scallop = build_scallop(girdle, params)?;
+                let Some(g) = girdle.as_ref() else {
+                    *pick_gem = true;
+                    return Err(Error::Missing("head gem selection"));
+                };
+                let built = build_scallop(g, params)?;
+                *cut = if boolean.cuts() {
+                    let mesh = target_mesh
+                        .as_ref()
+                        .ok_or(Error::Missing("cutter boolean surface"))?;
+                    let inv = om9_core::cutters::invert_transform(target_placement)?;
+                    let local_cutters: Vec<Mesh> = built
+                        .cutters
+                        .iter()
+                        .map(|c| om9_core::cutters::place(c, &inv))
+                        .collect::<Result<Vec<_>>>()?;
+                    let mut res = apply_boolean(
+                        mesh,
+                        &local_cutters,
+                        *boolean,
+                        *keep,
+                        CsgOptions::default(),
+                    )?;
+                    res.result = om9_core::cutters::place(&res.result, target_placement)?;
+                    Some(res)
+                } else {
+                    None
+                };
+                *scallop = Some(built);
                 Ok(())
             }
         }
@@ -910,27 +1226,31 @@ impl Controller {
                     *level,
                 );
                 payload.seat_params = Some(seat_params.clone());
-                // The manual's head cuts the seats into the stone: the gem body is replaced by
-                // the seated mesh in the same transaction, so Undo restores the whole document.
-                let (gem_mesh, gem_extensions) = match self.document().entities.get(gem_object) {
+                // The manual's head cuts the seats into the stone when the gem body is a mesh:
+                // the gem body is replaced by the seated mesh in the same transaction, so Undo
+                // restores the whole document. B-Rep gems keep their B-Rep source intact.
+                let seat_source = match self.document().entities.get(gem_object) {
                     Some(entity) => match &entity.geometry {
-                        Geometry::Mesh(mesh) => (mesh.clone(), entity.extensions.clone()),
+                        Geometry::Mesh(mesh) => Some((mesh.clone(), entity.extensions.clone())),
+                        Geometry::Brep(_) | Geometry::NativeBrep(_) => None,
                         _ => return Err(Error::Invalid("head gem body")),
                     },
                     None => return Err(Error::Missing("head gem body")),
                 };
-                let seat_cut = cut_seats(&gem_mesh, girdle, seat_params)?;
-                if seat_cut.removed_mm3 > 1.0e-9 {
-                    payload.seat_count = seat_cut.count() as u8;
-                    payload.seat_cut_removed_mm3 = seat_cut.removed_mm3;
-                    let source = self.document().stamp(*gem_object)?;
-                    let mut extensions = gem_extensions;
-                    extensions.insert(SETTINGS_HEAD_SEAT_SLOT.to_owned(), payload.extension()?);
-                    mutations.push(Mutation::Geometry {
-                        source,
-                        geometry: Geometry::Mesh(seat_cut.seated.clone()),
-                    });
-                    mutations.push(Mutation::Extensions { source, extensions });
+                if let Some((gem_mesh, gem_extensions)) = seat_source {
+                    let seat_cut = cut_seats(&gem_mesh, girdle, seat_params)?;
+                    if seat_cut.removed_mm3 > 1.0e-9 {
+                        payload.seat_count = seat_cut.count() as u8;
+                        payload.seat_cut_removed_mm3 = seat_cut.removed_mm3;
+                        let source = self.document().stamp(*gem_object)?;
+                        let mut extensions = gem_extensions;
+                        extensions.insert(SETTINGS_HEAD_SEAT_SLOT.to_owned(), payload.extension()?);
+                        mutations.push(Mutation::Geometry {
+                            source,
+                            geometry: Geometry::Mesh(seat_cut.seated.clone()),
+                        });
+                        mutations.push(Mutation::Extensions { source, extensions });
+                    }
                 }
                 for prong in &setting.prongs {
                     let mut entity =
@@ -974,7 +1294,15 @@ impl Controller {
             } => {
                 let feature_id = format!("{BEZEL_BUILDER}-{:04}", self.head_sequence);
                 let payload = BezelPayload::new(&feature_id, &girdle.gem_id, params);
-                let mut entity = Entity::new("Bezel", Geometry::Mesh(bezel.mesh.clone()), layer);
+                let (final_mesh, final_vol, rail_cut_applied) = if params.boolean
+                    && let Some((cut_mesh, cut_vol)) =
+                        self.subtract_document_finger_rail(girdle, params)
+                {
+                    (cut_mesh, cut_vol, true)
+                } else {
+                    (bezel.mesh.clone(), bezel.volume_mm3, false)
+                };
+                let mut entity = Entity::new("Bezel", Geometry::Mesh(final_mesh), layer);
                 entity
                     .extensions
                     .insert(SETTINGS_BEZEL_SLOT.to_owned(), payload.extension()?);
@@ -982,7 +1310,7 @@ impl Controller {
                     document: self.document,
                     entity,
                 });
-                if let Some(rail) = &bezel.finger_rail {
+                if !rail_cut_applied && let Some(rail) = &bezel.finger_rail {
                     let mut entity =
                         Entity::new("Finger Rail", Geometry::Mesh(rail.clone()), layer);
                     entity
@@ -993,25 +1321,91 @@ impl Controller {
                         entity,
                     });
                 }
-                volumes.push((feature_id, bezel.volume_mm3));
+                volumes.push((feature_id, final_vol));
             }
             HeadDraft::Scallop {
                 girdle,
                 params,
                 scallop,
+                boolean,
+                keep,
+                target,
+                cut,
+                ..
             } => {
+                let Some(girdle) = girdle.as_ref() else {
+                    self.head_pending = Some(pending);
+                    return Err(Error::Missing("head gem selection"));
+                };
+                let Some(scallop) = scallop.as_ref() else {
+                    self.head_pending = Some(pending);
+                    return Err(Error::Missing("head gem selection"));
+                };
                 let feature_id = format!("{BEZEL_CUTTER}-{:04}", self.head_sequence);
                 let payload = ScallopPayload::new(&feature_id, &girdle.gem_id, params);
-                for cutter in &scallop.cutters {
-                    let mut entity =
-                        Entity::new("Scallop Cutter", Geometry::Mesh(cutter.clone()), layer);
-                    entity
-                        .extensions
-                        .insert(SETTINGS_SCALLOP_SLOT.to_owned(), payload.extension()?);
-                    mutations.push(Mutation::Insert {
-                        document: self.document,
-                        entity,
+                let removed = cut.as_ref().map(|c| c.removed_mm3);
+                if let Some(cut) = cut {
+                    let target_id = target.ok_or(Error::Missing("cutter boolean surface"))?;
+                    let entity = self
+                        .document()
+                        .entities
+                        .get(&target_id)
+                        .ok_or(Error::Stale("cutter boolean surface"))?;
+                    let Geometry::Mesh(_) = entity.geometry else {
+                        return Err(Error::Invalid("cutter boolean surface"));
+                    };
+                    let source = self.document().stamp(target_id)?;
+                    let inv = om9_core::cutters::invert_transform(&entity.placement)?;
+                    let local_result = om9_core::cutters::place(&cut.result, &inv)?;
+                    let mut extensions = entity.extensions.clone();
+                    let record = serde_json::json!({
+                        "version": PAYLOAD_VERSION,
+                        "kind": "bezel_cutter",
+                        "seat": params.profile,
+                        "removed_mm3": cut.removed_mm3,
+                        "applied": cut.applied,
+                        "preserve": keep.label(),
+                    })
+                    .to_string();
+                    extensions.insert(
+                        CUTTER_CUT_EXTENSION_SLOT.to_owned(),
+                        Extension::new(PAYLOAD_VERSION, record)?,
+                    );
+                    mutations.push(Mutation::Geometry {
+                        source,
+                        geometry: Geometry::Mesh(local_result),
                     });
+                    mutations.push(Mutation::Extensions { source, extensions });
+                }
+                if keep.keeps() || !boolean.cuts() {
+                    let cutter_payload = crate::session::gem_cutters::CutterPayload {
+                        version: PAYLOAD_VERSION,
+                        kind: "bezel_cutter".to_owned(),
+                        seat: params.profile.clone(),
+                        gem_id: girdle.gem_id.clone(),
+                        stones: 1,
+                        volume_mm3: scallop.total_volume_mm3,
+                        clearance_mm: 0.0,
+                        boolean: boolean.label().to_owned(),
+                        preserve: keep.label().to_owned(),
+                        removed_mm3: removed,
+                        params: serde_json::to_value(params).ok(),
+                    };
+                    for cutter in &scallop.cutters {
+                        let mut entity =
+                            Entity::new("Scallop Cutter", Geometry::Mesh(cutter.clone()), layer);
+                        entity
+                            .extensions
+                            .insert(SETTINGS_SCALLOP_SLOT.to_owned(), payload.extension()?);
+                        entity.extensions.insert(
+                            CUTTER_EXTENSION_SLOT.to_owned(),
+                            cutter_payload.to_extension()?,
+                        );
+                        mutations.push(Mutation::Insert {
+                            document: self.document,
+                            entity,
+                        });
+                    }
                 }
                 // A cutter removes metal; it never adds settings mass, but the removed volume is
                 // recorded so the mass read-out can report the net metal.
@@ -1037,6 +1431,193 @@ impl Controller {
             format!("{} committed", pending.message),
         ));
         Ok(())
+    }
+
+    pub fn bezel_cutter_recompute(&mut self) -> Result<()> {
+        let Some(mut pending) = self.head_pending.clone() else {
+            return Err(Error::Missing("head settings session"));
+        };
+        if let HeadDraft::Scallop {
+            girdle,
+            params,
+            scallop,
+            boolean,
+            keep,
+            target_mesh,
+            target_placement,
+            cut,
+            ..
+        } = &mut pending.draft
+        {
+            params.validate()?;
+            if let Some(dims) = &params.dims {
+                dims.validate()?;
+                params.count = dims.count;
+            }
+            if let Some(g) = girdle.as_ref() {
+                let built = build_scallop(g, params)?;
+                *cut = if boolean.cuts() {
+                    let mesh = target_mesh
+                        .as_ref()
+                        .ok_or(Error::Missing("cutter boolean surface"))?;
+                    let inv = om9_core::cutters::invert_transform(target_placement)?;
+                    let local_cutters: Vec<Mesh> = built
+                        .cutters
+                        .iter()
+                        .map(|c| om9_core::cutters::place(c, &inv))
+                        .collect::<Result<Vec<_>>>()?;
+                    let mut res = apply_boolean(
+                        mesh,
+                        &local_cutters,
+                        *boolean,
+                        *keep,
+                        CsgOptions::default(),
+                    )?;
+                    res.result = om9_core::cutters::place(&res.result, target_placement)?;
+                    Some(res)
+                } else {
+                    None
+                };
+                *scallop = Some(built);
+            }
+        }
+        pending.message = head_message(&pending);
+        self.head_pending = Some(pending);
+        Ok(())
+    }
+
+    pub fn bezel_cutter_commit(&mut self) -> Result<()> {
+        self.commit_head_pending()
+    }
+
+    pub fn bezel_cutter_reset(&mut self) -> Result<()> {
+        let Some(mut pending) = self.head_pending.clone() else {
+            return Err(Error::Missing("head settings session"));
+        };
+        if let HeadDraft::Scallop {
+            params,
+            boolean,
+            keep,
+            cut,
+            ..
+        } = &mut pending.draft
+        {
+            *params = ScallopParams::default();
+            *boolean = BooleanMode::Off;
+            *keep = CutterKeep::Preserve;
+            *cut = None;
+        }
+        self.head_pending = Some(pending);
+        self.bezel_cutter_recompute()
+    }
+
+    pub fn bezel_cutter_pick_object(&mut self, id: om9_core::identity::ObjectId) -> Result<()> {
+        let entity = self
+            .document()
+            .entities
+            .get(&id)
+            .ok_or(Error::Stale("bezel cutter pick"))?
+            .clone();
+        let Some(mut pending) = self.head_pending.clone() else {
+            return Err(Error::Missing("head settings session"));
+        };
+        if let HeadDraft::Scallop {
+            girdle,
+            target,
+            target_mesh,
+            target_placement,
+            boolean,
+            pick_gem,
+            pick_surface,
+            ..
+        } = &mut pending.draft
+        {
+            if *pick_gem {
+                if let Some(record) = gem_record_in(self.document(), id) {
+                    let mut g = GemGirdle::from_spec(&record.spec, &entity.placement)?;
+                    g.gem_id = format!("gem:{}", record.gem_id.object());
+                    g.validate()?;
+                    *girdle = Some(g);
+                    *pick_gem = false;
+                } else if let Geometry::Mesh(mesh) = &entity.geometry
+                    && let Some(ext) = entity.extension(SETTINGS_BEZEL_SLOT)
+                    && let Some(bezel_payload) = BezelPayload::from_extension(ext)
+                {
+                    let g = self
+                        .find_gem_by_label_id(&bezel_payload.gem_id)
+                        .ok_or(Error::Missing("head gem selection"))?;
+                    *girdle = Some(g);
+                    *target = Some(id);
+                    *target_mesh = Some(mesh.clone());
+                    *target_placement = entity.placement;
+                    *pick_gem = false;
+                } else {
+                    return Err(Error::Invalid("select a gem or bezel"));
+                }
+            } else if *pick_surface {
+                let Geometry::Mesh(mesh) = &entity.geometry else {
+                    return Err(Error::Invalid("select a bezel or metal mesh"));
+                };
+                if entity.extension(CUTTER_EXTENSION_SLOT).is_some()
+                    || entity.extension(SETTINGS_SCALLOP_SLOT).is_some()
+                {
+                    return Err(Error::Invalid("cannot cut a cutter body"));
+                }
+                *target = Some(id);
+                *target_mesh = Some(mesh.clone());
+                *target_placement = entity.placement;
+                *pick_surface = false;
+                if !boolean.cuts() {
+                    *boolean = BooleanMode::On;
+                }
+            } else {
+                return Err(Error::Invalid("bezel cutter picker inactive"));
+            }
+        }
+        self.head_pending = Some(pending);
+        self.bezel_cutter_recompute()
+    }
+
+    pub fn bezel_cutter_load_selected_surface(&mut self) -> Result<()> {
+        let mut found = None;
+        for id in self.selected_ordered() {
+            let Some(entity) = self.document().entities.get(&id) else {
+                continue;
+            };
+            if gem_record_in(self.document(), id).is_some()
+                || entity.extension(CUTTER_EXTENSION_SLOT).is_some()
+                || entity.extension(SETTINGS_SCALLOP_SLOT).is_some()
+            {
+                continue;
+            }
+            if let Geometry::Mesh(mesh) = &entity.geometry {
+                found = Some((id, mesh.clone(), entity.placement));
+                break;
+            }
+        }
+        let (id, mesh, placement) = found.ok_or(Error::Missing("select a bezel or metal body"))?;
+        let Some(mut pending) = self.head_pending.clone() else {
+            return Err(Error::Missing("head settings session"));
+        };
+        if let HeadDraft::Scallop {
+            target,
+            target_mesh,
+            target_placement,
+            boolean,
+            pick_surface,
+            ..
+        } = &mut pending.draft
+        {
+            *target = Some(id);
+            *target_mesh = Some(mesh);
+            *target_placement = placement;
+            *pick_surface = false;
+            if !boolean.cuts() {
+                *boolean = BooleanMode::On;
+            }
+        }
+        self.head_pending = Some(pending);
+        self.bezel_cutter_recompute()
     }
 }
 
@@ -1092,12 +1673,21 @@ fn head_message(pending: &HeadPending) -> String {
             params.scale,
             bezel.volume_mm3
         ),
-        HeadDraft::Scallop { scallop, .. } => format!(
-            "{} · {} cutters · {:.3} mm³ cutter volume",
-            pending.tool.label(),
-            scallop.count(),
-            scallop.total_volume_mm3
-        ),
+        HeadDraft::Scallop { scallop, cut, .. } => match scallop {
+            Some(scallop) => {
+                let mut msg = format!(
+                    "{} · {} cutters · {:.3} mm³ cutter volume",
+                    pending.tool.label(),
+                    scallop.count(),
+                    scallop.total_volume_mm3
+                );
+                if let Some(cut) = cut {
+                    msg.push_str(&format!(" · cut {:.3} mm³", cut.removed_mm3));
+                }
+                msg
+            }
+            None => format!("{}: select a gem or bezel in the viewport", pending.tool.label()),
+        },
     }
 }
 
@@ -1122,6 +1712,52 @@ pub fn updated_setting(
         payload.params.clone(),
     );
     update_head(&feature, girdle)
+}
+
+impl Controller {
+    fn subtract_document_finger_rail(
+        &self,
+        girdle: &GemGirdle,
+        params: &BezelParams,
+    ) -> Option<(Mesh, f64)> {
+        let mut target_circle = None;
+        for entity in self.document().entities.values() {
+            let label = entity.label.to_ascii_lowercase();
+            let is_rail = label.contains("ring rail")
+                || label.contains("finger rail")
+                || entity.extensions.keys().any(|k| k.contains("ring_rail"));
+            if !is_rail {
+                continue;
+            }
+            if let Geometry::Curve(om9_core::geometry::Curve::Circle {
+                center,
+                x,
+                y,
+                radius,
+                ..
+            }) = &entity.geometry
+            {
+                let c = entity.placement.point(*center).ok()?;
+                let m = entity.placement.0;
+                let vec_mul = |v: [f64; 3]| -> [f64; 3] {
+                    [
+                        m[0][0] * v[0] + m[0][1] * v[1] + m[0][2] * v[2],
+                        m[1][0] * v[0] + m[1][1] * v[1] + m[1][2] * v[2],
+                        m[2][0] * v[0] + m[2][1] * v[1] + m[2][2] * v[2],
+                    ]
+                };
+                let xw = vec_mul(*x);
+                let yw = vec_mul(*y);
+                let axis = om9_core::settings::unit(om9_core::settings::cross(xw, yw)).ok()?;
+                target_circle = Some((c, axis, *radius));
+                break;
+            }
+        }
+        let (center, axis, radius) = target_circle?;
+        om9_core::settings::bezel::trim_to_finger_rail(girdle, params, center, axis, radius)
+            .ok()
+            .flatten()
+    }
 }
 
 /// A mesh body of a committed head, used by tests and by the mass check.

@@ -69,6 +69,9 @@ pub fn default_path() -> Option<PathBuf> {
 
 pub(crate) fn root_settings_path() -> Option<PathBuf> {
     if std::env::var_os("OM9_PROJECT_CATALOG").is_some() { return None; }
+    if let Some(dir) = om9_addons::host::source_settings_dir() {
+        return Some(dir.join("project-root.json"));
+    }
     default_path().map(|path| path.with_file_name("project-root.json"))
 }
 

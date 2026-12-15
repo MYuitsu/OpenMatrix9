@@ -9,7 +9,8 @@ if ($Apply -and @(Get-Process -Name cargo, rustc -ErrorAction SilentlyContinue).
 }
 $count = 0
 $bytes = 0
-foreach ($root in @('L:\om9-target', 'L:\om9-head-target', 'L:\om9-nav-target')) {
+$checkoutTarget = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../target'))
+foreach ($root in @($checkoutTarget, 'L:\om9-target', 'L:\om9-head-target', 'L:\om9-nav-target')) {
     foreach ($profile in @('debug', 'release')) {
         $path = Join-Path $root "$profile\deps"
         if (-not (Test-Path -LiteralPath $path)) { continue }

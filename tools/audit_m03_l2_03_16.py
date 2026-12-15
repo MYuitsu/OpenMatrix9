@@ -7,7 +7,7 @@ trusting any single catalog:
 
 1. `crates/om9-app/src/curve_menu.rs` has 58 implemented rows with unique ids, features,
    labels and icons.
-2. Icon order matches the authored `Resources/menu/MainMenu.ini` `[Menu7]` list, every
+2. Icon order matches the authored `Resources/menu/layout.json` Curve list, every
    authored SVG exists, and `Resources/menu/icons.ini` marks it `status = resolved`.
 3. `menu_catalog::CURVE`, `crates/om9-app/src/icons.rs` and `crates/om9-app/assets/features.json`
    name the same icon, the same command id and the same command.
@@ -106,18 +106,10 @@ def check_catalog(found: list[dict]) -> None:
 
 
 def check_icon_order(found: list[dict]) -> None:
-    menu = text(ROOT / "Resources/menu/MainMenu.ini")
-    block = re.search(r"\[Menu7\]\n(.*?)(?:\n\[|\Z)", menu, re.S)
-    if not block:
-        problem("MainMenu.ini has no [Menu7] Curve menu")
-        return
-    count = re.search(r"IconCount=(\d+)", block.group(1))
-    if not count or int(count.group(1)) != EXPECTED_ROWS:
-        problem("MainMenu.ini [Menu7] IconCount is not 58")
-    icons = re.findall(r"Icon\d+=(.+)", block.group(1))
-    icons = [icon.strip() for icon in icons]
-    if icons != [row["icon"] for row in found]:
-        problem("MainMenu.ini [Menu7] icon order differs from curve_menu.rs")
+    layout = json.loads(text(ROOT / "Resources/menu/layout.json"))
+    icons = next(menu["commands"] for menu in layout["menus"] if menu["name"] == "Curve")
+    if len(icons) != EXPECTED_ROWS or icons != [row["icon"] for row in found]:
+        problem("OM9 Curve layout differs from curve_menu.rs")
     catalog = text(ROOT / "crates/om9-app/src/menu_catalog.rs")
     match = re.search(r"pub const CURVE: &\[&str\] = &\[(.*?)\];", catalog, re.S)
     if not match:

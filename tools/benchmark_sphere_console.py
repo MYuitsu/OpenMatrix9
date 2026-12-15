@@ -84,7 +84,7 @@ def process_sample(proc, previous, now):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--exe", type=Path, default=Path("L:/om9-target/release/om9.exe"))
+    parser.add_argument("--exe", type=Path, default=(Path(os.environ.get("CARGO_TARGET_DIR", Path(__file__).resolve().parents[1] / "target")) / "release/om9.exe"))
     parser.add_argument("--objects", nargs="+", type=int, required=True)
     parser.add_argument("--profiles", nargs="+", choices=["light", "high"], default=["light", "high"])
     parser.add_argument("--no-profile-commit", action="store_true", help="measure desktop without detailed admission stderr timing")

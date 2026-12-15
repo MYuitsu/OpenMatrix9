@@ -169,8 +169,8 @@ impl BezelCutterDims {
     /// `t` and axial `n`, both in mm.
     pub fn ends(&self) -> ((f64, f64, f64, f64), (f64, f64, f64, f64)) {
         let scale = self.scale_2d_percent / 100.0;
-        let inner_radius = (self.length_mm - self.cutter_length_mm - self.y_offset_mm).max(0.0);
-        let outer_radius = (self.length_mm + self.y_offset_mm).max(inner_radius + MIN_CUTTER_MM);
+        let inner_radius = (self.length_mm - self.cutter_length_mm).max(0.0);
+        let outer_radius = self.length_mm.max(inner_radius + MIN_CUTTER_MM);
         let x_in = self.x_inside_mm * scale;
         let x_out = self.x_outside_mm * scale;
         let y_in = self.y_inside_mm * scale;
@@ -206,14 +206,27 @@ impl BezelCutterSet {
 
 /// Build the dimensional bezel cutters around the gem's girdle.
 pub fn build(girdle: &GemGirdle, dims: &BezelCutterDims) -> Result<BezelCutterSet> {
+    build_with_profile(girdle, dims, None)
+}
+
+/// Build the dimensional bezel cutters around the gem's girdle, optionally shaping the block's
+/// `(t, n)` cross-section with a built-in/custom edge profile (`pts` in `[0..=1, 0..=1]`).
+pub fn build_with_profile(
+    girdle: &GemGirdle,
+    dims: &BezelCutterDims,
+    profile: Option<&[(f64, f64)]>,
+) -> Result<BezelCutterSet> {
     girdle.validate()?;
     dims.validate()?;
     let ((r0, x_in, n0, y_in), (r1, x_out, n1, y_out)) = dims.ends();
     let count = dims.count as usize;
+    let perimeter = girdle.outline_length_mm().max(1.0e-6);
+    let ang_shift = dims.x_offset_mm / perimeter;
+    let symmetric_unit = profile.and_then(symmetric_edge_polygon);
     let mut cutters = Vec::with_capacity(count);
     let mut volumes = Vec::with_capacity(count);
     for index in 0..count {
-        let fraction = index as f64 / count as f64 + dims.position.start_fraction() / count as f64;
+        let fraction = (index as f64 + dims.position.start_fraction()) / count as f64 + ang_shift;
         let point = girdle.point_at_fraction(fraction)?;
         let outward = girdle.outward_at(point)?;
         let tangent = unit(cross(girdle.normal, outward))?;
@@ -222,34 +235,61 @@ pub fn build(girdle: &GemGirdle, dims: &BezelCutterDims) -> Result<BezelCutterSe
             add(
                 add(
                     add(centre, mul(outward, radius)),
-                    mul(tangent, tangent_offset + dims.x_offset_mm),
+                    mul(tangent, tangent_offset),
                 ),
                 mul(girdle.normal, axial),
             )
         };
-        // Two rectangles (inner and outer end) joined into one six-sided block.
-        // The canonical box order and face list: `-x` is the inner end, `+x` the outer end,
-        // `y` is tangential and `z` axial, so every face winds outward in one right-handed
-        // frame before the placement maps it onto the girdle.
-        let corners = vec![
-            place(r0, -x_in * 0.5, n0),
-            place(r1, -x_out * 0.5, n1),
-            place(r1, x_out * 0.5, n1),
-            place(r0, x_in * 0.5, n0),
-            place(r0, -x_in * 0.5, n0 + y_in),
-            place(r1, -x_out * 0.5, n1 + y_out),
-            place(r1, x_out * 0.5, n1 + y_out),
-            place(r0, x_in * 0.5, n0 + y_in),
-        ];
-        let faces = vec![
-            vec![0, 3, 2, 1], // axial low
-            vec![4, 5, 6, 7], // axial high
-            vec![0, 1, 5, 4], // tangential low
-            vec![1, 2, 6, 5], // outer end (+r)
-            vec![2, 3, 7, 6], // tangential high
-            vec![3, 0, 4, 7], // inner end (-r)
-        ];
-        let mesh = crate::cutters::solid(corners.to_vec(), faces)?;
+        let mesh = if let Some(unit_poly) = &symmetric_unit {
+            let k = unit_poly.len();
+            let mut corners = Vec::with_capacity(k * 2 + 2);
+            let mut sum_in = [0.0; 3];
+            let mut sum_out = [0.0; 3];
+            for &(u, v) in unit_poly {
+                let p = place(r0, u * x_in, n0 + v * y_in);
+                sum_in = [sum_in[0] + p[0], sum_in[1] + p[1], sum_in[2] + p[2]];
+                corners.push(p);
+            }
+            for &(u, v) in unit_poly {
+                let p = place(r1, u * x_out, n1 + v * y_out);
+                sum_out = [sum_out[0] + p[0], sum_out[1] + p[1], sum_out[2] + p[2]];
+                corners.push(p);
+            }
+            let c_in_idx = corners.len() as u32;
+            corners.push([sum_in[0] / k as f64, sum_in[1] / k as f64, sum_in[2] / k as f64]);
+            let c_out_idx = corners.len() as u32;
+            corners.push([sum_out[0] / k as f64, sum_out[1] / k as f64, sum_out[2] / k as f64]);
+            let mut faces: Vec<Vec<u32>> = Vec::with_capacity(k * 3);
+            let k32 = k as u32;
+            for j in 0..k32 {
+                let next = (j + 1) % k32;
+                faces.push(vec![j, next, k32 + next, k32 + j]);
+                faces.push(vec![c_in_idx, next, j]);
+                faces.push(vec![c_out_idx, k32 + j, k32 + next]);
+            }
+            crate::cutters::solid(corners, faces)?
+        } else {
+            // Two rectangles (inner and outer end) joined into one six-sided block.
+            let corners = vec![
+                place(r0, -x_in * 0.5, n0),
+                place(r1, -x_out * 0.5, n1),
+                place(r1, x_out * 0.5, n1),
+                place(r0, x_in * 0.5, n0),
+                place(r0, -x_in * 0.5, n0 + y_in),
+                place(r1, -x_out * 0.5, n1 + y_out),
+                place(r1, x_out * 0.5, n1 + y_out),
+                place(r0, x_in * 0.5, n0 + y_in),
+            ];
+            let faces = vec![
+                vec![0, 3, 2, 1], // axial low
+                vec![4, 5, 6, 7], // axial high
+                vec![0, 1, 5, 4], // tangential low
+                vec![1, 2, 6, 5], // outer end (+r)
+                vec![2, 3, 7, 6], // tangential high
+                vec![3, 0, 4, 7], // inner end (-r)
+            ];
+            crate::cutters::solid(corners, faces)?
+        };
         let volume = volume_mm3(&mesh)?;
         if volume <= 1.0e-9 {
             return Err(Error::Invalid("bezel cutter volume"));
@@ -272,6 +312,49 @@ pub fn build(girdle: &GemGirdle, dims: &BezelCutterDims) -> Result<BezelCutterSe
         total_volume_mm3: total,
         summary,
     })
+}
+
+fn symmetric_edge_polygon(pts: &[(f64, f64)]) -> Option<Vec<(f64, f64)>> {
+    if pts.len() < 3 {
+        return None;
+    }
+    let mut ring: Vec<(f64, f64)> = Vec::with_capacity(pts.len() * 2);
+    for &(r, z) in pts {
+        let pt = (r * 0.5, z);
+        if ring.last().is_none_or(|prev| (prev.0 - pt.0).abs() > 1.0e-9 || (prev.1 - pt.1).abs() > 1.0e-9) {
+            ring.push(pt);
+        }
+    }
+    for &(r, z) in pts.iter().rev() {
+        if r.abs() <= 1.0e-9 {
+            continue;
+        }
+        let pt = (-r * 0.5, z);
+        if ring.last().is_none_or(|prev| (prev.0 - pt.0).abs() > 1.0e-9 || (prev.1 - pt.1).abs() > 1.0e-9) {
+            ring.push(pt);
+        }
+    }
+    if ring.len() >= 3 && (ring[0].0 - ring[ring.len() - 1].0).abs() <= 1.0e-9 && (ring[0].1 - ring[ring.len() - 1].1).abs() <= 1.0e-9 {
+        ring.pop();
+    }
+    if ring.len() < 3 {
+        return None;
+    }
+    let area: f64 = ring
+        .iter()
+        .enumerate()
+        .map(|(i, p)| {
+            let q = ring[(i + 1) % ring.len()];
+            p.0 * q.1 - q.0 * p.1
+        })
+        .sum();
+    if area.abs() <= 1.0e-9 {
+        return None;
+    }
+    if area < 0.0 {
+        ring.reverse();
+    }
+    Some(ring)
 }
 
 #[cfg(test)]
@@ -327,5 +410,30 @@ mod tests {
             build(&girdle, &dims).err(),
             Some(Error::Invalid("bezel cutter count"))
         );
+    }
+
+    #[test]
+    fn phase1_bezel_cutter_profiles_and_single_y_offset() {
+        let girdle = round_gem();
+        let mut d0 = BezelCutterDims::default();
+        d0.y_offset_mm = 0.0;
+        let mut d1 = d0.clone();
+        d1.y_offset_mm = 0.4;
+        // Single y_offset application keeps radial span equal to cutter_length_mm.
+        let ((r0, _, _, _), (r1, _, _, _)) = d1.ends();
+        assert!((r1 - r0 - d1.cutter_length_mm).abs() < 1.0e-9);
+        let set0 = build(&girdle, &d0).expect("set0");
+        let set1 = build(&girdle, &d1).expect("set1");
+        assert!((set0.total_volume_mm3 - set1.total_volume_mm3).abs() < 0.2);
+
+        for profile in crate::settings::head::ProfileLibrary::builtin(
+            crate::settings::head::ProfileKind::Edge,
+        ) {
+            let shaped = build_with_profile(&girdle, &d0, Some(&profile.points)).expect("profiled");
+            assert_eq!(shaped.count(), d0.count as usize);
+            for mesh in &shaped.cutters {
+                assert!(crate::settings::inspect_solid(mesh).expect("closed").closed);
+            }
+        }
     }
 }

@@ -22,8 +22,8 @@ def digest(path: Path) -> str:
 
 def validate(root: Path, target: Path, output: Path) -> dict:
     root, target, output = root.resolve(), target.resolve(), output.resolve()
-    if target.is_relative_to(root):
-        raise ValueError("CARGO_TARGET_DIR must be outside the checkout")
+    if target.is_relative_to(root) and target != root / "target":
+        raise ValueError("CARGO_TARGET_DIR must be the workspace target/ or an external target")
     output.mkdir(parents=True, exist_ok=False)
     records = []
     environment = dict(os.environ, CARGO_TARGET_DIR=str(target))
@@ -84,15 +84,16 @@ def validate(root: Path, target: Path, output: Path) -> dict:
     # One fresh extraction directory per run: a previous batch's extracted SDK is
     # neither reused nor overwritten, and a shared absolute path cannot block a
     # later batch. `mkdtemp` creates the directory exclusively.
-    external = Path(tempfile.mkdtemp(dir=target, prefix=f"sdk-external-source-{output.name}-"))
-    with zipfile.ZipFile(bundle) as archive:
-        names = archive.namelist()
-        assert not any(name.startswith(("crates/om9-core/", "crates/om9-app/", "native/")) for name in names)
-        assert all(not Path(name).is_absolute() and ".." not in Path(name).parts for name in names)
-        archive.extractall(external)
-    standalone_env = dict(environment, CARGO_TARGET_DIR=str(target / "sdk-external-target"))
-    run("external-sdk-build", ["rtk", "cargo", "build", "--offline", "--manifest-path",
-                               external / "sdk/examples/hello-plugin/Cargo.toml", "-j", "2"], env=standalone_env)
+    with tempfile.TemporaryDirectory(prefix="om9-sdk-source-") as temporary:
+        external = Path(temporary)
+        with zipfile.ZipFile(bundle) as archive:
+            names = archive.namelist()
+            assert not any(name.startswith(("crates/om9-core/", "crates/om9-app/", "native/")) for name in names)
+            assert all(not Path(name).is_absolute() and ".." not in Path(name).parts for name in names)
+            archive.extractall(external)
+        standalone_env = dict(environment, CARGO_TARGET_DIR=str(target / "sdk-external-target"))
+        run("external-sdk-build", ["rtk", "cargo", "build", "--offline", "--manifest-path",
+                                   external / "sdk/examples/hello-plugin/Cargo.toml", "-j", "2"], env=standalone_env)
     standalone_library = target / "sdk-external-target/debug" / library.name
     assert standalone_library.is_file()
     # Keep a directly usable matching Windows/macOS package tool beside the SDK.

@@ -5,6 +5,8 @@ description: Design, run, or assess precise headless tests for OpenMatrix9 egui 
 
 # OpenMatrix9 headless testing
 
+Áp dụng [nguyên tắc làm việc của bộ skill OpenMatrix9](../openmatrix9-workflow/references/nguyen-tac-lam-viec.md).
+
 Use for OM9 testing without opening its desktop window. Start with `openmatrix9-workflow` and `openmatrix9-build-validation`, root AGENTS.md, the relevant milestone/contract and current code. Select tests for the requested behavior, not a generic full suite. For a CAD-command check, follow the user's 2026-11-16 per-command source/viewport contract, including filling missing implementation in that command's scope. An explicit test-only/read-only request remains limited to testing and reporting gaps; do not change unrelated business rules.
 
 ## Choose independent evidence
@@ -26,7 +28,7 @@ Inspect current implementation and schemas before relying on it; source may chan
 
 ## Run and report
 
-- Follow repo rules: root workspace, `CARGO_TARGET_DIR=L:\om9-target`, Cargo `-j 2`, RTK; retain the product's default features for product evidence. If using `--no-default-features`, label it as fallback and do not claim default OCCT/BRep coverage. Resolve current binaries, flags, native runtime and fixture setup from code before running.
-- Run focused checks first. Example PowerShell: `$env:CARGO_TARGET_DIR = 'L:\om9-target'`, then `rtk cargo test -p om9-app -j 2 --test ui_replay` or `rtk cargo test -p om9-app -j 2 --test headless_render`. Check exit status, test count and skips; don't treat filtered zero tests as success. Run the applicable broader checks and public source audit when changes require them. Follow the artifact retention instruction after a validation batch.
+- Follow repo rules: root workspace, `target/`, Cargo `-j 2`, RTK; retain the product's default features for product evidence. If using `--no-default-features`, label it as fallback and do not claim default OCCT/BRep coverage. Resolve current binaries, flags, native runtime and fixture setup from code before running.
+- Run focused checks first. From the checkout, run `rtk cargo test -p om9-app -j 2 --test ui_replay` or `rtk cargo test -p om9-app -j 2 --test headless_render`. Check exit status, test count and skips; don't treat filtered zero tests as success. Run the applicable broader checks and public source audit when changes require them. Follow the artifact retention instruction after a validation batch.
 - Minimize tokens: obtain concise status/counts and targeted assertions first; keep full logs and image artifacts on disk, inspect failure details or diffs only when needed. Never suppress failure status or discard needed evidence for brevity.
 - State fixture, configuration, checks, results, skips and the exact scope proved; distinguish semantic tests, simulated egui input, offscreen GPU and real desktop. Record evidence and sync progress as required by project instructions after meaningful verified work. Do not label an unrun desktop, OS focus, actual swapchain/present, native adapter or release gate as verified. If desktop testing is outside the request, report it as a remaining limit rather than opening the app.

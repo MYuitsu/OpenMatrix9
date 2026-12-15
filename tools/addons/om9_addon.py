@@ -5,8 +5,8 @@ Bộ kiểm tra chính thức là host Rust (`om9-addon validate`, cũng là b�
 Script này kiểm tra nhanh các lỗi phổ biến và **không bao giờ dễ dãi hơn host**:
 gói nào script từ chối thì host cũng từ chối (được kiểm bằng test liên thông).
 
-    om9_addon.py build    <thư_mục_nguồn> [-o out.zip] [--catalog MainMenu.ini]
-    om9_addon.py validate <file.zip> [--catalog MainMenu.ini]
+    om9_addon.py build    <thư_mục_nguồn> [-o out.zip] [--catalog layout.json]
+    om9_addon.py validate <file.zip> [--catalog layout.json]
 
 Chỉ dùng thư viện chuẩn Python 3.11+.
 """
@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import re
 import sys
 import tomllib
@@ -51,7 +52,12 @@ def semver(s) -> tuple[int, int, int]:
 def load_catalog(path: Path | None) -> set[str] | None:
     if path is None:
         return None
-    codes = {m.group(1) for m in re.finditer(r"(?m)^\s*Icon\d+\s*=\s*(.+?)\s*$", path.read_text(encoding="utf-8-sig"))}
+    text = path.read_text(encoding="utf-8-sig")
+    if text.lstrip().startswith("{"):
+        layout = json.loads(text)
+        codes = set(layout["quick"]).union(*(menu["commands"] for menu in layout["menus"]))
+    else:
+        codes = {m.group(1) for m in re.finditer(r"(?m)^\s*Icon\d+\s*=\s*(.+?)\s*$", text)}
     if not codes:
         raise AddonError(f"catalog rỗng hoặc sai định dạng: {path}")
     return codes

@@ -4,7 +4,7 @@ Tạo bezel mềm (thành bo tròn) quanh đá; tự cắt phần chạm finger 
 
 - **Mã lệnh:** `TSClayBezel`
 - **Vị trí:** menu TSClay, ô số 11
-- **Gọi bằng dòng lệnh:** `TSClayBezel`, `SubDBezel`
+- **Gọi bằng dòng lệnh:** `TSClayBezel`, `ClayooBezel`, `SubDBezel`, `ClayBezel`
 - **Cách chạy:** từng bước trên dòng lệnh, kèm bảng BUILDERS; Enter để tạo, Esc để huỷ
 
 ## Cách dùng
@@ -15,6 +15,9 @@ Tạo bezel mềm (thành bo tròn) quanh đá; tự cắt phần chạm finger 
 
 ## Tuỳ chọn (lệnh phụ)
 
+- SeatLength, SeatAngle: kéo chung đĩa ở đầu bệ hoặc nhập chiều dài (mm) và góc (độ).
+- DomeHeight: nâng đỉnh bo bằng mũi tên đỏ hoặc nhập chiều cao (mm).
+- Giá trị khởi tạo SeatLength và DomeHeight trong bảng dưới ứng với đường chéo đường bao đá 3 mm.
 - Boolean: cắt theo finger rail.
 
 | Dòng lệnh | Ý nghĩa | Mặc định | Khoảng |
@@ -26,4 +29,7 @@ Tạo bezel mềm (thành bo tròn) quanh đá; tự cắt phần chạm finger 
 | `Placement=` | Vị trí lên/xuống | 0 | -5 … 5 |
 | `Scale=` | Cỡ ổ đá | 100 | 50 … 150 |
 | `Lip=` | Gờ trên mặt đá | 0.3 | 0 … 3 |
+| `SeatLength=` | Chiều dài bệ đỡ đá | 0.4 |  |
+| `SeatAngle=` | Góc bệ đỡ tính từ phương ngang | 45 | -360 … 360 |
+| `DomeHeight=` | Chiều cao mép bo | 0.25 |  |
 | `Boolean=` | Cắt theo finger rail | Yes |  |

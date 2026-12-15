@@ -22,13 +22,7 @@ fn fx() -> PathBuf {
 }
 
 fn catalog() -> Catalog {
-    Catalog::from_main_menu_ini(
-        &fs::read_to_string(
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../Resources/menu/MainMenu.ini"),
-        )
-        .unwrap(),
-    )
-    .unwrap()
+    Catalog::builtin().unwrap()
 }
 
 // ---------------- inflate ----------------

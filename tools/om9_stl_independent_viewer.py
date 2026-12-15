@@ -11,11 +11,11 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from om9_mcp_client import Client
+from om9_mcp_client import Client, DEBUG_EXE
 
 import trimesh
 
-EXE = r"L:\om9-target\debug\om9.exe"
+EXE = DEBUG_EXE
 OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "build", "command-audit"))
 RECORD = os.path.abspath(
     os.path.join(

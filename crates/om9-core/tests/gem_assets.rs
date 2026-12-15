@@ -17,6 +17,50 @@ use om9_core::{
     model::{Definition, Document, Entity, GEM_EXTENSION_SLOT},
 };
 
+#[test]
+fn heart_cap_triangles_stay_inside_the_outline_and_pearl_edits_keep_source_wires() {
+    let spec=GemSpec::from_outer_dimensions(GemShape::Heart,GemCut::Diamond,7.,7.,3.5).unwrap();
+    let gem=build_mesh(&spec).unwrap();
+    let z=gem.mesh.vertices.iter().map(|p|p[2]).fold(f64::NEG_INFINITY,f64::max);
+    let mut total=0.;
+    let mut signed=0.;
+    for face in &gem.mesh.faces {
+        if face.len()!=3 || !face.iter().all(|&i|gem.mesh.vertices[i as usize][2]==z) {continue;}
+        let [a,b,c]=[face[0],face[1],face[2]].map(|i|gem.mesh.vertices[i as usize]);
+        let area=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+        total+=area.abs(); signed+=area;
+    }
+    assert!(total>0. && (total-signed.abs()).abs()<1e-9);
+
+    let pearl=GemSpec::from_outer_dimensions(GemShape::Round,GemCut::Pearl,5.,5.,5.).unwrap();
+    let mut mesh=build_mesh(&pearl).unwrap().mesh;
+    let tris: Vec<_>=mesh.faces.iter().enumerate().flat_map(|(i,f)|
+        f[1..].windows(2).map(move |p|([f[0],p[0],p[1]],i as u32))).collect();
+    assert_eq!(om9_core::gem::sampled_dome_cut(&mesh),Some(GemCut::Pearl));
+    let wires=om9_core::gem::gem_surface_wires(&mesh.vertices,&tris,pearl.cut).unwrap();
+    assert!(wires.boundaries.is_empty() && !wires.guides.is_empty());
+    assert!(wires.guides.iter().all(|s|(0..3).any(|i|s.iter().all(|p|p[i].abs()<1e-8))));
+    mesh.vertices[2*pearl.facet_count as usize][0]+=0.15;
+    assert!(om9_core::gem::gem_surface_wires(&mesh.vertices,&tris,pearl.cut).is_none());
+}
+
+#[test]
+fn oval_table_draws_its_perimeter_without_fan_spokes() {
+    let mut mesh = build_mesh(&GemSpec::oval(6., 3., 2.).unwrap()).unwrap().mesh;
+    let top = mesh.vertices.iter().map(|p| p[2]).fold(f64::NEG_INFINITY, f64::max);
+    let table: Vec<_> = mesh.vertices.iter().enumerate()
+        .filter(|(_, p)| p[2] == top).map(|(index, _)| index as u32).collect();
+    assert!(table.len() > 4);
+    for (j, &corner) in table.iter().enumerate() {
+        assert!(!om9_core::gem::gem_tessellation_edge(&mesh, corner, table[(j + 1) % table.len()]));
+        if j > 1 && j + 1 < table.len() {
+            assert!(om9_core::gem::gem_tessellation_edge(&mesh, corner, table[0]));
+        }
+    }
+    mesh.vertices[table[2] as usize][2] -= 0.1;
+    assert!(!om9_core::gem::gem_tessellation_edge(&mesh, table[0], table[2]));
+}
+
 fn diamond_round() -> GemSpec {
     GemSpec::from_outer_dimensions(GemShape::Round, GemCut::Diamond, 6.0, 6.0, 3.9).unwrap()
 }

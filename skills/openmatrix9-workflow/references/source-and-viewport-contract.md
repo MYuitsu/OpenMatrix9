@@ -70,3 +70,11 @@ không sao chép toàn bộ nhật ký hoặc đặt tỷ lệ hoàn thành cho 
 - Hồ sơ bàn giao ghi riêng: phía nguồn, phía viewport và liên kết chọn/phiên; mỗi phía có bằng chứng hoặc căn cứ không bị ảnh hưởng. Chỉ kết luận hoàn tất trong phạm vi đã kiểm cả hai phía. Không gắn việc này với điều kiện phải hoàn tất source-only/eviction của lịch sử trước.
 
 Tra danh sách nhóm lệnh liên quan trong checkout: `docs/validation/2026-11-13-curve-solid-source-display-inventory.md`. Danh mục là nơi chọn việc có phạm vi, không phải xác nhận mọi lệnh đã chạy hay yêu cầu tự động triển khai toàn bộ.
+
+## Tối ưu hàm tạo hoặc dùng mesh
+
+Khi tối ưu hàm tạo mesh hoặc đường dùng mesh, truy vết nguồn và nơi dùng thực tế: viewport/preview, picking/snap, phép tính hình học, Undo và xuất. Kiểm tra có cần tách mesh hiển thị dẫn xuất khỏi hình học gốc và mesh tính toán/xuất theo dung sai riêng hay không; quyết định theo code và bằng chứng, không mặc định viết lại hoặc tạo hai pipeline khi không cần.
+
+Với B-rep/NURBS, giữ nguồn và topology/ID làm căn cứ cho phép tính chính xác; mesh viewport không được âm thầm quyết định hình học hoặc dung sai xuất. Với mesh do người dùng tạo hay nhập, các tam giác có thể chính là nguồn gốc: giữ chúng và không tự suy ra mặt cong hay ép chuyển B-rep. Khi picking/snap B-rep dùng mesh để tìm mặt ứng viên, kiểm tra khả năng hiệu chỉnh về nguồn, binding và trạng thái camera/scene; không nhận kết quả cũ hoặc không xác minh là chính xác.
+
+Trong phạm vi thay đổi, kiểm thử hai cấu hình hiển thị với cùng nguồn và cấu hình xuất, đối chiếu hình học, picking/snap và kết quả xuất khi liên quan; phân biệt sai số được lấy mẫu với bảo đảm toàn cục. Ghi giới hạn và phần chưa kiểm, không tuyên bố đã tách toàn hệ thống chỉ từ một fixture.

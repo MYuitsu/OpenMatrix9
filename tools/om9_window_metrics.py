@@ -9,6 +9,7 @@ from ctypes import wintypes
 import datetime
 import json
 from pathlib import Path
+import os
 import time
 
 import psutil
@@ -57,13 +58,15 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--once", action="store_true")
     args = parser.parse_args()
+    target = Path(os.environ.get("CARGO_TARGET_DIR", Path(__file__).resolve().parents[1] / "target"))
+    executable = (target / "release/om9.exe").resolve()
     idle = time.monotonic()
     with args.output.open("a", encoding="utf-8") as stream:
         while True:
             pids = set()
             for proc in psutil.process_iter(["name", "exe"]):
                 if proc.info["name"] and proc.info["name"].lower() == "om9.exe" and proc.info["exe"]:
-                    if Path(proc.info["exe"]).resolve() == Path("L:/om9-target/release/om9.exe").resolve():
+                    if Path(proc.info["exe"]).resolve() == executable:
                         pids.add(proc.pid)
             row = {"utc": datetime.datetime.now(datetime.timezone.utc).isoformat(), "windows": windows(pids)}
             stream.write(json.dumps(row) + "\n")
