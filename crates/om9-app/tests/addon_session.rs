@@ -5510,7 +5510,7 @@ fn autocheck_builds_the_inputs_of_curve_and_border_commands() {
     let feats = features();
     let names: Vec<FeatureName> = feats.iter().map(|(id, c)| FeatureName { id, command: c.as_deref() }).collect();
     let host = host_lang(&tmp, "en");
-    for code in ["TSClayFrom2Curves", "TSClayMatch", "TSClayLoft", "BuilderGallery"] {
+    for code in ["TSClayFrom2Curves", "TSClayMatch", "TSClayLoft", "BuilderGallery", "TSClayRebuild", "TSClayToNurbs"] {
         let row = om9_app::autocheck::check_command(&host, &names, "TSClay", code);
         eprintln!("{code}: {:?} {}", row.outcome, row.detail);
         assert_eq!(row.outcome, om9_app::autocheck::Outcome::Pass, "{code}: {}", row.detail);

@@ -362,6 +362,13 @@ pub fn check_command(host: &SharedHost, names: &[FeatureName<'_>], group: &'stat
             Ok(())
         });
     }
+    if matches!(code, "TSClayRebuild" | "TSClayToNurbs") {
+        // Both work on a cage that is one open grid: a TSClay plane.
+        return attempt(host, names, group, code, &|c| {
+            let id = make_plane(c)?;
+            c.select_objects(&[id]).map_err(|e| e.to_string())
+        });
+    }
     if let Some(pts) = curve_for(code) {
         return attempt(host, names, group, code, &move |c| draw_curve(c, &pts));
     }
