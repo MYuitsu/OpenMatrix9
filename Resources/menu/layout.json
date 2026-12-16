@@ -388,7 +388,7 @@
         "ClayooSelectionSelectNaked",
         "ClayooSelectionSelectCoplanar",
         "ClayooEditSubdivisionLevel",
-        "ClayooCreationClayooLibrary",
+        "ClayooEditRebuild",
         "ClayooSelectionSetPlane",
         "ClayooSelectionResetPlane",
         "ClayooCreateIsocurves"

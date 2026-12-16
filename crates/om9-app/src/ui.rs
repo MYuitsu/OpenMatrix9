@@ -24,6 +24,7 @@ mod addons_window;
 mod builder_panel;
 pub mod value_drag;
 pub mod clay_toolbar;
+mod clay_select;
 pub mod autocheck_window;
 pub mod clay_handles;
 mod ring_rail_library;
@@ -8477,6 +8478,14 @@ impl MatrixApp {
             self.band_start = None;
             return;
         }
+        // TSClay Hub in a point / edge / face mode: the drag picks cage parts (box, lasso
+        // or brush, as chosen in the Hub).
+        if self.clay_region_kind().is_some() {
+            self.band_start = None;
+            self.band_view = None;
+            self.clay_region_band(ui, response, view, viewport, rect);
+            return;
+        }
         if response.drag_started_by(egui::PointerButton::Primary) {
             // egui reports the drag only after the movement threshold; the band must start where the
             // button went down or the first few pixels are lost.
@@ -8902,6 +8911,13 @@ impl MatrixApp {
         if self.grip_drag.is_some() {
             return;
         }
+        // The Hub's gumball switch: off hides it (and its drags) while the Hub panel is open.
+        if self.clay_toolbar.open && self.clay_toolbar.gumball_off {
+            if self.gumball_session.is_some() {
+                self.cancel_gumball();
+            }
+            return;
+        }
         // Rhino and Matrix hide the gumball while Move / Rotate / Scale / Mirror … run as
         // commands: that command draws its own feedback, no arrows or scale boxes on top.
         if self.gumball_session.is_none() && self.controller.top11_pending().is_some() {
@@ -8916,8 +8932,9 @@ impl MatrixApp {
         // the stored pick kind and the picked parts differ or the Hub mode was set before.
         let hub_mode = (self.clay_toolbar.open && self.clay_toolbar.hub_on)
             .then(|| self.clay_toolbar.want.map_or(Mode::Move, |want| want.0));
-        let cage_mode = self.controller.cage_gumball_display_mode()
-            .or(hub_mode.filter(|_| self.controller.clay_cages_selected()));
+        // While the Hub is on, curves, surfaces and their control points use the same
+        // one-at-a-time gumball (W / E / R) as the cages.
+        let cage_mode = self.controller.cage_gumball_display_mode().or(hub_mode);
         let primary = cage_mode.unwrap_or(self.gumball_mode);
         let Some(frame) = self.controller.gumball_pivot() else {
             if self.gumball_session.is_some() {
@@ -9140,7 +9157,8 @@ impl MatrixApp {
                 let cage_faces = self.controller.cage_component_mode()
                     == Some(om9_scene::scene::PickKind::Face)
                     && !self.controller.subselection().is_empty();
-                let gesture = if self.gumball_press_ctrl && ctrl_now && moving && cage_faces {
+                // Alt (T-Splines) or Ctrl + drag on a move handle extrudes the picked faces.
+                let gesture = if ((self.gumball_press_ctrl && ctrl_now) || modifiers.alt) && moving && cage_faces {
                     GumballGesture::Extrude
                 } else if self.gumball_press_ctrl && moving {
                     GumballGesture::Relocate { origin: frame.origin }
@@ -9947,18 +9965,10 @@ impl MatrixApp {
                 if session.drag_count() == 0 {
                     return Ok(());
                 }
+                // The new faces follow the drag: along the arrow that was dragged.
                 let moved = delta.point([0.0; 3])?;
-                let normal = self.controller.cage_face_normal().unwrap_or([0.0, 0.0, 1.0]);
-                let along: f64 = (0..3).map(|i| moved[i] * normal[i]).sum();
-                let length = moved.iter().map(|v| v * v).sum::<f64>().sqrt();
-                if length < 1e-9 {
-                    return Ok(());
-                }
-                // The faces leave along their normal by the dragged distance; dragging
-                // against the normal pushes them in.
-                let distance = if along < 0.0 { -length } else { length };
                 self.controller.clear_gumball_preview();
-                self.controller.extrude_cage_faces(distance)
+                self.controller.extrude_cage_faces_along(moved)
             }
         }
     }

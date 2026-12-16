@@ -2394,10 +2394,10 @@ const MENU_PALETTE: &[Icon] = &[
         "subd-minimal/ClayooEditSubdivisionLevel.svg"
     ),
     icon!(
-        "ClayooCreationClayooLibrary",
-        "ClayooCreationClayooLibrary",
+        "ClayooEditRebuild",
+        "ClayooEditRebuild",
         "OM9-SUBD-060",
-        "subd-minimal/ClayooCreationClayooLibrary.svg"
+        "subd-minimal/ClayooEditRebuild.svg"
     ),
     icon!(
         "ClayooSelectionSetPlane",

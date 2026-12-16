@@ -365,7 +365,7 @@ pub fn check_command(host: &SharedHost, names: &[FeatureName<'_>], group: &'stat
     if let Some(pts) = curve_for(code) {
         return attempt(host, names, group, code, &move |c| draw_curve(c, &pts));
     }
-    if group == "Builder" || PRIMITIVES.contains(&code) || code == "TSClayFromMesh" || code == "TSClayFromSurface" || code == "TSClayFromTSplines" || code == "TSClayLibrary" {
+    if group == "Builder" || PRIMITIVES.contains(&code) || code == "TSClayFromMesh" || code == "TSClayFromSurface" || code == "TSClayFromTSplines" {
         return attempt(host, names, group, code, &|_| Ok(()));
     }
     use om9_scene::scene::Subelement;

@@ -1,6 +1,6 @@
 # Append Face
 
-Thêm một mặt từ cạnh hở.
+Tạo một mặt TSClay từ 4 điểm (như Append Face của T-Splines 4). Điểm bấm gần điểm lồng sẽ dùng chính điểm đó nên mặt mới tự hàn.
 
 - **Mã lệnh:** `TSClayAppendFace`
 - **Vị trí:** menu TSClay, ô số 9
@@ -9,6 +9,6 @@ Thêm một mặt từ cạnh hở.
 
 ## Cách dùng
 
-1. Chọn vật SubD (lồng).
-2. Bấm gần cạnh hở.
-3. Bấm điểm mặt mới vươn tới.
+1. Chọn vật TSClay muốn nối vào (hoặc không chọn gì để tạo mặt mới).
+2. Bấm 4 góc, bắt vào điểm lồng có sẵn để tự hàn.
+3. Xong ở góc thứ 4.

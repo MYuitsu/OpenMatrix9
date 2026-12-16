@@ -480,6 +480,27 @@ impl Controller {
         Ok(())
     }
 
+    /// Alt+drag on the gumball with cage faces picked (T-Splines): the faces are extruded and
+    /// the new end faces follow the drag, in whatever direction it went.
+    pub fn extrude_cage_faces_along(&mut self, moved: [f64; 3]) -> Result<()> {
+        let length = moved.iter().map(|v| v * v).sum::<f64>().sqrt();
+        if !length.is_finite() || length < 1e-9 {
+            return Ok(());
+        }
+        let normal = self.cage_face_normal().unwrap_or([0.0, 0.0, 1.0]);
+        let along: f64 = (0..3).map(|i| moved[i] * normal[i]).sum();
+        // A short step along the normal makes the walls; the end faces then go the rest of
+        // the way along the drag.
+        let step = (length * 0.01).max(1e-4) * if along < 0.0 { -1.0 } else { 1.0 };
+        self.extrude_cage_faces(step)?;
+        if self.cage_component_mode() != Some(om9_scene::scene::PickKind::Face) || self.subselection().is_empty() {
+            return Ok(());
+        }
+        let rest: [f64; 3] = std::array::from_fn(|i| moved[i] - normal[i] * step);
+        let delta = om9_core::geometry::Transform::translation(rest);
+        self.commit_cage_vertices(delta, "Extrude")
+    }
+
     /// Points on Surface: for each cage being edited (the selection, or the cages of the
     /// picked parts), where each cage point lands on its smooth surface, in world space and
     /// in cage point order. Box-mode cages give their own points.

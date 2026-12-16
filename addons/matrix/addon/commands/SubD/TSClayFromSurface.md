@@ -1,6 +1,6 @@
 # SubD from Surface
 
-Lồng SubD trên mặt NURBS.
+Lồng TSClay lấy đúng các điểm điều khiển của mặt NURBS (mặt Plane 4 điểm ra lồng 4 điểm). Muốn nhiều điểm hơn thì dùng Rebuild.
 
 - **Mã lệnh:** `TSClayFromSurface`
 - **Vị trí:** menu TSClay, ô số 37

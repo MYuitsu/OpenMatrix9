@@ -252,7 +252,7 @@ Tổng cộng: 349 lệnh.
 | `TSClaySelectNaked` | [Select Naked](commands/SubD/TSClaySelectNaked.md) | — |
 | `TSClaySelectCoplanar` | [Select Coplanar](commands/SubD/TSClaySelectCoplanar.md) | — |
 | `TSClaySubdivisionLevel` | [Subdivision Level](commands/SubD/TSClaySubdivisionLevel.md) | — |
-| `TSClayLibrary` | [SubD Library](commands/SubD/TSClayLibrary.md) | — |
+| `TSClayRebuild` | [Rebuild](commands/SubD/TSClayRebuild.md) | — |
 | `TSClayRing` | [TSClay Ring](commands/SubD/TSClayRing.md) | — |
 | `TSClaySignetRing` | [TSClay Signet Ring](commands/SubD/TSClaySignetRing.md) | — |
 | `TSClaySetPlane` | [Set SubD Plane](commands/SubD/TSClaySetPlane.md) | — |

@@ -404,13 +404,42 @@ fn curves_and_surfaces_become_cages() {
     assert!(grid_rows(&g).is_some());
     let r = run(TO_NURBS, vec![obj("g", &g)], json!({}), vec![Input::Enter]);
     assert!(matches!(r.create[0], Geo::Surface { size: [4, 5], .. }));
-    let r = run(
-        LIBRARY,
-        vec![],
-        json!({"sd_library": "heart"}),
-        vec![pt([0.0; 3])],
-    );
-    assert!(mesh_of(&r.create[0]).is_closed());
+    // Rebuild turns the 4 × 5 grid into 6 × 3 points.
+    let r = run(REBUILD, vec![obj("g", &g)], json!({}), vec![opt("U", "6"), opt("V", "3"), Input::Enter]);
+    let q = cage_of(r.replace.first().map(|x| &x.geo).or(r.create.first()).expect("rebuilt"));
+    let rows = grid_rows(&q).expect("grid");
+    assert_eq!((rows.len().min(rows[0].len()), rows.len().max(rows[0].len())), (3, 6));
+}
+
+#[test]
+fn plane_surface_converts_to_its_four_points() {
+    let g = Geo::Surface {
+        degree: [1, 1],
+        size: [2, 2],
+        points: vec![[0.0, 0.0, 0.0], [0.0, 10.0, 0.0], [10.0, 0.0, 0.0], [10.0, 10.0, 0.0]],
+        weights: vec![],
+        knots: [vec![0.0, 0.0, 1.0, 1.0], vec![0.0, 0.0, 1.0, 1.0]],
+    };
+    let p = control_net_cage(&g).expect("cage");
+    assert_eq!((p.verts.len(), p.faces.len()), (4, 1));
+    // Rebuilt to 5 × 5 it stays flat.
+    let rows = rebuild_rows(&grid_rows(&p).unwrap(), 5, 5);
+    assert!(rows.iter().flatten().all(|v| v[2].abs() < 1e-12));
+    assert!((rows[2][2][0] - 5.0).abs() < 1e-9 && (rows[2][2][1] - 5.0).abs() < 1e-9);
+}
+
+#[test]
+fn append_quad_welds_to_cage_points() {
+    let rows: Vec<Vec<Vec3>> = (0..2).map(|i| (0..2).map(|j| [i as f64, j as f64, 0.0]).collect()).collect();
+    let p = subd::grid(&rows, false, false);
+    // Two corners on the cage's edge x = 1 (picked a little off), two new ones beyond it.
+    let (q, f) = append_quad(&p, &[[1.02, 0.0, 0.0], [2.0, 0.0, 0.0], [2.0, 1.0, 0.0], [1.0, 0.99, 0.0]], [0.0, 0.0, 1.0]);
+    assert_eq!(q.verts.len(), 6, "two points reused, two added");
+    assert_eq!(q.faces[f].len(), 4);
+    // Welded: the shared edge has two faces and runs opposite ways in them.
+    let ef = q.edge_faces();
+    assert_eq!(ef.values().filter(|fs| fs.len() == 2).count(), 1);
+    assert_eq!(q.naked_edges().len(), 6);
 }
 
 #[test]

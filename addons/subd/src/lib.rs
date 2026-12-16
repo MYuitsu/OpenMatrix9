@@ -98,6 +98,8 @@ pub const SMOOTH_TOGGLE: &str = "TSClaySmoothToggle";
 pub const SMOOTH: &str = "TSClaySmooth";
 pub const EDIT_POINTS: &str = "TSClayEditPoints";
 pub const HUB: &str = "TSClayHub";
+/// Rebuild the cage's point grid to new counts (replaces the old SubD Library).
+pub const REBUILD: &str = "TSClayRebuild";
 
 pub struct SubD;
 
@@ -153,7 +155,7 @@ impl Interactive for SubD {
         SELECT_NAKED,
         SELECT_COPLANAR,
         LEVEL,
-        LIBRARY,
+        REBUILD,
         SET_PLANE,
         RESET_PLANE,
         ISOCURVES,
@@ -200,7 +202,7 @@ fn step_command(e: &Event) -> Result<Reply, String> {
             FROM_SURFACE => from_nurbs(e),
             FROM_TSPLINES | FROM_MESH => from_mesh(e),
             TO_NURBS => to_nurbs(e),
-            LIBRARY => library(e),
+            REBUILD => rebuild(e),
             clay_rings::CLAY_RING => clay_rings::clay_ring(e),
             clay_rings::CLAY_SIGNET => clay_rings::clay_signet(e),
             ITEM => item(e),
@@ -837,6 +839,40 @@ fn surface_cage(g: &Geo, nu: usize, nv: usize) -> Option<Poly> {
     Some(subd::grid(&rows, closed_u, closed_v))
 }
 
+/// A cage made of a NURBS surface's control points, one point per control point; a closed
+/// (or periodic) direction drops the points that repeat its start.
+pub fn control_net_cage(g: &Geo) -> Option<Poly> {
+    let Geo::Surface { degree, size, points, .. } = g else { return None };
+    let (nu, nv) = (size[0], size[1]);
+    if nu < 2 || nv < 2 || points.len() != nu * nv {
+        return None;
+    }
+    let mut rows: Vec<Vec<Vec3>> = (0..nu).map(|i| points[i * nv..(i + 1) * nv].to_vec()).collect();
+    let tol = 1e-7 * rows.iter().flatten().map(|p| norm(*p)).fold(1.0, f64::max);
+    let same_rows = |a: &[Vec3], b: &[Vec3]| a.iter().zip(b).all(|(x, y)| dist(*x, *y) <= tol);
+    // How many end rows repeat the first ones (1 when closed, the degree when periodic).
+    let repeat = |rows: &Vec<Vec<Vec3>>, d: usize| -> usize {
+        (1..=d.max(1)).rev().find(|&k| k < rows.len() && (0..k).all(|i| same_rows(&rows[i], &rows[rows.len() - k + i]))).unwrap_or(0)
+    };
+    let ku = repeat(&rows, degree[0]);
+    rows.truncate(rows.len() - ku);
+    let mut cols = transpose_rows(&rows);
+    let kv = repeat(&cols, degree[1]);
+    cols.truncate(cols.len() - kv);
+    let rows = transpose_rows(&cols);
+    if rows.len() < 2 || rows[0].len() < 2 {
+        return None;
+    }
+    Some(subd::grid(&rows, ku > 0, kv > 0))
+}
+
+fn transpose_rows(rows: &[Vec<Vec3>]) -> Vec<Vec<Vec3>> {
+    if rows.is_empty() {
+        return Vec::new();
+    }
+    (0..rows[0].len()).map(|j| rows.iter().map(|r| r[j]).collect()).collect()
+}
+
 fn from_surface_command(e: &Event) -> Reply {
     let (label, cmd) = match e.command.as_str() {
         SWEEP1 => ("SubD Sweep 1 Rail", om9_surfaces::SWEEP1),
@@ -1010,7 +1046,9 @@ fn from_nurbs(e: &Event) -> Reply {
             .selection
             .iter()
             .filter_map(|s| s.exact.as_ref())
-            .filter_map(|g| surface_cage(g, nu + 1, nv + 1))
+            // T-Splines tsConvert: the cage is the surface's own control points (a plane
+            // straight from Plane stays 4 points); TSClayRebuild then sets the density.
+            .filter_map(|g| control_net_cage(g).or_else(|| surface_cage(g, nu + 1, nv + 1)))
             .map(|p| out_geo(&p, lv, "SubD from surface", &BTreeSet::new()))
             .collect();
         if out.is_empty() {
@@ -1176,6 +1214,86 @@ pub fn library_shape(kind: &str, size: f64, thick: f64, f: &Frame) -> Poly {
     }
 }
 
+/// The point at grid parameter (s, t) ∈ [0, 1]² on the cage net, bilinear between rows and
+/// columns: resampling keeps the net's own shape (a plane stays flat).
+fn net_point(rows: &[Vec<Vec3>], s: f64, t: f64) -> Vec3 {
+    let (nu, nv) = (rows.len(), rows[0].len());
+    let (fu, fv) = (s * (nu - 1) as f64, t * (nv - 1) as f64);
+    let (i, j) = ((fu.floor() as usize).min(nu - 2), (fv.floor() as usize).min(nv - 2));
+    let (a, b) = (fu - i as f64, fv - j as f64);
+    let lerp = |p: Vec3, q: Vec3, k: f64| add(p, scale(sub(q, p), k));
+    lerp(lerp(rows[i][j], rows[i][j + 1], b), lerp(rows[i + 1][j], rows[i + 1][j + 1], b), a)
+}
+
+/// The net resampled to `u` × `v` points, evenly by length along each direction.
+pub fn rebuild_rows(rows: &[Vec<Vec3>], u: usize, v: usize) -> Vec<Vec<Vec3>> {
+    let along = |pts: Vec<Vec3>| -> Vec<f64> {
+        let mut d = vec![0.0];
+        for k in 1..pts.len() {
+            d.push(d[k - 1] + dist(pts[k - 1], pts[k]));
+        }
+        let total = d.last().copied().unwrap_or(0.0).max(1e-12);
+        d.into_iter().map(|x| x / total).collect()
+    };
+    let su = along(rows.iter().map(|r| r[r.len() / 2]).collect());
+    let sv = along(rows[rows.len() / 2].clone());
+    // Length fraction → grid parameter.
+    let param = |fr: &[f64], x: f64| -> f64 {
+        let n = fr.len() - 1;
+        let k = (0..n).find(|&k| x <= fr[k + 1]).unwrap_or(n - 1);
+        let span = (fr[k + 1] - fr[k]).max(1e-12);
+        (k as f64 + ((x - fr[k]) / span).clamp(0.0, 1.0)) / n as f64
+    };
+    (0..u)
+        .map(|i| {
+            let s = param(&su, i as f64 / (u - 1) as f64);
+            (0..v).map(|j| net_point(rows, s, param(&sv, j as f64 / (v - 1) as f64))).collect()
+        })
+        .collect()
+}
+
+/// TSClay Rebuild (Rhino Rebuild for the cage): the selected TSClay object's point grid is
+/// rebuilt to U × V points. Works on cages that are one grid of quads (from a surface, a
+/// plane, a loft …).
+fn rebuild(e: &Event) -> Reply {
+    let label = "Rebuild";
+    let Some((s, p)) = target(e) else {
+        let r = ask_target(label);
+        return if matches!(e.input, Input::Enter) { r.refuse("Rebuild: select a TSClay object") } else { r };
+    };
+    let Some(rows) = grid_rows(&p) else {
+        return Reply::ask(label, json!({})).refuse(
+            "Rebuild: this TSClay object is not one open grid of points (use Subdivide / Insert Point on it)",
+        );
+    };
+    let (u0, v0) = (rows.len(), rows[0].len());
+    let flow = Flow::new(label)
+        .num("U", u0 as f64)
+        .num("V", v0 as f64)
+        .number("Enter to rebuild (type U= / V= for the point counts)", 1.0);
+    let counts = |c: &Collected| -> (usize, usize) {
+        let k = |name: &str, d: usize| {
+            let x = c.num(&flow, name);
+            if x.is_finite() && x >= 2.0 { (x.round() as usize).min(200) } else { d }
+        };
+        (k("U", u0), k("V", v0))
+    };
+    let make = |c: &Collected| -> Poly {
+        let (u, v) = counts(c);
+        subd::grid(&rebuild_rows(&rows, u, v), false, false)
+    };
+    flow.step(
+        e,
+        &|c, _| Show { geo: wire(&make(c)), ..Default::default() },
+        &|c| {
+            let q = make(c);
+            let (u, v) = counts(c);
+            Ok(commit(&s.id, &p, &q, Carry::Position, None, label, format!("{u} × {v} points")))
+        },
+    )
+}
+
+#[allow(dead_code)]
 fn library(e: &Event) -> Reply {
     let kind = e.text("sd_library", "heart").to_owned();
     let size = e.number("sd_library_size", 10.0);
@@ -1704,7 +1822,122 @@ fn bridge(e: &Event) -> Reply {
     )
 }
 
+/// Where a picked corner lands: an existing cage point when the pick is near one (it is
+/// shared, so the new face is welded on), else a new point.
+pub fn append_corner(p: &Poly, at: Vec3, reach: f64) -> Option<u32> {
+    (0..p.verts.len() as u32)
+        .map(|v| (v, dist(p.verts[v as usize], at)))
+        .filter(|(_, d)| *d <= reach)
+        .min_by(|a, b| a.1.total_cmp(&b.1))
+        .map(|(v, _)| v)
+}
+
+/// How near a pick must be to a cage point to snap to it: a third of the shortest edge.
+fn append_reach(p: &Poly) -> f64 {
+    let ef = p.edge_faces();
+    let shortest = ef
+        .keys()
+        .map(|e| dist(p.verts[e.0 as usize], p.verts[e.1 as usize]))
+        .filter(|d| *d > 1e-9)
+        .fold(f64::INFINITY, f64::min);
+    if shortest.is_finite() { shortest / 3.0 } else { 0.0 }
+}
+
+/// T-Splines Append Face: four corners make one quad. Corners picked on (or near) points of
+/// the selected cage reuse those points, so the face comes out welded; facing follows the
+/// faces it joins. With no cage selected the face is a new TSClay object.
+pub fn append_quad(p: &Poly, corners: &[Vec3], view_normal: Vec3) -> (Poly, usize) {
+    let reach = append_reach(p);
+    let mut q = p.clone();
+    let mut face: Vec<u32> = Vec::with_capacity(corners.len());
+    for &c in corners {
+        let v = append_corner(p, c, reach).unwrap_or_else(|| {
+            q.verts.push(c);
+            (q.verts.len() - 1) as u32
+        });
+        if !face.contains(&v) {
+            face.push(v);
+        }
+    }
+    // A shared edge must run the other way round from the face that has it.
+    let ef = p.edge_faces();
+    let mut flip = None;
+    for k in 0..face.len() {
+        let (a, b) = (face[k], face[(k + 1) % face.len()]);
+        if let Some(fs) = ef.get(&edge(a, b)) {
+            let f = &p.faces[fs[0]];
+            let same = (0..f.len()).any(|i| f[i] == a && f[(i + 1) % f.len()] == b);
+            flip = Some(same);
+            break;
+        }
+    }
+    let flip = flip.unwrap_or_else(|| {
+        // A free face faces the viewer.
+        let n = (0..face.len()).fold([0.0; 3], |acc, k| {
+            let (a, b) = (q.verts[face[k] as usize], q.verts[face[(k + 1) % face.len()] as usize]);
+            add(acc, cross(a, b))
+        });
+        dot(n, view_normal) < 0.0
+    });
+    if flip {
+        face.reverse();
+    }
+    q.faces.push(face);
+    let f = q.faces.len() - 1;
+    (q, f)
+}
+
 fn append_face(e: &Event) -> Reply {
+    let label = "Append Face";
+    let flow = Flow::new(label)
+        .no_selection()
+        .point("First corner (snaps to a cage point)")
+        .point("Second corner")
+        .point("Third corner")
+        .point("Fourth corner");
+    let existing = target(e);
+    let empty = Poly { verts: Vec::new(), faces: Vec::new() };
+    let base = existing.as_ref().map(|(_, p)| p).unwrap_or(&empty);
+    let reach = append_reach(base);
+    let corners = |c: &Collected, h: Option<Vec3>| -> Vec<Vec3> {
+        let mut out: Vec<Vec3> = (0..4).filter_map(|i| c.p(i)).collect();
+        if out.len() < 4 && let Some(h) = h {
+            out.push(h);
+        }
+        out.into_iter()
+            .map(|x| append_corner(base, x, reach).map_or(x, |v| base.verts[v as usize]))
+            .collect()
+    };
+    let show = |c: &Collected, h: Option<Vec3>| -> Show {
+        let pts = corners(c, h);
+        let mut geo = Vec::new();
+        for k in 0..pts.len() {
+            let next = if k + 1 < pts.len() { Some(pts[k + 1]) } else if pts.len() == 4 { Some(pts[0]) } else { None };
+            if let Some(n) = next {
+                geo.push(Geo::Polyline { points: vec![pts[k], n], closed: false });
+            }
+        }
+        Show { geo, ..Default::default() }
+    };
+    flow.step(e, &show, &|c| {
+        let pts = corners(c, None);
+        if pts.len() < 4 {
+            return Err("pick four corners".into());
+        }
+        let (q, f) = append_quad(base, &pts, e.plane.normal());
+        if q.faces[f].len() < 3 {
+            return Err("the corners must be different points".into());
+        }
+        match &existing {
+            Some((s, p)) => Ok(commit(&s.id, p, &q, Carry::Index(vec![]), None, label, "one face added (welded)".into())),
+            None => Ok(Reply::finish(vec![out_geo(&q, 0, "TSClay face", &BTreeSet::new())])
+                .say(format!("{label}: new TSClay face"))),
+        }
+    })
+}
+
+#[allow(dead_code)]
+fn append_face_from_edge(e: &Event) -> Reply {
     let label = "Append Face";
     let flow = Flow::new(label)
         .point("Pick near an open edge")

@@ -2288,7 +2288,7 @@ fn subd_flyout_items(name: &str) -> impl Iterator<Item = &'static &'static str> 
             "ClayooCreationFromMesh",
             "ClayooCreationFromTSplines",
             "ClayooCreationToNurbs",
-            "ClayooCreationClayooLibrary",
+            "ClayooEditRebuild",
         ],
         "SubD Edition" => &[
             "ClayooEditDivide",

@@ -317,7 +317,7 @@ Menu colour: tred. OM9 built in: 3, OM9 Matrix add-on: 58, neither: 0 of 58.
 | 52 | `ClayooSelectionSelectNaked` | TSClay Select Naked Edges | `subd-minimal/ClayooSelectionSelectNaked.svg` | add-on `om9_matrix` |
 | 53 | `ClayooSelectionSelectCoplanar` | Select Coplanar | `subd-minimal/ClayooSelectionSelectCoplanar.svg` | add-on `om9_matrix` |
 | 54 | `ClayooEditSubdivisionLevel` | Subdivision Level | `subd-minimal/ClayooEditSubdivisionLevel.svg` | add-on `om9_matrix` |
-| 55 | `ClayooCreationClayooLibrary` | TSClay Library | `subd-minimal/ClayooCreationClayooLibrary.svg` | add-on `om9_matrix` |
+| 55 | `ClayooEditRebuild` | TSClay Library | `subd-minimal/ClayooEditRebuild.svg` | add-on `om9_matrix` |
 | 56 | `ClayooSelectionSetPlane` | Plane | `subd-minimal/ClayooSelectionSetPlane.svg` | add-on `om9_matrix` (OM9 also has it) |
 | 57 | `ClayooSelectionResetPlane` | Plane | `subd-minimal/ClayooSelectionResetPlane.svg` | add-on `om9_matrix` (OM9 also has it) |
 | 58 | `ClayooCreateIsocurves` | ClayooCreateIsocurves | `subd-minimal/ClayooCreateIsocurves.svg` | add-on `om9_matrix` |

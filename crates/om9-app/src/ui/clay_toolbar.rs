@@ -38,7 +38,26 @@ pub struct ClayToolbar {
     /// The running TSClaySmooth has been given the slider's strength (however it was started:
     /// the Hub button or typed).
     smooth_synced: bool,
+    /// How a drag in empty space picks cage parts while the Hub is in a part mode.
+    pub select_tool: ClaySelectTool,
+    /// The Hub's gumball switch: true hides the gumball while the Hub panel is open.
+    pub gumball_off: bool,
 }
+
+/// The Hub's region selection tools (T-Splines / Blender style).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum ClaySelectTool {
+    /// A box: left to right picks what is wholly inside, right to left what it touches.
+    #[default]
+    Box,
+    /// A free shape drawn with the pointer: picks what is wholly inside.
+    Lasso,
+    /// A round brush painted over the cage: picks everything it passes over.
+    Paint,
+}
+
+/// The brush's radius in screen points.
+pub const CLAY_BRUSH_RADIUS: f32 = 18.0;
 
 /// TSClaySmooth, run from the Hub with its strength slider.
 const SMOOTH_CODE: &str = "TSClaySmooth";
@@ -66,6 +85,9 @@ enum Icon {
     /// Blender's Smooth Vertices: a wavy line evened out.
     SmoothPoints,
     HotKeys,
+    Region(ClaySelectTool),
+    /// The gumball on / off switch: a coloured triad, struck through when off.
+    GumballSwitch,
     Prim(&'static str),
     Dock,
     Close,
@@ -144,6 +166,22 @@ fn paint(painter: &egui::Painter, rect: Rect, icon: Icon, on: bool) {
                 painter.line_segment([p(-0.1, 0.1), p(0.9, -0.9)], ink);
             }
         },
+        Icon::GumballSwitch => {
+            let (red, green, blue) = if on {
+                (Color32::from_rgb(220, 60, 60), Color32::from_rgb(60, 190, 80), Color32::from_rgb(70, 110, 235))
+            } else {
+                (FAINT, FAINT, FAINT)
+            };
+            let o = p(-0.45, 0.45);
+            for (tip, colour) in [(p(1.05, 0.45), red), (p(-0.45, -1.05), green), (p(-1.05, 1.05), blue)] {
+                let s = Stroke::new(1.8, colour);
+                painter.line_segment([o, tip], s);
+                painter.circle_filled(tip, 2.2, colour);
+            }
+            if !on {
+                painter.line_segment([p(-1.1, -1.1), p(1.1, 1.1)], Stroke::new(2.2, Color32::from_rgb(230, 70, 60)));
+            }
+        }
         Icon::Align(alignment) => {
             let red = Stroke::new(1.8, Color32::from_rgb(220, 60, 60));
             let green = Stroke::new(1.8, Color32::from_rgb(60, 190, 80));
@@ -291,6 +329,38 @@ fn paint(painter: &egui::Painter, rect: Rect, icon: Icon, on: bool) {
             painter.rect_stroke(square, 2.0, if on { Stroke::new(1.6, HOT) } else { ink }, egui::StrokeKind::Middle);
             painter.text(c, egui::Align2::CENTER_CENTER, "A", egui::FontId::proportional(11.0), if on { HOT } else { INK });
         }
+        Icon::Region(tool) => {
+            let dash = Stroke::new(1.2, if on { HOT } else { INK });
+            match tool {
+                ClaySelectTool::Box => {
+                    let b = Rect::from_two_pos(p(-1.0, -0.8), p(1.0, 0.8));
+                    for (a, z) in [(b.left_top(), b.right_top()), (b.right_top(), b.right_bottom()), (b.right_bottom(), b.left_bottom()), (b.left_bottom(), b.left_top())] {
+                        for k in 0..4 {
+                            let t0 = k as f32 / 4.0;
+                            painter.line_segment([a.lerp(z, t0), a.lerp(z, t0 + 0.14)], dash);
+                        }
+                    }
+                    painter.circle_filled(p(-0.35, 0.1), 2.0, FAINT);
+                    painter.circle_filled(p(0.4, -0.2), 2.0, FAINT);
+                }
+                ClaySelectTool::Lasso => {
+                    let points: Vec<Pos2> = (0..=24)
+                        .map(|i| {
+                            let a = std::f32::consts::TAU * i as f32 / 24.0;
+                            let k = 1.0 + 0.18 * (3.0 * a).sin();
+                            p(0.95 * k * a.cos(), 0.7 * k * a.sin() - 0.15)
+                        })
+                        .collect();
+                    painter.add(egui::Shape::line(points, dash));
+                    painter.add(egui::Shape::line(vec![p(0.3, 0.45), p(0.1, 0.85), p(0.45, 1.05)], dash));
+                }
+                ClaySelectTool::Paint => {
+                    painter.circle_stroke(p(0.2, -0.2), r * 0.75, dash);
+                    painter.circle_filled(p(0.2, -0.2), 1.6, if on { HOT } else { INK });
+                    painter.add(egui::Shape::line(vec![p(-1.0, 1.0), p(-0.6, 0.55), p(-0.45, 0.35)], Stroke::new(2.0, FAINT)));
+                }
+            }
+        }
         Icon::Prim(kind) => match kind {
             "box" => {
                 let f = Rect::from_two_pos(p(-1.0, -0.5), p(0.5, 1.0));
@@ -384,6 +454,8 @@ struct Clicks {
     smooth_set: Option<f64>,
     smooth_apply: bool,
     smooth_cancel: bool,
+    region: Option<ClaySelectTool>,
+    gumball_switch: bool,
     command: Option<&'static str>,
     dock: bool,
     close: bool,
@@ -473,6 +545,9 @@ impl MatrixApp {
         if take(Key::T, "t") {
             clicks.multiple = true;
         }
+        if take(Key::G, "g") {
+            clicks.gumball_switch = true;
+        }
     }
 
     pub(super) fn clay_toolbar_ui(&mut self, ctx: &egui::Context) {
@@ -514,6 +589,8 @@ impl MatrixApp {
         }
         let strength = self.clay_toolbar.smooth_strength.unwrap_or(SMOOTH_DEFAULT);
         let hub_on = self.clay_toolbar.hub_on;
+        let region_tool = self.clay_toolbar.select_tool;
+        let gumball_on = !self.clay_toolbar.gumball_off;
         let dock = self.clay_toolbar.dock;
         let vertical = matches!(dock, ClayDock::Left | ClayDock::Right);
         let row_one = |ui: &mut egui::Ui, clicks: &mut Clicks| {
@@ -553,6 +630,14 @@ impl MatrixApp {
                         }
                     }
                 });
+                let tip = if gumball_on {
+                    "Tắt gumball (G). Bấm lại để bật. Khi Hub bật, gumball dùng cho lồng, curve, surface và điểm điều khiển."
+                } else {
+                    "Bật gumball (G)"
+                };
+                if icon_button(ui, Icon::GumballSwitch, gumball_on, gumball_on, tip).clicked() {
+                    clicks.gumball_switch = true;
+                }
                 ui.separator();
                 ui.add_enabled_ui(ready && parts, |ui| {
                     for (op, tip) in [
@@ -566,6 +651,16 @@ impl MatrixApp {
                         }
                     }
                 });
+                ui.separator();
+                for (t, tip) in [
+                    (ClaySelectTool::Box, "Chọn vùng hộp: kéo trái → phải chọn phần nằm trọn trong hộp, phải → trái chọn cả phần chạm hộp (điểm luôn phải nằm trong). Shift thêm, Ctrl bớt."),
+                    (ClaySelectTool::Lasso, "Chọn vùng lasso: vẽ vòng tự do quanh phần cần chọn (chọn phần nằm trọn trong vòng). Shift thêm, Ctrl bớt."),
+                    (ClaySelectTool::Paint, "Cọ tròn: kéo cọ qua lồng để tô chọn mọi điểm / cạnh / mặt cọ đi qua. Shift thêm, Ctrl bớt."),
+                ] {
+                    if icon_button(ui, Icon::Region(t), region_tool == t, region_tool == t, tip).clicked() {
+                        clicks.region = Some(t);
+                    }
+                }
                 ui.separator();
                 if icon_button(ui, Icon::SmoothBox, false, false, "Bản mịn / lồng (Tab)").clicked() {
                     clicks.smooth = true;
@@ -789,6 +884,19 @@ impl MatrixApp {
         }
         if clicks.hotkeys {
             self.clay_hotkeys = !hotkeys;
+        }
+        if clicks.gumball_switch {
+            self.clay_toolbar.gumball_off = gumball_on;
+            self.status.info(if gumball_on { "Gumball: off" } else { "Gumball: on" });
+            self.focus_cmd = true;
+        }
+        if let Some(t) = clicks.region {
+            self.clay_toolbar.select_tool = t;
+            // A region tool picks parts: from Object mode it switches to points.
+            if kind == PickKind::Object {
+                clicks.pick = Some(PickKind::Vertex);
+            }
+            self.focus_cmd = true;
         }
         if let Some(a) = clicks.axes {
             self.controller.set_gumball_alignment(a);

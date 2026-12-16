@@ -12,7 +12,7 @@ description: Implement, review or specify a standalone OpenMatrix9 CAD command o
 - Rust trước; [ownership/FFI](../openmatrix9-workflow/references/rust-first.md). OM9 sở hữu model/session/transaction/history, UI đúng Matrix9; kernel adapter không giữ document. Chọn routine QymCAD và OCCT theo capability, không cả host/UI.
 - Local milestone specs là nguồn triển khai người dùng đã chọn; không yêu cầu đọc lại PDF cho semantics đã mô tả. Chỉ đọc đúng manual/procedure khi có unknown thật sự ảnh hưởng quyết định. Giữ nguồn, inference và quyết định OM9 riêng; không bịa defaults hoặc bật nhánh chưa có solver.
 - Viết record `docs/features/<ID>.md` theo [feature-contract](references/feature-contract.md). Inputs/units/geometry/ownership/error/preview/commit/cancel/History/Undo/Redo/.om9 và UI routes phải có evidence theo đúng effect.
-- Builder/History/Styles chỉ đọc khi workflow thực cần. T-Splines khác Clayoo/SubD; MatrixArt khác Emboss. ID/alias/context giữ nguyên, menu/CMD/F6/control dùng cùng dispatcher.
+- Builder/History/Styles chỉ đọc khi workflow thực cần. T-Splines khác Clayoo/SubD (menu SubD là TSClay, xem bảng dưới); MatrixArt khác Emboss. ID/alias/context giữ nguyên, menu/CMD/F6/control dùng cùng dispatcher.
 - Các native C++/FreeCAD slices là nguồn port adapter và replay intent; không phải target đã hoàn thành. Dùng build-validation cho executable mới khi đã có target/build config thật; chưa có thì ghi chưa triển khai, không dùng plugin load để đóng gate standalone.
 - Đồng bộ [progress](../openmatrix9-workflow/references/progress.md): milestone runtime_implementation/status/traceability, README và ledger đúng phạm vi đã kiểm. Không ghi kết quả standalone vào v1.
 
@@ -43,6 +43,7 @@ Chọn tài liệu theo phần đang sửa. Với tài liệu dài, tìm tên l�
 | Prompt Solid, Text, đùn, Pipe, Cone, Boss, Slab hoặc Rib | [Option và quy tắc của từng lệnh Solid](references/solid-prompt-contract.md) |
 | Document, scene, group, block và ID | [Document và scene](references/document-scene-contract.md) |
 | Ring Builder, History và preset của ring | [Họ ring builder và style](references/builder-family-contract.md) |
+| Menu Builder (15 lệnh), bảng Builder, menu SubD/TSClay, TSClayHub | [Builder và TSClay đã duyệt](references/builder-tsclay-contract.md) |
 | Prong, metal, bead và khối lượng | [Quy tắc Settings](references/settings-prong-metal-contract.md) |
 | Chọn giữa lệnh tích hợp và add-on, đo chi phí trên bản vẽ lớn | [Hiệu năng add-on](references/addon-performance.md) |
 
