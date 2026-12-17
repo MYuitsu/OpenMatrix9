@@ -255,18 +255,20 @@ impl GemCutterParams {
         let girdle = reference.min_radius_mm();
         let at = |z: f64| reference.radius_at(&profile, z, 1.0);
         let mut params = Self::default();
-        // A fixed 4% allowance on a 1.55 mm stone is only 0.031 mm.
-        // Preserve the absolute clearance gate at every default station.
-        let allowance = 100.0 * params.clearance_mm / girdle;
-        let percent = |radius: f64, margin: f64| ((radius / girdle) * 100.0 + margin.max(allowance)).max(20.0);
+        let percent = |radius: f64, margin: f64| ((radius / girdle) * 100.0 + margin).max(20.0);
+        // The percentage margins are relative, so on a small stone (round 1.0–2.4 mm) they
+        // leave less air than the clearance asked: each ring also keeps the clearance in mm
+        // (plus 0.01 mm for the polygon of the loft).
+        let air = params.clearance_mm + 0.01;
+        let clear = |radius: f64, margin: f64| percent(radius, margin).max((radius + air) / girdle * 100.0);
         params.lower_seat_depth_percent = 25.0;
         let seat_z = -(reference.girdle_half_mm + reference.pavilion_depth_mm * 0.25);
-        params.lower_seat_size_percent = percent(at(seat_z), 6.0).min(120.0);
-        params.girdle_scale_percent = percent(girdle, 4.0);
+        params.lower_seat_size_percent = clear(at(seat_z), 6.0).min(120.0);
+        params.girdle_scale_percent = clear(girdle, 4.0).max(104.0);
         let upper_seat_z = reference.girdle_half_mm + reference.crown_height_mm * 0.08;
         let top_z = reference.girdle_half_mm + reference.crown_height_mm * 0.20;
-        params.upper_seat_size_percent = percent(at(upper_seat_z), 4.0).clamp(100.0, 140.0);
-        let top_percent = percent(at(top_z), 4.0).clamp(60.0, 140.0);
+        params.upper_seat_size_percent = clear(at(upper_seat_z), 4.0).clamp(100.0, 140.0);
+        let top_percent = clear(at(top_z), 4.0).clamp(60.0, 140.0);
         params.upper_taper_percent =
             ((1.0 - top_percent / params.upper_seat_size_percent) * 100.0).clamp(0.0, 80.0);
         params.validate()?;
@@ -548,6 +550,30 @@ pub fn build_for_stones(
 mod tests {
     use super::*;
     use crate::gem::{GemCut, GemShape, GemSpec};
+
+    /// Every library stone the Gem Loader makes (small rounds 1.0–2.4 mm included) gets a
+    /// cutter with the default 0.05 mm clearance.
+    #[test]
+    fn library_stones_get_a_cutter_at_the_default_clearance() {
+        let library = crate::gem::GemLibrary::canonical();
+        let mut refused = Vec::new();
+        let mut checked = 0;
+        for shape in [GemShape::Round, GemShape::Oval, GemShape::Princess, GemShape::Pear, GemShape::Marquise] {
+            let Some(asset) = library.asset(shape, GemCut::Diamond) else { continue };
+            for size in &asset.sizes {
+                let Ok(spec) = asset.spec_for(size) else { continue };
+                checked += 1;
+                let result = GemCutterParams::for_gem(&spec)
+                    .and_then(|p| build(&spec, &Transform::identity(), "g", &p).map(|plan| (p, plan)));
+                match result {
+                    Ok((p, plan)) => assert!(plan.min_clearance_mm + 1e-9 >= p.clearance_mm),
+                    Err(e) => refused.push(format!("{} {}×{}: {e}", shape.label(), size.length_mm, size.width_mm)),
+                }
+            }
+        }
+        assert!(checked > 20, "{checked}");
+        assert!(refused.is_empty(), "{refused:#?}");
+    }
 
     fn round_brilliant() -> GemSpec {
         GemSpec {

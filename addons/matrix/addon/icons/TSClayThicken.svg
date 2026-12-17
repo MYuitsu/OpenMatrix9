@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+<title>Thicken</title>
+<desc>A cage offset into two joined layers. OpenMatrix9 TSClay add-on icon; authored vector geometry.</desc>
+<path d="M4 12 Q16 6 28 12" fill="none" stroke="#D92D32" stroke-width="2.4"/><path d="M4 21 Q16 15 28 21" fill="none" stroke="#D92D32" stroke-width="2.4"/><path d="M4 12 V21 M28 12 V21" stroke="#D92D32" stroke-width="2.4"/><path d="M16 9.5 V17.5 M13.5 15 L16 17.8 L18.5 15" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

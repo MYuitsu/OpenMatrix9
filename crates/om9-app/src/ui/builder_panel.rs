@@ -74,6 +74,77 @@ fn numeric_range(spec: &SettingSpec) -> Option<(f64, f64, f64, Unit)> {
     }
 }
 
+fn pixels_per_step(step: f64, modifiers: egui::Modifiers) -> f32 {
+    let base = if step >= 1.0 { 8.0 } else { 3.0 };
+    if modifiers.shift {
+        base * 5.0
+    } else if modifiers.ctrl || modifiers.command {
+        base / 5.0
+    } else {
+        base
+    }
+}
+
+/// Where the knob sits for `v` (0..=1): logarithmic when the range is wide for its step (a
+/// 0.1 mm step up to 1000 mm), so small values do not all sit at the left end.
+fn knob_fraction(v: f64, lo: f64, hi: f64, step: f64) -> f32 {
+    if hi <= lo {
+        return 0.0;
+    }
+    let wide = lo >= 0.0 && (hi - lo) / step > 600.0 && hi / lo.max(step) >= 50.0;
+    let t = if wide {
+        let floor = lo.max(step);
+        (v.max(floor) / floor).ln() / (hi / floor).ln()
+    } else {
+        (v - lo) / (hi - lo)
+    };
+    t.clamp(0.0, 1.0) as f32
+}
+
+/// The panel slider of a value, dragged like a Blender field: the value moves by its step for
+/// every few pixels the pointer travels (Shift finer, Ctrl coarser) and never jumps to where
+/// the pointer is, however short the slider; a click without a drag changes nothing. The knob
+/// only shows where the value sits in its range.
+pub(super) fn range_slider(ui: &mut egui::Ui, v: &mut f64, lo: f64, hi: f64, step: f64) -> egui::Response {
+    let size = egui::vec2(ui.spacing().slider_width, ui.spacing().interact_size.y);
+    let (rect, mut response) = ui.allocate_exact_size(size, egui::Sense::drag());
+    let carry_id = response.id.with("drag-carry");
+    if response.drag_started() {
+        ui.data_mut(|d| d.insert_temp(carry_id, 0.0f32));
+    }
+    if response.dragged() {
+        let modifiers = ui.input(|i| i.modifiers);
+        let per = pixels_per_step(step, modifiers);
+        let carry = ui.data(|d| d.get_temp::<f32>(carry_id).unwrap_or(0.0)) + response.drag_delta().x;
+        let steps = (carry / per).trunc();
+        ui.data_mut(|d| d.insert_temp(carry_id, carry - steps * per));
+        if steps != 0.0 {
+            let next = (*v + steps as f64 * step).clamp(lo, hi);
+            if next != *v {
+                *v = next;
+                response.mark_changed();
+            }
+        }
+    }
+    if response.hovered() || response.dragged() {
+        ui.ctx().set_cursor_icon(egui::CursorIcon::ResizeHorizontal);
+    }
+    if ui.is_rect_visible(rect) {
+        let visuals = ui.style().interact(&response);
+        let rail = egui::Rect::from_center_size(rect.center(), egui::vec2(rect.width() - 8.0, 4.0));
+        ui.painter().rect_filled(rail, 2.0, ui.visuals().widgets.inactive.bg_fill);
+        let x = egui::lerp(rail.left()..=rail.right(), knob_fraction(*v, lo, hi, step));
+        let radius = (rect.height() * 0.3).max(4.0);
+        ui.painter().circle(egui::pos2(x, rect.center().y), radius, visuals.bg_fill, visuals.fg_stroke);
+    }
+    response.on_hover_text("Kéo trái/phải để đổi giá trị từng bước · giữ Shift: chậm hơn · giữ Ctrl: nhanh hơn")
+}
+
+/// `v` on the value's step (from `lo`).
+fn on_step(v: f64, lo: f64, step: f64) -> f64 {
+    if step <= 0.0 { v } else { lo + ((v - lo) / step).round() * step }
+}
+
 fn as_f64(v: &SettingValue) -> f64 {
     match v {
         SettingValue::Float(f) => *f,
@@ -265,8 +336,14 @@ impl MatrixApp {
         painter: &egui::Painter,
         camera: &Camera,
         viewport: Viewport,
+        shaded: bool,
     ) {
         if self.builder_ui.rail_toolbar.is_some() && self.controller.ring_rail_is_open() { return; }
+        if shaded {
+            let session = self.controller.addon_session().map(|s| s.tris.as_slice()).unwrap_or_default();
+            let builder = self.controller.addon_builder().map(|b| b.preview.triangles.as_slice()).unwrap_or_default();
+            paint_shaded(painter, camera, viewport, session.iter().chain(builder), [110, 190, 235]);
+        }
         if let Some(preview) = self.controller.builder()
             .and_then(|session| session.preview_for_document(self.controller.document()))
             && let om9_core::geometry::Geometry::Curve(curve) = &preview.geometry {
@@ -359,6 +436,13 @@ impl MatrixApp {
         let Some(mut b) = self.controller.addon_builder().cloned() else {
             return false;
         };
+        if matches!(
+            b.code.as_str(),
+            "TSClayRing" | "TSClaySignetRing" | "TSClayBox" | "TSClayPlane" | "TSClaySphere" | "TSClayCylinder" | "TSClayCone" | "TSClayTorus" | "TSClayHub"
+        ) {
+            self.clayoo_panel_ui(ui, &b);
+            return true;
+        }
         let tr = self.controller.tr().clone();
         let vi = tr.lang() == om9_addons::i18n::Lang::Vi;
         let title = localize_command_title(&tr, &b.code, &b.label);
@@ -734,6 +818,67 @@ impl MatrixApp {
     }
 
     /// The thumbnail: the command's menu picture and a live sketch of the current layout.
+    fn clayoo_panel_ui(&mut self, ui: &mut egui::Ui, b: &AddonBuilder) {
+        let mut changes: Vec<(String, SettingValue)> = Vec::new();
+        ui.label(RichText::new(&b.label).strong().color(PANEL_INK))
+            .on_hover_text(format!("Add-on: {}", b.addon_name));
+        // Name, box and slider share the column; the slider takes what is left.
+        let slider_w = (ui.available_width() - 230.).clamp(50., 160.);
+        egui::Grid::new(("clayoo-params", &b.code))
+            .num_columns(3)
+            .spacing([6., 4.])
+            .show(ui, |ui| {
+                for spec in b.specs.iter().filter(|s| !b.hidden(s)) {
+                    let value = b.value(&spec.key).unwrap_or(&spec.default).clone();
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        ui.label(RichText::new(&spec.label).color(PANEL_INK)).on_hover_text(format!(
+                            "{}  ·  CMD: {}=…",
+                            spec.description.as_deref().unwrap_or(&spec.label),
+                            spec.option
+                        ));
+                    });
+                    if let Some(change) = param_widget(ui, self.controller.tr(), b, spec, &value, &mut None) {
+                        changes.push((spec.key.clone(), change));
+                    }
+                    if let Some((lo, hi, step, _)) = numeric_range(spec) {
+                        let mut v = as_f64(&value);
+                        ui.spacing_mut().slider_width = slider_w;
+                        if range_slider(ui, &mut v, lo, hi, step).changed() {
+                            changes.push((spec.key.clone(), number_value(spec, on_step(v, lo, step))));
+                        }
+                    } else {
+                        ui.label("");
+                    }
+                    ui.end_row();
+                }
+            });
+        if let Some(e) = &b.preview.error {
+            ui.colored_label(WARN, RichText::new(e).small());
+        }
+        let (mut ok, mut cancel) = (false, false);
+        ui.separator();
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            cancel = ui.add_sized([60., 22.], egui::Button::new("Cancel")).on_hover_text("Esc").clicked();
+            ok = ui
+                .add_enabled(b.preview.count > 0, egui::Button::new("OK").min_size(Vec2::new(60., 22.)))
+                .on_hover_text("Enter")
+                .clicked();
+        });
+        for (key, value) in changes {
+            if let Err(e) = self.controller.set_builder_value(&key, value) {
+                self.status.error(&e.to_string());
+            }
+        }
+        if cancel {
+            self.controller.cancel();
+            self.transcript.append_history(&format!("{}: đã huỷ", b.label));
+            self.feedback(Ok(()));
+        } else if ok {
+            let result = self.controller.accept_addon_builder();
+            self.feedback(result);
+        }
+    }
+
     fn builder_thumbnail(&mut self, ui: &mut egui::Ui, b: &AddonBuilder, tr: &om9_addons::i18n::Tr) {
         let vi = tr.lang() == om9_addons::i18n::Lang::Vi;
         let width = ui.available_width().clamp(120., 220.);
@@ -2259,4 +2404,127 @@ fn surface_pullback_panel_ui(
             );
         }
     });
+}
+
+/// A shaded preview body: flat, two-sided Lambert shading lit from the eye, painted far to
+/// near so it reads as a solid while the panel values change.
+pub(super) fn paint_shaded<'a>(
+    painter: &egui::Painter,
+    camera: &Camera,
+    viewport: Viewport,
+    triangles: impl Iterator<Item = &'a [[f64; 3]; 3]>,
+    base: [u8; 3],
+) {
+    let forward = [camera.target[0] - camera.eye[0], camera.target[1] - camera.eye[1], camera.target[2] - camera.eye[2]];
+    let reach = (forward[0] * forward[0] + forward[1] * forward[1] + forward[2] * forward[2]).sqrt();
+    if !(reach > 1e-12) {
+        return;
+    }
+    let forward = forward.map(|v| v / reach);
+    let Ok(projector) = camera.projector(viewport) else { return };
+    let mut faces: Vec<(f64, [egui::Pos2; 3], Color32)> = Vec::new();
+    for t in triangles {
+        let [a, b, c] = *t;
+        let u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+        let v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+        let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+        let length = (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]).sqrt();
+        if !(length > 1e-18) {
+            continue;
+        }
+        let light = ((n[0] * forward[0] + n[1] * forward[1] + n[2] * forward[2]) / length).abs();
+        let p = |q: [f64; 3]| projector.project(q).ok().flatten();
+        let (Some(pa), Some(pb), Some(pc)) = (p(a), p(b), p(c)) else { continue };
+        let shade = 0.32 + 0.68 * light as f32;
+        let tint = |base: f32| (base * shade).clamp(0.0, 255.0) as u8;
+        let colour = Color32::from_rgba_unmultiplied(tint(base[0] as f32), tint(base[1] as f32), tint(base[2] as f32), 235);
+        let pos = |q: om9_scene::camera::Projected| egui::pos2(q.screen[0] as f32, q.screen[1] as f32);
+        faces.push(((pa.depth + pb.depth + pc.depth) / 3.0, [pos(pa), pos(pb), pos(pc)], colour));
+    }
+    if faces.is_empty() {
+        return;
+    }
+    faces.sort_by(|x, y| y.0.total_cmp(&x.0));
+    let mut mesh = egui::Mesh::default();
+    for (_, [a, b, c], colour) in faces {
+        let i = mesh.vertices.len() as u32;
+        for p in [a, b, c] {
+            mesh.colored_vertex(p, colour);
+        }
+        mesh.add_triangle(i, i + 1, i + 2);
+    }
+    painter.add(egui::Shape::mesh(mesh));
+}
+
+impl MatrixApp {
+    /// Quick values in the active view while an add-on builder's preview is up (Blender's
+    /// way): the builder's dimensions as small value chips in the view's corner. Press on a
+    /// chip and drag left/right (the pointer wraps round the window, Ctrl: round steps,
+    /// Shift: fine, Esc/right click: back), or click to type; the preview follows at once.
+    pub(super) fn builder_view_values_ui(&mut self, ui: &mut egui::Ui, rect: Rect) {
+        let Some(b) = self.controller.addon_builder() else { return };
+        if b.specs.is_empty() || b.code.starts_with("TSClayHub") {
+            return;
+        }
+        // A session with its own viewport handles (TSClay Bezel's discs and arrows) edits its
+        // values there; the value chips would cover them.
+        if self.controller.addon_session().is_some_and(|s| {
+            s.reply.state.get("clay_bezel_handles").is_some() || s.reply.state.get("builder_handles").is_some()
+        }) {
+            return;
+        }
+        let b = b.clone();
+        let is_input = |s: &SettingSpec| s.key.ends_with("size_system") || s.key.ends_with("ring_size");
+        let dims: Vec<&SettingSpec> = b.specs.iter().filter(|s| !is_input(s) && numeric_range(s).is_some()).take(12).collect();
+        if dims.is_empty() {
+            return;
+        }
+        let focus = self.builder_ui.focus.clone();
+        let mut changes: Vec<(String, SettingValue)> = Vec::new();
+        egui::Area::new(egui::Id::new(("builder-view-values", &b.code)))
+            .order(egui::Order::Foreground)
+            .fixed_pos(rect.left_top() + Vec2::new(8., 26.))
+            .show(ui.ctx(), |ui| {
+                egui::Frame::popup(ui.style()).fill(Color32::from_black_alpha(170)).inner_margin(4.).show(ui, |ui| {
+                    ui.label(RichText::new(localize_command_title(self.controller.tr(), &b.code, &b.label)).small().strong());
+                    egui::Grid::new(("builder-view-grid", &b.code)).num_columns(2).spacing([4., 2.]).show(ui, |ui| {
+                        for spec in &dims {
+                            let value = b.value(&spec.key).cloned().unwrap_or_else(|| spec.default.clone());
+                            let enabled = spec.enabled(|k| b.value(k).cloned());
+                            let lit = focus.as_deref() == Some(spec.key.as_str());
+                            let text = RichText::new(localize_field_label(self.controller.tr(), spec)).small();
+                            ui.add_enabled(enabled, egui::Label::new(if lit { text.color(Color32::from_rgb(255, 120, 110)) } else { text }));
+                            let Some((lo, hi, step, unit)) = numeric_range(spec) else { continue };
+                            let int = matches!(spec.kind, Kind::Int { .. });
+                            let changed = ui
+                                .add_enabled_ui(enabled, |ui| {
+                                    super::value_drag::value_field(
+                                        ui,
+                                        ("builder-view-value", &b.code, &spec.key),
+                                        as_f64(&value),
+                                        lo,
+                                        hi,
+                                        step,
+                                        int,
+                                        decimals(step),
+                                        unit.suffix(),
+                                        72.,
+                                    )
+                                })
+                                .inner;
+                            if let Some(v) = changed {
+                                changes.push((spec.key.clone(), number_value(spec, v)));
+                            }
+                            ui.end_row();
+                        }
+                    });
+                });
+            });
+        for (key, value) in changes {
+            self.builder_ui.focus = Some(key.clone());
+            if let Err(e) = self.controller.set_builder_value(&key, value) {
+                self.status.error(&e.to_string());
+            }
+        }
+    }
 }

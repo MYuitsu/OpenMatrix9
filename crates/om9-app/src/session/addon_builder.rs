@@ -25,6 +25,8 @@ use std::collections::BTreeMap;
 pub struct BuilderPreview {
     /// Feature edges of every previewed object (sharp or open edges only).
     pub edges: Vec<[[f64; 3]; 2]>,
+    /// Shaded preview triangles (document units).
+    pub triangles: Vec<[[f64; 3]; 3]>,
     /// Number of objects Enter would create.
     pub count: usize,
     /// What the add-on reported for these values (count, real gap, …).
@@ -117,6 +119,7 @@ impl AddonBuilder {
     }
     /// Ring Rail and ring-builder adapters keep the physical size while switching input systems.
     fn adjust_ring_size(&mut self, key: &str, value: &SettingValue) -> Result<()> {
+        self.adjust_clayoo_size(key, value);
         let size_key = match (self.code.as_str(), key) {
             ("BuilderRingRail", "rr_size_system") => "rr_ring_size",
             ("TopIconRingRail", "t11_size_system") => "t11_ring_size",
@@ -135,6 +138,36 @@ impl AddonBuilder {
         let size = om9_core::ring_size::rail_size_for_diameter(next, diameter)?;
         self.values.insert(size_key.into(), SettingValue::Float(size));
         Ok(())
+    }
+    /// Clayoo Ring / Signet Ring panels: picking a US size writes its Diameter (size 7 =
+    /// 17.35 mm, 0.8128 mm a size), typing a Diameter sets Sizes to the listed size with that
+    /// diameter, else to "custom".
+    fn adjust_clayoo_size(&mut self, key: &str, value: &SettingValue) {
+        let Some(prefix) = key.strip_suffix("_size").or_else(|| key.strip_suffix("_diameter")) else { return };
+        if !matches!(prefix, "clr" | "cls") || !self.code.starts_with("TSClay") {
+            return;
+        }
+        let us = |size: f64| 17.35 + (size - 7.0) * 0.8128;
+        match value {
+            SettingValue::Str(size) if key.ends_with("_size") => {
+                if let Ok(s) = size.parse::<f64>() {
+                    self.values.insert(format!("{prefix}_diameter"), SettingValue::Float((us(s) * 1e3).round() / 1e3));
+                }
+            }
+            SettingValue::Float(_) | SettingValue::Int(_) if key.ends_with("_diameter") => {
+                let d = match value { SettingValue::Int(i) => *i as f64, SettingValue::Float(f) => *f, _ => return };
+                let size_key = format!("{prefix}_size");
+                let listed = self.specs.iter().find(|s| s.key == size_key).and_then(|spec| match &spec.kind {
+                    Kind::Enum { choices } => choices
+                        .iter()
+                        .find(|c| c.parse::<f64>().is_ok_and(|s| (us(s) - d).abs() < 0.005))
+                        .cloned(),
+                    _ => None,
+                });
+                self.values.insert(size_key, SettingValue::Str(listed.unwrap_or_else(|| "custom".into())));
+            }
+            _ => {}
+        }
     }
     /// The current value of a setting.
     pub fn value(&self, key: &str) -> Option<&SettingValue> {
@@ -190,11 +223,23 @@ impl AddonBuilder {
         spec.key == "aw_start_angle" && self.value("aw_mirror_angle") == Some(&SettingValue::Bool(true))
     }
 
+    /// Whether a setting applies with the current values (`enabled_when`).
+    pub fn active(&self, spec: &SettingSpec) -> bool {
+        spec.enabled(|k| {
+            self.values.get(k).cloned().or_else(|| self.specs.iter().find(|s| s.key == k).map(|s| s.default.clone()))
+        })
+    }
+    /// Settings of another tool of the same command (`enabled_when = "hub_tool=…"`): left out
+    /// of the panel and the command line while that tool is not picked.
+    pub fn hidden(&self, spec: &SettingSpec) -> bool {
+        spec.enabled_when.as_ref().is_some_and(|(k, _)| k == "hub_tool") && !self.active(spec)
+    }
     /// `Size=1.5`, `Layout=Dàn đều` … in declaration order.
     pub fn tokens(&self) -> Vec<(String, String)> {
         self.specs
             .iter()
             .filter(|spec| self.on_page(spec))
+            .filter(|s| !self.hidden(s))
             .map(|s| {
                 let v = self.values.get(&s.key).unwrap_or(&s.default);
                 (
@@ -252,6 +297,7 @@ impl AddonBuilder {
         if let Some(s) = self
             .specs
             .iter()
+            .filter(|s| !self.hidden(s))
             .find(|s| s.option.to_lowercase() == n || s.key == n || s.label.to_lowercase() == n)
         {
             return Some(s);
@@ -259,6 +305,7 @@ impl AddonBuilder {
         let mut hits = self
             .specs
             .iter()
+            .filter(|s| !self.hidden(s))
             .filter(|s| s.option.to_lowercase().starts_with(&n));
         match (hits.next(), hits.next()) {
             (Some(s), None) => Some(s),
@@ -721,6 +768,30 @@ impl Controller {
             .iter()
             .find(|s| s.key == key)
             .ok_or(Error::Missing("builder option"))?;
+        // A font picked from the installed fonts (the panel lists them all, as Matrix does):
+        // one outside the add-on's own list goes in its "other installed font" value.
+        if let (Kind::Enum { choices }, SettingValue::Str(family)) = (&spec.kind, &value)
+            && key.ends_with("_font")
+        {
+            let other = format!("{key}_other");
+            if b.specs.iter().any(|s| s.key == other) {
+                let (enum_value, other_value) = if choices.contains(family) {
+                    (Some(value.clone()), String::new())
+                } else {
+                    (None, family.clone())
+                };
+                if b.values.get(&other) != Some(&SettingValue::Str(other_value.clone())) {
+                    b.values.insert(other, SettingValue::Str(other_value));
+                    b.revision += 1;
+                }
+                let Some(value) = enum_value else { return Ok(()) };
+                if b.values.get(key) != Some(&value) {
+                    b.values.insert(key.to_owned(), value);
+                    b.revision += 1;
+                }
+                return Ok(());
+            }
+        }
         let value = spec
             .validate(&value)
             .map_err(|e| Error::Io(format!("{}: {e}", spec.label)))?;
@@ -890,7 +961,15 @@ impl Controller {
             },
             Ok(out) => {
                 let mut edges = Vec::new();
+                let mut triangles = Vec::new();
                 for m in &out.meshes {
+                    for t in &m.triangles {
+                        if triangles.len() >= 40_000 { break; }
+                        let p = |i: u32| m.vertices.get(i as usize).map(|p| [p[0] / to_mm, p[1] / to_mm, p[2] / to_mm]);
+                        if let (Some(a), Some(b), Some(c)) = (p(t[0]), p(t[1]), p(t[2])) {
+                            triangles.push([a, b, c]);
+                        }
+                    }
                     for [a, c] in feature_edges(&m.vertices, &m.triangles) {
                         let (p, q) = (m.vertices[a], m.vertices[c]);
                         edges.push([
@@ -901,6 +980,7 @@ impl Controller {
                 }
                 BuilderPreview {
                     edges,
+                    triangles,
                     count: out.meshes.len(),
                     messages: out.messages,
                     error: None,

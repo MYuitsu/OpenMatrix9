@@ -714,6 +714,15 @@ impl PreparedBrepBuffers {
     /// Sample source-derived NURBS wires using the ordinary curve display
     /// policy, including every interior knot. The returned temporary is owned
     /// by the caller and must stay charged until it is dropped.
+    /// Points [`Self::sample_interior_curves`] keeps for one interior curve.
+    pub fn interior_curve_samples(curve: &Curve) -> usize {
+        let Curve::Nurbs(n) = curve else { return 0 };
+        let discontinuous = n.knots.windows(2).any(|pair|
+            pair[0] == pair[1] && pair[0] > n.domain[0] && pair[0] < n.domain[1]);
+        let steps = if n.degree == 1 && !n.periodic && !n.reversed && n.seam.is_none() && !discontinuous { 1 }
+            else { nurbs_display_segments(n) };
+        steps.saturating_add(1).saturating_add(n.knots.len())
+    }
     pub fn sample_interior_curves(curves: &[Curve], limits: &Limits,
         mut admit: impl FnMut(u64,u64)->Result<()>) -> Result<(Vec<Vec<Point3>>,u64)> {
         // Each non-periodic degree-one NURBS span is exactly straight, even
@@ -769,8 +778,8 @@ impl PreparedBrepBuffers {
             let during=live.checked_add(parameter_bytes).and_then(|n|n.checked_add(line_bytes))
                 .ok_or(Error::Overflow("BRep wire samples"))?;
             admit(during,scratch)?;
+            // Admitted once for the whole line above: its storage is already reserved.
             for t in parameters {
-                admit(during,scratch)?;
                 line.push(evaluator.evaluate(Parameter::Native(t),0,Transform::identity())?[0]);
             }
             live=live.checked_add(line_bytes).ok_or(Error::Overflow("BRep wire samples"))?;
@@ -1762,7 +1771,36 @@ fn cache_entity(entity: &Entity, usage: &mut Usage, limits: &Limits, representat
             edges.retain(|&[a, b]| !om9_core::gem::gem_tessellation_edge(mesh, a, b));
         }
     }
+    if let (Geometry::Mesh(mesh), RenderBuffers::Mesh { vertices, triangles, .. }) = (&entity.geometry, &mut buffers)
+        && let Some(smooth) = CAGE_SMOOTHING.get()
+        && om9_core::model::is_tspline_box_cage(entity)
+        && let Some(ext) = entity.extension(om9_core::model::TSPLINE_BOX_CAGE_SLOT)
+        && let Some((points, tris)) = smooth(mesh, &ext.payload)
+    {
+        // The smooth surface is shaded; the cage stays the wire and the pickable points
+        // (its vertices keep indices 0..n, the smooth points follow them).
+        let n = vertices.len() as u64;
+        if tris.iter().all(|([a, b, c], f)| (*f as usize) < mesh.faces.len()
+            && [a, b, c].iter().all(|i| (**i as u64) >= n && (**i as u64) < n + points.len() as u64))
+        {
+            usage.add(Usage { points: points.len() as u64, ..Usage::array::<Point3>(points.len())? }, limits)?;
+            usage.add(Usage::array::<([u32; 3], u32)>(tris.len())?, limits)?;
+            vertices.extend_from_slice(&points);
+            *triangles = tris;
+        }
+    }
     Ok((buffers, fallback))
+}
+
+/// Smooth view of an OM9 T-Spline cage: given the cage and its extension payload, the smooth
+/// points (indexed from the cage's vertex count on) and their triangles, each tagged with the
+/// cage face it came from; `None` keeps the cage shaded as it is.
+pub type CageSmoothing =
+    fn(&om9_core::geometry::Mesh, &str) -> Option<(Vec<Point3>, Vec<([u32; 3], u32)>)>;
+static CAGE_SMOOTHING: OnceLock<CageSmoothing> = OnceLock::new();
+/// Register the [`CageSmoothing`] (once, at start-up).
+pub fn set_cage_smoothing(f: CageSmoothing) {
+    let _ = CAGE_SMOOTHING.set(f);
 }
 /// Tessellate a NURBS surface for display and picking only. The exact surface
 /// remains the document geometry; this grid is never written back.
@@ -3670,7 +3708,7 @@ impl HoverPickSnapshot {
             PickKind::Object,true,false,|index,object| {
                 let source=self.sources.get(index).ok_or(Error::Stale("hover pick source"))?;
                 let display=if source.brep_display {Some(object.brep_pick_display.as_ref().ok_or(Error::Stale("hover BRep pin"))?.display())} else {None};
-                Ok(crate::picking::PickData {curve:source.curve.as_ref(),cloud:source.cloud,display})
+                Ok(crate::picking::PickData {curve:source.curve.as_ref(),cloud:source.cloud,display,mesh_vertices:None})
             })?;
         Ok(hits.into_iter().next())
     }

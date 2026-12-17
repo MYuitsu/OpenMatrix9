@@ -123,3 +123,34 @@ fn cplane_alignment_follows_the_active_construction_plane_without_moving_the_obj
     let pivot = controller.gumball_pivot().expect("pivot");
     assert_eq!(pivot.x, [1.0, 0.0, 0.0]);
 }
+
+#[test]
+fn a_relocated_origin_moves_with_the_selection() {
+    let (mut controller, ids) = controller_with_points();
+    controller.select_objects(&ids).expect("select");
+    controller.submit("GumballOrigin 0,0,0").expect("relocate");
+    controller.submit("MoveX 5").expect("move");
+    assert_eq!(controller.gumball_origin(), Some([5.0, 0.0, 0.0]));
+    let pivot = controller.gumball_pivot().expect("pivot");
+    assert!((pivot.origin[0] - 5.0).abs() < 1e-9, "{pivot:?}");
+    // A gumball drag follows the same way.
+    let mut session =
+        gumball::Session::begin(pivot, controller.gumball_targets(), false).expect("session");
+    session
+        .drag(gumball::Handle::MoveFree, gumball::Drag::WorldDelta([0.0, 3.0, 0.0]))
+        .expect("drag");
+    controller.commit_gumball(&session, "Move").expect("commit");
+    assert_eq!(controller.gumball_origin(), Some([5.0, 3.0, 0.0]));
+}
+
+#[test]
+fn a_new_pick_puts_the_gumball_back_at_the_centre_of_the_new_selection() {
+    let (mut controller, ids) = controller_with_points();
+    controller.select_objects(&ids).expect("select");
+    controller.submit("GumballOrigin 0,0,0").expect("relocate");
+    controller.select_objects(&ids[1..]).expect("select one");
+    assert_eq!(controller.gumball_origin(), None);
+    let pivot = controller.gumball_pivot().expect("pivot");
+    let right = world(&controller, ids[1]);
+    assert!((pivot.origin[0] - right[0]).abs() < 1e-9, "{pivot:?} {right:?}");
+}

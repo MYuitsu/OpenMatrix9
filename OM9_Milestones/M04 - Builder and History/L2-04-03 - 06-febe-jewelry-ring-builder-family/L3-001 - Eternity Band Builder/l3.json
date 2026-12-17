@@ -247,6 +247,11 @@
     "OM9-L4-04-03-001-06"
   ],
   "runtime_implementation": {
+    "integration_2026_12_17": {
+      "status": "partial",
+      "scope": "Checked that the ring body accepts the gem cutter and that Builder stones are available to OM9 as gems.",
+      "evidence": "docs/validation/2026-12-17-pr11-integration.md"
+    },
     "target": "standalone_om9",
     "status": "partial",
     "checked": "2026-12-12",

@@ -23,6 +23,11 @@ mod channel_cutters;
 mod addons_window;
 mod builder_panel;
 mod metal_panel;
+pub mod value_drag;
+pub mod clay_toolbar;
+mod clay_select;
+pub mod autocheck_window;
+pub mod clay_handles;
 mod ring_rail_library;
 mod ring_rail_toolbar;
 mod session_dialog;
@@ -500,6 +505,12 @@ pub struct MatrixApp {
     cmd_horizontal_offset: f32,
     cmd_ime_composing: bool,
     pub view_rects: BTreeMap<ViewId, Rect>,
+    /// Matrix 9 Clayoo hot keys (SubD > HUD > Hot Keys): A/S/D/F, W/E/R, Tab.
+    clay_hotkeys: bool,
+    clay_toolbar: clay_toolbar::ClayToolbar,
+    clay_grab: Option<clay_handles::ClayGrab>,
+    autocheck: Option<autocheck_window::AutoCheckView>,
+    autocheck_job: Option<autocheck_window::AutoCheckJob>,
     gem_map_page: Option<(om9_core::identity::ResourceId, crate::session::gem_edits::GemMapLayout)>,
     advanced_layers: bool,
     layer_rects: BTreeMap<(u8, LayerControl), Rect>,
@@ -750,6 +761,8 @@ pub struct MatrixApp {
     gumball_handle: Option<om9_core::gumball::Handle>,
     gumball_last: Option<[f64; 2]>,
     gumball_basis: Option<GumballBasis>,
+    /// Ctrl was down when the primary button went down in the viewport.
+    gumball_press_ctrl: bool,
     /// Most recent Top 11 grip drag: the handle, its drag plane and the live point.
     grip_drag: Option<GripDrag>,
     selected_grips: Vec<(om9_core::top11::GripHandle, u64)>,
@@ -837,6 +850,18 @@ struct GumballBasis {
     selection: u64,
     alt_held: bool,
     subselection: u64,
+    gesture: GumballGesture,
+}
+/// What a gumball drag does (Rhino 5 / T-Splines).
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum GumballGesture {
+    /// Moves, turns or scales the picked geometry.
+    Edit,
+    /// Ctrl+press on the gumball, Ctrl let go, then drag: the gumball centre moves
+    /// from `origin`, the geometry stays where it is.
+    Relocate { origin: [f64; 3] },
+    /// Ctrl held while a move handle drags picked cage faces: the faces are extruded.
+    Extrude,
 }
 #[derive(Clone)]
 struct GripDrag {
@@ -1204,6 +1229,7 @@ impl MatrixApp {
             gumball_handle: None,
             gumball_last: None,
             gumball_basis: None,
+            gumball_press_ctrl: false,
             grip_drag: None,
             selected_grips: Vec::new(),
             builder_handle_drag: None,
@@ -1235,6 +1261,11 @@ impl MatrixApp {
             cmd_horizontal_offset: 0.,
             cmd_ime_composing: false,
             view_rects: BTreeMap::new(),
+            clay_hotkeys: false,
+            clay_toolbar: Default::default(),
+            clay_grab: None,
+            autocheck: None,
+            autocheck_job: None,
             gem_map_page: None,
             advanced_layers: false,
             layer_rects: BTreeMap::new(),
@@ -3206,10 +3237,6 @@ impl MatrixApp {
         &self,
         view: ViewId,
     ) -> Vec<(om9_core::gumball::Handle, egui::Pos2)> {
-        let cage_mode = self.controller.cage_manipulator_mode();
-        if cage_mode.is_some_and(|m| m != om9_scene::gumball_view::Mode::Scale) {
-            return Vec::new();
-        }
         let Some(frame) = self.controller.gumball_pivot() else {
             return Vec::new();
         };
@@ -3231,11 +3258,7 @@ impl MatrixApp {
         };
         let size = (world_per_pixel(&camera, viewport) * 90.0).max(1e-6);
         use om9_scene::gumball_view::{GumballView, Mode};
-        let gumball = if cage_mode.is_some() {
-            GumballView::tspline(frame, Mode::Scale, size)
-        } else {
-            GumballView::with_size(frame, Mode::Scale, size)
-        };
+        let gumball = GumballView::with_size(frame, Mode::Scale, size);
         gumball
             .visible_segments(&camera, viewport)
             .into_iter()
@@ -4821,7 +4844,7 @@ impl MatrixApp {
             ] {
                 // Declared accelerators own their keys. Editors retain normal text.
                 use crate::command_options::CommandOptionInterface;
-                if !(point_input || idle && key == Key::E)
+                if !(point_input || idle && key == Key::E && !self.clay_hub_owns_keys())
                     || ui.ctx().egui_wants_keyboard_input()
                     || self.controller.command_options().iter().any(|option| {
                         option.shortcut.is_some_and(|shortcut| {
@@ -5259,6 +5282,19 @@ impl MatrixApp {
         {
             self.open_context_actions(&ctx);
         }
+        // T-Splines habit: Tab flips selected TSClay cages between the box cage and smooth.
+        if !self.viewport_menu_owns_frame
+            && !self.controller.is_running()
+            && !ctx.egui_wants_keyboard_input()
+            && !egui::Popup::is_any_open(&ctx)
+            && self.controller.tspline_cages_selected()
+            && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Tab))
+        {
+            let result = self.controller.submit("TSClaySmoothToggle");
+            self.feedback(result);
+        }
+        self.clay_toolbar_ui(&ctx);
+        self.autocheck_ui(&ctx);
         self.file_f6_rects.clear();
         self.sync_tools(&ctx);
         if !self.tool_host.reveal.is_empty() { ctx.request_discard("measure newly opened panels"); }
@@ -5917,6 +5953,11 @@ impl MatrixApp {
         point
     }
 
+    /// Turns the Clayoo hot keys on or off (the HUD's Hot Keys box).
+    pub fn set_clay_hotkeys(&mut self, on: bool) {
+        self.clay_hotkeys = on;
+    }
+
     fn viewport_ui(&mut self, ui: &mut egui::Ui, id: ViewId, rect: Rect, response: egui::Response) {
         #[cfg(feature = "occt-brep")]
         if response.clicked() && self.edge_snap_click.as_ref().is_some_and(|pending| pending.click.view == id) {
@@ -5981,7 +6022,7 @@ impl MatrixApp {
             let port=self.gpu_viewports.get(&id);
             let current=self.gpu_state.is_none() || self.controller.scene().is_some_and(|scene|
                 port.is_some_and(|p|p.displays_content(scene,self.controller.selection_state().revision,
-                    self.controller.preview_revision(),view.cplane.revision,self.controller.solid_boolean_two_hidden_sources(),view.mode)));
+                    self.controller.preview_revision(),view.cplane.revision,self.controller.display_hidden_sources(),view.mode)));
             let displayed=port.and_then(|p|p.displayed_camera()).unwrap_or(&view.camera).clone();
             self.sculpt_pointer(ui,&displayed,viewport,rect,current);
         }
@@ -6048,7 +6089,7 @@ impl MatrixApp {
                 self.controller.selected(),
                 self.controller.selection_state().revision,
                 self.controller.preview_revision(),
-                self.controller.solid_boolean_two_hidden_sources(),
+                self.controller.display_hidden_sources(),
                 close,
             );
             if port.final_complete() {
@@ -6089,7 +6130,7 @@ impl MatrixApp {
                 self.gpu_viewports.get(&id).is_some_and(|port| {
                     port.displays_content(scene, self.controller.selection_state().revision,
                         self.controller.preview_revision(), view.cplane.revision,
-                        self.controller.solid_boolean_two_hidden_sources(), view.mode)
+                        self.controller.display_hidden_sources(), view.mode)
                 })
             });
         #[cfg(feature = "occt-brep")]
@@ -6115,7 +6156,7 @@ impl MatrixApp {
             let content_matches = self.controller.scene().is_some_and(|scene| port.is_some_and(|p| {
                 p.displays_content(scene, self.controller.selection_state().revision,
                     self.controller.preview_revision(), view.cplane.revision,
-                    self.controller.solid_boolean_two_hidden_sources(), view.mode)
+                    self.controller.display_hidden_sources(), view.mode)
             }));
             let press_matches = captured.is_some_and(|(press_id, press_key, press_camera, _)| {
                 *press_id == id && port.is_some_and(|p| p.displayed_key().is_some_and(|key| key.same_input_basis(*press_key))
@@ -6206,6 +6247,7 @@ impl MatrixApp {
             self.selection_frame(ui, id, &view, viewport, rect);
             self.object_info_label(ui, &view, viewport, rect);
             self.subselection_overlay(ui, &view, viewport, rect);
+            self.clay_points_on_surface_overlay(ui, &view, viewport, rect);
             self.top11_grip_overlay(ui, &view, viewport, rect);
             if cage_paint.is_none()
                 && !self.builder_owns_viewport_handles()
@@ -6222,7 +6264,12 @@ impl MatrixApp {
         if self.builder_ui.rail_toolbar.is_none() || !self.controller.ring_rail_is_open() {
             self.builder_handles_ui(ui, &response, &view, viewport, rect);
         }
-        if published_scene_current && cage_paint.is_none() {
+        // TSClay primitive handles (red arrows, yellow disc) own the drag they start.
+        let clay_handle_drag = self.clay_handles_ui(ui, &response, &view, viewport, rect);
+        if id == self.controller.workspace.active && self.controller.addon_session().is_some() {
+            self.builder_view_values_ui(ui, rect);
+        }
+        if published_scene_current && cage_paint.is_none() && !clay_handle_drag {
             self.selection_band(ui, &response, &view, viewport, rect);
         } else if self.band_view == Some(id) {
             self.band_start = None;
@@ -6967,7 +7014,7 @@ impl MatrixApp {
                 );
             }
         }
-        self.paint_builder_preview(&painter, &view.camera, viewport);
+        self.paint_builder_preview(&painter, &view.camera, viewport, view.mode != om9_scene::workspace::DisplayMode::Wireframe);
         let wire_click=self.from_lines_view(ui,&painter,&view.camera,viewport,id,&response);
         let title_width = ui.fonts_mut(|fonts| {
             fonts
@@ -7104,8 +7151,14 @@ impl MatrixApp {
                     && let Some(frame)=self.controller.gumball_pivot() {
                     use om9_core::gumball::Handle;
                     let size=(world_per_pixel(&view.camera,viewport)*90.).max(1e-6);
-                    let widget=om9_scene::gumball_view::GumballView::tspline(frame,mode,size);
-                    if let Ok(Some((_,handle)))=widget.nearest_in_view(&view.camera,viewport,[f64::from(pos.x),f64::from(pos.y)],8.) {
+                    use om9_scene::gumball_view::GumballView;
+                    let point=[f64::from(pos.x),f64::from(pos.y)];
+                    // Only the gumball the Hub shows can be grabbed.
+                    let modes=[mode];
+                    let nearest=modes.into_iter().filter_map(|m|GumballView::with_size(frame,m,size)
+                        .nearest_in_view(&view.camera,viewport,point,8.).ok().flatten())
+                        .min_by(|a,b|a.0.total_cmp(&b.0));
+                    if let Some((_,handle))=nearest {
                         if response.double_clicked() && let Handle::MoveAxis(axis)|Handle::Rotate(axis)|Handle::Scale(axis)=handle {
                             let result=self.controller.start_cage_handle_entry(axis);
                             if result.is_ok() {self.append_running_prompt(); self.focus_cmd=true;}
@@ -7977,6 +8030,13 @@ impl MatrixApp {
                         }
                         clear_grips = !shift && !ctrl;
                     }
+                    {
+                        // Points on Surface: the cage point whose surface spot is under the pointer.
+                        let (shift, ctrl) = ctrl_or_command(ui);
+                        if self.clay_points_on_surface_click(pos, &view, viewport, shift, ctrl) {
+                            return;
+                        }
+                    }
                     let mut pick_failure = None;
                     let candidates = self.controller.scene().and_then(|scene| {
                         scene
@@ -8026,6 +8086,18 @@ impl MatrixApp {
                             })
                     });
                     if let Some(error)=pick_failure {self.feedback(Err(error));return;}
+                    // Editing cage parts (TSClay Hub): the selected cage under the pointer wins, as
+                    // in Clayoo; no "which object?" list over overlapping objects.
+                    let mut candidates = candidates;
+                    if self.controller.cage_pick_kind().is_some() && self.controller.addon_session().is_none()
+                        && let Some(list) = candidates.as_mut()
+                        && let Some(at) = list.iter().position(|id| self.controller.selected().contains(id)
+                            && self.controller.document().entities.get(id).is_some_and(om9_core::model::is_tspline_box_cage))
+                    {
+                        let keep = list[at];
+                        list.clear();
+                        list.push(keep);
+                    }
                     if clear_grips {
                         self.selected_grips.clear();
                         self.controller.select_grips(&[], crate::session::GripPick::Replace);
@@ -8436,6 +8508,14 @@ impl MatrixApp {
             self.band_start = None;
             return;
         }
+        // TSClay Hub in a point / edge / face mode: the drag picks cage parts (box, lasso
+        // or brush, as chosen in the Hub).
+        if self.clay_region_kind().is_some() {
+            self.band_start = None;
+            self.band_view = None;
+            self.clay_region_band(ui, response, view, viewport, rect);
+            return;
+        }
         if response.drag_started_by(egui::PointerButton::Primary) {
             // egui reports the drag only after the movement threshold; the band must start where the
             // button went down or the first few pixels are lost.
@@ -8518,6 +8598,13 @@ impl MatrixApp {
         let painter = ui.painter().with_clip_rect(rect);
         let green = Color32::from_rgb(90, 220, 130);
         if !self.controller.cage_preview_edges().is_empty() {
+            // Live drag: the cage's smooth surface follows the points (the object is hidden).
+            if view.mode != om9_scene::workspace::DisplayMode::Wireframe {
+                // In the cage's own colour, a touch brighter so it reads as lit.
+                let base = scene.objects.iter().find(|o| self.controller.cage_preview_hidden().contains(&o.root))
+                    .map(|o| [o.color[0], o.color[1], o.color[2]].map(|c| c.saturating_add(25))).unwrap_or([110, 190, 235]);
+                builder_panel::paint_shaded(&painter, &view.camera, viewport, self.controller.cage_preview_tris().iter(), base);
+            }
             for &[a,b] in self.controller.cage_preview_edges() {
                 if let (Ok(Some(a)),Ok(Some(b)))=(view.camera.project(a,viewport),view.camera.project(b,viewport)) {
                     painter.line_segment([egui::pos2(a.screen[0] as f32,a.screen[1] as f32),egui::pos2(b.screen[0] as f32,b.screen[1] as f32)],Stroke::new(1.5,green));
@@ -8831,7 +8918,7 @@ impl MatrixApp {
             || self.controller.settings_pending().is_some_and(|p|matches!(p.draft,
                 crate::session::settings_commands::SettingsDraft::Beads{..}|crate::session::settings_commands::SettingsDraft::Metal{..}|
                 crate::session::settings_commands::SettingsDraft::Border{..}|crate::session::settings_commands::SettingsDraft::SurfaceBead{..}))
-            || self.controller.addon_session().is_some_and(|s| s.code == "ClayooCreationClayooBezel"
+            || self.controller.addon_session().is_some_and(|s| matches!(s.code.as_str(), "TSClayBezel" | "ClayooCreationClayooBezel")
                 || s.reply.state.get("builder_handles").and_then(|v| v.as_array()).is_some_and(|a| !a.is_empty()))
             || self.controller.ring_cutter_session().is_some_and(|session| {
                 !session.needs_pick()
@@ -8854,9 +8941,30 @@ impl MatrixApp {
         if self.grip_drag.is_some() {
             return;
         }
+        // The Hub's gumball switch: off hides it (and its drags) while the Hub panel is open.
+        if self.clay_toolbar.open && self.clay_toolbar.gumball_off {
+            if self.gumball_session.is_some() {
+                self.cancel_gumball();
+            }
+            return;
+        }
+        // Rhino and Matrix hide the gumball while Move / Rotate / Scale / Mirror … run as
+        // commands: that command draws its own feedback, no arrows or scale boxes on top.
+        if self.gumball_session.is_none() && self.controller.top11_pending().is_some() {
+            return;
+        }
         let modifiers = ui.input(|i| i.modifiers);
+        if ui.input(|i| i.pointer.primary_pressed()) {
+            self.gumball_press_ctrl = modifiers.ctrl || modifiers.command;
+        }
         // The stored mode breaks ties between overlapping handles. Alt toggles copy during a gesture.
-        let cage_mode = self.controller.cage_manipulator_mode();
+        // TSClay cages (or their parts) always show the Hub's one gumball (W / E / R), also when
+        // the stored pick kind and the picked parts differ or the Hub mode was set before.
+        let hub_mode = (self.clay_toolbar.open && self.clay_toolbar.hub_on)
+            .then(|| self.clay_toolbar.want.map_or(Mode::Move, |want| want.0));
+        // While the Hub is on, curves, surfaces and their control points use the same
+        // one-at-a-time gumball (W / E / R) as the cages.
+        let cage_mode = self.controller.cage_gumball_display_mode().or(hub_mode);
         let primary = cage_mode.unwrap_or(self.gumball_mode);
         let Some(frame) = self.controller.gumball_pivot() else {
             if self.gumball_session.is_some() {
@@ -8866,11 +8974,11 @@ impl MatrixApp {
         };
         // Roughly ninety pixels of handle, independent of zoom and of the projection.
         let size = (world_per_pixel(&view.camera, viewport) * 90.0).max(1e-6);
-        let views = if let Some(mode) = cage_mode {
-            vec![GumballView::tspline(frame, mode, size)]
+        // Objects keep the combined Matrix 9 gumball. Cage editing (TSClay Hub) shows one
+        // gumball at a time, as Clayoo / T-Splines: W arrows, E rings, R scale boxes.
+        let views: Vec<GumballView> = if let Some(mode) = cage_mode {
+            vec![GumballView::with_size(frame, mode, size)]
         } else {
-            // The ordinary Matrix gumball combines all handles. Its preferred
-            // mode wins ties when two handles project to the same position.
             let mut modes = [Mode::Move, Mode::Rotate, Mode::Scale];
             match primary {
                 Mode::Rotate => modes.swap(0, 1),
@@ -8948,10 +9056,7 @@ impl MatrixApp {
                         // Dotted leader crossing the pivot to a hollow box on the far side, as drawn in the
                         // Matrix 8 manual.
                         let box_rect = Rect::from_center_size(tip, egui::vec2(8., 8.));
-                        if cage_mode.is_some() {
-                            painter.line_segment([start, tip], Stroke::new(1., tint));
-                            painter.rect_filled(box_rect, 0., tint);
-                        } else {
+                        {
                             for [a, b] in dashed_line(start, tip, 4., 4.) {
                                 painter.line_segment([a, b], Stroke::new(1., tint));
                             }
@@ -8962,10 +9067,6 @@ impl MatrixApp {
                         // The "4" icon of the manual: a small grid standing for the two-axis plane, drawn in
                         // the colours of the two axes it moves along ("the two axises are indicated by their
                         // color").
-                        if cage_mode.is_some() {
-                            painter.circle_filled(points[0], 4.5, Color32::GRAY);
-                            continue;
-                        }
                         let (first, second) = plane_colours(plane);
                         let icon = Rect::from_center_size(points[0], egui::vec2(9.0, 9.0));
                         painter.rect_stroke(
@@ -8994,8 +9095,7 @@ impl MatrixApp {
             }
         }
         // The centre of the gumball, as in the manual.
-        if cage_mode != Some(Mode::Rotate)
-            && let Ok(Some(centre)) = active_centre(&views, &view.camera, viewport) {
+        if let Ok(Some(centre)) = active_centre(&views, &view.camera, viewport) {
             // "5 = Free Move Origin": a hollow square on the pivot with a dot inside.
             let origin = Rect::from_center_size(centre, egui::vec2(7.0, 7.0));
             let fill = if cage_mode.is_some() { Color32::from_rgb(32, 174, 176) } else { Color32::from_rgb(30, 30, 30) };
@@ -9036,6 +9136,16 @@ impl MatrixApp {
                 self.grip_at(view, viewport, [f64::from(press.x), f64::from(press.y)]).is_some()) {
             return;
         }
+        if self.gumball_session.is_none() && response.double_clicked()
+            && views.iter().filter_map(|group| group.nearest_in_view(&view.camera, viewport, pointer, 8.0).ok().flatten())
+                .min_by(|left, right| left.0.total_cmp(&right.0))
+                .is_some_and(|(_, handle)| matches!(handle, Handle::MoveFree))
+        {
+            // Double-click on the gumball centre: back to the default centre (Rhino 5).
+            self.controller.relocate_gumball(None);
+            ui.ctx().request_repaint();
+            return;
+        }
         if response.drag_started_by(egui::PointerButton::Primary) || short_drag.is_some() {
             let start = short_drag.map(|(start, _)| start).unwrap_or_else(|| ui
                 .input(|input| input.pointer.press_origin())
@@ -9072,8 +9182,24 @@ impl MatrixApp {
                     "camera_revision":view.camera.revision}));
             }
             if let Some(handle) = hit {
+                let ctrl_now = modifiers.ctrl || modifiers.command;
+                let moving = matches!(handle, Handle::MoveAxis(_) | Handle::MovePlane(_) | Handle::MoveFree);
+                let cage_faces = self.controller.cage_component_mode()
+                    == Some(om9_scene::scene::PickKind::Face)
+                    && !self.controller.subselection().is_empty();
+                // Alt (T-Splines) or Ctrl + drag on a move handle extrudes the picked faces.
+                let gesture = if ((self.gumball_press_ctrl && ctrl_now) || modifiers.alt) && moving && cage_faces {
+                    GumballGesture::Extrude
+                } else if self.gumball_press_ctrl && moving {
+                    GumballGesture::Relocate { origin: frame.origin }
+                } else {
+                    GumballGesture::Edit
+                };
+                if let GumballGesture::Relocate { .. } = gesture {
+                    self.status.info("Gumball: relocating the centre (the geometry stays)");
+                }
                 let targets = self.controller.gumball_targets();
-                match om9_core::gumball::Session::begin(frame, targets, modifiers.alt) {
+                match om9_core::gumball::Session::begin(frame, targets, modifiers.alt && gesture == GumballGesture::Edit) {
                     Ok(session) => {
                         self.gumball_session = Some(session);
                         self.gumball_handle = Some(handle);
@@ -9087,6 +9213,7 @@ impl MatrixApp {
                             selection: self.controller.selection_state().revision,
                             alt_held: modifiers.alt,
                             subselection:self.controller.sub_revision(),
+                            gesture,
                         });
                     }
                     Err(error) => self.feedback(Err(error)),
@@ -9143,6 +9270,19 @@ impl MatrixApp {
             ui.ctx().request_repaint();
         }
         if response.drag_stopped_by(egui::PointerButton::Primary) || short_drag.is_some() {
+            let gesture = self.gumball_basis.as_ref().map_or(GumballGesture::Edit, |basis| basis.gesture);
+            if gesture != GumballGesture::Edit
+                && let Some(session) = self.gumball_session.take()
+            {
+                let result = self.finish_gumball_gesture(gesture, &session);
+                self.gumball_handle = None;
+                self.gumball_last = None;
+                self.gumball_basis = None;
+                self.controller.clear_gumball_preview();
+                self.feedback(result);
+                ui.ctx().request_repaint();
+                return;
+            }
             if let Some(session) = self.gumball_session.take() {
                 let name = match self.gumball_handle {
                     Some(Handle::Rotate(_)) => "Rotate",
@@ -9830,7 +9970,37 @@ impl MatrixApp {
         }
         let delta = session.accumulated();
         self.gumball_last = Some(pointer);
+        if let GumballGesture::Relocate { origin } = basis.gesture {
+            // Only the gumball moves: it is drawn at the new centre while dragging.
+            self.controller.relocate_gumball(Some(delta.point(origin)?));
+            return Ok(());
+        }
         self.controller.preview_gumball(delta)
+    }
+
+    /// Ends a Relocate or Extrude drag (see [`GumballGesture`]).
+    fn finish_gumball_gesture(
+        &mut self,
+        gesture: GumballGesture,
+        session: &om9_core::gumball::Session,
+    ) -> Result<()> {
+        let delta = session.accumulated();
+        match gesture {
+            GumballGesture::Edit => Ok(()),
+            GumballGesture::Relocate { origin } => {
+                self.controller.relocate_gumball(Some(delta.point(origin)?));
+                Ok(())
+            }
+            GumballGesture::Extrude => {
+                if session.drag_count() == 0 {
+                    return Ok(());
+                }
+                // The new faces follow the drag: along the arrow that was dragged.
+                let moved = delta.point([0.0; 3])?;
+                self.controller.clear_gumball_preview();
+                self.controller.extrude_cage_faces_along(moved)
+            }
+        }
     }
 
     /// The sector in the reference clip shows the current angle, without leaving copies behind.
@@ -10571,6 +10741,7 @@ impl eframe::App for MatrixApp {
     }
 
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        value_drag::filter_raw(ctx, raw);
         #[cfg(feature = "test-fixtures")]
         if std::env::var_os("OM9_SCULPT_BENCH").is_some() {
             sculpt_replay::bench::frame(self,ctx,raw);
@@ -11036,10 +11207,16 @@ fn launch_with(mut app: MatrixApp, config: &crate::startup::AppConfig) -> Result
                 .as_ref()
                 .ok_or_else(|| std::io::Error::other("A hardware GPU adapter is required"))?;
             let info = state.adapter.get_info();
-            app.adapter = crate::startup::gpu_adapter_identity(Some((
-                &format!("{info:?}"),
-                info.device_type,
-            )))?;
+            // Only the packaged launch smoke test on GPU-less build machines may
+            // accept a software adapter; users always need a hardware GPU.
+            app.adapter = if std::env::var("OM9_SMOKE_SOFTWARE_GPU").is_ok_and(|v| v.trim() == "1") {
+                format!("{info:?}")
+            } else {
+                crate::startup::gpu_adapter_identity(Some((
+                    &format!("{info:?}"),
+                    info.device_type,
+                )))?
+            };
             app.gpu_state = Some(state.clone());
             if let Some(log) = app.interaction_log.as_mut() {
                 log.record(serde_json::json!({"event":"presentation_policy","remote_session":remote_session,"present_mode":format!("{:?}",surface.present_mode)}));
@@ -11438,7 +11615,7 @@ mod tests {
         let view = app.controller.workspace.views.values().next().unwrap();
         let viewport = om9_scene::camera::Viewport { origin: [0., 0.], size: [1200., 800.] };
         let output = ctx.run_ui(egui::RawInput { screen_rect: Some(rect), ..Default::default() }, |ui| {
-            app.paint_builder_preview(ui.painter(), &view.camera, viewport);
+            app.paint_builder_preview(ui.painter(), &view.camera, viewport, view.mode != om9_scene::workspace::DisplayMode::Wireframe);
         });
         assert!(!output.shapes.is_empty(), "the ring preview must paint its boundary");
         app.controller.builder_apply().unwrap();
@@ -13251,6 +13428,41 @@ mod tests {
             "an exact command still submits rather than completing itself: {:?}",
             app.transcript.history()
         );
+    }
+
+    /// A value typed at a prompt (`10`) is never completed to a command name (`F10`).
+    #[test]
+    fn typed_numbers_are_values_not_command_suggestions() {
+        let context = egui::Context::default();
+        let mut app = MatrixApp::new(Document::new("numbers")).unwrap();
+        let frame = |app: &mut MatrixApp, events: Vec<egui::Event>| {
+            let mut output = context.run_ui(
+                egui::RawInput {
+                    screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::Vec2::new(1280., 720.))),
+                    events,
+                    focused: true,
+                    ..Default::default()
+                },
+                |ui| app.show(ui),
+            );
+            output.textures_delta.clear();
+        };
+        for typed in ["10", "-2.5", "3,4,0", "<45", "r10"] {
+            app.focus_cmd = true;
+            app.transcript.set_draft(typed);
+            frame(&mut app, Vec::new());
+            frame(&mut app, Vec::new());
+            if typed.starts_with(|c: char| !c.is_ascii_alphabetic()) {
+                assert!(app.cmd_suggestions.is_empty(), "{typed}: {:?}", app.cmd_suggestions);
+            }
+        }
+        // While a command waits for input, Enter submits what was typed, never a suggestion.
+        app.controller.submit("Line").unwrap();
+        app.focus_cmd = true;
+        app.transcript.set_draft("10");
+        frame(&mut app, Vec::new());
+        frame(&mut app, vec![egui::Event::Key { key: egui::Key::Enter, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::NONE }]);
+        assert!(!app.transcript.history().contains("F10"), "{}", app.transcript.history());
     }
 
     #[test]

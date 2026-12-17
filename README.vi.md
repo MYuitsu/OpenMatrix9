@@ -57,7 +57,7 @@ OpenMatrix9 chạy độc lập. Rust quản lý tài liệu, lịch sử hoàn 
 | [Chuẩn bị sản xuất](addons/tools/src/tests.rs) | [Metal Weights](crates/om9-app/tests/metal_weights.rs) ước tính khối lượng theo vật liệu. Mesh Repair hợp nhất các phần giao nhau và 3D Printer tạo trụ đỡ. |
 | [Trao đổi dữ liệu](docs/validation/2026-11-13-large-trim-support.md) | Mẫu mặt NURBS đã cắt vẫn giữ được lỗ khi lưu và mở lại `.om9`, xuất STL và xuất rồi nhập lại 3DM. |
 
-**Kiểm thử trên máy phát triển** · Đạt 32/32 ca [kiểm thử Tools](docs/validation/2026-12-14-tools-manual.md) và 10/10 ca cho [bảng Builder](crates/om9-app/tests/builder_panel.rs). Kết quả Tools bao gồm các thay đổi chưa đưa lên GitHub. [16 lệnh Builder](docs/validation/2026-12-05-builder-menu-audit.md) vẫn cần kiểm tra thủ công trên giao diện.
+**Kiểm thử trên máy phát triển** · Đạt 32/32 ca [kiểm thử Tools](docs/validation/2026-12-14-tools-manual.md) và 10/10 ca cho [bảng Builder](crates/om9-app/tests/builder_panel.rs). [Kiểm thử tích hợp Builder và TSClay](docs/validation/2026-12-17-pr11-integration.md) bao gồm 18 lệnh Builder, trong đó có cả hai lệnh MillWork, MillArea, Bail Creator và Gallery. Năm lệnh TSClay cần chọn thêm đầu vào. Chưa xác nhận bố cục trên màn hình và vận hành máy Revo.
 
 <a id="development-checkpoints"></a>
 

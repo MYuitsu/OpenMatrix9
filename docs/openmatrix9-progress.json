@@ -1,4 +1,18 @@
 {
+  "builder_tsclay_2026_12_17": {
+    "stage": "integration-and-validation",
+    "status": "partial",
+    "feature_ids": [
+      "OM9-L3-03-11-001",
+      "OM9-L3-04-03-001",
+      "OM9-L3-04-03-003"
+    ],
+    "scope": "PR 11 integrated with local Builder and tool sessions. Windows checks cover the 16 built-in Builder entries, two additional add-on entries, TSClay aliases and BRep reopen.",
+    "evidence": "docs/validation/2026-12-17-pr11-integration.md",
+    "limits": "Five TSClay commands need specific geometry or additional picks. Physical desktop gestures and machine operation remain unverified.",
+    "next_document": "docs/validation/2026-12-17-pr11-integration.md",
+    "next_action": "Exercise the five outstanding selections in a clean desktop profile and verify shape, Undo and reopen."
+  },
   "mirror_pipe_2026_12_16": {
     "stage": "feature-port-and-validation",
     "status": "scoped_windows_verified",

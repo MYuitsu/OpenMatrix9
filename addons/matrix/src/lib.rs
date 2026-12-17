@@ -143,6 +143,8 @@ pub static SESSION: std::sync::LazyLock<Vec<&'static str>> = std::sync::LazyLock
     CATEGORIES
         .iter()
         .flat_map(|c| c.commands.iter().copied())
+        // In the bundle the two original ring names are TSClay aliases.
+        .filter(|code| !matches!(*code, om9_builders::SUBD_RING | om9_builders::SUBD_SIGNET))
         .collect()
 });
 

@@ -248,3 +248,43 @@ fn world_matches(
     let _ = (coordinator, document, hit);
     true
 }
+
+/// A closed mesh: the ray crosses a front and a back face, and both project onto the
+/// cursor. The face nearest the camera must always win, from any slightly turned view.
+#[test]
+fn a_face_pick_on_a_closed_mesh_returns_the_front_face() {
+    let (coordinator, document, _root) = fixture();
+    let scene = scene(&coordinator, document);
+    let mut seed = 0x9e37_79b9_7f4a_7c15_u64;
+    let mut next = || {
+        seed ^= seed << 13;
+        seed ^= seed >> 7;
+        seed ^= seed << 17;
+        (seed % 2001) as f64 / 1000.0 - 1.0
+    };
+    for top in [true, false] {
+        let (eye_z, front) = if top { (10.0, [2, 3]) } else { (-10.0, [0, 1]) };
+        for _ in 0..200 {
+            let eye = [next() * 1.5, next() * 1.5, eye_z];
+            let target = [next() * 0.2, next() * 0.2, 0.0];
+            for camera in [
+                Camera::orthographic(eye, target, [0., 1., 0.], 4.).expect("camera"),
+                Camera::perspective(eye, target, [0., 1., 0.], 0.7).expect("camera"),
+            ] {
+                let screen = camera
+                    .project([target[0], target[1], if top { 1.0 } else { -1.0 }], viewport())
+                    .expect("projection")
+                    .expect("in front")
+                    .screen;
+                let hit = scene
+                    .pick_kind(screen, &camera, viewport(), 6.0, PickIntent::Select, PickKind::Face)
+                    .expect("pick")
+                    .expect("a face is under the pointer");
+                let Subelement::MeshFace(face) = hit.subset else {
+                    panic!("expected a face, got {:?}", hit.subset);
+                };
+                assert!(front.contains(&face), "eye {eye:?}: picked face {face}, a back face");
+            }
+        }
+    }
+}

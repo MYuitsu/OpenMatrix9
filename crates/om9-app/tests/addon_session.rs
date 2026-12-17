@@ -243,7 +243,7 @@ fn check_settings_menu(open: fn(&Path) -> Arc<Mutex<Host>>) {
     controller.attach_addons(open(&tmp), &names);
     {
         let host = controller.addon_host().unwrap().lock().unwrap();
-        assert!(host.command_info("ClayooCreationClayooBezel").is_some(), "installed commands: {:?}",
+        assert!(host.command_info("TSClayBezel").is_some(), "installed commands: {:?}",
             host.list().iter().map(|row| (&row.id, &row.status, row.commands.len(), row.commands.first())).collect::<Vec<_>>());
     }
     let bezel = controller.icon_target("BuilderBezel", None).unwrap();
@@ -257,7 +257,9 @@ fn check_settings_menu(open: fn(&Path) -> Arc<Mutex<Host>>) {
         let target = controller.icon_target(icon, None).unwrap();
         assert!(target.enabled, "{icon}: {:?}", controller.addon_host().unwrap().lock().unwrap().log);
         if target.addon {
-            assert_eq!(controller.addon_code(name).as_deref(), Some(icon), "{name}");
+            // The Clayoo Bezel icon runs the add-on's TSClay Bezel.
+            let code = if icon == "ClayooCreationClayooBezel" { "TSClayBezel" } else { icon };
+            assert_eq!(controller.addon_code(name).as_deref(), Some(code), "{name}");
         } else {
             assert_eq!(Controller::resolve_alias(name), Some(icon), "{name}");
         }
@@ -304,7 +306,7 @@ fn check_settings_menu(open: fn(&Path) -> Arc<Mutex<Host>>) {
         let style = controller.document().entities[&gem_id]
             .extension(om9_core::model::SETTING_STYLES_SLOT).unwrap();
         let styles: serde_json::Value = serde_json::from_str(&style.payload).unwrap();
-        assert!(styles["ClayooCreationClayooBezel"].is_object());
+        assert!(styles["TSClayBezel"].is_object());
         controller.undo().unwrap();
         assert_eq!(controller.document().entities, before);
     }
@@ -2516,24 +2518,70 @@ fn every_addon_command_has_an_icon_that_calls_it() {
     let mut c = Controller::new(Document::new("icons"), Limits::default()).unwrap();
     c.attach_addons(host(&tmp), &names);
     let text = fs::read_to_string(repo().join("addons/matrix/addon/om9_addon.toml")).unwrap();
-    let codes: Vec<&str> = text
-        .split("[[commands]]")
-        .skip(1)
-        .filter_map(|block| block.lines().find_map(|l| l.trim().strip_prefix("id = ")))
-        .map(|v| v.trim_matches('"'))
-        .collect();
-    assert_eq!(codes.len(), om9_matrix::ALL.len());
+    let blocks: Vec<&str> = text.split("[[commands]]").skip(1).collect();
+    let id_of = |block: &str| -> String {
+        block.lines().find_map(|l| l.trim().strip_prefix("id = ")).unwrap().trim_matches('"').to_owned()
+    };
+    assert_eq!(blocks.len(), om9_matrix::ALL.len());
+    // A new command OM9 has no icon for: reached through an old menu code kept as an alias
+    // (renamed commands), or shown on its menu page with the icon its add-on ships.
+    let mut addon_iconed = 0;
+    for block in &blocks {
+        let code = id_of(block);
+        if om9_app::icons::icon_for_command(&code).is_some() {
+            continue;
+        }
+        assert!(block.lines().any(|l| l.trim() == "new = true"), "{code}: no OM9 icon and not a new command");
+        let by_alias = block
+            .lines()
+            .find_map(|l| l.trim().strip_prefix("aliases = "))
+            .into_iter()
+            .flat_map(|a| a.trim_matches(['[', ']']).split(',').map(|x| x.trim().trim_matches('"').to_owned()).collect::<Vec<_>>())
+            .filter_map(|a| om9_app::icons::icon_for_command(&a))
+            .any(|icon| c.icon_target(icon, None).is_some_and(|t| t.addon && t.command == code));
+        if by_alias {
+            continue;
+        }
+        let group = block.lines().find_map(|l| l.trim().strip_prefix("group = ")).unwrap().trim_matches('"').to_owned();
+        let page = if group == "Clayoo" { "SubD".to_owned() } else { group };
+        let entry = c
+            .addon_menu_commands(&page)
+            .find(|e| e.code == code)
+            .unwrap_or_else(|| panic!("{code}: not on the {page} menu"));
+        assert!(om9_app::icons::addon_svg_renders(&entry.svg), "{code}: icon does not render");
+        assert!(c.is_available(&code), "{code}");
+        addon_iconed += 1;
+    }
+    // Every Builder command now is a Matrix 9 command with its own OM9 icon.
+    eprintln!("{addon_iconed} commands shown with their add-on icon");
+    // A renamed command (new = true) is reached through its old menu code, kept as an alias;
+    // a new command without one is typed only (OM9's menus are fixed) and has no icon.
+    let catalog = om9_app::addons::catalog().unwrap();
+    let icon_of = |block: &str| -> Option<(&'static str, String)> {
+        let code = block.lines().find_map(|l| l.trim().strip_prefix("id = "))?.trim_matches('"').to_owned();
+        if let Some(icon) = om9_app::icons::icon_for_command(&code) {
+            return Some((icon, code));
+        }
+        if !block.lines().any(|l| l.trim() == "new = true") {
+            panic!("no OM9 icon for {code}");
+        }
+        let aliases = block.lines().find_map(|l| l.trim().strip_prefix("aliases = "))?;
+        aliases
+            .trim_matches(|c| c == '[' || c == ']')
+            .split(',')
+            .map(|a| a.trim().trim_matches('"'))
+            .filter(|a| catalog.codes.contains(*a))
+            .find_map(|a| om9_app::icons::icon_for_command(a))
+            .map(|icon| (icon, code))
+    };
+    let iconed: Vec<(&'static str, String)> = blocks.iter().filter_map(|b| icon_of(b)).collect();
     // OM9 draws a few commands with the same icon name (Ring Rail on the Top 11 bar and in
     // Tools): that icon runs one of them; both are the same Matrix command.
     let mut by_icon: std::collections::BTreeMap<&str, Vec<&str>> = Default::default();
-    for code in &codes {
-        if let Some(icon) = om9_app::icons::icon_for_command(code) {
-            by_icon.entry(icon).or_default().push(code);
-        }
+    for (icon, code) in &iconed {
+        by_icon.entry(icon).or_default().push(code);
     }
-    for code in codes {
-        let icon = om9_app::icons::icon_for_command(code)
-            .unwrap_or_else(|| panic!("no OM9 icon for {code}"));
+    for (icon, code) in iconed.iter().map(|(i, c)| (*i, c.as_str())) {
         let target = c
             .icon_target(icon, None)
             .unwrap_or_else(|| panic!("{icon}: no command"));
@@ -2995,7 +3043,7 @@ fn f6_factory_clay_box_and_cmd_macro_build_the_same_mesh() {
     let script = "noecho !_ClayBox";
     let action = app.resolve_f6_action(script, "Clay Box");
     assert!(action.cancel_first && action.availability.enabled());
-    assert_eq!(action.id, "ClayooPrimitivesBox");
+    assert_eq!(action.id, "TSClayBox");
     let mut results = Vec::new();
     for from_f6 in [true, false] {
         if from_f6 {
@@ -3005,9 +3053,8 @@ fn f6_factory_clay_box_and_cmd_macro_build_the_same_mesh() {
         } else {
             app.controller.submit(script).unwrap();
         }
-        app.controller.session_point([0., 0., 0.]).unwrap();
-        app.controller.session_point([4., 4., 0.]).unwrap();
-        app.controller.submit("4").unwrap();
+        // Matrix 9 Clay Box: its panel opens with the command, Enter adds it.
+        app.controller.submit("").unwrap();
         let Geometry::Mesh(mesh) = &app
             .controller
             .document()
@@ -3019,7 +3066,7 @@ fn f6_factory_clay_box_and_cmd_macro_build_the_same_mesh() {
         else {
             panic!("SubD box mesh")
         };
-        assert_eq!(mesh.faces.len(), 48);
+        assert_eq!(mesh.faces.len(), 24, "OM9 keeps the cage's quads");
         results.push(mesh.clone());
         app.controller.undo().unwrap();
         assert!(app.controller.document().entities.is_empty());
@@ -3065,36 +3112,38 @@ fn subd_face_selection_survives_the_document() {
         .collect();
     let mut c = Controller::new(Document::new("subd"), Limits::default()).unwrap();
     c.attach_addons(host(&tmp), &names);
-    c.run_addon_command("ClayooPrimitivesBox").unwrap();
-    c.session_point([0.0, 0.0, 0.0]).unwrap();
-    c.session_point([4.0, 4.0, 0.0]).unwrap();
-    c.submit("4").unwrap();
+    c.run_addon_command("TSClayBox").unwrap();
+    for (k, v) in [("cbx_size_x", 4.0), ("cbx_size_y", 4.0), ("cbx_size_z", 4.0)] {
+        c.set_builder_value(k, om9_addons::settings::SettingValue::Float(v)).unwrap();
+    }
+    c.session_point([2.0, 2.0, 0.0]).unwrap();
+    c.submit("").unwrap();
     assert!(c.addon_session().is_none(), "{}", c.prompt_text());
     let cube = *c.document().entities.keys().next().unwrap();
     let tris = |c: &Controller| match &c.document().entities[&cube].geometry {
         Geometry::Mesh(m) => m.faces.len(),
         g => panic!("{g:?}"),
     };
-    assert_eq!(tris(&c), 6 * 4 * 2, "a 2 × 2 cage on every side");
+    assert_eq!(tris(&c), 6 * 4, "a 2 × 2 cage of quads on every side");
     // Paint one top face, extrude it.
     c.select_objects(&[cube]).unwrap();
-    c.run_addon_command("ClayooSelectionPaintSelection").unwrap();
+    c.run_addon_command("TSClayPaintSelection").unwrap();
     c.session_point([1.0, 1.0, 0.0]).unwrap();
     assert!(c.prompt_text().contains("1 faces selected"), "{}", c.prompt_text());
     c.submit("").unwrap();
     c.select_objects(&[cube]).unwrap();
-    c.run_addon_command("ClayooEditExtrude").unwrap();
+    c.run_addon_command("TSClayExtrude").unwrap();
     c.refresh_addon_session();
     assert!(c.prompt_text().contains("Distance"), "the selection is used: {}", c.prompt_text());
     c.submit("2").unwrap();
     assert!(c.addon_session().is_none(), "{}", c.prompt_text());
-    assert_eq!(tris(&c), (24 + 4) * 2, "four side walls");
+    assert_eq!(tris(&c), 24 + 4, "four side walls");
     // Smooth it.
     c.select_objects(&[cube]).unwrap();
-    c.run_addon_command("ClayooEditSubdivisionLevel").unwrap();
+    c.run_addon_command("TSClaySubdivisionLevel").unwrap();
     c.submit("2").unwrap();
     assert!(c.addon_session().is_none(), "{}", c.prompt_text());
-    assert_eq!(tris(&c), 28 * 16 * 2);
+    assert_eq!(tris(&c), 28 * 16, "two steps refine the cage, still quads");
     fs::remove_dir_all(&tmp).unwrap();
 }
 
@@ -4017,7 +4066,7 @@ fn sweep2_through_the_native_library() {
     fs::create_dir_all(stage.join("icons")).unwrap();
     let addon = repo().join("addons/matrix/addon");
     let entry = Path::new(&lib).file_name().unwrap().to_str().unwrap().to_owned();
-    let manifest = fs::read_to_string(addon.join("om9_addon.toml")).unwrap().replace("@PLATFORM@", "linux-x64").replace("@ENTRY@", &entry);
+    let manifest = fs::read_to_string(addon.join("om9_addon.toml")).unwrap().replace("@PLATFORM@", om9_addons::host::current_platform()).replace("@ENTRY@", &entry);
     fs::write(stage.join("om9_addon.toml"), manifest).unwrap();
     fs::copy(&lib, stage.join(&entry)).unwrap();
     for dir in ["icons", "lang"] {
@@ -4065,6 +4114,7 @@ fn sweep2_through_the_native_library() {
     }
     assert!(c.addon_session().is_none(), "{}", c.prompt_text());
     assert_eq!(c.document().entities.len(), before + 1, "the sweep surface");
+    drop(c); // Unload the native library before removing its directory on Windows.
     fs::remove_dir_all(&tmp).unwrap();
 }
 
@@ -4647,4 +4697,1249 @@ fn tools_smart_blend_history_uses_tagged_lines_and_survives_reopen() {
     drop(app);
     drop(c);
     fs::remove_dir_all(tmp).unwrap();
+}
+
+#[test]
+fn tsclay_menu_icons_reach_the_renamed_commands() {
+    let tmp = std::env::temp_dir().join(format!("om9-tsclay-icons-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let feats = features();
+    let names: Vec<_> = feats.iter().map(|(id, command)| FeatureName { id, command: command.as_deref() }).collect();
+    let mut c = Controller::new(Document::with_template_tolerance("tsclay icons"), Limits::default()).unwrap();
+    c.attach_addons(host(&tmp), &names);
+    let catalog = om9_app::addons::catalog().unwrap();
+    let mut ok = 0;
+    let mut missing = Vec::new();
+    for code in catalog.codes.iter().filter(|c| c.starts_with("Clayoo")) {
+        match c.icon_target(code, None) {
+            Some(t) if t.addon && t.command.starts_with("TSClay") => {
+                assert!(t.enabled, "{code}");
+                ok += 1;
+            }
+            other => missing.push(format!("{code}: {:?}", other.map(|t| t.command))),
+        }
+    }
+    println!("resolved {ok}; not add-on: {missing:?}");
+    assert!(ok >= 58, "{ok} {missing:?}");
+    assert_eq!(c.addon_code("TSClayEditPoints").as_deref(), Some("TSClayEditItem"));
+    assert_eq!(c.addon_code("ClayooEditShell").as_deref(), Some("TSClayThicken"));
+    assert_eq!(c.addon_code("ClayooEditItem").as_deref(), Some("TSClayEditItem"));
+    c.dispatch("ClayooPrimitivesBox", InvocationOrigin::Menu).unwrap();
+    let s = c.addon_session().expect("TSClay Box session");
+    assert_eq!(s.code, "TSClayBox");
+}
+
+#[test]
+fn addon_commands_are_offered_by_their_typed_names() {
+    let tmp = std::env::temp_dir().join(format!("om9-typeable-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let feats = features();
+    let names: Vec<_> = feats.iter().map(|(id, command)| FeatureName { id, command: command.as_deref() }).collect();
+    let mut c = Controller::new(Document::new("typeable"), Limits::default()).unwrap();
+    assert!(c.addon_typeable_names().is_empty());
+    c.attach_addons(host(&tmp), &names);
+    let typeable = c.addon_typeable_names();
+    // Aliases and new command codes are offered; OM9's menu codes (icon keys) are not.
+    assert!(typeable.iter().any(|n| n == "Polyline"), "{typeable:?}");
+    assert!(!typeable.iter().any(|n| n == "CurvePolylinePolyline"), "{typeable:?}");
+    let catalog = om9_app::addons::catalog().unwrap();
+    assert!(typeable.iter().all(|n| !catalog.codes.contains(n)));
+    // Every offered name runs its command.
+    for n in typeable {
+        assert!(c.addon_code(n).is_some(), "{n}");
+    }
+    fs::remove_dir_all(&tmp).ok();
+}
+
+/// TSClay Hub through OM9's controller: typing it opens its BUILDERS panel, the Tool picked in
+/// the panel runs at once, and a cage comes out.
+#[test]
+fn tsclay_hub_is_its_own_command() {
+    let tmp = std::env::temp_dir().join(format!("om9-tsclay-hub-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let feats = features();
+    let names: Vec<_> = feats.iter().map(|(id, command)| FeatureName { id, command: command.as_deref() }).collect();
+    let mut c = Controller::new(Document::with_template_tolerance("tsclay hub"), Limits::default()).unwrap();
+    c.attach_addons(host(&tmp), &names);
+    // TSClayHub is its own command (Clayoo's Clay Edit): it asks the window for the Hub
+    // panel at once, with nothing selected, and builds nothing.
+    for name in ["TSClayHub", "tsHub", "TSClay"] {
+        c.submit(name).unwrap();
+        assert!(c.addon_session().is_none() && !c.is_running(), "{name}: no tool runs");
+        assert!(c.take_clay_hub_request(), "{name}: the Hub panel opens");
+        assert!(!c.take_clay_hub_request());
+    }
+    assert!(c.document().entities.is_empty(), "nothing is built");
+    fs::remove_dir_all(&tmp).ok();
+}
+
+/// Picture of the TSClay hub's panel (OM9_SHOT_DIR=<dir>), in Vietnamese.
+#[test]
+fn tsclay_hub_panel_picture() {
+    use om9_addons::settings::SettingValue as V;
+    let Some(dir) = std::env::var_os("OM9_SHOT_DIR") else { return };
+    let tmp = std::env::temp_dir().join(format!("om9-hub-shot-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let feats = features();
+    let names: Vec<FeatureName> = feats.iter().map(|(id, c)| FeatureName { id, command: c.as_deref() }).collect();
+    let mut app = om9_app::ui::MatrixApp::new(Document::new("hub")).unwrap();
+    app.controller.attach_addons(host_lang(&tmp, "vi"), &names);
+    let size = [1400.0f32, 900.0];
+    app.focus_command_editor();
+    om9_app::ui_replay::replay_app(&mut app, size, 1.0, &[serde_json::json!({"text": "TSClayHub"}), serde_json::json!({"key": "Enter"})]).unwrap();
+    app.controller.set_builder_value("hub_tool", V::Str("sphere".into())).unwrap();
+    app.controller.refresh_builder_preview();
+    app.controller.submit("").unwrap();
+    app.controller.zoom_extents(1.5).unwrap();
+    app.focus_command_editor();
+    let r = om9_app::ui_replay::replay_app(&mut app, size, 1.0, &[serde_json::json!({"text": "TSClayHub"}), serde_json::json!({"key": "Enter"})]).unwrap();
+    eprintln!("prompt: {} builder: {}", r["steps"][2]["prompt"], app.controller.addon_builder().is_some());
+    let out = Path::new(&dir).join("tsclay-hub.png");
+    om9_app::ui_replay::screenshot(&mut app, size, 1.0, 60, &out).unwrap();
+    eprintln!("history:\n{}", app.transcript.history());
+    fs::remove_dir_all(&tmp).ok();
+}
+
+/// Matrix 9 Clayoo primitives and the SubD HUD: the panel opens with the command (sizes and
+/// segments), Enter adds the cage, selecting it shows the HUD, hot key D picks faces.
+#[test]
+fn tsclay_primitive_panel_and_hud() {
+    use om9_addons::settings::SettingValue as V;
+    let tmp = std::env::temp_dir().join(format!("om9-prim-shot-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let feats = features();
+    let names: Vec<FeatureName> = feats.iter().map(|(id, c)| FeatureName { id, command: c.as_deref() }).collect();
+    let mut app = om9_app::ui::MatrixApp::new(Document::new("prims")).unwrap();
+    app.controller.attach_addons(host_lang(&tmp, "vi"), &names);
+    let size = [1400.0f32, 900.0];
+    // TSClayHub opens the Hub panel at once, nothing selected or built.
+    app.focus_command_editor();
+    om9_app::ui_replay::replay_app(&mut app, size, 1.0, &[serde_json::json!({"text": "TSClayHub"}), serde_json::json!({"key": "Enter"}), serde_json::json!({"wait": 1})]).unwrap();
+    let bar = app.clay_toolbar();
+    assert!(bar.open && bar.hub_on, "the Hub panel shows with the command: {bar:?}");
+    assert!(app.controller.document().entities.is_empty() && app.controller.addon_session().is_none());
+    for view in app.controller.workspace.views.values_mut() {
+        view.mode = om9_scene::workspace::DisplayMode::Shaded;
+    }
+    let dir = std::env::var_os("OM9_SHOT_DIR");
+    let shot = |app: &mut om9_app::ui::MatrixApp, name: &str| {
+        if let Some(d) = &dir {
+            om9_app::ui_replay::screenshot(app, size, 1.0, 30, &Path::new(d).join(name)).unwrap();
+        }
+    };
+    for (code, set) in [
+        ("TSClayBox", vec![("cbx_seg_x", V::Int(3)), ("cbx_seg_y", V::Int(3)), ("cbx_seg_z", V::Int(2))]),
+        ("TSClayCylinder", vec![("ccy_sides", V::Int(12)), ("ccy_seg_z", V::Int(3))]),
+    ] {
+        app.focus_command_editor();
+        om9_app::ui_replay::replay_app(&mut app, size, 1.0, &[serde_json::json!({"text": code}), serde_json::json!({"key": "Enter"})]).unwrap();
+        let b = app.controller.addon_builder().expect("the panel opens with the command");
+        assert_eq!(b.code, code);
+        for (k, v) in set {
+            app.controller.set_builder_value(k, v).unwrap();
+        }
+        app.controller.refresh_builder_preview();
+        app.controller.refresh_addon_session();
+        let _ = app.controller.zoom_extents(1.6);
+        shot(&mut app, &format!("{code}-panel.png"));
+        let before = app.controller.document().entities.len();
+        app.controller.accept_addon_builder().unwrap();
+        assert_eq!(app.controller.document().entities.len(), before + 1, "{code}");
+    }
+    let ids: Vec<_> = app.controller.document().entities.keys().copied().collect();
+    for id in &ids {
+        let e = &app.controller.document().entities[id];
+        assert!(om9_core::model::is_tspline_box_cage(e), "a TSClay cage, not a triangle mesh");
+        let Geometry::Mesh(m) = &e.geometry else { panic!() };
+        assert!(m.faces.iter().all(|f| f.len() == 4), "quads only");
+    }
+    // The box (42 cage faces) first: map order is random and the click below is sized to it.
+    let mut ids = ids;
+    ids.sort_by_key(|id| match &app.controller.document().entities[id].geometry {
+        Geometry::Mesh(m) => (m.faces.len() != 42) as u8,
+        _ => 1,
+    });
+    app.controller.select_objects(&ids[..1]).unwrap();
+    let _ = app.controller.zoom_extents(1.4);
+    shot(&mut app, "tsclay-hud.png");
+    app.set_clay_hotkeys(true);
+    om9_app::ui_replay::replay_app(&mut app, size, 1.0, &[serde_json::json!({"key": "D"})]).unwrap();
+    // Faces mode with nothing picked yet: the gumball stays on the whole cage.
+    assert!(app.controller.gumball_pivot().is_some(), "the gumball shows on the cage");
+    shot(&mut app, "tsclay-hud-faces.png");
+    // Face mode, one gumball at a time (Move first).
+    assert_eq!(app.controller.cage_pick_kind(), Some(om9_scene::scene::PickKind::Face));
+    // The Hub panel docks under the views.
+    app.set_clay_toolbar(true, true, om9_app::ui::clay_toolbar::ClayDock::Bottom);
+    shot(&mut app, "tsclay-toolbar-bottom.png");
+    app.set_clay_toolbar(true, true, om9_app::ui::clay_toolbar::ClayDock::Left);
+    shot(&mut app, "tsclay-toolbar-left.png");
+    app.set_clay_toolbar(true, true, om9_app::ui::clay_toolbar::ClayDock::Floating);
+    // A click on the cage picks the face under it and the gumball moves to that face.
+    // Top view, between the X arrow and the plane disc: the gumball has no handle there.
+    let active = om9_scene::workspace::ViewId::LookingDown;
+    app.controller.workspace.active = active;
+    let _ = app.controller.zoom_extents(1.4);
+    om9_app::ui_replay::replay_app(&mut app, size, 1.0, &[serde_json::json!({"wait": 2})]).unwrap();
+    let c = app.view_rects[&active].center();
+    let whole = app.controller.gumball_pivot().unwrap().origin;
+    om9_app::ui_replay::release_offscreen_gpu(&mut app);
+    om9_app::ui_replay::replay_app(&mut app, size, 1.0, &[serde_json::json!({"click": [c.x + 35.0, c.y + 35.0]}), serde_json::json!({"wait": 2})]).unwrap();
+    assert!(!app.controller.subselection().is_empty(), "a face is picked");
+    let part = app.controller.gumball_pivot().unwrap().origin;
+    assert!(whole != part, "the gumball moved to the face: {whole:?} {part:?}");
+    shot(&mut app, "tsclay-face-picked.png");
+    // Hub off: the cage is an ordinary object again; on: back in face mode, picks still work.
+    app.set_clay_toolbar(true, false, om9_app::ui::clay_toolbar::ClayDock::Floating);
+    app.controller.clear_cage_manipulator();
+    om9_app::ui_replay::replay_app(&mut app, size, 1.0, &[serde_json::json!({"wait": 1})]).unwrap();
+    assert_eq!(app.controller.cage_pick_kind(), None, "Hub off");
+    app.set_clay_toolbar(true, true, om9_app::ui::clay_toolbar::ClayDock::Floating);
+    om9_app::ui_replay::replay_app(&mut app, size, 1.0, &[serde_json::json!({"wait": 1})]).unwrap();
+    assert_eq!(app.controller.cage_pick_kind(), Some(om9_scene::scene::PickKind::Face), "Hub on again");
+    app.controller.clear_subselection();
+    om9_app::ui_replay::replay_app(&mut app, size, 1.0, &[serde_json::json!({"click": [c.x + 35.0, c.y + 35.0]}), serde_json::json!({"wait": 2})]).unwrap();
+    assert!(!app.controller.subselection().is_empty(), "a face is picked after the Hub came back");
+    // Point mode (A): every cage point shows; a click near one picks it.
+    om9_app::ui_replay::replay_app(&mut app, size, 1.0, &[serde_json::json!({"key": "A"}), serde_json::json!({"wait": 1})]).unwrap();
+    assert_eq!(app.controller.cage_pick_kind(), Some(om9_scene::scene::PickKind::Vertex));
+    let points = app.controller.cage_hub_points(false);
+    assert_eq!(points.len(), 1);
+    let r = app.view_rects[&active];
+    let vp = om9_scene::camera::Viewport { origin: [r.min.x as f64, r.min.y as f64], size: [r.width() as f64, r.height() as f64] };
+    let cam = app.controller.workspace.views[&active].camera.clone();
+    let top = points[0].1.iter().copied().max_by(|a, b| a[2].total_cmp(&b[2])).unwrap();
+    let q = cam.project(top, vp).unwrap().unwrap();
+    app.controller.clear_subselection();
+    om9_app::ui_replay::replay_app(&mut app, size, 1.0, &[serde_json::json!({"click": [q.screen[0] as f32 + 2.0, q.screen[1] as f32 + 1.0]}), serde_json::json!({"wait": 1})]).unwrap();
+    assert!(app.controller.subselection().iter().any(|p| matches!(p.subset, om9_scene::scene::Subelement::MeshVertex(_))), "a point is picked: {:?}", app.controller.subselection());
+    // E: the rotate gumball alone.
+    om9_app::ui_replay::replay_app(&mut app, size, 1.0, &[serde_json::json!({"key": "E"}), serde_json::json!({"wait": 1})]).unwrap();
+    assert_eq!(app.gumball_mode(), om9_scene::gumball_view::Mode::Rotate, "{:?} {:?} {:?}", app.clay_toolbar(), app.controller.subselection().len(), app.transcript.draft());
+    // Live drag: the picked face pulled out, the surface follows before the release.
+    app.controller.preview_gumball(om9_core::geometry::Transform::translation([0., 0., 4.])).unwrap();
+    assert!(!app.controller.cage_preview_tris().is_empty());
+    assert!(app.controller.display_hidden_sources().is_some());
+    app.controller.clear_gumball_preview();
+    assert!(app.controller.display_hidden_sources().is_none());
+    // Shape axes: the box is 3 × 3 × 2 segments of a cube; the cylinder is taller than wide.
+    app.controller.clear_subselection();
+    app.controller.select_objects(&ids[1..2]).unwrap();
+    app.controller.set_gumball_alignment(om9_app::session::GumballAlignment::Shape);
+    let f = app.controller.gumball_pivot().unwrap();
+    assert!(f.x.iter().chain(&f.y).chain(&f.z).all(|v| v.is_finite()));
+    // Custom axes picked with two clicks: X towards +Y, Y towards +X, Z follows (−Z).
+    app.controller.submit("TSClayGumballAxis").unwrap();
+    let o = f.origin;
+    app.controller.session_point([o[0], o[1] + 5.0, o[2]]).unwrap();
+    app.controller.session_point([o[0] + 5.0, o[1], o[2]]).unwrap();
+    assert!(!app.controller.is_running());
+    assert_eq!(app.controller.gumball_alignment(), om9_app::session::GumballAlignment::Custom);
+    let g = app.controller.gumball_pivot().unwrap();
+    assert!((g.x[1] - 1.0).abs() < 1e-9 && (g.y[0] - 1.0).abs() < 1e-9 && (g.z[2] + 1.0).abs() < 1e-9, "{g:?}");
+    fs::remove_dir_all(&tmp).ok();
+}
+
+/// TSClay primitive handles in the view: the red X arrow drags Size X, the yellow disc drags
+/// the position on the CPlane, a double-click on an arrow puts its option on the command line.
+#[test]
+fn tsclay_primitive_view_handles() {
+    use om9_addons::settings::SettingValue as V;
+    let tmp = std::env::temp_dir().join(format!("om9-clay-handles-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let feats = features();
+    let names: Vec<FeatureName> = feats.iter().map(|(id, c)| FeatureName { id, command: c.as_deref() }).collect();
+    let mut app = om9_app::ui::MatrixApp::new(Document::new("clay handles")).unwrap();
+    app.controller.attach_addons(host_lang(&tmp, "vi"), &names);
+    let size = [1400.0f32, 900.0];
+    app.focus_command_editor();
+    om9_app::ui_replay::replay_app(&mut app, size, 1.0, &[serde_json::json!({"text": "TSClayBox"}), serde_json::json!({"key": "Enter"})]).unwrap();
+    let view = om9_scene::workspace::ViewId::Perspective;
+    app.controller.workspace.active = view;
+    let _ = app.controller.zoom_extents(3.0);
+    om9_app::ui_replay::replay_app(&mut app, size, 1.0, &[serde_json::json!({"wait": 3})]).unwrap();
+    let screen = |app: &om9_app::ui::MatrixApp, p: [f64; 3]| {
+        let r = app.view_rects[&view];
+        let vp = om9_scene::camera::Viewport { origin: [r.min.x as f64, r.min.y as f64], size: [r.width() as f64, r.height() as f64] };
+        let q = app.controller.workspace.views[&view].camera.project(p, vp).unwrap().unwrap();
+        [q.screen[0] as f32, q.screen[1] as f32]
+    };
+    let (at, _, handles) = app.clay_primitive_handles().expect("box handles");
+    assert_eq!(handles.iter().map(|h| h.key.as_str()).collect::<Vec<_>>(), ["cbx_size_x", "cbx_size_y", "cbx_size_z"]);
+    let x = handles[0].clone();
+    let base = screen(&app, x.anchor);
+    let ahead = screen(&app, [x.anchor[0] + 1.0, x.anchor[1], x.anchor[2]]);
+    let (dx, dy) = (ahead[0] - base[0], ahead[1] - base[1]);
+    let len = (dx * dx + dy * dy).sqrt();
+    let u = [dx / len, dy / len];
+    let grab = [base[0] + u[0] * 25.0, base[1] + u[1] * 25.0];
+    let to = [grab[0] + u[0] * 60.0, grab[1] + u[1] * 60.0];
+    if let Some(d) = std::env::var_os("OM9_SHOT_DIR") {
+        om9_app::ui_replay::screenshot(&mut app, size, 1.0, 20, &Path::new(&d).join("tsclay-box-handles.png")).unwrap();
+        om9_app::ui_replay::release_offscreen_gpu(&mut app);
+    }
+    let before = app.controller.addon_builder().unwrap().values["cbx_size_x"].clone();
+    om9_app::ui_replay::replay_app(&mut app, size, 1.0, &[serde_json::json!({"drag": {"from": grab, "to": to, "steps": 8}}), serde_json::json!({"wait": 2})]).unwrap();
+    let after = app.controller.addon_builder().unwrap().values["cbx_size_x"].clone();
+    let (V::Float(a), V::Float(b)) = (before, after) else { panic!() };
+    // 60 px along the arrow is 60 / len mm on one side, twice that on the size.
+    let expected = a + 2.0 * 60.0 / len as f64;
+    assert!((b - expected).abs() < 0.15 * (expected - a).abs().max(1.0), "size x {a} -> {b}, expected about {expected}");
+    // The yellow disc moves the box on the CPlane.
+    let c = screen(&app, at);
+    om9_app::ui_replay::replay_app(&mut app, size, 1.0, &[serde_json::json!({"drag": {"from": c, "to": [c[0] + 50.0, c[1] + 10.0], "steps": 6}}), serde_json::json!({"wait": 2})]).unwrap();
+    let (moved, _, _) = app.clay_primitive_handles().unwrap();
+    assert!((moved[0] - at[0]).abs() + (moved[1] - at[1]).abs() > 0.5 && moved[2].abs() < 1e-6, "{at:?} -> {moved:?}");
+    // Double-click on the X arrow: type the exact value.
+    let (_, _, handles) = app.clay_primitive_handles().unwrap();
+    let base = screen(&app, handles[0].anchor);
+    let ahead = screen(&app, [handles[0].anchor[0] + 1.0, handles[0].anchor[1], handles[0].anchor[2]]);
+    let (dx, dy) = (ahead[0] - base[0], ahead[1] - base[1]);
+    let len = (dx * dx + dy * dy).sqrt();
+    let on = [base[0] + dx / len * 20.0, base[1] + dy / len * 20.0];
+    om9_app::ui_replay::replay_app(&mut app, size, 1.0, &[serde_json::json!({"click": on}), serde_json::json!({"click": on})]).unwrap();
+    let option = app.controller.addon_builder().unwrap().specs.iter().find(|s| s.key == "cbx_size_x").unwrap().option.clone();
+    assert!(app.transcript.draft().starts_with(&format!("{option}=")), "{:?}", app.transcript.draft());
+    fs::remove_dir_all(&tmp).ok();
+}
+
+/// Live part drag on a smooth TSClay box: the top face pulled up, the smooth surface and the
+/// whole cage follow before the mouse is released (the stored object is left out meanwhile).
+#[test]
+fn tsclay_live_drag_picture() {
+    use om9_addons::settings::SettingValue as V;
+    let tmp = std::env::temp_dir().join(format!("om9-live-drag-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let feats = features();
+    let names: Vec<FeatureName> = feats.iter().map(|(id, c)| FeatureName { id, command: c.as_deref() }).collect();
+    let mut app = om9_app::ui::MatrixApp::new(Document::new("live drag")).unwrap();
+    app.controller.attach_addons(host_lang(&tmp, "vi"), &names);
+    let size = [1400.0f32, 900.0];
+    for view in app.controller.workspace.views.values_mut() {
+        view.mode = om9_scene::workspace::DisplayMode::Shaded;
+    }
+    app.focus_command_editor();
+    om9_app::ui_replay::replay_app(&mut app, size, 1.0, &[serde_json::json!({"text": "TSClayBox"}), serde_json::json!({"key": "Enter"})]).unwrap();
+    for (k, v) in [("cbx_seg_x", V::Int(3)), ("cbx_seg_y", V::Int(3)), ("cbx_seg_z", V::Int(2))] {
+        app.controller.set_builder_value(k, v).unwrap();
+    }
+    app.controller.refresh_builder_preview();
+    app.controller.refresh_addon_session();
+    app.controller.accept_addon_builder().unwrap();
+    let id = *app.controller.document().entities.keys().next().unwrap();
+    let Geometry::Mesh(m) = app.controller.document().entities[&id].geometry.clone() else { panic!() };
+    // The face whose corners sit highest: the middle of the top.
+    let top = (0..m.faces.len()).max_by(|&a, &b| {
+        let z = |f: usize| m.faces[f].iter().map(|&v| m.vertices[v as usize][2]).sum::<f64>()
+            - m.faces[f].iter().map(|&v| m.vertices[v as usize][0].abs() + m.vertices[v as usize][1].abs()).sum::<f64>() * 1e-3;
+        z(a).total_cmp(&z(b))
+    }).unwrap() as u32;
+    app.controller.select_objects(&[id]).unwrap();
+    app.controller.submit("-_tsManip _Enabled=_On _Manipulator=_Translate _SelectionMode=_Face _Enter").unwrap();
+    app.controller.select_subobject(id, om9_scene::scene::Subelement::MeshFace(top)).unwrap();
+    app.controller.preview_gumball(om9_core::geometry::Transform::translation([0., 0., 5.])).unwrap();
+    let tris = app.controller.cage_preview_tris();
+    assert!(tris.len() > 4 * m.faces.len(), "a smooth surface, not the box faces: {}", tris.len());
+    let zmax = tris.iter().flatten().map(|p| p[2]).fold(f64::MIN, f64::max);
+    assert!(zmax > 6.0, "the surface rises with the face: {zmax}");
+    app.controller.workspace.active = om9_scene::workspace::ViewId::Perspective;
+    let _ = app.controller.zoom_extents(1.8);
+    if let Some(d) = std::env::var_os("OM9_SHOT_DIR") {
+        om9_app::ui_replay::screenshot(&mut app, size, 1.0, 30, &Path::new(&d).join("tsclay-live-drag.png")).unwrap();
+    }
+    fs::remove_dir_all(&tmp).ok();
+}
+
+/// Picture of TSClay cages as OM9 shows them: the smooth surface with the cage wire over it.
+#[test]
+fn tsclay_smooth_cage_picture() {
+    let Some(dir) = std::env::var_os("OM9_SHOT_DIR") else { return };
+    let tmp = std::env::temp_dir().join(format!("om9-cage-shot-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let feats = features();
+    let names: Vec<FeatureName> = feats.iter().map(|(id, c)| FeatureName { id, command: c.as_deref() }).collect();
+    let mut app = om9_app::ui::MatrixApp::new(Document::new("cages")).unwrap();
+    app.controller.attach_addons(host_lang(&tmp, "vi"), &names);
+    let c = &mut app.controller;
+    c.submit("TSClaySphere").unwrap();
+    c.set_builder_value("csp_radius", om9_addons::settings::SettingValue::Float(4.0)).unwrap();
+    c.submit("").unwrap();
+    c.submit("TSClayBox").unwrap();
+    for (k, v) in [("cbx_size_x", 8.0), ("cbx_size_y", 8.0), ("cbx_size_z", 8.0)] {
+        c.set_builder_value(k, om9_addons::settings::SettingValue::Float(v)).unwrap();
+    }
+    c.session_point([12.0, 0.0, -4.0]).unwrap();
+    c.submit("").unwrap();
+    for (id, e) in c.document().entities.clone() {
+        let payload = &e.extension(om9_core::model::TSPLINE_BOX_CAGE_SLOT).expect("a cage").payload;
+        eprintln!("{id:?}: {payload}");
+        if serde_json::from_str::<serde_json::Value>(payload).unwrap()["smooth"].as_bool() != Some(true) {
+            c.select_objects(&[id]).unwrap();
+            c.submit("TSClaySmoothToggle").unwrap();
+        }
+    }
+    c.select_objects(&[]).unwrap();
+    for o in &c.scene().unwrap().objects {
+        if let om9_scene::scene::RenderBuffers::Mesh { vertices, triangles, edges } = o.buffers.as_ref() {
+            eprintln!("shown {:?}: {} points {} triangles {} edges; {}", o.root, vertices.len(), triangles.len(), edges.len(),
+                c.document().entities[&o.root].extension(om9_core::model::TSPLINE_BOX_CAGE_SLOT).unwrap().payload);
+        }
+    }
+    c.zoom_extents(1.3).unwrap();
+    for view in c.workspace.views.values_mut() {
+        view.mode = om9_scene::workspace::DisplayMode::Shaded;
+    }
+    let out = Path::new(&dir).join("tsclay-smooth-cage.png");
+    om9_app::ui_replay::screenshot(&mut app, [1400.0, 900.0], 1.0, 60, &out).unwrap();
+    fs::remove_dir_all(&tmp).ok();
+}
+
+/// A TSClay cage made through OM9: stored as OM9's own T-Spline cage (quads, no diagonals),
+/// its creases saved with it, and OM9's T-Splines manipulator takes it.
+#[test]
+fn tsclay_cage_is_an_om9_tspline_cage_the_manipulator_takes() {
+    let tmp = std::env::temp_dir().join(format!("om9-tsclay-cage-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let feats = features();
+    let names: Vec<_> = feats.iter().map(|(id, command)| FeatureName { id, command: command.as_deref() }).collect();
+    let mut c = Controller::new(Document::with_template_tolerance("tsclay cage"), Limits::default()).unwrap();
+    c.attach_addons(host(&tmp), &names);
+    c.submit("TSClayBox").unwrap();
+    for (k, v) in [("cbx_size_x", 4.0), ("cbx_size_y", 4.0), ("cbx_size_z", 4.0)] {
+        c.set_builder_value(k, om9_addons::settings::SettingValue::Float(v)).unwrap();
+    }
+    c.session_point([2.0, 2.0, 0.0]).unwrap();
+    c.submit("").unwrap();
+    let (id, entity) = c.document().entities.iter().next().map(|(i, e)| (*i, e.clone())).expect("a cage");
+    assert!(om9_core::model::is_tspline_box_cage(&entity), "{:?}", entity.extensions.keys().collect::<Vec<_>>());
+    let Geometry::Mesh(mesh) = &entity.geometry else { panic!() };
+    assert_eq!(mesh.faces.len(), 24);
+    assert!(mesh.faces.iter().all(|f| f.len() == 4), "quads, no triangle pairs");
+    // OM9 shades the smooth surface and draws the cage over it.
+    let smooth_of = |c: &Controller| -> bool {
+        let payload = &c.document().entities[&id].extension(om9_core::model::TSPLINE_BOX_CAGE_SLOT).unwrap().payload;
+        serde_json::from_str::<serde_json::Value>(payload).unwrap()["smooth"].as_bool() == Some(true)
+    };
+    let shown = |c: &Controller| -> (usize, usize, usize, u32) {
+        let object = c.scene().unwrap().objects.iter().find(|o| o.root == id).expect("cage in scene");
+        let om9_scene::scene::RenderBuffers::Mesh { vertices, triangles, edges } = object.buffers.as_ref() else { panic!() };
+        let max_face = triangles.iter().map(|(_, f)| *f).max().unwrap();
+        (vertices.len(), triangles.len(), edges.len(), max_face)
+    };
+    if !smooth_of(&c) {
+        c.select_objects(&[id]).unwrap();
+        c.submit("TSClaySmoothToggle").unwrap();
+    }
+    assert!(smooth_of(&c), "the box cage is shown smooth: {} / {:?}", c.document().entities[&id].extension(om9_core::model::TSPLINE_BOX_CAGE_SLOT).unwrap().payload, c.prompt());
+    let (nv, nt, ne, max_face) = shown(&c);
+    assert!(nv > mesh.vertices.len(), "smooth points follow the cage points: {nv}");
+    assert_eq!(nt, 24 * 16 * 2, "two Catmull–Clark steps, two triangles a quad");
+    assert_eq!(ne, 24 * 4, "the wire is the cage's own quad edges");
+    assert!(max_face < 24, "each smooth triangle picks its cage face");
+    // Point picking takes cage points only, never the smooth surface's display points.
+    {
+        use om9_scene::{camera::{Camera, Viewport}, scene::{PickIntent, PickKind, Subelement}};
+        let camera = Camera::orthographic([2., 2., 100.], [2., 2., 0.], [0., 1., 0.], 10.).unwrap();
+        let viewport = Viewport { origin: [0.; 2], size: [800., 600.] };
+        let object = c.scene().unwrap().objects.iter().find(|o| o.root == id).unwrap();
+        let om9_scene::scene::RenderBuffers::Mesh { vertices, .. } = object.buffers.as_ref() else { panic!() };
+        let n = mesh.vertices.len();
+        let mut cage_hits = 0;
+        for (i, p) in vertices.iter().enumerate() {
+            let at = object.transform.point(*p).unwrap();
+            let Some(screen) = camera.project(at, viewport).unwrap() else { continue };
+            let hit = c.scene().unwrap().pick_kind(screen.screen, &camera, viewport, 2.0, PickIntent::Select, PickKind::Vertex).unwrap();
+            if let Some(h) = hit {
+                let Subelement::MeshVertex(v) = h.subset else { panic!("{:?}", h.subset) };
+                assert!((v as usize) < n, "picked display point {v} (of {n} cage points)");
+                if i < n { cage_hits += 1; }
+            }
+        }
+        assert!(cage_hits > 0, "cage points are picked");
+    }
+    // Crease an edge: the crease is saved in the object's cage record.
+    c.select_objects(&[id]).unwrap();
+    c.submit("TSClayCrease").unwrap();
+    c.session_point([0.0, 2.0, 4.0]).unwrap();
+    let payload = c.document().entities[&id].extension(om9_core::model::TSPLINE_BOX_CAGE_SLOT).unwrap().payload.clone();
+    let v: serde_json::Value = serde_json::from_str(&payload).unwrap();
+    assert!(v["sharpness"]["edges"].as_array().is_some_and(|e| !e.is_empty()), "{payload}");
+    assert!(om9_core::model::is_tspline_box_cage(&c.document().entities[&id]));
+    // OM9's T-Splines manipulator takes the cage.
+    c.select_objects(&[id]).unwrap();
+    c.submit("-_tsManip _Enabled=_On _Manipulator=_Translate _SelectionMode=_Object _Enter").unwrap();
+    fs::remove_dir_all(&tmp).ok();
+}
+
+/// TSClay commands work on OM9's own T-Spline selection: faces picked in OM9 are extruded,
+/// the new faces stay selected there, and the selection commands write OM9's selection.
+#[test]
+fn tsclay_commands_use_om9_tspline_selection() {
+    use om9_scene::scene::Subelement;
+    let tmp = std::env::temp_dir().join(format!("om9-tsclay-sub-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let feats = features();
+    let names: Vec<_> = feats.iter().map(|(id, command)| FeatureName { id, command: command.as_deref() }).collect();
+    let mut c = Controller::new(Document::with_template_tolerance("tsclay sub"), Limits::default()).unwrap();
+    c.attach_addons(host(&tmp), &names);
+    c.submit("TSClayBox").unwrap();
+    for (k, v) in [("cbx_size_x", 4.0), ("cbx_size_y", 4.0), ("cbx_size_z", 4.0)] {
+        c.set_builder_value(k, om9_addons::settings::SettingValue::Float(v)).unwrap();
+    }
+    c.session_point([2.0, 2.0, 0.0]).unwrap();
+    c.submit("").unwrap();
+    let id = *c.document().entities.keys().next().unwrap();
+    let faces = |c: &Controller| match &c.document().entities[&id].geometry {
+        Geometry::Mesh(m) => m.faces.clone(),
+        g => panic!("{g:?}"),
+    };
+    let picked = |c: &Controller| -> Vec<Subelement> { c.subselection().iter().map(|r| r.subset.clone()).collect() };
+    // A top face, picked in OM9's T-Spline selection.
+    let top = {
+        let Geometry::Mesh(m) = &c.document().entities[&id].geometry else { panic!() };
+        m.faces.iter().position(|f| f.iter().all(|v| m.vertices[*v as usize][2] > 3.9)).unwrap()
+    };
+    c.select_objects(&[id]).unwrap();
+    c.select_subobject(id, Subelement::MeshFace(top as u32)).unwrap();
+    c.run_addon_command("TSClayExtrude").unwrap();
+    c.refresh_addon_session();
+    assert!(c.prompt_text().contains("Distance"), "{}", c.prompt_text());
+    c.submit("2").unwrap();
+    assert!(c.addon_session().is_none(), "{}", c.prompt_text());
+    let f = faces(&c);
+    assert_eq!(f.len(), 24 + 4, "four side walls");
+    assert!(f.iter().all(|x| x.len() == 4), "still quads");
+    let after = picked(&c);
+    assert_eq!(after.len(), 1, "the moved top face stays selected in OM9: {after:?}");
+    // Grow, then Select All / Invert / None, all in OM9's selection.
+    c.run_addon_command("TSClayGrowSelection").unwrap();
+    c.refresh_addon_session();
+    assert!(c.addon_session().is_none(), "{}", c.prompt_text());
+    assert_eq!(picked(&c).len(), 5, "top + four walls: {:?}", picked(&c));
+    c.run_addon_command("TSClayInvertSelection").unwrap();
+    c.refresh_addon_session();
+    assert_eq!(picked(&c).len(), 28 - 5);
+    c.run_addon_command("TSClaySelectNone").unwrap();
+    c.refresh_addon_session();
+    assert!(picked(&c).is_empty());
+    // Edges picked in OM9 are creased at once, and saved with the cage.
+    let [a, b] = [f[top][0], f[top][1]];
+    c.select_objects(&[id]).unwrap();
+    c.select_subobject(id, Subelement::MeshEdge { a: a.min(b), b: a.max(b) }).unwrap();
+    c.run_addon_command("TSClayCrease").unwrap();
+    c.refresh_addon_session();
+    assert!(c.addon_session().is_none(), "{}", c.prompt_text());
+    let payload = c.document().entities[&id].extension(om9_core::model::TSPLINE_BOX_CAGE_SLOT).unwrap().payload.clone();
+    let v: serde_json::Value = serde_json::from_str(&payload).unwrap();
+    assert_eq!(v["sharpness"]["edges"].as_array().map(|e| e.len()), Some(1), "{payload}");
+    c.undo().unwrap();
+    c.select_objects(&[id]).unwrap();
+    c.submit("TSClaySmoothToggle").unwrap();
+    let ext = c.document().entities[&id].extension(om9_core::model::TSPLINE_BOX_CAGE_SLOT).unwrap();
+    let saved: serde_json::Value = serde_json::from_str(&ext.payload).unwrap();
+    assert!(saved.get("sharpness").is_none(), "Undo must clear the add-on crease cache: {saved}");
+    fs::remove_dir_all(&tmp).ok();
+}
+
+/// Edit Item / Edit Points on a TSClay cage turn on OM9's T-Spline manipulator.
+#[test]
+fn tsclay_edit_item_is_the_om9_tspline_manipulator() {
+    use om9_scene::scene::Subelement;
+    let tmp = std::env::temp_dir().join(format!("om9-tsclay-edit-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let feats = features();
+    let names: Vec<_> = feats.iter().map(|(id, command)| FeatureName { id, command: command.as_deref() }).collect();
+    let mut c = Controller::new(Document::with_template_tolerance("tsclay edit"), Limits::default()).unwrap();
+    c.attach_addons(host(&tmp), &names);
+    c.submit("TSClayBox").unwrap();
+    for (k, v) in [("cbx_size_x", 4.0), ("cbx_size_y", 4.0), ("cbx_size_z", 4.0)] {
+        c.set_builder_value(k, om9_addons::settings::SettingValue::Float(v)).unwrap();
+    }
+    c.session_point([2.0, 2.0, 0.0]).unwrap();
+    c.submit("").unwrap();
+    let id = *c.document().entities.keys().next().unwrap();
+    c.select_objects(&[id]).unwrap();
+    c.select_subobject(id, Subelement::MeshVertex(0)).unwrap();
+    c.run_addon_command("TSClayEditItem").unwrap();
+    assert!(c.addon_session().is_none(), "no add-on two-click edit on a cage");
+    assert_eq!(c.subselection().len(), 1, "the picked point stays picked for the manipulator");
+    fs::remove_dir_all(&tmp).ok();
+}
+
+/// Picture: a TSClay cage with a face picked in OM9's selection and the manipulator on it.
+#[test]
+fn tsclay_face_manipulator_picture() {
+    use om9_scene::scene::Subelement;
+    let Some(dir) = std::env::var_os("OM9_SHOT_DIR") else { return };
+    let tmp = std::env::temp_dir().join(format!("om9-manip-shot-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let feats = features();
+    let names: Vec<FeatureName> = feats.iter().map(|(id, c)| FeatureName { id, command: c.as_deref() }).collect();
+    let mut app = om9_app::ui::MatrixApp::new(Document::new("manip")).unwrap();
+    app.controller.attach_addons(host_lang(&tmp, "vi"), &names);
+    let c = &mut app.controller;
+    c.submit("TSClayBox").unwrap();
+    for (k, v) in [("cbx_size_x", 4.0), ("cbx_size_y", 4.0), ("cbx_size_z", 4.0)] {
+        c.set_builder_value(k, om9_addons::settings::SettingValue::Float(v)).unwrap();
+    }
+    c.session_point([2.0, 2.0, 0.0]).unwrap();
+    c.submit("").unwrap();
+    let id = *c.document().entities.keys().next().unwrap();
+    let top = {
+        let Geometry::Mesh(m) = &c.document().entities[&id].geometry else { panic!() };
+        m.faces.iter().position(|f| f.iter().all(|v| m.vertices[*v as usize][2] > 3.9)).unwrap()
+    };
+    c.select_objects(&[id]).unwrap();
+    c.select_subobject(id, Subelement::MeshFace(top as u32)).unwrap();
+    c.run_addon_command("TSClayExtrude").unwrap();
+    c.refresh_addon_session();
+    c.submit("2").unwrap();
+    c.run_addon_command("TSClayEditItem").unwrap();
+    c.zoom_extents(1.4).unwrap();
+    for view in c.workspace.views.values_mut() {
+        view.mode = om9_scene::workspace::DisplayMode::Shaded;
+    }
+    let out = Path::new(&dir).join("tsclay-face-manip.png");
+    om9_app::ui_replay::screenshot(&mut app, [1400.0, 900.0], 1.0, 60, &out).unwrap();
+    fs::remove_dir_all(&tmp).ok();
+}
+
+/// Clayoo Ring / Clayoo Signet Ring through OM9's controller: the panel opens with Clayoo's
+/// values, Sizes and Diameter follow each other, Enter makes one cage.
+#[test]
+fn clayoo_rings_open_their_panel_and_make_a_cage() {
+    use om9_addons::settings::SettingValue as V;
+    let tmp = std::env::temp_dir().join(format!("om9-clayoo-rings-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let feats = features();
+    let names: Vec<_> = feats.iter().map(|(id, command)| FeatureName { id, command: command.as_deref() }).collect();
+    let mut c = Controller::new(Document::with_template_tolerance("clayoo rings"), Limits::default()).unwrap();
+    c.attach_addons(host(&tmp), &names);
+    for (code, p) in [("TSClayRing", "clr"), ("TSClaySignetRing", "cls")] {
+        c.submit(code).unwrap();
+        assert!(c.addon_builder().is_some(), "{code}: {}", c.prompt_text());
+        c.set_builder_value(&format!("{p}_size"), V::Str("8".into())).unwrap();
+        let d = c.addon_builder().unwrap().value(&format!("{p}_diameter")).cloned();
+        assert_eq!(d, Some(V::Float(18.163)), "{code}");
+        c.set_builder_value(&format!("{p}_diameter"), V::Float(18.0)).unwrap();
+        let s = c.addon_builder().unwrap().value(&format!("{p}_size")).cloned();
+        assert_eq!(s, Some(V::Str("custom".into())), "{code}");
+        c.refresh_builder_preview();
+        c.refresh_addon_session();
+        assert!(c.addon_builder().unwrap().preview.count > 0, "{code}: {}", c.prompt_text());
+        c.accept_addon_builder().unwrap();
+    }
+    let cages = c.document().entities.values().filter(|e| om9_core::model::is_tspline_box_cage(e)).count();
+    assert_eq!(cages, 2, "{}", c.prompt_text());
+    fs::remove_dir_all(&tmp).ok();
+}
+
+/// Pictures of the Clayoo Ring and Signet Ring panels with their previews, the smooth result
+/// with its cage, and the box cage after Smooth Toggle (OM9_SHOT_DIR=<dir>).
+#[test]
+fn clayoo_ring_panel_pictures() {
+    let Some(dir) = std::env::var_os("OM9_SHOT_DIR") else { return };
+    let feats = features();
+    let names: Vec<FeatureName> = feats.iter().map(|(id, c)| FeatureName { id, command: c.as_deref() }).collect();
+    for code in ["TSClayRing", "TSClaySignetRing"] {
+        let tmp = std::env::temp_dir().join(format!("om9-clayoo-shot-{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(&tmp).unwrap();
+        let mut app = om9_app::ui::MatrixApp::new(Document::new("clayoo")).unwrap();
+        app.controller.attach_addons(host_lang(&tmp, "vi"), &names);
+        let size = [1400.0f32, 900.0];
+        for view in app.controller.workspace.views.values_mut() {
+            view.mode = om9_scene::workspace::DisplayMode::Shaded;
+        }
+        app.focus_command_editor();
+        om9_app::ui_replay::replay_app(&mut app, size, 1.0, &[serde_json::json!({"text": code}), serde_json::json!({"key": "Enter"})]).unwrap();
+        app.controller.refresh_builder_preview();
+        app.controller.refresh_addon_session();
+        let _ = app.controller.zoom_extents(1.3);
+        om9_app::ui_replay::screenshot(&mut app, size, 1.0, 30, &Path::new(&dir).join(format!("{code}-panel.png"))).unwrap();
+        app.controller.accept_addon_builder().unwrap();
+        let _ = app.controller.zoom_extents(1.3);
+        om9_app::ui_replay::screenshot(&mut app, size, 1.0, 30, &Path::new(&dir).join(format!("{code}-smooth.png"))).unwrap();
+        let ids: Vec<_> = app.controller.document().entities.keys().copied().collect();
+        app.controller.select_objects(&ids).unwrap();
+        om9_app::ui_replay::replay_app(&mut app, size, 1.0, &[serde_json::json!({"key": "Tab"})]).unwrap();
+        app.controller.select_objects(&[]).unwrap();
+        om9_app::ui_replay::screenshot(&mut app, size, 1.0, 30, &Path::new(&dir).join(format!("{code}-box.png"))).unwrap();
+        fs::remove_dir_all(&tmp).ok();
+    }
+}
+
+/// Builder stones are OM9 gems: the Eternity builder's stones land as the Gem Loader's gems
+/// (OM9's record, placed in the stone frame, OM9's procedural stone in local coordinates), the
+/// host's own Gem Cutter accepts them, and add-ons read them back with their frame.
+#[test]
+fn builder_stones_are_om9_gems_the_gem_cutter_reads() {
+    let tmp = std::env::temp_dir().join(format!("om9-builder-gems-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let feats = features();
+    let names: Vec<FeatureName> = feats.iter().map(|(id, c)| FeatureName { id, command: c.as_deref() }).collect();
+    let mut c = Controller::new(Document::new("eternity"), Limits::default()).unwrap();
+    c.attach_addons(host_with(&tmp, &["builders"]), &names);
+    c.run_addon_command("BuilderEternity").unwrap();
+    let before = c.document().entities.len();
+    c.submit("Start").unwrap();
+    c.submit("").unwrap();
+    assert!(c.addon_session().is_none(), "{} / {:?}", c.prompt_text(), c.take_addon_messages());
+    let doc = c.document();
+    let gems: Vec<_> = doc.entities.values().filter(|e| om9_core::gem::gem_record(e).is_some()).collect();
+    assert!(doc.entities.len() > before + 20, "band, stones and cutters");
+    assert!(gems.len() > 20, "{} stones", gems.len());
+    for g in &gems {
+        let record = om9_core::gem::gem_record(g).unwrap();
+        assert_eq!(record.gem_id.0, g.id, "the record is bound to its object");
+        assert_eq!(record.spec.shape, om9_core::gem::GemShape::Round);
+        // The stone sits on the ring: its placement moves the girdle centre off the origin.
+        let m = g.placement.0;
+        let r = (m[0][3] * m[0][3] + m[2][3] * m[2][3]).sqrt();
+        assert!(r > 8.0 && r < 11.0, "girdle radius {r}");
+        // Local geometry is OM9's own stone (girdle centre at the origin, table +Z).
+        if let Geometry::Mesh(mesh) = &g.geometry {
+            let zmax = mesh.vertices.iter().map(|v| v[2]).fold(f64::MIN, f64::max);
+            let half = record.spec.girdle_mm * 0.5;
+            assert!((zmax - (half + record.spec.crown_height_mm)).abs() < 1e-6, "table {zmax}");
+        }
+    }
+    // The band is an OM9 solid (the kernel sewed its NURBS faces and checked it closes into
+    // one solid), and with the kernel the stones are the Gem Loader's B-Rep stones.
+    #[cfg(feature = "occt-brep")]
+    {
+        let bands = doc
+            .entities
+            .values()
+            .filter(|e| om9_core::gem::gem_record(e).is_none() && matches!(e.geometry, Geometry::Brep(_)))
+            .count();
+        assert_eq!(bands, 1, "one solid band");
+        let brep_gems = gems.iter().filter(|g| matches!(g.geometry, Geometry::Brep(_))).count();
+        assert_eq!(brep_gems, gems.len(), "B-Rep stones");
+    }
+    // OM9's own Gem Cutter takes the Builder stones.
+    let ids: Vec<_> = gems.iter().take(3).map(|g| g.id).collect();
+    c.select_objects(&ids).unwrap();
+    let opened = om9_app::session::gem_cutters::GemCutterSession::open(&c, om9_app::session::gem_cutters::CutterTool::GemCutter);
+    assert!(opened.is_ok() || matches!(opened, Err(om9_core::Error::Invalid("cutter pavilion clearance"))), "{:?}", opened.err());
+    fs::remove_dir_all(&tmp).unwrap();
+}
+
+/// OM9's Gem Cutter cuts a Builder ring that is a B-Rep solid: the kernel subtracts the
+/// cutter bodies, and the ring stays one solid with seats in it.
+#[cfg(feature = "occt-brep")]
+#[test]
+fn gem_cutter_boolean_cuts_a_solid_builder_ring() {
+    let tmp = std::env::temp_dir().join(format!("om9-builder-cut-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let feats = features();
+    let names: Vec<FeatureName> = feats.iter().map(|(id, c)| FeatureName { id, command: c.as_deref() }).collect();
+    let mut c = Controller::new(Document::new("eternity cut"), Limits::default()).unwrap();
+    c.attach_addons(host_with(&tmp, &["builders"]), &names);
+    c.run_addon_command("BuilderEternity").unwrap();
+    // 3 mm stones: the Gem Cutter's default clearance builds for them.
+    c.set_builder_text("et_width", "4").unwrap();
+    c.set_builder_text("et_sizes", "3").unwrap();
+    c.submit("Start").unwrap();
+    c.submit("").unwrap();
+    assert!(c.addon_session().is_none(), "{}", c.prompt_text());
+    let doc = c.document();
+    let band = doc
+        .entities
+        .values()
+        .find(|e| om9_core::gem::gem_record(e).is_none() && matches!(e.geometry, Geometry::Brep(_)))
+        .map(|e| e.id)
+        .expect("solid band");
+    let gems: Vec<_> = doc.entities.values().filter(|e| om9_core::gem::gem_record(e).is_some()).map(|e| e.id).take(2).collect();
+    let mut pick = vec![band];
+    pick.extend(&gems);
+    c.select_objects(&pick).unwrap();
+    c.dispatch_gem_cutter("BuilderGemCutter").unwrap();
+    let s = c.gem_cutter_session().unwrap();
+    assert_eq!(s.target, Some(band));
+    assert!(s.target_brep);
+    c.gem_cutter_text("boolean=on").unwrap().unwrap();
+    let rev = c.document().revision;
+    c.gem_cutter_text("enter").unwrap().unwrap();
+    assert_ne!(c.document().revision, rev);
+    let cut = c.document().entities.get(&band).expect("the ring keeps its id");
+    assert!(matches!(cut.geometry, Geometry::Brep(_)), "still a solid");
+    assert!(cut.extension(om9_core::model::CUTTER_CUT_EXTENSION_SLOT).is_some());
+    fs::remove_dir_all(&tmp).unwrap();
+}
+
+/// Raised Band with recessed text: the band and the engraved text are OM9 solids, so OM9's
+/// own Boolean Difference cuts the text into the band (one solid, smaller volume). The letters'
+/// stroke solids overlap, so this also covers the one-cut path for overlapping cutters.
+#[cfg(feature = "occt-brep")]
+#[test]
+fn raised_band_engraved_text_cuts_in_with_boolean_difference() {
+    let tmp = std::env::temp_dir().join(format!("om9-builder-text-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let feats = features();
+    let names: Vec<FeatureName> = feats.iter().map(|(id, c)| FeatureName { id, command: c.as_deref() }).collect();
+    let mut c = Controller::new(Document::new("engraved"), Limits::default()).unwrap();
+    c.attach_addons(host_with(&tmp, &["builders"]), &names);
+    c.run_addon_command("BuilderRaised").unwrap();
+    c.set_builder_text("rb_text", "OM").unwrap();
+    c.set_builder_text("rb_raised_height", "-0.5").unwrap();
+    c.submit("UpdateText").unwrap();
+    c.submit("UpdateRing").unwrap();
+    c.submit("").unwrap();
+    assert!(c.addon_session().is_none(), "{}", c.prompt_text());
+    let volume = |c: &Controller, id| {
+        let Geometry::Brep(b) = &c.document().entities[&id].geometry else { panic!("not a solid") };
+        om9_kernel::creation::measure(b, c.coordinator().limits()).unwrap()
+    };
+    // Every object is an OM9 solid; the band is the biggest, the rest are the text cutters.
+    let mut ids: Vec<_> = c.document().entities.keys().copied().collect();
+    ids.sort_by(|a, b| volume(&c, *b).volume_mm3.total_cmp(&volume(&c, *a).volume_mm3));
+    let (band, cutters) = (ids[0], ids[1..].to_vec());
+    assert!(!cutters.is_empty());
+    let before = volume(&c, band);
+    c.select_objects(&[band]).unwrap();
+    c.submit("BooleanDifference").unwrap();
+    c.submit("").unwrap();
+    c.select_objects(&cutters).unwrap();
+    let started = std::time::Instant::now();
+    c.submit("").unwrap();
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(900);
+    // Without the background worker the Boolean runs inside the submit.
+    while c.boolean_union_worker_pending() {
+        if let Some(r) = c.poll_boolean_union_worker() {
+            r.unwrap();
+            break;
+        }
+        assert!(std::time::Instant::now() < deadline, "Boolean worker timeout");
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    eprintln!("Boolean Difference took {:.1} s", started.elapsed().as_secs_f64());
+    // Boolean Difference deletes the band (first set) and inserts the cut band; the cutters stay.
+    let new: Vec<_> = c.document().entities.keys().copied().filter(|id| !ids.contains(id)).collect();
+    assert_eq!(new.len(), 1, "one cut band");
+    let after = volume(&c, new[0]);
+    assert!(after.closed && after.solids == 1, "{after:?}");
+    // An inside-out tool would leave a letter-shaped fragment of the band.
+    let total_tool_volume: f64 = cutters.iter().map(|id| volume(&c, *id).volume_mm3).sum();
+    assert!(after.volume_mm3 >= before.volume_mm3 - total_tool_volume - 0.01, "{after:?}");
+    assert!(after.volume_mm3 < before.volume_mm3 - 0.5, "{} → {}", before.volume_mm3, after.volume_mm3);
+    fs::remove_dir_all(&tmp).unwrap();
+}
+
+/// Probe (run with --ignored): what each Builder command commits, by object kind.
+#[test]
+#[ignore]
+fn probe_builder_object_kinds() {
+    let feats = features();
+    let names: Vec<FeatureName> = feats.iter().map(|(id, c)| FeatureName { id, command: c.as_deref() }).collect();
+    let only = std::env::var("PROBE_ONLY").ok();
+    for cmd in ["BuilderEternity", "BuilderSignet", "TSClaySignetRing", "TSClayRing", "BuilderRaised", "BuilderAwardRingBuilder", "BuilderJump", "BuilderKnot", "Builder_Rope", "BuilderBailCreator"] {
+        if only.as_deref().is_some_and(|o| o != cmd) { continue; }
+        let tmp = std::env::temp_dir().join(format!("om9-probe-{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(&tmp).unwrap();
+        let mut c = Controller::new(Document::new("probe"), Limits::default()).unwrap();
+        c.attach_addons(host_with(&tmp, &["builders"]), &names);
+        let t = std::time::Instant::now();
+        let started = c.run_addon_command(cmd);
+        // PROBE_SET="key=value,…" (numbers or text) sets the builder's panel first.
+        if let (Ok(_), Ok(set)) = (&started, std::env::var("PROBE_SET")) {
+            use om9_addons::settings::SettingValue as V;
+            for kv in set.split(',').filter(|kv| kv.contains('=')) {
+                let (k, v) = kv.split_once('=').unwrap();
+                let v = v.parse::<f64>().map(V::Float).unwrap_or_else(|_| V::Str(v.into()));
+                let _ = c.set_builder_value(k, v);
+            }
+        }
+        let res = started.and_then(|_| c.submit(""));
+        let mut kinds: std::collections::BTreeMap<String, usize> = Default::default();
+        for e in c.document().entities.values() {
+            let k = match &e.geometry { Geometry::Brep(_) => "Brep", Geometry::Mesh(_) => "Mesh", Geometry::Curve(_) => "Curve", _ => "Other" };
+            *kinds.entry(format!("{}:{k}", e.label)).or_default() += 1;
+        }
+        eprintln!("PROBE {cmd}: {:?} in {:.1}s → {:?} | {} | {:?}", res.err(), t.elapsed().as_secs_f64(), kinds, c.prompt_text(), c.take_addon_messages());
+        let _ = fs::remove_dir_all(&tmp);
+    }
+}
+
+/// The Builder menu: Matrix 9's thirteen builders in Matrix order (the three Revo milling
+/// commands are not on it), then the Matrix Gold commands the add-on adds (Bail Creator, Gallery).
+#[test]
+fn builder_menu_is_matrix_9s_builders_and_the_matrix_gold_bail() {
+    let tmp = std::env::temp_dir().join(format!("om9-addon-menu-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let feats = features();
+    let names: Vec<FeatureName> = feats.iter().map(|(id, c)| FeatureName { id, command: c.as_deref() }).collect();
+    let mut c = Controller::new(Document::new("menu"), Limits::default()).unwrap();
+    let host = host_with(&tmp, &["builders"]);
+    c.attach_addons(host, &names);
+    assert_eq!(om9_app::menu_catalog::BUILDER, &[
+        "BuilderEternity", "BuilderSignet", "ClayooCreationSignetRing", "ClayooCreationRing", "TextOnCurve",
+        "BuilderRaised", "BuilderAwardRingBuilder", "Builder_Rope", "BuilderJump", "BuilderFreeFormKnot",
+        "BuilderKnot", "BuilderPatternBuilder", "BuilderNautilusBuilder",
+        "BuilderMillWork", "BuilderMillArea", "BuilderMillWorkC",
+    ]);
+    let added: Vec<String> = c.addon_menu_commands("Builder").map(|e| e.code.clone()).collect();
+    assert_eq!(added, ["BuilderBailCreator", "BuilderGallery"]);
+    let entry = c.addon_menu_commands("Builder").next().unwrap().clone();
+    assert!(om9_app::icons::addon_svg_renders(&entry.svg));
+    c.run_addon_command(&entry.code).unwrap();
+    c.cancel();
+    fs::remove_dir_all(&tmp).unwrap();
+}
+
+/// A large woven knot (6 × 8, 55 × 40 mm) commits as one OM9 solid within the document's
+/// point budget.
+#[cfg(feature = "occt-brep")]
+#[test]
+fn large_knot_commits_as_one_solid() {
+    let tmp = std::env::temp_dir().join(format!("om9-builder-knot-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let feats = features();
+    let names: Vec<FeatureName> = feats.iter().map(|(id, c)| FeatureName { id, command: c.as_deref() }).collect();
+    let mut c = Controller::new(Document::new("knot"), Limits::default()).unwrap();
+    c.attach_addons(host_with(&tmp, &["builders"]), &names);
+    c.run_addon_command("BuilderKnot").unwrap();
+    for (k, v) in [("knot_rows", "6"), ("knot_columns", "8"), ("knot_size_x", "55"), ("knot_size_y", "40")] {
+        c.set_builder_text(k, v).unwrap();
+    }
+    // No curve selected: the knot is placed by a click on the CPlane.
+    c.session_point([0.0; 3]).unwrap();
+    if c.addon_session().is_some() {
+        c.submit("").unwrap();
+    }
+    assert!(c.addon_session().is_none(), "{} {:?}", c.prompt_text(), c.take_addon_messages());
+    let solids: Vec<_> = c.document().entities.values().filter(|e| matches!(e.geometry, Geometry::Brep(_))).collect();
+    assert_eq!(solids.len(), 1);
+    let Geometry::Brep(b) = &solids[0].geometry else { unreachable!() };
+    let m = om9_kernel::creation::measure(b, c.coordinator().limits()).unwrap();
+    assert!(m.closed && m.solids == 1, "{m:?}");
+    fs::remove_dir_all(&tmp).unwrap();
+}
+
+/// OM9_SHOT_DIR=<dir> (and OM9_SHOT_LANG=vi): the BUILDERS panel of each Matrix 9 builder,
+/// for a look against Matrix's layout (Input, Options, Editing Dimensions with one slider).
+#[test]
+fn builder_panel_pictures() {
+    let Some(dir) = std::env::var_os("OM9_SHOT_DIR") else { return };
+    let lang = std::env::var("OM9_SHOT_LANG").unwrap_or_else(|_| "en".into());
+    let only = std::env::var("OM9_SHOT_ONLY").ok();
+    let feats = features();
+    let names: Vec<FeatureName> = feats.iter().map(|(id, c)| FeatureName { id, command: c.as_deref() }).collect();
+    for cmd in ["BuilderEternity", "BuilderSignet", "BuilderRaised", "BuilderAwardRingBuilder", "Builder_Rope", "BuilderKnot", "BuilderJump", "BuilderBailCreator", "BuilderGallery"] {
+        if only.as_deref().is_some_and(|o| o != cmd) { continue; }
+        let tmp = std::env::temp_dir().join(format!("om9-builder-shot-{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(&tmp).unwrap();
+        let mut app = om9_app::ui::MatrixApp::new(Document::new("builder-shot")).unwrap();
+        app.controller.attach_addons(host_lang(&tmp, &lang), &names);
+        if cmd == "BuilderGallery" {
+            // The gallery's region: a closed curve drawn in Top over the ring, selected first.
+            app.controller.submit("Polyline").unwrap();
+            for i in 0..=48 {
+                let t = i as f64 / 48.0 * std::f64::consts::TAU;
+                if app.controller.session_point([5.0 * t.cos(), 3.5 * t.sin(), 0.0]).is_err() { break; }
+            }
+            let _ = app.controller.submit("");
+            let id = *app.controller.document().entities.keys().last().unwrap();
+            app.controller.select_objects(&[id]).unwrap();
+        }
+        app.controller.run_addon_command(cmd).unwrap();
+        let size = [1400.0f32, 900.0];
+        om9_app::ui_replay::replay_app(&mut app, size, 1.0, serde_json::json!([{"wait": 2}]).as_array().unwrap()).unwrap();
+        let out = Path::new(&dir).join(format!("builder-{cmd}-{lang}.png"));
+        om9_app::ui_replay::screenshot(&mut app, size, 1.0, 40, &out).unwrap();
+        eprintln!("screenshot: {} ({})", out.display(), app.controller.prompt_text());
+        let _ = fs::remove_dir_all(&tmp);
+    }
+}
+
+/// Probe (run with --ignored --nocapture, best in --release): each Builder command through the
+/// controller: start, five value changes with their preview, Enter; times and what lands in
+/// the document (kind, triangles of the display mesh).
+#[test]
+#[ignore]
+fn probe_builder_speed() {
+    let feats = features();
+    let names: Vec<FeatureName> = feats.iter().map(|(id, c)| FeatureName { id, command: c.as_deref() }).collect();
+    let only = std::env::var("PROBE_ONLY").ok();
+    let cmds = ["BuilderEternity", "BuilderSignet", "TSClaySignetRing", "TSClayRing", "TextOnCurve", "BuilderRaised",
+        "BuilderAwardRingBuilder", "Builder_Rope", "BuilderJump", "BuilderFreeFormKnot", "BuilderKnot",
+        "BuilderPatternBuilder", "BuilderNautilusBuilder", "BuilderBailCreator", "BuilderGallery"];
+    for cmd in cmds {
+        if only.as_deref().is_some_and(|o| o != cmd) { continue; }
+        let tmp = std::env::temp_dir().join(format!("om9-probe-{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(&tmp).unwrap();
+        let mut c = Controller::new(Document::new("probe"), Limits::default()).unwrap();
+        c.attach_addons(host_with(&tmp, &["builders"]), &names);
+        // Input the command needs: a curve (open, closed, self-crossing figure eight).
+        let pts: Vec<[f64; 3]> = match cmd {
+            "TextOnCurve" | "Builder_Rope" => (0..12).map(|i| [i as f64 * 3.0 - 18.0, 4.0 * (i as f64 * 0.6).sin(), 0.0]).collect(),
+            "BuilderFreeFormKnot" => (0..=40).map(|i| { let t = i as f64 / 40.0 * std::f64::consts::TAU; [12.0 * t.sin(), 8.0 * (2.0 * t).sin(), 0.0] }).collect(),
+            "BuilderNautilusBuilder" | "BuilderPatternBuilder" => (0..=24).map(|i| { let t = i as f64 / 24.0 * std::f64::consts::TAU; [1.0 * t.cos(), 1.0 * t.sin(), 0.0] }).collect(),
+            "BuilderGallery" => (0..=48).map(|i| { let t = i as f64 / 48.0 * std::f64::consts::TAU; [5.0 * t.cos(), 3.5 * t.sin(), 0.0] }).collect(),
+            _ => vec![],
+        };
+        if !pts.is_empty() {
+            c.submit("Polyline").unwrap();
+            // A polyline that comes back to its start closes and ends there.
+            for p in &pts { if c.session_point(*p).is_err() { break; } }
+            let _ = c.submit("");
+            let id = *c.document().entities.keys().last().unwrap();
+            c.select_objects(&[id]).unwrap();
+        }
+        let before: std::collections::BTreeSet<_> = c.document().entities.keys().copied().collect();
+        let t = std::time::Instant::now();
+        let started = c.run_addon_command(cmd);
+        c.refresh_builder_preview();
+        let t_start = t.elapsed().as_secs_f64();
+        // Five slider moves on the first numeric dimension that is not the ring size.
+        let mut t_moves = Vec::new();
+        if let Some(b) = c.addon_builder().cloned() {
+            let spec = b.specs.iter().find(|s| matches!(s.kind, om9_addons::settings::Kind::Float { .. }) && !s.key.ends_with("ring_size")).cloned();
+            if let Some(spec) = spec {
+                let base = match b.value(&spec.key).unwrap_or(&spec.default) { om9_addons::settings::SettingValue::Float(f) => *f, _ => 1.0 };
+                for k in 1..=5 {
+                    let v = base * (1.0 + 0.04 * k as f64);
+                    let t = std::time::Instant::now();
+                    let _ = c.set_builder_value(&spec.key, om9_addons::settings::SettingValue::Float(v));
+                    c.refresh_builder_preview();
+                    t_moves.push(t.elapsed().as_secs_f64());
+                }
+                let _ = c.set_builder_value(&spec.key, om9_addons::settings::SettingValue::Float(base));
+                c.refresh_builder_preview();
+            }
+        }
+        let preview_err = c.addon_builder().and_then(|b| b.preview.error.clone());
+        let t = std::time::Instant::now();
+        let res = started.and_then(|_| c.submit(""));
+        let t_enter = t.elapsed().as_secs_f64();
+        let mut kinds: std::collections::BTreeMap<String, usize> = Default::default();
+        let mut tris = 0usize;
+        for (id, e) in &c.document().entities {
+            if before.contains(id) { continue; }
+            let k = match &e.geometry {
+                Geometry::Brep(b) => { tris += b.topology().faces.len(); "Brep" }
+                Geometry::Mesh(m) => { tris += m.faces.len(); "Mesh" }
+                Geometry::Curve(_) => "Curve",
+                _ => "Other",
+            };
+            *kinds.entry(format!("{}:{k}", e.label)).or_default() += 1;
+        }
+        let max_move = t_moves.iter().copied().fold(0.0, f64::max);
+        eprintln!("PROBE {cmd}: start {t_start:.3}s, slider max {max_move:.3}s, enter {t_enter:.3}s, err={:?} preview_err={preview_err:?} → {kinds:?} faces+tris={tris} | {}",
+            res.err(), c.prompt_text());
+        let _ = fs::remove_dir_all(&tmp);
+    }
+}
+
+/// OM9_SHOT_DIR=<dir>: Raised Band with its letters and Text on Curve on an arc, created and
+/// shown shaded, to look at the letters' shape.
+#[test]
+fn text_builders_pictures() {
+    let Some(dir) = std::env::var_os("OM9_SHOT_DIR") else { return };
+    let feats = features();
+    let names: Vec<FeatureName> = feats.iter().map(|(id, c)| FeatureName { id, command: c.as_deref() }).collect();
+    for cmd in ["BuilderRaised", "TextOnCurve"] {
+        let tmp = std::env::temp_dir().join(format!("om9-text-shot-{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(&tmp).unwrap();
+        let mut app = om9_app::ui::MatrixApp::new(Document::new("text-shot")).unwrap();
+        app.controller.attach_addons(host_lang(&tmp, "en"), &names);
+        for view in app.controller.workspace.views.values_mut() {
+            view.mode = om9_scene::workspace::DisplayMode::Shaded;
+        }
+        if cmd == "TextOnCurve" {
+            app.controller.submit("Polyline").unwrap();
+            for i in 0..=24 {
+                let t = std::f64::consts::PI * (0.15 + 0.7 * i as f64 / 24.0);
+                let _ = app.controller.session_point([20.0 * t.cos(), 20.0 * t.sin(), 0.0]);
+            }
+            let _ = app.controller.submit("");
+            let id = *app.controller.document().entities.keys().last().unwrap();
+            app.controller.select_objects(&[id]).unwrap();
+        }
+        app.controller.run_addon_command(cmd).unwrap();
+        let key = if cmd == "TextOnCurve" { "toc_text" } else { "rb_text" };
+        let _ = app.controller.set_builder_value(key, om9_addons::settings::SettingValue::Str("LOVE 2026".into()));
+        app.controller.refresh_builder_preview();
+        {
+            let size = [1400.0f32, 900.0];
+            let _ = app.controller.zoom_extents(1.2);
+            om9_app::ui_replay::replay_app(&mut app, size, 1.0, serde_json::json!([{"wait": 2}]).as_array().unwrap()).unwrap();
+            om9_app::ui_replay::screenshot(&mut app, size, 1.0, 40, &Path::new(&dir).join(format!("text-{cmd}-preview.png"))).unwrap();
+            om9_app::ui_replay::release_offscreen_gpu(&mut app);
+        }
+        let r = app.controller.accept_addon_builder();
+        eprintln!("{cmd}: {r:?} {}", app.controller.prompt_text());
+        let _ = app.controller.zoom_extents(1.2);
+        let size = [1400.0f32, 900.0];
+        om9_app::ui_replay::replay_app(&mut app, size, 1.0, serde_json::json!([{"wait": 2}]).as_array().unwrap()).unwrap();
+        let out = Path::new(&dir).join(format!("text-{cmd}.png"));
+        om9_app::ui_replay::screenshot(&mut app, size, 1.0, 40, &out).unwrap();
+        let _ = fs::remove_dir_all(&tmp);
+    }
+}
+
+/// Text on Curve's Font list holds every installed font: a font outside the add-on's own
+/// list is kept as the "other installed font" and the letters are made in it.
+#[test]
+fn text_on_curve_takes_any_installed_font() {
+    let fams = om9_app::fonts::read_families();
+    let Some(fam) = fams.iter().find(|f| f.starts_with("DejaVu Serif") || f.starts_with("Liberation Serif")).cloned() else {
+        return;
+    };
+    let tmp = std::env::temp_dir().join(format!("om9-font-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let feats = features();
+    let names: Vec<FeatureName> = feats.iter().map(|(id, c)| FeatureName { id, command: c.as_deref() }).collect();
+    let mut c = Controller::new(Document::new("font"), Limits::default()).unwrap();
+    c.attach_addons(host_lang(&tmp, "en"), &names);
+    c.submit("Line").unwrap();
+    let _ = c.session_point([0.0, 0.0, 0.0]);
+    let _ = c.session_point([60.0, 0.0, 0.0]);
+    let id = *c.document().entities.keys().last().unwrap();
+    c.select_objects(&[id]).unwrap();
+    c.run_addon_command("TextOnCurve").unwrap();
+    c.set_builder_value("toc_font", om9_addons::settings::SettingValue::Str(fam.clone())).unwrap();
+    c.refresh_builder_preview();
+    let b = c.addon_builder().unwrap();
+    let msg = format!("{} {:?} count={} prompt={} ents={}", b.preview.messages.join(" "), b.preview.error, b.preview.count, c.prompt_text(), c.document().entities.len());
+    assert!(msg.contains(&fam), "{msg}");
+    c.set_builder_value("toc_font", om9_addons::settings::SettingValue::Str("Arial".into())).unwrap();
+    c.refresh_builder_preview();
+    assert!(!c.addon_builder().unwrap().preview.messages.join(" ").contains(&fam));
+    let _ = fs::remove_dir_all(&tmp);
+}
+
+/// AutoCheckMenu's own runs of the commands whose inputs it builds (two curves, a cage
+/// with an open border): they pass with the shipped add-ons.
+#[test]
+fn autocheck_builds_the_inputs_of_curve_and_border_commands() {
+    let tmp = std::env::temp_dir().join(format!("om9-autocheck-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let feats = features();
+    let names: Vec<FeatureName> = feats.iter().map(|(id, c)| FeatureName { id, command: c.as_deref() }).collect();
+    let host = host_lang(&tmp, "en");
+    for code in ["TSClayFrom2Curves", "TSClayMatch", "TSClayLoft", "BuilderGallery", "TSClayRebuild", "TSClayToNurbs"] {
+        let row = om9_app::autocheck::check_command(&host, &names, "TSClay", code);
+        eprintln!("{code}: {:?} {}", row.outcome, row.detail);
+        assert_eq!(row.outcome, om9_app::autocheck::Outcome::Pass, "{code}: {}", row.detail);
+    }
+    let _ = fs::remove_dir_all(&tmp);
+}
+
+/// AutoCheckMenu typed on the command line and Enter (as a user does) runs the check and
+/// opens its window. OM9_AUTOCHECK_ONLY keeps the run short.
+#[test]
+fn autocheck_menu_typed_on_the_command_line_runs() {
+    let tmp = std::env::temp_dir().join(format!("om9-autocheck-typed-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let feats = features();
+    let names: Vec<FeatureName> = feats.iter().map(|(id, c)| FeatureName { id, command: c.as_deref() }).collect();
+    let mut app = om9_app::ui::MatrixApp::new(Document::new("typed")).unwrap();
+    app.controller.attach_addons(host_lang(&tmp, "en"), &names);
+    unsafe { std::env::set_var("OM9_AUTOCHECK_ONLY", "TSClayBox") };
+    let size = [1400.0f32, 900.0];
+    om9_app::ui_replay::replay_app(&mut app, size, 1.0, serde_json::json!([{"wait": 2}]).as_array().unwrap()).unwrap();
+    app.focus_command_editor();
+    let steps = serde_json::json!([{"text": "AutoCheckMenu"}, {"key": "Enter"}, {"wait": 2}]);
+    om9_app::ui_replay::replay_app(&mut app, size, 1.0, steps.as_array().unwrap()).unwrap();
+    // The check runs on its own thread; the window keeps drawing meanwhile.
+    assert!(app.autocheck_running() || app.autocheck_rows().is_some(), "{}", app.transcript.text());
+    for _ in 0..120 {
+        if !app.autocheck_running() {
+            break;
+        }
+        om9_app::ui_replay::replay_app(&mut app, size, 1.0, serde_json::json!([{"wait": 1}]).as_array().unwrap()).unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+    let rows = app.autocheck_rows().map(|r| r.len());
+    let history = app.transcript.text();
+    assert_eq!(rows, Some(1), "{history}");
+    let _ = fs::remove_dir_all(&tmp);
+}
+
+/// Timing of the slow builders' Enter in a build without the B-Rep kernel (what the app
+/// itself spends around the add-on). Run by hand: `-- --ignored --nocapture`.
+#[test]
+#[ignore]
+fn autocheck_builder_timing() {
+    let tmp = std::env::temp_dir().join(format!("om9-autocheck-time-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let feats = features();
+    let names: Vec<FeatureName> = feats.iter().map(|(id, c)| FeatureName { id, command: c.as_deref() }).collect();
+    let host = host_lang(&tmp, "en");
+    for code in ["Builder_Rope", "BuilderKnot", "BuilderEternity", "BuilderRaised", "BuilderGallery"] {
+        let row = om9_app::autocheck::check_command(&host, &names, "Builder", code);
+        eprintln!("TIME {code}: {:?} start {:.0} preview {:.0} enter {:.0} {}", row.outcome, row.start_ms, row.preview_ms, row.finish_ms, row.detail);
+    }
+    let _ = fs::remove_dir_all(&tmp);
+}
+
+/// Typed Builder names reach the add-on's builders, as the menu icons do: `BuilderRaised`
+/// and `gvBuilderRaisedBand` open the add-on's Raised Band panel (not OM9's old built-in one,
+/// which failed with a BRep error and left the command line blocked), and
+/// `ClayEmbossTextOnCurve` is Text on Curve (not rewritten to a TSClay… name that does not exist).
+#[test]
+fn typed_builder_names_run_the_addon_builders() {
+    let tmp = std::env::temp_dir().join(format!("om9-typed-builders-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let feats = features();
+    let names: Vec<_> = feats.iter().map(|(id, command)| FeatureName { id, command: command.as_deref() }).collect();
+    let mut c = Controller::new(Document::with_template_tolerance("typed builders"), Limits::default()).unwrap();
+    c.attach_addons(host(&tmp), &names);
+    for (typed, code) in [("BuilderRaised", "BuilderRaised"), ("gvBuilderRaisedBand", "BuilderRaised"),
+        ("TextOnCurve", "TextOnCurve"), ("ClayEmbossTextOnCurve", "TextOnCurve")] {
+        c.submit(typed).unwrap_or_else(|e| panic!("{typed}: {e}"));
+        assert!(c.builder().is_none(), "{typed} must not open OM9's built-in builder");
+        assert_eq!(c.addon_session().map(|s| s.code.as_str()), Some(code), "{typed}");
+        c.cancel();
+        c.cancel_addon_builder();
+        c.cancel_addon_session();
+        assert!(!c.is_running() && c.addon_session().is_none(), "{typed} cancels cleanly");
+    }
+}
+
+/// Ctrl held while dragging a gumball arrow on picked cage faces (T-Splines): the faces are
+/// extruded along their normal by the dragged distance, in one step.
+#[test]
+fn ctrl_drag_on_picked_cage_faces_extrudes_them() {
+    use om9_scene::scene::Subelement;
+    let tmp = std::env::temp_dir().join(format!("om9-tsclay-ctrl-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let feats = features();
+    let names: Vec<_> = feats.iter().map(|(id, command)| FeatureName { id, command: command.as_deref() }).collect();
+    let mut c = Controller::new(Document::with_template_tolerance("tsclay ctrl"), Limits::default()).unwrap();
+    c.attach_addons(host(&tmp), &names);
+    c.submit("TSClayBox").unwrap();
+    for (k, v) in [("cbx_size_x", 4.0), ("cbx_size_y", 4.0), ("cbx_size_z", 4.0)] {
+        c.set_builder_value(k, om9_addons::settings::SettingValue::Float(v)).unwrap();
+    }
+    c.session_point([2.0, 2.0, 0.0]).unwrap();
+    c.submit("").unwrap();
+    let id = *c.document().entities.keys().next().unwrap();
+    let mesh = |c: &Controller| match &c.document().entities[&id].geometry {
+        Geometry::Mesh(m) => m.clone(),
+        g => panic!("{g:?}"),
+    };
+    let top = {
+        let m = mesh(&c);
+        m.faces.iter().position(|f| f.iter().all(|v| m.vertices[*v as usize][2] > 3.9)).unwrap()
+    };
+    c.select_objects(&[id]).unwrap();
+    c.submit("-_tsManip _Enabled=_On _Manipulator=_Translate _SelectionMode=_Face _Enter").unwrap();
+    c.select_subobject(id, Subelement::MeshFace(top as u32)).unwrap();
+    let normal = c.cage_face_normal().expect("normal of the picked face");
+    assert!((normal[2] - 1.0).abs() < 1e-6, "{normal:?}");
+    let original = mesh(&c);
+    c.extrude_cage_faces_along([0.5, 0.0, 2.0]).unwrap();
+    let m = mesh(&c);
+    assert_eq!(m.faces.len(), 24 + 4, "four side walls");
+    for (&old, &new) in original.faces[top].iter().zip(&m.faces[top]) {
+        let [x,y,z] = original.vertices[old as usize];
+        assert_eq!(m.vertices[new as usize], [x + 0.5, y, z + 2.0]);
+    }
+    c.undo().unwrap();
+    assert_eq!(mesh(&c), original);
+    c.redo().unwrap();
+    assert_eq!(mesh(&c), m);
+    assert!(m.vertices.iter().any(|p| (p[2] - 6.0).abs() < 1e-6), "the face left along +Z by 2");
+    fs::remove_dir_all(&tmp).ok();
 }

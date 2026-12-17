@@ -370,7 +370,19 @@ impl MatrixApp {
         }
         ui.separator();
         let rows = self.addon_rows();
-        if rows.is_empty() {
+        if rows.is_empty() && !self.addons_ui.search.trim().is_empty() {
+            ui.label(if vi {
+                format!(
+                    "Không có tiện ích nào tên khớp \"{}\" (ô này tìm tiện ích, không tìm lệnh: gõ lệnh như AutoCheckMenu ở dòng lệnh).",
+                    self.addons_ui.search.trim()
+                )
+            } else {
+                format!(
+                    "No add-on name matches \"{}\" (this box searches add-ons, not commands: type commands such as AutoCheckMenu on the command line).",
+                    self.addons_ui.search.trim()
+                )
+            });
+        } else if rows.is_empty() {
             ui.label(if vi {
                 "Chưa cài tiện ích nào. Bấm Cài từ máy… hoặc kéo thả file .zip vào cửa sổ."
             } else {

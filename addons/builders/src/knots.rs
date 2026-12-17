@@ -980,6 +980,9 @@ pub(super) fn grid_knot(e: &Event) -> Reply {
         _ => prev_center,
     };
 
+    if grid_str.trim().is_empty() && !nurbs {
+        return super::solid_knot::grid_knot(e, center);
+    }
     let build = |c: Vec3| -> Result<Vec<Geo>, String> {
         let step = (width / 3.0).clamp(0.12, 0.6);
         let strands = celtic_grid_strands(

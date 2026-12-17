@@ -1,7 +1,7 @@
 # Manifest của gói add-on. tools/ci/build-addons-windows.ps1 điền @ENTRY@/@PLATFORM@ theo nền tảng build.
 schema_version = "1.0.0"
 id = "om9_builders"
-version = "0.1.0"
+version = "0.1.1"
 name = "Builders"
 tagline = "Menu Builder kiểu Matrix: eternity, signet, nhẫn, chữ, dây, nút, hoa văn, mill work"
 maintainer = "OpenMatrix9 contributors"
@@ -175,6 +175,32 @@ summary = "Dao cắt khía ngang dọc đường cong (knurl)."
 steps = ["Chọn đường cong.", "Chỉnh cỡ, dài khía, khoảng cách, sâu.", "Enter."]
 
 # ---- Eternity Band ----
+
+[[commands]]
+id = "BuilderBailCreator"
+label = "Bail Creator"
+icon = "icons/BuilderBailCreator.svg"
+handler = "om9_addon_session"
+interactive = true
+builder = true
+new = true
+group = "Builder"
+aliases = ["BailCreator", "Bail"]
+summary = "Khoen móc mặt dây (bail) theo kiểu và tiết diện dây, đặt trên đỉnh mặt dây đang chọn."
+steps = ["Chọn mặt dây (không bắt buộc).", "Chỉnh kiểu, tiết diện, cao, rộng, sâu, dày.", "Enter."]
+
+[[commands]]
+id = "BuilderGallery"
+label = "Gallery"
+icon = "icons/BuilderGallery.svg"
+handler = "om9_addon_session"
+interactive = true
+builder = true
+new = true
+group = "Builder"
+aliases = ["Gallery", "GalleryBuilder"]
+summary = "Giác lòng: vẽ đường kín, chiếu lên nhẫn (theo ni) và đục lỗ theo thư viện, lỗ luôn nằm gọn trong đường."
+steps = ["Vẽ đường kín ở khung Top/Right, chọn đường (và Ring Rail nếu có).", "Gọi lệnh (hoặc gọi lệnh rồi chọn), Enter: hiện panel và xem trước trên nhẫn.", "Chỉnh mẫu lỗ, kích thước, độ dài, khoảng cách, độ dày.", "Enter."]
 
 [[settings]]
 key = "et_size_system"
@@ -2514,3 +2540,210 @@ option = "Cross"
 label = "Đan chéo"
 default = true
 commands = ["BuilderMillArea"]
+
+[[settings]]
+key = "bl_style"
+type = "enum"
+option = "Style"
+label = "Bail Style"
+choices = ["pear", "rabbit", "hidden", "v", "oval"]
+choice_labels = ["Pear", "Rabbit Ear", "Hidden", "V Shape", "Tapered Oval"]
+default = "pear"
+commands = ["BuilderBailCreator"]
+
+[[settings]]
+key = "bl_profile"
+type = "enum"
+option = "Profile"
+label = "Wire Profile"
+choices = ["half_round", "flat", "comfort", "knife", "round"]
+choice_labels = ["Half Round", "Flat", "Comfort", "Knife Edge", "Round"]
+default = "half_round"
+commands = ["BuilderBailCreator"]
+
+[[settings]]
+key = "bl_height"
+type = "length"
+option = "Height"
+label = "Height"
+default = 8.0
+min = 4.0
+max = 40.0
+step = 0.1
+commands = ["BuilderBailCreator"]
+
+[[settings]]
+key = "bl_width"
+type = "length"
+option = "Width"
+label = "Bottom Width"
+default = 3.2
+min = 0.6
+max = 20.0
+step = 0.05
+commands = ["BuilderBailCreator"]
+
+[[settings]]
+key = "bl_top_width"
+type = "length"
+option = "TopWidth"
+label = "Top Width"
+default = 4.2
+min = 0.6
+max = 24.0
+step = 0.05
+commands = ["BuilderBailCreator"]
+
+[[settings]]
+key = "bl_depth"
+type = "length"
+option = "Opening"
+label = "Opening Depth"
+default = 3.0
+min = 2.0
+max = 25.0
+step = 0.1
+commands = ["BuilderBailCreator"]
+
+[[settings]]
+key = "bl_thickness"
+type = "length"
+option = "Thickness"
+label = "Wire Thickness"
+default = 1.1
+min = 0.3
+max = 5.0
+step = 0.05
+commands = ["BuilderBailCreator"]
+
+[[settings]]
+key = "bl_pinch"
+type = "percent"
+option = "Pinch"
+label = "Pinch"
+default = 55.0
+min = 20.0
+max = 120.0
+step = 1.0
+commands = ["BuilderBailCreator"]
+
+# ---- Bổ sung thanh trượt chuẩn Matrix 9 / MatrixGold (Mục 4 & 5) ----
+
+# --- Eternity ---
+
+# --- Gallery (giác lòng, Matrix Gold) ---
+
+[[settings]]
+key = "gl_size_system"
+type = "enum"
+option = "SizeSystem"
+label = "Region"
+choices = ["us", "iso", "diameter"]
+choice_labels = ["US / Canada", "ISO (circumference mm)", "Diameter (mm)"]
+default = "us"
+commands = ["BuilderGallery"]
+
+[[settings]]
+key = "gl_ring_size"
+type = "float"
+option = "RingSize"
+label = "Ring Size"
+default = 7.0
+min = 0.0
+max = 80.0
+step = 0.25
+commands = ["BuilderGallery"]
+
+[[settings]]
+key = "gl_pattern"
+type = "enum"
+option = "Pattern"
+label = "Hole Pattern"
+choices = ["none", "circle", "oval", "square", "diamond", "hexagon", "heart", "teardrop", "triangle"]
+choice_labels = ["None (solid)", "Circle", "Oval", "Square", "Diamond", "Hexagon", "Heart", "Teardrop", "Triangle"]
+default = "circle"
+commands = ["BuilderGallery"]
+
+[[settings]]
+key = "gl_direction"
+type = "enum"
+option = "Direction"
+label = "Direction"
+choices = ["outward", "inward"]
+choice_labels = ["Outside the ring", "Inside the ring"]
+default = "outward"
+commands = ["BuilderGallery"]
+
+[[settings]]
+key = "gl_thickness"
+type = "length"
+option = "Thickness"
+label = "Thickness"
+default = 0.8
+min = 0.2
+max = 5.0
+step = 0.05
+commands = ["BuilderGallery"]
+
+[[settings]]
+key = "gl_hole_size"
+type = "length"
+option = "HoleSize"
+label = "Hole Size"
+default = 1.2
+min = 0.2
+max = 10.0
+step = 0.05
+commands = ["BuilderGallery"]
+
+[[settings]]
+key = "gl_hole_length"
+type = "percent"
+option = "HoleLength"
+label = "Hole Length"
+default = 100.0
+min = 30.0
+max = 400.0
+step = 1.0
+commands = ["BuilderGallery"]
+
+[[settings]]
+key = "gl_spacing"
+type = "length"
+option = "Spacing"
+label = "Spacing"
+default = 0.5
+min = 0.1
+max = 10.0
+step = 0.05
+commands = ["BuilderGallery"]
+
+[[settings]]
+key = "gl_margin"
+type = "length"
+option = "Border"
+label = "Border"
+default = 0.6
+min = 0.1
+max = 10.0
+step = 0.05
+commands = ["BuilderGallery"]
+
+[[settings]]
+key = "gl_rotation"
+type = "angle"
+option = "Rotation"
+label = "Hole Rotation"
+default = 0.0
+min = -180.0
+max = 180.0
+step = 1.0
+commands = ["BuilderGallery"]
+
+[[settings]]
+key = "gl_stagger"
+type = "bool"
+option = "Stagger"
+label = "Stagger Rows"
+default = true
+commands = ["BuilderGallery"]

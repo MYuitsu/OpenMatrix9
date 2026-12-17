@@ -95,6 +95,10 @@ pub(super) fn consume_command_shortcut(ctx: &egui::Context, shortcut: char) -> b
         hit
     })
 }
+/// The most command names the suggestion list holds (it scrolls past [`SUGGESTION_ROWS`]).
+const SUGGESTION_LIMIT: usize = 200;
+/// Rows the suggestion list shows before it scrolls.
+const SUGGESTION_ROWS: usize = 12;
 impl MatrixApp {
     /// Available command names matching the typed prefix, prefix matches first. The
     /// features catalog is the same list the icons bind, so a suggestion is always a
@@ -112,6 +116,15 @@ impl MatrixApp {
                     Some(om9_core::top11::Top11Action::Move | om9_core::top11::Top11Action::Rotate | om9_core::top11::Top11Action::Mirror)))
             .filter_map(|feature| feature.command.clone())
             .chain(chrome::toolbar_palette("Sculpt").iter().filter(|_|self.can_open_sculpt()).map(|name|name.replace(' ', "")))
+            // Commands of enabled add-ons (TSClay…, Matrix names) are typed too.
+            .chain(self.controller.addon_typeable_names().iter().cloned())
+            // App commands with no icon.
+            .chain(["AutoCheckMenu", "TSClayHub"].into_iter().map(str::to_owned))
+            // The Builder menu's own command names (`BuilderRaised`, `TextOnCurve`) are typed
+            // as they are, although they are menu codes too.
+            .chain(crate::autocheck::BUILDER_MENU.iter()
+                .filter(|code| self.controller.addon_code(code).is_some())
+                .map(|code| (*code).to_owned()))
             .collect();
         let mut matches: Vec<(u8, String)> = names
             .into_iter()
@@ -139,7 +152,10 @@ impl MatrixApp {
                         .cmp(&right.1.to_ascii_lowercase())
                 })
         });
-        matches.truncate(8);
+        // Like Matrix's autocomplete: every command that starts with the typed letters is listed
+        // (the list scrolls); names that only contain them follow when there are few.
+        let prefixed = matches.iter().filter(|(rank, _)| *rank < 2).count();
+        matches.truncate(prefixed.max(8).min(SUGGESTION_LIMIT));
         matches.into_iter().map(|(_, name)| name).collect()
     }
 
@@ -206,6 +222,10 @@ impl MatrixApp {
             && !draft.ends_with(' ')
             && !query.chars().any(char::is_whitespace)
             && !exact_snap
+            // A value typed at a prompt (`10`, `-2.5`, `3,4,0`, `<45`) is input, never a command
+            // name: `10` must not complete to `F10`.
+            && query.chars().next().is_some_and(|c| c.is_ascii_alphabetic() || matches!(c, '_' | '-' | '!' | '\''))
+            && !(query.starts_with('-') && query[1..].chars().next().is_none_or(|c| !c.is_ascii_alphabetic()))
             && self.controller.command_options().is_empty();
         if suggestions_visible {
             if query != self.cmd_suggestions_query {
@@ -282,8 +302,17 @@ impl MatrixApp {
             }
         }
         if enter {
+            // Enter takes the highlighted suggestion only for a name that is not a command as
+            // typed: a command the add-ons provide (`BuilderRaised`, `TextOnCurve`) runs as
+            // typed, and while a command waits for input the typed text is its input (Tab
+            // still takes a suggestion).
+            let busy = self.controller.is_running()
+                || self.controller.addon_session().is_some()
+                || self.controller.addon_builder().is_some();
             if suggestions_open
+                && !busy
                 && !self.cmd_suggestions.iter().any(|name| name.eq_ignore_ascii_case(&query))
+                && self.controller.addon_code(&query).is_none()
                 && !self.controller.resolve_typed_command(&query)
                     .is_some_and(|id| Controller::availability(id).is_ok())
             {
@@ -672,7 +701,7 @@ impl MatrixApp {
             let suggestions = self.cmd_suggestions.clone();
             let selected = self.cmd_suggestion_index.min(suggestions.len() - 1);
             let line = ui.fonts_mut(|f| f.row_height(&font)) + 6.;
-            let height = line * suggestions.len() as f32 + 8.;
+            let height = line * suggestions.len().min(SUGGESTION_ROWS) as f32 + 8.;
             let content = ui.ctx().content_rect();
             // The list drops below the command row like the Matrix8 autocomplete; the
             // above-the-row fallback exists only when the row itself sits near the
@@ -695,12 +724,24 @@ impl MatrixApp {
                     egui::Frame::popup(ui.style())
                         .show(ui, |ui| {
                             ui.set_min_width(rect.width().clamp(260., 420.));
-                            for (index, name) in suggestions.iter().enumerate() {
-                                let response = ui.selectable_label(index == selected, name);
-                                if response.clicked() {
-                                    picked = Some(name.clone());
-                                }
-                            }
+                            egui::ScrollArea::vertical()
+                                .max_height(line * SUGGESTION_ROWS as f32)
+                                .auto_shrink([false, true])
+                                .show(ui, |ui| {
+                                    for (index, name) in suggestions.iter().enumerate() {
+                                        let response = ui.selectable_label(index == selected, name);
+                                        // Follow the arrow keys, but leave the wheel free.
+                                        if index == selected && ui.data_mut(|d| {
+                                            let last = d.get_temp_mut_or(id.with("suggestion-shown"), usize::MAX);
+                                            std::mem::replace(last, selected) != selected
+                                        }) {
+                                            response.scroll_to_me(None);
+                                        }
+                                        if response.clicked() {
+                                            picked = Some(name.clone());
+                                        }
+                                    }
+                                });
                         });
                 });
             self.cmd_suggestions_rect = Some(shown.response.rect);

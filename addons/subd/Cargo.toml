@@ -4,7 +4,7 @@ version = "0.1.0"
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "OM9 Matrix-style SubD (Clayoo) menu: cages, Catmull-Clark smoothing, face selections and edits"
+description = "OM9 Matrix-style SubD (TSClay) menu: cages, Catmull-Clark smoothing, face selections and edits"
 publish = false
 
 [lib]

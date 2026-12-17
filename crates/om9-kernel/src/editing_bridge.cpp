@@ -37,6 +37,8 @@
 #include <GeomAPI_ProjectPointOnCurve.hxx>
 #include <GCPnts_AbscissaPoint.hxx>
 #include <BRepBuilderAPI_MakeSolid.hxx>
+#include <BRepLib.hxx>
+#include <TopoDS_Solid.hxx>
 #include <BRepBuilderAPI_MakeWire.hxx>
 #include <BRepBuilderAPI_Sewing.hxx>
 #include <BRepPrimAPI_MakePrism.hxx>
@@ -160,6 +162,20 @@ bool intersection_has_missing_witness(const TopoDS_Shape& a, const TopoDS_Shape&
    if (outside) return true;
   }
  return false;
+}
+
+/// A part's source read back as written; `check` false for parts this kernel has just made
+/// and checked (sewing many faces: every extra check of every face added up to minutes).
+TopoDS_Shape read_shape_as(const char* source, size_t length, const char* what, bool check) {
+ if (!source || length == 0) throw std::invalid_argument(std::string(what) + ": empty source");
+ TopoDS_Shape shape;
+ BRep_Builder builder;
+ std::istringstream input(std::string(source, length));
+ BRepTools::Read(shape, input, builder);
+ if (shape.IsNull()) throw std::invalid_argument(std::string(what) + ": unreadable source");
+ if (check && !BRepCheck_Analyzer(shape).IsValid())
+  throw std::invalid_argument(std::string(what) + ": invalid B-Rep");
+ return shape;
 }
 
 TopoDS_Shape read_shape(const char* source, size_t length, const char* what) {
@@ -372,6 +388,24 @@ extern "C" int om9_occt_trim_surface_plane(const char* source, size_t length,
  }
 }
 
+// One OCCT check of a Boolean result (the same tests as the user Boolean commands), run in
+// parallel.
+static void check_boolean_result(const TopoDS_Shape& result) {
+ BRepAlgoAPI_Check check;
+ check.SetData(result, true, true);
+ check.SetRunParallel(true);
+ check.Perform();
+ if (check.IsValid()) return;
+ bool aborted = false, small_edge = false;
+ for (NCollection_List<BOPAlgo_CheckResult>::Iterator it(check.Result()); it.More(); it.Next()) {
+  aborted |= it.Value().GetCheckStatus() == BOPAlgo_OperationAborted;
+  small_edge |= it.Value().GetCheckStatus() == BOPAlgo_TooSmallEdge;
+ }
+ if (aborted) throw std::runtime_error("boolean result failed OCCT validity checks: self-interference check aborted");
+ if (small_edge) throw std::runtime_error("boolean result failed OCCT validity checks: small edge detected");
+ throw std::runtime_error("boolean result failed OCCT validity checks");
+}
+
 static int boolean_dispatch(int op, int require_solids, const char* source_a, size_t length_a,
                                 const char* source_b, size_t length_b, double deflection,
                                 size_t max_points, size_t max_nodes, size_t max_bytes,
@@ -452,18 +486,7 @@ static int boolean_dispatch(int op, int require_solids, const char* source_a, si
   // Value 2 requests the conservative publication check for user Boolean commands;
   // value 1 retains the existing behavior for construction operations such as Pipe.
   if (require_solids > 1) {
-   BRepAlgoAPI_Check check(result, true, true);
-   if (!check.IsValid()) {
-    bool aborted = false;
-    bool small_edge = false;
-    for (NCollection_List<BOPAlgo_CheckResult>::Iterator it(check.Result()); it.More(); it.Next()) {
-     aborted |= it.Value().GetCheckStatus() == BOPAlgo_OperationAborted;
-     small_edge |= it.Value().GetCheckStatus() == BOPAlgo_TooSmallEdge;
-    }
-    if (aborted) throw std::runtime_error("boolean result failed OCCT validity checks: self-interference check aborted");
-    if (small_edge) throw std::runtime_error("boolean result failed OCCT validity checks: small edge detected");
-    throw std::runtime_error("boolean result failed OCCT validity checks");
-   }
+   check_boolean_result(result);
    if (op == 2) {
     // OCCT Boolean may alter its in-memory operands: witnesses must classify the
     // canonical inputs, re-read from the still-live immutable source buffers.
@@ -503,8 +526,11 @@ extern "C" int om9_occt_boolean_source(int certified, const char* a, size_t alen
                          nullptr, context, message, capacity, sink);
 }
 
-// Status 4 means boxes overlap or cannot be bounded: use the general tool-union path.
-extern "C" int om9_occt_cut_disjoint_tools(
+// Subtracts all tools in one OCCT cut. `allow_overlap` false: status 4 when tool boxes
+// overlap or cannot be bounded (the caller's general path). `allow_overlap` true: tools may
+// overlap each other (OCCT's general fuse splits them together), and the result then gets the
+// user Boolean check once, instead of one checked union per tool.
+static int cut_tools(bool allow_overlap,
     const char* source, size_t source_len, const char* const* tool_sources,
     const size_t* lengths, size_t count, double deflection, size_t max_points,
     size_t max_nodes, size_t max_bytes, Om9BrepSink sink, void* context,
@@ -520,6 +546,7 @@ extern "C" int om9_occt_cut_disjoint_tools(
   arguments.Append(target);
   std::vector<Bnd_Box> bounds;
   bounds.reserve(count);
+  bool overlapping = false;
   for (size_t i = 0; i < count; ++i) {
    const TopoDS_Shape tool = read_shape(tool_sources[i], lengths[i], "boolean tool");
    TopTools_IndexedMapOfShape tool_solids;
@@ -527,8 +554,10 @@ extern "C" int om9_occt_cut_disjoint_tools(
    if (tool_solids.IsEmpty()) throw std::invalid_argument("boolean requires solid tool");
    Bnd_Box box;
    BRepBndLib::AddOptimal(tool, box, false, true);
-   if (box.IsVoid() || box.IsOpen()) return 4;
-   for (const Bnd_Box& existing : bounds) if (!box.IsOut(existing)) return 4;
+   bool overlap = box.IsVoid() || box.IsOpen();
+   for (const Bnd_Box& existing : bounds) overlap |= !box.IsOut(existing);
+   if (overlap && !allow_overlap) return 4;
+   overlapping |= overlap;
    bounds.push_back(box);
    tools.Append(tool);
   }
@@ -553,6 +582,7 @@ extern "C" int om9_occt_cut_disjoint_tools(
    }
    return 3;
   }
+  if (overlapping) check_boolean_result(result);
   return emit(result, deflection, max_points, max_nodes, max_bytes, sink, context, message, capacity);
  } catch (const Standard_Failure& e) {
   if (message && capacity > 0) std::snprintf(message, capacity, "%s", e.what()); return 2;
@@ -561,6 +591,26 @@ extern "C" int om9_occt_cut_disjoint_tools(
  } catch (...) {
   if (message && capacity > 0) std::snprintf(message, capacity, "Unknown multi-tool boolean failure"); return 2;
  }
+}
+
+// Status 4 means boxes overlap or cannot be bounded: use the general tool-union path.
+extern "C" int om9_occt_cut_disjoint_tools(
+    const char* source, size_t source_len, const char* const* tool_sources,
+    const size_t* lengths, size_t count, double deflection, size_t max_points,
+    size_t max_nodes, size_t max_bytes, Om9BrepSink sink, void* context,
+    char* message, int capacity) {
+ return cut_tools(false, source, source_len, tool_sources, lengths, count, deflection,
+                  max_points, max_nodes, max_bytes, sink, context, message, capacity);
+}
+
+// All tools in one cut, overlapping or not; an overlapping set gets one result check.
+extern "C" int om9_occt_cut_tools(
+    const char* source, size_t source_len, const char* const* tool_sources,
+    const size_t* lengths, size_t count, double deflection, size_t max_points,
+    size_t max_nodes, size_t max_bytes, Om9BrepSink sink, void* context,
+    char* message, int capacity) {
+ return cut_tools(true, source, source_len, tool_sources, lengths, count, deflection,
+                  max_points, max_nodes, max_bytes, sink, context, message, capacity);
 }
 
 extern "C" int om9_occt_split_face(const char* source, size_t length, const double* line,
@@ -1226,9 +1276,6 @@ static void emit_face_isocurve(const TopoDS_Face& face, int along_u, double valu
   emit_edge_curves(edges,nullptr,size_t(edges.Extent()),max_points,max_nodes,max_bytes,max_degree,sink,context);
 }
 
-// Gather default-density interior isocurves in one native source read. No
-// face indices or topology IDs escape this operation; callers must retain the
-// immutable source and validate its publication context separately.
 extern "C" int om9_occt_default_face_isocurves(const char* source, size_t length,
  size_t max_points, size_t max_nodes, size_t max_bytes, int max_degree,
  int (*checkpoint)(void*),
@@ -2562,8 +2609,15 @@ extern "C" int om9_occt_sew_many(const char* const* sources, const size_t* lengt
   if (!std::isfinite(tolerance) || tolerance <= 0)
    throw std::invalid_argument("sew: tolerance must be positive");
   BRepBuilderAPI_Sewing sewing(tolerance);
-  for (size_t i = 0; i < count; ++i) sewing.Add(read_shape(sources[i], lengths[i], "sew part"));
-  sewing.Perform();
+  {
+   Om9Prof p("sew read parts");
+   // The parts were checked when they were made (the Rust caller checks other parts).
+   for (size_t i = 0; i < count; ++i) sewing.Add(read_shape_as(sources[i], lengths[i], "sew part", false));
+  }
+  {
+   Om9Prof p("sew perform");
+   sewing.Perform();
+  }
   const TopoDS_Shape sewed = sewing.SewedShape();
   if (sewed.IsNull()) throw std::runtime_error("sew produced no shape");
   TopTools_IndexedMapOfShape shells;
@@ -2573,7 +2627,11 @@ extern "C" int om9_occt_sew_many(const char* const* sources, const size_t* lengt
   if (closed && shells.Extent() == 1) {
    BRepBuilderAPI_MakeSolid solid(TopoDS::Shell(shells(1)));
    if (!solid.IsDone()) throw std::runtime_error("sew: closed shell cannot become a solid");
-   return emit(solid.Solid(), deflection, max_points, max_nodes, max_bytes, sink, context, message,
+   // Sewing makes adjacent faces consistent but the shell may still face
+   // inward. Such a cutting tool removes the exterior of a letter.
+   TopoDS_Solid body = solid.Solid();
+   if (!BRepLib::OrientClosedSolid(body)) throw std::runtime_error("sew: cannot orient closed solid");
+   return emit(body, deflection, max_points, max_nodes, max_bytes, sink, context, message,
                capacity);
   }
   return emit(sewed, deflection, max_points, max_nodes, max_bytes, sink, context, message,

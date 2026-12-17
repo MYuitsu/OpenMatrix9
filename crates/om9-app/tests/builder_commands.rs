@@ -235,21 +235,26 @@ fn all_16_builder_menu_icons_and_manual_cmd_aliases_match_implementation() {
         assert!(menu_catalog::BUILDER.contains(code), "missing from catalog: {code}");
         let target = c.icon_target(code, None).unwrap();
         assert!(target.addon && target.enabled, "icon target invalid for {code}: {target:?}");
+        let expected = match *code {
+            "ClayooCreationRing" => "TSClayRing",
+            "ClayooCreationSignetRing" => "TSClaySignetRing",
+            other => other,
+        };
         c.run_addon_command(&target.command).unwrap();
-        assert_eq!(c.addon_session().map(|s| s.code.as_str()), Some(*code));
-        assert_eq!(c.addon_builder().map(|b| b.code.as_str()), Some(*code));
+        assert_eq!(c.addon_session().map(|s| s.code.as_str()), Some(expected));
+        assert_eq!(c.addon_builder().map(|b| b.code.as_str()), Some(expected));
         c.cancel();
 
         for alias in *aliases {
             c.submit(alias).unwrap_or_else(|e| panic!("alias {alias} for {code} failed: {e}"));
             assert_eq!(
                 c.addon_session().map(|s| s.code.as_str()),
-                Some(*code),
+                Some(expected),
                 "alias {alias} routed to wrong session"
             );
             assert_eq!(
                 c.addon_builder().map(|b| b.code.as_str()),
-                Some(*code),
+                Some(expected),
                 "alias {alias} routed to wrong builder"
             );
             c.cancel();
@@ -294,7 +299,7 @@ fn subd_ring_diameter_survives_idle_builder_frames() {
         frame(&mut app, &ctx, vec![]);
     }
     let builder = app.controller.addon_builder().unwrap();
-    assert_eq!(builder.value("sdr_ring_size"), Some(&SettingValue::Float(16.92)));
+    assert_eq!(builder.value("clr_diameter"), Some(&SettingValue::Float(16.92)));
     drop(app);
     fs::remove_dir_all(tmp).unwrap();
 }
@@ -956,7 +961,9 @@ group = "Builder"
         assert!(res.enabled, "{:?}", res.warnings);
         assert_eq!(
             guard.extra_menu_commands("Builder"),
-            vec![("BuilderMeshPattern".to_owned(), "Mesh Pattern".to_owned())]
+            vec![("BuilderMeshPattern".to_owned(), "Mesh Pattern".to_owned()),
+                  ("BuilderBailCreator".to_owned(), "Bail Creator".to_owned()),
+                  ("BuilderGallery".to_owned(), "Gallery".to_owned())]
         );
     }
 
@@ -1005,7 +1012,7 @@ group = "Builder"
     app_vi.controller.attach_addons(h.clone(), &[]);
     assert_eq!(
         app_vi.controller.extra_menu_commands("Builder"),
-        vec!["BuilderMeshPattern".to_owned()]
+        vec!["BuilderMeshPattern".to_owned(), "BuilderBailCreator".to_owned(), "BuilderGallery".to_owned()]
     );
     let ctx_vi = egui::Context::default();
     frame(&mut app_vi, &ctx_vi, vec![]);
@@ -1298,11 +1305,11 @@ fn all_builder_menu_outputs_commit_and_undo_from_icon_and_cmd() {
     }
     let mut c = Controller::new(doc, Limits::default()).unwrap();
     c.attach_addons(h, &[]);
-    for &code in menu_catalog::BUILDER {
+    for &code in menu_catalog::BUILDER.iter().chain(["BuilderBailCreator", "BuilderGallery"].iter()) {
         let picks: &[_] = match code {
             "Builder_Rope" | "TextOnCurve" | "BuilderMillWork" | "BuilderMillWorkC" => &[aid],
             "BuilderFreeFormKnot" => &[aid, bid],
-            "BuilderPatternBuilder" | "BuilderNautilusBuilder" => &[cid],
+            "BuilderPatternBuilder" | "BuilderNautilusBuilder" | "BuilderGallery" => &[cid],
             _ => &[],
         };
         let mut previous = None;

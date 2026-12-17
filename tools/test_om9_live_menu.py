@@ -160,6 +160,16 @@ class TestMenu(unittest.TestCase):
         checked=collections.Counter()
         for code in self.catalog.entries:
             self.fresh()
+            if code == 'Sweep2History':
+                # The history command rejects an empty selection. Check that refusal
+                # and dispatch again with the two rails and their section in order.
+                reply=json.loads(self.tool('dispatch',feature=code,origin='menu')['content'][0]['text'])
+                self.assertEqual(reply['result']['error'],'invalid rail and profile selection')
+                ids=[]
+                for a,b in [([0,0,0],[10,0,0]),([0,10,0],[10,10,0]),([0,0,0],[0,10,0])]:
+                    state=self.step('CurveLineSingleLine',a,b)
+                    ids.append(next(o['id'] for o in state['objects'] if o['id'] not in ids))
+                self.call('select',ids=ids)
             result=self.tool('dispatch',feature=code,origin='menu')
             reply=json.loads(result['content'][0]['text'])
             status=reply.get('result',{})

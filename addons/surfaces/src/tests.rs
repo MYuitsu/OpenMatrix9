@@ -2085,8 +2085,8 @@ fn picked_edges_of_a_polysurface_are_curves() {
         kind: "brep".into(),
         name: "body".into(),
         sub: vec![
-            om9_addon_abi::session::SubPick { face: None, edge: Some(3), exact: Some(circle(0.0)) },
-            om9_addon_abi::session::SubPick { face: None, edge: Some(7), exact: Some(circle(5.0)) },
+            om9_addon_abi::session::SubPick { face: None, edge: Some(3), exact: Some(circle(0.0)), ..Default::default() },
+            om9_addon_abi::session::SubPick { face: None, edge: Some(7), exact: Some(circle(5.0)), ..Default::default() },
         ],
         ..Default::default()
     };

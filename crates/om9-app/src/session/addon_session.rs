@@ -147,6 +147,8 @@ pub struct AddonSession {
     /// selection under `preview_transforms`.
     pub lines: Vec<[Point3; 2]>,
     pub hover_lines: Vec<[Point3; 2]>,
+    /// Shaded preview triangles (document units) of the last reply.
+    pub tris: Vec<[Point3; 3]>,
     /// Rubber band start (document units) from the last hover or reply.
     pub rubber_from: Option<Point3>,
     /// The last accepted point (document units), for `@dx,dy` input.
@@ -180,7 +182,7 @@ impl AddonSession {
     fn uses_setting_gems(&self) -> bool {
         matches!(self.owner.as_str(), "om9_matrix" | "om9_settings" | "om9_setting_tools" | "om9_cutters" | "gem_cutter")
             && (crate::menu_catalog::SETTING.contains(&self.code.as_str())
-                || matches!(self.code.as_str(), "BuilderGemCutter" | "BuilderGemCutterLibrary"))
+                || matches!(self.code.as_str(), "BuilderGemCutter" | "BuilderGemCutterLibrary" | "TSClayBezel"))
     }
 
     /// Identity of the current advancing input state, excluding ordinary hover previews.
@@ -227,9 +229,45 @@ fn to_transform(m: &[f64; 16], k: f64) -> Result<Transform> {
 /// The layer a geometry asks for, by name.
 fn layer_of(g: &Geo) -> Option<&str> {
     match g {
-        Geo::Mesh { layer, .. } => layer.as_deref(),
+        Geo::Mesh { layer, .. } | Geo::Cage { layer, .. } => layer.as_deref(),
         _ => None,
     }
+}
+
+/// The `om9.tspline.box_cage` record an add-on cage is stored with: OM9's own T-Spline cage
+/// marker, plus the add-on's crease data and whether the cage is shown smooth.
+pub(crate) fn cage_extension(g: &Geo) -> Option<Extension> {
+    let Geo::Cage { sharpness, smooth, .. } = g else { return None };
+    let mut payload = serde_json::json!({ "representation": "polygon_cage", "smooth": smooth });
+    if let Some(s) = sharpness {
+        payload["sharpness"] = s.clone();
+    }
+    Extension::new(1, payload.to_string()).ok()
+}
+
+/// A T-Spline cage object as the add-on sees it (world mm), with the add-on's crease data.
+fn cage_in_world(entity: &Entity, k: f64) -> Option<Geo> {
+    if !om9_core::model::is_tspline_box_cage(entity) {
+        return None;
+    }
+    let Geometry::Mesh(mesh) = &entity.geometry else { return None };
+    let payload = entity
+        .extension(om9_core::model::TSPLINE_BOX_CAGE_SLOT)
+        .and_then(|x| serde_json::from_str::<Value>(&x.payload).ok())
+        .unwrap_or_default();
+    Some(Geo::Cage {
+        name: entity.label.clone(),
+        vertices: mesh
+            .vertices
+            .iter()
+            .map(|q| entity.placement.point(*q).map(|w| mm(w, k)))
+            .collect::<Result<_>>()
+            .ok()?,
+        faces: mesh.faces.clone(),
+        sharpness: payload.get("sharpness").cloned(),
+        smooth: payload.get("smooth").and_then(Value::as_bool).unwrap_or(false),
+        layer: None,
+    })
 }
 
 /// One add-on geometry in document units.
@@ -406,6 +444,31 @@ pub(super) fn to_geometry(g: &Geo, k: f64) -> Result<(Geometry, Option<Value>, S
             solid,
             display,
         } => return brep_geometry(faces, *solid, display.as_deref(), k),
+        Geo::Cage {
+            name: n,
+            vertices,
+            faces,
+            ..
+        } => {
+            if faces.is_empty()
+                || faces.iter().any(|f| f.len() < 3 || f.iter().any(|&i| i as usize >= vertices.len()))
+                || !vertices.iter().all(finite)
+            {
+                return Err(Error::Invalid("add-on cage face"));
+            }
+            (
+                Geometry::Mesh(Mesh {
+                    vertices: vertices.iter().map(|p| doc(*p, k)).collect(),
+                    faces: faces.clone(),
+                    normals: Vec::new(),
+                    colors: Vec::new(),
+                    corner_uvs: Vec::new(),
+                }),
+                None,
+                if n.is_empty() { "SubD".into() } else { n.clone() },
+            )
+        }
+        Geo::Mesh { meta: Some(m), .. } if m.get("om9_gem").is_some() => return addon_gem_geometry(m),
         Geo::Mesh {
             name: n,
             vertices,
@@ -437,6 +500,57 @@ pub(super) fn to_geometry(g: &Geo, k: f64) -> Result<(Geometry, Option<Value>, S
             )
         }
     })
+}
+
+/// An add-on stone carrying an OM9 gem record (`om9_gem`): the gem the Gem Loader makes for
+/// that record — OM9's own procedural stone (a B-Rep solid when the kernel is there), in the
+/// gem's local frame, with the plain `om9.gem` record — so the gem cutters, F6 Gem Properties
+/// and the reports read it like any other gem. [`addon_gem_placement`] places it.
+fn addon_gem_geometry(meta: &Value) -> Result<(Geometry, Option<Value>, String)> {
+    let record: om9_core::gem::GemRecord = serde_json::from_value(meta["om9_gem"].clone())
+        .map_err(|_| Error::Invalid("add-on gem record"))?;
+    record.spec.validate()?;
+    let mesh = om9_core::gem::build_mesh(&record.spec)?;
+    if !mesh.closed {
+        return Err(Error::Invalid("gem mesh open"));
+    }
+    let name = format!("{} {}", record.spec.shape.label(), record.spec.cut.label());
+    #[cfg(feature = "occt-brep")]
+    let geometry = {
+        let limits = om9_core::budget::Limits::default();
+        match om9_kernel::gem::gem_brep(&mesh, &limits) {
+            Ok(brep) => Geometry::Brep(new_brep(brep)),
+            Err(_) => Geometry::Mesh(mesh.mesh),
+        }
+    };
+    #[cfg(not(feature = "occt-brep"))]
+    let geometry = Geometry::Mesh(mesh.mesh);
+    Ok((geometry, Some(serde_json::to_value(&record).map_err(|_| Error::Invalid("gem record"))?), name))
+}
+
+/// The placement of an add-on stone with an OM9 gem record: girdle centre `center`, table
+/// axis `axis` and girdle `x`, in world millimetres (the Gem Loader's local frame).
+fn addon_gem_placement(g: &Geo, k: f64) -> Option<Transform> {
+    let Geo::Mesh { meta: Some(m), .. } = g else { return None };
+    m.get("om9_gem")?;
+    let v3 = |key: &str| -> Option<[f64; 3]> {
+        let a = m.get(key)?.as_array()?;
+        Some([a.first()?.as_f64()?, a.get(1)?.as_f64()?, a.get(2)?.as_f64()?])
+    };
+    let c = doc(v3("center")?, k);
+    let z = s::unit(v3("axis")?);
+    let x0 = v3("x").unwrap_or([1.0, 0.0, 0.0]);
+    let y = s::unit(s::cross(z, x0));
+    if s::norm(y) < 0.5 || s::norm(z) < 0.5 {
+        return None;
+    }
+    let x = s::cross(y, z);
+    Some(Transform([
+        [x[0], y[0], z[0], c[0]],
+        [x[1], y[1], z[1], c[1]],
+        [x[2], y[2], z[2], c[2]],
+        [0.0, 0.0, 0.0, 1.0],
+    ]))
 }
 
 /// One add-on face for the kernel: a surface and its trim loops (lines or NURBS lying on
@@ -532,6 +646,10 @@ const SEW_TOLERANCE_MM: f64 = 0.01;
 /// A polysurface or solid from an add-on: its faces made by the B-Rep kernel and sewn into one
 /// body; `solid` refuses anything but one closed solid. A build without the kernel keeps the
 /// add-on's display mesh.
+/// Display points one add-on body may use (a fifth of the document's point budget).
+#[cfg(feature = "occt-brep")]
+const ADDON_DISPLAY_POINTS: usize = 400_000;
+
 fn brep_geometry(
     faces: &[Geo],
     solid: bool,
@@ -541,7 +659,9 @@ fn brep_geometry(
     #[cfg(feature = "occt-brep")]
     {
         let _ = display;
+        let started = std::time::Instant::now();
         let parts = faces.iter().map(|f| face_parts(f, k)).collect::<Result<Vec<_>>>()?;
+        om9_kernel::editing::profile("add-on faces to kernel input", started);
         let limits = om9_core::budget::Limits::default();
         let brep = om9_kernel::editing::sew_faces(
             &parts,
@@ -551,6 +671,25 @@ fn brep_geometry(
             &limits,
         )
         .map_err(|e| Error::Io(format!("{}: {e}", if solid { "solid" } else { "polysurface" })))?;
+        // A long body (a 6 × 8 knot's strand, metres of wire) shown at 0.01 mm would take most
+        // of the document's point budget: its display is redrawn coarser (the exact B-Rep stays
+        // the same) until it fits in a share of the budget.
+        let mut brep = brep;
+        let mut deflection = om9_kernel::creation::DEFAULT_DEFLECTION_MM;
+        while brep.display().points.len() > ADDON_DISPLAY_POINTS && deflection < 0.16 {
+            // One redraw at the deflection that should fit (points grow about as
+            // 1/deflection), not a halving per pass.
+            let over = brep.display().points.len() as f64 / ADDON_DISPLAY_POINTS as f64;
+            deflection = (deflection * over.max(2.0) * 1.2).min(0.16);
+            brep = om9_kernel::transform_ops::transform_brep(
+                &brep,
+                &om9_core::geometry::Transform::identity(),
+                deflection,
+                &limits,
+            )
+            .map_err(|e| Error::Io(format!("{}: {e}", if solid { "solid" } else { "polysurface" })))?;
+        }
+        om9_kernel::editing::profile("add-on body total", started);
         Ok((Geometry::Brep(new_brep(brep)), None, if solid { "Solid" } else { "Polysurface" }.into()))
     }
     #[cfg(not(feature = "occt-brep"))]
@@ -561,6 +700,46 @@ fn brep_geometry(
             None => Err(Error::Invalid("this build has no B-Rep kernel and the body has no display mesh")),
         }
     }
+}
+
+/// Most triangles a shaded preview draws (the painter sorts them every frame).
+const PREVIEW_TRIANGLES: usize = 40_000;
+
+/// Triangles (document units) that shade a reply's preview: meshes and display meshes, and
+/// cages only when the reply has no smooth mesh of its own.
+pub(super) fn preview_tris(preview: &[Geo], k: f64) -> Vec<[Point3; 3]> {
+    fn mesh(g: &Geo, k: f64, cages: bool, out: &mut Vec<[Point3; 3]>) {
+        match g {
+            Geo::Mesh { vertices, triangles, .. } => {
+                for t in triangles {
+                    if out.len() >= PREVIEW_TRIANGLES { return; }
+                    let p = |i: u32| vertices.get(i as usize).map(|v| doc(*v, k));
+                    if let (Some(a), Some(b), Some(c)) = (p(t[0]), p(t[1]), p(t[2])) {
+                        out.push([a, b, c]);
+                    }
+                }
+            }
+            Geo::Cage { vertices, faces, .. } if cages => {
+                for f in faces {
+                    for i in 1..f.len().saturating_sub(1) {
+                        if out.len() >= PREVIEW_TRIANGLES { return; }
+                        let p = |i: u32| vertices.get(i as usize).map(|v| doc(*v, k));
+                        if let (Some(a), Some(b), Some(c)) = (p(f[0]), p(f[i]), p(f[i + 1])) {
+                            out.push([a, b, c]);
+                        }
+                    }
+                }
+            }
+            Geo::Brep { display: Some(d), .. } | Geo::Trimmed { display: Some(d), .. } => mesh(d, k, cages, out),
+            _ => {}
+        }
+    }
+    let cages = !preview.iter().any(|g| matches!(g, Geo::Mesh { .. } | Geo::Brep { display: Some(_), .. } | Geo::Trimmed { display: Some(_), .. }));
+    let mut out = Vec::new();
+    for g in preview {
+        mesh(g, k, cages, &mut out);
+    }
+    out
 }
 
 /// Line segments (document units) that draw one preview geometry.
@@ -579,6 +758,17 @@ fn preview_lines(g: &Geo, k: f64, limits: &om9_core::budget::Limits) -> Vec<[Poi
                 [[p[0] - d, p[1], p[2]], [p[0] + d, p[1], p[2]]],
                 [[p[0], p[1] - d, p[2]], [p[0], p[1] + d, p[2]]],
             ]
+        }
+        // A cage previews as its own edges (no triangle diagonals).
+        Geo::Cage { vertices, faces, .. } => {
+            let mut seen = std::collections::BTreeSet::new();
+            faces
+                .iter()
+                .flat_map(|f| (0..f.len()).map(move |i| (f[i], f[(i + 1) % f.len()])))
+                .filter(|&(a, b)| (a as usize) < vertices.len() && (b as usize) < vertices.len())
+                .filter(|&(a, b)| seen.insert((a.min(b), a.max(b))))
+                .map(|(a, b)| [doc(vertices[a as usize], k), doc(vertices[b as usize], k)])
+                .collect()
         }
         Geo::Mesh {
             vertices,
@@ -670,8 +860,39 @@ pub(super) fn matrix_row_stone(entity: &Entity, k: f64) -> Option<om9_core::sett
     Some(stone)
 }
 
-/// Transform an add-on gem frame (millimetres at creation) to the world frame.
-fn gem_in_world(mut g: Value, placement: &Transform, k: f64) -> Value {
+/// A gem record's frame (`center`, `axis`, `x`, mm at creation) moved by the object's
+/// placement, so a moved or rotated gem still reports where it really is.
+/// The add-on keys (`cut`, `diameter_mm`, `center`, `axis`, `x` …) of an OM9 gem record, so
+/// add-ons read the Gem Loader's stones the way they read their own (girdle centre at the
+/// local origin, table toward local +Z, before [`gem_in_world`] places them).
+fn addon_keys_of_record(mut g: Value) -> Value {
+    let Ok(record) = serde_json::from_value::<om9_core::gem::GemRecord>(g.clone()) else { return g };
+    use om9_core::gem::{GemCut, GemShape};
+    let spec = &record.spec;
+    let cut = match (spec.shape, spec.cut) {
+        (GemShape::Round, GemCut::Cabochon) => "cabochon_round",
+        (GemShape::Oval, GemCut::Cabochon) => "cabochon_oval",
+        (GemShape::EmeraldSquare, _) => "asscher",
+        (shape, _) => shape.tag(),
+    };
+    let half = spec.girdle_mm * 0.5;
+    g["cut"] = serde_json::json!(cut);
+    g["diameter_mm"] = serde_json::json!(spec.length_mm.min(spec.width_mm));
+    g["length_mm"] = serde_json::json!(spec.length_mm);
+    g["width_mm"] = serde_json::json!(spec.width_mm);
+    g["depth_mm"] = serde_json::json!(spec.crown_height_mm + spec.pavilion_depth_mm + 2.0 * half);
+    g["center"] = serde_json::json!([0.0, 0.0, 0.0]);
+    g["axis"] = serde_json::json!([0.0, 0.0, 1.0]);
+    g["x"] = serde_json::json!([1.0, 0.0, 0.0]);
+    g["material"] = serde_json::json!(record.material);
+    if let Some(p) = &spec.profile {
+        g["outline"] = serde_json::json!(p);
+    }
+    g
+}
+
+fn gem_in_world(g: Value, placement: &Transform, k: f64) -> Value {
+    let mut g = if g.get("spec").is_some() && g.get("center").is_none() { addon_keys_of_record(g) } else { g };
     let read = |v: &Value| -> Option<[f64; 3]> {
         let a = v.as_array()?;
         Some([
@@ -831,6 +1052,14 @@ fn geo_in_local(g: &Geo, placement: &Transform, k: f64) -> Result<Geo> {
             vertices: vertices.iter().map(|q| p(*q)).collect(),
             triangles: triangles.clone(),
             meta: meta.clone(),
+            layer: layer.clone(),
+        },
+        Geo::Cage { name, vertices, faces, sharpness, smooth, layer } => Geo::Cage {
+            name: name.clone(),
+            vertices: vertices.iter().map(|q| p(*q)).collect(),
+            faces: faces.clone(),
+            sharpness: sharpness.clone(),
+            smooth: *smooth,
             layer: layer.clone(),
         },
         Geo::Surface {
@@ -996,6 +1225,20 @@ thread_local! {
         const { std::cell::RefCell::new(Vec::new()) };
 }
 
+/// The points, edges and faces of a T-Spline cage picked in OM9's selection, as the add-on
+/// reads them (indices into the [`Geo::Cage`] it gets).
+fn cage_picks<'a>(picks: impl Iterator<Item = &'a om9_scene::scene::Subelement>) -> Vec<SubPick> {
+    use om9_scene::scene::Subelement;
+    picks
+        .filter_map(|pick| match pick {
+            Subelement::MeshFace(f) => Some(SubPick { face: Some(*f as usize), ..Default::default() }),
+            Subelement::MeshVertex(v) => Some(SubPick { vertex: Some(*v as usize), ..Default::default() }),
+            Subelement::MeshEdge { a, b } => Some(SubPick { ends: Some([*a as usize, *b as usize]), ..Default::default() }),
+            _ => None,
+        })
+        .collect()
+}
+
 /// The faces and edges of `entity` picked with Ctrl+Shift+click (`picks`), as the display
 /// keys find them: their indices and, with the kernel, their exact geometry in world mm.
 fn sub_picks(entity: &Entity, picks: &[&om9_scene::scene::Subelement], k: f64) -> Vec<SubPick> {
@@ -1018,7 +1261,7 @@ fn sub_picks(entity: &Entity, picks: &[&om9_scene::scene::Subelement], k: f64) -
                     .and_then(|r| r.0.get(i).and_then(|f| face_geo(f, &p)));
                 #[cfg(not(feature = "occt-brep"))]
                 let exact = None;
-                Some(SubPick { face: Some(i), edge: None, exact })
+                Some(SubPick { face: Some(i), edge: None, exact, ..Default::default() })
             }
             Subelement::BrepEdge(key) => {
                 let i = d.edges.iter().position(|e| e == key)?;
@@ -1040,7 +1283,7 @@ fn sub_picks(entity: &Entity, picks: &[&om9_scene::scene::Subelement], k: f64) -
                 };
                 #[cfg(not(feature = "occt-brep"))]
                 let exact = None;
-                Some(SubPick { face: None, edge: Some(i), exact })
+                Some(SubPick { face: None, edge: Some(i), exact, ..Default::default() })
             }
             _ => None,
         })
@@ -1160,6 +1403,51 @@ pub(super) struct SceneRoots {
 }
 
 impl Controller {
+    /// Show the cage points, edges or faces an add-on named once its command finished, as
+    /// OM9's own T-Spline selection (each named cage's picks are replaced).
+    fn apply_addon_sub_select(&mut self, picks: &[s::SubSelect], seen: &std::collections::BTreeSet<om9_core::identity::ObjectId>) -> Result<()> {
+        use om9_scene::scene::Subelement;
+        let scene = self.scene.as_ref().ok_or(Error::Missing("T-Spline scene"))?;
+        let epoch = self.coordinator.epoch();
+        let mut additions = Vec::new();
+        let mut roots = std::collections::BTreeSet::new();
+        for pick in picks {
+            let Some(id) = self.selection.iter().chain(seen.iter()).copied().find(|o| o.to_string() == pick.id) else {
+                continue;
+            };
+            let Some(entity) = self.document().entities.get(&id).filter(|e| om9_core::model::is_tspline_box_cage(e)) else {
+                continue;
+            };
+            let Geometry::Mesh(mesh) = &entity.geometry else { continue };
+            let Some(object) = scene.objects.iter().find(|o| o.root == id && o.path.is_empty()) else { continue };
+            roots.insert(id);
+            let (nv, nf) = (mesh.vertices.len(), mesh.faces.len());
+            for p in &pick.picks {
+                let subset = match (p.face, p.vertex, p.ends) {
+                    (Some(f), _, _) if f < nf => Subelement::MeshFace(f as u32),
+                    (_, Some(v), _) if v < nv => Subelement::MeshVertex(v as u32),
+                    (_, _, Some([a, b])) if a < nv && b < nv && a != b => {
+                        Subelement::MeshEdge { a: a.min(b) as u32, b: a.max(b) as u32 }
+                    }
+                    _ => continue,
+                };
+                additions.push(super::SelectedSubobject { root: id, path: Vec::new(), subset, source: object.source, world_epoch: epoch });
+            }
+        }
+        if roots.is_empty() {
+            return Ok(());
+        }
+        let same = |a: &super::SelectedSubobject, b: &super::SelectedSubobject| a.root == b.root && a.path == b.path && a.subset == b.subset;
+        let wanted = additions.clone();
+        let mut fresh: Vec<super::SelectedSubobject> = Vec::new();
+        for a in additions {
+            if !fresh.iter().any(|f| same(f, &a)) && !self.subselection().iter().any(|r| same(r, &a)) {
+                fresh.push(a);
+            }
+        }
+        self.update_cage_subselection(fresh, |r| !roots.contains(&r.root) || wanted.iter().any(|w| same(w, r)))
+    }
+
     /// The scene objects of the selection, in scene order (as a walk over the scene gives them).
     fn selected_scene_objects<'a>(
         &self,
@@ -1245,6 +1533,7 @@ impl Controller {
         if let Some(session) = self.addon_session.as_mut() {
             session.lines.clear();
             session.hover_lines.clear();
+            session.tris.clear();
             session.reply.preview.clear();
             session.selection_seen = self.selection_revision.wrapping_sub(1);
         }
@@ -1284,12 +1573,8 @@ impl Controller {
     fn command_uses_ring_rail(code: &str) -> bool {
         matches!(
             code,
-            "BuilderEternity"
-                | "BuilderSignet"
-                | "ClayooCreationSignetRing"
-                | "ClayooCreationRing"
-                | "BuilderRaised"
-                | "Builder_Rope"
+            "BuilderEternity" | "BuilderSignet" | "BuilderRaised" | "Builder_Rope"
+                | "ClayooCreationSignetRing" | "ClayooCreationRing"
                 | "BuilderOutsideRingRail"
                 | "BuilderCustomRail"
                 | "BuilderCustomRailAdvanced"
@@ -1442,7 +1727,9 @@ impl Controller {
                         .extension(GEM_EXTENSION_SLOT)
                         .and_then(|x| serde_json::from_str::<Value>(&x.payload).ok())
                         .map(|g| gem_in_world(g, &entity.placement, k));
-                    let mut exact = if brep_data {
+                    let mut exact = if let Some(cage) = cage_in_world(entity, k) {
+                        Some(cage)
+                    } else if brep_data {
                         trimmed_in_world(entity, k)
                             .or_else(|| exact_in_world(&entity.geometry, &entity.placement, k))
                     } else {
@@ -1490,7 +1777,9 @@ impl Controller {
                         gem,
                         mesh: None,
                         exact,
-                        sub: if brep_data {
+                        sub: if om9_core::model::is_tspline_box_cage(entity) {
+                            cage_picks(self.subselection().iter().filter(|r| r.root == object.root && r.path.is_empty()).map(|r| &r.subset))
+                        } else if brep_data {
                             let picks: Vec<&om9_scene::scene::Subelement> = self
                                 .subselection()
                                 .iter()
@@ -1878,6 +2167,7 @@ impl Controller {
             reply: Reply::default(),
             lines: Vec::new(),
             hover_lines: Vec::new(),
+            tris: Vec::new(),
             rubber_from: None,
             last_point: None,
             selection_seen: self.selection_revision,
@@ -1909,6 +2199,10 @@ impl Controller {
 
     /// Send one input; adopt the reply (or, for `hover`, only its preview).
     pub(super) fn session_step(&mut self, input: Input) -> Result<()> {
+        self.session_step_with_drag(input, None)
+    }
+
+    pub(super) fn session_step_with_drag(&mut self, input: Input, drag: Option<[f64; 3]>) -> Result<()> {
         if self.boolean_builder_worker_pending() { return Err(Error::Busy); }
         if matches!(input, Input::Enter) && self.request_ring_rail_confirmation()? { return Ok(()); }
         if matches!(input, Input::Enter) && let Some(code)=self.addon_session.as_ref()
@@ -1942,6 +2236,7 @@ impl Controller {
         }
         let extract_edges = session.extract_edges.clone();
         let ts_pivot = session.code == "tsManipSetPivot" && session.owner == "om9";
+        let gumball_axis = session.code == super::tspline_manipulator::GUMBALL_AXIS && session.owner == "om9";
         let ts_axis = super::tspline_manipulator::numeric_axis(&session.code).filter(|_| session.owner == "om9");
         let mesh_groups = mesh_op.is_some_and(|op| op != super::mesh_boolean::MeshBoolean::Union);
         let capture_boolean_sources = (session.code == "BuilderBooleanBuilder" || mesh_groups)
@@ -1997,6 +2292,14 @@ impl Controller {
         {
             settings.insert(key.clone(), Value::String(value.clone()));
         }
+        // This OM9 stores [`Geo::Cage`] as its own T-Spline cage: an add-on may send cages.
+        settings.insert(s::HOST_CAGES.into(), Value::Bool(true));
+        if let Some(delta) = drag {
+            if session.code != "TSClayExtrude" || !delta.iter().all(|x| x.is_finite()) {
+                return Err(Error::Invalid("cage extrusion vector"));
+            }
+            settings.insert(s::CAGE_DRAG_MM.into(), serde_json::json!(mm(delta, k)));
+        }
         if mesh_op.is_some() || session.code == "BuilderBooleanBuilder" {
             settings.insert("_om9_document_tolerance_mm".into(), Value::from(boolean_tolerance.expect("Boolean tolerance")));
         }
@@ -2035,7 +2338,7 @@ impl Controller {
             worker_roots.iter().any(|id| !objects.iter().any(|object| object.get(0).and_then(Value::as_str) == Some(id.to_string().as_str()))));
         let selection = if mesh_op.is_some() && matches!(input, Input::Enter) {
             self.selected_ordered().into_iter().map(|id| Selected { id: id.to_string(), ..Default::default() }).collect()
-        } else if worker || mesh_op.is_some() || reduce || extrude_point || extrude_lines || from_lines || split_curves || outline || ts_plane || ts_pivot || extract_edges.is_some() || pick_edges || ts_axis.is_some() {
+        } else if worker || mesh_op.is_some() || reduce || extrude_point || extrude_lines || from_lines || split_curves || outline || ts_plane || ts_pivot || gumball_axis || extract_edges.is_some() || pick_edges || ts_axis.is_some() {
             Vec::new()
         } else {
             self.session_selection(k, session)?
@@ -2068,7 +2371,7 @@ impl Controller {
                 event.settings.insert("_om9_outside_profile".into(),serde_json::to_value(profile).map_err(|_| Error::Invalid("outside profile"))?);
             }
         }
-        if event.command == "ClayooCreationClayooBezel"
+        if matches!(event.command.as_str(), "TSClayBezel" | "ClayooCreationClayooBezel")
             && matches!(session.owner.as_str(), "om9_matrix" | "om9_setting_tools")
             && let Some(builder) = self.addon_builder.as_mut()
         {
@@ -2088,6 +2391,8 @@ impl Controller {
             self.cage_number_step(axis, &event)?
         } else if ts_pivot {
             self.cage_pivot_step(&event)?
+        } else if gumball_axis {
+            self.gumball_axis_step(&event, k)?
         } else if ts_plane {
             super::tspline_faces::plane_step(&event, self.coordinator.limits())?
         } else if outline {
@@ -2196,6 +2501,9 @@ impl Controller {
             } else if ts_axis.is_some() {
                 self.commit_cage_number(&reply)?;
                 0
+            } else if gumball_axis {
+                self.commit_gumball_axis(&reply)?;
+                0
             } else if ts_pivot {
                 let Input::Point { point }=event.input else {return Err(Error::Missing("pivot point"))};
                 self.set_cage_pivot(point.map(|v|v/k))?;
@@ -2213,6 +2521,9 @@ impl Controller {
                 }
             };
             self.addon_session = None;
+            if !reply.sub_select.is_empty() {
+                self.apply_addon_sub_select(&reply.sub_select, &seen)?;
+            }
             // The command's panel closes with it, however it was finished (Enter in the
             // command line, right-click, Accept); its values become the next defaults.
             if let Some(b) = self
@@ -2227,7 +2538,7 @@ impl Controller {
                 self.events.emit(
                     crate::command_events::EventKind::Finished,
                     &code,
-                    &if split_curves { reply.messages.last().cloned().unwrap_or_default() } else if ts_axis.is_some() { "Manipulator applied".into() } else if ts_pivot { "Pivot placed".into() } else if replacing_ring { if before_revision == self.document().revision { "Ring Rail unchanged".into() } else { "Ring Rail replaced".into() } } else { format!("created {created} objects") },
+                    &if split_curves { reply.messages.last().cloned().unwrap_or_default() } else if ts_axis.is_some() { "Manipulator applied".into() } else if ts_pivot { "Pivot placed".into() } else if gumball_axis { "Gumball axes set".into() } else if replacing_ring { if before_revision == self.document().revision { "Ring Rail unchanged".into() } else { "Ring Rail replaced".into() } } else { format!("created {created} objects") },
                     Some(crate::command_events::EventOutcome::Committed),
                 );
             }
@@ -2240,7 +2551,9 @@ impl Controller {
             .collect();
         lines.extend(self.transformed_selection_lines(&reply, k));
         let error = reply.error.clone();
+        let tris = preview_tris(&reply.preview, k);
         if let Some(session) = self.addon_session.as_mut() {
+            session.tris = tris;
             session.prompt_revision = session.prompt_revision.wrapping_add(1);
             session.rubber_from = reply.rubber_from.map(|p| doc(p, k));
             session.hover_lines.clear();
@@ -2310,6 +2623,8 @@ impl Controller {
             self.extract_cage_edges(true)?;
         } else if code == "tsManipSetPivot" {
             self.start_cage_pivot()?;
+        } else if code == super::tspline_manipulator::GUMBALL_AXIS {
+            self.start_gumball_axis()?;
         } else if code == "tsPlane" {
             self.start_tspline_plane()?;
         } else if code == super::extrude_point::CODE {
@@ -2451,6 +2766,14 @@ impl Controller {
                 Some((n, v)) => (n.trim(), Some(v.trim())),
                 None => (t, None),
             };
+            if matches!(b.code.as_str(), "TSClayRing" | "TSClaySignetRing")
+                && name.eq_ignore_ascii_case("RingSize") {
+                // Legacy ClayRing macros use RingSize for a diameter in mm.
+                let key = if b.code == "TSClayRing" { "clr_diameter" } else { "cls_diameter" };
+                self.set_builder_text(key, value.ok_or(Error::Invalid("ring diameter"))?)?;
+                self.refresh_builder_preview();
+                return Ok(true);
+            }
             if name.eq_ignore_ascii_case("Diameter")
                 && matches!(b.code.as_str(), "BuilderRingRail" | "TopIconRingRail")
             {
@@ -2522,7 +2845,7 @@ impl Controller {
         // Coordinates and numbers belong to the session; another command name closes it.
         let k = self.document().page_unit.factor();
         let plane = self.input_plane();
-        let cage_coordinates = session.owner == "om9" && matches!(session.code.as_str(), "tsPlane" | "tsManipSetPivot" | super::tspline_edges::OFFSET | super::extrude_lines::CODE | super::extrude_lines::tapered::CODE | super::extrude_point::CODE);
+        let cage_coordinates = session.owner == "om9" && matches!(session.code.as_str(), "tsPlane" | "tsManipSetPivot" | super::tspline_manipulator::GUMBALL_AXIS | super::tspline_edges::OFFSET | super::extrude_lines::CODE | super::extrude_lines::tapered::CODE | super::extrude_point::CODE);
         let coordinate_unit = if cage_coordinates { 1.0 } else { k };
         let last = session.last_point.map(|p| mm(p, coordinate_unit));
         let splane = s::Plane {
@@ -2730,10 +3053,21 @@ impl Controller {
             if entity.attributes.layer.is_some() {
                 entity.attributes.color = None;
             }
+            let mut meta = meta;
+            if let Some(placement) = addon_gem_placement(g, k) {
+                // A real OM9 gem: placed in its frame, its record bound to this object.
+                entity.placement = placement;
+                if let Some(m) = meta.as_mut() {
+                    m["gem_id"] = serde_json::to_value(om9_core::gem::GemId(entity.id)).unwrap_or_default();
+                }
+            }
             if let Some(meta) = meta
                 && let Ok(x) = Extension::new(1, meta.to_string())
             {
                 entity.extensions.insert(GEM_EXTENSION_SLOT.to_owned(), x);
+            }
+            if let Some(x) = cage_extension(g) {
+                entity.extensions.insert(om9_core::model::TSPLINE_BOX_CAGE_SLOT.to_owned(), x);
             }
             created_ids.push(entity.id);
             if layer_of(g).is_some() { explicit_layers.insert(entity.id); }
@@ -2801,12 +3135,24 @@ impl Controller {
                 om9_core::model::TRIM_SURFACE_EXTENSION_SLOT,
                 om9_core::model::EXTRUSION_EXTENSION_SLOT,
             ];
-            let extensions = stale
-                .iter()
-                .any(|slot| entity.extensions.contains_key(*slot))
+            // A cage stays a T-Spline cage (with the add-on's new crease data); anything else
+            // that replaces a cage (its smooth mesh, a NURBS conversion) is no longer one.
+            let cage = cage_extension(&r.geo);
+            let cage_slot = om9_core::model::TSPLINE_BOX_CAGE_SLOT;
+            let cage_changes = cage.is_some() || entity.extensions.contains_key(cage_slot);
+            let extensions = (cage_changes
+                || stale.iter().any(|slot| entity.extensions.contains_key(*slot)))
                 .then(|| {
                     let mut x = entity.extensions.clone();
                     x.retain(|slot, _| !stale.contains(&slot.as_str()));
+                    match cage {
+                        Some(c) => {
+                            x.insert(cage_slot.to_owned(), c);
+                        }
+                        None => {
+                            x.remove(cage_slot);
+                        }
+                    }
                     x
                 });
             mutations.push(Mutation::Geometry { source, geometry });
@@ -2821,18 +3167,27 @@ impl Controller {
                 .entities
                 .get(&id)
                 .ok_or(Error::Missing("object"))?;
-            let (slot, local) = if setting_records && om9_core::gem::gem_record(entity).is_some() {
+            let mut extensions = entity.extensions.clone();
+            if setting_records && om9_core::gem::gem_record(entity).is_some() {
                 let styles = u.record.get("styles").filter(|s| s.is_object())
                     .ok_or(Error::Invalid("setting styles"))?;
-                (SETTING_STYLES_SLOT, styles.clone())
+                extensions.insert(SETTING_STYLES_SLOT.to_owned(), Extension::new(1, styles.to_string())?);
             } else {
-                (GEM_EXTENSION_SLOT, record_in_local(u.record.clone(), &entity.placement, k)?)
-            };
-            let mut extensions = entity.extensions.clone();
-            extensions.insert(
-                slot.to_owned(),
-                Extension::new(1, local.to_string())?,
-            );
+                let payload = match om9_core::gem::gem_record(entity) {
+                    // An OM9 gem keeps its typed record: only the material (and its colour) an
+                    // add-on sets is taken over, never the add-on's own keys.
+                    Some(mut record) => {
+                        if let Some(material) = u.record.get("material").and_then(Value::as_str) {
+                            let color = crate::session::gem::material_color(material).unwrap_or(record.color);
+                            let asset = record.asset.clone();
+                            record = record.with_material(&asset, material, color);
+                        }
+                        serde_json::to_string(&record).map_err(|_| Error::Invalid("gem record"))?
+                    }
+                    None => record_in_local(u.record.clone(), &entity.placement, k)?.to_string(),
+                };
+                extensions.insert(GEM_EXTENSION_SLOT.to_owned(), Extension::new(1, payload)?);
+            }
             mutations.push(Mutation::Extensions {
                 source: self.document().stamp(id)?,
                 extensions,
@@ -2933,6 +3288,8 @@ impl Controller {
             }
             return Ok(count);
         }
+        #[cfg(feature = "occt-brep")]
+        let started = std::time::Instant::now();
         #[allow(unused_mut)]
         let mut prepared = self
             .coordinator
@@ -2942,10 +3299,16 @@ impl Controller {
         if !breps.is_empty() {
             self.stage_builder_preview_representations(&mut prepared, &mut breps, held)?;
         }
+        #[cfg(feature = "occt-brep")]
+        om9_kernel::editing::profile("add-on commit: transaction + display staged", started);
         let receipt = self.commit_with_candidate_scene(prepared, held)?;
+        #[cfg(feature = "occt-brep")]
+        om9_kernel::editing::profile("add-on commit: + scene and wires", started);
         if receipt.published {
             self.sync_published(om9_core::changes::ChangeCause::Edit);
         }
+        #[cfg(feature = "occt-brep")]
+        om9_kernel::editing::profile("add-on commit: total after bodies", started);
         if !created_ids.is_empty() {
             self.last_addon_created.insert(code.to_owned(), created_ids);
         }
@@ -2979,6 +3342,46 @@ impl Controller {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// An add-on cage becomes OM9's own T-Spline cage: real quad faces (no diagonals), the
+    /// box-cage marker with the add-on's creases, and it comes back to the add-on the same.
+    #[test]
+    fn add_on_cage_is_stored_as_a_tspline_cage_with_its_quads() {
+        let cage = Geo::Cage {
+            name: String::new(),
+            vertices: vec![[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0, 1.0, 0.0], [0.0, 1.0, 0.0], [2.0, 0.0, 0.0], [2.0, 1.0, 0.0]],
+            faces: vec![vec![0, 1, 2, 3], vec![1, 4, 5, 2]],
+            sharpness: Some(serde_json::json!({"edges": [[1, 2, "inf"]]})),
+            smooth: true,
+            layer: None,
+        };
+        let (geometry, meta, name) = to_geometry(&cage, 1.0).unwrap();
+        assert!(meta.is_none());
+        assert_eq!(name, "SubD");
+        let Geometry::Mesh(mesh) = &geometry else { panic!("{geometry:?}") };
+        assert_eq!(mesh.faces, vec![vec![0, 1, 2, 3], vec![1, 4, 5, 2]], "quads kept");
+        let mut entity = Entity::new(&name, geometry, None);
+        entity.extensions.insert(om9_core::model::TSPLINE_BOX_CAGE_SLOT.into(), cage_extension(&cage).unwrap());
+        assert!(om9_core::model::is_tspline_box_cage(&entity));
+        let back = cage_in_world(&entity, 1.0).unwrap();
+        let Geo::Cage { faces, sharpness, smooth, vertices, .. } = &back else { panic!() };
+        assert_eq!(faces, &vec![vec![0, 1, 2, 3], vec![1, 4, 5, 2]]);
+        assert_eq!(vertices.len(), 6);
+        assert!(*smooth);
+        assert_eq!(sharpness, &Some(serde_json::json!({"edges": [[1, 2, "inf"]]})));
+        // The preview is the cage's 7 edges, not 2 × 5 triangle edges.
+        assert_eq!(preview_lines(&cage, 1.0, &om9_core::budget::Limits::default()).len(), 7);
+        // Bad faces are refused.
+        let bad = Geo::Cage { name: String::new(), vertices: vec![[0.0; 3]; 3], faces: vec![vec![0, 1, 7]], sharpness: None, smooth: false, layer: None };
+        assert!(to_geometry(&bad, 1.0).is_err());
+        // A placed (moved) cage comes back in world coordinates and goes into its frame again.
+        entity.placement = om9_core::geometry::Transform::translation([5.0, 0.0, 0.0]);
+        let Some(Geo::Cage { vertices, .. }) = cage_in_world(&entity, 1.0) else { panic!() };
+        assert_eq!(vertices[1], [6.0, 0.0, 0.0]);
+        let local = geo_in_local(&cage_in_world(&entity, 1.0).unwrap(), &entity.placement, 1.0).unwrap();
+        let Geo::Cage { vertices, .. } = local else { panic!() };
+        assert!(s::dist(vertices[1], [1.0, 0.0, 0.0]) < 1e-12);
+    }
 
     #[test]
     fn add_on_geometry_converts_to_document_curves() {
@@ -3049,4 +3452,45 @@ mod tests {
             "singular"
         );
     }
+}
+
+/// Faces above which a smooth cage view takes one subdivision step instead of two.
+const CAGE_SMOOTH_TWO_LEVELS: usize = 20_000;
+
+/// The smooth surface OM9 shades for a T-Spline cage whose payload says `"smooth": true`
+/// (Catmull–Clark with the payload's creases); the cage itself stays the wire and the points.
+/// Registered with the scene as its [`om9_scene::scene::CageSmoothing`].
+pub(crate) fn cage_smooth_view(
+    mesh: &om9_core::geometry::Mesh,
+    payload: &str,
+) -> Option<(Vec<[f64; 3]>, Vec<([u32; 3], u32)>)> {
+    use om9_addon_geom::subd::{Poly, sharp};
+    let v: serde_json::Value = serde_json::from_str(payload).ok()?;
+    if v.get("smooth").and_then(|s| s.as_bool()) != Some(true) || mesh.faces.is_empty() {
+        return None;
+    }
+    let n = mesh.vertices.len() as u32;
+    if mesh.faces.iter().any(|f| f.len() < 3 || f.iter().any(|i| *i >= n)) {
+        return None;
+    }
+    let p = Poly { verts: mesh.vertices.clone(), faces: mesh.faces.clone() };
+    let s = v.get("sharpness").map(|j| sharp::sharp_from_json(j, &p)).unwrap_or_default();
+    let levels = if mesh.faces.len() > CAGE_SMOOTH_TWO_LEVELS { 1 } else { 2 };
+    let (fine, _) = sharp::refine(&p, levels, &s);
+    // Children come in parent order: a k-sided face gives k quads, each later step 4 per quad.
+    let per = |k: usize| k * 4usize.pow(levels as u32 - 1);
+    if fine.faces.len() != mesh.faces.iter().map(|f| per(f.len())).sum::<usize>() {
+        return None;
+    }
+    let mut parent = Vec::with_capacity(fine.faces.len());
+    for (face, f) in mesh.faces.iter().enumerate() {
+        parent.extend(std::iter::repeat_n(face as u32, per(f.len())));
+    }
+    let mut tris = Vec::with_capacity(fine.faces.len() * 2);
+    for (f, face) in fine.faces.iter().zip(parent) {
+        for i in 1..f.len() - 1 {
+            tris.push(([f[0] + n, f[i] + n, f[i + 1] + n], face));
+        }
+    }
+    Some((fine.verts, tris))
 }

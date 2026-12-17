@@ -217,5 +217,12 @@
     "OM9-L4-03-11-001-04",
     "OM9-L4-03-11-001-05",
     "OM9-L4-03-11-001-06"
-  ]
+  ],
+  "runtime_implementation": {
+    "target": "standalone_om9",
+    "checked": "2026-12-17",
+    "status": "partial",
+    "scope": "Builder text entry, Update Text and Update Ring with the local controls and TSClay command aliases. Interactive desktop review remains pending.",
+    "evidence": "docs/validation/2026-12-17-pr11-integration.md"
+  }
 }

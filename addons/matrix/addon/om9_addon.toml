@@ -3,7 +3,7 @@
 # tools/ci/build-addons-windows.ps1 fills @ENTRY@/@PLATFORM@.
 schema_version = "1.0.0"
 id = "om9_matrix"
-version = "0.9.5"
+version = "0.9.26"
 name = "OM9 Matrix"
 tagline = "Lệnh kiểu Matrix 9 cho 11 menu: Curve, Surface, SubD, Gems …"
 maintainer = "OpenMatrix9 contributors"
@@ -2871,416 +2871,486 @@ steps = ["Chọn khối.", "Bấm điểm cần dời.", "Bấm (hoặc gõ) v�
 # ---- SubD (addons/subd) ----
 
 [[commands]]
-id = "ClayooEditItem"
+id = "TSClayEditItem"
+new = true
+group = "Clayoo"
 label = "Edit Item"
 handler = "om9_addon_session"
 interactive = true
 mesh_data = true
-aliases = ["ClayooItem"]
+aliases = ["ClayooEditItem", "TSClayItem", "TSClayEditPoints", "tsEditPoints", "TSClayMovePoint"]
 summary = "Dời / co / xoay các mặt đang chọn (hoặc cả vật)."
 steps = ["Chọn vật SubD (lồng).", "Mode=Move/Scale/Rotate.", "Bấm điểm gốc và điểm đích."]
 options = ["Mode."]
 
 [[commands]]
-id = "ClayooEditDivide"
+id = "TSClayDivide"
+new = true
+group = "Clayoo"
 label = "Divide"
 handler = "om9_addon_session"
 interactive = true
 mesh_data = true
-aliases = ["ClayooDivide", "ClayDivide"]
+aliases = ["ClayooEditDivide", "ClayDivide", "tsSubdivideFace", "tsSubdivideFaceSimple"]
 summary = "Chia mặt đang chọn (hoặc tất cả) thành 4."
 steps = ["Chọn vật SubD (lồng).", "Enter."]
 
 [[commands]]
-id = "ClayooEditSplitSides"
+id = "TSClaySplitSides"
+new = true
+group = "Clayoo"
 label = "Split Sides"
 handler = "om9_addon_session"
 interactive = true
 mesh_data = true
-aliases = ["ClayooSplitSides", "InsertEdge", "ClaySplitSides"]
+aliases = ["ClayooEditSplitSides", "InsertEdge", "ClaySplitSides", "tsInsertEdge", "tsInsertEdgeSimple"]
 summary = "Chèn vòng cạnh mới qua vòng mặt tại cạnh bấm."
 steps = ["Chọn vật SubD (lồng).", "Gõ vị trí (0–1).", "Bấm cạnh."]
 
 [[commands]]
-id = "ClayooEditInset"
+id = "TSClayInset"
+new = true
+group = "Clayoo"
 label = "Inset"
 handler = "om9_addon_session"
 interactive = true
 mesh_data = true
-aliases = ["ClayooInset", "ClayInset"]
+aliases = ["ClayooEditInset", "ClayInset"]
 summary = "Thụt mặt vào trong (tạo viền)."
 steps = ["Chọn vật SubD (lồng).", "Làm trên các mặt đang chọn (lệnh Select …), nếu không thì bấm chọn một mặt.", "Gõ lượng thụt."]
 
 [[commands]]
-id = "ClayooEditKnife"
+id = "TSClayKnife"
+new = true
+group = "Clayoo"
 label = "Knife"
 handler = "om9_addon_session"
 interactive = true
 mesh_data = true
-aliases = ["ClayooKnife"]
+aliases = ["ClayooEditKnife", "tsKnife"]
 summary = "Cắt lồng theo đường bấm (mặt phẳng đứng)."
 steps = ["Chọn vật SubD (lồng).", "Bấm đầu và cuối đường cắt."]
 
 [[commands]]
-id = "ClayooEditOffset"
+id = "TSClayOffset"
+new = true
+group = "Clayoo"
 label = "Offset"
 handler = "om9_addon_session"
 interactive = true
 mesh_data = true
-aliases = ["ClayooOffset", "ClayOffset"]
+aliases = ["ClayooEditOffset", "ClayOffset"]
 summary = "Dời các đỉnh theo pháp tuyến."
 steps = ["Chọn vật SubD (lồng).", "Gõ khoảng."]
 
 [[commands]]
-id = "ClayooEditExtrude"
+id = "TSClayExtrude"
+new = true
+group = "Clayoo"
 label = "Extrude"
 handler = "om9_addon_session"
 interactive = true
 mesh_data = true
-aliases = ["ClayooExtrude", "tsExtrude", "ClayExtrude"]
+aliases = ["ClayooEditExtrude", "tsExtrude", "ClayExtrude"]
 summary = "Đùn mặt ra theo pháp tuyến, tạo thành vách."
 steps = ["Chọn vật SubD (lồng).", "Làm trên các mặt đang chọn (lệnh Select …), nếu không thì bấm chọn một mặt.", "Gõ khoảng đùn."]
 
 [[commands]]
-id = "ClayooEditBridge"
+id = "TSClayBridge"
+new = true
+group = "Clayoo"
 label = "Bridge"
 handler = "om9_addon_session"
 interactive = true
 mesh_data = true
-aliases = ["ClayooBridge", "ClayBridge"]
+aliases = ["ClayooEditBridge", "ClayBridge", "tsBridge"]
 summary = "Nối hai lỗ hở (hoặc hai nhóm mặt đang chọn) bằng dải mặt."
 steps = ["Chọn vật SubD (lồng).", "Gõ số đoạn."]
 
 [[commands]]
-id = "ClayooCreationAppendFace"
+id = "TSClayAppendFace"
+new = true
+group = "Clayoo"
 label = "Append Face"
 handler = "om9_addon_session"
 interactive = true
 mesh_data = true
-aliases = ["ClayooAppend", "ClayAppendFace"]
-summary = "Thêm một mặt từ cạnh hở."
-steps = ["Chọn vật SubD (lồng).", "Bấm gần cạnh hở.", "Bấm điểm mặt mới vươn tới."]
+aliases = ["ClayooCreationAppendFace", "TSClayAppend", "ClayAppendFace", "tsAppend"]
+summary = "Tạo một mặt TSClay từ 4 điểm (như Append Face của T-Splines 4). Điểm bấm gần điểm lồng sẽ dùng chính điểm đó nên mặt mới tự hàn."
+steps = ["Chọn vật TSClay muốn nối vào (hoặc không chọn gì để tạo mặt mới).", "Bấm 4 góc, bắt vào điểm lồng có sẵn để tự hàn.", "Xong ở góc thứ 4."]
 
 [[commands]]
-id = "ClayooCreationPipe"
+id = "TSClayPipe"
+new = true
+group = "Clayoo"
 label = "SubD Pipe"
 handler = "om9_addon_session"
 interactive = true
 builder = true
-aliases = ["ClayooPipe", "ClayPipe"]
+aliases = ["ClayooCreationPipe", "ClayPipe", "tsPipe"]
 summary = "Ống SubD theo đường cong."
 steps = ["Chọn đường cong.", "Gõ bán kính."]
 
 [[commands]]
-id = "ClayooEditCrease"
+id = "TSClayCrease"
+new = true
+group = "Clayoo"
 label = "Crease"
 handler = "om9_addon_session"
 interactive = true
 mesh_data = true
-aliases = ["ClayooCrease", "tsCrease", "ClayCrease"]
-summary = "Làm sắc cạnh (giữ sắc khi Subdivision Level)."
-steps = ["Chọn vật SubD (lồng).", "Action=Add/Remove, Pick=Loop/Edge.", "Bấm cạnh (hoặc Enter: viền các mặt đang chọn)."]
+aliases = ["ClayooEditCrease", "tsCrease", "ClayCrease"]
+summary = "Làm sắc cạnh hoặc điểm (giữ sắc khi Subdivision Level, Thicken, Smooth Toggle)."
+steps = ["Chọn vật SubD (lồng).", "Action=Add/Remove, Pick=Loop/Edge/Vertex.", "Bấm cạnh hoặc điểm (hoặc Enter: viền các mặt đang chọn)."]
 options = ["Action", "Pick"]
 
 [[commands]]
-id = "ClayooEditFlipNormals"
+id = "TSClayFlipNormals"
+new = true
+group = "Clayoo"
 label = "Flip Normals"
 handler = "om9_addon_session"
 interactive = true
 mesh_data = true
-aliases = ["ClayooFlip"]
+aliases = ["ClayooEditFlipNormals", "TSClayFlip", "tsFlip"]
 summary = "Lật pháp tuyến lồng."
 steps = ["Chọn vật SubD (lồng).", "Enter."]
 
 [[commands]]
-id = "ClayooEditProjectToPlane"
+id = "TSClayProjectToPlane"
+new = true
+group = "Clayoo"
 label = "Project to Plane"
 handler = "om9_addon_session"
 interactive = true
 mesh_data = true
-aliases = ["ClayooFlatten"]
+aliases = ["ClayooEditProjectToPlane", "TSClayFlatten"]
 summary = "Ép các mặt đang chọn (hoặc tất cả) lên mặt phẳng SubD / CPlane."
 steps = ["Chọn vật SubD (lồng).", "Enter."]
 
 [[commands]]
-id = "ClayooEditCollapse"
+id = "TSClayCollapse"
+new = true
+group = "Clayoo"
 label = "Collapse"
 handler = "om9_addon_session"
 interactive = true
 mesh_data = true
-aliases = ["ClayooCollapse", "ClayCollapse"]
+aliases = ["ClayooEditCollapse", "ClayCollapse"]
 summary = "Thu các mặt đang chọn (hoặc mặt bấm) về một điểm."
 steps = ["Chọn vật SubD (lồng).", "Làm trên các mặt đang chọn (lệnh Select …), nếu không thì bấm chọn một mặt."]
 
 [[commands]]
-id = "ClayooEditMatch"
+id = "TSClayMatch"
+new = true
+group = "Clayoo"
 label = "Match"
 handler = "om9_addon_session"
 interactive = true
 mesh_data = true
-aliases = ["ClayooMatch", "ClayMatch"]
+aliases = ["ClayooEditMatch", "ClayMatch", "tsMatch"]
 summary = "Khớp viền hở của lồng vào một đường cong."
 steps = ["Chọn vật SubD và đường cong.", "Enter."]
 
 [[commands]]
-id = "ClayooEditWeld"
+id = "TSClayWeld"
+new = true
+group = "Clayoo"
 label = "Weld"
 handler = "om9_addon_session"
 interactive = true
 builder = true
 mesh_data = true
-aliases = ["ClayooWeld", "tsWeld", "ClayWeld"]
+aliases = ["ClayooEditWeld", "tsWeld", "ClayWeld"]
 summary = "Hàn các đỉnh trùng (và gộp các vật SubD đã chọn)."
 steps = ["Chọn vật SubD.", "Enter."]
 
 [[commands]]
-id = "ClayooEditSymmetry"
+id = "TSClaySymmetry"
+new = true
+group = "Clayoo"
 label = "Symmetry"
 handler = "om9_addon_session"
 interactive = true
 builder = true
 mesh_data = true
-aliases = ["ClayooSymmetry"]
+aliases = ["ClayooEditSymmetry", "tsSymmetry"]
 summary = "Đối xứng: giữ nửa dương, lấy đối xứng và hàn mép."
 steps = ["Chọn vật SubD (lồng).", "Axis trong bảng BUILDERS.", "Enter."]
 
 [[commands]]
-id = "ClayooPrimitivesBox"
-label = "SubD Box"
+id = "TSClayBox"
+new = true
+group = "Clayoo"
+label = "TSClay Box"
 handler = "om9_addon_session"
 interactive = true
 builder = true
-aliases = ["ClayooBox", "tsBox", "ClayBox"]
-summary = "Hộp SubD."
-steps = ["Bấm hai góc đáy.", "Gõ chiều cao."]
+aliases = ["ClayooPrimitivesBox", "tsBox", "ClayBox"]
+summary = "Hộp Clayoo (lồng tứ giác) như Matrix 9: Size X/Y/Z, Segments X/Y/Z trong bảng, xem trước bản mịn kèm lồng."
+steps = ["Bảng hiện ngay khi gọi lệnh: chỉnh kích thước và số đoạn (độ phân giải lưới), xem trước trên màn hình.", "Bấm một điểm để đặt vị trí (Position) trên CPlane.", "OK / Enter để tạo, Cancel / Esc để huỷ."]
 
 [[commands]]
-id = "ClayooPrimitivesSphere"
-label = "SubD Sphere"
+id = "TSClaySphere"
+new = true
+group = "Clayoo"
+label = "TSClay Sphere"
 handler = "om9_addon_session"
 interactive = true
 builder = true
-aliases = ["ClayooSphere", "tsSphere", "ClaySphere"]
-summary = "Cầu SubD."
-steps = ["Bấm tâm.", "Gõ bán kính."]
+aliases = ["ClayooPrimitivesSphere", "tsSphere", "ClaySphere"]
+summary = "Cầu Clayoo: Radius, Sides, Segments Z; kiểu Quad (lồng dạng hộp, mọi mặt 4 cạnh) hoặc Polygonal."
+steps = ["Bảng hiện ngay khi gọi lệnh: chỉnh kích thước và số đoạn (độ phân giải lưới), xem trước trên màn hình.", "Bấm một điểm để đặt vị trí (Position) trên CPlane.", "OK / Enter để tạo, Cancel / Esc để huỷ."]
 
 [[commands]]
-id = "ClayooPrimitivesCylinder"
-label = "SubD Cylinder"
+id = "TSClayCylinder"
+new = true
+group = "Clayoo"
+label = "TSClay Cylinder"
 handler = "om9_addon_session"
 interactive = true
 builder = true
-aliases = ["ClayooCylinder", "tsCylinder", "ClayCylinder"]
-summary = "Trụ SubD."
-steps = ["Bấm tâm đáy.", "Gõ bán kính, chiều cao."]
+aliases = ["ClayooPrimitivesCylinder", "tsCylinder", "ClayCylinder"]
+summary = "Trụ Clayoo: Radius, Height, Sides, Segments Z, nắp trên/dưới Polygonal, Ngon hoặc None."
+steps = ["Bảng hiện ngay khi gọi lệnh: chỉnh kích thước và số đoạn (độ phân giải lưới), xem trước trên màn hình.", "Bấm một điểm để đặt vị trí (Position) trên CPlane.", "OK / Enter để tạo, Cancel / Esc để huỷ."]
 
 [[commands]]
-id = "ClayooPrimitivesCone"
-label = "SubD Cone"
+id = "TSClayCone"
+new = true
+group = "Clayoo"
+label = "TSClay Cone"
 handler = "om9_addon_session"
 interactive = true
 builder = true
-aliases = ["ClayooCone", "tsCone", "ClayCone"]
-summary = "Nón SubD."
-steps = ["Bấm tâm đáy.", "Gõ bán kính, chiều cao."]
+aliases = ["ClayooPrimitivesCone", "tsCone", "ClayCone"]
+summary = "Nón Clayoo: Radius, Top Radius (> 0 là nón cụt), Height, Sides, Segments, nắp."
+steps = ["Bảng hiện ngay khi gọi lệnh: chỉnh kích thước và số đoạn (độ phân giải lưới), xem trước trên màn hình.", "Bấm một điểm để đặt vị trí (Position) trên CPlane.", "OK / Enter để tạo, Cancel / Esc để huỷ."]
 
 [[commands]]
-id = "ClayooPrimitivesTorus"
-label = "SubD Torus"
+id = "TSClayTorus"
+new = true
+group = "Clayoo"
+label = "TSClay Torus"
 handler = "om9_addon_session"
 interactive = true
 builder = true
-aliases = ["ClayooTorus", "tsTorus", "ClayTorus"]
-summary = "Xuyến SubD."
-steps = ["Bấm tâm.", "Gõ bán kính lớn, bán kính ống."]
+aliases = ["ClayooPrimitivesTorus", "tsTorus", "ClayTorus"]
+summary = "Xuyến Clayoo: Radius, Tube Radius, Sides, Segments."
+steps = ["Bảng hiện ngay khi gọi lệnh: chỉnh kích thước và số đoạn (độ phân giải lưới), xem trước trên màn hình.", "Bấm một điểm để đặt vị trí (Position) trên CPlane.", "OK / Enter để tạo, Cancel / Esc để huỷ."]
 
 [[commands]]
-id = "ClayooPrimitivesPlane"
-label = "SubD Plane"
+id = "TSClayPlane"
+new = true
+group = "Clayoo"
+label = "TSClay Plane"
 handler = "om9_addon_session"
 interactive = true
 builder = true
-aliases = ["ClayooPlane", "tsPlane", "ClayPlane"]
-summary = "Mặt phẳng SubD."
-steps = ["Bấm hai góc."]
+aliases = ["ClayooPrimitivesPlane", "tsPlane", "ClayPlane"]
+summary = "Mặt phẳng Clayoo: Size X/Y, Segments X/Y."
+steps = ["Bảng hiện ngay khi gọi lệnh: chỉnh kích thước và số đoạn (độ phân giải lưới), xem trước trên màn hình.", "Bấm một điểm để đặt vị trí (Position) trên CPlane.", "OK / Enter để tạo, Cancel / Esc để huỷ."]
 
 [[commands]]
-id = "ClayooCreationSweep1Rail"
+id = "TSClaySweep1Rail"
+new = true
+group = "Clayoo"
 label = "SubD Sweep 1 Rail"
 handler = "om9_addon_session"
 interactive = true
 builder = true
-aliases = ["ClayooSweep1", "ClaySweep1"]
+aliases = ["ClayooCreationSweep1Rail", "TSClaySweep1", "ClaySweep1"]
 summary = "Quét SubD theo một ray."
 steps = ["Chọn ray và profile.", "Enter."]
 
 [[commands]]
-id = "ClayooCreationSweep2Rails"
+id = "TSClaySweep2Rails"
+new = true
+group = "Clayoo"
 label = "SubD Sweep 2 Rails"
 handler = "om9_addon_session"
 interactive = true
 builder = true
-aliases = ["ClayooSweep2", "ClaySweep2"]
+aliases = ["ClayooCreationSweep2Rails", "TSClaySweep2", "ClaySweep2"]
 summary = "Quét SubD theo hai ray."
 steps = ["Chọn hai ray và profile.", "Enter."]
 
 [[commands]]
-id = "ClayooCreationLoft"
+id = "TSClayLoft"
+new = true
+group = "Clayoo"
 label = "SubD Loft"
 handler = "om9_addon_session"
 interactive = true
 builder = true
-aliases = ["ClayooLoft", "ClayLoft"]
+aliases = ["ClayooCreationLoft", "ClayLoft", "tsLoft"]
 summary = "Loft SubD qua các tiết diện."
 steps = ["Chọn tiết diện theo thứ tự.", "Enter."]
 
 [[commands]]
-id = "ClayooEditWrap"
+id = "TSClayWrap"
+new = true
+group = "Clayoo"
 label = "Wrap"
 handler = "om9_addon_session"
 interactive = true
 mesh_data = true
-aliases = ["ClayooWrap", "tsPull"]
+aliases = ["ClayooEditWrap", "tsPull"]
 summary = "Kéo các đỉnh lồng bám lên vật khác."
 steps = ["Chọn vật SubD rồi vật đích.", "Enter."]
 
 [[commands]]
-id = "ClayooCreationRevolve"
+id = "TSClayRevolve"
+new = true
+group = "Clayoo"
 label = "SubD Revolve"
 handler = "om9_addon_session"
 interactive = true
 builder = true
-aliases = ["ClayooRevolve", "ClayRevolve"]
+aliases = ["ClayooCreationRevolve", "ClayRevolve"]
 summary = "Xoay profile thành SubD."
 steps = ["Chọn profile.", "Bấm hai điểm trục."]
 
 [[commands]]
-id = "ClayooCreationFromCurve"
+id = "TSClayFromCurve"
+new = true
+group = "Clayoo"
 label = "SubD from Curve"
 handler = "om9_addon_session"
 interactive = true
 builder = true
-aliases = ["ClayooFromCurve", "ClayFromCurve"]
+aliases = ["ClayooCreationFromCurve", "ClayFromCurve"]
 summary = "Tấm SubD từ đường kín (hoặc dải từ đường hở)."
 steps = ["Chọn đường cong.", "Enter."]
 
 [[commands]]
-id = "ClayooCreationFrom2Curves"
+id = "TSClayFrom2Curves"
+new = true
+group = "Clayoo"
 label = "SubD from 2 Curves"
 handler = "om9_addon_session"
 interactive = true
 builder = true
-aliases = ["ClayooFrom2Curves", "ClayFrom2Curves"]
+aliases = ["ClayooCreationFrom2Curves", "ClayFrom2Curves"]
 summary = "SubD giữa hai đường cong."
 steps = ["Chọn hai đường cong.", "Enter."]
 
 [[commands]]
-id = "ClayooEditFill"
+id = "TSClayFill"
+new = true
+group = "Clayoo"
 label = "Fill"
 handler = "om9_addon_session"
 interactive = true
 mesh_data = true
-aliases = ["ClayooFill", "tsFillHole", "ClayFill"]
+aliases = ["ClayooEditFill", "tsFillHole", "ClayFill"]
 summary = "Lấp các lỗ hở của lồng."
 steps = ["Chọn vật SubD (lồng).", "Enter."]
 
 [[commands]]
-id = "ClayooEditShell"
-label = "Shell"
-handler = "om9_addon_session"
-interactive = true
-mesh_data = true
-aliases = ["ClayooShell", "tsThicken", "ClayShell"]
-summary = "Làm dày lồng thành khối có thành."
-steps = ["Chọn vật SubD (lồng).", "Gõ độ dày."]
-
-[[commands]]
-id = "ClayooEditExtract"
+id = "TSClayExtract"
+new = true
+group = "Clayoo"
 label = "Extract"
 handler = "om9_addon_session"
 interactive = true
 mesh_data = true
-aliases = ["ClayooExtract"]
+aliases = ["ClayooEditExtract", "ClayooExtract"]
 summary = "Tách các mặt đang chọn (hoặc mặt bấm) thành vật riêng."
 steps = ["Chọn vật SubD (lồng).", "Làm trên các mặt đang chọn (lệnh Select …), nếu không thì bấm chọn một mặt."]
 
 [[commands]]
-id = "ClayooCreationFromSurface"
+id = "TSClayFromSurface"
+new = true
+group = "Clayoo"
 label = "SubD from Surface"
 handler = "om9_addon_session"
 interactive = true
 builder = true
-aliases = ["ClayooFromSurface", "ClayConvertSurface"]
-summary = "Lồng SubD trên mặt NURBS."
+aliases = ["ClayooCreationFromSurface", "ClayConvertSurface", "tsConvert"]
+summary = "Lồng TSClay lấy đúng các điểm điều khiển của mặt NURBS (mặt Plane 4 điểm ra lồng 4 điểm). Muốn nhiều điểm hơn thì dùng Rebuild."
 steps = ["Chọn mặt NURBS.", "Enter."]
 
 [[commands]]
-id = "ClayooCreationFromTSplines"
+id = "TSClayFromTSplines"
+new = true
+group = "Clayoo"
 label = "SubD from T-Splines"
 handler = "om9_addon_session"
 interactive = true
 builder = true
 mesh_data = true
-aliases = ["ClayooFromTSplines", "ClayConvertTspline"]
+aliases = ["ClayooCreationFromTSplines", "ClayConvertTspline"]
 summary = "Đổi lưới (T-Splines đã xuất lưới) thành lồng SubD."
 steps = ["Chọn lưới.", "Enter."]
 
 [[commands]]
-id = "ClayooCreationFromMesh"
+id = "TSClayFromMesh"
+new = true
+group = "Clayoo"
 label = "SubD from Mesh"
 handler = "om9_addon_session"
 interactive = true
 builder = true
 mesh_data = true
-aliases = ["ClayooFromMesh"]
+aliases = ["ClayooCreationFromMesh"]
 summary = "Đổi lưới thành lồng SubD (ghép tam giác thành tứ giác)."
 steps = ["Chọn lưới.", "Enter."]
 
 [[commands]]
-id = "ClayooCreationToNurbs"
+id = "TSClayToNurbs"
+new = true
+group = "Clayoo"
 label = "SubD to NURBS"
 handler = "om9_addon_session"
 interactive = true
 builder = true
 mesh_data = true
-aliases = ["ClayooToNurbs", "tsConvert", "ClayToNurbs"]
+aliases = ["ClayooCreationToNurbs", "ClayToNurbs", "tsConvertToRhinosurf"]
 summary = "Đổi lồng dạng lưới đều thành mặt NURBS."
 steps = ["Chọn vật SubD (lồng).", "Enter."]
 
 [[commands]]
-id = "ClayooSelectionSelectionSets"
+id = "TSClaySelectionSets"
+new = true
+group = "Clayoo"
 label = "Selection Sets"
 handler = "om9_addon_session"
 interactive = true
 builder = true
 mesh_data = true
-aliases = ["ClayooSelectionSets"]
+aliases = ["ClayooSelectionSelectionSets", "tsSelSet"]
 summary = "Lưu / nạp nhóm mặt đang chọn theo tên."
 steps = ["Chọn vật SubD (lồng).", "Action=Save/Load, tên trong bảng BUILDERS.", "Enter."]
 options = ["Action"]
 
 [[commands]]
-id = "ClayooSelectionSelectRing"
+id = "TSClaySelectRing"
+new = true
+group = "Clayoo"
 label = "Select Ring"
 handler = "om9_addon_session"
 interactive = true
 mesh_data = true
-aliases = ["ClayooSelectRing"]
+aliases = ["ClayooSelectionSelectRing"]
 summary = "Chọn vòng mặt cắt ngang cạnh bấm."
 steps = ["Chọn vật SubD (lồng).", "Bấm các cạnh, Enter."]
 
 [[commands]]
-id = "ClayooSelectionSelectLoop"
+id = "TSClaySelectLoop"
+new = true
+group = "Clayoo"
 label = "Select Loop"
 handler = "om9_addon_session"
 interactive = true
 mesh_data = true
-aliases = ["ClayooSelectLoop"]
+aliases = ["ClayooSelectionSelectLoop"]
 summary = "Chọn vòng mặt chạy dọc cạnh bấm."
 steps = ["Chọn vật SubD (lồng).", "Bấm các cạnh, Enter."]
 
 [[commands]]
-id = "ClayooSelectUV"
+id = "TSClaySelectUV"
+new = true
+group = "Clayoo"
 label = "Select UV"
 handler = "om9_addon_session"
 interactive = true
@@ -3291,148 +3361,384 @@ summary = "Chọn hàng mặt theo U hoặc V qua mặt bấm."
 steps = ["Chọn vật SubD (lồng).", "Bấm mặt, Enter."]
 
 [[commands]]
-id = "ClayooSelectionSelectAll"
+id = "TSClaySelectAll"
+new = true
+group = "Clayoo"
 label = "Select All"
 handler = "om9_addon_session"
 interactive = true
 mesh_data = true
-aliases = ["ClayooSelectAll"]
+aliases = ["ClayooSelectionSelectAll"]
 summary = "Chọn tất cả mặt."
 steps = ["Chọn vật SubD (lồng).", "Enter."]
 
 [[commands]]
-id = "ClayooSelectionSelectNone"
+id = "TSClaySelectNone"
+new = true
+group = "Clayoo"
 label = "Select None"
 handler = "om9_addon_session"
 interactive = true
 mesh_data = true
-aliases = ["ClayooSelectNone"]
+aliases = ["ClayooSelectionSelectNone"]
 summary = "Bỏ chọn mặt."
 steps = ["Chọn vật SubD (lồng).", "Enter."]
 
 [[commands]]
-id = "ClayooSelectionPaintSelection"
+id = "TSClayPaintSelection"
+new = true
+group = "Clayoo"
 label = "Paint Selection"
 handler = "om9_addon_session"
 interactive = true
 mesh_data = true
-aliases = ["ClayooPaint"]
+aliases = ["ClayooSelectionPaintSelection", "TSClayPaint"]
 summary = "Bấm từng mặt để chọn / bỏ chọn."
 steps = ["Chọn vật SubD (lồng).", "Bấm các mặt, Enter."]
 
 [[commands]]
-id = "ClayooSelectionGrowSelection"
+id = "TSClayGrowSelection"
+new = true
+group = "Clayoo"
 label = "Grow Selection"
 handler = "om9_addon_session"
 interactive = true
 mesh_data = true
-aliases = ["ClayooGrow"]
+aliases = ["ClayooSelectionGrowSelection", "TSClayGrow"]
 summary = "Mở rộng vùng chọn thêm một vòng mặt."
 steps = ["Chọn vật SubD (lồng).", "Enter."]
 
 [[commands]]
-id = "ClayooSelectionShrink"
+id = "TSClayShrink"
+new = true
+group = "Clayoo"
 label = "Shrink Selection"
 handler = "om9_addon_session"
 interactive = true
 mesh_data = true
-aliases = ["ClayooShrink"]
+aliases = ["ClayooSelectionShrink"]
 summary = "Thu hẹp vùng chọn một vòng mặt."
 steps = ["Chọn vật SubD (lồng).", "Enter."]
 
 [[commands]]
-id = "ClayooSelectionInvertSelection"
+id = "TSClayInvertSelection"
+new = true
+group = "Clayoo"
 label = "Invert Selection"
 handler = "om9_addon_session"
 interactive = true
 mesh_data = true
-aliases = ["ClayooInvert"]
+aliases = ["ClayooSelectionInvertSelection", "TSClayInvert"]
 summary = "Đảo vùng chọn."
 steps = ["Chọn vật SubD (lồng).", "Enter."]
 
 [[commands]]
-id = "ClayooSelectionSelectCreased"
+id = "TSClaySelectCreased"
+new = true
+group = "Clayoo"
 label = "Select Creased"
 handler = "om9_addon_session"
 interactive = true
 mesh_data = true
-aliases = ["ClayooSelectCreased"]
+aliases = ["ClayooSelectionSelectCreased"]
 summary = "Chọn các mặt cạnh đã crease."
 steps = ["Chọn vật SubD (lồng).", "Enter."]
 
 [[commands]]
-id = "ClayooSelectionSelectNaked"
+id = "TSClaySelectNaked"
+new = true
+group = "Clayoo"
 label = "Select Naked"
 handler = "om9_addon_session"
 interactive = true
 mesh_data = true
-aliases = ["ClayooSelectNaked"]
+aliases = ["ClayooSelectionSelectNaked"]
 summary = "Chọn các mặt ở viền hở."
 steps = ["Chọn vật SubD (lồng).", "Enter."]
 
 [[commands]]
-id = "ClayooSelectionSelectCoplanar"
+id = "TSClaySelectCoplanar"
+new = true
+group = "Clayoo"
 label = "Select Coplanar"
 handler = "om9_addon_session"
 interactive = true
 builder = true
 mesh_data = true
-aliases = ["ClayooSelectCoplanar"]
+aliases = ["ClayooSelectionSelectCoplanar"]
 summary = "Chọn vùng mặt đồng phẳng quanh mặt bấm."
 steps = ["Chọn vật SubD (lồng).", "Bấm mặt, Enter."]
 
 [[commands]]
-id = "ClayooEditSubdivisionLevel"
+id = "TSClaySubdivisionLevel"
+new = true
+group = "Clayoo"
 label = "Subdivision Level"
 handler = "om9_addon_session"
 interactive = true
 builder = true
 mesh_data = true
-aliases = ["ClayooSmooth", "ClayooLevel"]
+aliases = ["ClayooEditSubdivisionLevel", "TSClayLevel"]
 summary = "Làm mịn lồng (Catmull–Clark) N lần, giữ cạnh crease."
 steps = ["Chọn vật SubD (lồng).", "Gõ số mức."]
 options = ["KeepCage trong bảng BUILDERS."]
 
 [[commands]]
-id = "ClayooCreationClayooLibrary"
-label = "SubD Library"
+id = "TSClayRebuild"
+new = true
+group = "Clayoo"
+label = "Rebuild"
+handler = "om9_addon_session"
+interactive = true
+mesh_data = true
+aliases = ["tsRebuild", "ClayRebuild", "ClayooEditRebuild"]
+summary = "Dựng lại lưới điểm của vật TSClay (số điểm U × V), giữ dáng như cũ."
+steps = ["Chọn vật TSClay dạng lưới (từ mặt, Plane, Loft …).", "Gõ U= và V= để đặt số điểm mỗi chiều.", "Enter để dựng lại."]
+
+[[commands]]
+id = "TSClayRing"
+new = true
+group = "Clayoo"
+label = "TSClay Ring"
 handler = "om9_addon_session"
 interactive = true
 builder = true
-aliases = ["ClayooLibrary"]
-summary = "Thư viện hình SubD (tim, giọt nước, lá, sao, bi)."
-steps = ["Chọn hình, cỡ.", "Bấm vị trí."]
+aliases = ["ClayooCreationRing", "ClayooRing", "SubDRing", "ClayRing"]
+summary = "Nhẫn trơn dạng lồng SubD như Clayoo Ring: số đoạn quanh vòng, số đoạn trong/ngoài/trái/phải, rộng và cao ở đỉnh, giữa, đáy. Ra lồng mịn, kéo điểm bằng gumball T-Splines."
+steps = ["Chọn cỡ (Sizes) hoặc gõ Diameter.", "Chỉnh số đoạn và rộng/cao trong bảng, xem trước trên màn hình.", "Enter (OK) để tạo."]
 
 [[commands]]
-id = "ClayooSelectionSetPlane"
+id = "TSClaySignetRing"
+new = true
+group = "Clayoo"
+label = "TSClay Signet Ring"
+handler = "om9_addon_session"
+interactive = true
+builder = true
+aliases = ["ClayooCreationSignetRing", "ClayooSignet", "ClayooSignetRing", "ClaySignetRing", "TSClaySignet", "SubDSignet"]
+summary = "Nhẫn signet dạng lồng SubD như Clayoo Signet Ring: mặt dấu (Seal) phẳng có vát góc, gờ dưới mặt dấu, vai, giữa, đáy. Ra lồng mịn, kéo điểm bằng gumball T-Splines."
+steps = ["Chọn cỡ (Sizes) hoặc gõ Diameter.", "Chỉnh Seal, Corner, Top, Shoulder, Middle, Bottom trong bảng.", "Enter (OK) để tạo."]
+
+[[commands]]
+id = "TSClaySetPlane"
+new = true
+group = "Clayoo"
 label = "Set SubD Plane"
 handler = "om9_addon_session"
 interactive = true
 mesh_data = true
-aliases = ["ClayooSetPlane"]
+aliases = ["ClayooSelectionSetPlane"]
 summary = "Đặt mặt phẳng SubD theo mặt bấm (dùng cho Project, Symmetry)."
 steps = ["Chọn vật SubD (lồng).", "Bấm mặt."]
 
 [[commands]]
-id = "ClayooSelectionResetPlane"
+id = "TSClayResetPlane"
+new = true
+group = "Clayoo"
 label = "Reset SubD Plane"
 handler = "om9_addon_session"
 interactive = true
-aliases = ["ClayooResetPlane"]
+aliases = ["ClayooSelectionResetPlane"]
 summary = "Trả mặt phẳng SubD về CPlane."
 steps = ["Gọi lệnh."]
 
 [[commands]]
-id = "ClayooCreateIsocurves"
+id = "TSClayCreateIsocurves"
+new = true
+group = "Clayoo"
 label = "Create Isocurves"
 handler = "om9_addon_session"
 interactive = true
 builder = true
 mesh_data = true
-aliases = ["ClayooIsocurves"]
+aliases = ["ClayooCreateIsocurves", "TSClayIsocurves"]
 summary = "Tạo đường cong theo vòng cạnh của lồng."
 steps = ["Chọn vật SubD (lồng).", "Bấm cạnh."]
 options = ["Smooth trong bảng BUILDERS."]
+
+[[commands]]
+id = "TSClayThicken"
+label = "Thicken"
+icon = "icons/TSClayThicken.svg"
+handler = "om9_addon_session"
+interactive = true
+new = true
+group = "Clayoo"
+mesh_data = true
+aliases = ["tsThicken", "TSClayThick", "TSClayShell", "ClayooEditShell", "ClayShell"]
+summary = "Làm dày lồng thành hai lớp nối mép. CreaseEdges=No: mép bo tròn mịn; CreaseEdges=Yes: mép vuông sắc."
+steps = ["Chọn vật SubD (lồng).", "Direction=Normal/Reverse/Both, CreaseEdges=Yes/No.", "Gõ độ dày."]
+options = ["Direction", "CreaseEdges"]
+
+[[commands]]
+id = "TSClayRemoveCreases"
+label = "Remove Creases"
+icon = "icons/TSClayRemoveCreases.svg"
+handler = "om9_addon_session"
+interactive = true
+new = true
+group = "Clayoo"
+mesh_data = true
+aliases = ["tsRemoveCreases", "Uncrease"]
+summary = "Bỏ crease ở cạnh / điểm bấm (Enter: bỏ hết của các mặt đang chọn hoặc cả vật)."
+steps = ["Chọn vật SubD (lồng).", "Pick=Loop/Edge/Vertex.", "Bấm cạnh hoặc điểm, hoặc Enter."]
+options = ["Pick"]
+
+[[commands]]
+id = "TSClayUnweld"
+label = "Unweld"
+icon = "icons/TSClayUnweld.svg"
+handler = "om9_addon_session"
+interactive = true
+new = true
+group = "Clayoo"
+mesh_data = true
+aliases = ["tsUnweld"]
+summary = "Tách lồng hở ra dọc các cạnh bấm (hoặc viền các mặt đang chọn)."
+steps = ["Chọn vật SubD (lồng).", "Pick=Loop/Edge.", "Bấm cạnh, hoặc Enter."]
+options = ["Pick"]
+
+[[commands]]
+id = "TSClayInsertPoint"
+label = "Insert Point"
+icon = "icons/TSClayInsertPoint.svg"
+handler = "om9_addon_session"
+interactive = true
+new = true
+group = "Clayoo"
+mesh_data = true
+aliases = ["tsInsertPoint", "tsInsertPointSimple"]
+summary = "Thêm một điểm trên cạnh bấm."
+steps = ["Chọn vật SubD (lồng).", "Gõ vị trí (0–1).", "Bấm cạnh."]
+
+[[commands]]
+id = "TSClaySlide"
+label = "Slide"
+icon = "icons/TSClaySlide.svg"
+handler = "om9_addon_session"
+interactive = true
+new = true
+group = "Clayoo"
+mesh_data = true
+aliases = ["tsSlide"]
+summary = "Trượt vòng cạnh (hoặc một cạnh) sang mặt bên cạnh."
+steps = ["Chọn vật SubD (lồng).", "Pick=Loop/Edge.", "Gõ khoảng trượt (âm: sang phía kia).", "Bấm cạnh."]
+options = ["Pick"]
+
+[[commands]]
+id = "TSClayMerge"
+label = "Merge"
+icon = "icons/TSClayMerge.svg"
+handler = "om9_addon_session"
+interactive = true
+new = true
+group = "Clayoo"
+mesh_data = true
+aliases = ["tsMerge"]
+summary = "Nối hai mép hở gần nhau (cùng số điểm) thành một lồng."
+steps = ["Chọn một hoặc hai vật SubD.", "Enter."]
+
+[[commands]]
+id = "TSClayFlattenPoints"
+label = "Flatten Points"
+icon = "icons/TSClayFlattenPoints.svg"
+handler = "om9_addon_session"
+interactive = true
+new = true
+group = "Clayoo"
+mesh_data = true
+aliases = ["tsFlattenPoints", "tsFlatten"]
+summary = "Ép các điểm của mặt đang chọn (hoặc cả vật) về mặt phẳng khớp nhất."
+steps = ["Chọn vật SubD (lồng).", "Enter."]
+
+[[commands]]
+id = "TSClayMakeUniform"
+label = "Make Uniform"
+icon = "icons/TSClayMakeUniform.svg"
+handler = "om9_addon_session"
+interactive = true
+new = true
+group = "Clayoo"
+mesh_data = true
+aliases = ["tsMakeUniform"]
+summary = "Dàn đều điểm lồng theo bề mặt; giữ mép hở, crease và điểm ngoài vùng chọn."
+steps = ["Chọn vật SubD (lồng).", "Gõ số vòng."]
+
+[[commands]]
+id = "TSClaySmooth"
+label = "Smooth"
+icon = "icons/TSClayMakeUniform.svg"
+handler = "om9_addon_session"
+interactive = true
+new = true
+group = "Clayoo"
+mesh_data = true
+aliases = ["tsSmooth", "ClaySmoothVertices", "SmoothVertices"]
+summary = "Làm mượt lồng như Smooth Vertices của Blender: mỗi lần đưa điểm nửa đường về trung bình các điểm kề; giữ mép hở, crease và điểm ngoài vùng chọn."
+steps = ["Chọn vật SubD (lồng), hoặc các điểm / cạnh / mặt cần làm mượt.", "Kéo thanh Độ mượt trong Hub (hoặc gõ Strength=, mặc định 0.5) để xem trước.", "Gõ số lần lặp hoặc Enter để áp dụng."]
+
+[[commands]]
+id = "TSClayExtrudeAlongCurve"
+label = "Extrude Along Curve"
+icon = "icons/TSClayExtrudeAlongCurve.svg"
+handler = "om9_addon_session"
+interactive = true
+new = true
+group = "Clayoo"
+mesh_data = true
+aliases = ["tsExtrudeAlongCurve"]
+summary = "Đùn mặt dọc theo đường cong."
+steps = ["Chọn vật SubD và đường cong.", "Bấm mặt (nếu chưa chọn mặt).", "Gõ số đoạn."]
+
+[[commands]]
+id = "TSClayWeight"
+label = "Weight"
+icon = "icons/TSClayWeight.svg"
+handler = "om9_addon_session"
+interactive = true
+new = true
+group = "Clayoo"
+mesh_data = true
+aliases = ["tsWeight"]
+summary = "Trọng số điểm lồng (1 = thường, tới 5): kéo bề mặt mịn về gần điểm."
+steps = ["Chọn vật SubD (lồng).", "Gõ trọng số.", "Bấm điểm (hoặc Enter: điểm của các mặt đang chọn)."]
+
+[[commands]]
+id = "TSClaySmoothToggle"
+label = "Smooth Toggle"
+icon = "icons/TSClaySmoothToggle.svg"
+handler = "om9_addon_session"
+interactive = true
+new = true
+group = "Clayoo"
+mesh_data = true
+aliases = ["tsSmoothToggle"]
+summary = "Đổi qua lại giữa lồng và bản mịn (trong cùng phiên làm việc)."
+steps = ["Chọn vật SubD.", "Gọi lệnh."]
+
+[[commands]]
+id = "TSClayHub"
+label = "TSClay Hub"
+handler = "om9_addon_session"
+interactive = true
+builder = true
+icon = "icons/TSClayHub.svg"
+new = true
+group = "Clayoo"
+mesh_data = true
+aliases = ["tsHub", "TSClay"]
+summary = "Bảng TSClay: mọi công cụ TSClay (Clayoo + T-Splines) trong một lệnh. Chọn công cụ trong bảng BUILDERS (hoặc gõ Tool=…), lệnh chạy công cụ đó ngay; chuột phải để chạy lại công cụ vừa dùng."
+steps = ["Gọi TSClayHub.", "Chọn công cụ trong bảng BUILDERS (Tool).", "Làm theo câu nhắc của công cụ.", "Chuột phải để lặp lại."]
+
+[[settings]]
+key = "hub_tool"
+type = "enum"
+option = "Tool"
+label = "Công cụ"
+choices = ["box", "sphere", "cylinder", "cone", "torus", "plane", "pipe", "loft", "revolve", "from_curve", "from_surface", "from_mesh", "select_loop", "select_ring", "paint", "select_all", "select_none", "grow", "shrink", "invert", "edit_item", "extrude", "extrude_curve", "inset", "offset", "divide", "knife", "insert_point", "slide", "bridge", "append", "fill", "merge", "weld", "unweld", "collapse", "flatten", "make_uniform", "symmetry", "thicken", "crease", "remove_creases", "weight", "level", "smooth", "to_nurbs"]
+choice_labels = ["Box – Hộp", "Sphere – Cầu", "Cylinder – Trụ", "Cone – Nón", "Torus – Xuyến", "Plane – Mặt phẳng", "Pipe – Ống theo đường", "Loft – Qua tiết diện", "Revolve – Xoay", "From Curve – Từ đường cong", "From Surface – Từ mặt", "From Mesh – Từ lưới", "Select Loop – Chọn vòng", "Select Ring – Chọn dải", "Paint Selection – Quét chọn", "Select All – Chọn hết", "Select None – Bỏ chọn", "Grow – Nới vùng chọn", "Shrink – Thu vùng chọn", "Invert – Đảo vùng chọn", "Move / Scale / Rotate faces – Dời, co, xoay mặt", "Extrude – Đùn mặt", "Extrude Along Curve – Đùn theo đường", "Inset – Lồng mặt vào trong", "Offset – Dời mặt", "Subdivide Face – Chia mặt", "Insert Edge – Thêm cạnh", "Insert Point – Thêm điểm", "Slide – Trượt cạnh", "Bridge – Nối cầu", "Append Face – Thêm mặt", "Fill Hole – Lấp lỗ", "Merge – Gộp lồng", "Weld – Hàn điểm", "Unweld – Tách cạnh", "Delete Faces – Xoá mặt", "Flatten Points – Ép phẳng", "Make Uniform – Làm đều", "Symmetry – Đối xứng", "Thicken – Làm dày", "Crease – Cạnh sắc", "Remove Creases – Bỏ cạnh sắc", "Weight – Trọng số điểm", "Subdivision Level – Mức mịn", "Smooth / Cage – Bản mịn / lồng", "To NURBS – Sang NURBS"]
+default = "sphere"
+commands = ["TSClayHub"]
 
 [[settings]]
 key = "sd_levels"
@@ -3442,17 +3748,8 @@ label = "Mức làm mịn khi tạo (0 = lồng)"
 default = 0
 min = 0
 max = 4
-commands = ["ClayooCreationPipe", "ClayooPrimitivesBox", "ClayooPrimitivesSphere", "ClayooPrimitivesCylinder", "ClayooPrimitivesCone", "ClayooPrimitivesTorus", "ClayooPrimitivesPlane", "ClayooCreationSweep1Rail", "ClayooCreationSweep2Rails", "ClayooCreationLoft", "ClayooCreationRevolve", "ClayooCreationFromCurve", "ClayooCreationFrom2Curves", "ClayooCreationFromSurface", "ClayooCreationFromTSplines", "ClayooCreationFromMesh", "ClayooCreationClayooLibrary"]
-
-[[settings]]
-key = "sd_faces"
-type = "int"
-option = "Faces"
-label = "Số mặt mỗi cạnh"
-default = 2
-min = 1
-max = 32
-commands = ["ClayooPrimitivesBox", "ClayooPrimitivesSphere", "ClayooPrimitivesCylinder", "ClayooPrimitivesCone", "ClayooPrimitivesPlane"]
+commands = ["TSClayPipe", "TSClaySweep1Rail", "TSClaySweep2Rails", "TSClayLoft", "TSClayRevolve", "TSClayFromCurve", "TSClayFrom2Curves", "TSClayFromSurface", "TSClayFromTSplines", "TSClayFromMesh", "TSClayHub"]
+enabled_when = "hub_tool=pipe|loft|revolve|from_curve|from_surface|from_mesh"
 
 [[settings]]
 key = "sd_sides"
@@ -3462,7 +3759,8 @@ label = "Số cạnh vòng"
 default = 8
 min = 3
 max = 64
-commands = ["ClayooPrimitivesCylinder", "ClayooPrimitivesCone", "ClayooPrimitivesTorus", "ClayooCreationPipe", "ClayooCreationRevolve"]
+commands = ["TSClayPipe", "TSClayRevolve", "TSClayHub"]
+enabled_when = "hub_tool=pipe|revolve"
 
 [[settings]]
 key = "sd_stations"
@@ -3472,7 +3770,7 @@ label = "Số mặt dọc"
 default = 12
 min = 1
 max = 400
-commands = ["ClayooCreationPipe", "ClayooCreationSweep1Rail", "ClayooCreationSweep2Rails", "ClayooCreationLoft", "ClayooCreationFrom2Curves", "ClayooCreationFromSurface"]
+commands = ["TSClayPipe", "TSClaySweep1Rail", "TSClaySweep2Rails", "TSClayLoft", "TSClayFrom2Curves", "TSClayFromSurface"]
 
 [[settings]]
 key = "sd_points"
@@ -3482,7 +3780,7 @@ label = "Số điểm ngang"
 default = 8
 min = 2
 max = 200
-commands = ["ClayooCreationSweep1Rail", "ClayooCreationSweep2Rails", "ClayooCreationLoft", "ClayooCreationRevolve", "ClayooCreationFromCurve", "ClayooCreationFrom2Curves", "ClayooCreationFromSurface"]
+commands = ["TSClaySweep1Rail", "TSClaySweep2Rails", "TSClayLoft", "TSClayRevolve", "TSClayFromCurve", "TSClayFrom2Curves", "TSClayFromSurface"]
 
 [[settings]]
 key = "sd_thickness"
@@ -3493,28 +3791,7 @@ default = 1.0
 min = 0.05
 max = 50.0
 step = 0.05
-commands = ["ClayooCreationFromCurve", "ClayooCreationClayooLibrary"]
-
-[[settings]]
-key = "sd_library"
-type = "enum"
-option = "Shape"
-label = "Hình"
-choices = ["heart", "teardrop", "leaf", "star", "bead"]
-choice_labels = ["Trái tim", "Giọt nước", "Lá", "Ngôi sao", "Hạt"]
-default = "heart"
-commands = ["ClayooCreationClayooLibrary"]
-
-[[settings]]
-key = "sd_library_size"
-type = "length"
-option = "Size"
-label = "Cỡ"
-default = 10.0
-min = 0.5
-max = 100.0
-step = 0.1
-commands = ["ClayooCreationClayooLibrary"]
+commands = ["TSClayFromCurve"]
 
 [[settings]]
 key = "sd_delete_input"
@@ -3522,7 +3799,7 @@ type = "bool"
 option = "DeleteInput"
 label = "Xoá lồng gốc"
 default = false
-commands = ["ClayooCreationToNurbs"]
+commands = ["TSClayToNurbs"]
 
 [[settings]]
 key = "sd_tolerance"
@@ -3533,7 +3810,7 @@ default = 0.01
 min = 1e-05
 max = 5.0
 step = 0.001
-commands = ["ClayooEditWeld"]
+commands = ["TSClayWeld"]
 
 [[settings]]
 key = "sd_symmetry"
@@ -3543,7 +3820,7 @@ label = "Trục đối xứng"
 choices = ["x", "y"]
 choice_labels = ["Qua mặt YZ (trục X)", "Qua mặt XZ (trục Y)"]
 default = "x"
-commands = ["ClayooEditSymmetry"]
+commands = ["TSClaySymmetry"]
 
 [[settings]]
 key = "sd_keep_cage"
@@ -3551,7 +3828,7 @@ type = "bool"
 option = "KeepCage"
 label = "Giữ lồng (tạo bản mịn riêng)"
 default = false
-commands = ["ClayooEditSubdivisionLevel"]
+commands = ["TSClaySubdivisionLevel"]
 
 [[settings]]
 key = "sd_uv"
@@ -3561,7 +3838,7 @@ label = "Hướng"
 choices = ["u", "v"]
 choice_labels = ["U", "V"]
 default = "u"
-commands = ["ClayooSelectUV"]
+commands = ["TSClaySelectUV"]
 
 [[settings]]
 key = "sd_coplanar_angle"
@@ -3572,7 +3849,7 @@ default = 5.0
 min = 0.0
 max = 45.0
 step = 0.5
-commands = ["ClayooSelectionSelectCoplanar"]
+commands = ["TSClaySelectCoplanar"]
 
 [[settings]]
 key = "sd_set_name"
@@ -3580,7 +3857,7 @@ type = "string"
 option = "Name"
 label = "Tên nhóm"
 default = "1"
-commands = ["ClayooSelectionSelectionSets"]
+commands = ["TSClaySelectionSets"]
 
 [[settings]]
 key = "sd_iso_smooth"
@@ -3588,7 +3865,667 @@ type = "bool"
 option = "Smooth"
 label = "Đường mượt"
 default = true
-commands = ["ClayooCreateIsocurves"]
+commands = ["TSClayCreateIsocurves"]
+
+[[settings]]
+key = "cbx_size_x"
+type = "length"
+option = "SizeX"
+label = "Size X"
+default = 10.0
+min = 0.1
+max = 1000.0
+step = 0.1
+commands = ["TSClayBox", "TSClayHub"]
+enabled_when = "hub_tool=box"
+
+[[settings]]
+key = "cbx_size_y"
+type = "length"
+option = "SizeY"
+label = "Size Y"
+default = 10.0
+min = 0.1
+max = 1000.0
+step = 0.1
+commands = ["TSClayBox", "TSClayHub"]
+enabled_when = "hub_tool=box"
+
+[[settings]]
+key = "cbx_size_z"
+type = "length"
+option = "SizeZ"
+label = "Size Z"
+default = 10.0
+min = 0.1
+max = 1000.0
+step = 0.1
+commands = ["TSClayBox", "TSClayHub"]
+enabled_when = "hub_tool=box"
+
+[[settings]]
+key = "cbx_seg_x"
+type = "int"
+option = "SegmentsX"
+label = "Segments X"
+description = "Số mặt dọc trục X (độ phân giải lưới)."
+default = 2
+min = 1
+max = 32
+commands = ["TSClayBox", "TSClayHub"]
+enabled_when = "hub_tool=box"
+
+[[settings]]
+key = "cbx_seg_y"
+type = "int"
+option = "SegmentsY"
+label = "Segments Y"
+default = 2
+min = 1
+max = 32
+commands = ["TSClayBox", "TSClayHub"]
+enabled_when = "hub_tool=box"
+
+[[settings]]
+key = "cbx_seg_z"
+type = "int"
+option = "SegmentsZ"
+label = "Segments Z"
+default = 2
+min = 1
+max = 32
+commands = ["TSClayBox", "TSClayHub"]
+enabled_when = "hub_tool=box"
+
+[[settings]]
+key = "cpl_size_x"
+type = "length"
+option = "SizeX"
+label = "Size X"
+default = 10.0
+min = 0.1
+max = 1000.0
+step = 0.1
+commands = ["TSClayPlane", "TSClayHub"]
+enabled_when = "hub_tool=plane"
+
+[[settings]]
+key = "cpl_size_y"
+type = "length"
+option = "SizeY"
+label = "Size Y"
+default = 10.0
+min = 0.1
+max = 1000.0
+step = 0.1
+commands = ["TSClayPlane", "TSClayHub"]
+enabled_when = "hub_tool=plane"
+
+[[settings]]
+key = "cpl_seg_x"
+type = "int"
+option = "SegmentsX"
+label = "Segments X"
+default = 2
+min = 1
+max = 64
+commands = ["TSClayPlane", "TSClayHub"]
+enabled_when = "hub_tool=plane"
+
+[[settings]]
+key = "cpl_seg_y"
+type = "int"
+option = "SegmentsY"
+label = "Segments Y"
+default = 2
+min = 1
+max = 64
+commands = ["TSClayPlane", "TSClayHub"]
+enabled_when = "hub_tool=plane"
+
+[[settings]]
+key = "csp_mode"
+type = "enum"
+option = "Mode"
+label = "Sphere Mode"
+description = "Quad: lồng dạng hộp, mọi mặt 4 cạnh (Segments Z theo Sides). Polygonal: các vòng, mặt 3 cạnh ở hai cực."
+choices = ["quad", "polygonal"]
+choice_labels = ["Quad", "Polygonal"]
+default = "quad"
+commands = ["TSClaySphere", "TSClayHub"]
+enabled_when = "hub_tool=sphere"
+
+[[settings]]
+key = "csp_radius"
+type = "length"
+option = "Radius"
+label = "Radius"
+default = 5.0
+min = 0.05
+max = 500.0
+step = 0.05
+commands = ["TSClaySphere", "TSClayHub"]
+enabled_when = "hub_tool=sphere"
+
+[[settings]]
+key = "csp_sides"
+type = "int"
+option = "Sides"
+label = "Sides"
+default = 8
+min = 4
+max = 64
+commands = ["TSClaySphere", "TSClayHub"]
+enabled_when = "hub_tool=sphere"
+
+[[settings]]
+key = "csp_seg_z"
+type = "int"
+option = "SegmentsZ"
+label = "Segments Z"
+default = 4
+min = 2
+max = 64
+commands = ["TSClaySphere", "TSClayHub"]
+enabled_when = "hub_tool=sphere"
+
+[[settings]]
+key = "ccy_radius"
+type = "length"
+option = "Radius"
+label = "Radius"
+default = 3.0
+min = 0.05
+max = 500.0
+step = 0.05
+commands = ["TSClayCylinder", "TSClayHub"]
+enabled_when = "hub_tool=cylinder"
+
+[[settings]]
+key = "ccy_height"
+type = "length"
+option = "Height"
+label = "Height"
+default = 6.0
+min = 0.05
+max = 1000.0
+step = 0.05
+commands = ["TSClayCylinder", "TSClayHub"]
+enabled_when = "hub_tool=cylinder"
+
+[[settings]]
+key = "ccy_sides"
+type = "int"
+option = "Sides"
+label = "Sides"
+default = 8
+min = 3
+max = 64
+commands = ["TSClayCylinder", "TSClayHub"]
+enabled_when = "hub_tool=cylinder"
+
+[[settings]]
+key = "ccy_seg_z"
+type = "int"
+option = "Segments"
+label = "Segments Z"
+default = 2
+min = 1
+max = 64
+commands = ["TSClayCylinder", "TSClayHub"]
+enabled_when = "hub_tool=cylinder"
+
+[[settings]]
+key = "ccy_top_cap"
+type = "enum"
+option = "TopCap"
+label = "Top Cap"
+choices = ["polygonal", "ngon", "none"]
+choice_labels = ["Polygonal", "Ngon", "None"]
+default = "polygonal"
+commands = ["TSClayCylinder", "TSClayHub"]
+enabled_when = "hub_tool=cylinder"
+
+[[settings]]
+key = "ccy_bottom_cap"
+type = "enum"
+option = "BottomCap"
+label = "Bottom Cap"
+choices = ["polygonal", "ngon", "none"]
+choice_labels = ["Polygonal", "Ngon", "None"]
+default = "polygonal"
+commands = ["TSClayCylinder", "TSClayHub"]
+enabled_when = "hub_tool=cylinder"
+
+[[settings]]
+key = "ccn_radius"
+type = "length"
+option = "Radius"
+label = "Radius"
+default = 3.0
+min = 0.05
+max = 500.0
+step = 0.05
+commands = ["TSClayCone", "TSClayHub"]
+enabled_when = "hub_tool=cone"
+
+[[settings]]
+key = "ccn_top_radius"
+type = "length"
+option = "TopRadius"
+label = "Top Radius"
+description = "Lớn hơn 0: nón cụt (Truncated Clay Cone)."
+default = 0.0
+min = 0.0
+max = 500.0
+step = 0.05
+commands = ["TSClayCone", "TSClayHub"]
+enabled_when = "hub_tool=cone"
+
+[[settings]]
+key = "ccn_height"
+type = "length"
+option = "Height"
+label = "Height"
+default = 6.0
+min = 0.05
+max = 1000.0
+step = 0.05
+commands = ["TSClayCone", "TSClayHub"]
+enabled_when = "hub_tool=cone"
+
+[[settings]]
+key = "ccn_sides"
+type = "int"
+option = "Sides"
+label = "Sides"
+default = 8
+min = 3
+max = 64
+commands = ["TSClayCone", "TSClayHub"]
+enabled_when = "hub_tool=cone"
+
+[[settings]]
+key = "ccn_seg_z"
+type = "int"
+option = "Segments"
+label = "Segments"
+default = 2
+min = 1
+max = 64
+commands = ["TSClayCone", "TSClayHub"]
+enabled_when = "hub_tool=cone"
+
+[[settings]]
+key = "ccn_bottom_cap"
+type = "enum"
+option = "BottomCap"
+label = "Bottom Cap"
+choices = ["polygonal", "ngon", "none"]
+choice_labels = ["Polygonal", "Ngon", "None"]
+default = "polygonal"
+commands = ["TSClayCone", "TSClayHub"]
+enabled_when = "hub_tool=cone"
+
+[[settings]]
+key = "ccn_top_cap"
+type = "enum"
+option = "TopCap"
+label = "Top Cap"
+description = "Chỉ dùng khi Top Radius > 0."
+choices = ["polygonal", "ngon", "none"]
+choice_labels = ["Polygonal", "Ngon", "None"]
+default = "polygonal"
+commands = ["TSClayCone", "TSClayHub"]
+enabled_when = "hub_tool=cone"
+
+[[settings]]
+key = "cto_radius"
+type = "length"
+option = "Radius"
+label = "Radius"
+default = 8.0
+min = 0.05
+max = 500.0
+step = 0.05
+commands = ["TSClayTorus", "TSClayHub"]
+enabled_when = "hub_tool=torus"
+
+[[settings]]
+key = "cto_tube_radius"
+type = "length"
+option = "TubeRadius"
+label = "Tube Radius"
+default = 1.5
+min = 0.05
+max = 200.0
+step = 0.05
+commands = ["TSClayTorus", "TSClayHub"]
+enabled_when = "hub_tool=torus"
+
+[[settings]]
+key = "cto_sides"
+type = "int"
+option = "Sides"
+label = "Sides"
+default = 16
+min = 3
+max = 128
+commands = ["TSClayTorus", "TSClayHub"]
+enabled_when = "hub_tool=torus"
+
+[[settings]]
+key = "cto_seg"
+type = "int"
+option = "Segments"
+label = "Segments"
+default = 8
+min = 3
+max = 64
+commands = ["TSClayTorus", "TSClayHub"]
+enabled_when = "hub_tool=torus"
+
+[[settings]]
+key = "clr_size"
+type = "enum"
+option = "Sizes"
+label = "Sizes"
+description = "Cỡ nhẫn US (7 = Ø 17.35 mm); chọn Tự nhập để gõ Diameter."
+choices = ["3", "3.5", "4", "4.5", "5", "5.5", "6", "6.5", "7", "7.5", "8", "8.5", "9", "9.5", "10", "10.5", "11", "11.5", "12", "12.5", "13", "custom"]
+choice_labels = ["3", "3.5", "4", "4.5", "5", "5.5", "6", "6.5", "7", "7.5", "8", "8.5", "9", "9.5", "10", "10.5", "11", "11.5", "12", "12.5", "13", "Tự nhập Diameter"]
+default = "7"
+commands = ["TSClayRing"]
+
+[[settings]]
+key = "clr_diameter"
+type = "length"
+option = "Diameter"
+label = "Diameter"
+description = "Đường kính trong (mm). Chọn Sizes thì Diameter tự đổi theo; gõ Diameter thì Sizes thành Tự nhập."
+default = 17.35
+min = 5.0
+max = 40.0
+step = 0.01
+commands = ["TSClayRing"]
+
+[[settings]]
+key = "clr_segments"
+type = "int"
+option = "Segments"
+label = "Segments"
+description = "Số đoạn quanh vòng nhẫn."
+default = 16
+min = 4
+max = 64
+commands = ["TSClayRing"]
+
+[[settings]]
+key = "clr_outer_segments"
+type = "int"
+option = "OuterSegments"
+label = "Outer Segments"
+default = 3
+min = 1
+max = 12
+commands = ["TSClayRing"]
+
+[[settings]]
+key = "clr_inner_segments"
+type = "int"
+option = "InnerSegments"
+label = "Inner Segments"
+default = 3
+min = 1
+max = 12
+commands = ["TSClayRing"]
+
+[[settings]]
+key = "clr_left_segments"
+type = "int"
+option = "LeftSegments"
+label = "Left Segments"
+default = 2
+min = 1
+max = 8
+commands = ["TSClayRing"]
+
+[[settings]]
+key = "clr_right_segments"
+type = "int"
+option = "RightSegments"
+label = "Right Segments"
+default = 2
+min = 1
+max = 8
+commands = ["TSClayRing"]
+
+[[settings]]
+key = "clr_top_width"
+type = "length"
+option = "TopWidth"
+label = "Top Width"
+default = 4.0
+min = 0.3
+max = 30.0
+step = 0.05
+commands = ["TSClayRing"]
+
+[[settings]]
+key = "clr_top_height"
+type = "length"
+option = "TopHeight"
+label = "Top Height"
+default = 1.7
+min = 0.2
+max = 15.0
+step = 0.05
+commands = ["TSClayRing"]
+
+[[settings]]
+key = "clr_middle_width"
+type = "length"
+option = "MiddleWidth"
+label = "Middle Width"
+default = 4.0
+min = 0.3
+max = 30.0
+step = 0.05
+commands = ["TSClayRing"]
+
+[[settings]]
+key = "clr_middle_height"
+type = "length"
+option = "MiddleHeight"
+label = "Middle Height"
+default = 1.7
+min = 0.2
+max = 15.0
+step = 0.05
+commands = ["TSClayRing"]
+
+[[settings]]
+key = "clr_bottom_width"
+type = "length"
+option = "BottomWidth"
+label = "Bottom Width"
+default = 4.0
+min = 0.3
+max = 30.0
+step = 0.05
+commands = ["TSClayRing"]
+
+[[settings]]
+key = "clr_bottom_height"
+type = "length"
+option = "BottomHeight"
+label = "Bottom Height"
+default = 1.7
+min = 0.2
+max = 15.0
+step = 0.05
+commands = ["TSClayRing"]
+
+[[settings]]
+key = "cls_size"
+type = "enum"
+option = "Sizes"
+label = "Sizes"
+description = "Cỡ nhẫn US (7 = Ø 17.35 mm); chọn Tự nhập để gõ Diameter."
+choices = ["3", "3.5", "4", "4.5", "5", "5.5", "6", "6.5", "7", "7.5", "8", "8.5", "9", "9.5", "10", "10.5", "11", "11.5", "12", "12.5", "13", "custom"]
+choice_labels = ["3", "3.5", "4", "4.5", "5", "5.5", "6", "6.5", "7", "7.5", "8", "8.5", "9", "9.5", "10", "10.5", "11", "11.5", "12", "12.5", "13", "Tự nhập Diameter"]
+default = "7"
+commands = ["TSClaySignetRing"]
+
+[[settings]]
+key = "cls_diameter"
+type = "length"
+option = "Diameter"
+label = "Diameter"
+description = "Đường kính trong (mm). Chọn Sizes thì Diameter tự đổi theo; gõ Diameter thì Sizes thành Tự nhập."
+default = 17.35
+min = 5.0
+max = 40.0
+step = 0.01
+commands = ["TSClaySignetRing"]
+
+[[settings]]
+key = "cls_seal_width"
+type = "length"
+option = "SealWidth"
+label = "Seal Width"
+description = "Mặt dấu: bề ngang theo trục nhẫn."
+default = 15.0
+min = 0.2
+max = 40.0
+step = 0.05
+commands = ["TSClaySignetRing"]
+
+[[settings]]
+key = "cls_seal_depth"
+type = "length"
+option = "SealDepth"
+label = "Seal Depth"
+description = "Mặt dấu: bề dọc theo vòng nhẫn."
+default = 15.0
+min = 0.2
+max = 40.0
+step = 0.05
+commands = ["TSClaySignetRing"]
+
+[[settings]]
+key = "cls_corner_width"
+type = "length"
+option = "CornerWidth"
+label = "Corner Width"
+description = "Vát góc mặt dấu theo bề ngang."
+default = 2.25
+min = 0.0
+max = 15.0
+step = 0.01
+commands = ["TSClaySignetRing"]
+
+[[settings]]
+key = "cls_corner_depth"
+type = "length"
+option = "CornerDepth"
+label = "Corner Depth"
+description = "Vát góc mặt dấu theo bề dọc."
+default = 2.266
+min = 0.0
+max = 15.0
+step = 0.01
+commands = ["TSClaySignetRing"]
+
+[[settings]]
+key = "cls_top_width"
+type = "length"
+option = "TopWidth"
+label = "Top Width"
+description = "Gờ ngay dưới mặt dấu: bề ngang."
+default = 15.0
+min = 0.2
+max = 40.0
+step = 0.05
+commands = ["TSClaySignetRing"]
+
+[[settings]]
+key = "cls_top_thickness"
+type = "length"
+option = "TopThickness"
+label = "Top Thickness"
+description = "Gờ ngay dưới mặt dấu: cao."
+default = 1.0
+min = 0.2
+max = 10.0
+step = 0.05
+commands = ["TSClaySignetRing"]
+
+[[settings]]
+key = "cls_shoulder_width"
+type = "length"
+option = "ShoulderWidth"
+label = "Shoulder Width"
+default = 8.0
+min = 0.2
+max = 30.0
+step = 0.05
+commands = ["TSClaySignetRing"]
+
+[[settings]]
+key = "cls_shoulder_thickness"
+type = "length"
+option = "ShoulderThickness"
+label = "Shoulder Thickness"
+description = "Dày ở vai; mặt dấu cao hơn đỉnh ngón đúng chừng này."
+default = 3.0
+min = 0.2
+max = 15.0
+step = 0.05
+commands = ["TSClaySignetRing"]
+
+[[settings]]
+key = "cls_middle_width"
+type = "length"
+option = "MiddleWidth"
+label = "Middle Width"
+default = 4.0
+min = 0.2
+max = 30.0
+step = 0.05
+commands = ["TSClaySignetRing"]
+
+[[settings]]
+key = "cls_middle_thickness"
+type = "length"
+option = "MiddleThickness"
+label = "Middle Thickness"
+default = 2.0
+min = 0.2
+max = 15.0
+step = 0.05
+commands = ["TSClaySignetRing"]
+
+[[settings]]
+key = "cls_bottom_width"
+type = "length"
+option = "BottomWidth"
+label = "Bottom Width"
+default = 4.0
+min = 0.2
+max = 30.0
+step = 0.05
+commands = ["TSClaySignetRing"]
+
+[[settings]]
+key = "cls_bottom_thickness"
+type = "length"
+option = "BottomThickness"
+label = "Bottom Thickness"
+default = 2.0
+min = 0.2
+max = 15.0
+step = 0.05
+commands = ["TSClaySignetRing"]
 
 # ---- Builder (addons/builders) ----
 
@@ -3611,26 +4548,6 @@ builder = true
 aliases = ["Signet", "gvSignet", "SignetRing"]
 summary = "Nhẫn signet: mặt ấn Cross-Section / 2-Shape, tuỳ chọn Cut Bottom và tay nắm khung nhìn."
 steps = ["Chọn Ring Rail hoặc cỡ nhẫn.", "Chỉnh kiểu mặt, rộng/dài/dày đỉnh, dày thân, đáy hoặc kéo tay nắm.", "Enter."]
-
-[[commands]]
-id = "ClayooCreationSignetRing"
-label = "SubD Signet"
-handler = "om9_addon_session"
-interactive = true
-builder = true
-aliases = ["ClaySignetRing", "ClayooSignet", "SubDSignet"]
-summary = "Nhẫn signet SubD bo tròn theo mặt ấn, góc bo, vai, thân và đáy với 10 tay nắm."
-steps = ["Chọn Ring Rail hoặc cỡ nhẫn.", "Chỉnh mặt ấn, góc bo, vai, thân, đáy hoặc kéo tay nắm đỏ/xanh.", "Enter."]
-
-[[commands]]
-id = "ClayooCreationRing"
-label = "SubD Ring"
-handler = "om9_addon_session"
-interactive = true
-builder = true
-aliases = ["ClayRing", "ClayooRing", "SubDRing"]
-summary = "Nhẫn trơn SubD điều khiển số đoạn và kích thước đỉnh / giữa / đáy với 6 tay nắm."
-steps = ["Chọn Ring Rail hoặc cỡ nhẫn, tiết diện và phân đoạn.", "Chỉnh kích thước đỉnh / giữa / đáy hoặc kéo tay nắm đỏ/xanh.", "Enter."]
 
 [[commands]]
 id = "TextOnCurve"
@@ -3754,6 +4671,32 @@ summary = "Dao cắt khía ngang dọc đường cong (knurl)."
 steps = ["Chọn đường cong.", "Chỉnh cỡ, dài khía, khoảng cách, sâu.", "Enter."]
 
 # ---- Eternity Band ----
+
+[[commands]]
+id = "BuilderBailCreator"
+label = "Bail Creator"
+icon = "icons/BuilderBailCreator.svg"
+handler = "om9_addon_session"
+interactive = true
+builder = true
+new = true
+group = "Builder"
+aliases = ["BailCreator", "Bail"]
+summary = "Khoen móc mặt dây (bail) theo kiểu và tiết diện dây, đặt trên đỉnh mặt dây đang chọn."
+steps = ["Chọn mặt dây (không bắt buộc).", "Chỉnh kiểu, tiết diện, cao, rộng, sâu, dày.", "Enter."]
+
+[[commands]]
+id = "BuilderGallery"
+label = "Gallery"
+icon = "icons/BuilderGallery.svg"
+handler = "om9_addon_session"
+interactive = true
+builder = true
+new = true
+group = "Builder"
+aliases = ["Gallery", "GalleryBuilder"]
+summary = "Giác lòng: vẽ đường kín, chiếu lên nhẫn (theo ni) và đục lỗ theo thư viện, lỗ luôn nằm gọn trong đường."
+steps = ["Vẽ đường kín ở khung Top/Right, chọn đường (và Ring Rail nếu có).", "Gọi lệnh (hoặc gọi lệnh rồi chọn), Enter: hiện panel và xem trước trên nhẫn.", "Chỉnh mẫu lỗ, kích thước, độ dài, khoảng cách, độ dày.", "Enter."]
 
 [[settings]]
 key = "et_size_system"
@@ -4074,310 +5017,6 @@ enabled_when = "sg_cut_bottom=true"
 commands = ["BuilderSignet"]
 
 # ---- SubD Signet Ring (Clayoo Signet Ring) ----
-
-[[settings]]
-key = "sds_size_system"
-type = "enum"
-option = "SizeSystem"
-label = "Hệ cỡ nhẫn"
-choices = ["us", "iso", "diameter"]
-choice_labels = ["US / Canada", "ISO (chu vi mm)", "Đường kính mm"]
-default = "us"
-commands = ["ClayooCreationSignetRing"]
-
-[[settings]]
-key = "sds_ring_size"
-type = "float"
-option = "RingSize"
-label = "Cỡ nhẫn"
-default = 7.0
-min = 0.0
-max = 80.0
-step = 0.25
-commands = ["ClayooCreationSignetRing"]
-
-[[settings]]
-key = "sds_seal_width"
-type = "length"
-option = "SealWidth"
-label = "Rộng mặt ấn"
-default = 14.0
-min = 2.0
-max = 30.0
-step = 0.1
-commands = ["ClayooCreationSignetRing"]
-
-[[settings]]
-key = "sds_seal_depth"
-type = "length"
-option = "SealDepth"
-label = "Dài mặt ấn"
-default = 14.0
-min = 2.0
-max = 30.0
-step = 0.1
-commands = ["ClayooCreationSignetRing"]
-
-[[settings]]
-key = "sds_corner_width"
-type = "length"
-option = "CornerWidth"
-label = "Bo góc rộng"
-default = 3.5
-min = 0.0001
-max = 12.0
-step = 0.1
-commands = ["ClayooCreationSignetRing"]
-
-[[settings]]
-key = "sds_corner_depth"
-type = "length"
-option = "CornerDepth"
-label = "Bo góc dài"
-default = 3.5
-min = 0.0001
-max = 12.0
-step = 0.1
-commands = ["ClayooCreationSignetRing"]
-
-[[settings]]
-key = "sds_top_width"
-type = "length"
-option = "TopWidth"
-label = "Rộng đỉnh"
-default = 15.0
-min = 2.0
-max = 30.0
-step = 0.1
-commands = ["ClayooCreationSignetRing"]
-
-[[settings]]
-key = "sds_top_thickness"
-type = "length"
-option = "TopThickness"
-label = "Dày đỉnh"
-default = 5.0
-min = 0.1
-max = 20.0
-step = 0.01
-commands = ["ClayooCreationSignetRing"]
-
-[[settings]]
-key = "sds_shoulder_width"
-type = "length"
-option = "ShoulderWidth"
-label = "Rộng vai"
-default = 11.0
-min = 1.0
-max = 25.0
-step = 0.1
-commands = ["ClayooCreationSignetRing"]
-
-[[settings]]
-key = "sds_shoulder_thickness"
-type = "length"
-option = "ShoulderThickness"
-label = "Dày vai"
-default = 3.6
-min = 0.4
-max = 15.0
-step = 0.05
-commands = ["ClayooCreationSignetRing"]
-
-[[settings]]
-key = "sds_middle_width"
-type = "length"
-option = "MiddleWidth"
-label = "Rộng giữa 3/9h"
-default = 4.5
-min = 1.0
-max = 20.0
-step = 0.05
-commands = ["ClayooCreationSignetRing"]
-
-[[settings]]
-key = "sds_middle_thickness"
-type = "length"
-option = "MiddleThickness"
-label = "Dày giữa"
-default = 2.2
-min = 0.4
-max = 12.0
-step = 0.05
-commands = ["ClayooCreationSignetRing"]
-
-[[settings]]
-key = "sds_bottom_width"
-type = "length"
-option = "BottomWidth"
-label = "Rộng đáy"
-default = 3.0
-min = 1.0
-max = 20.0
-step = 0.05
-commands = ["ClayooCreationSignetRing"]
-
-[[settings]]
-key = "sds_bottom_thickness"
-type = "length"
-option = "BottomThickness"
-label = "Dày đáy"
-default = 1.8
-min = 0.4
-max = 10.0
-step = 0.05
-commands = ["ClayooCreationSignetRing"]
-
-# ---- SubD Ring (Clayoo Ring) ----
-
-[[settings]]
-key = "sdr_size_system"
-type = "enum"
-option = "SizeSystem"
-label = "Hệ cỡ nhẫn"
-choices = ["us", "iso", "diameter"]
-choice_labels = ["US / Canada", "ISO (chu vi mm)", "Đường kính mm"]
-default = "us"
-commands = ["ClayooCreationRing"]
-
-[[settings]]
-key = "sdr_ring_size"
-type = "float"
-option = "RingSize"
-label = "Cỡ nhẫn"
-default = 7.0
-min = 0.0
-max = 80.0
-step = 0.25
-commands = ["ClayooCreationRing"]
-
-[[settings]]
-key = "sdr_profile"
-type = "enum"
-option = "Profile"
-label = "Tiết diện"
-choices = ["comfort", "d", "flat", "knife", "round"]
-choice_labels = ["Comfort", "D", "Phẳng", "Knife", "Tròn / oval"]
-default = "comfort"
-commands = ["ClayooCreationRing"]
-
-[[settings]]
-key = "sdr_segments"
-type = "int"
-option = "Segments"
-label = "Phân đoạn vòng"
-default = 48
-min = 6
-max = 160
-commands = ["ClayooCreationRing"]
-
-[[settings]]
-key = "sdr_outer_segments"
-type = "int"
-option = "OuterSegments"
-label = "Đoạn mặt ngoài"
-default = 4
-min = 1
-max = 16
-commands = ["ClayooCreationRing"]
-
-[[settings]]
-key = "sdr_inner_segments"
-type = "int"
-option = "InnerSegments"
-label = "Đoạn mặt trong"
-default = 4
-min = 1
-max = 16
-commands = ["ClayooCreationRing"]
-
-[[settings]]
-key = "sdr_left_segments"
-type = "int"
-option = "LeftSegments"
-label = "Đoạn cạnh trái"
-default = 2
-min = 1
-max = 16
-commands = ["ClayooCreationRing"]
-
-[[settings]]
-key = "sdr_right_segments"
-type = "int"
-option = "RightSegments"
-label = "Đoạn cạnh phải"
-default = 2
-min = 1
-max = 16
-commands = ["ClayooCreationRing"]
-
-[[settings]]
-key = "sdr_top_width"
-type = "length"
-option = "TopWidth"
-label = "Rộng đỉnh"
-default = 4.0
-min = 0.5
-max = 20.0
-step = 0.05
-commands = ["ClayooCreationRing"]
-
-[[settings]]
-key = "sdr_top_height"
-type = "length"
-option = "TopHeight"
-label = "Cao đỉnh"
-default = 2.0
-min = 0.3
-max = 12.0
-step = 0.05
-commands = ["ClayooCreationRing"]
-
-[[settings]]
-key = "sdr_middle_width"
-type = "length"
-option = "MiddleWidth"
-label = "Rộng giữa"
-default = 3.4
-min = 0.5
-max = 20.0
-step = 0.05
-commands = ["ClayooCreationRing"]
-
-[[settings]]
-key = "sdr_middle_height"
-type = "length"
-option = "MiddleHeight"
-label = "Cao giữa"
-default = 1.8
-min = 0.3
-max = 12.0
-step = 0.05
-commands = ["ClayooCreationRing"]
-
-[[settings]]
-key = "sdr_bottom_width"
-type = "length"
-option = "BottomWidth"
-label = "Rộng đáy"
-default = 3.0
-min = 0.5
-max = 20.0
-step = 0.05
-commands = ["ClayooCreationRing"]
-
-[[settings]]
-key = "sdr_bottom_height"
-type = "length"
-option = "BottomHeight"
-label = "Cao đáy"
-default = 1.6
-min = 0.3
-max = 12.0
-step = 0.05
-commands = ["ClayooCreationRing"]
-
-# ---- Text On Curve ----
 
 [[settings]]
 key = "toc_font"
@@ -6093,6 +6732,213 @@ option = "Cross"
 label = "Đan chéo"
 default = true
 commands = ["BuilderMillArea"]
+
+[[settings]]
+key = "bl_style"
+type = "enum"
+option = "Style"
+label = "Bail Style"
+choices = ["pear", "rabbit", "hidden", "v", "oval"]
+choice_labels = ["Pear", "Rabbit Ear", "Hidden", "V Shape", "Tapered Oval"]
+default = "pear"
+commands = ["BuilderBailCreator"]
+
+[[settings]]
+key = "bl_profile"
+type = "enum"
+option = "Profile"
+label = "Wire Profile"
+choices = ["half_round", "flat", "comfort", "knife", "round"]
+choice_labels = ["Half Round", "Flat", "Comfort", "Knife Edge", "Round"]
+default = "half_round"
+commands = ["BuilderBailCreator"]
+
+[[settings]]
+key = "bl_height"
+type = "length"
+option = "Height"
+label = "Height"
+default = 8.0
+min = 4.0
+max = 40.0
+step = 0.1
+commands = ["BuilderBailCreator"]
+
+[[settings]]
+key = "bl_width"
+type = "length"
+option = "Width"
+label = "Bottom Width"
+default = 3.2
+min = 0.6
+max = 20.0
+step = 0.05
+commands = ["BuilderBailCreator"]
+
+[[settings]]
+key = "bl_top_width"
+type = "length"
+option = "TopWidth"
+label = "Top Width"
+default = 4.2
+min = 0.6
+max = 24.0
+step = 0.05
+commands = ["BuilderBailCreator"]
+
+[[settings]]
+key = "bl_depth"
+type = "length"
+option = "Opening"
+label = "Opening Depth"
+default = 3.0
+min = 2.0
+max = 25.0
+step = 0.1
+commands = ["BuilderBailCreator"]
+
+[[settings]]
+key = "bl_thickness"
+type = "length"
+option = "Thickness"
+label = "Wire Thickness"
+default = 1.1
+min = 0.3
+max = 5.0
+step = 0.05
+commands = ["BuilderBailCreator"]
+
+[[settings]]
+key = "bl_pinch"
+type = "percent"
+option = "Pinch"
+label = "Pinch"
+default = 55.0
+min = 20.0
+max = 120.0
+step = 1.0
+commands = ["BuilderBailCreator"]
+
+# ---- Bổ sung thanh trượt chuẩn Matrix 9 / MatrixGold (Mục 4 & 5) ----
+
+# --- Eternity ---
+
+# --- Gallery (giác lòng, Matrix Gold) ---
+
+[[settings]]
+key = "gl_size_system"
+type = "enum"
+option = "SizeSystem"
+label = "Region"
+choices = ["us", "iso", "diameter"]
+choice_labels = ["US / Canada", "ISO (circumference mm)", "Diameter (mm)"]
+default = "us"
+commands = ["BuilderGallery"]
+
+[[settings]]
+key = "gl_ring_size"
+type = "float"
+option = "RingSize"
+label = "Ring Size"
+default = 7.0
+min = 0.0
+max = 80.0
+step = 0.25
+commands = ["BuilderGallery"]
+
+[[settings]]
+key = "gl_pattern"
+type = "enum"
+option = "Pattern"
+label = "Hole Pattern"
+choices = ["none", "circle", "oval", "square", "diamond", "hexagon", "heart", "teardrop", "triangle"]
+choice_labels = ["None (solid)", "Circle", "Oval", "Square", "Diamond", "Hexagon", "Heart", "Teardrop", "Triangle"]
+default = "circle"
+commands = ["BuilderGallery"]
+
+[[settings]]
+key = "gl_direction"
+type = "enum"
+option = "Direction"
+label = "Direction"
+choices = ["outward", "inward"]
+choice_labels = ["Outside the ring", "Inside the ring"]
+default = "outward"
+commands = ["BuilderGallery"]
+
+[[settings]]
+key = "gl_thickness"
+type = "length"
+option = "Thickness"
+label = "Thickness"
+default = 0.8
+min = 0.2
+max = 5.0
+step = 0.05
+commands = ["BuilderGallery"]
+
+[[settings]]
+key = "gl_hole_size"
+type = "length"
+option = "HoleSize"
+label = "Hole Size"
+default = 1.2
+min = 0.2
+max = 10.0
+step = 0.05
+commands = ["BuilderGallery"]
+
+[[settings]]
+key = "gl_hole_length"
+type = "percent"
+option = "HoleLength"
+label = "Hole Length"
+default = 100.0
+min = 30.0
+max = 400.0
+step = 1.0
+commands = ["BuilderGallery"]
+
+[[settings]]
+key = "gl_spacing"
+type = "length"
+option = "Spacing"
+label = "Spacing"
+default = 0.5
+min = 0.1
+max = 10.0
+step = 0.05
+commands = ["BuilderGallery"]
+
+[[settings]]
+key = "gl_margin"
+type = "length"
+option = "Border"
+label = "Border"
+default = 0.6
+min = 0.1
+max = 10.0
+step = 0.05
+commands = ["BuilderGallery"]
+
+[[settings]]
+key = "gl_rotation"
+type = "angle"
+option = "Rotation"
+label = "Hole Rotation"
+default = 0.0
+min = -180.0
+max = 180.0
+step = 1.0
+commands = ["BuilderGallery"]
+
+[[settings]]
+key = "gl_stagger"
+type = "bool"
+option = "Stagger"
+label = "Stagger Rows"
+default = true
+commands = ["BuilderGallery"]
 
 # ---- Tools (addons/tools) ----
 
@@ -10100,13 +10946,15 @@ commands = ["BuilderChannelBorderCurve"]
 # ---- Settings (addons/setting_tools) ----
 
 [[commands]]
-id = "ClayooCreationClayooBezel"
-label = "Clayoo Bezel"
+id = "TSClayBezel"
+new = true
+group = "Clayoo"
+label = "SubD Bezel"
 handler = "om9_addon_session"
 interactive = true
 builder = true
 mesh_data = true
-aliases = ["ClayooBezel", "SubDBezel", "ClayBezel"]
+aliases = ["ClayooCreationClayooBezel", "ClayooBezel", "SubDBezel", "ClayBezel"]
 summary = "Tạo bezel mềm (thành bo tròn) quanh đá; tự cắt phần chạm finger rail nếu chọn rail."
 steps = ["Chọn đá (và finger rail nếu muốn cắt).", "Chỉnh cao, dày trên/dưới, góc, vị trí.", "Enter."]
 options = ["SeatLength, SeatAngle: kéo chung đĩa ở đầu bệ hoặc nhập chiều dài (mm) và góc (độ).", "DomeHeight: nâng đỉnh bo bằng mũi tên đỏ hoặc nhập chiều cao (mm).", "Giá trị khởi tạo SeatLength và DomeHeight trong bảng dưới ứng với đường chéo đường bao đá 3 mm.", "Boolean: cắt theo finger rail."]
@@ -10179,7 +11027,7 @@ default = 2.0
 min = 0.2
 max = 20.0
 step = 0.05
-commands = ["ClayooCreationClayooBezel"]
+commands = ["TSClayBezel"]
 
 [[settings]]
 key = "sdb_top"
@@ -10190,7 +11038,7 @@ default = 0.5
 min = 0.1
 max = 5.0
 step = 0.02
-commands = ["ClayooCreationClayooBezel"]
+commands = ["TSClayBezel"]
 
 [[settings]]
 key = "sdb_base"
@@ -10201,7 +11049,7 @@ default = 0.6
 min = 0.1
 max = 5.0
 step = 0.02
-commands = ["ClayooCreationClayooBezel"]
+commands = ["TSClayBezel"]
 
 [[settings]]
 key = "sdb_angle"
@@ -10212,7 +11060,7 @@ default = 10.0
 min = -45.0
 max = 45.0
 step = 1.0
-commands = ["ClayooCreationClayooBezel"]
+commands = ["TSClayBezel"]
 
 [[settings]]
 key = "sdb_placement"
@@ -10223,7 +11071,7 @@ default = 0.0
 min = -5.0
 max = 5.0
 step = 0.02
-commands = ["ClayooCreationClayooBezel"]
+commands = ["TSClayBezel"]
 
 [[settings]]
 key = "sdb_scale"
@@ -10234,7 +11082,7 @@ default = 100.0
 min = 50.0
 max = 150.0
 step = 1.0
-commands = ["ClayooCreationClayooBezel"]
+commands = ["TSClayBezel"]
 
 [[settings]]
 key = "sdb_lip"
@@ -10245,7 +11093,7 @@ default = 0.3
 min = 0.0
 max = 3.0
 step = 0.02
-commands = ["ClayooCreationClayooBezel"]
+commands = ["TSClayBezel"]
 
 [[settings]]
 key = "sdb_seat_length"
@@ -10255,7 +11103,7 @@ label = "Chiều dài bệ đỡ đá"
 default = 0.4
 min = 0
 step = 0.01
-commands = ["ClayooCreationClayooBezel"]
+commands = ["TSClayBezel"]
 
 [[settings]]
 key = "sdb_seat_angle"
@@ -10266,7 +11114,7 @@ default = 45
 min = -360
 max = 360
 step = 1.0
-commands = ["ClayooCreationClayooBezel"]
+commands = ["TSClayBezel"]
 
 [[settings]]
 key = "sdb_dome_height"
@@ -10276,7 +11124,7 @@ label = "Chiều cao mép bo"
 default = 0.25
 min = 0
 step = 0.01
-commands = ["ClayooCreationClayooBezel"]
+commands = ["TSClayBezel"]
 
 [[settings]]
 key = "sdb_boolean"
@@ -10284,7 +11132,7 @@ type = "bool"
 option = "Boolean"
 label = "Cắt theo finger rail"
 default = true
-commands = ["ClayooCreationClayooBezel"]
+commands = ["TSClayBezel"]
 
 [[settings]]
 key = "ptr_zone"

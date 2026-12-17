@@ -16,7 +16,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::f64::consts::PI;
 
-pub const SUBD_BEZEL: &str = "ClayooCreationClayooBezel";
+pub const SUBD_BEZEL: &str = "TSClayBezel";
 pub const PULL_TO_RAIL: &str = "BuilderPullToRail";
 pub const PRONG_EDITOR: &str = "BuilderProngEditor";
 pub const PRONG_ON_SURFACE: &str = "BuilderProngOnSurface";
@@ -109,7 +109,7 @@ impl Interactive for BooleanTool {
     }
 }
 
-// ---- SubD (Clayoo) bezel ---------------------------------------------------------------------
+// ---- SubD (TSClay) bezel ---------------------------------------------------------------------
 
 /// A smooth bezel around a stone: a rounded wall section lofted around the girdle outline.
 /// `height` below the girdle, `top` and `base` wall thickness, `angle` of the wall (degrees,

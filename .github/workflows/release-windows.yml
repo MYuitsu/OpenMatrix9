@@ -64,6 +64,42 @@ jobs:
           Expand-Archive -LiteralPath $zip.FullName -DestinationPath $test
           python tools/ci/smoke_all_in_one.py --app "$test/OpenMatrix9/om9.exe" --addon-tool "$env:CARGO_TARGET_DIR/release/om9-addon.exe"
           if ($LASTEXITCODE -ne 0) { throw 'All-in-one runtime smoke failed' }
+          # The headless smoke never opens a window: also start the real UI and
+          # require it to stay up, so a build that closes on start never ships.
+          python tools/ci/smoke_launch_window.py --app "$test/OpenMatrix9/om9.exe" --seconds 30
+          if ($LASTEXITCODE -ne 0) { throw 'All-in-one window launch smoke failed' }
+          # AutoCheckMenu: every Builder and TSClay command with the shipped add-ons, in a
+          # clean profile; the report is kept and a failing command stops the build.
+          $profile = Join-Path $env:RUNNER_TEMP 'om9-autocheck-profile'
+          New-Item -ItemType Directory -Force $profile | Out-Null
+          $env:APPDATA = $profile
+          $env:LOCALAPPDATA = $profile
+          $env:OM9_STARTUP_DIALOG = '0'
+          New-Item -ItemType Directory -Force build/ci/autocheck | Out-Null
+          $report = Join-Path (Resolve-Path build/ci/autocheck) 'autocheck-menu.md'
+          $run = Start-Process -FilePath "$test/OpenMatrix9/om9.exe" -ArgumentList @('--autocheck-menu', $report) -Wait -PassThru -NoNewWindow
+          if (Test-Path $report) { Get-Content $report }
+          if ($run.ExitCode -ne 0) { throw "AutoCheckMenu failed (exit $($run.ExitCode))" }
+          # Where the slowest builders spend Enter (kernel stages on stderr, kept as a file).
+          $env:OM9_KERNEL_PROFILE = '1'
+          $env:OM9_AUTOCHECK_ONLY = 'Builder_Rope,BuilderKnot,BuilderEternity,BuilderRaised,BuilderGallery'
+          $prof = Join-Path (Resolve-Path build/ci/autocheck) 'kernel-profile.txt'
+          $profReport = Join-Path (Resolve-Path build/ci/autocheck) 'autocheck-profiled.md'
+          $p2 = Start-Process -FilePath "$test/OpenMatrix9/om9.exe" -ArgumentList @('--autocheck-menu', $profReport) -Wait -PassThru -NoNewWindow -RedirectStandardError $prof
+          if (Test-Path $prof) {
+            Get-Content $prof | Select-String '\[om9-prof\]' | ForEach-Object { ($_ -split '\] ')[1] } |
+              ForEach-Object { if ($_ -match '^(.*) ([0-9.]+) ms$') { [pscustomobject]@{ Stage = $Matches[1]; Ms = [double]$Matches[2] } } } |
+              Group-Object Stage | ForEach-Object { '{0,-40} {1,6} x {2,12:N0} ms' -f $_.Name, $_.Count, ($_.Group | Measure-Object Ms -Sum).Sum } | Write-Output
+          }
+          Remove-Item Env:OM9_KERNEL_PROFILE, Env:OM9_AUTOCHECK_ONLY
+      - name: Keep AutoCheckMenu report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: om9-autocheck-menu
+          path: build/ci/autocheck/*
+          if-no-files-found: warn
+          retention-days: 30
       - name: Keep Windows all-in-one
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

@@ -1,5 +1,7 @@
 # Danh sách kiểm tra nguồn chính xác và viewport theo lệnh
 
+**Builder và TSClay · 2026-12-17.** [Kết quả tích hợp](2026-12-17-pr11-integration.md). Đã chạy đủ 18 lệnh Builder trong gói Matrix. Năm lệnh TSClay cần chọn thêm đầu vào. Chưa xác nhận thao tác chuột trực tiếp trên màn hình.
+
 **Mirror và Pipe · 2026-12-16.** [Đối xứng và cập nhật chấu](2026-12-16-mirror-pipe-history.md). Một lần Move trên đường gốc sau khi mở lại cập nhật ba bản sao và bốn khối BRep. Đã đối chiếu hình, mã đối tượng, Undo và Redo.
 
 **Smart Blend · 2026-12-16.** [Move sau khi mở lại](2026-12-16-smart-blend-move.md). Đã kiểm tra đầu mút nguồn, ID đường con, hình trong cửa sổ OM9, chọn lại và Undo. Chưa đo độ trễ xem trước hoặc kéo bằng chuột.

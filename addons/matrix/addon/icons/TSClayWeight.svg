@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+<title>Weight</title>
+<desc>Control point pull strength. OpenMatrix9 TSClay add-on icon; authored vector geometry.</desc>
+<path d="M5 9 L16 4 L27 9 L27 23 L16 28 L5 23 Z" fill="#D92D32" fill-opacity="0.18" stroke="#D92D32" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="16" r="5" fill="#D92D32" stroke="#FFFFFF" stroke-width="1.6"/><text x="16" y="19" font-family="sans-serif" font-size="8" font-weight="bold" text-anchor="middle" fill="#FFFFFF">W</text>
+</svg>

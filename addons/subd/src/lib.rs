@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! The Matrix-style **SubD** (Clayoo) menu for OM9. A SubD object is a polygon cage (a mesh
+//! The **TSClay** menu for OM9 (Matrix-style SubD, with T-Splines-style edits). A SubD object is a polygon cage (a mesh
 //! of quads, written as triangle pairs); `Subdivision Level` smooths it by Catmull–Clark.
 //! Creation commands can output the smooth result directly (`Levels` in the builder).
 //!
@@ -17,6 +17,8 @@ use om9_addon_geom::cmd::{Collected, Flow, Show, load, save};
 use om9_addon_geom::mesh::{Frame, Mesh};
 use om9_addon_geom::nurbs::Srf;
 use om9_addon_geom::path::Path;
+use om9_addon_geom::subd::sharp::{self as sharpen, Sharpness};
+use om9_addon_geom::subd::ts::{self, Carry};
 use om9_addon_geom::subd::{self, Edge, Poly, edge};
 use om9_addon_geom::{fit, interpolate};
 use serde::{Deserialize, Serialize};
@@ -25,61 +27,79 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::TAU;
 use std::sync::Mutex;
 
-pub const ITEM: &str = "ClayooEditItem";
-pub const DIVIDE: &str = "ClayooEditDivide";
-pub const SPLIT_SIDES: &str = "ClayooEditSplitSides";
-pub const INSET: &str = "ClayooEditInset";
-pub const KNIFE: &str = "ClayooEditKnife";
-pub const OFFSET: &str = "ClayooEditOffset";
-pub const EXTRUDE: &str = "ClayooEditExtrude";
-pub const BRIDGE: &str = "ClayooEditBridge";
-pub const APPEND_FACE: &str = "ClayooCreationAppendFace";
-pub const PIPE: &str = "ClayooCreationPipe";
-pub const CREASE: &str = "ClayooEditCrease";
-pub const FLIP: &str = "ClayooEditFlipNormals";
-pub const PROJECT: &str = "ClayooEditProjectToPlane";
-pub const COLLAPSE: &str = "ClayooEditCollapse";
-pub const MATCH: &str = "ClayooEditMatch";
-pub const WELD: &str = "ClayooEditWeld";
-pub const SYMMETRY: &str = "ClayooEditSymmetry";
-pub const BOX: &str = "ClayooPrimitivesBox";
-pub const SPHERE: &str = "ClayooPrimitivesSphere";
-pub const CYLINDER: &str = "ClayooPrimitivesCylinder";
-pub const CONE: &str = "ClayooPrimitivesCone";
-pub const TORUS: &str = "ClayooPrimitivesTorus";
-pub const PLANE: &str = "ClayooPrimitivesPlane";
-pub const SWEEP1: &str = "ClayooCreationSweep1Rail";
-pub const SWEEP2: &str = "ClayooCreationSweep2Rails";
-pub const LOFT: &str = "ClayooCreationLoft";
-pub const WRAP: &str = "ClayooEditWrap";
-pub const REVOLVE: &str = "ClayooCreationRevolve";
-pub const FROM_CURVE: &str = "ClayooCreationFromCurve";
-pub const FROM_2_CURVES: &str = "ClayooCreationFrom2Curves";
-pub const FILL: &str = "ClayooEditFill";
-pub const SHELL: &str = "ClayooEditShell";
-pub const EXTRACT: &str = "ClayooEditExtract";
-pub const FROM_SURFACE: &str = "ClayooCreationFromSurface";
-pub const FROM_TSPLINES: &str = "ClayooCreationFromTSplines";
-pub const FROM_MESH: &str = "ClayooCreationFromMesh";
-pub const TO_NURBS: &str = "ClayooCreationToNurbs";
-pub const SELECTION_SETS: &str = "ClayooSelectionSelectionSets";
-pub const SELECT_RING: &str = "ClayooSelectionSelectRing";
-pub const SELECT_LOOP: &str = "ClayooSelectionSelectLoop";
-pub const SELECT_UV: &str = "ClayooSelectUV";
-pub const SELECT_ALL: &str = "ClayooSelectionSelectAll";
-pub const SELECT_NONE: &str = "ClayooSelectionSelectNone";
-pub const PAINT: &str = "ClayooSelectionPaintSelection";
-pub const GROW: &str = "ClayooSelectionGrowSelection";
-pub const SHRINK: &str = "ClayooSelectionShrink";
-pub const INVERT: &str = "ClayooSelectionInvertSelection";
-pub const SELECT_CREASED: &str = "ClayooSelectionSelectCreased";
-pub const SELECT_NAKED: &str = "ClayooSelectionSelectNaked";
-pub const SELECT_COPLANAR: &str = "ClayooSelectionSelectCoplanar";
-pub const LEVEL: &str = "ClayooEditSubdivisionLevel";
-pub const LIBRARY: &str = "ClayooCreationClayooLibrary";
-pub const SET_PLANE: &str = "ClayooSelectionSetPlane";
-pub const RESET_PLANE: &str = "ClayooSelectionResetPlane";
-pub const ISOCURVES: &str = "ClayooCreateIsocurves";
+pub const ITEM: &str = "TSClayEditItem";
+pub const DIVIDE: &str = "TSClayDivide";
+pub const SPLIT_SIDES: &str = "TSClaySplitSides";
+pub const INSET: &str = "TSClayInset";
+pub const KNIFE: &str = "TSClayKnife";
+pub const OFFSET: &str = "TSClayOffset";
+pub const EXTRUDE: &str = "TSClayExtrude";
+pub const BRIDGE: &str = "TSClayBridge";
+pub const APPEND_FACE: &str = "TSClayAppendFace";
+pub const PIPE: &str = "TSClayPipe";
+pub const CREASE: &str = "TSClayCrease";
+pub const FLIP: &str = "TSClayFlipNormals";
+pub const PROJECT: &str = "TSClayProjectToPlane";
+pub const COLLAPSE: &str = "TSClayCollapse";
+pub const MATCH: &str = "TSClayMatch";
+pub const WELD: &str = "TSClayWeld";
+pub const SYMMETRY: &str = "TSClaySymmetry";
+pub const BOX: &str = "TSClayBox";
+pub const SPHERE: &str = "TSClaySphere";
+pub const CYLINDER: &str = "TSClayCylinder";
+pub const CONE: &str = "TSClayCone";
+pub const TORUS: &str = "TSClayTorus";
+pub const PLANE: &str = "TSClayPlane";
+pub const SWEEP1: &str = "TSClaySweep1Rail";
+pub const SWEEP2: &str = "TSClaySweep2Rails";
+pub const LOFT: &str = "TSClayLoft";
+pub const WRAP: &str = "TSClayWrap";
+pub const REVOLVE: &str = "TSClayRevolve";
+pub const FROM_CURVE: &str = "TSClayFromCurve";
+pub const FROM_2_CURVES: &str = "TSClayFrom2Curves";
+pub const FILL: &str = "TSClayFill";
+pub const SHELL: &str = "TSClayShell";
+pub const EXTRACT: &str = "TSClayExtract";
+pub const FROM_SURFACE: &str = "TSClayFromSurface";
+pub const FROM_TSPLINES: &str = "TSClayFromTSplines";
+pub const FROM_MESH: &str = "TSClayFromMesh";
+pub const TO_NURBS: &str = "TSClayToNurbs";
+pub const SELECTION_SETS: &str = "TSClaySelectionSets";
+pub const SELECT_RING: &str = "TSClaySelectRing";
+pub const SELECT_LOOP: &str = "TSClaySelectLoop";
+pub const SELECT_UV: &str = "TSClaySelectUV";
+pub const SELECT_ALL: &str = "TSClaySelectAll";
+pub const SELECT_NONE: &str = "TSClaySelectNone";
+pub const PAINT: &str = "TSClayPaintSelection";
+pub const GROW: &str = "TSClayGrowSelection";
+pub const SHRINK: &str = "TSClayShrink";
+pub const INVERT: &str = "TSClayInvertSelection";
+pub const SELECT_CREASED: &str = "TSClaySelectCreased";
+pub const SELECT_NAKED: &str = "TSClaySelectNaked";
+pub const SELECT_COPLANAR: &str = "TSClaySelectCoplanar";
+pub const LEVEL: &str = "TSClaySubdivisionLevel";
+pub const LIBRARY: &str = "TSClayLibrary";
+pub const SET_PLANE: &str = "TSClaySetPlane";
+pub const RESET_PLANE: &str = "TSClayResetPlane";
+pub const ISOCURVES: &str = "TSClayCreateIsocurves";
+// T-Splines-style commands added to TSClay (new codes, typeable; T-Splines names as aliases).
+pub const THICKEN: &str = "TSClayThicken";
+pub const REMOVE_CREASES: &str = "TSClayRemoveCreases";
+pub const UNWELD: &str = "TSClayUnweld";
+pub const INSERT_POINT: &str = "TSClayInsertPoint";
+pub const SLIDE: &str = "TSClaySlide";
+pub const MERGE: &str = "TSClayMerge";
+pub const FLATTEN: &str = "TSClayFlattenPoints";
+pub const MAKE_UNIFORM: &str = "TSClayMakeUniform";
+pub const EXTRUDE_CURVE: &str = "TSClayExtrudeAlongCurve";
+pub const WEIGHT: &str = "TSClayWeight";
+pub const SMOOTH_TOGGLE: &str = "TSClaySmoothToggle";
+/// Blender's Smooth Vertices on a cage (Hub button).
+pub const SMOOTH: &str = "TSClaySmooth";
+pub const EDIT_POINTS: &str = "TSClayEditPoints";
+pub const HUB: &str = "TSClayHub";
+/// Rebuild the cage's point grid to new counts (replaces the old SubD Library).
+pub const REBUILD: &str = "TSClayRebuild";
 
 pub struct SubD;
 
@@ -116,7 +136,6 @@ impl Interactive for SubD {
         FROM_CURVE,
         FROM_2_CURVES,
         FILL,
-        SHELL,
         EXTRACT,
         FROM_SURFACE,
         FROM_TSPLINES,
@@ -136,14 +155,45 @@ impl Interactive for SubD {
         SELECT_NAKED,
         SELECT_COPLANAR,
         LEVEL,
-        LIBRARY,
+        REBUILD,
         SET_PLANE,
         RESET_PLANE,
         ISOCURVES,
+        THICKEN,
+        REMOVE_CREASES,
+        UNWELD,
+        INSERT_POINT,
+        SLIDE,
+        MERGE,
+        FLATTEN,
+        MAKE_UNIFORM,
+        SMOOTH,
+        EXTRUDE_CURVE,
+        WEIGHT,
+        SMOOTH_TOGGLE,
+        HUB,
+        clay_rings::CLAY_RING,
+        clay_rings::CLAY_SIGNET,
     ];
     fn step(e: &Event) -> Result<Reply, String> {
+        HOST_CAGES.with(|h| h.set(e.flag(om9_addon_abi::session::HOST_CAGES, false)));
+        set_host_picks(e);
+        OUT_SUB.with(|o| o.borrow_mut().clear());
+        let mut r = step_command(e)?;
+        if r.done && host_cages() {
+            r.sub_select = OUT_SUB.with(|o| std::mem::take(&mut *o.borrow_mut()))
+                .into_iter()
+                .map(|(id, picks)| om9_addon_abi::session::SubSelect { id, picks })
+                .collect();
+        }
+        Ok(r)
+    }
+}
+
+fn step_command(e: &Event) -> Result<Reply, String> {
+    {
         Ok(match e.command.as_str() {
-            BOX | SPHERE | CYLINDER | CONE | TORUS | PLANE => primitive(e),
+            BOX | SPHERE | CYLINDER | CONE | TORUS | PLANE => clay_primitives::clay_primitive(e),
             PIPE => pipe(e),
             SWEEP1 | SWEEP2 | LOFT => from_surface_command(e),
             REVOLVE => revolve(e),
@@ -152,7 +202,9 @@ impl Interactive for SubD {
             FROM_SURFACE => from_nurbs(e),
             FROM_TSPLINES | FROM_MESH => from_mesh(e),
             TO_NURBS => to_nurbs(e),
-            LIBRARY => library(e),
+            REBUILD => rebuild(e),
+            clay_rings::CLAY_RING => clay_rings::clay_ring(e),
+            clay_rings::CLAY_SIGNET => clay_rings::clay_signet(e),
             ITEM => item(e),
             DIVIDE => divide(e),
             SPLIT_SIDES => split_sides(e),
@@ -162,13 +214,13 @@ impl Interactive for SubD {
             BRIDGE => bridge(e),
             APPEND_FACE => append_face(e),
             CREASE => crease(e),
-            FLIP => whole(e, "Flip Normals", |p, _| Ok(p.flipped())),
+            FLIP => whole(e, "Flip Normals", Carry::Index(vec![]), |p, _| Ok(p.flipped())),
             PROJECT => project(e),
             MATCH => match_curve(e),
             WELD => weld(e),
             SYMMETRY => symmetry(e),
             WRAP => wrap(e),
-            FILL => whole(e, "Fill", |p, _| Ok(subd::fill_holes(p))),
+            FILL => whole(e, "Fill", Carry::Index(vec![]), |p, _| Ok(subd::fill_holes(p))),
             SHELL => shell(e),
             LEVEL => level(e),
             SELECTION_SETS => selection_sets(e),
@@ -179,6 +231,20 @@ impl Interactive for SubD {
             SET_PLANE => set_plane(e),
             RESET_PLANE => reset_plane(e),
             ISOCURVES => isocurves(e),
+            THICKEN => thicken(e),
+            REMOVE_CREASES => remove_creases(e),
+            UNWELD => unweld(e),
+            INSERT_POINT => insert_point(e),
+            SLIDE => slide(e),
+            MERGE => merge(e),
+            FLATTEN => flatten(e),
+            MAKE_UNIFORM => make_uniform(e),
+            SMOOTH => tsclay::smooth(e),
+            EXTRUDE_CURVE => extrude_curve(e),
+            WEIGHT => weight(e),
+            SMOOTH_TOGGLE => smooth_toggle(e),
+            EDIT_POINTS => edit_points(e),
+            HUB => return hub(e),
             other => return Err(format!("unknown command {other}")),
         })
     }
@@ -186,12 +252,25 @@ impl Interactive for SubD {
 
 // ---- the add-on's sub-object state -----------------------------------------------------------
 
-/// Face selections, saved sets, creases (by position) and the SubD working plane.
+/// Edge and vertex sharpness of one object, by position.
+#[derive(Clone, Default)]
+struct StoredSharp {
+    edges: BTreeMap<[[i64; 3]; 2], f64>,
+    verts: BTreeMap<[i64; 3], f64>,
+    /// The same by index, with the cage's signature: used when OM9 itself moved, turned or
+    /// scaled the object (its points are no longer where they were, its topology is the same).
+    by_index: Option<((usize, usize), Sharpness)>,
+}
+
+/// Face selections, saved sets, creases (by position), the SubD working plane, and the cages
+/// behind objects shown smooth by Smooth Toggle.
 struct State {
     faces: BTreeMap<String, (usize, usize, BTreeSet<usize>)>,
     sets: BTreeMap<String, Vec<usize>>,
-    creases: BTreeMap<String, BTreeSet<[[i64; 3]; 2]>>,
+    creases: BTreeMap<String, StoredSharp>,
     plane: Option<(Vec3, Vec3)>,
+    /// Object → (signature of the smooth mesh shown, the cage, its sharpness).
+    smooth: BTreeMap<String, (Vec<Vec3>, Poly, StoredSharp)>,
 }
 
 static STATE: Mutex<State> = Mutex::new(State {
@@ -199,6 +278,7 @@ static STATE: Mutex<State> = Mutex::new(State {
     sets: BTreeMap::new(),
     creases: BTreeMap::new(),
     plane: None,
+    smooth: BTreeMap::new(),
 });
 
 fn with_state<T>(f: impl FnOnce(&mut State) -> T) -> T {
@@ -212,6 +292,10 @@ fn signature(p: &Poly) -> (usize, usize) {
 
 /// The faces selected on this object (empty when its cage changed since).
 pub fn selected_faces(id: &str, p: &Poly) -> BTreeSet<usize> {
+    if host_cages() {
+        // OM9 keeps the selection itself (its T-Spline points / edges / faces).
+        return host_picks(id).faces.into_iter().filter(|&i| i < p.faces.len()).collect();
+    }
     with_state(|s| match s.faces.get(id) {
         Some((v, f, set)) if (*v, *f) == signature(p) => {
             set.iter().copied().filter(|&i| i < p.faces.len()).collect()
@@ -221,6 +305,9 @@ pub fn selected_faces(id: &str, p: &Poly) -> BTreeSet<usize> {
 }
 
 pub fn set_selected(id: &str, p: &Poly, faces: BTreeSet<usize>) {
+    if host_cages() {
+        show_picks(id, &HostPicks { faces: faces.clone(), ..Default::default() });
+    }
     let (v, f) = signature(p);
     with_state(|s| {
         s.faces.insert(id.to_owned(), (v, f, faces));
@@ -235,35 +322,201 @@ fn key(v: Vec3) -> [i64; 3] {
     ]
 }
 
-/// Creased edges of this object (found again by their end positions).
-pub fn creases(id: &str, p: &Poly) -> BTreeSet<Edge> {
-    let stored = with_state(|s| s.creases.get(id).cloned().unwrap_or_default());
-    if stored.is_empty() {
-        return BTreeSet::new();
-    }
-    p.edge_faces()
-        .keys()
-        .copied()
-        .filter(|e| {
-            let (a, b) = (key(p.verts[e.0 as usize]), key(p.verts[e.1 as usize]));
-            stored.contains(&[a.min(b), a.max(b)])
-        })
-        .collect()
+fn edge_key(p: &Poly, e: &Edge) -> [[i64; 3]; 2] {
+    let (a, b) = (key(p.verts[e.0 as usize]), key(p.verts[e.1 as usize]));
+    [a.min(b), a.max(b)]
 }
 
-fn store_creases(id: &str, p: &Poly, edges: &BTreeSet<Edge>, add_them: bool) {
-    with_state(|s| {
-        let set = s.creases.entry(id.to_owned()).or_default();
-        for e in edges {
-            let (a, b) = (key(p.verts[e.0 as usize]), key(p.verts[e.1 as usize]));
-            let k = [a.min(b), a.max(b)];
-            if add_them {
-                set.insert(k);
-            } else {
-                set.remove(&k);
-            }
+fn stored_of(p: &Poly, s: &Sharpness) -> StoredSharp {
+    // The signature OM9 will give back (faces of five or more sides come back split).
+    let sig = if s.is_empty() {
+        (0, 0)
+    } else if host_cages() || p.faces.iter().all(|f| f.len() <= 4) {
+        signature(p)
+    } else {
+        signature(&Poly::from_mesh(&finalize(p).to_mesh()))
+    };
+    StoredSharp {
+        by_index: (!s.is_empty()).then(|| (sig, s.clone())),
+        edges: s.edges.iter().map(|(e, k)| (edge_key(p, e), *k)).collect(),
+        verts: s
+            .verts
+            .iter()
+            .filter(|(v, _)| (**v as usize) < p.verts.len())
+            .map(|(v, k)| (key(p.verts[*v as usize]), *k))
+            .collect(),
+    }
+}
+
+fn sharp_of(p: &Poly, st: &StoredSharp) -> Sharpness {
+    let mut s = Sharpness::default();
+    if st.edges.is_empty() && st.verts.is_empty() {
+        return s;
+    }
+    for e in p.edge_faces().keys() {
+        if let Some(k) = st.edges.get(&edge_key(p, e)) {
+            s.edges.insert(*e, *k);
+        }
+    }
+    for (i, v) in p.verts.iter().enumerate() {
+        if let Some(k) = st.verts.get(&key(*v)) {
+            s.verts.insert(i as u32, *k);
+        }
+    }
+    // Nothing found where it was, but the same cage: OM9 moved the object. Take them by index.
+    if s.is_empty()
+        && let Some((sig, by)) = &st.by_index
+        && *sig == signature(p)
+    {
+        let ef = p.edge_faces();
+        s.edges = by.edges.iter().filter(|(e, _)| ef.contains_key(e)).map(|(e, k)| (*e, *k)).collect();
+        s.verts = by.verts.iter().filter(|(v, _)| (**v as usize) < p.verts.len()).map(|(v, k)| (*v, *k)).collect();
+    }
+    s
+}
+
+/// Edge and vertex sharpness of this object (found again by position).
+pub fn sharpness(id: &str, p: &Poly) -> Sharpness {
+    let st = with_state(|s| s.creases.get(id).cloned().unwrap_or_default());
+    sharp_of(p, &st)
+}
+
+/// Creased edges of this object (any sharpness).
+pub fn creases(id: &str, p: &Poly) -> BTreeSet<Edge> {
+    sharpness(id, p).edges.into_keys().collect()
+}
+
+/// Replace the sharpness stored for this object.
+pub fn set_sharpness(id: &str, p: &Poly, s: &Sharpness) {
+    let st = stored_of(p, s);
+    with_state(|state| {
+        if st.edges.is_empty() && st.verts.is_empty() {
+            state.creases.remove(id);
+        } else {
+            state.creases.insert(id.to_owned(), st);
         }
     });
+}
+
+// ---- cages as OM9 stores them ------------------------------------------------------------------
+
+thread_local! {
+    /// The OM9 running this step stores add-on cages as its own T-Spline cages (quads kept,
+    /// creases kept with the object); an older OM9 only takes triangle meshes.
+    static HOST_CAGES: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Points, edges and faces of one cage picked in OM9's own T-Spline selection.
+#[derive(Clone, Default, Debug, PartialEq)]
+pub struct HostPicks {
+    pub faces: BTreeSet<usize>,
+    pub edges: BTreeSet<Edge>,
+    pub verts: BTreeSet<u32>,
+}
+
+impl HostPicks {
+    pub fn is_empty(&self) -> bool {
+        self.faces.is_empty() && self.edges.is_empty() && self.verts.is_empty()
+    }
+}
+
+thread_local! {
+    /// This step's OM9 cage picks, by object id.
+    static HOST_PICKS: std::cell::RefCell<BTreeMap<String, HostPicks>> = const { std::cell::RefCell::new(BTreeMap::new()) };
+    /// Cage picks to show in OM9 once the command finishes, by object id.
+    static OUT_SUB: std::cell::RefCell<BTreeMap<String, Vec<om9_addon_abi::session::SubPick>>> = const { std::cell::RefCell::new(BTreeMap::new()) };
+}
+
+fn set_host_picks(e: &Event) {
+    let mut all = BTreeMap::new();
+    if host_cages() {
+        for s in &e.selection {
+            let mut h = HostPicks::default();
+            for p in &s.sub {
+                if let Some(f) = p.face {
+                    h.faces.insert(f);
+                } else if let Some(v) = p.vertex {
+                    h.verts.insert(v as u32);
+                } else if let Some([a, b]) = p.ends {
+                    h.edges.insert(edge(a as u32, b as u32));
+                }
+            }
+            if !h.is_empty() {
+                all.insert(s.id.clone(), h);
+            }
+        }
+    }
+    HOST_PICKS.with(|p| *p.borrow_mut() = all);
+}
+
+/// What OM9's T-Spline selection holds on this object (empty on an older OM9).
+pub fn host_picks(id: &str) -> HostPicks {
+    HOST_PICKS.with(|p| p.borrow().get(id).cloned().unwrap_or_default())
+}
+
+/// Show these points, edges and faces selected in OM9 when the command finishes.
+pub fn show_picks(id: &str, h: &HostPicks) {
+    use om9_addon_abi::session::SubPick;
+    let mut v: Vec<SubPick> = h.faces.iter().map(|f| SubPick { face: Some(*f), ..Default::default() }).collect();
+    v.extend(h.edges.iter().map(|e| SubPick { ends: Some([e.0 as usize, e.1 as usize]), ..Default::default() }));
+    v.extend(h.verts.iter().map(|x| SubPick { vertex: Some(*x as usize), ..Default::default() }));
+    OUT_SUB.with(|o| {
+        o.borrow_mut().insert(id.to_owned(), v);
+    });
+}
+
+thread_local! {
+    /// SubD objects OM9 shows smooth (their cage drawn over the smooth surface).
+    static SMOOTH_IDS: std::cell::RefCell<BTreeSet<String>> = const { std::cell::RefCell::new(BTreeSet::new()) };
+}
+
+pub fn host_cages() -> bool {
+    HOST_CAGES.with(|h| h.get())
+}
+
+pub use om9_addon_geom::subd::sharp::{sharp_from_json, sharp_json};
+
+/// The cage of a selected SubD object: OM9's own T-Spline cage when it sends one (its quads,
+/// and the creases saved with it, which become this object's creases), else its triangles
+/// paired back into quads.
+pub fn poly_of(s: &Selected) -> Option<Poly> {
+    if let Some(Geo::Cage { vertices, faces, sharpness: sh, .. }) = &s.exact {
+        let p = Poly { verts: vertices.clone(), faces: faces.clone() };
+        SMOOTH_IDS.with(|ids| {
+            let mut ids = ids.borrow_mut();
+            if shown_smooth(s) { ids.insert(s.id.clone()) } else { ids.remove(&s.id) }
+        });
+        // Undo, reload and host-side edits can all invalidate the last add-on operation.
+        let stored = sh.as_ref().map(|v| sharp_from_json(v, &p)).unwrap_or_default();
+        set_sharpness(&s.id, &p, &stored);
+        return Some(p);
+    }
+    s.mesh
+        .as_ref()
+        .filter(|m| !m.triangles.is_empty())
+        .map(|m| Poly::from_mesh(&Mesh { vertices: m.vertices.clone(), triangles: m.triangles.clone() }))
+}
+
+/// Whether a selected cage is shown smooth (OM9's T-Spline cage with `smooth`).
+pub fn shown_smooth(s: &Selected) -> bool {
+    matches!(&s.exact, Some(Geo::Cage { smooth: true, .. }))
+}
+
+/// The object for cage `p` (already finalized): a T-Spline cage on an OM9 that takes them,
+/// else its triangles.
+pub fn cage_geo(p: &Poly, s: &Sharpness, name: &str, smooth: bool) -> Geo {
+    if host_cages() {
+        Geo::Cage {
+            name: name.to_owned(),
+            vertices: p.verts.clone(),
+            faces: p.faces.clone(),
+            sharpness: (!s.is_empty()).then(|| sharp_json(s)),
+            smooth,
+            layer: None,
+        }
+    } else {
+        p.to_mesh().geo(name, None, None)
+    }
 }
 
 // ---- shared ----------------------------------------------------------------------------------
@@ -275,21 +528,45 @@ fn levels(e: &Event) -> usize {
 /// The cage wound consistently, outward when it is closed.
 pub fn finalize(p: &Poly) -> Poly {
     let p = p.oriented();
-    let m = p.to_mesh();
-    if m.is_closed() && m.volume() < -1e-12 {
-        p.flipped()
-    } else {
-        p
+    // Closed: every edge has two faces (oriented() made them run opposite ways).
+    let closed = p.is_closed();
+    if !closed {
+        return p;
     }
+    let volume: f64 = p
+        .faces
+        .iter()
+        .map(|f| {
+            (1..f.len().saturating_sub(1))
+                .map(|k| {
+                    let (a, b, c) = (p.verts[f[0] as usize], p.verts[f[k] as usize], p.verts[f[k + 1] as usize]);
+                    dot(a, cross(b, c))
+                })
+                .sum::<f64>()
+        })
+        .sum::<f64>()
+        / 6.0;
+    if volume < -1e-12 { p.flipped() } else { p }
 }
 
 /// A cage as the result: smoothed `levels` times (0: the cage itself).
 fn out_geo(p: &Poly, levels: usize, name: &str, creased: &BTreeSet<Edge>) -> Geo {
+    out_geo_sharp(p, levels, name, &Sharpness::hard(creased.iter().copied()))
+}
+
+/// [`out_geo`] with semi-sharp creases and corners.
+fn out_geo_sharp(p: &Poly, levels: usize, name: &str, s: &Sharpness) -> Geo {
     let p = finalize(p);
+    if host_cages() {
+        // OM9 shows the smooth surface with the cage over it and keeps the cage editable
+        // (T-Splines smooth mode), so a new object always starts smooth.
+        let _ = levels;
+        return cage_geo(&p, s, name, true);
+    }
     let m = if levels == 0 {
         p.to_mesh()
     } else {
-        finalize(&subd::subdivide(&p, levels, creased)).to_mesh()
+        finalize(&sharpen::subdivide(&p, levels, s)).to_mesh()
     };
     m.geo(name, None, None)
 }
@@ -306,20 +583,7 @@ fn target(e: &Event) -> Option<(&Selected, Poly)> {
     e.selection
         .iter()
         .filter(|s| s.gem.is_none() && s.kind != "curve")
-        .find_map(|s| {
-            s.mesh
-                .as_ref()
-                .filter(|m| !m.triangles.is_empty())
-                .map(|m| {
-                    (
-                        s,
-                        Poly::from_mesh(&Mesh {
-                            vertices: m.vertices.clone(),
-                            triangles: m.triangles.clone(),
-                        }),
-                    )
-                })
-        })
+        .find_map(|s| poly_of(s).map(|p| (s, p)))
 }
 
 /// The selected faces' outlines (shown while a command runs).
@@ -354,17 +618,45 @@ fn ask_target(label: &str) -> Reply {
     Reply::ask(format!("{label}: select the SubD object, Enter"), json!({})).want(Want::Objects)
 }
 
-/// Replace the SubD object by `p` (and keep `faces` selected on the result).
-fn commit(id: &str, p: &Poly, faces: Option<BTreeSet<usize>>, label: &str, what: String) -> Reply {
+/// Replace the SubD object `old` by `p` (and keep `faces` selected on the result); its
+/// creases follow the edit as `how` says.
+fn commit(
+    id: &str,
+    old: &Poly,
+    p: &Poly,
+    how: Carry,
+    faces: Option<BTreeSet<usize>>,
+    label: &str,
+    what: String,
+) -> Reply {
+    let sh = ts::carry(old, &sharpness(id, old), p, &how);
+    commit_sharp(id, p, &sh, faces, label, what)
+}
+
+/// Replace the SubD object by `p` with exactly the sharpness `sh`.
+fn commit_sharp(
+    id: &str,
+    p: &Poly,
+    sh: &Sharpness,
+    faces: Option<BTreeSet<usize>>,
+    label: &str,
+    what: String,
+) -> Reply {
+    set_sharpness(id, p, sh);
+    with_state(|s| s.smooth.remove(id));
     let mut r = Reply::finish(Vec::new()).say(format!("{label}: {what}"));
-    r.replace.push(Replacement {
-        id: id.to_owned(),
-        geo: out_geo(p, 0, "SubD", &BTreeSet::new()),
-    });
-    // The stored selection refers to the new cage as OM9 will give it back (faces of five or
-    // more sides come back split, then the selection is dropped).
     let fin = finalize(p);
-    let back = Poly::from_mesh(&fin.to_mesh());
+    // The stored selection refers to the new cage as OM9 will give it back (as it is on an OM9
+    // that keeps cages; else faces of five or more sides come back split, then the selection is
+    // dropped). A cage shown smooth stays smooth.
+    let (geo, back) = if host_cages() {
+        (cage_geo(&fin, sh, "SubD", SMOOTH_IDS.with(|s| s.borrow().contains(id))), fin.clone())
+    } else {
+        let mesh = fin.to_mesh();
+        let back = Poly::from_mesh(&mesh);
+        (mesh.geo("SubD", None, None), back)
+    };
+    r.replace.push(Replacement { id: id.to_owned(), geo });
     let keep = if back.faces.len() == fin.faces.len() {
         faces.unwrap_or_default()
     } else {
@@ -378,6 +670,7 @@ fn commit(id: &str, p: &Poly, faces: Option<BTreeSet<usize>>, label: &str, what:
 fn whole(
     e: &Event,
     label: &str,
+    how: Carry,
     f: impl Fn(&Poly, &BTreeSet<usize>) -> Result<Poly, String>,
 ) -> Reply {
     let Some((s, p)) = target(e) else {
@@ -391,7 +684,7 @@ fn whole(
     let faces = selected_faces(&s.id, &p);
     match f(&p, &faces) {
         Ok(q) if matches!(e.input, Input::Enter) => {
-            commit(&s.id, &q, None, label, format!("{} faces", q.faces.len()))
+            commit(&s.id, &p, &q, how.clone(), None, label, format!("{} faces", q.faces.len()))
         }
         Ok(q) => Reply::ask(
             format!("{label}: {} faces. Enter to apply", q.faces.len()),
@@ -408,10 +701,6 @@ fn plane_frame(e: &Event, at: Vec3) -> Frame {
 }
 
 // ---- primitives ------------------------------------------------------------------------------
-
-fn faces_n(e: &Event) -> usize {
-    e.number("sd_faces", 2.0).round().clamp(1.0, 32.0) as usize
-}
 
 /// A cylinder or cone cage: `sides` around, `rows` up, n-gon caps (a point tip when `top` ≈ 0).
 pub fn cylinder_cage(f: &Frame, r: f64, top: f64, h: f64, sides: usize, rows: usize) -> Poly {
@@ -472,142 +761,6 @@ pub fn sphere_cage(f: &Frame, r: f64, n: usize) -> Poly {
     c
 }
 
-fn primitive(e: &Event) -> Reply {
-    let cmd = e.command.as_str();
-    let n = faces_n(e);
-    let sides = e.number("sd_sides", 8.0).round().clamp(3.0, 64.0) as usize;
-    let (label, flow) = match cmd {
-        BOX => (
-            "SubD Box",
-            Flow::new("SubD Box")
-                .no_selection()
-                .point("First corner of the base")
-                .point("Opposite corner")
-                .number("Height", 5.0),
-        ),
-        SPHERE => (
-            "SubD Sphere",
-            Flow::new("SubD Sphere")
-                .no_selection()
-                .point("Center")
-                .number("Radius", 5.0),
-        ),
-        CYLINDER => (
-            "SubD Cylinder",
-            Flow::new("SubD Cylinder")
-                .no_selection()
-                .point("Center of the base")
-                .number("Radius", 3.0)
-                .number("Height", 6.0),
-        ),
-        CONE => (
-            "SubD Cone",
-            Flow::new("SubD Cone")
-                .no_selection()
-                .point("Center of the base")
-                .number("Radius", 3.0)
-                .number("Height", 6.0),
-        ),
-        TORUS => (
-            "SubD Torus",
-            Flow::new("SubD Torus")
-                .no_selection()
-                .point("Center")
-                .number("Radius to the tube's center", 8.0)
-                .number("Tube radius", 1.5),
-        ),
-        _ => (
-            "SubD Plane",
-            Flow::new("SubD Plane")
-                .no_selection()
-                .point("First corner")
-                .point("Opposite corner"),
-        ),
-    };
-    let make = |c: &Collected| -> Option<Poly> {
-        let p0 = c.p(0)?;
-        let f = plane_frame(e, p0);
-        Some(match cmd {
-            BOX => {
-                let (a, b) = (e.plane.local(p0), e.plane.local(c.p(1)?));
-                let h = c.n(0).unwrap_or(5.0);
-                let mut cg = subd::box_cage(
-                    [a[0].min(b[0]), a[1].min(b[1]), 0.0],
-                    [a[0].max(b[0]), a[1].max(b[1]), h.abs().max(1e-3)],
-                    [n, n, n],
-                );
-                for v in &mut cg.verts {
-                    *v = e.plane.at(v[0], v[1], a[2] + v[2]);
-                }
-                cg
-            }
-            SPHERE => sphere_cage(&f, c.n(0)?, n),
-            CYLINDER => cylinder_cage(&f, c.n(0)?, c.n(0)?, c.n(1)?, sides, n),
-            CONE => cylinder_cage(&f, c.n(0)?, 0.0, c.n(1)?, sides, n),
-            TORUS => torus_cage(&f, c.n(0)?, c.n(1)?, sides * 2, sides),
-            _ => {
-                let (a, b) = (e.plane.local(p0), e.plane.local(c.p(1)?));
-                let rows: Vec<Vec<Vec3>> = (0..=n)
-                    .map(|i| {
-                        (0..=n)
-                            .map(|j| {
-                                e.plane.at(
-                                    a[0] + (b[0] - a[0]) * i as f64 / n as f64,
-                                    a[1] + (b[1] - a[1]) * j as f64 / n as f64,
-                                    a[2],
-                                )
-                            })
-                            .collect()
-                    })
-                    .collect();
-                subd::grid(&rows, false, false)
-            }
-        })
-    };
-    let lv = levels(e);
-    flow.step(
-        e,
-        &|c, h| {
-            let mut c2 = c.clone();
-            if let Some(h) = h {
-                // Preview with the cursor as the next point or radius.
-                if c2.p(0).is_some() && matches!(cmd, BOX | PLANE) && c2.p(1).is_none() {
-                    c2.answers.push(om9_addon_geom::cmd::Answer::Point(h));
-                }
-            }
-            Show {
-                geo: make(&c2).map(|p| wire(&p)).unwrap_or_default(),
-                ..Default::default()
-            }
-        },
-        &|c| {
-            let p = make(c).ok_or("missing input")?;
-            Ok(
-                Reply::finish(vec![out_geo(&p, lv, label, &BTreeSet::new())]).say(format!(
-                    "{label}: {} cage faces{}",
-                    p.faces.len(),
-                    if lv > 0 {
-                        format!(", smoothed {lv}×")
-                    } else {
-                        String::new()
-                    }
-                )),
-            )
-        },
-    )
-    .with_label(label)
-}
-
-trait WithLabel {
-    fn with_label(self, label: &str) -> Self;
-}
-
-impl WithLabel for Reply {
-    fn with_label(self, _label: &str) -> Self {
-        self
-    }
-}
-
 // ---- from curves and surfaces ----------------------------------------------------------------
 
 fn resample(points: &[Vec3], closed: bool, n: usize) -> Vec<Vec3> {
@@ -643,10 +796,16 @@ fn pipe(e: &Event) -> Reply {
             .collect();
         let mut p = subd::grid(&rows, cv.closed, true);
         if !cv.closed {
+            // Quad caps round a centre point (Clayoo's Polygonal cap): OM9 cages are quads.
             let n = sides as u32;
             let last = (rows.len() as u32 - 1) * n;
-            p.faces.push((0..n).rev().collect());
-            p.faces.push((0..n).map(|i| last + i).collect());
+            let centre = |row: &Vec<Vec3>| {
+                let k = row.len() as f64;
+                row.iter().fold([0.0; 3], |a, q| add(a, scale(*q, 1.0 / k)))
+            };
+            let (c0, c1) = (centre(&rows[0]), centre(rows.last().expect("rows")));
+            crate::clay_primitives::cap(&mut p, 0, n, c0, "polygonal", false);
+            crate::clay_primitives::cap(&mut p, last, n, c1, "polygonal", true);
         }
         Ok(
             Reply::finish(vec![out_geo(&p, lv, "SubD pipe", &BTreeSet::new())])
@@ -674,6 +833,40 @@ fn surface_cage(g: &Geo, nu: usize, nv: usize) -> Option<Poly> {
         }
     }
     Some(subd::grid(&rows, closed_u, closed_v))
+}
+
+/// A cage made of a NURBS surface's control points, one point per control point; a closed
+/// (or periodic) direction drops the points that repeat its start.
+pub fn control_net_cage(g: &Geo) -> Option<Poly> {
+    let Geo::Surface { degree, size, points, .. } = g else { return None };
+    let (nu, nv) = (size[0], size[1]);
+    if nu < 2 || nv < 2 || points.len() != nu * nv {
+        return None;
+    }
+    let mut rows: Vec<Vec<Vec3>> = (0..nu).map(|i| points[i * nv..(i + 1) * nv].to_vec()).collect();
+    let tol = 1e-7 * rows.iter().flatten().map(|p| norm(*p)).fold(1.0, f64::max);
+    let same_rows = |a: &[Vec3], b: &[Vec3]| a.iter().zip(b).all(|(x, y)| dist(*x, *y) <= tol);
+    // How many end rows repeat the first ones (1 when closed, the degree when periodic).
+    let repeat = |rows: &Vec<Vec<Vec3>>, d: usize| -> usize {
+        (1..=d.max(1)).rev().find(|&k| k < rows.len() && (0..k).all(|i| same_rows(&rows[i], &rows[rows.len() - k + i]))).unwrap_or(0)
+    };
+    let ku = repeat(&rows, degree[0]);
+    rows.truncate(rows.len() - ku);
+    let mut cols = transpose_rows(&rows);
+    let kv = repeat(&cols, degree[1]);
+    cols.truncate(cols.len() - kv);
+    let rows = transpose_rows(&cols);
+    if rows.len() < 2 || rows[0].len() < 2 {
+        return None;
+    }
+    Some(subd::grid(&rows, ku > 0, kv > 0))
+}
+
+fn transpose_rows(rows: &[Vec<Vec3>]) -> Vec<Vec<Vec3>> {
+    if rows.is_empty() {
+        return Vec::new();
+    }
+    (0..rows[0].len()).map(|j| rows.iter().map(|r| r[j]).collect()).collect()
 }
 
 fn from_surface_command(e: &Event) -> Reply {
@@ -849,7 +1042,9 @@ fn from_nurbs(e: &Event) -> Reply {
             .selection
             .iter()
             .filter_map(|s| s.exact.as_ref())
-            .filter_map(|g| surface_cage(g, nu + 1, nv + 1))
+            // T-Splines tsConvert: the cage is the surface's own control points (a plane
+            // straight from Plane stays 4 points); TSClayRebuild then sets the density.
+            .filter_map(|g| control_net_cage(g).or_else(|| surface_cage(g, nu + 1, nv + 1)))
             .map(|p| out_geo(&p, lv, "SubD from surface", &BTreeSet::new()))
             .collect();
         if out.is_empty() {
@@ -1015,6 +1210,86 @@ pub fn library_shape(kind: &str, size: f64, thick: f64, f: &Frame) -> Poly {
     }
 }
 
+/// The point at grid parameter (s, t) ∈ [0, 1]² on the cage net, bilinear between rows and
+/// columns: resampling keeps the net's own shape (a plane stays flat).
+fn net_point(rows: &[Vec<Vec3>], s: f64, t: f64) -> Vec3 {
+    let (nu, nv) = (rows.len(), rows[0].len());
+    let (fu, fv) = (s * (nu - 1) as f64, t * (nv - 1) as f64);
+    let (i, j) = ((fu.floor() as usize).min(nu - 2), (fv.floor() as usize).min(nv - 2));
+    let (a, b) = (fu - i as f64, fv - j as f64);
+    let lerp = |p: Vec3, q: Vec3, k: f64| add(p, scale(sub(q, p), k));
+    lerp(lerp(rows[i][j], rows[i][j + 1], b), lerp(rows[i + 1][j], rows[i + 1][j + 1], b), a)
+}
+
+/// The net resampled to `u` × `v` points, evenly by length along each direction.
+pub fn rebuild_rows(rows: &[Vec<Vec3>], u: usize, v: usize) -> Vec<Vec<Vec3>> {
+    let along = |pts: Vec<Vec3>| -> Vec<f64> {
+        let mut d = vec![0.0];
+        for k in 1..pts.len() {
+            d.push(d[k - 1] + dist(pts[k - 1], pts[k]));
+        }
+        let total = d.last().copied().unwrap_or(0.0).max(1e-12);
+        d.into_iter().map(|x| x / total).collect()
+    };
+    let su = along(rows.iter().map(|r| r[r.len() / 2]).collect());
+    let sv = along(rows[rows.len() / 2].clone());
+    // Length fraction → grid parameter.
+    let param = |fr: &[f64], x: f64| -> f64 {
+        let n = fr.len() - 1;
+        let k = (0..n).find(|&k| x <= fr[k + 1]).unwrap_or(n - 1);
+        let span = (fr[k + 1] - fr[k]).max(1e-12);
+        (k as f64 + ((x - fr[k]) / span).clamp(0.0, 1.0)) / n as f64
+    };
+    (0..u)
+        .map(|i| {
+            let s = param(&su, i as f64 / (u - 1) as f64);
+            (0..v).map(|j| net_point(rows, s, param(&sv, j as f64 / (v - 1) as f64))).collect()
+        })
+        .collect()
+}
+
+/// TSClay Rebuild (Rhino Rebuild for the cage): the selected TSClay object's point grid is
+/// rebuilt to U × V points. Works on cages that are one grid of quads (from a surface, a
+/// plane, a loft …).
+fn rebuild(e: &Event) -> Reply {
+    let label = "Rebuild";
+    let Some((s, p)) = target(e) else {
+        let r = ask_target(label);
+        return if matches!(e.input, Input::Enter) { r.refuse("Rebuild: select a TSClay object") } else { r };
+    };
+    let Some(rows) = grid_rows(&p) else {
+        return Reply::ask(label, json!({})).refuse(
+            "Rebuild: this TSClay object is not one open grid of points (use Subdivide / Insert Point on it)",
+        );
+    };
+    let (u0, v0) = (rows.len(), rows[0].len());
+    let flow = Flow::new(label)
+        .num("U", u0 as f64)
+        .num("V", v0 as f64)
+        .number("Enter to rebuild (type U= / V= for the point counts)", 1.0);
+    let counts = |c: &Collected| -> (usize, usize) {
+        let k = |name: &str, d: usize| {
+            let x = c.num(&flow, name);
+            if x.is_finite() && x >= 2.0 { (x.round() as usize).min(200) } else { d }
+        };
+        (k("U", u0), k("V", v0))
+    };
+    let make = |c: &Collected| -> Poly {
+        let (u, v) = counts(c);
+        subd::grid(&rebuild_rows(&rows, u, v), false, false)
+    };
+    flow.step(
+        e,
+        &|c, _| Show { geo: wire(&make(c)), ..Default::default() },
+        &|c| {
+            let q = make(c);
+            let (u, v) = counts(c);
+            Ok(commit(&s.id, &p, &q, Carry::Position, None, label, format!("{u} × {v} points")))
+        },
+    )
+}
+
+#[allow(dead_code)]
 fn library(e: &Event) -> Reply {
     let kind = e.text("sd_library", "heart").to_owned();
     let size = e.number("sd_library_size", 10.0);
@@ -1058,6 +1333,29 @@ fn work_faces(id: &str, poly: &Poly, pick: Option<Vec3>, e: &Event) -> BTreeSet<
 
 /// Inset, Extrude, Collapse and Extract: on the selected faces, or on a picked face.
 fn face_edit(e: &Event) -> Reply {
+    if e.command == EXTRUDE && let Some(value) = e.settings.get(om9_addon_abi::session::CAGE_DRAG_MM) {
+        let refuse = || ask_target("Extrude").refuse("Select faces and drag by a finite distance");
+        let Ok(delta) = serde_json::from_value::<Vec3>(value.clone()) else { return refuse() };
+        if !matches!(e.input, Input::Enter) || !delta.iter().all(|d| d.is_finite()) || norm(delta) < 1e-12 {
+            return refuse();
+        }
+        let mut reply = Reply::finish(Vec::new());
+        for item in &e.selection {
+            let Some(p) = poly_of(item) else { continue };
+            let faces = selected_faces(&item.id, &p);
+            if faces.is_empty() { continue; }
+            let (mut q, caps) = subd::extrude_faces(&p, &faces, 0.0);
+            let mut copies = Vec::new();
+            for (i, v) in p.face_verts(&faces).into_iter().enumerate() {
+                let next = p.verts.len() + i;
+                q.verts[next] = add(p.verts[v as usize], delta);
+                copies.push((v, next as u32));
+            }
+            let edit = commit(&item.id, &p, &q, Carry::Index(copies), Some(caps), "Extrude", String::new());
+            reply.replace.extend(edit.replace);
+        }
+        return if reply.replace.is_empty() { refuse() } else { reply };
+    }
     let cmd = e.command.as_str();
     let label = match cmd {
         INSET => "Inset",
@@ -1133,7 +1431,9 @@ fn face_edit(e: &Event) -> Reply {
             .compacted();
             let mut r = commit(
                 &s.id,
+                &p,
                 &q,
+                Carry::Position,
                 None,
                 label,
                 format!("{} faces extracted", faces.len()),
@@ -1143,7 +1443,17 @@ fn face_edit(e: &Event) -> Reply {
             return Ok(r);
         }
         let n = q.faces.len();
-        Ok(commit(&s.id, &q, Some(faces), label, format!("{n} faces")))
+        let how = match cmd {
+            // The extruded faces move onto copies of their points (in point order).
+            EXTRUDE => {
+                let moved = p.face_verts(&work_faces(&s.id, &p, c.p(0), e));
+                let base = p.verts.len() as u32;
+                Carry::Index(moved.into_iter().enumerate().map(|(i, v)| (v, base + i as u32)).collect())
+            }
+            INSET => Carry::Index(vec![]),
+            _ => Carry::Position,
+        };
+        Ok(commit(&s.id, &p, &q, how, Some(faces), label, format!("{n} faces")))
     })
 }
 
@@ -1207,7 +1517,9 @@ fn item(e: &Event) -> Reply {
         &|c| {
             Ok(commit(
                 &s.id,
+                &p,
                 &make(c, None).ok_or("pick two points")?,
+                Carry::Index(vec![]),
                 Some(faces.clone()),
                 label,
                 format!("{} vertices", verts.len()),
@@ -1265,7 +1577,7 @@ pub fn divide_faces(p: &Poly, sel: &BTreeSet<usize>) -> (Poly, BTreeSet<usize>) 
 }
 
 fn divide(e: &Event) -> Reply {
-    whole(e, "Divide", |p, sel| {
+    whole(e, "Divide", Carry::Index(vec![]), |p, sel| {
         let all: BTreeSet<usize> = if sel.is_empty() {
             (0..p.faces.len()).collect()
         } else {
@@ -1303,7 +1615,9 @@ fn split_sides(e: &Event) -> Reply {
             let added = q.faces.len() - p.faces.len();
             Ok(commit(
                 &s.id,
+                &p,
                 &q,
+                Carry::Index(vec![]),
                 None,
                 label,
                 format!("a new edge loop through {added} faces"),
@@ -1385,7 +1699,7 @@ fn knife(e: &Event) -> Reply {
         &|c| {
             let q = knife_cut(&p, c.p(0).unwrap(), c.p(1).unwrap(), e.plane.normal());
             let added = q.faces.len() - p.faces.len();
-            Ok(commit(&s.id, &q, None, label, format!("{added} faces cut")))
+            Ok(commit(&s.id, &p, &q, Carry::Index(vec![]), None, label, format!("{added} faces cut")))
         },
     )
 }
@@ -1424,7 +1738,9 @@ fn offset(e: &Event) -> Reply {
         &|c| {
             Ok(commit(
                 &s.id,
+                &p,
                 &make(c.n(0).unwrap()),
+                Carry::Index(vec![]),
                 Some(faces.clone()),
                 label,
                 format!("{} mm", fmt(c.n(0).unwrap())),
@@ -1514,7 +1830,9 @@ fn bridge(e: &Event) -> Reply {
             let q = make(c.n(0).unwrap().round() as usize)?;
             Ok(commit(
                 &s.id,
+                &p,
                 &q,
+                Carry::Position,
                 None,
                 label,
                 format!("{} faces", q.faces.len()),
@@ -1523,7 +1841,122 @@ fn bridge(e: &Event) -> Reply {
     )
 }
 
+/// Where a picked corner lands: an existing cage point when the pick is near one (it is
+/// shared, so the new face is welded on), else a new point.
+pub fn append_corner(p: &Poly, at: Vec3, reach: f64) -> Option<u32> {
+    (0..p.verts.len() as u32)
+        .map(|v| (v, dist(p.verts[v as usize], at)))
+        .filter(|(_, d)| *d <= reach)
+        .min_by(|a, b| a.1.total_cmp(&b.1))
+        .map(|(v, _)| v)
+}
+
+/// How near a pick must be to a cage point to snap to it: a third of the shortest edge.
+fn append_reach(p: &Poly) -> f64 {
+    let ef = p.edge_faces();
+    let shortest = ef
+        .keys()
+        .map(|e| dist(p.verts[e.0 as usize], p.verts[e.1 as usize]))
+        .filter(|d| *d > 1e-9)
+        .fold(f64::INFINITY, f64::min);
+    if shortest.is_finite() { shortest / 3.0 } else { 0.0 }
+}
+
+/// T-Splines Append Face: four corners make one quad. Corners picked on (or near) points of
+/// the selected cage reuse those points, so the face comes out welded; facing follows the
+/// faces it joins. With no cage selected the face is a new TSClay object.
+pub fn append_quad(p: &Poly, corners: &[Vec3], view_normal: Vec3) -> (Poly, usize) {
+    let reach = append_reach(p);
+    let mut q = p.clone();
+    let mut face: Vec<u32> = Vec::with_capacity(corners.len());
+    for &c in corners {
+        let v = append_corner(p, c, reach).unwrap_or_else(|| {
+            q.verts.push(c);
+            (q.verts.len() - 1) as u32
+        });
+        if !face.contains(&v) {
+            face.push(v);
+        }
+    }
+    // A shared edge must run the other way round from the face that has it.
+    let ef = p.edge_faces();
+    let mut flip = None;
+    for k in 0..face.len() {
+        let (a, b) = (face[k], face[(k + 1) % face.len()]);
+        if let Some(fs) = ef.get(&edge(a, b)) {
+            let f = &p.faces[fs[0]];
+            let same = (0..f.len()).any(|i| f[i] == a && f[(i + 1) % f.len()] == b);
+            flip = Some(same);
+            break;
+        }
+    }
+    let flip = flip.unwrap_or_else(|| {
+        // A free face faces the viewer.
+        let n = (0..face.len()).fold([0.0; 3], |acc, k| {
+            let (a, b) = (q.verts[face[k] as usize], q.verts[face[(k + 1) % face.len()] as usize]);
+            add(acc, cross(a, b))
+        });
+        dot(n, view_normal) < 0.0
+    });
+    if flip {
+        face.reverse();
+    }
+    q.faces.push(face);
+    let f = q.faces.len() - 1;
+    (q, f)
+}
+
 fn append_face(e: &Event) -> Reply {
+    let label = "Append Face";
+    let flow = Flow::new(label)
+        .no_selection()
+        .point("First corner (snaps to a cage point)")
+        .point("Second corner")
+        .point("Third corner")
+        .point("Fourth corner");
+    let existing = target(e);
+    let empty = Poly { verts: Vec::new(), faces: Vec::new() };
+    let base = existing.as_ref().map(|(_, p)| p).unwrap_or(&empty);
+    let reach = append_reach(base);
+    let corners = |c: &Collected, h: Option<Vec3>| -> Vec<Vec3> {
+        let mut out: Vec<Vec3> = (0..4).filter_map(|i| c.p(i)).collect();
+        if out.len() < 4 && let Some(h) = h {
+            out.push(h);
+        }
+        out.into_iter()
+            .map(|x| append_corner(base, x, reach).map_or(x, |v| base.verts[v as usize]))
+            .collect()
+    };
+    let show = |c: &Collected, h: Option<Vec3>| -> Show {
+        let pts = corners(c, h);
+        let mut geo = Vec::new();
+        for k in 0..pts.len() {
+            let next = if k + 1 < pts.len() { Some(pts[k + 1]) } else if pts.len() == 4 { Some(pts[0]) } else { None };
+            if let Some(n) = next {
+                geo.push(Geo::Polyline { points: vec![pts[k], n], closed: false });
+            }
+        }
+        Show { geo, ..Default::default() }
+    };
+    flow.step(e, &show, &|c| {
+        let pts = corners(c, None);
+        if pts.len() < 4 {
+            return Err("pick four corners".into());
+        }
+        let (q, f) = append_quad(base, &pts, e.plane.normal());
+        if q.faces[f].len() < 3 {
+            return Err("the corners must be different points".into());
+        }
+        match &existing {
+            Some((s, p)) => Ok(commit(&s.id, p, &q, Carry::Index(vec![]), None, label, "one face added (welded)".into())),
+            None => Ok(Reply::finish(vec![out_geo(&q, 0, "TSClay face", &BTreeSet::new())])
+                .say(format!("{label}: new TSClay face"))),
+        }
+    })
+}
+
+#[allow(dead_code)]
+fn append_face_from_edge(e: &Event) -> Reply {
     let label = "Append Face";
     let flow = Flow::new(label)
         .point("Pick near an open edge")
@@ -1573,7 +2006,9 @@ fn append_face(e: &Event) -> Reply {
         &|c| {
             Ok(commit(
                 &s.id,
+                &p,
                 &make(c, None).ok_or("pick an open edge")?,
+                Carry::Index(vec![]),
                 None,
                 label,
                 "one face added".into(),
@@ -1582,92 +2017,8 @@ fn append_face(e: &Event) -> Reply {
     )
 }
 
-fn crease(e: &Event) -> Reply {
-    let label = "Crease";
-    let flow = Flow::new(label)
-        .choice("Action", &["Add", "Remove"], "Add")
-        .choice("Pick", &["Loop", "Edge"], "Loop")
-        .point("Pick an edge (or press Enter for the selected faces' border)");
-    let Some((s, p)) = target(e) else {
-        let r = ask_target(label);
-        return if matches!(e.input, Input::Enter) {
-            r.refuse(format!("{label}: select a SubD object"))
-        } else {
-            r
-        };
-    };
-    let current = creases(&s.id, &p);
-    let faces = selected_faces(&s.id, &p);
-    let pick = |c: &Collected, at: Option<Vec3>| -> BTreeSet<Edge> {
-        if let Some(q) = at
-            && let Some(ed) = p.pick_edge(q, e.plane.normal())
-        {
-            return if c.opt(&flow, "Pick") == "Loop" {
-                p.edge_loop(ed).into_iter().collect()
-            } else {
-                BTreeSet::from([ed])
-            };
-        }
-        // The selected faces' border.
-        let mut count: BTreeMap<Edge, usize> = BTreeMap::new();
-        for &f in &faces {
-            let face = &p.faces[f];
-            for k in 0..face.len() {
-                *count
-                    .entry(edge(face[k], face[(k + 1) % face.len()]))
-                    .or_default() += 1;
-            }
-        }
-        count
-            .into_iter()
-            .filter(|(_, n)| *n == 1)
-            .map(|(e, _)| e)
-            .collect()
-    };
-    let lines = |es: &BTreeSet<Edge>| -> Vec<Geo> {
-        es.iter()
-            .map(|ed| Geo::Line {
-                start: p.verts[ed.0 as usize],
-                end: p.verts[ed.1 as usize],
-            })
-            .collect()
-    };
-    if matches!(e.input, Input::Enter) && !faces.is_empty() {
-        let c: Collected = load(e);
-        let es = pick(&c, None);
-        let add_them = c.opt(&flow, "Action") != "Remove";
-        store_creases(&s.id, &p, &es, add_them);
-        return Reply::finish(Vec::new()).say(format!(
-            "{label}: {} edges {}",
-            es.len(),
-            if add_them { "creased" } else { "smooth again" }
-        ));
-    }
-    flow.step(
-        e,
-        &|c, h| {
-            let mut g = lines(&current);
-            g.extend(lines(&pick(c, c.p(0).or(h))));
-            Show {
-                geo: g,
-                ..Default::default()
-            }
-        },
-        &|c| {
-            let es = pick(c, c.p(0));
-            let add_them = c.opt(&flow, "Action") != "Remove";
-            store_creases(&s.id, &p, &es, add_them);
-            Ok(Reply::finish(Vec::new()).say(format!(
-                "{label}: {} edges {} (they stay sharp in Subdivision Level)",
-                es.len(),
-                if add_them { "creased" } else { "smooth again" }
-            )))
-        },
-    )
-}
-
 fn project(e: &Event) -> Reply {
-    whole(e, "Project to Plane", |p, sel| {
+    whole(e, "Project to Plane", Carry::Index(vec![]), |p, sel| {
         let verts: BTreeSet<u32> = if sel.is_empty() {
             (0..p.verts.len() as u32).collect()
         } else {
@@ -1690,7 +2041,7 @@ fn project(e: &Event) -> Reply {
 }
 
 fn match_curve(e: &Event) -> Reply {
-    whole(e, "Match", |p, _| {
+    whole(e, "Match", Carry::Index(vec![]), |p, _| {
         let cv = curves(e)
             .into_iter()
             .next()
@@ -1742,11 +2093,7 @@ fn weld(e: &Event) -> Reply {
         .iter()
         .filter(|o| o.id != s.id && o.gem.is_none())
     {
-        if let Some(m) = &o.mesh {
-            let q = Poly::from_mesh(&Mesh {
-                vertices: m.vertices.clone(),
-                triangles: m.triangles.clone(),
-            });
+        if let Some(q) = poly_of(o) {
             let base = all.verts.len() as u32;
             all.verts.extend(q.verts);
             all.faces.extend(
@@ -1772,7 +2119,9 @@ fn weld(e: &Event) -> Reply {
     }
     let mut r = commit(
         &s.id,
+        &p,
         &q,
+        Carry::Position,
         None,
         label,
         format!("{} vertices welded", all.verts.len() - q.verts.len()),
@@ -1783,13 +2132,13 @@ fn weld(e: &Event) -> Reply {
 
 fn symmetry(e: &Event) -> Reply {
     let axis = e.text("sd_symmetry", "x").to_owned();
-    whole(e, "Symmetry", |p, _| {
-        let (o, n) = with_state(|s| s.plane)
-            .map(|(o, _)| (o, if axis == "y" { e.plane.y } else { e.plane.x }))
-            .unwrap_or((
-                e.plane.origin,
-                if axis == "y" { e.plane.y } else { e.plane.x },
-            ));
+    let (o, n) = with_state(|s| s.plane)
+        .map(|(o, _)| (o, if axis == "y" { e.plane.y } else { e.plane.x }))
+        .unwrap_or((
+            e.plane.origin,
+            if axis == "y" { e.plane.y } else { e.plane.x },
+        ));
+    whole(e, "Symmetry", Carry::Mirror(o, unit(n)), |p, _| {
         let side = |v: Vec3| dot(sub(v, o), n);
         // Keep the positive half (faces with their center on it), snap the seam, mirror.
         let drop: BTreeSet<usize> = (0..p.faces.len())
@@ -1819,7 +2168,7 @@ fn symmetry(e: &Event) -> Reply {
 }
 
 fn wrap(e: &Event) -> Reply {
-    whole(e, "Wrap", |p, sel| {
+    whole(e, "Wrap", Carry::Index(vec![]), |p, sel| {
         let me = target(e).map(|t| t.0.id.clone()).unwrap_or_default();
         let other = e
             .selection
@@ -1865,7 +2214,9 @@ fn shell(e: &Event) -> Reply {
         &|c| {
             Ok(commit(
                 &s.id,
+                &p,
                 &subd::shell(&p, c.n(0).unwrap()),
+                Carry::Index((0..p.verts.len() as u32).map(|v| (v, v + p.verts.len() as u32)).collect()),
                 None,
                 label,
                 format!("{} mm", fmt(c.n(0).unwrap())),
@@ -1885,26 +2236,20 @@ fn level(e: &Event) -> Reply {
             r
         };
     };
-    let cr = creases(&s.id, &p);
+    let sh = sharpness(&s.id, &p);
     let keep_cage = e.flag("sd_keep_cage", false);
     flow.step(
         e,
         &|c, _| Show {
             geo: c
                 .n(0)
-                .map(|n| {
-                    wire(&subd::subdivide(
-                        &p,
-                        n.round().clamp(0.0, 4.0) as usize,
-                        &cr,
-                    ))
-                })
+                .map(|n| wire(&sharpen::subdivide(&p, n.round().clamp(0.0, 4.0) as usize, &sh)))
                 .unwrap_or_default(),
             ..Default::default()
         },
         &|c| {
             let n = c.n(0).unwrap().round().clamp(0.0, 4.0) as usize;
-            let smooth = subd::subdivide(&p, n, &cr);
+            let (smooth, left) = sharpen::refine(&p, n, &sh);
             if keep_cage {
                 return Ok(Reply::finish(vec![out_geo(
                     &smooth,
@@ -1917,15 +2262,16 @@ fn level(e: &Event) -> Reply {
                     smooth.faces.len()
                 )));
             }
-            Ok(commit(
+            Ok(commit_sharp(
                 &s.id,
                 &smooth,
+                &left,
                 None,
                 label,
                 format!(
                     "{} faces ({} creased edges kept sharp)",
                     smooth.faces.len(),
-                    cr.len()
+                    sh.edges.len()
                 ),
             ))
         },
@@ -1953,6 +2299,9 @@ fn pick_select(e: &Event) -> Reply {
     let Some((s, p)) = target(e) else {
         return ask_target(label);
     };
+    if host_cages() && cmd != PAINT && !host_picks(&s.id).is_empty() {
+        return host_select(e, label, &s.id, &p);
+    }
     let mut st: Picks = load(e);
     if matches!(e.input, Input::Start) {
         st.faces = selected_faces(&s.id, &p);
@@ -2058,6 +2407,9 @@ fn quick_select(e: &Event) -> Reply {
             r
         };
     };
+    if host_cages() {
+        return host_select(e, label, &s.id, &p);
+    }
     let cur = selected_faces(&s.id, &p);
     let ef = p.edge_faces();
     let neighbours = |f: usize| -> Vec<usize> {
@@ -2224,9 +2576,129 @@ pub fn cage_of(g: &Geo) -> Poly {
             vertices: vertices.clone(),
             triangles: triangles.clone(),
         }),
+        Geo::Cage { vertices, faces, .. } => Poly { verts: vertices.clone(), faces: faces.clone() },
         _ => Poly::default(),
     }
 }
 
+mod tsclay;
+pub mod clay_rings;
+pub mod clay_primitives;
+use tsclay::{
+    crease, edit_points, extrude_curve, hub, flatten, insert_point, make_uniform, merge, remove_creases, slide,
+    smooth_toggle, thicken, unweld, weight,
+};
+
 #[cfg(test)]
 mod tests;
+
+/// A selection command on an OM9 that keeps cages: it reads OM9's own T-Spline selection
+/// (points, edges or faces) and leaves the result selected there, where OM9's manipulator drags
+/// it. It runs at once: nothing to click.
+fn host_select(e: &Event, label: &str, id: &str, p: &Poly) -> Reply {
+    use om9_addon_geom::subd::selection::{self as sel, Component, Operation};
+    let cmd = e.command.as_str();
+    let cur = host_picks(id);
+    let comps: BTreeSet<Component> = cur
+        .faces
+        .iter()
+        .map(|f| Component::Face(*f))
+        .chain(cur.edges.iter().map(|x| Component::Edge(*x)))
+        .chain(cur.verts.iter().map(|v| Component::Vertex(*v)))
+        .collect();
+    let ef = p.edge_faces();
+    // The kind the user works in: what is selected, else faces.
+    let kind = if !cur.edges.is_empty() {
+        1
+    } else if !cur.verts.is_empty() {
+        2
+    } else {
+        0
+    };
+    let all = |k: usize| -> HostPicks {
+        match k {
+            1 => HostPicks { edges: ef.keys().copied().collect(), ..Default::default() },
+            2 => HostPicks { verts: (0..p.verts.len() as u32).collect(), ..Default::default() },
+            _ => HostPicks { faces: (0..p.faces.len()).collect(), ..Default::default() },
+        }
+    };
+    let from = |set: BTreeSet<Component>| -> HostPicks {
+        let mut h = HostPicks::default();
+        for c in set {
+            match c {
+                Component::Face(f) => {
+                    h.faces.insert(f);
+                }
+                Component::Edge(x) => {
+                    h.edges.insert(x);
+                }
+                Component::Vertex(v) => {
+                    h.verts.insert(v);
+                }
+            }
+        }
+        h
+    };
+    let op = |o: Operation| sel::select(&p.faces, &comps, o).map(from);
+    let next: Result<HostPicks, String> = match cmd {
+        SELECT_ALL => Ok(all(kind)),
+        SELECT_NONE => Ok(HostPicks::default()),
+        INVERT => {
+            let a = all(kind);
+            Ok(HostPicks {
+                faces: a.faces.difference(&cur.faces).copied().collect(),
+                edges: a.edges.difference(&cur.edges).copied().collect(),
+                verts: a.verts.difference(&cur.verts).copied().collect(),
+            })
+        }
+        GROW => op(Operation::Grow).map_err(str::to_owned),
+        SHRINK => op(Operation::Shrink).map_err(str::to_owned),
+        SELECT_LOOP => op(Operation::Loop).map_err(str::to_owned),
+        SELECT_RING => op(Operation::Ring).map_err(str::to_owned),
+        SELECT_CREASED => Ok(HostPicks {
+            edges: creases(id, p).into_iter().chain(cur.edges.iter().copied()).collect(),
+            ..Default::default()
+        }),
+        SELECT_NAKED => Ok(HostPicks {
+            edges: ef.iter().filter(|(_, f)| f.len() == 1).map(|(x, _)| *x).chain(cur.edges.iter().copied()).collect(),
+            ..Default::default()
+        }),
+        SELECT_UV => {
+            let k = if e.text("sd_uv", "u") == "v" { 1 } else { 0 };
+            let mut faces = cur.faces.clone();
+            for &f in &cur.faces {
+                let face = &p.faces[f];
+                faces.extend(p.face_ring(edge(face[k % face.len()], face[(k + 1) % face.len()])));
+            }
+            if cur.faces.is_empty() { Err("Select T-Spline faces".into()) } else { Ok(HostPicks { faces, ..Default::default() }) }
+        }
+        SELECT_COPLANAR => {
+            let angle = e.number("sd_coplanar_angle", 5.0).to_radians().cos();
+            let mut set = cur.faces.clone();
+            let mut stack: Vec<usize> = set.iter().copied().collect();
+            while let Some(f) = stack.pop() {
+                let n0 = p.face_normal(f);
+                let face = &p.faces[f];
+                for k in 0..face.len() {
+                    for &g in &ef[&edge(face[k], face[(k + 1) % face.len()])] {
+                        if !set.contains(&g) && dot(p.face_normal(g), n0) >= angle {
+                            set.insert(g);
+                            stack.push(g);
+                        }
+                    }
+                }
+            }
+            if cur.faces.is_empty() { Err("Select T-Spline faces".into()) } else { Ok(HostPicks { faces: set, ..Default::default() }) }
+        }
+        _ => Err("unknown selection".into()),
+    };
+    match next {
+        Ok(h) => {
+            let n = h.faces.len() + h.edges.len() + h.verts.len();
+            let what = if !h.edges.is_empty() { "edges" } else if !h.verts.is_empty() { "points" } else { "faces" };
+            show_picks(id, &h);
+            Reply::finish(Vec::new()).say(format!("{label}: {n} {what} selected"))
+        }
+        Err(why) => Reply::ask(format!("{label}: {why}"), json!({})).refuse(format!("{label}: {why}")),
+    }
+}

@@ -391,6 +391,12 @@ pub(crate) fn offscreen_gpu() -> Result<eframe::egui_wgpu::RenderState> {
     })
 }
 
+/// Drops the offscreen renderer a screenshot made, so the next replayed clicks are not held
+/// back waiting for a GPU image of the current camera (replay frames do not render).
+pub fn release_offscreen_gpu(app: &mut MatrixApp) {
+    app.gpu_state = None;
+}
+
 /// The whole window as the user sees it (menus, viewports, dialogs) after `frames` frames,
 /// written as a PNG. Uses the application's GPU state, or an offscreen one.
 pub fn screenshot(app: &mut MatrixApp, size: [f32; 2], dpi: f32, frames: usize, out: &std::path::Path) -> Result<()> {

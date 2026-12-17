@@ -297,7 +297,8 @@ pub(crate) fn pick_candidates<'a>(
     pick_candidates_resolved(scene,screen,camera,viewport,tolerance,intent,kind,nearest_only,all_edges,|_,object| {
         let entity=scene.entity_for(document,object)?;
         Ok(PickData {curve:match &entity.geometry {Geometry::Curve(curve)=>Some(curve),_=>None},
-            cloud:matches!(entity.geometry,Geometry::Cloud(_)),display:object.pick_brep_display(entity)?})
+            cloud:matches!(entity.geometry,Geometry::Cloud(_)),display:object.pick_brep_display(entity)?,
+            mesh_vertices:match &entity.geometry {Geometry::Mesh(m)=>Some(m.vertices.len()),_=>None}})
     })
 }
 
@@ -305,6 +306,8 @@ pub(crate) struct PickData<'a> {
     pub curve: Option<&'a Curve>,
     pub cloud: bool,
     pub display: Option<&'a om9_core::brep::BrepDisplay>,
+    /// Vertices of the document mesh; display-only points after them are never picked.
+    pub mesh_vertices: Option<usize>,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -417,9 +420,12 @@ pub(crate) fn pick_candidates_resolved<'a>(
                 }
                 return;
             }
+            // Candidates within half a pixel of each other overlap on screen:
+            // the one nearer the camera wins (front face, front point or edge).
+            const SAME_PIXEL: f64 = 0.5;
             if best.as_ref().is_none_or(|old| {
-                candidate.screen_distance < old.screen_distance
-                    || candidate.screen_distance == old.screen_distance && candidate.depth < old.depth
+                let d = candidate.screen_distance - old.screen_distance;
+                d < -SAME_PIXEL || (d.abs() <= SAME_PIXEL && candidate.depth < old.depth)
             }) {
                 best = Some(candidate);
             }
@@ -517,7 +523,7 @@ pub(crate) fn pick_candidates_resolved<'a>(
                 edges,
             } => {
                 if kind == PickKind::Vertex {
-                    for (index, vertex) in vertices.iter().enumerate() {
+                    for (index, vertex) in vertices.iter().enumerate().take(data.mesh_vertices.unwrap_or(usize::MAX)) {
                         if let Some(h) = hit(
                             scene,
                             object,
@@ -618,7 +624,9 @@ pub(crate) fn pick_candidates_resolved<'a>(
                         world_vertices[index] = Some(point);
                         Ok(point)
                     };
-                    let mut face_hit = false;
+                    // Every triangle the ray crosses projects onto the cursor, so keep
+                    // only the hit nearest the camera (never a back face of a closed cage).
+                    let mut front: Option<PickHit> = None;
                     for (indices, face) in triangles {
                         let a = world_vertex(indices[0])?;
                         let b = world_vertex(indices[1])?;
@@ -634,10 +642,14 @@ pub(crate) fn pick_candidates_resolved<'a>(
                                 Subelement::MeshFace(*face),
                                 tolerance,
                             )?
+                            && front.as_ref().is_none_or(|f| h.depth < f.depth)
                         {
-                            consider(h);
-                            face_hit = true;
+                            front = Some(h);
                         }
+                    }
+                    let face_hit = front.is_some();
+                    if let Some(h) = front {
+                        consider(h);
                     }
                     if !face_hit {
                         // Screen-space fallback for a ray that threaded exactly through a shared edge.

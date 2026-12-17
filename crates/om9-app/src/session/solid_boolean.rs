@@ -58,6 +58,16 @@ impl Controller {
 
     /// Presentation-only mask. It is present for empty previews as well, and
     /// never changes the document's persistent hidden or layer state.
+    /// Objects the viewports leave out of the drawn image: the Boolean sources under their
+    /// preview, or the cages a live part drag redraws (two at most; one is given twice).
+    pub fn display_hidden_sources(&self) -> Option<[om9_core::identity::ObjectId; 2]> {
+        self.solid_boolean_two_hidden_sources().or_else(|| {
+            let hidden = self.cage_preview_hidden();
+            let first = *hidden.first()?;
+            Some([first, *hidden.get(1).unwrap_or(&first)])
+        })
+    }
+
     pub fn solid_boolean_two_hidden_sources(&self) -> Option<[om9_core::identity::ObjectId; 2]> {
         let preview = self.solid_pending.as_ref()?.boolean_two_preview.as_ref()?;
         Some([preview.sources[0].object, preview.sources[1].object])

@@ -267,38 +267,38 @@ Menu colour: tred. OM9 built in: 3, OM9 Matrix add-on: 58, neither: 0 of 58.
 | 2 | `ClayooEditDivide` | Subdivide Simple | `subd-minimal/ClayooEditDivide.svg` | add-on `om9_matrix` |
 | 3 | `ClayooEditSplitSides` | Split Sides | `subd-minimal/ClayooEditSplitSides.svg` | add-on `om9_matrix` |
 | 4 | `ClayooEditInset` | Inset | `subd-minimal/ClayooEditInset.svg` | add-on `om9_matrix` |
-| 5 | `ClayooEditKnife` | Clayoo Knife | `subd-minimal/ClayooEditKnife.svg` | add-on `om9_matrix` |
-| 6 | `ClayooEditOffset` | Clayoo Offset | `subd-minimal/ClayooEditOffset.svg` | add-on `om9_matrix` |
+| 5 | `ClayooEditKnife` | TSClay Knife | `subd-minimal/ClayooEditKnife.svg` | add-on `om9_matrix` |
+| 6 | `ClayooEditOffset` | TSClay Offset | `subd-minimal/ClayooEditOffset.svg` | add-on `om9_matrix` |
 | 7 | `ClayooEditExtrude` | Extrude | `subd-minimal/ClayooEditExtrude.svg` | add-on `om9_matrix` |
 | 8 | `ClayooEditBridge` | Bridge | `subd-minimal/ClayooEditBridge.svg` | add-on `om9_matrix` |
 | 9 | `ClayooCreationAppendFace` | Append Face | `subd-minimal/ClayooCreationAppendFace.svg` | add-on `om9_matrix` |
 | 10 | `ClayooCreationPipe` | Pipe | `subd-minimal/ClayooCreationPipe.svg` | add-on `om9_matrix` |
-| 11 | `ClayooCreationClayooBezel` | Clayoo Bezel | `subd-minimal/ClayooCreationClayooBezel.svg` | add-on `om9_matrix` |
-| 12 | `ClayooCreationRing` | Clayoo Ring | `builder-minimal/ClayooCreationRing.svg` | add-on `om9_matrix` |
-| 13 | `ClayooCreationSignetRing` | Clayoo Signet Ring | `builder-minimal/ClayooCreationSignetRing.svg` | add-on `om9_matrix` |
+| 11 | `ClayooCreationClayooBezel` | TSClay Bezel | `subd-minimal/ClayooCreationClayooBezel.svg` | add-on `om9_matrix` |
+| 12 | `ClayooCreationRing` | TSClay Ring | `builder-minimal/ClayooCreationRing.svg` | add-on `om9_matrix` |
+| 13 | `ClayooCreationSignetRing` | TSClay Signet Ring | `builder-minimal/ClayooCreationSignetRing.svg` | add-on `om9_matrix` |
 | 14 | `ClayooEditCrease` | Crease | `subd-minimal/ClayooEditCrease.svg` | add-on `om9_matrix` |
 | 15 | `ClayooEditFlipNormals` | Flip Normals | `subd-minimal/ClayooEditFlipNormals.svg` | add-on `om9_matrix` |
-| 16 | `ClayooEditProjectToPlane` | Clayoo Project to Plane | `subd-minimal/ClayooEditProjectToPlane.svg` | add-on `om9_matrix` |
+| 16 | `ClayooEditProjectToPlane` | TSClay Project to Plane | `subd-minimal/ClayooEditProjectToPlane.svg` | add-on `om9_matrix` |
 | 17 | `ClayooEditCollapse` | Collapse | `subd-minimal/ClayooEditCollapse.svg` | add-on `om9_matrix` |
 | 18 | `ClayooEditMatch` | Match | `subd-minimal/ClayooEditMatch.svg` | add-on `om9_matrix` |
-| 19 | `ClayooEditWeld` | Unweld | `subd-minimal/ClayooEditWeld.svg` | add-on `om9_matrix` |
+| 19 | `ClayooEditWeld` | Weld | `subd-minimal/ClayooEditWeld.svg` | add-on `om9_matrix` |
 | 20 | `ClayooEditSymmetry` | Symmetry | `subd-minimal/ClayooEditSymmetry.svg` | add-on `om9_matrix` |
-| 21 | `ClayooPrimitivesBox` | Clayoo Box | `subd-minimal/ClayooPrimitivesBox.svg` | add-on `om9_matrix` |
+| 21 | `ClayooPrimitivesBox` | TSClay Box | `subd-minimal/ClayooPrimitivesBox.svg` | add-on `om9_matrix` |
 | 22 | `ClayooPrimitivesSphere` | T-Spline Sphere | `subd-minimal/ClayooPrimitivesSphere.svg` | add-on `om9_matrix` |
 | 23 | `ClayooPrimitivesCylinder` | T-Spline Cylinder | `subd-minimal/ClayooPrimitivesCylinder.svg` | add-on `om9_matrix` |
 | 24 | `ClayooPrimitivesCone` | T-Spline Cone | `subd-minimal/ClayooPrimitivesCone.svg` | add-on `om9_matrix` |
 | 25 | `ClayooPrimitivesTorus` | T-Spline Torus | `subd-minimal/ClayooPrimitivesTorus.svg` | add-on `om9_matrix` |
 | 26 | `ClayooPrimitivesPlane` | Plane | `subd-minimal/ClayooPrimitivesPlane.svg` | add-on `om9_matrix` (OM9 also has it) |
-| 27 | `ClayooCreationSweep1Rail` | Clayoo Sweep 1 | `subd-minimal/ClayooCreationSweep1Rail.svg` | add-on `om9_matrix` |
-| 28 | `ClayooCreationSweep2Rails` | Clayoo Sweep 2 | `subd-minimal/ClayooCreationSweep2Rails.svg` | add-on `om9_matrix` |
+| 27 | `ClayooCreationSweep1Rail` | TSClay Sweep 1 | `subd-minimal/ClayooCreationSweep1Rail.svg` | add-on `om9_matrix` |
+| 28 | `ClayooCreationSweep2Rails` | TSClay Sweep 2 | `subd-minimal/ClayooCreationSweep2Rails.svg` | add-on `om9_matrix` |
 | 29 | `ClayooCreationLoft` | Loft | `subd-minimal/ClayooCreationLoft.svg` | add-on `om9_matrix` |
-| 30 | `ClayooEditWrap` | Clayoo Wrap | `subd-minimal/ClayooEditWrap.svg` | add-on `om9_matrix` |
-| 31 | `ClayooCreationRevolve` | Clayoo Revolve | `subd-minimal/ClayooCreationRevolve.svg` | add-on `om9_matrix` |
-| 32 | `ClayooCreationFromCurve` | T-Splines Tube from Curves | `subd-minimal/ClayooCreationFromCurve.svg` | add-on `om9_matrix` |
+| 30 | `ClayooEditWrap` | TSClay Wrap | `subd-minimal/ClayooEditWrap.svg` | add-on `om9_matrix` |
+| 31 | `ClayooCreationRevolve` | TSClay Revolve | `subd-minimal/ClayooCreationRevolve.svg` | add-on `om9_matrix` |
+| 32 | `ClayooCreationFromCurve` | Create By Curve | `subd-minimal/ClayooCreationFromCurve.svg` | add-on `om9_matrix` |
 | 33 | `ClayooCreationFrom2Curves` | ClayooCreationFrom2Curves | `subd-minimal/ClayooCreationFrom2Curves.svg` | add-on `om9_matrix` |
 | 34 | `ClayooEditFill` | Fill Hole | `subd-minimal/ClayooEditFill.svg` | add-on `om9_matrix` |
-| 35 | `ClayooEditShell` | Clayoo Shell | `subd-minimal/ClayooEditShell.svg` | add-on `om9_matrix` |
-| 36 | `ClayooEditExtract` | Extract Wireframe | `subd-minimal/ClayooEditExtract.svg` | add-on `om9_matrix` |
+| 35 | `ClayooEditShell` | TSClay Shell | `subd-minimal/ClayooEditShell.svg` | add-on `om9_matrix` |
+| 36 | `ClayooEditExtract` | TSClay Extract | `subd-minimal/ClayooEditExtract.svg` | add-on `om9_matrix` |
 | 37 | `ClayooCreationFromSurface` | ClayooCreationFromSurface | `subd-minimal/ClayooCreationFromSurface.svg` | add-on `om9_matrix` |
 | 38 | `ClayooCreationFromTSplines` | ClayooCreationFromTSplines | `subd-minimal/ClayooCreationFromTSplines.svg` | add-on `om9_matrix` |
 | 39 | `ClayooCreationFromMesh` | ClayooCreationFromMesh | `subd-minimal/ClayooCreationFromMesh.svg` | add-on `om9_matrix` |
@@ -307,17 +307,17 @@ Menu colour: tred. OM9 built in: 3, OM9 Matrix add-on: 58, neither: 0 of 58.
 | 42 | `ClayooSelectionSelectRing` | Ring Select | `subd-minimal/ClayooSelectionSelectRing.svg` | add-on `om9_matrix` |
 | 43 | `ClayooSelectionSelectLoop` | ClayooSelectionSelectLoop | `subd-minimal/ClayooSelectionSelectLoop.svg` | add-on `om9_matrix` |
 | 44 | `ClayooSelectUV` | Select U | `subd-minimal/ClayooSelectUV.svg` | add-on `om9_matrix` |
-| 45 | `ClayooSelectionSelectAll` | Clayoo Select All | `subd-minimal/ClayooSelectionSelectAll.svg` | add-on `om9_matrix` |
-| 46 | `ClayooSelectionSelectNone` | Clayoo Select None | `subd-minimal/ClayooSelectionSelectNone.svg` | add-on `om9_matrix` |
-| 47 | `ClayooSelectionPaintSelection` | Clayoo Paint Selection | `subd-minimal/ClayooSelectionPaintSelection.svg` | add-on `om9_matrix` |
+| 45 | `ClayooSelectionSelectAll` | TSClay Select All | `subd-minimal/ClayooSelectionSelectAll.svg` | add-on `om9_matrix` |
+| 46 | `ClayooSelectionSelectNone` | TSClay Select None | `subd-minimal/ClayooSelectionSelectNone.svg` | add-on `om9_matrix` |
+| 47 | `ClayooSelectionPaintSelection` | TSClay Paint Selection | `subd-minimal/ClayooSelectionPaintSelection.svg` | add-on `om9_matrix` |
 | 48 | `ClayooSelectionGrowSelection` | Grow | `subd-minimal/ClayooSelectionGrowSelection.svg` | add-on `om9_matrix` |
 | 49 | `ClayooSelectionShrink` | Shrink | `subd-minimal/ClayooSelectionShrink.svg` | add-on `om9_matrix` |
-| 50 | `ClayooSelectionInvertSelection` | Clayoo Invert | `subd-minimal/ClayooSelectionInvertSelection.svg` | add-on `om9_matrix` |
+| 50 | `ClayooSelectionInvertSelection` | TSClay Invert | `subd-minimal/ClayooSelectionInvertSelection.svg` | add-on `om9_matrix` |
 | 51 | `ClayooSelectionSelectCreased` | Crease | `subd-minimal/ClayooSelectionSelectCreased.svg` | add-on `om9_matrix` |
-| 52 | `ClayooSelectionSelectNaked` | Clayoo Select Naked Edges | `subd-minimal/ClayooSelectionSelectNaked.svg` | add-on `om9_matrix` |
+| 52 | `ClayooSelectionSelectNaked` | TSClay Select Naked Edges | `subd-minimal/ClayooSelectionSelectNaked.svg` | add-on `om9_matrix` |
 | 53 | `ClayooSelectionSelectCoplanar` | Select Coplanar | `subd-minimal/ClayooSelectionSelectCoplanar.svg` | add-on `om9_matrix` |
 | 54 | `ClayooEditSubdivisionLevel` | Subdivision Level | `subd-minimal/ClayooEditSubdivisionLevel.svg` | add-on `om9_matrix` |
-| 55 | `ClayooCreationClayooLibrary` | Clayoo Library | `subd-minimal/ClayooCreationClayooLibrary.svg` | add-on `om9_matrix` |
+| 55 | `ClayooEditRebuild` | TSClay Library | `subd-minimal/ClayooEditRebuild.svg` | add-on `om9_matrix` |
 | 56 | `ClayooSelectionSetPlane` | Plane | `subd-minimal/ClayooSelectionSetPlane.svg` | add-on `om9_matrix` (OM9 also has it) |
 | 57 | `ClayooSelectionResetPlane` | Plane | `subd-minimal/ClayooSelectionResetPlane.svg` | add-on `om9_matrix` (OM9 also has it) |
 | 58 | `ClayooCreateIsocurves` | ClayooCreateIsocurves | `subd-minimal/ClayooCreateIsocurves.svg` | add-on `om9_matrix` |
@@ -330,8 +330,8 @@ Menu colour: Red. OM9 built in: 0, OM9 Matrix add-on: 16, neither: 0 of 16.
 |---|---|---|---|---|
 | 1 | `BuilderEternity` | Eternity Band Builder | `builder-minimal/BuilderEternity.svg` | add-on `om9_matrix` |
 | 2 | `BuilderSignet` | Signet Builder | `builder-minimal/BuilderSignet.svg` | add-on `om9_matrix` |
-| 3 | `ClayooCreationSignetRing` | Clayoo Signet Ring | `builder-minimal/ClayooCreationSignetRing.svg` | add-on `om9_matrix` |
-| 4 | `ClayooCreationRing` | Clayoo Ring | `builder-minimal/ClayooCreationRing.svg` | add-on `om9_matrix` |
+| 3 | `ClayooCreationSignetRing` | TSClay Signet Ring | `builder-minimal/ClayooCreationSignetRing.svg` | add-on `om9_matrix` |
+| 4 | `ClayooCreationRing` | TSClay Ring | `builder-minimal/ClayooCreationRing.svg` | add-on `om9_matrix` |
 | 5 | `TextOnCurve` | Text On Curve | `builder-minimal/TextOnCurve.svg` | add-on `om9_matrix` |
 | 6 | `BuilderRaised` | Raised Band Builder | `builder-minimal/BuilderRaised.svg` | add-on `om9_matrix` |
 | 7 | `BuilderAwardRingBuilder` | Award Ring Builder | `builder-minimal/BuilderAwardRingBuilder.svg` | add-on `om9_matrix` |
@@ -433,7 +433,7 @@ Menu colour: SPurple. OM9 built in: 11, OM9 Matrix add-on: 12, neither: 0 of 12.
 |---|---|---|---|---|
 | 1 | `BuilderHead` | Head Builder | `settings-minimal/BuilderHead.svg` | add-on `om9_matrix` (OM9 also has it) |
 | 2 | `BuilderBezel` | Bezel Builder | `settings-minimal/BuilderBezel.svg` | add-on `om9_matrix` (OM9 also has it) |
-| 3 | `ClayooCreationClayooBezel` | Clayoo Bezel | `subd-minimal/ClayooCreationClayooBezel.svg` | add-on `om9_matrix` |
+| 3 | `ClayooCreationClayooBezel` | TSClay Bezel | `subd-minimal/ClayooCreationClayooBezel.svg` | add-on `om9_matrix` |
 | 4 | `BuilderPullToRail` | Pull Object to Rail | `settings-minimal/BuilderPullToRail.svg` | add-on `om9_matrix` (OM9 also has it) |
 | 5 | `BuilderBezelCutter` | Bezel Cutter Builder | `settings-minimal/BuilderBezelCutter.svg` | add-on `om9_matrix` (OM9 also has it) |
 | 6 | `BuilderProngAdder` | Prong Builder | `settings-minimal/BuilderProngAdder.svg` | add-on `om9_matrix` (OM9 also has it) |

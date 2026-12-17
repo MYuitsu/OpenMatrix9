@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! Ring-family builders: Eternity Band, Signet, SubD Signet, SubD Ring, Raised Band, Award Ring Top.
-use super::{
+use super::{gallery,
     AXIS, HandleSpec, band, built_with, curves, inner_diameter, on_rail, profile, ring_radius,
     selected_ring_rail, smoothstep, stone,
 };
-use om9_addon_abi::session::{Event, Geo, Reply, Selected, Vec3, add, cross, fmt, scale};
+use om9_addon_abi::session::{Event, Geo, Input, Reply, Selected, Vec3, add, cross, fmt, scale};
 use om9_addon_geom::csg::{self, Op};
 use om9_addon_geom::gems::{Cut, Gem, PlacedGem};
 use om9_addon_geom::mesh::{self, Frame, Mesh};
@@ -195,7 +195,8 @@ pub(super) fn eternity(e: &Event) -> Reply {
                 let (c, n) = on_rail(rg, *a);
                 let f = Frame::new(c, n, AXIS);
                 let f = Frame::new(f.origin, f.z, cross(f.z, AXIS));
-                out.push(stone(&g, &f, "eternity_band", &mat));
+                let spec = super::admin_gem::spec(stone_cut, *d, *d * stone_cut.default_ratio())?;
+                out.push(super::admin_gem::gem_geo(stone_cut, &spec, &f, &mat, "eternity_band")?);
                 cutters.push(gem_cutter::cutter_for(
                     &PlacedGem {
                         id: String::new(),
@@ -214,7 +215,11 @@ pub(super) fn eternity(e: &Event) -> Reply {
             if draw_band {
                 let sec = channel_section(width, wall_top, ch, floor, &edge_profile);
                 if let Some(b) = band(r, 128, &|_| sec.clone()) {
-                    out.insert(0, b.geo("Eternity band", None, None));
+                    let display = b.geo("Eternity band", None, None);
+                    let geometry = if matches!(e.input, Input::Enter) {
+                        super::body::revolve_band(r, &sec, AXIS, display).ok_or("Invalid Eternity band section")?
+                    } else { display };
+                    out.insert(0, geometry);
                 }
             }
             let n = cutters.len();
@@ -1209,6 +1214,38 @@ pub(super) fn raised(e: &Event) -> Reply {
                 band(r, 96, &|_| profile(&shank_profile, w, h))
             }
             .ok_or("band")?;
+            // Use the font outlines as separate exact cutting tools on a standard band.
+            // Surface-mapped text and the staged Update Text / Ring path retain their own input.
+            if raised_h < 0.0 && !pick_surface && !flat_preview && legacy_top_w.is_none()
+                && legacy_top_t.is_none() && !show_guide && e.selection.iter().all(|s| s.kind != "curve" || s.closed)
+            {
+                // Keep a cylindrical engraving land across the entire glyph height.
+                // A rounded shank alone leaves the outer strokes outside the solid.
+                let land = (w - 2.0 * edge_offset).max(0.6);
+                if h + raised_h < 0.5 {
+                    return Err("engraving must leave at least 0.5 mm of band".into());
+                }
+                let shoulder = (h * 0.25).max(0.1).min(h - 0.5);
+                let section = raised_band_section(w, h - shoulder, land + 0.2, shoulder, &shank_profile);
+                let shown = band(r, 160, &|_| section.clone()).ok_or("Raised band")?
+                    .geo("Raised band", None, None);
+                let enter = matches!(e.input, Input::Enter);
+                let band = if enter {
+                    super::body::revolve_band(r, &section, AXIS, shown).ok_or("Raised band surfaces")?
+                } else { shown };
+                let spec = om9_solid::text::Spec {
+                    text: text.clone(), font: installed_font(&rb_font), bold: rb_bold,
+                    italic: rb_italic, height: 1.0, spacing: 0.0, small_caps: None,
+                };
+                let (tools, lines) = band_font_text(&spec, (w - 2.0 * edge_offset).max(0.6),
+                    r + h, TAU * (r + h) * 0.92, raised_h, 0.10, enter)?;
+                let mut create = vec![band];
+                create.extend(tools);
+                return Ok(super::BuiltReply {
+                    create, preview_extra: lines, handles: Vec::new(), delete: Vec::new(),
+                    summary: "Engraving cutters for Boolean Difference".into(),
+                });
+            }
             let combined_band = base_band;
 
             let outer_r = r + h;
@@ -1884,4 +1921,99 @@ impl WithUnion for Reply {
         });
         self
     }
+}
+
+/// The font picked from the panel's list, or, when this computer lacks it (the list holds
+/// the usual Windows fonts), the nearest common sans font it has. A name typed in "Other
+/// installed font" is used as typed (a missing one is refused by the text layout).
+fn installed_font(name: &str) -> String {
+    use om9_solid::text::{find, installed};
+    if find(name, false, false).is_some() {
+        return name.to_owned();
+    }
+    ["Arial", "Segoe UI", "Liberation Sans", "DejaVu Sans", "FreeSans"]
+        .into_iter()
+        .find(|f| find(f, false, false).is_some())
+        .map(str::to_owned)
+        .or_else(|| installed().first().map(|f| f.family.clone()))
+        .unwrap_or_else(|| name.to_owned())
+}
+
+/// Letters of an installed font round a band: the text is scaled so its full height fills
+/// `avail` across the band (Text Edge Offset kept at both edges) and centred on the top of
+/// the ring. Every letter is wrapped onto the band (bent with it, as Matrix lays text on a
+/// band), so it sits flush along its whole width: an exact solid between the radii
+/// `r_surf + z0` and `r_surf + z1` (`r_surf`: the band's outer radius; only when `solids`),
+/// and its outlines on the band as the preview.
+fn band_font_text(
+    spec: &om9_solid::text::Spec,
+    avail: f64,
+    r_surf: f64,
+    max_arc: f64,
+    z0: f64,
+    z1: f64,
+    solids: bool,
+) -> Result<(Vec<Geo>, Vec<Geo>), String> {
+    if spec.text.trim().is_empty() {
+        return Err("enter text or select text curves".into());
+    }
+    let glyphs = om9_solid::text::layout(spec)?;
+    let pts = || glyphs.iter().flatten().flatten();
+    let (x0, x1) = (pts().map(|p| p[0]).fold(f64::MAX, f64::min), pts().map(|p| p[0]).fold(f64::MIN, f64::max));
+    let (y0, y1) = (pts().map(|p| p[1]).fold(f64::MAX, f64::min), pts().map(|p| p[1]).fold(f64::MIN, f64::max));
+    let sc = avail / (y1 - y0).max(1e-9);
+    let total = (x1 - x0) * sc;
+    if total > max_arc {
+        return Err(format!("text ({} mm) is too long for the ring ({} mm round)", fmt(total), fmt(max_arc)));
+    }
+    let (cx, cy) = ((x0 + x1) / 2.0, (y0 + y1) / 2.0);
+    // The band's cylinder: θ = 0 on top (+Z), growing towards +X; width along the finger.
+    let e1 = [0.0, 0.0, 1.0];
+    let cyl = gallery::Cyl { center: [0.0; 3], axis: AXIS, e1, e2: cross(AXIS, e1), r: r_surf };
+    let flat = |p: [f64; 2]| [(p[0] - cx) * sc, (p[1] - cy) * sc];
+    let (r0, r1) = (r_surf + z0.min(z1), r_surf + z0.max(z1));
+    let mut letters = Vec::new();
+    let mut outlines = Vec::new();
+    for g in &glyphs {
+        let contours: Vec<Vec<[f64; 2]>> = g.iter().map(|c| gallery::bezier_poly(c, &flat, 0.05)).collect();
+        let (made, lines) = gallery::wrapped_outlines(&cyl, &contours, r0, r1, solids)?;
+        if solids && made.is_empty() && !contours.is_empty() {
+            return Err("this font gives no closed letter outlines".into());
+        }
+        letters.extend(made);
+        outlines.extend(lines);
+    }
+    Ok((letters, outlines))
+}
+
+fn raised_band_section(
+    shank_w: f64,
+    shank_t: f64,
+    band_w: f64,
+    band_h: f64,
+    kind: &str,
+) -> Vec<[f64; 2]> {
+    let sw = shank_w.max(band_w + 0.3) * 0.5;
+    let bw = band_w * 0.5;
+    let st = shank_t.max(0.5);
+    let bh = band_h.max(0.1);
+    let edge_h = match kind {
+        "flat" => st,
+        "knife" => st * 0.45,
+        _ => st * 0.65,
+    };
+    let inner_arch = if kind == "comfort" { st * 0.14 } else { 0.0 };
+    // Single non-self-intersecting CCW polygon: shank + raised text band on outer face.
+    vec![
+        [sw, inner_arch],
+        [sw, edge_h],
+        [bw, st],
+        [bw, st + bh],
+        [-bw, st + bh],
+        [-bw, st],
+        [-sw, edge_h],
+        [-sw, inner_arch],
+        [-sw * 0.5, 0.0],
+        [sw * 0.5, 0.0],
+    ]
 }

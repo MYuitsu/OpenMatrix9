@@ -168,7 +168,7 @@ impl CaptureJob {
                     c.selected(),
                     c.selection_state().revision,
                     c.preview_revision(),
-                    c.solid_boolean_two_hidden_sources(),
+                    c.display_hidden_sources(),
                     false,
                 );
                 if capture.settings.world_axes && !capture.settings.transparent {

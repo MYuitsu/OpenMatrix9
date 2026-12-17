@@ -238,6 +238,11 @@
     "OM9-L4-04-03-003-06"
   ],
   "runtime_implementation": {
+    "integration_2026_12_17": {
+      "status": "partial",
+      "scope": "Standard band with negative relief produces a separate band and cutting solids. Checked explicit Boolean Difference with two letters, closure, solid count and volume reduction. Pick Surface retains its separate workflow.",
+      "evidence": "docs/validation/2026-12-17-pr11-integration.md"
+    },
     "target": "standalone_om9",
     "status": "partial",
     "checked": "2026-12-12",

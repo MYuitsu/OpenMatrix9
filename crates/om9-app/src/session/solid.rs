@@ -5632,8 +5632,18 @@ impl Controller {
                 held.add(body.validate(self.coordinator.limits())?, self.coordinator.limits())?;
                 cutter_bodies.push(body);
             }
-            editing::cut_disjoint_tools(&target_body, &cutter_bodies, deflection, self.coordinator.limits())
+            match editing::cut_disjoint_tools(&target_body, &cutter_bodies, deflection, self.coordinator.limits())
                 .map_err(|error| Error::Io(format!("solid boolean: {error}")))?
+            {
+                Some(outcome) => Some(outcome),
+                // Overlapping cutters (letters of a text, stone seats side by side): one cut
+                // with all of them and one result check, not a checked union per cutter.
+                None if cutter_bodies.len() <= 128 => Some(
+                    editing::cut_tools(&target_body, &cutter_bodies, deflection, self.coordinator.limits())
+                        .map_err(|error| Error::Io(format!("solid boolean: {error}")))?,
+                ),
+                None => None,
+            }
         } else { None };
         let result = if let Some(outcome) = fast { outcome } else {
             let mut cutter_body = self.boolean_group_brep(cutter_stamps[0].object, common_placement)?;

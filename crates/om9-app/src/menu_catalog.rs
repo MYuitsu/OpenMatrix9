@@ -322,7 +322,7 @@ pub const SUBD: &[&str] = &[
     "ClayooSelectionSelectNaked",
     "ClayooSelectionSelectCoplanar",
     "ClayooEditSubdivisionLevel",
-    "ClayooCreationClayooLibrary",
+    "ClayooEditRebuild",
     "ClayooSelectionSetPlane",
     "ClayooSelectionResetPlane",
     "ClayooCreateIsocurves",

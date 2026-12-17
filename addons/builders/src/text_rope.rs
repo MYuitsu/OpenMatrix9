@@ -281,7 +281,7 @@ pub(super) fn text_on_curve(e: &Event) -> om9_addon_abi::session::Reply {
         Ok(super::BuiltReply {
             create: out,
             preview_extra: Vec::new(),
-            summary: format!("\"{text}\": {n} letters {} mm", fmt(h)),
+            summary: format!("\"{text}\": {n} letters {} mm ({font_name})", fmt(h)),
             handles,
             delete: Vec::new(),
         })

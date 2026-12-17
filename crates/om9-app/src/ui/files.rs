@@ -1176,6 +1176,10 @@ impl MatrixApp {
                         ("World", GumballAlignment::World),
                         ("Object", GumballAlignment::Object),
                         ("CPlane", GumballAlignment::CPlane),
+                        ("Shape", GumballAlignment::Shape),
+                        ("Custom", GumballAlignment::Custom),
+                        ("Normal", GumballAlignment::Normal),
+                        ("View", GumballAlignment::View),
                     ] {
                         if ui.selectable_label(alignment == mode, label).clicked() {
                             alignment = mode;

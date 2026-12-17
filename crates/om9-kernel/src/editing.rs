@@ -124,6 +124,12 @@ unsafe extern "C" {
         deflection: f64, max_points: usize, max_nodes: usize, max_bytes: usize,
         sink: NativeSink, context: *mut c_void, message: *mut c_char, capacity: c_int,
     ) -> c_int;
+    fn om9_occt_cut_tools(
+        source: *const u8, source_len: usize,
+        tools: *const *const u8, lengths: *const usize, count: usize,
+        deflection: f64, max_points: usize, max_nodes: usize, max_bytes: usize,
+        sink: NativeSink, context: *mut c_void, message: *mut c_char, capacity: c_int,
+    ) -> c_int;
     fn om9_occt_split_face(
         source: *const u8,
         length: usize,
@@ -1518,6 +1524,52 @@ pub fn boolean_binary_captured_groups_cancellable(
     })?;
     let target_usage = target.storage_usage(&limits.remaining_after(held)?)?;
     held.add(target_usage, limits)?;
+    if op == BooleanOp::Difference && (2..=128).contains(&cutters.len()) {
+        // Several cutters (letters of a text, stone seats side by side) may overlap one another:
+        // one OCCT cut with all of them and one result check, instead of a checked union per
+        // cutter that grows with every cutter.
+        let mut placed: Vec<Option<String>> = Vec::new();
+        placed.try_reserve_exact(cutters.len()).map_err(|_| Error::Budget("Boolean cutters"))?;
+        for (source, placement) in cutters {
+            if cancel.is_canceled() { return Err(Error::Canceled); }
+            placement.validate()?;
+            placed.push(if *placement != om9_core::geometry::Transform::identity() {
+                let remaining = limits.remaining_after(held)?;
+                let budget = snapshot_budget(&remaining);
+                let base = held.bytes;
+                let owned = crate::brep::intermediate::source_via(&remaining, &mut |live, pending| {
+                    if cancel.is_canceled() { return Err(Error::Canceled); }
+                    admit(base.checked_add(live).ok_or(Error::Overflow("Boolean cutter placement"))?, pending)
+                }, |sink, context, message, capacity| {
+                    // SAFETY: the immutable source, matrix and synchronous sink live through the call.
+                    unsafe { om9_occt_transform_source(source.source().as_ptr(), source.source().len(),
+                        placement.0.as_ptr().cast(), budget.nodes, budget.bytes, sink, context, message, capacity) }
+                })?;
+                held.add(Usage { bytes: owned.capacity() as u64, ..Default::default() }, limits)?;
+                Some(owned)
+            } else { None });
+        }
+        let sources: Vec<&str> = cutters.iter().zip(&placed)
+            .map(|((source, _), owned)| owned.as_deref().unwrap_or_else(|| source.source())).collect();
+        let remaining = limits.remaining_after(held)?;
+        let mut refusal = None;
+        let outcome = cut_tool_sources(target.source(), &sources, deflection, &remaining, Some(&mut |live, pending| {
+            let result = if cancel.is_canceled() { Err(Error::Canceled) } else {
+                held.bytes.checked_add(live).ok_or(Error::Overflow("Boolean output admission"))
+                    .and_then(|total| admit(total, pending))
+            };
+            if let Err(error) = &result { refusal = Some(error.clone()); }
+            result
+        })).map_err(|error| refusal.unwrap_or_else(|| match error {
+                EditingError::Budget(_) => Error::Budget("bytes"),
+                other => Error::Io(format!("Boolean: {other}")),
+            }))?;
+        if cancel.is_canceled() { return Err(Error::Canceled); }
+        if let BooleanOutcome::Body(body) = &outcome { held.add(body.storage_usage(&remaining)?, limits)?; }
+        admit(held.bytes, 0)?;
+        if cancel.is_canceled() { return Err(Error::Canceled); }
+        return Ok(outcome);
+    }
     let mut offset = target_sources;
     offset.add(target_usage, limits)?;
     let cutter_limits = limits.remaining_after(offset)?;
@@ -1576,6 +1628,51 @@ pub fn cut_disjoint_tools(
     }).map_err(EditingError::from)?;
     if fallback { return Ok(None); }
     Ok(Some(match result { Some(body) => BooleanOutcome::Body(body), None => BooleanOutcome::Empty }))
+}
+
+/// Subtract up to 128 solid tools in one OCCT cut. Tools may overlap one another: OCCT splits
+/// them together, and an overlapping set gets the user Boolean result check once (instead of
+/// the general path's checked union per tool, which grows with every tool).
+pub fn cut_tools(
+    target: &dyn BrepSourceAccess, tools: &[Brep], deflection_mm: f64, limits: &Limits,
+) -> Result<BooleanOutcome, EditingError> {
+    target.validate(limits).map_err(|e| EditingError::Invalid(e.to_string()))?;
+    for tool in tools {
+        tool.validate(limits).map_err(|e| EditingError::Invalid(e.to_string()))?;
+    }
+    let sources: Vec<&str> = tools.iter().map(|t| t.source()).collect();
+    cut_tool_sources(target.source(), &sources, deflection_mm, limits, None)
+}
+
+/// [`cut_tools`] on canonical sources the caller has already validated.
+fn cut_tool_sources(
+    target: &str, tools: &[&str], deflection_mm: f64, limits: &Limits,
+    admission: Option<&mut dyn FnMut(u64,u64) -> om9_core::Result<()>>,
+) -> Result<BooleanOutcome, EditingError> {
+    let deflection = checked_deflection(deflection_mm)?;
+    if tools.is_empty() || tools.len() > 128 {
+        return Err(EditingError::Invalid("boolean requires 1 to 128 tools".into()));
+    }
+    let mut pointers = Vec::new();
+    let mut lengths = Vec::new();
+    pointers.try_reserve_exact(tools.len()).map_err(|_| EditingError::Budget("boolean tools".into()))?;
+    lengths.try_reserve_exact(tools.len()).map_err(|_| EditingError::Budget("boolean tools".into()))?;
+    for tool in tools {
+        pointers.push(tool.as_ptr());
+        lengths.push(tool.len());
+    }
+    let budget = snapshot_budget(limits);
+    let invoke = |sink, context, message, capacity| {
+        // SAFETY: all sources, pointer arrays and callback context live through this synchronous call.
+        unsafe { om9_occt_cut_tools(target.as_ptr(), target.len(),
+            pointers.as_ptr(), lengths.as_ptr(), pointers.len(), deflection, budget.points,
+            budget.nodes, budget.bytes, sink, context, message, capacity) }
+    };
+    let result = match admission {
+        Some(admit) => crate::brep::snapshot_via_optional_with_admission(deflection, limits, admit, invoke),
+        None => snapshot_via_optional(deflection, limits, invoke),
+    }.map_err(EditingError::from)?;
+    Ok(match result { Some(body) => BooleanOutcome::Body(body), None => BooleanOutcome::Empty })
 }
 
 /// Cut a surface-only B-Rep by a solid tool, preserving exact face geometry.
@@ -4339,17 +4436,27 @@ pub fn sew_faces(
     if faces.len() > max {
         return Err(EditingError::Budget("face count".into()));
     }
+    // The single faces are only sewn: their own display is thrown away, so it is drawn
+    // coarse (most of the time went into meshing every face at the body's 0.01 mm).
+    let part_deflection = if faces.len() == 1 { deflection_mm } else { deflection_mm.max(0.5) };
+    let t = std::time::Instant::now();
     let parts = faces
         .iter()
-        .map(|(surface, loops)| crate::creation::trimmed_face(surface, loops, deflection_mm, limits))
+        .map(|(surface, loops)| crate::creation::trimmed_face(surface, loops, part_deflection, limits))
         .collect::<Result<Vec<_>, _>>()?;
+    profile(&format!("sew_faces {} faces", faces.len()), t);
     let body = if parts.len() == 1 {
         parts.into_iter().next().expect("one part")
     } else {
-        sew_many(&parts, tolerance_mm, deflection_mm, limits)?
+        let t = std::time::Instant::now();
+        let body = sew_checked_parts(&parts, tolerance_mm, deflection_mm, limits)?;
+        profile("sew_faces sew", t);
+        body
     };
     if closed {
+        let t = std::time::Instant::now();
         let m = measure(&body, limits)?;
+        profile("sew_faces measure", t);
         if m.solids != 1 || !m.closed || m.naked_edges != 0 || m.volume_mm3 <= 0.0 {
             return Err(EditingError::Invalid(format!(
                 "the faces do not close into one solid ({} naked edges)",
@@ -4358,6 +4465,13 @@ pub fn sew_faces(
         }
     }
     Ok(body)
+}
+
+/// `OM9_KERNEL_PROFILE=1`: a stage's time on stderr, next to the native stages.
+pub fn profile(stage: &str, since: std::time::Instant) {
+    if std::env::var_os("OM9_KERNEL_PROFILE").is_some() {
+        eprintln!("[om9-prof] {stage} {:.1} ms", since.elapsed().as_secs_f64() * 1000.0);
+    }
 }
 
 /// Sew many parts in one pass: one native sewing over all of them and one snapshot (a closed
@@ -4371,11 +4485,25 @@ pub fn sew_many(
     if parts.len() < 2 {
         return Err(EditingError::Invalid("join needs at least two parts".into()));
     }
-    let deflection = checked_deflection(deflection_mm)?;
-    positive(tolerance_mm, "sew tolerance")?;
     for part in parts {
         checked_brep(part, limits)?;
     }
+    sew_checked_parts(parts, tolerance_mm, deflection_mm, limits)
+}
+
+/// [`sew_many`] of parts this kernel has just made and checked (the faces of
+/// [`sew_faces`]): they are not measured and checked once more.
+fn sew_checked_parts(
+    parts: &[Brep],
+    tolerance_mm: f64,
+    deflection_mm: f64,
+    limits: &Limits,
+) -> Result<Brep, EditingError> {
+    if parts.len() < 2 {
+        return Err(EditingError::Invalid("join needs at least two parts".into()));
+    }
+    let deflection = checked_deflection(deflection_mm)?;
+    positive(tolerance_mm, "sew tolerance")?;
     let sources: Vec<*const u8> = parts.iter().map(|p| p.source().as_ptr()).collect();
     let lengths: Vec<usize> = parts.iter().map(|p| p.source().len()).collect();
     let budget = snapshot_budget(limits);

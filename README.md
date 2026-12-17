@@ -68,7 +68,7 @@ OpenMatrix9 runs as a standalone application. Rust manages the document, undo hi
 | [Production](addons/tools/src/tests.rs) | [Metal Weights](crates/om9-app/tests/metal_weights.rs) estimates weight by material. Mesh Repair joins overlapping parts and 3D Printer adds supports. |
 | [File exchange](docs/validation/2026-11-13-large-trim-support.md) | A trimmed NURBS surface retained its hole through an `.om9` save and reopen, STL export and a 3DM round trip. |
 
-**Local checks** · 32/32 [Tools tests](docs/validation/2026-12-14-tools-manual.md) and 10/10 [Builder panel tests](crates/om9-app/tests/builder_panel.rs) passed. The Tools results include changes still in development locally. All [16 Builder commands](docs/validation/2026-12-12-builder-manual.md) passed preview, creation and Undo checks through icon dispatch and typed commands. Desktop layout and Revo tooling still need verification.
+**Local checks** · 32/32 [Tools tests](docs/validation/2026-12-14-tools-manual.md) and 10/10 [Builder panel tests](crates/om9-app/tests/builder_panel.rs) passed. The [Builder and TSClay integration checks](docs/validation/2026-12-17-pr11-integration.md) cover 18 Builder commands, including both MillWork variants, MillArea, Bail Creator and Gallery. Five TSClay commands still require additional selections. Desktop layout and physical Revo tooling remain unverified.
 
 <a id="development-checkpoints"></a>
 

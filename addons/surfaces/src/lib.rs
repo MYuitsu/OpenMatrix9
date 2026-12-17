@@ -2226,6 +2226,27 @@ fn moved(c: &Nc, v: Vec3) -> Nc {
 }
 
 /// Points along curve `c` over its whole domain (closing point left out).
+/// Points along a closed curve for a display mesh: every knot (a letter's corners stay sharp)
+/// and at least `per` points inside each span (96 in all at least; 1 per span for a
+/// polyline), at most about 2000 in all.
+fn along_spans(c: &Nc, per: usize) -> Vec<Vec3> {
+    let (a, b) = (c.knots[c.degree], c.knots[c.knots.len() - c.degree - 1]);
+    let mut ks: Vec<f64> = c.knots.iter().copied().filter(|k| *k >= a && *k <= b).collect();
+    ks.dedup_by(|x, y| (*x - *y).abs() < 1e-12);
+    if ks.len() < 2 {
+        return along(c, 96);
+    }
+    let spans = ks.len() - 1;
+    let per = if c.degree == 1 { 1 } else { per.max(96usize.div_ceil(spans)).min((2000 / spans).max(1)) };
+    let mut out = Vec::with_capacity(spans * per);
+    for w in ks.windows(2) {
+        for j in 0..per {
+            out.push(c.eval(w[0] + (w[1] - w[0]) * j as f64 / per as f64));
+        }
+    }
+    out
+}
+
 fn along(c: &Nc, n: usize) -> Vec<Vec3> {
     let (a, b) = (c.knots[c.degree], c.knots[c.knots.len() - c.degree - 1]);
     (0..n).map(|i| c.eval(a + (b - a) * i as f64 / n as f64)).collect()
@@ -2346,8 +2367,8 @@ pub fn extruded(curves: &[Nc], lo: Vec3, hi: Vec3, solid: bool) -> Vec<Geo> {
         faces.push(planar_face(c, &holes, origin, nrm, lo));
         faces.push(planar_face(c, &holes, origin, nrm, hi));
         // What a build without the B-Rep kernel shows: the same prism as a mesh.
-        let hole_pts: Vec<Vec<Vec3>> = holes.iter().map(|h| along(h, 96).iter().map(|p| add(*p, lo)).collect()).collect();
-        let outline: Vec<Vec3> = along(c, 96).iter().map(|p| add(*p, lo)).collect();
+        let hole_pts: Vec<Vec<Vec3>> = holes.iter().map(|h| along_spans(h, 8).iter().map(|p| add(*p, lo)).collect()).collect();
+        let outline: Vec<Vec3> = along_spans(c, 8).iter().map(|p| add(*p, lo)).collect();
         let display = shapes::prism(&outline, &hole_pts, sub(hi, lo)).map(|m| Box::new(m.geo("Extrusion", None, None)));
         out.push(Geo::Brep { faces, solid: true, display });
     }

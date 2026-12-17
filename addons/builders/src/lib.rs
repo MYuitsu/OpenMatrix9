@@ -7,7 +7,7 @@
 //! the origin, the ring axis is world Y and the top of the ring is +Z.
 #![allow(clippy::too_many_arguments)]
 use om9_addon_abi::session::{
-    Event, Geo, Input, Interactive, Reply, Selected, Vec3, Want, add, fmt, scale,
+    Event, Geo, Input, Interactive, Reply, Selected, Vec3, Want, add, fmt, scale, cross, dist, dot, norm, sub, unit,
 };
 use om9_addon_geom::gems::Gem;
 use om9_addon_geom::mesh::{self, Frame, Mesh};
@@ -15,8 +15,14 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::f64::consts::{PI, TAU};
 
+use om9_addon_geom::shapes;
+mod admin_gem;
+mod body;
+mod extra;
+mod gallery;
 pub mod fonts;
 mod knots;
+mod solid_knot;
 mod patterns;
 mod rings;
 mod text_rope;
@@ -43,6 +49,9 @@ pub const MILL_WORK: &str = "BuilderMillWork";
 pub const MILL_AREA: &str = "BuilderMillArea";
 pub const MILL_WORK_C: &str = "BuilderMillWorkC";
 
+pub const BAIL_CREATOR: &str = "BuilderBailCreator";
+pub const GALLERY: &str = "BuilderGallery";
+
 pub struct Builders;
 
 impl Interactive for Builders {
@@ -63,6 +72,8 @@ impl Interactive for Builders {
         MILL_WORK,
         MILL_AREA,
         MILL_WORK_C,
+        BAIL_CREATOR,
+        GALLERY,
     ];
     fn step(e: &Event) -> Result<Reply, String> {
         let rail_builder = matches!(e.command.as_str(), ETERNITY | SIGNET);
@@ -88,6 +99,8 @@ impl Interactive for Builders {
             PATTERN => patterns::pattern(e),
             NAUTILUS => patterns::nautilus(e),
             MILL_WORK | MILL_WORK_C => patterns::mill_work(e),
+            BAIL_CREATOR => extra::bail_creator(e),
+            GALLERY => gallery::gallery(e),
             MILL_AREA => patterns::mill_area(e),
             other => return Err(format!("unknown command {other}")),
         };
@@ -355,6 +368,7 @@ pub fn mesh_of(g: &Geo) -> Mesh {
             vertices: vertices.clone(),
             triangles: triangles.clone(),
         },
+        Geo::Brep { display: Some(mesh), .. } => mesh_of(mesh),
         _ => Mesh::default(),
     }
 }
@@ -363,6 +377,262 @@ pub fn mesh_of(g: &Geo) -> Mesh {
 pub fn format_mm(v: f64) -> String {
     fmt(v)
 }
+
+fn built(
+    e: &Event,
+    label: &str,
+    ask: &str,
+    make: impl FnOnce() -> Result<(Vec<Geo>, String), String>,
+) -> Reply {
+    if matches!(e.input, Input::Hover { .. }) {
+        return Reply::ask(format!("{label}: {ask}"), e.state.clone()).want(Want::Objects);
+    }
+    match make() {
+        Ok((geo, what)) if !geo.is_empty() => {
+            if matches!(e.input, Input::Enter) {
+                Reply::finish(geo).say(format!("{label}: {what}"))
+            } else {
+                Reply::ask(
+                    format!("{label}: {what}. Adjust in the builder, Enter to create"),
+                    json!({}),
+                )
+                .want(Want::Objects)
+                .preview(geo)
+            }
+        }
+        Ok((_, why)) | Err(why) => {
+            let r = Reply::ask(format!("{label}: {ask}"), json!({})).want(Want::Objects);
+            // Always show parameter/geometry errors immediately on the BUILDERS panel (before Enter)
+            // so the user sees why there is no preview; only suppress selection prompts on Start.
+            let is_select_prompt = why.starts_with("select ") || why.starts_with("choose ");
+            if matches!(e.input, Input::Enter) || !is_select_prompt {
+                r.refuse(format!("{label}: {why}"))
+            } else {
+                r
+            }
+        }
+    }
+}
+
+/// A recognized Ring Rail (either labeled "Ring Rail" or a closed circular curve in the Front
+/// plane around the ring axis Y with radius 4..=20 mm).
+#[derive(Clone, Debug)]
+pub struct RingRail {
+    pub center: Vec3,
+    pub diameter: f64,
+    pub id: String,
+    pub is_custom: bool,
+}
+
+fn curve_perimeter_and_centroid(pts: &[Vec3]) -> (f64, Vec3) {
+    let n = pts.len();
+    if n == 0 {
+        return (0.0, [0.0; 3]);
+    }
+    let mut c = [0.0; 3];
+    let mut perim = 0.0;
+    for i in 0..n {
+        c = add(c, pts[i]);
+        perim += dist(pts[i], pts[(i + 1) % n]);
+    }
+    (perim, scale(c, 1.0 / n as f64))
+}
+
+pub(crate) fn is_ring_rail(s: &Selected) -> Option<RingRail> {
+    if s.kind != "curve" || !s.closed {
+        return None;
+    }
+    if s.name.eq_ignore_ascii_case("Ring Rail") {
+        if let Some(Geo::Circle { center, radius, .. }) = s.exact {
+            if radius.is_finite() && radius > 0.5 {
+                return Some(RingRail {
+                    center,
+                    diameter: 2.0 * radius,
+                    id: s.id.clone(),
+                    is_custom: false,
+                });
+            }
+        }
+        if s.points.len() >= 3 {
+            let (perim, c) = curve_perimeter_and_centroid(&s.points);
+            if perim > PI {
+                return Some(RingRail {
+                    center: c,
+                    diameter: perim / PI,
+                    id: s.id.clone(),
+                    is_custom: true,
+                });
+            }
+        }
+    }
+    if let Some(Geo::Circle { center, x, y, radius, .. }) = s.exact {
+        let n = cross(x, y);
+        if norm(n) > 1e-9 && dot(unit(n), AXIS).abs() > 0.999 && (4.0..=20.0).contains(&radius) {
+            return Some(RingRail {
+                center,
+                diameter: 2.0 * radius,
+                id: s.id.clone(),
+                is_custom: false,
+            });
+        }
+    }
+    if s.points.len() >= 8 {
+        if let Some((c, n)) = shapes::loop_plane(&s.points) {
+            if dot(n, AXIS).abs() > 0.999 {
+                let mut r_min = f64::MAX;
+                let mut r_max = 0.0f64;
+                let mut r_sum = 0.0;
+                for &p in &s.points {
+                    let r = dist(p, c);
+                    r_min = r_min.min(r);
+                    r_max = r_max.max(r);
+                    r_sum += r;
+                }
+                let r_mean = r_sum / s.points.len() as f64;
+                if r_min > 1e-6 && r_max / r_min < 1.02 && (4.0..=20.0).contains(&r_mean) {
+                    return Some(RingRail {
+                        center: c,
+                        diameter: 2.0 * r_mean,
+                        id: s.id.clone(),
+                        is_custom: false,
+                    });
+                }
+            }
+        }
+    }
+    None
+}
+
+pub(crate) fn ring_rail_of(e: &Event) -> Result<Option<RingRail>, String> {
+    let rails: Vec<RingRail> = e.selection.iter().filter_map(is_ring_rail).collect();
+    match rails.len() {
+        0 => Ok(None),
+        1 => Ok(Some(rails.into_iter().next().unwrap())),
+        _ => Err("More than one Ring Rail found — select one".into()),
+    }
+}
+
+/// Fast early-exit triangle-triangle self-intersection check (3D spatial hash grid).
+/// Used as a final Enter-only gate on Knot, Freeform Knot, and Bail so no SI mesh is committed.
+fn seg_tri_hit_fast(p0: Vec3, p1: Vec3, a: Vec3, b: Vec3, c: Vec3) -> bool {
+    let eps = 1e-7;
+    let d = sub(p1, p0);
+    let e1 = sub(b, a);
+    let e2 = sub(c, a);
+    let h = cross(d, e2);
+    let det = dot(e1, h);
+    if det.abs() < 1e-12 {
+        return false;
+    }
+    let inv = 1.0 / det;
+    let s = sub(p0, a);
+    let u = inv * dot(s, h);
+    if u < eps || u > 1.0 - eps {
+        return false;
+    }
+    let q = cross(s, e1);
+    let v = inv * dot(d, q);
+    if v < eps || u + v > 1.0 - eps {
+        return false;
+    }
+    let t = inv * dot(e2, q);
+    t > eps && t < 1.0 - eps
+}
+
+pub(crate) fn has_self_intersection(m: &Mesh) -> bool {
+    if m.triangles.len() < 4 {
+        return false;
+    }
+    let b = m.bbox();
+    let diag = dist(b[0], b[1]).max(1.0);
+    let cell = (diag / 24.0).clamp(0.4, 2.0);
+    let mut grid: std::collections::HashMap<(i32, i32, i32), Vec<usize>> =
+        std::collections::HashMap::new();
+    let mut boxes: Vec<[Vec3; 2]> = Vec::with_capacity(m.triangles.len());
+    for (idx, t) in m.triangles.iter().enumerate() {
+        let (p0, p1, p2) = (
+            m.vertices[t[0] as usize],
+            m.vertices[t[1] as usize],
+            m.vertices[t[2] as usize],
+        );
+        let lo = [
+            p0[0].min(p1[0]).min(p2[0]),
+            p0[1].min(p1[1]).min(p2[1]),
+            p0[2].min(p1[2]).min(p2[2]),
+        ];
+        let hi = [
+            p0[0].max(p1[0]).max(p2[0]),
+            p0[1].max(p1[1]).max(p2[1]),
+            p0[2].max(p1[2]).max(p2[2]),
+        ];
+        boxes.push([lo, hi]);
+        for ix in (lo[0] / cell).floor() as i32..=(hi[0] / cell).floor() as i32 {
+            for iy in (lo[1] / cell).floor() as i32..=(hi[1] / cell).floor() as i32 {
+                for iz in (lo[2] / cell).floor() as i32..=(hi[2] / cell).floor() as i32 {
+                    grid.entry((ix, iy, iz)).or_default().push(idx);
+                }
+            }
+        }
+    }
+    let mut checked = std::collections::HashSet::<(usize, usize)>::new();
+    for bucket in grid.values() {
+        for ai in 0..bucket.len() {
+            let i = bucket[ai];
+            let t1 = m.triangles[i];
+            let b1 = boxes[i];
+            for &j in &bucket[(ai + 1)..] {
+                let pair = if i < j { (i, j) } else { (j, i) };
+                if !checked.insert(pair) {
+                    continue;
+                }
+                let t2 = m.triangles[j];
+                if t1[0] == t2[0]
+                    || t1[0] == t2[1]
+                    || t1[0] == t2[2]
+                    || t1[1] == t2[0]
+                    || t1[1] == t2[1]
+                    || t1[1] == t2[2]
+                    || t1[2] == t2[0]
+                    || t1[2] == t2[1]
+                    || t1[2] == t2[2]
+                {
+                    continue;
+                }
+                let b2 = boxes[j];
+                if b1[1][0] < b2[0][0]
+                    || b2[1][0] < b1[0][0]
+                    || b1[1][1] < b2[0][1]
+                    || b2[1][1] < b1[0][1]
+                    || b1[1][2] < b2[0][2]
+                    || b2[1][2] < b1[0][2]
+                {
+                    continue;
+                }
+                let (a0, a1, a2) = (
+                    m.vertices[t1[0] as usize],
+                    m.vertices[t1[1] as usize],
+                    m.vertices[t1[2] as usize],
+                );
+                let (c0, c1, c2) = (
+                    m.vertices[t2[0] as usize],
+                    m.vertices[t2[1] as usize],
+                    m.vertices[t2[2] as usize],
+                );
+                if seg_tri_hit_fast(a0, a1, c0, c1, c2)
+                    || seg_tri_hit_fast(a1, a2, c0, c1, c2)
+                    || seg_tri_hit_fast(a2, a0, c0, c1, c2)
+                    || seg_tri_hit_fast(c0, c1, a0, a1, a2)
+                    || seg_tri_hit_fast(c1, c2, a0, a1, a2)
+                    || seg_tri_hit_fast(c2, c0, a0, a1, a2)
+                {
+                    return true;
+                }
+            }
+        }
+    }
+    false
+}
+
 
 #[cfg(test)]
 mod tests;

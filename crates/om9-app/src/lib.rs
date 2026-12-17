@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 #![forbid(unsafe_code)]
 pub mod addons;
+pub mod autocheck;
 
 /// Replay modules implemented by every supported OM9 runtime configuration.
 pub fn supported_replay_modules() -> std::collections::BTreeSet<om9_archive::ReplayKey> {
@@ -54,6 +55,7 @@ pub mod dock_layout;
 pub mod layout_profiles;
 pub mod tool_panel;
 pub mod f6;
+pub mod fonts;
 pub mod file_lifecycle;
 pub mod gpu_viewport;
 pub mod gpu_budget;

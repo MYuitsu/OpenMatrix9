@@ -899,3 +899,40 @@ fn command_settings_match_the_full_table() {
     }
     assert!(h.command_settings("missing", "BuilderGemOnCrv").is_empty());
 }
+
+/// A copy the user installed earlier must not hide a newer one shipped beside OM9 (an old
+/// library can take the app down at start); a newer user copy still wins.
+#[test]
+fn newer_system_copy_wins_over_an_older_user_install() {
+    fn copy(from: &std::path::Path, to: &std::path::Path) {
+        fs::create_dir_all(to).unwrap();
+        for e in fs::read_dir(from).unwrap().flatten() {
+            let t = to.join(e.file_name());
+            if e.file_type().unwrap().is_dir() {
+                copy(&e.path(), &t);
+            } else {
+                fs::copy(e.path(), t).unwrap();
+            }
+        }
+    }
+    let env = Env::new("system-newer");
+    let mut h = env.host();
+    h.install_zip(&env.good("gem_on_curve"), &InstallOptions { enable: true, ..Default::default() }).unwrap();
+    let user = h.user_repo().join("gem_on_curve");
+    drop(h);
+    for (version, expect) in [("0.3.0", "gem_on_curve@0.3.0"), ("0.1.0", "gem_on_curve@0.2.0")] {
+        let system = env.dir.join(format!("system-{version}"));
+        copy(&user, &system.join("gem_on_curve"));
+        let _ = fs::remove_file(system.join("gem_on_curve/.om9_receipt.toml"));
+        let manifest = system.join("gem_on_curve/om9_addon.toml");
+        let text = fs::read_to_string(&manifest).unwrap();
+        fs::write(&manifest, bump(version)(text)).unwrap();
+        env.calls.lock().unwrap().loads.clear();
+        let mut config = HostConfig::new(Version(0, 1, 0), catalog(), env.dir.join("config"));
+        config.system_dir = Some(system);
+        let mut h = Host::new(config);
+        h.register_runtime(RuntimeKind::Python, Box::new(Fake(env.calls.clone())));
+        h.startup(&Startup::default());
+        assert_eq!(env.calls.lock().unwrap().loads, vec![expect.to_string()], "system {version}");
+    }
+}

@@ -27,6 +27,9 @@ fn batch_capture_preserves_requested_order_and_refuses_atomically_without_losing
     let before=app.controller.document().clone();
     let coordinator=app.controller.coordinator();
     let undo=coordinator.undo_len();let redo=coordinator.redo_len();assert_eq!(redo,1);
+    // Request repeated leases in reverse order. The batch must exceed any space
+    // reclaimed by dropping the optional retained-usage projection on admission.
+    let ids = ids.repeat(32);
     let bytes=Usage::array::<CapturedBrepSource>(ids.len()).unwrap().bytes;
     let mut scratch=coordinator.reserve_external_memory_with_held(MemoryClass::Kernel,bytes,None,Default::default()).unwrap();
     let mut captures=Vec::new();captures.try_reserve_exact(ids.len()).unwrap();
@@ -35,10 +38,18 @@ fn batch_capture_preserves_requested_order_and_refuses_atomically_without_losing
     assert!(coordinator.capture_brep_sources_into(before.id,&invalid,&mut captures).is_err());
     assert!(captures.is_empty());
     coordinator.reclaim_optional_memory(u64::MAX).unwrap();
-    let pressure=coordinator.reserve_remaining_external_memory_with_held(MemoryClass::Kernel,None,app.controller.scene_cache_usage().unwrap()).unwrap();
-    assert!(matches!(coordinator.capture_brep_sources_into(before.id,&ids,&mut captures),Err(Error::Budget(_))));
+    // This API captures document sources without a scene argument. Exhaust its actual
+    // managed account: subtracting the scene here leaves that amount available to capture.
+    // A fixed ceiling also avoids making the test depend on free system commit.
+    coordinator.constrain_managed_ram(256 * 1024 * 1024, Usage::default()).unwrap();
+    let pressure = coordinator.reserve_remaining_external_memory_with_held(
+        MemoryClass::Kernel, None, Usage::default(),
+    ).unwrap();
+    let refused = coordinator.capture_brep_sources_into(before.id, &ids, &mut captures);
+    assert!(matches!(refused, Err(Error::Budget(_))), "expected budget refusal, got {refused:?}");
     assert!(captures.is_empty());drop(pressure);
     coordinator.capture_brep_sources_into(before.id,&ids,&mut captures).unwrap();
+    assert_eq!(captures.len(), ids.len());
     for (id,capture) in ids.iter().zip(&captures) {
         let Geometry::Brep(source)=&before.entities[id].geometry else {panic!("BRep")};
         assert_eq!(capture.source_identity(),source.identity());

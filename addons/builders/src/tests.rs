@@ -875,3 +875,259 @@ fn manual_jump_ring_profiles_preserve_outside_size() {
         assert!((bounds[1][2] - bounds[0][2] - 0.6).abs() < 1e-6);
     }
 }
+
+fn bbox(m: &Mesh) -> [Vec3; 2] {
+    let mut b = [[f64::MAX; 3], [f64::MIN; 3]];
+    for v in &m.vertices {
+        for i in 0..3 {
+            b[0][i] = b[0][i].min(v[i]);
+            b[1][i] = b[1][i].max(v[i]);
+        }
+    }
+    b
+}
+
+fn closed_outward(m: &Mesh, what: &str) {
+    assert!(!m.triangles.is_empty(), "{what}: empty");
+    assert!(om9_addon_geom::shapes::boundary_loops(m).is_empty(), "{what}: open edges");
+    let v: f64 = m
+        .triangles
+        .iter()
+        .map(|t| {
+            let (a, b, c) = (m.vertices[t[0] as usize], m.vertices[t[1] as usize], m.vertices[t[2] as usize]);
+            om9_addon_abi::session::dot(a, om9_addon_abi::session::cross(b, c)) / 6.0
+        })
+        .sum();
+    assert!(v > 0.0, "{what}: inside out ({v})");
+}
+
+fn pieces(m: &Mesh) -> usize {
+    let mut parent: Vec<usize> = (0..m.vertices.len()).collect();
+    fn find(p: &mut Vec<usize>, i: usize) -> usize {
+        let mut i = i;
+        while p[i] != i {
+            p[i] = p[p[i]];
+            i = p[i];
+        }
+        i
+    }
+    for t in &m.triangles {
+        let a = find(&mut parent, t[0] as usize);
+        for &v in &t[1..] {
+            let b = find(&mut parent, v as usize);
+            parent[b] = a;
+        }
+    }
+    let used: std::collections::BTreeSet<usize> = m.triangles.iter().flat_map(|t| t.iter().map(|v| *v as usize)).collect();
+    used.into_iter().map(|v| find(&mut parent, v)).collect::<std::collections::BTreeSet<_>>().len()
+}
+
+fn seg_tri_hit(p0: Vec3, p1: Vec3, a: Vec3, b: Vec3, c: Vec3) -> bool {
+    let eps = 1e-7;
+    let d = sub(p1, p0);
+    let e1 = sub(b, a);
+    let e2 = sub(c, a);
+    let h = cross(d, e2);
+    let det = dot(e1, h);
+    if det.abs() < 1e-12 {
+        return false;
+    }
+    let inv = 1.0 / det;
+    let s = sub(p0, a);
+    let u = inv * dot(s, h);
+    if u < eps || u > 1.0 - eps {
+        return false;
+    }
+    let q = cross(s, e1);
+    let v = inv * dot(d, q);
+    if v < eps || u + v > 1.0 - eps {
+        return false;
+    }
+    let t = inv * dot(e2, q);
+    t > eps && t < 1.0 - eps
+}
+
+fn self_intersections(m: &Mesh) -> usize {
+    let cell = 1.2;
+    let mut grid: std::collections::HashMap<(i32, i32, i32), Vec<usize>> =
+        std::collections::HashMap::new();
+    let mut boxes: Vec<[Vec3; 2]> = Vec::with_capacity(m.triangles.len());
+    for (idx, t) in m.triangles.iter().enumerate() {
+        let (p0, p1, p2) = (
+            m.vertices[t[0] as usize],
+            m.vertices[t[1] as usize],
+            m.vertices[t[2] as usize],
+        );
+        let lo = [
+            p0[0].min(p1[0]).min(p2[0]),
+            p0[1].min(p1[1]).min(p2[1]),
+            p0[2].min(p1[2]).min(p2[2]),
+        ];
+        let hi = [
+            p0[0].max(p1[0]).max(p2[0]),
+            p0[1].max(p1[1]).max(p2[1]),
+            p0[2].max(p1[2]).max(p2[2]),
+        ];
+        boxes.push([lo, hi]);
+        for ix in (lo[0] / cell).floor() as i32..=(hi[0] / cell).floor() as i32 {
+            for iy in (lo[1] / cell).floor() as i32..=(hi[1] / cell).floor() as i32 {
+                for iz in (lo[2] / cell).floor() as i32..=(hi[2] / cell).floor() as i32 {
+                    grid.entry((ix, iy, iz)).or_default().push(idx);
+                }
+            }
+        }
+    }
+    let mut checked = std::collections::HashSet::<(usize, usize)>::new();
+    let mut hits = 0usize;
+    for bucket in grid.values() {
+        for ai in 0..bucket.len() {
+            let i = bucket[ai];
+            let t1 = m.triangles[i];
+            let b1 = boxes[i];
+            for &j in &bucket[(ai + 1)..] {
+                let pair = if i < j { (i, j) } else { (j, i) };
+                if !checked.insert(pair) {
+                    continue;
+                }
+                let t2 = m.triangles[j];
+                if t1[0] == t2[0]
+                    || t1[0] == t2[1]
+                    || t1[0] == t2[2]
+                    || t1[1] == t2[0]
+                    || t1[1] == t2[1]
+                    || t1[1] == t2[2]
+                    || t1[2] == t2[0]
+                    || t1[2] == t2[1]
+                    || t1[2] == t2[2]
+                {
+                    continue;
+                }
+                let b2 = boxes[j];
+                if b1[1][0] < b2[0][0]
+                    || b2[1][0] < b1[0][0]
+                    || b1[1][1] < b2[0][1]
+                    || b2[1][1] < b1[0][1]
+                    || b1[1][2] < b2[0][2]
+                    || b2[1][2] < b1[0][2]
+                {
+                    continue;
+                }
+                let (a0, a1, a2) = (
+                    m.vertices[t1[0] as usize],
+                    m.vertices[t1[1] as usize],
+                    m.vertices[t1[2] as usize],
+                );
+                let (c0, c1, c2) = (
+                    m.vertices[t2[0] as usize],
+                    m.vertices[t2[1] as usize],
+                    m.vertices[t2[2] as usize],
+                );
+                if seg_tri_hit(a0, a1, c0, c1, c2)
+                    || seg_tri_hit(a1, a2, c0, c1, c2)
+                    || seg_tri_hit(a2, a0, c0, c1, c2)
+                    || seg_tri_hit(c0, c1, a0, a1, a2)
+                    || seg_tri_hit(c1, c2, a0, a1, a2)
+                    || seg_tri_hit(c2, c0, a0, a1, a2)
+                {
+                    hits += 1;
+                }
+            }
+        }
+    }
+    hits
+}
+
+#[test]
+fn bail_sizes_follow_the_panel_and_sit_on_the_pendant() {
+    // Height is the overall height, Depth the opening inside the wire.
+    let r = run(BAIL_CREATOR, vec![], json!({"bl_height": 10.0, "bl_depth": 4.0, "bl_thickness": 1.0}), vec![Input::Enter]);
+    let m = mesh_of(&r.create[0]);
+    closed_outward(&m, "bail");
+    let [lo, hi] = bbox(&m);
+    assert!((hi[2] - lo[2] - 10.0).abs() < 0.2, "height {}", hi[2] - lo[2]);
+    assert!((hi[1] - lo[1] - 6.0).abs() < 0.3, "depth over the wire {}", hi[1] - lo[1]);
+    // On a selected pendant: half a wire into its top so the two join.
+    let mut p = curve(vec![[0.0; 3], [1.0, 0.0, 0.0]], false);
+    p.kind = "mesh".into();
+    p.bbox = [[-5.0, -5.0, 0.0], [5.0, 5.0, 3.0]];
+    let r = run(BAIL_CREATOR, vec![p], json!({"bl_thickness": 1.0}), vec![Input::Enter]);
+    let [lo, _] = bbox(&mesh_of(&r.create[0]));
+    assert!((lo[2] - 2.5).abs() < 0.2, "bail bottom at {}", lo[2]);
+    for st in ["pear", "rabbit", "hidden", "v", "oval"] {
+        for pr in ["half_round", "flat", "comfort", "knife", "round"] {
+            let r = run(BAIL_CREATOR, vec![], json!({"bl_style": st, "bl_profile": pr}), vec![Input::Enter]);
+            closed_outward(&mesh_of(&r.create[0]), &format!("{st} {pr}"));
+        }
+    }
+}
+
+#[test]
+fn bail_styles_keep_their_wire_without_self_intersections() {
+    // B12: Bail pear, rabbit, hidden, v, oval defaults have 0 SI AND numerically keep full 1.10 mm wire!
+    let parse_wire_mm = |msg: &str| -> f64 {
+        msg.split("wire ")
+            .nth(1)
+            .and_then(|s| s.split_whitespace().next())
+            .and_then(|num| num.parse::<f64>().ok())
+            .unwrap_or(0.0)
+    };
+    for st in ["pear", "rabbit", "hidden", "v", "oval"] {
+        let r = run(BAIL_CREATOR, vec![], json!({"bl_style": st}), vec![Input::Enter]);
+        let m = mesh_of(&r.create[0]);
+        closed_outward(&m, &format!("bail {st}"));
+        assert_eq!(self_intersections(&m), 0, "bail {st} must have 0 SI");
+        let msg = r.messages.join(" ");
+        let wire_mm = parse_wire_mm(&msg);
+        assert!(
+            (wire_mm - 1.1).abs() < 0.02,
+            "default bail {st} must keep 1.10 mm wire, got {wire_mm} mm ({msg})"
+        );
+    }
+    // Extreme bail height=40 keeps wire >= 0.30 mm and explicitly reports reduction.
+    let r_b40 = run(BAIL_CREATOR, vec![], json!({"bl_style": "pear", "bl_height": 40.0}), vec![Input::Enter]);
+    let m_b40 = mesh_of(&r_b40.create[0]);
+    closed_outward(&m_b40, "bail pear h=40");
+    assert_eq!(self_intersections(&m_b40), 0);
+    let msg_b40 = r_b40.messages.join(" ");
+    let w_b40 = parse_wire_mm(&msg_b40);
+    assert!(w_b40 >= 0.30, "extreme bail wire must stay >= 0.30 mm, got {w_b40} ({msg_b40})");
+}
+
+#[test]
+fn gallery_wraps_the_drawn_region_onto_the_ring_with_holes_inside() {
+    // A rounded rectangle drawn in Top, over a size 7 ring (axis Y): preview, then the plate.
+    let mut pts = Vec::new();
+    for k in 0..48 {
+        let t = k as f64 / 48.0 * std::f64::consts::TAU;
+        let (c, s) = (t.cos(), t.sin());
+        pts.push([4.5 * c.signum() * c.abs().powf(0.5), 3.0 * s.signum() * s.abs().powf(0.5), 0.0]);
+    }
+    let region = curve(pts, true);
+    let r_in = inner_diameter("us", 7.0) / 2.0;
+    let e = event(GALLERY, Input::Start, vec![region.clone()], json!({}));
+    let r = Builders::step(&e).unwrap();
+    assert!(r.error.is_none() && !r.preview.is_empty(), "preview on start: {:?} {}", r.error, r.prompt);
+    for (dir, lo, hi) in [("outward", r_in, r_in + 0.8), ("inward", r_in - 0.8, r_in)] {
+        for pat in ["circle", "heart", "hexagon", "none"] {
+            let r = run(GALLERY, vec![region.clone()], json!({"gl_direction": dir, "gl_pattern": pat}), vec![Input::Enter]);
+            assert_eq!(r.create.len(), 1, "{dir} {pat}");
+            let Geo::Brep { solid, .. } = &r.create[0] else { panic!("{dir} {pat}: not a B-rep") };
+            assert!(*solid);
+            let m = mesh_of(&r.create[0]);
+            closed_outward(&m, &format!("gallery {dir} {pat}"));
+            for v in &m.vertices {
+                let rr = (v[0] * v[0] + v[2] * v[2]).sqrt();
+                assert!(rr > lo - 1e-3 && rr < hi + 1e-3, "{dir} {pat}: radius {rr} not in {lo}..{hi}");
+                assert!(v[1].abs() < 3.0 + 1e-3, "{dir} {pat}: y {} past the region", v[1]);
+            }
+            if pat != "none" {
+                assert!(pieces(&m) == 1, "{dir} {pat}: one plate");
+                let msg = r.messages.join(" "); assert!(msg.contains("hole") && !msg.contains(": 0 "), "{dir} {pat}: {msg}"); eprintln!("{msg}");
+            }
+        }
+    }
+    // Nothing selected: a clear message, never a silent Enter.
+    let e = event(GALLERY, Input::Enter, vec![], json!({}));
+    let r = Builders::step(&e).unwrap();
+    assert!(!r.done || !r.create.is_empty());
+}

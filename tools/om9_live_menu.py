@@ -13,14 +13,14 @@ import unicodedata
 from uuid import UUID
 
 ROOT = Path(__file__).resolve().parents[1]
-PROFILE = ROOT / 'build/logs/gem-fix-1213/matrix-profile-en'
+PROFILE = Path(os.environ.get('OM9_LIVE_PROFILE', ROOT / 'build/logs/gem-fix-1213/matrix-profile-en'))
 DEMO = ROOT / 'build/DDLR-651/ChatGPT'
-server = ROOT / 'target/release/om9.exe'
+server = Path(os.environ.get('OM9_LIVE_EXECUTABLE', ROOT / 'target/release/om9.exe'))
 if not server.is_file():
     server = ROOT / 'target/debug/om9.exe'
 env = os.environ.copy()
 env.update(LOCALAPPDATA=str(ROOT / 'build/logs/menu-DDLR-651/private-chatgpt'),
-           RUST_MIN_STACK='16777216', PATH=str(ROOT / 'target/release') + os.pathsep + env['PATH'])
+           RUST_MIN_STACK='16777216', PATH=str(server.parent) + os.pathsep + env['PATH'])
 for key in ('CONTROL_PLANE_API_KEY', 'OPENAI_API_KEY'):
     env.pop(key, None)
 
@@ -69,6 +69,18 @@ class Catalog:
         self.aliases = defaultdict(set)
         self.settings = defaultdict(list)
         self.commands = {row['id']: row for row in manifest['commands']}
+        # The menu keeps its icon IDs. Resolve the renamed SubD provider once
+        # so menu dispatch, help, options and both spellings agree.
+        renamed = {}
+        for row in manifest['commands']:
+            code = row['id']
+            if code.startswith('TSClay'):
+                for alias in row.get('aliases', []):
+                    if alias in groups and alias.startswith('Clayoo') and alias not in self.commands:
+                        self.commands[alias] = row
+                        renamed[alias] = code
+            if code in ('BuilderBailCreator', 'BuilderGallery') and code not in groups:
+                groups[code].append('Builder')
         # Extra Matrix items can appear in submenus outside the icon strip.
         if 'CurveMeanCurve' in self.commands and 'CurveMeanCurve' not in groups:
             groups['CurveMeanCurve'].append('Curve')
@@ -91,7 +103,7 @@ class Catalog:
                 self.excluded[code] = 'no verified menu route'
                 continue
             label = row.get('label') or re.sub(r'(?<=[a-z])(?=[A-Z])', ' ', code)
-            route = routes.get(code, code)
+            route = routes.get(code, renamed.get(code, code))
             aliases = row.get('aliases', [])
             self.entries[code] = dict(feature=code, label=label, menus=menus, aliases=aliases,
                                       route=route)
@@ -129,7 +141,7 @@ class Catalog:
             code = entry['feature']
             row = self.commands.get(code, {})
             return {**entry, **{k: row[k] for k in ('summary','steps','options') if k in row},
-                    'settings': self.settings.get(code, [])}
+                    'settings': self.settings.get(row.get('id', code), [])}
         group, query = menu_key(args.get('menu','')), normal(args.get('query',''))
         rows = list(self.entries.values())
         if not group and not query:

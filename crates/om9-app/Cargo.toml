@@ -17,6 +17,7 @@ test-fixtures = []
 
 [dependencies]
 glam = "=0.32.1"
+ttf-parser = "=0.25.1"
 om9-addon-geom = { path = "../../addons/geom" }
 om9-core = { path = "../om9-core" }
 om9-command-options = { path = "../om9-command-options" }

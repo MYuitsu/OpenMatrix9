@@ -1,6 +1,6 @@
 [package]
 name = "om9-addon-builders"
-version = "0.1.0"
+version = "0.1.1"
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
@@ -11,6 +11,8 @@ publish = false
 name = "om9_builders"
 
 [dependencies]
+om9-addon-solid = { path = "../solid" }
+om9-core = { path = "../../crates/om9-core" }
 om9-addon-abi = { path = "../../crates/om9-addon-abi", features = ["session"] }
 om9-addon-geom = { path = "../geom" }
 om9-addon-gem-cutter = { path = "../gem_cutter", default-features = false }

@@ -886,6 +886,27 @@ impl MatrixApp {
         }
         response
     }
+    /// A new add-on command on its menu page, drawn with the icon its add-on ships.
+    fn addon_menu_icon(&mut self, ui: &mut egui::Ui, entry: &crate::session::addon_command::AddonMenuCommand) {
+        let (rect, response) = ui.allocate_exact_size(Vec2::splat(self.column_icon_edge), Sense::click());
+        let fill = if response.hovered() { theme::HOVER } else { theme::BODY };
+        ui.painter().rect_filled(rect, 4, fill);
+        ui.painter().rect_stroke(
+            rect.shrink(0.5), 4,
+            Stroke::new(1., if response.has_focus() { theme::ACCENT } else { theme::EDGE }),
+            egui::StrokeKind::Inside,
+        );
+        ui.painter().line_segment(
+            [rect.left_top() + Vec2::new(4., 1.5), rect.right_top() + Vec2::new(-4., 1.5)],
+            Stroke::new(1., Color32::from_white_alpha(65)),
+        );
+        let inset = if self.toolbar_drawing { 1.125 } else { 1.5 };
+        self.icons.paint_addon(ui, rect.shrink(inset), &entry.code, &entry.svg, 255);
+        let label = self.controller.tr().command(&entry.code, &entry.label);
+        if response.on_hover_text(label).clicked() {
+            self.invoke(&entry.code, InvocationOrigin::Menu);
+        }
+    }
     fn feature_icon(&mut self, ui: &mut egui::Ui, id: &str, name: &str) {
         if super::sculpt::is_command(name) {
             let response = self.icon(ui, name, self.can_open_sculpt(), super::sculpt::brush_command(name).unwrap_or("Sculpt"));
@@ -942,7 +963,12 @@ impl MatrixApp {
             let enabled = target.enabled;
             let tr = self.controller.tr();
             let vi = tr.lang() == om9_addons::i18n::Lang::Vi;
-            let help = if enabled {
+            let addon_label = target.addon.then(|| self.controller.addon_command_label(&actual)).flatten();
+            let help = if enabled && let Some(label) = addon_label {
+                // The add-on's own name for the command it runs (not the catalog row the
+                // icon was first drawn for).
+                label
+            } else if enabled {
                 if actual == "OM9-FILE-001" {
                     if vi {
                         "Xuất STL vật đang chọn…".to_owned()
@@ -1286,8 +1312,15 @@ impl MatrixApp {
                     .min(self.column_icon_edge);
                 let saved_edge = self.column_icon_edge;
                 self.column_icon_edge = fit_edge;
+                // New add-on commands that ship their own icon follow the authored icons of
+                // their menu page while the add-on is enabled.
+                let extras: Vec<crate::session::addon_command::AddonMenuCommand> = if top.is_some() {
+                    Vec::new()
+                } else {
+                    self.controller.addon_menu_commands(category).cloned().collect()
+                };
                 let page_size = PAGE_COLUMNS * PAGE_ROWS;
-                let pages = palette.len().div_ceil(page_size).max(1);
+                let pages = (palette.len() + extras.len()).div_ceil(page_size).max(1);
                 page = page.min(pages - 1);
                 let start = page * page_size;
                 ui.horizontal(|ui| {
@@ -1301,6 +1334,8 @@ impl MatrixApp {
                                         let index = start + row * PAGE_COLUMNS + column;
                                         if let Some(name) = palette.get(index) {
                                             self.feature_icon(ui, "", name);
+                                        } else if let Some(entry) = extras.get(index - palette.len()) {
+                                            self.addon_menu_icon(ui, entry);
                                         }
                                     }
                                 });
@@ -2261,7 +2296,7 @@ fn subd_flyout_items(name: &str) -> impl Iterator<Item = &'static &'static str> 
             "ClayooCreationFromMesh",
             "ClayooCreationFromTSplines",
             "ClayooCreationToNurbs",
-            "ClayooCreationClayooLibrary",
+            "ClayooEditRebuild",
         ],
         "SubD Edition" => &[
             "ClayooEditDivide",

@@ -28,6 +28,8 @@
 #include <TopoDS_Vertex.hxx>
 
 #include <algorithm>
+#include <chrono>
+#include <cstdlib>
 #include <array>
 #include <cmath>
 #include <cstdint>
@@ -110,6 +112,21 @@ inline int om9_emit_source(const TopoDS_Shape& shape, size_t max_nodes, size_t m
 
 // Writes OCCT text, tessellation, edge polylines and the face/edge/vertex maps in one bounded
 // pass. Throws std::invalid_argument / std::length_error / std::runtime_error on refusal.
+/// `OM9_KERNEL_PROFILE=1`: each timed stage prints "[om9-prof] stage ms" to stderr (the
+/// AutoCheckMenu run in CI uses it to find where a builder's Enter spends its time).
+struct Om9Prof {
+ const char* what;
+ std::chrono::steady_clock::time_point start;
+ bool on;
+ explicit Om9Prof(const char* stage)
+     : what(stage), start(std::chrono::steady_clock::now()), on(std::getenv("OM9_KERNEL_PROFILE") != nullptr) {}
+ ~Om9Prof() {
+  if (on)
+   std::fprintf(stderr, "[om9-prof] %s %.1f ms\n", what,
+                std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count());
+ }
+};
+
 inline int om9_emit_brep_snapshot(const TopoDS_Shape& input_shape,
                                   double deflection,
                                   size_t max_points,
@@ -125,13 +142,18 @@ inline int om9_emit_brep_snapshot(const TopoDS_Shape& input_shape,
                                   bool include_edge_bindings = false,
                                   bool optimize_export_sphere = false,
                                   const char* retained_source = nullptr,
-                                  size_t retained_source_len = 0) {
+                                  size_t retained_source_len = 0,
+                                  bool input_checked = false) {
  try {
+  Om9Prof whole("snapshot");
   if (!sink || !std::isfinite(deflection) || deflection <= 0 ||
       !std::isfinite(angular_deflection) || angular_deflection <= 0 || angular_deflection > std::acos(-1.0))
    throw std::invalid_argument("invalid BRep snapshot input");
-  if (input_shape.IsNull() || !BRepCheck_Analyzer(input_shape).IsValid())
-   throw std::invalid_argument("invalid BRep source shape");
+  if (input_shape.IsNull()) throw std::invalid_argument("invalid BRep source shape");
+  if (!input_checked) {
+   Om9Prof p("snapshot check input");
+   if (!BRepCheck_Analyzer(input_shape).IsValid()) throw std::invalid_argument("invalid BRep source shape");
+  }
   std::string text;
   if (retained_source) {
    if (!retained_source_len || retained_source_len > max_bytes)
@@ -152,7 +174,11 @@ inline int om9_emit_brep_snapshot(const TopoDS_Shape& input_shape,
    TopoDS_Shape restored;
    Om9SourceBuffer buffer(text);
    std::istream input(&buffer);
-   BRepTools::Read(restored, input, builder);
+   {
+    Om9Prof p("snapshot read");
+    BRepTools::Read(restored, input, builder);
+   }
+   Om9Prof p("snapshot check restored");
    if (restored.IsNull() || !BRepCheck_Analyzer(restored).IsValid())
     throw std::runtime_error("BRep source roundtrip failed");
    shape = restored;
@@ -211,6 +237,7 @@ inline int om9_emit_brep_snapshot(const TopoDS_Shape& input_shape,
    parameters.MeshAlgo = IMeshTools_MeshAlgoType_Delabella;
    mesh.emplace(shape, parameters);
   } else {
+   Om9Prof p("snapshot mesh");
    mesh.emplace(shape, deflection, false, angular_deflection, false);
   }
   if (!mesh->IsDone()) throw std::runtime_error("BRep tessellation failed");

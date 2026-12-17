@@ -5017,7 +5017,7 @@ mod tspline_faces;
 mod tspline_edges;
 pub(crate) mod tspline_manipulator;
 pub use addon_session::AddonSession;
-mod addon_command;
+pub mod addon_command;
 pub use addon_command::IconTarget;
 pub use addon_builder::{
     AddonBuilder, BuilderPreview, display_value, display_value_tr, humanize_ident,
@@ -5407,8 +5407,21 @@ pub struct Controller {
     grid_snap_step_mm: f64,
     /// Gumball placement: an explicit origin (relocate) and the alignment of its axes.
     gumball_origin: Option<om9_core::geometry::Point3>,
+    /// Selection and part-pick revisions the relocated origin belongs to: a new pick
+    /// puts the gumball back at the centre of what is picked (Rhino 5).
+    gumball_origin_at: (u64, u64),
     gumball_alignment: crate::session::gumball::GumballAlignment,
+    /// Axes picked by TSClayGumballAxis (x, y); z follows as x × y.
+    gumball_custom_axes: Option<([f64; 3], [f64; 3])>,
+    /// Where the gumball sits on picked cage parts and what rotate / scale turn about (Blender's pivot).
+    gumball_pivot_mode: crate::session::gumball::GumballPivot,
+    /// TSClayHub was run: the window opens the Hub panel (Clayoo's Clay Edit / T-Splines tsManip).
+    clay_hub_request: bool,
+    /// AutoCheckMenu was run: the window runs every Builder and TSClay command in scratch documents.
+    autocheck_request: bool,
     gumball_bounds_cache: std::cell::RefCell<Option<crate::session::gumball::BoundsCache>>,
+    /// Points on Surface: each selected cage's points on its smooth surface, kept per cage stamp.
+    cage_surface_cache: std::cell::RefCell<Vec<(om9_core::identity::ObjectId, om9_core::identity::SourceStamp, std::sync::Arc<Vec<[f64; 3]>>)>>,
     /// Snappy drag uses the active object-snap candidate; Smooth (default) uses
     /// the raw pointer ray. Stored as a session setting, not a widget cache.
     gumball_snappy: bool,
@@ -5635,6 +5648,10 @@ pub struct Controller {
     cage_paint_mode: Option<(om9_core::identity::DocumentId, om9_scene::scene::PickKind)>,
     cage_manipulator: Option<(om9_core::identity::DocumentId, om9_scene::gumball_view::Mode, om9_scene::scene::PickKind)>,
     cage_preview_edges: Vec<[Point3; 2]>,
+    /// The dragged cages' smooth (or box) surface while a part drag runs, world triangles.
+    cage_preview_tris: Vec<[Point3; 3]>,
+    /// Scene objects hidden while their live preview stands in for them.
+    cage_preview_hidden: Vec<om9_core::identity::ObjectId>,
     isolated_selection: Option<show_selected::IsolatedSelection>,
     boolean_builder_worker: Option<boolean_builder_worker::BooleanBuilderJob>,
     boolean_builder_active: Arc<std::sync::atomic::AtomicBool>,
@@ -5742,6 +5759,12 @@ pub struct Controller {
     addon_messages: Vec<String>,
     /// catalog code → typed Matrix command name.
     addon_typed: std::collections::BTreeMap<String, String>,
+    /// Names an enabled add-on's commands are typed by (code and aliases, catalog menu codes
+    /// left out), for the command-line suggestions.
+    addon_typeable: Vec<String>,
+    /// New add-on commands with their own icon, shown on their menu page (see
+    /// `Controller::addon_menu_commands`).
+    addon_menu: Vec<crate::session::addon_command::AddonMenuCommand>,
     /// Last created entity IDs per add-on command (`Select` action in builders like Knot Builder).
     last_addon_created: std::collections::BTreeMap<String, Vec<om9_core::identity::ObjectId>>,
     /// The open builder of an add-on command, if any.
@@ -5924,6 +5947,7 @@ impl Controller {
         held: om9_core::budget::Usage,
         setup: impl FnOnce(&mut TransactionCoordinator, om9_core::budget::Usage) -> Result<om9_core::budget::Usage>,
     ) -> Result<Self> {
+        om9_scene::scene::set_cage_smoothing(addon_session::cage_smooth_view);
         Self::from_prepared_initial(Self::prepare_initial_scene(document, limits, held, setup)?)
     }
     fn prepare_initial_scene(
@@ -5997,8 +6021,14 @@ impl Controller {
             grid_snap_step_mm: 0.5,
             project: false,
             gumball_origin: None,
+            gumball_origin_at: (0, 0),
             gumball_alignment: crate::session::gumball::GumballAlignment::World,
+            gumball_custom_axes: None,
+            gumball_pivot_mode: crate::session::gumball::GumballPivot::Bounds,
+            clay_hub_request: false,
+            autocheck_request: false,
             gumball_bounds_cache: std::cell::RefCell::new(None),
+            cage_surface_cache: std::cell::RefCell::new(Vec::new()),
             gumball_snappy: false,
             gumball_drag_strength: 1.0,
             top11_pending: None,
@@ -6201,6 +6231,8 @@ impl Controller {
             cage_paint_mode: None,
             cage_manipulator: None,
             cage_preview_edges: Vec::new(),
+            cage_preview_tris: Vec::new(),
+            cage_preview_hidden: Vec::new(),
             isolated_selection: None,
             boolean_builder_worker: None,
             boolean_builder_active: Arc::new(std::sync::atomic::AtomicBool::new(false)),
@@ -6274,6 +6306,8 @@ impl Controller {
             addon_names: std::collections::BTreeMap::new(),
             addon_messages: Vec::new(),
             addon_typed: Default::default(),
+            addon_typeable: Vec::new(),
+            addon_menu: Vec::new(),
             last_addon_created: Default::default(),
             addon_builder: None,
             addon_session: None,
@@ -7827,6 +7861,53 @@ impl Controller {
         if self.request_command_history(text) {
             return Ok(DispatchOutcome::Command);
         }
+        // Clayoo's own command names (F6 menus, old macros): ClayRing → TSClayRing …
+        let clay_alias;
+        let text = if !self.is_running() && self.addon_session().is_none()
+            && let Some(rest) = text.trim().strip_prefix("Clay")
+            && !rest.is_empty() && !rest.starts_with("oo") && !rest.contains(char::is_whitespace)
+            // A Clay… name that is itself a command (ClayEmbossTextOnCurve = Text on Curve)
+            // stays as typed.
+            && self.addon_code(text.trim()).is_none()
+        {
+            clay_alias = match rest.to_ascii_lowercase().as_str() {
+                "uncrease" => "TSClayRemoveCreases".to_owned(),
+                "shell" => "TSClayThicken".to_owned(),
+                "converttspline" => "TSClayFromTSplines".to_owned(),
+                "convertsurface" => "TSClayFromSurface".to_owned(),
+                "from" | "createbycurve" => "TSClayFromCurve".to_owned(),
+                "createby2curves" => "TSClayFrom2Curves".to_owned(),
+                "sweep" => "TSClaySweep1Rail".to_owned(),
+                "edit" | "gumballmodes" | "hotkeys" => "TSClayHub".to_owned(),
+                "selectedgeloop" => "TSClaySelectLoop".to_owned(),
+                "selectringedges" => "TSClaySelectRing".to_owned(),
+                "selectnakededges" => "TSClaySelectNaked".to_owned(),
+                "selectiongrow" => "TSClayGrowSelection".to_owned(),
+                "selectionshrink" => "TSClayShrink".to_owned(),
+                "sets" => "TSClaySelectionSets".to_owned(),
+                "tonurbs" => "TSClayToNurbs".to_owned(),
+                _ => format!("TSClay{rest}"),
+            };
+            clay_alias.as_str()
+        } else {
+            text
+        };
+        // TSClayHub is its own command, as Clayoo's Clay Edit and T-Splines' tsManip: it
+        // opens the Hub panel at once, whatever is selected; nothing is built.
+        if !self.is_running()
+            && self.addon_session().is_none()
+            && matches!(text.trim().to_ascii_lowercase().as_str(), "tsclayhub" | "tshub" | "tsclay" | "clayedit" | "clayooedit")
+        {
+            self.clay_hub_request = true;
+            return Ok(DispatchOutcome::Command);
+        }
+        if !self.is_running()
+            && self.addon_session().is_none()
+            && ["AutoCheckMenu", "AutoCheck", "CheckMenu"].iter().any(|c| text.trim().eq_ignore_ascii_case(c))
+        {
+            self.autocheck_request = true;
+            return Ok(DispatchOutcome::Command);
+        }
         self.input_revision = self.input_revision.wrapping_add(1);
         if let Some(result) = self.submit_ring_rail_confirmation(text) { return result.map(|_| DispatchOutcome::Command); }
         if let Some(result) = self.submit_ring_rail_shape(text) { return result.map(|_| DispatchOutcome::Command); }
@@ -7948,10 +8029,11 @@ impl Controller {
         if !self.is_running() && text.trim().eq_ignore_ascii_case("Explode") {
             return self.top11_submit("Explode").expect("known Top11 command").map(DispatchOutcome::Top11);
         }
-        if let Some(preset) = context_presets::ContextPreset::parse(text)
-            && (!matches!(preset, context_presets::ContextPreset::Builder(_))
-                || self.addon_code(text.trim()).is_none())
-        {
+        // gvEternity / gvSignet / gvBuilderRaisedBand open OM9's own builder only when no
+        // enabled add-on provides that builder (the menu icons run the add-on's).
+        if context_presets::ContextPreset::parse(text).is_some_and(|preset|
+            !(matches!(preset, context_presets::ContextPreset::Builder(_)) && !self.is_running()
+                && self.addon_code(text.trim()).is_some())) {
             return self.dispatch_effect(text,InvocationOrigin::Cmd);
         }
         if let Some(result) = self.dispatch_shared_gem_edits(text) {
@@ -10006,7 +10088,12 @@ impl Controller {
     pub fn preview_gumball(&mut self, delta: om9_core::geometry::Transform) -> Result<()> {
         delta.validate()?;
         if self.cage_component_mode().is_some() {
-            self.cage_preview_edges = self.preview_cage_vertices(delta)?;
+            // Live, as in Clayoo: the whole cage and its smooth surface follow the drag.
+            let (lines, tris, owners) = self.preview_cage_surface(delta)?;
+            self.cage_preview_edges = lines;
+            self.cage_preview_tris = tris;
+            // The viewports leave the dragged cages out while the live surface stands in.
+            self.cage_preview_hidden = owners;
             self.preview_revision = self.preview_revision.saturating_add(1);
             return Ok(());
         }
@@ -10039,8 +10126,10 @@ impl Controller {
 
     /// Drops the transient transform, leaving the document as it was before the drag.
     pub fn clear_gumball_preview(&mut self) {
-        if !self.cage_preview_edges.is_empty() {
+        if !self.cage_preview_edges.is_empty() || !self.cage_preview_tris.is_empty() || !self.cage_preview_hidden.is_empty() {
             self.cage_preview_edges.clear();
+            self.cage_preview_tris.clear();
+            self.cage_preview_hidden.clear();
             self.preview_revision = self.preview_revision.saturating_add(1);
         }
         self.grip_preview = None;
