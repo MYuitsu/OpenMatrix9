@@ -235,21 +235,26 @@ fn all_16_builder_menu_icons_and_manual_cmd_aliases_match_implementation() {
         assert!(menu_catalog::BUILDER.contains(code), "missing from catalog: {code}");
         let target = c.icon_target(code, None).unwrap();
         assert!(target.addon && target.enabled, "icon target invalid for {code}: {target:?}");
+        let expected = match *code {
+            "ClayooCreationRing" => "TSClayRing",
+            "ClayooCreationSignetRing" => "TSClaySignetRing",
+            other => other,
+        };
         c.run_addon_command(&target.command).unwrap();
-        assert_eq!(c.addon_session().map(|s| s.code.as_str()), Some(*code));
-        assert_eq!(c.addon_builder().map(|b| b.code.as_str()), Some(*code));
+        assert_eq!(c.addon_session().map(|s| s.code.as_str()), Some(expected));
+        assert_eq!(c.addon_builder().map(|b| b.code.as_str()), Some(expected));
         c.cancel();
 
         for alias in *aliases {
             c.submit(alias).unwrap_or_else(|e| panic!("alias {alias} for {code} failed: {e}"));
             assert_eq!(
                 c.addon_session().map(|s| s.code.as_str()),
-                Some(*code),
+                Some(expected),
                 "alias {alias} routed to wrong session"
             );
             assert_eq!(
                 c.addon_builder().map(|b| b.code.as_str()),
-                Some(*code),
+                Some(expected),
                 "alias {alias} routed to wrong builder"
             );
             c.cancel();
@@ -278,6 +283,25 @@ fn all_16_builder_menu_icons_and_manual_cmd_aliases_match_implementation() {
     assert_eq!(om9_app::icons::feature_for("Builder_Rope"), Some("OM9-MATRIXTOOLS-003"));
 
     fs::remove_dir_all(&tmp).unwrap();
+}
+
+#[test]
+fn subd_ring_diameter_survives_idle_builder_frames() {
+    let tmp = std::env::temp_dir().join(format!("om9-ring-precision-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let mut app = MatrixApp::new(Document::with_template_tolerance("Ring precision")).unwrap();
+    app.controller.attach_addons(host(&tmp, "en"), &[]);
+    let ctx = egui::Context::default();
+    frame(&mut app, &ctx, vec![]);
+    for input in ["ClayRing", "SizeSystem=diameter", "RingSize=16.92", "Profile=comfort"] {
+        app.controller.submit(input).unwrap();
+        frame(&mut app, &ctx, vec![]);
+        frame(&mut app, &ctx, vec![]);
+    }
+    let builder = app.controller.addon_builder().unwrap();
+    assert_eq!(builder.value("clr_diameter"), Some(&SettingValue::Float(16.92)));
+    drop(app);
+    fs::remove_dir_all(tmp).unwrap();
 }
 
 #[test]
@@ -439,23 +463,57 @@ fn builder_panel_ui_ux_controls_work_end_to_end() {
     app.controller.undo().unwrap();
     assert_eq!(app.controller.document().entities.len(), 2);
 
+    app.controller.submit("gvSignet").unwrap();
+    frame(&mut app, &ctx, vec![]);
+    let shown = |app: &MatrixApp, key: &str| app.controller.addon_builder().unwrap()
+        .tokens_tr(app.controller.tr()).iter().any(|(k,_)| k == key);
+    assert!(!shown(&app, "sg_middle_profile"));
+    assert!(shown(&app, "sg_bottom_cut_angle"));
+    app.controller.submit("SignetType=2 Shape").unwrap();
+    app.controller.submit("CutBottom=false").unwrap();
+    assert!(shown(&app, "sg_middle_profile"));
+    assert!(!shown(&app, "sg_bottom_width_scale"));
+    assert!(!shown(&app, "sg_bottom_cut_angle"));
+    assert!(!shown(&app, "sg_bottom_length_scale"));
+    app.controller.cancel();
+
     // 5) Award Ring Builder: 3-step tabs show/hide step-specific settings (English mode translates labels)
+    app.controller.select_objects(&[body_id]).unwrap();
     app.controller.submit("gvAwardRing").unwrap();
     frame(&mut app, &ctx, vec![]);
     assert!(find_text_opt(&mut app, &ctx, "Outer Rail").is_some());
     assert!(find_text_opt(&mut app, &ctx, "Viền ngoài").is_none());
     assert!(find_text_opt(&mut app, &ctx, "Starburst Count").is_none());
-    let tab2 = find_text(&mut app, &ctx, "2. Top & Flutes");
+    let tab2 = find_text(&mut app, &ctx, "2. Profile, Starburst & Bezel");
     click(&mut app, &ctx, tab2);
+    frame(&mut app, &ctx, vec![]);
+    assert!(find_text_opt(&mut app, &ctx, "Starburst Count").is_none());
+    app.controller.submit("TopMode=starburst").unwrap();
     frame(&mut app, &ctx, vec![]);
     assert!(find_text_opt(&mut app, &ctx, "Starburst Count").is_some());
     assert!(find_text_opt(&mut app, &ctx, "Award Text").is_none());
-    let tab3 = find_text(&mut app, &ctx, "3. Text & Stone");
+    let tab3 = find_text(&mut app, &ctx, "3. Text and Artwork");
     click(&mut app, &ctx, tab3);
     frame(&mut app, &ctx, vec![]);
     assert!(find_text_opt(&mut app, &ctx, "Award Text").is_some());
     assert!(find_text_opt(&mut app, &ctx, "Mirror Angle").is_some());
+    assert!(!shown(&app, "aw_outer_rail"));
+    assert!(shown(&app, "aw_end_angle"));
+    app.controller.submit("MirrorAngle=true").unwrap();
+    assert!(!shown(&app, "aw_end_angle"));
+    app.controller.submit("TextAngleMirrored=-40").unwrap();
+    assert_eq!(app.controller.addon_builder().unwrap().value("aw_start_angle"), Some(&SettingValue::Float(-40.)));
     assert!(find_text_opt(&mut app, &ctx, "Font").is_some());
+    app.controller.submit("ArtworkMode=true").unwrap();
+    assert!(!shown(&app, "aw_font"));
+    assert!(!shown(&app, "aw_text"));
+    assert!(shown(&app, "aw_text_height"));
+    app.controller.select_objects(&[rail_id]).unwrap();
+    frame(&mut app, &ctx, vec![]);
+    let preview = &app.controller.addon_session().unwrap().reply.preview;
+    assert!(preview.iter().any(|geo| matches!(geo,
+        om9_addon_abi::session::Geo::Mesh { name, vertices, .. }
+        if name == "Award artwork" && vertices.iter().all(|p| p[2] < 8.))));
     app.controller.cancel();
 
     fs::remove_dir_all(&tmp).unwrap();
@@ -514,6 +572,37 @@ fn goi_b_panel_ui_ux_controls() {
         Some(om9_addons::settings::SettingValue::Str(body_id.to_string())),
         "Assign button should populate pat_set1_ids with selected entity id"
     );
+    frame(&mut app, &ctx, vec![]);
+    assert_eq!(app.controller.addon_builder().unwrap().preview.count, 0);
+    app.controller.select_objects(&[rail_id]).unwrap();
+    frame(&mut app, &ctx, vec![]);
+    let second = frame(&mut app, &ctx, vec![]).shapes.iter()
+        .filter_map(|shape| match &shape.shape {
+            egui::Shape::Text(t) if t.galley.job.text == "+ Assign" =>
+                Some(t.pos + t.galley.size()/2.0),
+            _ => None,
+        }).last().unwrap();
+    click(&mut app, &ctx, second);
+    app.controller.select_objects(&[]).unwrap();
+    frame(&mut app, &ctx, vec![]);
+    let state = &app.controller.addon_session().unwrap().reply.state;
+    assert_eq!(state["pat_set1_count"], 1);
+    assert_eq!(state["pat_set2_count"], 1);
+    assert_eq!(state["can_accept"], true);
+    assert!(!app.controller.addon_session().unwrap().reply.preview_transforms.is_empty());
+    let before = app.controller.document().entities.len();
+    app.controller.submit("").unwrap();
+    let created = app.controller.document().entities.values()
+        .filter(|item| ![rail_id, body_id, c1_id, c2_id].contains(&item.id))
+        .collect::<Vec<_>>();
+    assert!(created.iter().any(|item| matches!(item.geometry, Geometry::Curve(_))));
+    assert!(created.iter().any(|item| matches!(item.geometry, Geometry::Mesh(_))));
+    app.controller.undo().unwrap();
+    assert_eq!(app.controller.document().entities.len(), before);
+    app.controller.submit("PatternBuilder").unwrap();
+    for key in ["pat_set1_ids", "pat_set2_ids"] {
+        assert_eq!(app.controller.addon_builder().unwrap().value(key), Some(&SettingValue::Str(String::new())));
+    }
     app.controller.cancel();
 
     // 7) Freeform Knot UI: Split crossing group panel + Select button after commit
@@ -872,7 +961,9 @@ group = "Builder"
         assert!(res.enabled, "{:?}", res.warnings);
         assert_eq!(
             guard.extra_menu_commands("Builder"),
-            vec![("BuilderMeshPattern".to_owned(), "Mesh Pattern".to_owned())]
+            vec![("BuilderMeshPattern".to_owned(), "Mesh Pattern".to_owned()),
+                  ("BuilderBailCreator".to_owned(), "Bail Creator".to_owned()),
+                  ("BuilderGallery".to_owned(), "Gallery".to_owned())]
         );
     }
 
@@ -921,7 +1012,7 @@ group = "Builder"
     app_vi.controller.attach_addons(h.clone(), &[]);
     assert_eq!(
         app_vi.controller.extra_menu_commands("Builder"),
-        vec!["BuilderMeshPattern".to_owned()]
+        vec!["BuilderMeshPattern".to_owned(), "BuilderBailCreator".to_owned(), "BuilderGallery".to_owned()]
     );
     let ctx_vi = egui::Context::default();
     frame(&mut app_vi, &ctx_vi, vec![]);
@@ -1136,7 +1227,7 @@ fn strict_vietnamese_and_english_ui_separation() {
         let t0 = rendered_texts(&mut app);
         assert_no_vi_ui(&t0, cmd);
         if cmd == "BuilderAwardRingBuilder" {
-            for step in ["2. Top & Flutes", "3. Text & Stone"] {
+            for step in ["2. Profile, Starburst & Bezel", "3. Text and Artwork"] {
                 let p = find_text(&mut app, &ctx, step);
                 click(&mut app, &ctx, p);
                 let ts = rendered_texts(&mut app);
@@ -1188,4 +1279,220 @@ fn strict_vietnamese_and_english_ui_separation() {
     }
 
     fs::remove_dir_all(&tmp).unwrap();
+}
+
+#[test]
+fn all_builder_menu_outputs_commit_and_undo_from_icon_and_cmd() {
+    let tmp = std::env::temp_dir().join(format!("om9-builder-results-{}", uuid::Uuid::new_v4()));
+    let h = host(&tmp, "en");
+    let mut doc = Document::with_template_tolerance("builder results");
+    let circle = Entity::new("circle", Geometry::Curve(closed_circle(6., false)), None);
+    let line = |y: f64| {
+        Entity::new(
+            "cross",
+            Geometry::Curve(Curve::Line {
+                start: [-6., -y, 0.],
+                end: [6., y, 0.],
+                domain: [0., 1.],
+            }),
+            None,
+        )
+    };
+    let (a, b) = (line(6.), line(-6.));
+    let (cid, aid, bid) = (circle.id, a.id, b.id);
+    for item in [circle, a, b] {
+        doc.entities.insert(item.id, item);
+    }
+    let mut c = Controller::new(doc, Limits::default()).unwrap();
+    c.attach_addons(h, &[]);
+    for &code in menu_catalog::BUILDER.iter().chain(["BuilderBailCreator", "BuilderGallery"].iter()) {
+        let picks: &[_] = match code {
+            "Builder_Rope" | "TextOnCurve" | "BuilderMillWork" | "BuilderMillWorkC" => &[aid],
+            "BuilderFreeFormKnot" => &[aid, bid],
+            "BuilderPatternBuilder" | "BuilderNautilusBuilder" | "BuilderGallery" => &[cid],
+            _ => &[],
+        };
+        let mut previous = None;
+        for icon in [true, false] {
+            c.select_objects(picks).unwrap();
+            if icon {
+                let target = c.icon_target(code, None).unwrap();
+                c.run_addon_command(&target.command).unwrap();
+            } else {
+                c.submit(code).unwrap();
+            }
+            if matches!(code, "BuilderSignet" | "BuilderEternity") {
+                assert_eq!(
+                    c.addon_session().unwrap().reply.state["awaiting_start"],
+                    true
+                );
+                if code == "BuilderEternity" {
+                    c.submit("RingWidth=4").unwrap();
+                }
+                c.submit("Start").unwrap();
+            }
+            c.refresh_builder_preview();
+            let s = c.addon_session().unwrap();
+            assert!(
+                !s.reply.preview.is_empty() || !s.reply.preview_transforms.is_empty(),
+                "{code} {}",
+                s.reply.prompt
+            );
+            let before = c.coordinator().undo_len();
+            c.submit("").unwrap_or_else(|e| panic!("{code}: {e}"));
+            assert!(c.addon_session().is_none(), "{code}");
+            let count = c.document().entities.len() - 3;
+            assert!(count > 0, "{code}");
+            if code == "BuilderMillArea" {
+                assert_eq!(count, 1);
+                assert!(
+                    c.document()
+                        .entities
+                        .values()
+                        .all(|e| matches!(e.geometry, Geometry::Curve(_)))
+                );
+            }
+            if let Some(first) = previous {
+                assert_eq!(count, first, "{code}");
+            }
+            previous = Some(count);
+            assert_eq!(c.coordinator().undo_len(), before + 1, "{code}");
+            c.undo().unwrap();
+            assert_eq!(c.document().entities.len(), 3, "{code}");
+        }
+    }
+    fs::remove_dir_all(tmp).unwrap();
+}
+
+#[test]
+fn start_profile_preview_and_reopen_knot_across_windows() {
+    let tmp = std::env::temp_dir().join(format!("om9-builder-styles-{}", uuid::Uuid::new_v4()));
+    let h = host(&tmp, "en");
+    let open = || {
+        let mut app = MatrixApp::new(Document::with_template_tolerance("styles")).unwrap();
+        app.set_dock_layout_path(Some(tmp.join("dock.json")));
+        app.controller.attach_addons(h.clone(), &[]);
+        let ctx = egui::Context::default();
+        frame(&mut app, &ctx, vec![]);
+        (app, ctx)
+    };
+    let (mut app, ctx) = open();
+    app.controller.submit("gvSignet").unwrap();
+    let start = find_text(&mut app, &ctx, "Start");
+    assert!(
+        app.controller
+            .addon_session()
+            .unwrap()
+            .reply
+            .preview
+            .is_empty()
+    );
+    click(&mut app, &ctx, start);
+    frame(&mut app, &ctx, vec![]);
+    let preview = |app: &MatrixApp| {
+        serde_json::to_vec(&app.controller.addon_session().unwrap().reply.preview).unwrap()
+    };
+    let original = preview(&app);
+    assert!(
+        !app.controller
+            .addon_session()
+            .unwrap()
+            .reply
+            .preview
+            .is_empty()
+    );
+    let oval = find_text(&mut app, &ctx, "Oval");
+    click(&mut app, &ctx, oval);
+    let square = find_text(&mut app, &ctx, "Square");
+    frame(&mut app, &ctx, vec![Event::PointerMoved(square)]);
+    frame(&mut app, &ctx, vec![]);
+    assert!(preview(&app) != original);
+    assert_eq!(
+        app.controller
+            .addon_builder()
+            .unwrap()
+            .value("sg_top_profile"),
+        Some(&SettingValue::Str("oval".into()))
+    );
+    frame(
+        &mut app,
+        &ctx,
+        vec![Event::PointerMoved(Pos2::new(800., 250.))],
+    );
+    frame(&mut app, &ctx, vec![]);
+    assert!(preview(&app) == original);
+    app.controller.cancel();
+    assert!(app.controller.document().entities.is_empty());
+
+    app.controller.submit("Knot").unwrap();
+    app.controller.submit("Grid=XLX/XXL").unwrap();
+    app.controller.submit("SizeX=23").unwrap();
+    frame(&mut app, &ctx, vec![]);
+    let save = find_text(&mut app, &ctx, "Save");
+    click(&mut app, &ctx, save);
+    assert!(tmp.join("BuilderKnot-styles.json").exists());
+    drop(app);
+    let (mut app, ctx) = open();
+    app.controller.submit("Knot").unwrap();
+    frame(&mut app, &ctx, vec![]);
+    let menu = find_text(&mut app, &ctx, "Open");
+    click(&mut app, &ctx, menu);
+    let item = find_text(&mut app, &ctx, "knot-1");
+    click(&mut app, &ctx, item);
+    let b = app.controller.addon_builder().unwrap();
+    assert_eq!(
+        b.value("knot_grid"),
+        Some(&SettingValue::Str("XLX/XXL".into()))
+    );
+    assert_eq!(b.value("knot_size_x"), Some(&SettingValue::Float(23.)));
+    app.controller.cancel();
+    fs::remove_dir_all(tmp).unwrap();
+}
+
+#[test]
+fn raised_band_update_text_then_ring_uses_picked_surface() {
+    let tmp = std::env::temp_dir().join(format!("om9-raised-{}", uuid::Uuid::new_v4()));
+    let mut doc = Document::with_template_tolerance("picked surface");
+    let surface = om9_core::geometry::NurbsSurface {
+        degree: [1, 1],
+        size: [2, 2],
+        poles: vec![[-20.,-5.,30.],[-20.,5.,30.],[20.,-5.,30.],[20.,5.,30.]],
+        weights: vec![1.; 4],
+        knots: [vec![0.,0.,1.,1.], vec![0.,0.,1.,1.]],
+        domain: [[0.,1.], [0.,1.]],
+        periodic: [false,false],
+        reversed: false,
+    };
+    let s = Entity::new("surface", Geometry::Surface(surface), None);
+    let id = s.id;
+    doc.entities.insert(id, s);
+    let mut app = MatrixApp::new(doc).unwrap();
+    app.controller.attach_addons(host(&tmp, "en"), &[]);
+    let ctx = egui::Context::default();
+    frame(&mut app, &ctx, vec![]);
+    app.controller.submit("gvBuilderRaisedBand").unwrap();
+    app.controller.submit("PickSurface=true").unwrap();
+    app.controller.submit("Text=AB").unwrap();
+    assert!(app.controller.submit("UpdateRing").is_err());
+    frame(&mut app, &ctx, vec![]);
+    let text = find_text(&mut app, &ctx, "Update Text");
+    click(&mut app, &ctx, text);
+    let flat = &app.controller.addon_session().unwrap().reply;
+    assert_eq!(flat.state["can_accept"], false);
+    assert!(!flat.preview.is_empty());
+    let ring = find_text(&mut app, &ctx, "Update Ring");
+    click(&mut app, &ctx, ring);
+    assert!(app.controller.addon_session().unwrap().reply.preview.is_empty());
+    app.controller.select_objects(&[id]).unwrap();
+    frame(&mut app, &ctx, vec![]);
+    let result = &app.controller.addon_session().unwrap().reply;
+    assert_eq!(result.state["can_accept"], true);
+    assert!(result.preview.iter().any(|g| matches!(g, om9_addon_abi::session::Geo::Mesh {vertices,..}
+        if vertices.iter().all(|p| p[2] > 29.) && vertices.iter().any(|p| p[2] > 30.))));
+    app.controller.submit("").unwrap();
+    assert!(app.controller.document().entities.len() > 1);
+    app.controller.undo().unwrap();
+    assert_eq!(app.controller.document().entities.len(), 1);
+    assert!(app.controller.document().entities.contains_key(&id));
+    fs::remove_dir_all(tmp).unwrap();
 }

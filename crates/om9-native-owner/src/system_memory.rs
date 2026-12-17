@@ -8,6 +8,25 @@ pub struct PhysicalMemory {
 
 pub use om9_core::budget::memory::CommitMemory;
 
+/// How long one system memory sample is reused. Admission checks run per curve and per
+/// sample point while a body's display is built; on Windows `GetPerformanceInfo` walks every
+/// process and costs milliseconds, which made one builder Enter take minutes. A sample this
+/// young is as good as a fresh one for the safety margins the policy keeps.
+#[cfg(any(windows, target_os = "linux"))]
+const SAMPLE_REUSE: std::time::Duration = std::time::Duration::from_millis(25);
+
+#[cfg(any(windows, target_os = "linux"))]
+fn reuse_sample<T: Copy>(slot: &std::sync::Mutex<Option<(std::time::Instant, T)>>, fresh: impl FnOnce() -> Option<T>) -> Option<T> {
+    let now = std::time::Instant::now();
+    if let Some((at, value)) = *slot.lock().unwrap_or_else(|e| e.into_inner())
+        && now.duration_since(at) < SAMPLE_REUSE {
+        return Some(value);
+    }
+    let value = fresh()?;
+    *slot.lock().unwrap_or_else(|e| e.into_inner()) = Some((now, value));
+    Some(value)
+}
+
 #[cfg(windows)]
 fn commit_from_pages(limit: usize, used: usize, page_size: usize) -> Option<CommitMemory> {
     if limit == 0 || used > limit || page_size == 0 { return None; }
@@ -22,6 +41,12 @@ fn commit_from_pages(limit: usize, used: usize, page_size: usize) -> Option<Comm
 /// https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-performance_information
 #[cfg(windows)]
 pub fn commit_memory() -> Option<CommitMemory> {
+    static LAST: std::sync::Mutex<Option<(std::time::Instant, CommitMemory)>> = std::sync::Mutex::new(None);
+    reuse_sample(&LAST, commit_memory_now)
+}
+
+#[cfg(windows)]
+fn commit_memory_now() -> Option<CommitMemory> {
     use windows_sys::Win32::System::ProcessStatus::{K32GetPerformanceInfo, PERFORMANCE_INFORMATION};
     let size = std::mem::size_of::<PERFORMANCE_INFORMATION>() as u32;
     let mut info = PERFORMANCE_INFORMATION { cb: size, ..Default::default() };
@@ -61,8 +86,14 @@ pub fn process_memory() -> Option<ProcessMemory> {
 #[cfg(not(windows))]
 pub fn process_memory() -> Option<ProcessMemory> { None }
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 pub fn physical_memory() -> Option<PhysicalMemory> {
+    static LAST: std::sync::Mutex<Option<(std::time::Instant, PhysicalMemory)>> = std::sync::Mutex::new(None);
+    reuse_sample(&LAST, physical_memory_now)
+}
+
+#[cfg(windows)]
+fn physical_memory_now() -> Option<PhysicalMemory> {
     use windows_sys::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
     let mut status = MEMORYSTATUSEX {
         dwLength: std::mem::size_of::<MEMORYSTATUSEX>() as u32,
@@ -78,7 +109,7 @@ pub fn physical_memory() -> Option<PhysicalMemory> {
 /// Linux: `MemTotal` and `MemAvailable` from `/proc/meminfo` (kB), the kernel's own estimate
 /// of memory available to new work without swapping.
 #[cfg(target_os = "linux")]
-pub fn physical_memory() -> Option<PhysicalMemory> {
+fn physical_memory_now() -> Option<PhysicalMemory> {
     meminfo(&std::fs::read_to_string("/proc/meminfo").ok()?)
 }
 

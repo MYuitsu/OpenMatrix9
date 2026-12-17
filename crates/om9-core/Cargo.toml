@@ -6,6 +6,7 @@ license.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+golf_boolmesh = "=0.3.0"
 i_overlay = "=9.2.0"
 serde.workspace = true
 serde_json.workspace = true

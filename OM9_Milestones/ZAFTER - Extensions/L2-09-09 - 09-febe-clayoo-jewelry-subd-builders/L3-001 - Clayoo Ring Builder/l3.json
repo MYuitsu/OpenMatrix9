@@ -82,5 +82,16 @@
     "execution_status": "SPEC_ONLY; NOT READY TO CODE UNTIL M00 AND TASK L4 AUDIT"
   },
   "children_l4": [],
-  "l4_status": "NOT_PLANNED_YET"
+  "l4_status": "NOT_PLANNED_YET",
+  "runtime_implementation": {
+    "target": "standalone_om9",
+    "status": "partial",
+    "checked": "2026-12-13",
+    "precision_check": "The idle Builder slider retains 16.92 mm across a profile change. See docs/validation/2026-12-13-gem-cutter-menu.md.",
+    "command": "ClayooCreationRing",
+    "scope": "Số đoạn trong, ngoài, trái, phải và kích thước trên, giữa, dưới. OK hoặc Enter.",
+    "limits": "Chưa xác nhận topology Clayoo.",
+    "desktop_review": "pending",
+    "evidence": "docs/validation/2026-12-12-builder-manual.md"
+  }
 }

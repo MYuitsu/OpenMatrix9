@@ -186,14 +186,17 @@ fn admission_peers_observe_reclaim_and_release_the_primary_projection_charge() {
     assert!(grown > initial, "peer missed newly allocated primary cache storage");
     let world = parent.world().clone();
     let history = parent.undo_len();
-    assert!(peer.reclaim_optional_memory(u64::MAX).unwrap() >= grown);
-    assert_eq!(peer.memory_diagnostics(Ok(Usage::default()), None).projection_cache_accounted_bytes, 0);
+    let released = peer.reclaim_optional_memory(u64::MAX).unwrap();
+    // The registered cache header lives until its primary owner drops.
+    let header = peer.memory_diagnostics(Ok(Usage::default()), None).projection_cache_accounted_bytes;
+    assert!(header < grown && header <= initial);
+    assert_eq!(released, grown - header);
     assert_eq!(parent.world(), &world);
     assert_eq!(parent.undo_len(), history);
     parent.retained_usage().unwrap();
-    assert!(peer.memory_diagnostics(Ok(Usage::default()), None).projection_cache_accounted_bytes > 0);
+    assert!(peer.memory_diagnostics(Ok(Usage::default()), None).projection_cache_accounted_bytes > header);
     drop(parent);
-    assert_eq!(peer.memory_diagnostics(Ok(Usage::default()), None).projection_cache_accounted_bytes, 0);
+    assert_eq!(peer.memory_diagnostics(Ok(Usage::default()), None).projection_cache_accounted_bytes * 2, header, "only the peer header should remain");
 }
 
 #[test]

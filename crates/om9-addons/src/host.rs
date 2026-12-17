@@ -271,6 +271,17 @@ pub struct CommandInfo {
     pub settings: Vec<(SettingSpec, SettingValue)>,
 }
 
+/// A new add-on command OM9 puts on a menu page ([`Host::menu_commands`]).
+#[derive(Debug, Clone, PartialEq)]
+pub struct MenuCommand {
+    pub code: String,
+    pub label: String,
+    /// The manifest `group`: the menu it belongs to (`Builder`, `Clayoo` = SubD …).
+    pub group: String,
+    /// The command's icon file (SVG) inside the installed package.
+    pub icon: PathBuf,
+}
+
 #[derive(Debug, Clone)]
 pub struct AddonRow {
     pub id: String,
@@ -598,7 +609,23 @@ impl Host {
                     dir: dir.clone(),
                     shadows: Vec::new(),
                 };
-                if let Some(prev) = found.remove(&dname) {
+                if let Some(mut prev) = found.remove(&dname) {
+                    // A copy the user installed long ago must not hide the newer one that
+                    // ships with OM9: its library was built for another app and can take the
+                    // app down at start. The newer system copy wins; the old one is listed.
+                    let older_user_copy = prev.repo == RepoKind::System
+                        && inst.repo == RepoKind::User
+                        && matches!((&prev.manifest, &inst.manifest), (Some(system), Some(user)) if system.version > user.version);
+                    if older_user_copy {
+                        self.log.push(format!(
+                            "{dname}: bản trong máy ({}) cũ hơn bản đi kèm OM9 ({}), dùng bản đi kèm",
+                            inst.manifest.as_ref().map(|m| m.version.to_string()).unwrap_or_default(),
+                            prev.manifest.as_ref().map(|m| m.version.to_string()).unwrap_or_default(),
+                        ));
+                        prev.shadows.push((inst.repo, inst.dir));
+                        found.insert(dname, prev);
+                        continue;
+                    }
                     inst.shadows = prev.shadows;
                     inst.shadows.push((prev.repo, prev.dir));
                 }
@@ -651,19 +678,34 @@ impl Host {
         }
         let ids: Vec<String> = match &st.only {
             Some(v) => v.clone(),
-            None => self
-                .prefs
-                .addons
-                .iter()
-                .filter(|(_, a)| a.enabled)
-                .map(|(k, _)| k.clone())
-                .collect(),
+            None => {
+                let mut ids: Vec<String> = self
+                    .prefs
+                    .addons
+                    .iter()
+                    .filter(|(_, a)| a.enabled)
+                    .map(|(k, _)| k.clone())
+                    .collect();
+                // Add-ons shipped beside OM9 are on from the first start, until the user
+                // switches one off (that choice is kept in the preferences).
+                ids.extend(
+                    self.installed
+                        .iter()
+                        .filter(|(id, i)| i.repo == RepoKind::System && !self.prefs.addons.contains_key(*id))
+                        .map(|(id, _)| id.clone()),
+                );
+                ids
+            }
         };
         let mut n = 0;
         for id in ids {
             match self.enable_inner(&id, false) {
                 Ok(w) => {
                     n += 1;
+                    // A shipped add-on switched on by default stays on next time.
+                    if st.only.is_none() {
+                        self.prefs.addons.entry(id.clone()).or_default().enabled = true;
+                    }
                     self.log.extend(w);
                 }
                 Err(e) => {
@@ -1368,6 +1410,29 @@ impl Host {
                 (code.clone(), owner.clone(), label)
             })
             .collect()
+    }
+
+    /// Bound new commands (`new = true`) that bring their own icon: (code, label, menu group,
+    /// icon file inside the installed package). OM9 shows them on the menu of their group while
+    /// the add-on is enabled; they disappear with it.
+    pub fn menu_commands(&self) -> Vec<MenuCommand> {
+        let mut out = Vec::new();
+        for (code, owner) in &self.bindings {
+            let Some(inst) = self.installed.get(owner) else { continue };
+            let Some(manifest) = inst.manifest.as_ref() else { continue };
+            let Some(c) = manifest.commands.iter().find(|c| &c.id == code) else { continue };
+            let (Some(icon), Some(group)) = (c.icon.as_ref(), c.group.as_ref()) else { continue };
+            if !c.is_new {
+                continue;
+            }
+            out.push(MenuCommand {
+                code: code.clone(),
+                label: c.label.clone(),
+                group: group.clone(),
+                icon: inst.dir.join(icon),
+            });
+        }
+        out
     }
 
     /// Enabled add-on commands declared for `group` that are not already in the built-in

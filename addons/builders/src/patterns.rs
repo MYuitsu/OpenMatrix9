@@ -399,6 +399,18 @@ pub(super) fn pattern(e: &Event) -> Reply {
         Vec::new()
     };
 
+    if (!explicit1.is_empty() || !explicit2.is_empty())
+        && (set1_ids.is_empty() || set2_ids.is_empty()
+            || set1_ids.len() != explicit1.len() || set2_ids.len() != explicit2.len()
+            || set1_ids.iter().any(|id| set2_ids.contains(id)))
+    {
+        let r = Reply::ask(
+            "Pattern Builder: assign different objects to both triangles",
+            json!({"can_accept": false, "pat_set1_count": set1_ids.len(), "pat_set2_count": set2_ids.len()}),
+        ).want(om9_addon_abi::session::Want::Objects).preview(guides);
+        return if matches!(e.input, Input::Enter) { r.refuse("Assign both triangles") } else { r };
+    }
+
     if !set1_ids.is_empty() && !set2_ids.is_empty() {
         let (mats1, mats2) =
             pattern_pair_matrices_for(e, pattern_id, size, nx, ny, x_scale, y_scale, mirror_tile);
@@ -447,6 +459,7 @@ pub(super) fn pattern(e: &Event) -> Reply {
                     "can_accept": true,
                     "pat_set1_count": set1_ids.len(),
                     "pat_set2_count": set2_ids.len(),
+                    "pattern_groups": [&set1_ids, &set2_ids, &mats2],
                 }),
             )
             .want(om9_addon_abi::session::Want::Objects);
@@ -545,9 +558,19 @@ pub(super) fn nautilus(e: &Event) -> Reply {
             "Nautilus Builder",
             "select a closed circle curve, Enter",
             || {
-                let (cx, cy, z0, base_r) = if let Some(c) = circle_curve {
+                let c = circle_curve.ok_or("select a closed circle")?;
+                // Prefer the source circle over display tessellation. Its axes also
+                // determine the plane of the ribs, spiral and viewport handles.
+                let (plane, cx, cy, z0, base_r) = if let Some(Geo::Circle { center, x, y, radius: source }) = &c.exact {
+                    let plane = om9_addon_abi::session::Plane { origin: *center, x: *x, y: *y };
+                    (plane, 0., 0., 0., if nau_mode == "auto" { *source } else { radius })
+                } else {
+                    let plane = e.plane;
                     let local_pts: Vec<Vec3> =
-                        c.points.iter().map(|&p| e.plane.local(p)).collect();
+                        c.points.iter().map(|&p| plane.local(p)).collect();
+                    let local_pts = if local_pts.first() == local_pts.last() {
+                        &local_pts[..local_pts.len()-1]
+                    } else { &local_pts[..] };
                     let n = local_pts.len() as f64;
                     let cx = local_pts.iter().map(|p| p[0]).sum::<f64>() / n;
                     let cy = local_pts.iter().map(|p| p[1]).sum::<f64>() / n;
@@ -557,14 +580,13 @@ pub(super) fn nautilus(e: &Event) -> Reply {
                         .map(|p| (p[0] - cx).hypot(p[1] - cy))
                         .sum::<f64>()
                         / n;
-                    let r = if e.settings.contains_key("nau_radius") {
-                        radius
-                    } else {
-                        mr.max(0.5)
-                    };
-                    (cx, cy, z0, r)
-                } else {
-                    (0.0, 0.0, 0.0, radius)
+                    // The host supplies defaults even for untouched options. In
+                    // Auto, the selected circle defines the starting radius.
+                    let r = if nau_mode == "auto" { mr } else { radius };
+                    if !r.is_finite() || r <= 1e-6 {
+                        return Err("select a non-degenerate circle".into());
+                    }
+                    (plane, cx, cy, z0, r)
                 };
 
                 let samples = (count * 3).clamp(48, 720);
@@ -575,7 +597,7 @@ pub(super) fn nautilus(e: &Event) -> Reply {
                     let t = total_ang * u;
                     let a = start + if flip { -t } else { t };
                     let r = base_r * shrink.powf(u * count as f64);
-                    spiral_pts.push(e.plane.at(cx + r * a.cos(), cy + r * a.sin(), z0));
+                    spiral_pts.push(plane.at(cx + r * a.cos(), cy + r * a.sin(), z0));
                 }
 
                 let mut create = vec![Geo::Polyline {
@@ -599,7 +621,7 @@ pub(super) fn nautilus(e: &Event) -> Reply {
                         .map(|j| {
                             let s = j as f64 / 6.0;
                             let bulge = (PI * s).sin() * bow;
-                            e.plane.at(
+                            plane.at(
                                 p0[0] + (p1[0] - p0[0]) * s + perp[0] * bulge,
                                 p0[1] + (p1[1] - p0[1]) * s + perp[1] * bulge,
                                 z0,
@@ -613,16 +635,16 @@ pub(super) fn nautilus(e: &Event) -> Reply {
                 }
 
                 let rad_dir = unit(add(
-                    scale(e.plane.x, start.cos()),
-                    scale(e.plane.y, start.sin()),
+                    scale(plane.x, start.cos()),
+                    scale(plane.y, start.sin()),
                 ));
                 let tan_dir = unit(add(
-                    scale(e.plane.x, -start.sin()),
-                    scale(e.plane.y, start.cos()),
+                    scale(plane.x, -start.sin()),
+                    scale(plane.y, start.cos()),
                 ));
-                let center_w = e.plane.at(cx, cy, z0);
+                let center_w = plane.at(cx, cy, z0);
                 let handle_pos = add(center_w, scale(rad_dir, base_r));
-                let handles = vec![
+                let mut handles = vec![
                     HandleSpec {
                         id: "nau_radius".into(),
                         key: "nau_radius".into(),
@@ -650,6 +672,16 @@ pub(super) fn nautilus(e: &Event) -> Reply {
                         kind: "arrow",
                     },
                 ];
+                if nau_mode == "auto" {
+                    handles[0].id = "nau_amount".into();
+                    handles[0].key = "nau_amount".into();
+                    handles[0].label = "Amount".into();
+                    handles[0].value = count as f64;
+                    handles[0].min = 2.;
+                    handles[0].max = 400.;
+                    handles[0].pos = add(center_w, scale(rad_dir, base_r * shrink.powf(count as f64)));
+                    handles[0].axis = scale(rad_dir, -1.);
+                }
                 let n = create.len();
                 Ok(super::BuiltReply {
                     create,
@@ -1038,6 +1070,19 @@ pub(super) fn mill_area(e: &Event) -> Reply {
                 .into_iter()
                 .find(|c| c.closed && c.points.len() >= 3);
 
+            if mla_mode == "fixture_outline" {
+                // A construction curve only. Dimensions are user inputs, not a
+                // machine specification. Never emit passes or cutters here.
+                let x = e.number("mla_fixture_x", 40.).max(0.1);
+                let y = e.number("mla_fixture_y", 30.).max(0.1);
+                let points = [(-1., -1.), (1., -1.), (1., 1.), (-1., 1.)]
+                    .map(|(u,v)| e.plane.at(u*x/2., v*y/2., 0.)).to_vec();
+                return Ok(super::BuiltReply {
+                    create: vec![Geo::Polyline { points, closed: true }],
+                    summary: format!("Fixture outline {} × {} mm", fmt(x), fmt(y)),
+                    preview_extra: vec![], handles: vec![], delete: vec![],
+                });
+            }
             if mla_mode == "fixture_cam" {
                 let (flat, z0): (Vec<[f64; 2]>, f64) = if let Some(c) = sel_closed {
                     let raw: Vec<[f64; 2]> = c

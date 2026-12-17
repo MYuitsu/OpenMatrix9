@@ -99,6 +99,7 @@ impl Controller {
                 self.begin_measure(feature)?;
                 return Ok(());
             }
+            "Wireframe" | "Shaded" | "Ghosted" | "ShowGrid" => return self.display_command(feature),
             ZOOM_EXTENTS => {
                 self.zoom_extents(1.6)?;
                 return Ok(());

@@ -22,3 +22,6 @@ Uốn đường cong như dây: điểm giữ, điểm uốn, góc.
 | `Hold=` | Điểm giữ | 40 | 0 … 100 |
 | `Bend=` | Điểm uốn | 50 | 0 … 100 |
 | `Angle=` | Góc uốn | 30 | -360 … 360 |
+| `Scale=` | Độ giãn | 100 | 1 … 500 |
+| `Straighten=` | Nắn thẳng | 0 | 0 … 100 |
+| `Blend=` | Độ chuyển tiếp góc | 0 | 0 … 100 |

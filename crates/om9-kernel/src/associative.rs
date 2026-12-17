@@ -121,7 +121,20 @@ impl RingFamilyBrepProducer {
         admit: impl FnMut(u64, u64) -> Result<()>,
         canceled: impl Fn() -> bool + Sync,
     ) -> Result<Vec<RebuiltOutput>> {
-        self.produce_with_signatures(request, limits, admit, canceled, false).map(|(outputs, _, _)| outputs)
+        let mut admit = admit;
+        let (outputs, signatures, candidates) =
+            self.produce_with_signatures(request, limits, &mut admit, canceled, false)?;
+        // Only the canonical output survives this API. Release tessellation
+        // and report the actual retained size before returning to the caller.
+        drop((signatures, candidates));
+        let mut retained = Usage::array::<RebuiltOutput>(outputs.capacity())?;
+        for output in &outputs {
+            if let Geometry::Brep(source) = &output.geometry {
+                retained.add(source.storage_usage(limits)?, limits)?;
+            }
+        }
+        admit(retained.bytes, 0)?;
+        Ok(outputs)
     }
 
     fn produce_with_signatures(

@@ -34,7 +34,7 @@ impl Harness {
     }
     fn from_document(document: Document) -> Self {
         let mut h = Self {
-            app: MatrixApp::new(document).unwrap(),
+            app: paired::app(document).unwrap(),
             ctx: Default::default(),
             time: 0.,
         };
@@ -175,7 +175,7 @@ fn orbit_keeps_the_published_brep_display_buffers() {
         DEFAULT_DEFLECTION_MM,
         &Limits::default(),
     ).unwrap();
-    let entity = Entity::new("box", Geometry::Brep(brep), None);
+    let entity = Entity::new("box", paired::body(brep), None);
     let mut document = Document::new("camera-only BRep");
     document.entities.insert(entity.id, entity);
     let mut h = Harness::from_document(document);
@@ -422,3 +422,6 @@ fn curve_menu_pending_commands_route_right_click_like_empty_enter() {
     eprintln!("checked {}: {checked:?}", checked.len());
     assert!(checked.len() >= 40);
 }
+
+#[path = "common/paired.rs"]
+mod paired;

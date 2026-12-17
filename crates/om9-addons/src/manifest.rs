@@ -495,6 +495,7 @@ pub fn from_table(t: &Table, chk: &Check) -> Result<Manifest, Vec<String>> {
             if let Some(other) = settings.iter().find(|o: &&SettingSpec| {
                 o.option.eq_ignore_ascii_case(&spec.option)
                     && commands.iter().any(|c| o.applies_to(&c.id) && spec.applies_to(&c.id))
+                    && !exclusive(o, &spec)
             }) {
                 e.push(format!(
                     "settings.{}: option {:?} trùng với setting {}",
@@ -747,5 +748,14 @@ path = "tables"
         for bad in ["", "/a", "../a", "a/../b", "a\\b", "C:/x", "a//b", "./a"] {
             assert!(!safe_rel_path(bad), "{bad}");
         }
+    }
+}
+
+/// Two settings never active together: both `enabled_when` the same setting, for values that
+/// do not overlap (one tool's Radius and another tool's Radius in one hub command).
+fn exclusive(a: &SettingSpec, b: &SettingSpec) -> bool {
+    match (&a.enabled_when, &b.enabled_when) {
+        (Some((ka, va)), Some((kb, vb))) => ka == kb && !va.iter().any(|v| vb.contains(v)),
+        _ => false,
     }
 }

@@ -1190,8 +1190,17 @@ impl Controller {
                     brep.validate_source(&limits)?;
                     source_wires_with_admission(brep.source(),&limits,&mut admit)?
                 },
-                Geometry::NativeBrep(_) => return Err(Error::Unsupported(
-                    "ExtractWireframe native BRep face and trim binding is not verified")),
+                Geometry::NativeBrep(native) => {
+                    // A whole occurrence needs all wires, never a display-index
+                    // mapping. Extract them from the same converted source.
+                    let tolerance = source.tolerance().map_or(1e-6, |t| t.absolute_mm.min(1e-6));
+                    let text = om9_kernel::brep::from_3dm_source_typed_admitted(
+                        native.payload(), tolerance, &limits, &mut admit)?;
+                    let bytes = text.capacity() as u64;
+                    source_wires_with_admission(&text, &limits, &mut |live, pending| {
+                        admit(bytes.checked_add(live).ok_or(Error::Overflow("native wire source"))?, pending)
+                    })?
+                }
                 _ => unreachable!(),
             };
             let curve_bytes = curves.iter().try_fold(Usage::array::<Curve>(curves.capacity())?.bytes,
@@ -1318,7 +1327,7 @@ mod source_pick_tests {
         assert!(bytes.is_empty());
     }
 
-    fn box_x_edge(shape: &dyn om9_core::brep::BrepSourceAccess) -> uuid::Uuid {
+    fn box_x_edge(shape: &om9_core::brep::Brep) -> uuid::Uuid {
         let display = shape.display();
         let segment = display.segments.iter().find(|s| {
             let a = display.points[s[0] as usize];
@@ -1342,16 +1351,18 @@ mod source_pick_tests {
         ] {
           for profile in [0.5,0.01] {
             let body = om9_kernel::brep::read_brep(shape.source(),profile,&limits).unwrap();
-            let mut entity = Entity::new("Box",Geometry::Brep(body),None); entity.placement = placement;
+            let mut fixtures = crate::session::TestBreps::default();
+            let mut entity = Entity::new("Box",fixtures.body(body),None); entity.placement = placement;
             let id = entity.id; let mut document = Document::new("reopened affine picks"); document.entities.insert(id,entity);
             let path = std::env::temp_dir().join(format!("om9-dupedge-affine-{}.om9",uuid::Uuid::new_v4()));
-            om9_archive::Archive::save(&path,&document,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
+            fixtures.save_v4(&path,&document,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
             let mut c = Controller::from_file(&path,limits).unwrap(); std::fs::remove_file(path).unwrap();
             c.submit("DupEdge").unwrap();
             let Geometry::Brep(body) = &c.document().entities[&id].geometry else { panic!("B-rep") };
             let mut picks = Vec::new();
-            for segment in &body.display().segments {
-                let a = body.display().points[segment[0] as usize]; let b = body.display().points[segment[1] as usize];
+            let display = c.scene().unwrap().root_brep_pick_display(&c.document().stamp(id).unwrap()).unwrap();
+            for segment in &display.segments {
+                let a = display.points[segment[0] as usize]; let b = display.points[segment[1] as usize];
                 if a[2].abs() > 1e-9 || b[2].abs() > 1e-9 { continue; }
                 let key = body.topology().edges[segment[2] as usize];
                 if picks.iter().any(|(edge, _, _)| *edge == key) { continue; }
@@ -1394,8 +1405,9 @@ mod source_pick_tests {
         }).unwrap();
         let a=shape.display().points[segment[0] as usize];let b=shape.display().points[segment[1] as usize];
         let edge=shape.topology().edges[segment[2] as usize];let picked=std::array::from_fn(|i|(a[i]+b[i])*0.5);
-        let mut doc=Document::with_template_tolerance("rigid cylinder zoom");let entity=Entity::new("cylinder",Geometry::Brep(shape),None);
-        let id=entity.id;doc.entities.insert(id,entity);let mut c=Controller::new(doc,limits).unwrap();
+        let mut fixtures = crate::session::TestBreps::default();
+        let mut doc=Document::with_template_tolerance("rigid cylinder zoom");let entity=Entity::new("cylinder",fixtures.body(shape),None);
+        let id=entity.id;doc.entities.insert(id,entity);let mut c=fixtures.controller(doc,limits).unwrap();
         c.submit("Point").unwrap();c.submit("20,20,20").unwrap();c.undo().unwrap();c.submit("DupEdge").unwrap();
         let camera=Camera::orthographic([picked[0],picked[1],50.],[picked[0],picked[1],5.],[0.,1.,0.],0.1).unwrap();
         let viewport=Viewport {origin:[0.,0.],size:[800.,800.]};let screen=camera.project(picked,viewport).unwrap().unwrap();
@@ -1418,18 +1430,20 @@ mod source_pick_tests {
         let placement = Transform([[2.,0.5,0.,10.],[0.,1.,0.,-2.],[0.,0.,1.,1.],[0.,0.,0.,1.]]);
         for profile in [0.5,0.01] {
             let body = om9_kernel::brep::read_brep(shape.source(),profile,&limits).unwrap();
-            let mut entity = Entity::new("cylinder",Geometry::Brep(body),None); entity.placement=placement;
+            let mut fixtures = crate::session::TestBreps::default();
+            let mut entity = Entity::new("cylinder",fixtures.body(body),None); entity.placement=placement;
             let id=entity.id; let mut document=Document::new("reopened affine circle"); document.entities.insert(id,entity);
             let path=std::env::temp_dir().join(format!("om9-dupedge-affine-circle-{}.om9",uuid::Uuid::new_v4()));
-            om9_archive::Archive::save(&path,&document,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
+            fixtures.save_v4(&path,&document,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
             let mut c=Controller::from_file(&path,limits).unwrap(); std::fs::remove_file(path).unwrap();
             c.submit("Point").unwrap(); c.submit("20,20,20").unwrap(); c.undo().unwrap(); c.submit("DupEdge").unwrap();
             let Geometry::Brep(body)=&c.document().entities[&id].geometry else { panic!("B-rep") };
-            let segment=body.display().segments.iter().find(|s| {
-                let a=body.display().points[s[0] as usize]; let b=body.display().points[s[1] as usize];
+            let display = c.scene().unwrap().root_brep_pick_display(&c.document().stamp(id).unwrap()).unwrap();
+            let segment=display.segments.iter().find(|s| {
+                let a=display.points[s[0] as usize]; let b=display.points[s[1] as usize];
                 (a[2]-5.).abs()<1e-8 && (b[2]-5.).abs()<1e-8
             }).unwrap();
-            let a=body.display().points[segment[0] as usize]; let b=body.display().points[segment[1] as usize];
+            let a=display.points[segment[0] as usize]; let b=display.points[segment[1] as usize];
             let edge=body.topology().edges[segment[2] as usize];
             let mut world=placement.point(std::array::from_fn(|i|a[i]*0.98+b[i]*0.02)).unwrap();
             let camera=Camera::orthographic([20.,-15.,20.],[10.,-2.,3.],[0.,0.,1.],40.).unwrap();
@@ -1497,10 +1511,11 @@ mod source_pick_tests {
         let limits=Limits::default();
         let shape=om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Box{x_mm:4.,y_mm:5.,z_mm:6.},0.01,&limits).unwrap();
         let edge=box_x_edge(&shape);
-        let mut entity=Entity::new("large scale",Geometry::Brep(shape),None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let mut entity=Entity::new("large scale",fixtures.body(shape),None);
         entity.placement=Transform::scale([2e6,1.,1.]).unwrap(); let id=entity.id;
         let mut doc=Document::new("affine tolerance refusal"); doc.entities.insert(id,entity);
-        let mut c=Controller::new(doc,limits).unwrap(); c.submit("Point").unwrap(); c.submit("10,10,10").unwrap(); c.undo().unwrap(); c.submit("DupEdge").unwrap();
+        let mut c=fixtures.controller(doc,limits).unwrap(); c.submit("Point").unwrap(); c.submit("10,10,10").unwrap(); c.undo().unwrap(); c.submit("DupEdge").unwrap();
         let camera=Camera::orthographic([4e6,0.,10.],[4e6,0.,0.],[0.,1.,0.],10.).unwrap();
         let viewport=Viewport {origin:[0.,0.],size:[800.,800.]}; let world=[4e6,0.,0.];
         let screen=camera.project(world,viewport).unwrap().unwrap();
@@ -1519,10 +1534,11 @@ mod source_pick_tests {
             om9_kernel::creation::Primitive::Box { x_mm: 4., y_mm: 5., z_mm: 6. }, 0.01, &limits,
         ).unwrap();
         let mut document = Document::new("temporary two-edge selection");
-        let entity = Entity::new("box", Geometry::Brep(shape.clone()), document.current_layer);
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity = Entity::new("box", fixtures.body(shape.clone()), document.current_layer);
         let id = entity.id;
         document.entities.insert(id, entity);
-        let mut controller = Controller::new(document, limits).unwrap();
+        let mut controller = fixtures.controller(document, limits).unwrap();
         let mut display = shape.display().clone();
         for id in &mut display.topology.edges { *id = uuid::Uuid::new_v4(); }
         let fresh = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &limits).unwrap();
@@ -1576,10 +1592,11 @@ mod source_pick_tests {
         ).unwrap();
         let edge = box_x_edge(&shape);
         let mut document = Document::new("stale DupEdge scene");
-        let entity = Entity::new("Box", Geometry::Brep(shape), document.current_layer);
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity = Entity::new("Box", fixtures.body(shape), document.current_layer);
         let id = entity.id;
         document.entities.insert(id, entity);
-        let mut controller = Controller::new(document, limits).unwrap();
+        let mut controller = fixtures.controller(document, limits).unwrap();
         controller.submit("Point").unwrap(); controller.submit("10,10,10").unwrap(); controller.undo().unwrap();
         controller.submit("DupEdge").unwrap();
         let reference = super::super::SelectedSubobject {
@@ -1607,10 +1624,11 @@ mod source_pick_tests {
         ).unwrap();
         let edge = shape.topology().edges[0];
         let mut document = Document::new("stale preselection");
-        let entity = Entity::new("Box", Geometry::Brep(shape), document.current_layer);
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity = Entity::new("Box", fixtures.body(shape), document.current_layer);
         let id = entity.id;
         document.entities.insert(id, entity);
-        let mut controller = Controller::new(document, limits).unwrap();
+        let mut controller = fixtures.controller(document, limits).unwrap();
         let reference = super::super::SelectedSubobject {
             root: id, path: vec![], subset: Subelement::BrepEdge(edge),
             source: controller.document().stamp(id).unwrap(), world_epoch: controller.coordinator().epoch(),
@@ -1656,11 +1674,12 @@ mod source_pick_tests {
         let picked = std::array::from_fn(|i| (a[i] + b[i]) * 0.5);
         assert!(picked[1].abs() > 1e-4, "replacement pick must differ from the old straight chord");
         let mut original = Document::new("reopened NURBS");
-        let entity = Entity::new("shell", Geometry::Brep(shape.clone()), original.current_layer);
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity = Entity::new("shell", fixtures.body(shape.clone()), original.current_layer);
         let original_id = entity.id;
         original.entities.insert(original_id, entity);
         let path = std::env::temp_dir().join(format!("om9-dupedge-nurbs-{}.om9", uuid::Uuid::new_v4()));
-        om9_archive::Archive::save(&path, &original, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+        fixtures.save_v4(&path, &original, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
         let mut app = crate::ui::MatrixApp::from_file(&path).unwrap();
         std::fs::remove_file(path).unwrap();
         app.controller.submit("DupEdge").unwrap();
@@ -1695,12 +1714,16 @@ mod source_pick_tests {
         display.segments.insert(0, [first, first + 1, edge]);
         let altered = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &limits).unwrap();
         let mut document = Document::new("deceptive NURBS segment");
-        let entity = Entity::new("shell", Geometry::Brep(altered), document.current_layer);
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity = Entity::new("shell", fixtures.body(altered), document.current_layer);
         let id = entity.id;
         document.entities.insert(id, entity);
         let path = std::env::temp_dir().join(format!("om9-dupedge-old-display-{}.om9", uuid::Uuid::new_v4()));
-        om9_archive::Archive::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+        fixtures.save_v4(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
         let mut reopened = crate::ui::MatrixApp::from_file(&path).unwrap();
+        let mut preselected = Controller::from_file(&path, limits).unwrap();
+        let paired = Controller::from_file(&path, limits).unwrap();
+        let remapped = Controller::from_file(&path, limits).unwrap();
         std::fs::remove_file(path).unwrap();
         let controller = &mut reopened.controller;
         controller.submit("Point").unwrap(); controller.submit("10,10,10").unwrap(); controller.undo().unwrap();
@@ -1766,7 +1789,6 @@ mod source_pick_tests {
         controller.undo().unwrap(); assert_eq!(controller.document().entities.len(), count);
         controller.redo().unwrap(); assert_eq!(controller.document().entities.len(), count + 1);
 
-        let mut preselected = Controller::new(document.clone(), limits).unwrap();
         let reference = super::super::SelectedSubobject { root: id, path: vec![],
             subset: Subelement::BrepEdge(edge_id), source: preselected.document().stamp(id).unwrap(),
             world_epoch: preselected.coordinator().epoch() };
@@ -1815,7 +1837,7 @@ mod source_pick_tests {
 
         // Test-only publication of an already paired display; this does not
         // establish a mapping for arbitrary v4 files.
-        let mut controller = Controller::new(document.clone(), limits).unwrap();
+        let mut controller = paired;
         let stamp = controller.document().stamp(id).unwrap();
         let (buffers, _) = om9_scene::scene::Scene::prepare_brep_buffers(&shape, &limits, |_, _| Ok(())).unwrap();
         let replacement = controller.scene().unwrap().try_replace_root_brep_display(
@@ -1843,7 +1865,7 @@ mod source_pick_tests {
         for id in &mut fresh_topology.edges { *id = uuid::Uuid::new_v4(); }
         let temporary_edge = fresh_topology.edges[edge as usize];
         let fresh = om9_core::brep::Brep::from_native(shape.source().to_owned(), fresh, &limits).unwrap();
-        let mut controller = Controller::new(document, limits).unwrap();
+        let mut controller = remapped;
         let stamp = controller.document().stamp(id).unwrap();
         let (buffers, _) = om9_scene::scene::Scene::prepare_brep_buffers(&fresh, &limits, |_, _| Ok(())).unwrap();
         let replacement = controller.scene().unwrap().try_replace_root_brep_display(
@@ -1908,11 +1930,12 @@ mod source_pick_tests {
         let edge_id = display.topology.edges[edge as usize];
         let altered = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &limits).unwrap();
         let mut document = Document::new("misleading display chord");
-        let mut entity = Entity::new("cylinder", Geometry::Brep(altered), document.current_layer);
+        let mut fixtures = crate::session::TestBreps::default();
+        let mut entity = Entity::new("cylinder", fixtures.body(altered), document.current_layer);
         entity.placement = placement;
         let id = entity.id;
         document.entities.insert(id, entity);
-        let mut controller = Controller::new(document, limits).unwrap();
+        let mut controller = fixtures.controller(document, limits).unwrap();
         controller.submit("Point").unwrap(); controller.submit("10,10,10").unwrap(); controller.undo().unwrap();
         controller.submit("DupEdge").unwrap();
         let reference = super::super::SelectedSubobject {
@@ -1945,10 +1968,11 @@ mod source_pick_tests {
             ).unwrap();
             let edge = box_x_edge(&shape);
             let mut document = Document::new("stale DupEdge source");
-            let entity = Entity::new("Box", Geometry::Brep(shape), document.current_layer);
+            let mut fixtures = crate::session::TestBreps::default();
+            let entity = Entity::new("Box", fixtures.body(shape), document.current_layer);
             let id = entity.id;
             document.entities.insert(id, entity);
-            let mut controller = Controller::new(document, limits).unwrap();
+            let mut controller = fixtures.controller(document, limits).unwrap();
             controller.submit("DupEdge").unwrap();
             let reference = super::super::SelectedSubobject {
                 root: id, path: vec![], subset: Subelement::BrepEdge(edge),
@@ -1965,7 +1989,8 @@ mod source_pick_tests {
                 let replacement = om9_kernel::creation::primitive(
                     om9_kernel::creation::Primitive::Box { x_mm: 8., y_mm: 5., z_mm: 6. }, 0.01, &limits,
                 ).unwrap();
-                Mutation::Geometry { source, geometry: Geometry::Brep(replacement) }
+                let body = controller.coordinator.register_brep_candidate(replacement).unwrap();
+                Mutation::Geometry { source, geometry: Geometry::Brep(body) }
             } else {
                 Mutation::Placement { source, placement: Transform::translation([1., 0., 0.]) }
             };
@@ -1996,10 +2021,11 @@ mod source_pick_tests {
         let first = box_x_edge(&shape);
         let edges = [first, *shape.topology().edges.iter().find(|edge| **edge != first).unwrap()];
         let mut document = Document::new("source pick late refusal");
-        let entity = Entity::new("Box", Geometry::Brep(shape), document.current_layer);
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity = Entity::new("Box", fixtures.body(shape), document.current_layer);
         let id = entity.id;
         document.entities.insert(id, entity);
-        let mut controller = Controller::new(document, limits).unwrap();
+        let mut controller = fixtures.controller(document, limits).unwrap();
         controller.submit("Point").unwrap(); controller.submit("1,2,3").unwrap(); controller.undo().unwrap();
         controller.submit("DupEdge").unwrap();
         let camera = Camera::orthographic([0., 0., 10.], [0., 0., 0.], [0., 1., 0.], 10.).unwrap();
@@ -2029,10 +2055,11 @@ mod source_pick_tests {
         ).unwrap();
         let edge = box_x_edge(&shape);
         let mut document = Document::new("source pick viewport guard");
-        let entity = Entity::new("Box", Geometry::Brep(shape), document.current_layer);
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity = Entity::new("Box", fixtures.body(shape), document.current_layer);
         let id = entity.id;
         document.entities.insert(id, entity);
-        let mut controller = Controller::new(document, limits).unwrap();
+        let mut controller = fixtures.controller(document, limits).unwrap();
         controller.submit("Point").unwrap(); controller.submit("1,2,3").unwrap(); controller.undo().unwrap();
         controller.submit("DupEdge").unwrap();
         let reference = super::super::SelectedSubobject {

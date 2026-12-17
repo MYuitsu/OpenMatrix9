@@ -235,21 +235,29 @@ impl Controller {
         let mut job = self.metal_worker.take()?;
         match job.poll(self) {
             None => { self.metal_worker = Some(job); None }
-            Some(result) => Some(result.and_then(|(output, mut reservation)| {
-                let bytes = output.retained_bytes()?.max(1);
-                reservation.set_allocated_bytes(bytes)?;
-                reservation.shrink_to(bytes)?;
-                let held = self.scene_cache_usage()?;
-                let physical = om9_native_owner::physical_memory().map(|s| (s.total_bytes, s.available_bytes));
-                let mut owner = self.coordinator.reserve_external_memory_with_held(MemoryClass::CpuCache, bytes, physical, held)?;
-                owner.set_allocated_bytes(bytes)?;
-                drop(reservation);
-                match output {
-                    Output::Report(report) => { self.install_metal_report(report); self.metal_report_owner = Some(owner); }
-                    Output::Catalog(report) => { self.install_metal_catalog(report); self.metal_catalog_owner = Some(owner); }
+            Some(result) => {
+                let final_result = result.and_then(|(output, mut reservation)| {
+                    let bytes = output.retained_bytes()?.max(1);
+                    reservation.set_allocated_bytes(bytes)?;
+                    reservation.shrink_to(bytes)?;
+                    let held = self.scene_cache_usage()?;
+                    let physical = om9_native_owner::physical_memory().map(|s| (s.total_bytes, s.available_bytes));
+                    let mut owner = self.coordinator.reserve_external_memory_with_held(MemoryClass::CpuCache, bytes, physical, held)?;
+                    owner.set_allocated_bytes(bytes)?;
+                    drop(reservation);
+                    match output {
+                        Output::Report(report) => { self.install_metal_report(report); self.metal_report_owner = Some(owner); }
+                        Output::Catalog(report) => { self.install_metal_catalog(report); self.metal_catalog_owner = Some(owner); }
+                    }
+                    Ok(())
+                });
+                if let Err(ref error) = final_result
+                    && !matches!(error, Error::Canceled)
+                {
+                    self.last_metal_error = Some(error.to_string());
                 }
-                Ok(())
-            })),
+                Some(final_result)
+            }
         }
     }
 }

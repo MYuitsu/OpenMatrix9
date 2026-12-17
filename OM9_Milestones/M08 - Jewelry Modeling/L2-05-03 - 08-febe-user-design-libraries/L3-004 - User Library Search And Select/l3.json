@@ -4,6 +4,7 @@
   "milestone": "M08",
   "parent_l2_id": "OM9-L2-05-03",
   "title": "User Library Search And Select",
+  "runtime_implementation": {"tools_2026_12_14": {"status": "partial", "scope": "Local folder navigation and name filter in the Tools builder.", "evidence": "docs/validation/2026-12-14-tools-manual.md"}},
   "planning_state": "SPECIFIED_L4_PLANNED_NOT_IMPLEMENTED",
   "target_implementation_milestone": "M08",
   "execution_stage": "E13",

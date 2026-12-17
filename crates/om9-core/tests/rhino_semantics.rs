@@ -830,7 +830,7 @@ fn brep_box() -> Brep {
 #[test]
 fn a_mesh_and_an_exact_box_never_share_a_semantic_kind() {
     let mesh = Geometry::Mesh(mesh_cube());
-    let brep = Geometry::Brep(brep_box());
+    let brep = Geometry::Brep((brep_box()).into_canonical_and_representation().0);
     assert_eq!(geometry_semantic_kind(&mesh), SemanticKind::Mesh);
     assert_eq!(geometry_semantic_kind(&brep), SemanticKind::Brep);
     assert!(!is_exact_geometry(&mesh));

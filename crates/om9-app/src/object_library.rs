@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Bounded directory inventory for the Gem on Curve object library.
+//! Bounded local 3DM inventory for Gem on Curve and Tools libraries.
 //! Loading geometry remains a separate, staged operation.
 
 use std::{path::{Path, PathBuf}, time::SystemTime};
@@ -86,6 +86,10 @@ pub struct StagedLibraryObject {
 }
 
 impl StagedLibraryObject {
+    pub(crate) fn into_transaction(self) -> om9_core::transaction::PreparedTransaction {
+        self.transaction
+    }
+    pub(crate) fn document_id(&self)->om9_core::identity::DocumentId { self.document }
     pub fn candidate_document(&self) -> &om9_core::model::Document {
         // The target is verified when the candidate is created and cannot change.
         &self.transaction.candidate_world().documents[&self.document]
@@ -97,10 +101,20 @@ impl StagedLibraryObject {
     /// Build render buffers while both the import and scene are still privately
     /// accounted. A changed document invalidates the candidate before capture.
     pub fn into_preview(self, coordinator: &om9_core::transaction::TransactionCoordinator) -> Result<LibraryPreview> {
+        self.capture_preview(coordinator,true)
+    }
+
+    /// Direct insertion does not need the pattern spacing calculation. Its
+    /// width is for display only, never a measurement used to place objects.
+    pub fn into_catalog_preview(self,coordinator:&om9_core::transaction::TransactionCoordinator)->Result<LibraryPreview>{
+        self.capture_preview(coordinator,false)
+    }
+
+    fn capture_preview(self, coordinator:&om9_core::transaction::TransactionCoordinator, pattern:bool)->Result<LibraryPreview> {
         if coordinator.epoch() != self.epoch { return Err(Error::Stale("object library document")); }
         let document = self.transaction.candidate_world().documents[&self.document].clone();
-        let source_width = crate::session::gem_placement::library_source_x_width(
-            coordinator, &document, self.transaction.held_usage(), &self.roots)?;
+        let source_width = if pattern {crate::session::gem_placement::library_source_x_width(
+            coordinator, &document, self.transaction.held_usage(), &self.roots)?} else {None};
         let (scene, reservation) = om9_scene::scene::Scene::capture_retained_reserved_with_physical_samples(
             coordinator, document, self.epoch, self.transaction.held_usage(), || None,
         )?;

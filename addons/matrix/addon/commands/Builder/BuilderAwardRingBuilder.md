@@ -11,7 +11,7 @@ Mặt nhẫn kỷ niệm 3 bước: khung trên/trong, mặt vát hoặc starbur
 ## Cách dùng
 
 1. Chọn signet (tuỳ chọn).
-2. Chỉnh bước 1 Khung, bước 2 Mặt & Bezel, bước 3 Chữ & Đá.
+2. Chỉnh bước 1 Biên dạng và kích thước, bước 2 Tiết diện, tia và viền, bước 3 Chữ và họa tiết.
 3. Enter.
 
 ## Tuỳ chọn (lệnh phụ)

@@ -79,6 +79,10 @@ impl Controller {
             });
             return Ok(());
         }
+        if pending.feature == surface_edit::SWEEP2_HISTORY && closed && !flip
+            && self.try_ring_sweep(&pending)? {
+            return Ok(());
+        }
         let brep = self.build_sweep_history(
             pending.feature,
             &pending.curves,

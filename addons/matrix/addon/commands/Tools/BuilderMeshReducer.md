@@ -20,3 +20,4 @@ Giảm số tam giác của lưới theo %.
 | Dòng lệnh | Ý nghĩa | Mặc định | Khoảng |
 |---|---|---|---|
 | `Percent=` | Giữ lại | 50 | 1 … 100 |
+| `Delete=` | Xóa lưới gốc sau khi giảm thành công | No |  |

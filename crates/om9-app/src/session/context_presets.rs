@@ -30,6 +30,7 @@ pub enum ContextPreset {
     TsplineSelection(CageSelection),
     TsplinePaint,
     TsplinePivot,
+    GumballAxis,
     TsplineExtract { offset: bool },
     TsplinePickEdges,
     TsplineSplitCurves,
@@ -81,7 +82,7 @@ impl ContextPreset {
             }
             Self::TsplinePaint if controller.cage_paint_mode().is_none() && controller.tspline_component_kind().is_none() => Some("Select T-Spline components to paint"),
             Self::TsplineSelection(op) => controller.cage_selection_reason(op),
-            Self::TsplinePivot | Self::TsplineManipulator(_, _) if !controller.cage_object_manipulator_ready() => Some("Select a T-Spline cage or its components"),
+            Self::TsplinePivot | Self::GumballAxis | Self::TsplineManipulator(_, _) if !controller.cage_object_manipulator_ready() => Some("Select a T-Spline cage or its components"),
             Self::TsplineExtract { .. } if controller.tspline_component_kind() != Some(om9_scene::scene::PickKind::Edge) => Some("Select T-Spline edges"),
             Self::TsplineFaces(_) if !controller.tspline_faces_selected() => Some("Select T-Spline faces"),
             Self::SetGripAxis(_) if !controller.grips_selected() => {
@@ -138,6 +139,9 @@ impl ContextPreset {
                 Some("enter") if words.eq(["selnone", "sellast"]) => Some(Self::TsplineExtract { offset: false }),
                 _ => None,
             };
+        }
+        if matches!(command.as_str(), "tsclaygumballaxis" | "gumballaxis") {
+            return words.next().is_none().then_some(Self::GumballAxis);
         }
         if command == "-_tsmanip" {
             use om9_scene::gumball_view::Mode;
@@ -311,6 +315,7 @@ impl ContextPreset {
             Self::TsplinePickEdges => controller.start_edge_selection()?,
             Self::TsplineExtract { offset } => controller.extract_cage_edges(offset)?,
             Self::TsplinePivot => controller.start_cage_pivot()?,
+            Self::GumballAxis => controller.start_gumball_axis()?,
             Self::TsplineManipulator(mode, kind) => controller.start_cage_manipulator(mode, kind)?,
             Self::TsplineFaces(side) => controller.edit_tspline_faces(side)?,
             Self::Delete => controller.delete_current_selection()?,

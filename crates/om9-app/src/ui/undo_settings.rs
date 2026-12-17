@@ -822,11 +822,12 @@ mod tests {
     #[test]
     #[cfg(feature="occt-brep")]
     fn background_wireframe_memory_recovery_preserves_context() {
-        use om9_core::{budget::{Limits,memory::MemoryClass},geometry::Geometry,model::Entity};
+        use om9_core::{budget::{Limits,memory::MemoryClass},model::Entity};
         for mode in 0..3 {
             let limits=Limits::default();let shape=om9_kernel::brep::box_brep([4.,5.,6.],0.1,&limits).unwrap();
-            let mut doc=Document::new("background wire memory");let entity=Entity::new("box",Geometry::Brep(shape),None);
-            let id=entity.id;doc.entities.insert(id,entity);let mut app=MatrixApp::new(doc).unwrap();
+            let mut fixtures = crate::session::TestBreps::default();
+            let mut doc=Document::new("background wire memory");let entity=Entity::new("box",fixtures.body(shape),None);
+            let id=entity.id;doc.entities.insert(id,entity);let mut app=fixtures.app(doc).unwrap();
             app.controller.submit("Point").unwrap();app.controller.submit("20,20,20").unwrap();app.controller.undo().unwrap();
             app.controller.select_objects(&[id]).unwrap();let before=app.controller.document().clone();
             let undo=app.controller.coordinator().undo_len();let redo=app.controller.coordinator().redo_len();
@@ -853,7 +854,7 @@ mod tests {
                 let deadline=std::time::Instant::now()+std::time::Duration::from_secs(30);
                 while app.memory_recovery_open {frame(&mut app);assert!(std::time::Instant::now()<deadline);std::thread::sleep(std::time::Duration::from_millis(5));}
                 assert_eq!(app.controller.coordinator().undo_len(),undo+1);
-                assert_eq!(app.controller.document().entities.values().filter(|e|e.label=="ExtractWire").count(),12);
+                assert_eq!(app.controller.document().entities.values().filter(|e|e.label=="ExtractWire").count(),24);
                 app.controller.undo().unwrap();assert_eq!(app.controller.document(),&before);
             }
         }
@@ -861,13 +862,14 @@ mod tests {
     #[test]
     #[cfg(feature="occt-brep")]
     fn native_dupedge_view_memory_prompt_retries_after_consent_and_checks_selection() {
-        use om9_core::{budget::Limits,geometry::Geometry,model::Entity};
+        use om9_core::{budget::Limits,model::Entity};
         let limits=Limits::default();let shape=om9_kernel::brep::box_brep([4.,5.,6.],0.1,&limits).unwrap();
         let native=om9_kernel::brep::to_3dm(&shape,1e-6,&limits).unwrap();
         for stale in [false,true] {
             let mut doc=Document::with_template_tolerance("native view recovery");
-            let entity=Entity::new("box",Geometry::NativeBrep(native.clone()),None);let id=entity.id;doc.entities.insert(id,entity);
-            let mut app=MatrixApp::new(doc).unwrap();
+            let mut fixtures = crate::session::TestBreps::default();
+            let entity=Entity::new("box",fixtures.native(native.clone()),None);let id=entity.id;doc.entities.insert(id,entity);
+            let mut app=fixtures.app(doc).unwrap();
             app.controller.submit("Point").unwrap();app.controller.submit("10,10,10").unwrap();
             app.controller.submit("Point").unwrap();app.controller.submit("20,20,20").unwrap();app.controller.undo().unwrap();
             let before=app.controller.document().clone();let undo=app.controller.coordinator().undo_len();
@@ -897,13 +899,14 @@ mod tests {
     #[test]
     #[cfg(feature="occt-brep")]
     fn preselected_native_dupedge_view_admission_failure_offers_retry() {
-        use om9_core::{budget::{Limits,memory::MemoryClass},geometry::Geometry,model::Entity};
+        use om9_core::{budget::{Limits,memory::MemoryClass},model::Entity};
         let limits=Limits::default();let shape=om9_kernel::brep::box_brep([4.,5.,6.],0.1,&limits).unwrap();
         let native=om9_kernel::brep::to_3dm(&shape,1e-6,&limits).unwrap();
         for menu in [false,true] {
             let mut doc=Document::with_template_tolerance("native initial admission");
-            let entity=Entity::new("box",Geometry::NativeBrep(native.clone()),None);let id=entity.id;doc.entities.insert(id,entity);
-            let mut app=MatrixApp::new(doc).unwrap();app.controller.submit("Point").unwrap();app.controller.submit("1,2,3").unwrap();app.controller.undo().unwrap();
+            let mut fixtures = crate::session::TestBreps::default();
+            let entity=Entity::new("box",fixtures.native(native.clone()),None);let id=entity.id;doc.entities.insert(id,entity);
+            let mut app=fixtures.app(doc).unwrap();app.controller.submit("Point").unwrap();app.controller.submit("1,2,3").unwrap();app.controller.undo().unwrap();
             app.controller.select_objects(&[id]).unwrap();let before=app.controller.document().clone();
             let pressure=app.controller.coordinator().reserve_remaining_external_memory_with_held(MemoryClass::Kernel,None,app.controller.scene_cache_usage().unwrap()).unwrap();
             if menu {app.invoke("OM9-CURVE-040",InvocationOrigin::Menu);} else {app.transcript.set_draft("DupEdge");app.submit_draft();}
@@ -922,10 +925,11 @@ mod tests {
         let limits=Limits {max_bytes:64*1024*1024,..Limits::default()};
         let shape=om9_kernel::brep::box_brep([4.,5.,6.],0.1,&limits).unwrap();
         let native=om9_kernel::brep::to_3dm(&shape,1e-6,&limits).unwrap();
-        let entity=Entity::new("box",Geometry::NativeBrep(native),None);let id=entity.id;
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity=Entity::new("box",fixtures.native(native),None);let id=entity.id;
         let old=Entity::new("old mesh",Geometry::Mesh(Mesh {vertices:vec![[1.,1.,1.];400000],faces:vec![],normals:vec![],colors:vec![],corner_uvs:vec![]}),None);let old_id=old.id;
         let mut doc=Document::with_template_tolerance("native view reclaim");doc.entities.insert(id,entity);doc.entities.insert(old_id,old);
-        let mut app=MatrixApp::new(doc.clone()).unwrap();app.controller=crate::session::Controller::new(doc,limits).unwrap();
+        let mut app = MatrixApp::from_controller(fixtures.controller(doc, limits).unwrap()).unwrap();
         app.controller.delete_objects(&[old_id]).unwrap();app.controller.submit("Point").unwrap();app.controller.submit("10,10,10").unwrap();app.controller.undo().unwrap();
         let before=app.controller.document().clone();assert_eq!((app.controller.coordinator().undo_len(),app.controller.coordinator().redo_len()),(1,1));
         app.controller.submit("DupEdge").unwrap();app.controller.request_dupedge_source_view(id).unwrap();
@@ -1145,10 +1149,11 @@ mod tests {
         let limits=Limits {max_bytes:64*1024*1024,..Limits::default()};
         let circle=om9_core::curve_build::circle_on_frame([0.;3],[1.,0.,0.],[0.,1.,0.],2.).unwrap();
         let shell=om9_kernel::extrusion::shell(&circle,[0.,0.,5.],0.1,&limits).unwrap();
-        let entity=Entity::new("shell",Geometry::Brep(shell),None);let id=entity.id;
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity=Entity::new("shell",fixtures.body(shell),None);let id=entity.id;
         let old=Entity::new("old mesh",Geometry::Mesh(Mesh {vertices:vec![[1.,1.,1.];400000],faces:vec![],normals:vec![],colors:vec![],corner_uvs:vec![]}),None);let old_id=old.id;
         let mut doc=Document::new("brep history retry");doc.entities.insert(id,entity);doc.entities.insert(old_id,old);
-        let mut app=MatrixApp::new(doc.clone()).unwrap();app.controller=crate::session::Controller::new(doc,limits).unwrap();
+        let mut app = MatrixApp::from_controller(fixtures.controller(doc, limits).unwrap()).unwrap();
         app.controller.delete_objects(&[old_id]).unwrap();app.controller.submit("Point").unwrap();app.controller.submit("9,0,0").unwrap();
         app.controller.select_objects(&[id]).unwrap();let before=app.controller.document().clone();
         let mut pressure=app.controller.coordinator().reserve_remaining_external_memory_with_held(MemoryClass::Kernel,None,app.controller.scene_cache_usage().unwrap()).unwrap();
@@ -1160,16 +1165,17 @@ mod tests {
     #[test]
     #[cfg(feature = "occt-brep")]
     fn dupedge_pending_pick_memory_refusal_retries_without_losing_redo() {
-        use om9_core::{budget::{Limits,memory::MemoryClass},geometry::Geometry,model::Entity};
+        use om9_core::{budget::{Limits,memory::MemoryClass},model::Entity};
         use om9_scene::{camera::{Camera,Viewport},scene::Subelement};
         let limits=Limits::default();let shape=om9_kernel::creation::primitive(
             om9_kernel::creation::Primitive::Box {x_mm:4.,y_mm:5.,z_mm:6.},0.1,&limits).unwrap();
         let segment=shape.display().segments[0];let edge=shape.display().edges[segment[2] as usize];
         let a=shape.display().points[segment[0] as usize];let b=shape.display().points[segment[1] as usize];
         let point=std::array::from_fn(|i|(a[i]+b[i])*0.5);
-        let entity=Entity::new("box",Geometry::Brep(shape),None);let id=entity.id;
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity=Entity::new("box",fixtures.body(shape),None);let id=entity.id;
         let mut doc=Document::with_template_tolerance("dupedge retry");doc.entities.insert(id,entity);
-        let mut app=MatrixApp::new(doc).unwrap();app.controller.submit("Point").unwrap();app.controller.submit("100,100,100").unwrap();app.controller.undo().unwrap();
+        let mut app=fixtures.app(doc).unwrap();app.controller.submit("Point").unwrap();app.controller.submit("100,100,100").unwrap();app.controller.undo().unwrap();
         app.controller.submit("DupEdge").unwrap();
         let reference=crate::session::SelectedSubobject {root:id,path:vec![],subset:Subelement::BrepEdge(edge),
             source:app.controller.document().stamp(id).unwrap(),world_epoch:app.controller.coordinator().epoch()};
@@ -1197,7 +1203,7 @@ mod tests {
     #[test]
     #[cfg(feature = "occt-brep")]
     fn dupedge_preselected_edge_memory_retry_supports_menu_and_command() {
-        use om9_core::{budget::{Limits,memory::MemoryClass},geometry::Geometry,model::Entity};
+        use om9_core::{budget::{Limits,memory::MemoryClass},model::Entity};
         use om9_scene::{camera::{Camera,Viewport},scene::Subelement};
         let limits=Limits::default();let shape=om9_kernel::creation::primitive(
             om9_kernel::creation::Primitive::Box {x_mm:4.,y_mm:5.,z_mm:6.},0.1,&limits).unwrap();
@@ -1205,9 +1211,10 @@ mod tests {
         let a=shape.display().points[segment[0] as usize];let b=shape.display().points[segment[1] as usize];
         let point=std::array::from_fn(|i|(a[i]+b[i])*0.5);
         for input in ["DupEdge","OM9-CURVE-040","menu"] {
-            let entity=Entity::new("box",Geometry::Brep(shape.clone()),None);let id=entity.id;
+            let mut fixtures = crate::session::TestBreps::default();
+            let entity=Entity::new("box",fixtures.body(shape.clone()),None);let id=entity.id;
             let mut doc=Document::with_template_tolerance("dupedge preselection retry");doc.entities.insert(id,entity);
-            let mut app=MatrixApp::new(doc).unwrap();app.controller.submit("Point").unwrap();app.controller.submit("100,100,100").unwrap();app.controller.undo().unwrap();
+            let mut app=fixtures.app(doc).unwrap();app.controller.submit("Point").unwrap();app.controller.submit("100,100,100").unwrap();app.controller.undo().unwrap();
             let reference=crate::session::SelectedSubobject {root:id,path:vec![],subset:Subelement::BrepEdge(edge),
                 source:app.controller.document().stamp(id).unwrap(),world_epoch:app.controller.coordinator().epoch()};
             let camera=Camera::orthographic([10.,-10.,14.],[2.,2.,3.],[0.,0.,1.],30.).unwrap();let viewport=Viewport {origin:[0.,0.],size:[400.,400.]};
@@ -1235,13 +1242,14 @@ mod tests {
     #[test]
     #[cfg(feature = "occt-brep")]
     fn dupedge_temporary_source_edge_memory_retry_keeps_pick() {
-        use om9_core::{budget::{Limits,memory::MemoryClass},geometry::Geometry,model::Entity};
+        use om9_core::{budget::{Limits,memory::MemoryClass},model::Entity};
         use om9_scene::{camera::{Camera,Viewport},scene::Subelement};
         let limits=Limits::default();let shape=om9_kernel::creation::primitive(
             om9_kernel::creation::Primitive::Box {x_mm:4.,y_mm:5.,z_mm:6.},0.1,&limits).unwrap();
-        let entity=Entity::new("box",Geometry::Brep(shape.clone()),None);let id=entity.id;
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity=Entity::new("box",fixtures.body(shape.clone()),None);let id=entity.id;
         let mut doc=Document::with_template_tolerance("temporary edge retry");doc.entities.insert(id,entity);
-        let mut app=MatrixApp::new(doc).unwrap();app.controller.submit("Point").unwrap();app.controller.submit("100,100,100").unwrap();app.controller.undo().unwrap();
+        let mut app=fixtures.app(doc).unwrap();app.controller.submit("Point").unwrap();app.controller.submit("100,100,100").unwrap();app.controller.undo().unwrap();
         let mut display=shape.display().clone();for id in &mut display.topology.edges {*id=uuid::Uuid::new_v4();}
         let segment=display.segments[0];let edge=display.edges[segment[2] as usize];
         let a=display.points[segment[0] as usize];let b=display.points[segment[1] as usize];let point=std::array::from_fn(|i|(a[i]+b[i])*0.5);
@@ -1268,14 +1276,18 @@ mod tests {
         use om9_scene::{camera::{Camera,Viewport},scene::Subelement};
         let limits=Limits {max_bytes:64*1024*1024,..Limits::default()};
         let shape=om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Box {x_mm:4.,y_mm:5.,z_mm:6.},0.1,&limits).unwrap();
-        let entity=Entity::new("box",Geometry::Brep(shape),None);let id=entity.id;
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity=Entity::new("box",fixtures.body(shape),None);let id=entity.id;
         let old=Entity::new("old mesh",Geometry::Mesh(Mesh {vertices:vec![[1.,1.,1.];400000],faces:vec![],normals:vec![],colors:vec![],corner_uvs:vec![]}),None);let old_id=old.id;
         let mut doc=Document::with_template_tolerance("reopened source recovery");doc.entities.insert(id,entity);
         let path=std::env::temp_dir().join(format!("om9-dupedge-recovery-{}.om9",uuid::Uuid::new_v4()));
-        om9_archive::Archive::save(&path,&doc,&limits,&Cancellation::default()).unwrap();
+        fixtures.save_v4(&path,&doc,&limits,&Cancellation::default()).unwrap();
         let reopened=crate::session::Controller::from_file(&path,limits).unwrap();std::fs::remove_file(path).unwrap();
-        let mut resumed=reopened.document().clone();drop(reopened);resumed.entities.insert(old_id,old);
-        let mut app=MatrixApp::new(resumed.clone()).unwrap();app.controller=crate::session::Controller::new(resumed,limits).unwrap();
+        let mut resumed = reopened.document().clone();
+        resumed.entities.insert(old_id, old);
+        let controller = crate::session::TestBreps::default().with_originals(resumed, &reopened).unwrap();
+        drop(reopened);
+        let mut app = MatrixApp::from_controller(controller).unwrap();
         app.controller.delete_objects(&[old_id]).unwrap();app.controller.submit("Point").unwrap();app.controller.submit("100,100,100").unwrap();app.controller.undo().unwrap();
         app.controller.submit("DupEdge").unwrap();let original=app.controller.scene().unwrap().publication_id();
         app.controller.request_dupedge_source_view(id).unwrap();let deadline=std::time::Instant::now()+std::time::Duration::from_secs(20);
@@ -1323,10 +1335,11 @@ mod tests {
         let shape=om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Box {x_mm:4.,y_mm:5.,z_mm:6.},0.1,&limits).unwrap();
         let segment=shape.display().segments[0];let edge=shape.display().edges[segment[2] as usize];
         let a=shape.display().points[segment[0] as usize];let b=shape.display().points[segment[1] as usize];let point=std::array::from_fn(|i|(a[i]+b[i])*0.5);
-        let entity=Entity::new("box",Geometry::Brep(shape),None);let id=entity.id;
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity=Entity::new("box",fixtures.body(shape),None);let id=entity.id;
         let old=Entity::new("old mesh",Geometry::Mesh(Mesh {vertices:vec![[1.,1.,1.];400000],faces:vec![],normals:vec![],colors:vec![],corner_uvs:vec![]}),None);let old_id=old.id;
         let mut doc=Document::with_template_tolerance("dupedge history retry");doc.entities.insert(id,entity);doc.entities.insert(old_id,old);
-        let mut app=MatrixApp::new(doc.clone()).unwrap();app.controller=crate::session::Controller::new(doc,limits).unwrap();
+        let mut app = MatrixApp::from_controller(fixtures.controller(doc, limits).unwrap()).unwrap();
         app.controller.delete_objects(&[old_id]).unwrap();app.controller.submit("Point").unwrap();app.controller.submit("100,100,100").unwrap();app.controller.undo().unwrap();
         app.controller.submit("DupEdge").unwrap();let reference=crate::session::SelectedSubobject {root:id,path:vec![],subset:Subelement::BrepEdge(edge),
             source:app.controller.document().stamp(id).unwrap(),world_epoch:app.controller.coordinator().epoch()};
@@ -1351,14 +1364,17 @@ mod tests {
     #[test]
     #[cfg(feature = "occt-brep")]
     fn dupborder_brep_memory_refusal_offers_retry() {
-        use om9_core::{budget::{Limits,memory::MemoryClass},geometry::Geometry,model::Entity};
+        use om9_core::{budget::{Limits,memory::MemoryClass},model::Entity};
         let limits=Limits {max_bytes:64*1024*1024,..Limits::default()};
         let circle=om9_core::curve_build::circle_on_frame([0.;3],[1.,0.,0.],[0.,1.,0.],2.).unwrap();
         let shell=om9_kernel::extrusion::shell(&circle,[0.,0.,5.],0.1,&limits).unwrap();
-        let entity=Entity::new("shell",Geometry::Brep(shell),None);let id=entity.id;
-        let mut doc=Document::new("brep retry");doc.entities.insert(id,entity);
         for menu in [false,true] {
-            let mut app=MatrixApp::new(doc.clone()).unwrap();app.controller=crate::session::Controller::new(doc.clone(),limits).unwrap();
+            let mut fixtures = crate::session::TestBreps::default();
+            let entity = Entity::new("shell", fixtures.body(shell.clone()), None);
+            let id = entity.id;
+            let mut doc = Document::new("brep retry");
+            doc.entities.insert(id, entity);
+            let mut app = MatrixApp::from_controller(fixtures.controller(doc, limits).unwrap()).unwrap();
             app.controller.submit("Point").unwrap();app.controller.submit("1,2,3").unwrap();app.controller.undo().unwrap();app.controller.select_objects(&[id]).unwrap();let before=app.controller.document().clone();
             let mut pressure=app.controller.coordinator().reserve_remaining_external_memory_with_held(MemoryClass::Kernel,None,app.controller.scene_cache_usage().unwrap()).unwrap();
             pressure.shrink_to(pressure.bytes()-1024).unwrap();
@@ -1446,15 +1462,23 @@ mod tests {
         use om9_core::{budget::{Limits,memory::MemoryClass},geometry::{Geometry,Mesh},model::Entity};
         let limits=Limits {max_bytes:64*1024*1024,..Limits::default()};
         let shape=om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Box {x_mm:4.,y_mm:5.,z_mm:6.},0.1,&limits).unwrap();
-        let entity=Entity::new("box",Geometry::Brep(shape),None);let id=entity.id;
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity=Entity::new("box",fixtures.body(shape),None);let id=entity.id;
         let old=Entity::new("old mesh",Geometry::Mesh(Mesh {vertices:vec![[1.,1.,1.];400000],faces:vec![],normals:vec![],colors:vec![],corner_uvs:vec![]}),None);let old_id=old.id;
         let mut doc=Document::new("wire history retry");doc.entities.insert(id,entity);doc.entities.insert(old_id,old);
-        let mut app=MatrixApp::new(doc.clone()).unwrap();app.controller=crate::session::Controller::new(doc,limits).unwrap();
+        let mut app = MatrixApp::from_controller(fixtures.controller(doc, limits).unwrap()).unwrap();
         app.controller.delete_objects(&[old_id]).unwrap();app.controller.submit("Point").unwrap();app.controller.submit("9,0,0").unwrap();
         app.controller.select_objects(&[id]).unwrap();let before=app.controller.document().clone();
         let mut pressure=app.controller.coordinator().reserve_remaining_external_memory_with_held(MemoryClass::Kernel,None,app.controller.scene_cache_usage().unwrap()).unwrap();
         pressure.shrink_to(pressure.bytes()-1024).unwrap();app.transcript.set_draft("ExtractWireframe");app.submit_draft();assert!(app.memory_recovery_open);
-        assert_eq!(app.retry_after_undo_recovery().unwrap(),1);assert_eq!(app.controller.document().entities.values().filter(|e|e.label=="ExtractWire").count(),12);
+        assert_eq!(app.retry_after_undo_recovery().unwrap(),1);
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
+        while app.controller.brep_wireframe_worker_pending() {
+            assert!(std::time::Instant::now() < deadline);
+            if let Some(result) = app.controller.poll_brep_wireframe_worker() { result.unwrap(); }
+            std::thread::sleep(std::time::Duration::from_millis(2));
+        }
+        assert_eq!(app.controller.document().entities.values().filter(|e|e.label=="ExtractWire").count(),24);
         drop(pressure);app.controller.undo().unwrap();assert_eq!(app.controller.document(),&before);
     }
 
@@ -1466,11 +1490,12 @@ mod tests {
         let mut doc = Document::new("mixed recovery");
         let mesh = Entity::new("mesh", Geometry::Mesh(Mesh { vertices: vec![[0.,0.,0.], [2.,0.,0.], [0.,2.,0.]],
             faces: vec![vec![0,1,2]], normals: vec![], colors: vec![], corner_uvs: vec![] }), None);
-        let brep = Entity::new("box", Geometry::Brep(om9_kernel::creation::primitive(
+        let mut fixtures = crate::session::TestBreps::default();
+        let brep = Entity::new("box", fixtures.body(om9_kernel::creation::primitive(
             om9_kernel::creation::Primitive::Box { x_mm: 4., y_mm: 5., z_mm: 6. }, 0.1, &limits).unwrap()), None);
         let ids = [mesh.id, brep.id];
         for entity in [mesh, brep] { doc.entities.insert(entity.id, entity); }
-        let mut app = MatrixApp::new(doc).unwrap();
+        let mut app = fixtures.app(doc).unwrap();
         app.controller.submit("Point").unwrap(); app.controller.submit("1,0,0").unwrap();
         app.controller.select_objects(&ids).unwrap(); let before = app.controller.document().clone();
         let pressure = app.controller.coordinator().reserve_remaining_external_memory_with_held(
@@ -1478,7 +1503,7 @@ mod tests {
         app.invoke("OM9-CURVE-054", InvocationOrigin::Menu);
         assert!(app.memory_recovery_open); assert_eq!(app.controller.document(), &before);
         drop(pressure); assert_eq!(app.retry_after_undo_recovery().unwrap(), 0);
-        assert_eq!(app.controller.document().entities.values().filter(|e| e.label == "ExtractWire").count(), 15);
+        assert_eq!(app.controller.document().entities.values().filter(|e| e.label == "ExtractWire").count(), 27);
         app.controller.undo().unwrap(); assert_eq!(app.controller.document(), &before);
     }
 
@@ -1566,12 +1591,13 @@ mod tests {
     #[cfg(feature="occt-brep")]
     #[test]
     fn isocurve_recovery_refuses_changed_face_before_removing_undo() {
-        use om9_core::{budget::Limits,geometry::Geometry,model::Entity};
+        use om9_core::{budget::Limits,model::Entity};
         use om9_scene::scene::Subelement;
         for pending in [false,true] {
             let limits=Limits::default();let shape=om9_kernel::brep::box_brep([4.,6.,8.],0.1,&limits).unwrap();
-            let faces=shape.topology().faces.clone();let entity=Entity::new("box",Geometry::Brep(shape),None);let id=entity.id;
-            let mut doc=Document::with_template_tolerance("face recovery");doc.entities.insert(id,entity);let mut app=MatrixApp::new(doc).unwrap();
+            let mut fixtures = crate::session::TestBreps::default();
+            let faces=shape.topology().faces.clone();let entity=Entity::new("box",fixtures.body(shape),None);let id=entity.id;
+            let mut doc=Document::with_template_tolerance("face recovery");doc.entities.insert(id,entity);let mut app=fixtures.app(doc).unwrap();
             for p in ["1,0,0","2,0,0"] {app.controller.submit("Point").unwrap();app.controller.submit(p).unwrap();}
             app.controller.undo().unwrap();app.controller.select_objects(&[id]).unwrap();
             app.controller.select_subobject(id,Subelement::BrepFace(faces[0])).unwrap();app.transcript.set_draft("ExtractIsocurve");
@@ -1593,12 +1619,13 @@ mod tests {
     #[cfg(feature="occt-brep")]
     #[test]
     fn isocurve_build_recovery_waits_retries_and_preserves_redo() {
-        use om9_core::{budget::{Limits,memory::MemoryClass},geometry::Geometry,model::Entity};
+        use om9_core::{budget::{Limits,memory::MemoryClass},model::Entity};
         use om9_scene::scene::Subelement;
         let limits=Limits::default();let shape=om9_kernel::creation::primitive(
             om9_kernel::creation::Primitive::Sphere {radius_mm:3.},0.1,&limits).unwrap();
-        let face=shape.topology().faces[0];let entity=Entity::new("sphere",Geometry::Brep(shape),None);let id=entity.id;
-        let mut doc=Document::with_template_tolerance("isocurve build recovery");doc.entities.insert(id,entity);let mut app=MatrixApp::new(doc).unwrap();
+        let mut fixtures = crate::session::TestBreps::default();
+        let face=shape.topology().faces[0];let entity=Entity::new("sphere",fixtures.body(shape),None);let id=entity.id;
+        let mut doc=Document::with_template_tolerance("isocurve build recovery");doc.entities.insert(id,entity);let mut app=fixtures.app(doc).unwrap();
         for p in ["1,0,0","2,0,0"] {app.controller.submit("Point").unwrap();app.controller.submit(p).unwrap();}
         app.controller.undo().unwrap();app.controller.select_objects(&[id]).unwrap();app.controller.select_subobject(id,Subelement::BrepFace(face)).unwrap();
         app.controller.submit("ExtractIsocurve").unwrap();let deadline=std::time::Instant::now()+std::time::Duration::from_secs(30);
@@ -1639,13 +1666,14 @@ mod tests {
     #[cfg(feature="occt-brep")]
     #[test]
     fn isocurve_worker_recovery_uses_one_consent_and_retries_before_pruning() {
-        use om9_core::{budget::{Limits,memory::MemoryClass},geometry::Geometry,model::Entity};
+        use om9_core::{budget::{Limits,memory::MemoryClass},model::Entity};
         use om9_scene::scene::Subelement;
         let limits=Limits::default();let shape=om9_kernel::creation::primitive(
             om9_kernel::creation::Primitive::Sphere {radius_mm:3.},0.01,&limits).unwrap();
         assert!(shape.display().triangles.len()>512);let face=shape.topology().faces[0];
-        let entity=Entity::new("sphere",Geometry::Brep(shape),None);let id=entity.id;
-        let mut doc=Document::with_template_tolerance("isocurve worker recovery");doc.entities.insert(id,entity);let mut app=MatrixApp::new(doc).unwrap();
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity=Entity::new("sphere",fixtures.body(shape),None);let id=entity.id;
+        let mut doc=Document::with_template_tolerance("isocurve worker recovery");doc.entities.insert(id,entity);let mut app=fixtures.app(doc).unwrap();
         for p in ["1,0,0","2,0,0"] {app.controller.submit("Point").unwrap();app.controller.submit(p).unwrap();}
         app.controller.undo().unwrap();app.controller.select_objects(&[id]).unwrap();
         app.controller.select_subobject(id,Subelement::BrepFace(face)).unwrap();let before=app.controller.document().clone();
@@ -1674,11 +1702,12 @@ mod tests {
     #[cfg(feature="occt-brep")]
     #[test]
     fn isocurve_worker_recovery_ui_waits_for_completed_verification() {
-        use om9_core::{budget::Limits,geometry::Geometry,model::Entity};use om9_scene::scene::Subelement;
+        use om9_core::{budget::Limits,model::Entity};use om9_scene::scene::Subelement;
         let limits=Limits::default();let shape=om9_kernel::creation::primitive(
             om9_kernel::creation::Primitive::Sphere {radius_mm:3.},0.01,&limits).unwrap();let face=shape.topology().faces[0];
-        let entity=Entity::new("sphere",Geometry::Brep(shape),None);let id=entity.id;
-        let mut doc=Document::with_template_tolerance("worker recovery UI");doc.entities.insert(id,entity);let mut app=MatrixApp::new(doc).unwrap();
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity=Entity::new("sphere",fixtures.body(shape),None);let id=entity.id;
+        let mut doc=Document::with_template_tolerance("worker recovery UI");doc.entities.insert(id,entity);let mut app=fixtures.app(doc).unwrap();
         for p in ["1,0,0","2,0,0"] {app.controller.submit("Point").unwrap();app.controller.submit(p).unwrap();}
         app.controller.undo().unwrap();app.controller.select_objects(&[id]).unwrap();app.controller.select_subobject(id,Subelement::BrepFace(face)).unwrap();
         let before=app.controller.document().clone();app.transcript.set_draft("ExtractIsocurve");app.offer_isocurve_start_memory_recovery();app.memory_recovery_running=true;
@@ -1697,13 +1726,14 @@ mod tests {
     #[cfg(feature="occt-brep")]
     #[test]
     fn isocurve_worker_recovery_cancels_if_root_selection_changes_and_returns() {
-        use om9_core::{budget::Limits,geometry::Geometry,model::Entity};use om9_scene::scene::Subelement;
+        use om9_core::{budget::Limits,model::Entity};use om9_scene::scene::Subelement;
         let limits=Limits::default();let shape=om9_kernel::creation::primitive(
             om9_kernel::creation::Primitive::Sphere {radius_mm:3.},0.001,&limits).unwrap();
         assert!(shape.display().triangles.len()>512);let face=shape.topology().faces[0];
-        let entity=Entity::new("sphere",Geometry::Brep(shape),None);let id=entity.id;
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity=Entity::new("sphere",fixtures.body(shape),None);let id=entity.id;
         let mut doc=Document::with_template_tolerance("stale worker root selection");doc.entities.insert(id,entity);
-        let mut app=MatrixApp::new(doc).unwrap();
+        let mut app=fixtures.app(doc).unwrap();
         for p in ["1,0,0","2,0,0"] {app.controller.submit("Point").unwrap();app.controller.submit(p).unwrap();}
         app.controller.undo().unwrap();app.controller.select_objects(&[id]).unwrap();
         app.controller.select_subobject(id,Subelement::BrepFace(face)).unwrap();
@@ -1767,15 +1797,16 @@ mod tests {
     #[cfg(feature="occt-brep")]
     #[test]
     fn native_brep_wireframe_memory_recovery_retries_from_menu() {
-        use om9_core::{budget::{Limits,memory::MemoryClass},geometry::Geometry,model::Entity};
+        use om9_core::{budget::{Limits,memory::MemoryClass},model::Entity};
         let limits=Limits::default();let shape=om9_kernel::brep::box_brep([4.,5.,6.],0.1,&limits).unwrap();
-        let native=om9_kernel::brep::to_3dm(&shape,0.001,&limits).unwrap();let entity=Entity::new("native",Geometry::NativeBrep(native),None);let id=entity.id;
-        let mut doc=Document::with_template_tolerance("native wire recovery");doc.entities.insert(id,entity);let mut app=MatrixApp::new(doc).unwrap();
+        let mut fixtures = crate::session::TestBreps::default();
+        let native=om9_kernel::brep::to_3dm(&shape,0.001,&limits).unwrap();let entity=Entity::new("native",fixtures.native(native),None);let id=entity.id;
+        let mut doc=Document::with_template_tolerance("native wire recovery");doc.entities.insert(id,entity);let mut app=fixtures.app(doc).unwrap();
         app.controller.submit("Point").unwrap();app.controller.submit("1,2,3").unwrap();app.controller.select_objects(&[id]).unwrap();
         let before=app.controller.document().clone();let pressure=app.controller.coordinator().reserve_remaining_external_memory_with_held(MemoryClass::Kernel,None,app.controller.scene_cache_usage().unwrap()).unwrap();
         app.invoke("OM9-CURVE-054",InvocationOrigin::Menu);assert!(app.memory_recovery_open);assert_eq!(app.controller.document(),&before);
         drop(pressure);assert_eq!(app.retry_after_undo_recovery().unwrap(),0);
-        assert_eq!(app.controller.document().entities.values().filter(|e|e.label=="ExtractWire").count(),12);
+        assert_eq!(app.controller.document().entities.values().filter(|e|e.label=="ExtractWire").count(),24);
         app.controller.undo().unwrap();assert_eq!(app.controller.document(),&before);
     }
 
@@ -2523,9 +2554,11 @@ mod tests {
             app.controller.submit("Point").unwrap(); app.controller.submit("9,0,0").unwrap(); app.controller.undo().unwrap();
             app.controller.submit("Sphere FitPoints").unwrap();
             let before = app.controller.document().clone();
-            let mut pressure = app.controller.coordinator().reserve_remaining_external_memory_with_held(
+            app.controller.coordinator().reclaim_optional_memory(u64::MAX).unwrap();
+        let mut pressure = app.controller.coordinator().reserve_remaining_external_memory_with_held(
                 MemoryClass::Kernel, None, app.controller.scene_cache_usage().unwrap()).unwrap();
-            pressure.shrink_to(pressure.bytes() - 64).unwrap();
+            crate::session::fill_test_headroom(app.controller.coordinator(), &mut pressure, app.controller.scene_cache_usage().unwrap());
+        pressure.shrink_to(pressure.bytes() - 64).unwrap();
             if text_input { app.transcript.set_draft("1,0,0"); app.submit_draft(); }
             else { assert!(app.accept_viewport_command_point([1.,0.,0.], &None).is_err()); }
             assert!(app.memory_recovery_open, "text={text_input}, {}", app.status_line());
@@ -2594,12 +2627,12 @@ mod tests {
             let mut doc = Document::with_template_tolerance("fit native source recovery");
             let old = Entity::new("old mesh", Geometry::Mesh(Mesh { vertices: vec![[1.,1.,1.]; 400000], faces: vec![], normals: vec![], colors: vec![], corner_uvs: vec![] }), None);
             let old_id = old.id;
-            let shape = Entity::new("native", Geometry::NativeBrep(native.clone()), None);
+            let mut fixtures = crate::session::TestBreps::default();
+            let shape = Entity::new("native", fixtures.native(native.clone()), None);
             let shape_id = shape.id;
             doc.entities.insert(old_id, old);
             doc.entities.insert(shape_id, shape);
-            let mut app = MatrixApp::new(doc.clone()).unwrap();
-            app.controller = crate::session::Controller::new(doc, limits).unwrap();
+            let mut app = MatrixApp::from_controller(fixtures.controller(doc, limits).unwrap()).unwrap();
             app.controller.delete_objects(&[old_id]).unwrap();
             app.controller.submit("Point").unwrap(); app.controller.submit("9,0,0").unwrap();
             app.controller.undo().unwrap();
@@ -2627,9 +2660,10 @@ mod tests {
         }
 
         let mut doc = Document::with_template_tolerance("fit selection stale");
-        let shape = Entity::new("native", Geometry::NativeBrep(native.clone()), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let shape = Entity::new("native", fixtures.native(native.clone()), None);
         let id = shape.id; doc.entities.insert(id, shape);
-        let mut app = MatrixApp::new(doc).unwrap();
+        let mut app = fixtures.app(doc).unwrap();
         app.controller.submit("Point").unwrap(); app.controller.submit("9,0,0").unwrap();
         app.controller.select_objects(&[id]).unwrap();
         app.controller.submit("Sphere FitPoints").unwrap();
@@ -2650,9 +2684,10 @@ mod tests {
         assert_eq!(app.controller.coordinator().undo_len(), undo);
 
         let mut doc = Document::with_template_tolerance("fit selection exhausted");
-        let shape = Entity::new("native", Geometry::NativeBrep(native), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let shape = Entity::new("native", fixtures.native(native), None);
         let id = shape.id; doc.entities.insert(id, shape);
-        let mut app = MatrixApp::new(doc).unwrap();
+        let mut app = fixtures.app(doc).unwrap();
         app.controller.submit("Point").unwrap(); app.controller.submit("9,0,0").unwrap();
         app.controller.undo().unwrap();
         assert_eq!(app.controller.coordinator().undo_len(), 0);
@@ -2690,8 +2725,10 @@ mod tests {
         app.controller.submit("Sphere FitPoints").unwrap();
         app.controller.accept_world_point([0.,1.,0.]).unwrap();
         let before = app.controller.document().clone();
+        app.controller.coordinator().reclaim_optional_memory(u64::MAX).unwrap();
         let mut pressure = app.controller.coordinator().reserve_remaining_external_memory_with_held(
             MemoryClass::Kernel, None, app.controller.scene_cache_usage().unwrap()).unwrap();
+        crate::session::fill_test_headroom(app.controller.coordinator(), &mut pressure, app.controller.scene_cache_usage().unwrap());
         pressure.shrink_to(pressure.bytes() - 64).unwrap();
         app.transcript.set_draft("Selection"); app.submit_draft();
         assert!(app.memory_recovery_open, "{}", app.status_line());
@@ -2718,13 +2755,13 @@ mod tests {
             point.id = om9_core::identity::ObjectId(uuid::Uuid::from_u128(i));
             ids.push(point.id); doc.entities.insert(point.id, point);
         }
-        let mut shape = Entity::new("native", Geometry::NativeBrep(native), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let mut shape = Entity::new("native", fixtures.native(native), None);
         shape.id = om9_core::identity::ObjectId(uuid::Uuid::from_u128(100));
         let shape_id = shape.id; ids.push(shape_id); doc.entities.insert(shape_id, shape);
         let old = Entity::new("old mesh", Geometry::Mesh(Mesh { vertices: vec![[1.,1.,1.]; 400000], faces: vec![], normals: vec![], colors: vec![], corner_uvs: vec![] }), None);
         let old_id = old.id; doc.entities.insert(old_id, old);
-        let mut app = MatrixApp::new(doc.clone()).unwrap();
-        app.controller = crate::session::Controller::new(doc, limits).unwrap();
+        let mut app = MatrixApp::from_controller(fixtures.controller(doc, limits).unwrap()).unwrap();
         app.controller.delete_objects(&[old_id]).unwrap();
         app.controller.submit("Point").unwrap(); app.controller.submit("100,100,100").unwrap();
         app.controller.undo().unwrap();
@@ -2760,15 +2797,16 @@ mod tests {
     #[cfg(feature = "occt-brep")]
     #[test]
     fn sphere_fit_selection_recovery_keeps_prompt_and_clears_submitted_draft() {
-        use om9_core::{budget::Limits, geometry::Geometry, model::Entity};
+        use om9_core::{budget::Limits, model::Entity};
         let limits = Limits::default();
         let source = om9_kernel::brep::box_brep([4., 5., 6.], 0.1, &limits).unwrap();
         let native = om9_kernel::brep::to_3dm(&source, 0.001, &limits).unwrap();
-        let entity = Entity::new("native", Geometry::NativeBrep(native), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity = Entity::new("native", fixtures.native(native), None);
         let id = entity.id;
         let mut doc = Document::with_template_tolerance("fit selection retry UI");
         doc.entities.insert(id, entity);
-        let mut app = MatrixApp::new(doc).unwrap();
+        let mut app = fixtures.app(doc).unwrap();
         app.controller.select_objects(&[id]).unwrap();
         app.controller.submit("Sphere FitPoints").unwrap();
         let key = app.controller.sphere_fit_selection_recovery_key().unwrap();

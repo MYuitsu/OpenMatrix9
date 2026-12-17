@@ -129,6 +129,9 @@ pub struct GemCutterSession {
     /// The metal body the Interactive Boolean cuts, when one is selected.
     pub target: Option<om9_core::identity::ObjectId>,
     pub target_mesh: Option<Mesh>,
+    /// The target is a B-Rep solid (a Builder ring, a Solid menu body): the kernel cuts it on
+    /// commit, exactly, instead of the mesh preview cut.
+    pub target_brep: bool,
     pub target_placement: Transform,
     /// Built cutters, one plan per stone (Gem Cutter) or one cutter per stone (Library).
     pub gem_plans: Vec<GemCutterPlan>,
@@ -151,6 +154,7 @@ impl GemCutterSession {
         let mut stones = Vec::new();
         let mut target = None;
         let mut target_mesh = None;
+        let mut target_brep = false;
         let mut target_placement = Transform::identity();
         for id in &selection {
             let entity = controller
@@ -176,6 +180,11 @@ impl GemCutterSession {
                         target_placement = entity.placement;
                     }
                 }
+                #[cfg(feature = "occt-brep")]
+                if matches!(entity.geometry, Geometry::Brep(_)) && entity.extension(CUTTER_EXTENSION_SLOT).is_none() {
+                    target = Some(*id);
+                    target_brep = true;
+                }
             }
         }
         if stones.is_empty() && !selection.is_empty() {
@@ -196,6 +205,7 @@ impl GemCutterSession {
             keep: CutterKeep::Preserve,
             target,
             target_mesh,
+            target_brep,
             target_placement,
             gem_plans: Vec::new(),
             library_cutters: Vec::new(),
@@ -256,7 +266,8 @@ impl GemCutterSession {
                 }
             }
         }
-        if self.boolean.cuts() {
+        // A B-Rep target is cut by the kernel on commit (see `gem_cutter_commit`).
+        if self.boolean.cuts() && !self.target_brep {
             let target = self
                 .target_mesh
                 .as_ref()
@@ -416,8 +427,24 @@ impl GemCutterSession {
         }
     }
 
+    pub(crate) fn set_keep(&mut self, keep: CutterKeep) {
+        self.keep = keep;
+        if let Some(cut) = self.cut.as_mut() {
+            cut.set_keep(self.boolean, keep);
+            self.message = self.summary();
+        }
+    }
+
     /// Apply one typed option. A refused value keeps the previous preview alive.
     pub fn set_option(&mut self, text: &str) -> Result<()> {
+        if self.cut.is_some() && self.boolean.cuts() {
+            if let Some((key, value)) = text.split_once('=') {
+                if key.trim().eq_ignore_ascii_case("preserve") {
+                    self.set_keep(CutterKeep::from_tag(value.trim())?);
+                    return Ok(());
+                }
+            }
+        }
         let original = self.clone();
         if let Err(error) = self.apply_option(text) {
             *self = original;
@@ -655,6 +682,25 @@ impl CutterPayload {
 }
 
 impl Controller {
+    /// Route a single mesh target with host-readable gems to the native cutter.
+    pub(super) fn native_library_selection(&self) -> bool {
+        let mut has_gem = false;
+        let mut bodies = 0;
+        for id in self.selected_ordered() {
+            let Some(entity) = self.document().entities.get(&id) else { return false };
+            if gem_record_in(self.document(), id).is_some() {
+                has_gem = true;
+            } else if entity.extension(om9_core::model::GEM_EXTENSION_SLOT).is_some() {
+                return false;
+            } else if matches!(entity.geometry, Geometry::Mesh(_))
+                && entity.extension(CUTTER_EXTENSION_SLOT).is_none()
+            {
+                bodies += 1;
+            }
+        }
+        has_gem && bodies == 1
+    }
+
     /// Dispatch `BuilderGemCutter` / `BuilderGemCutterLibrary`.
     pub fn dispatch_gem_cutter(&mut self, feature: &str) -> Result<()> {
         let tool = CutterTool::from_feature(feature).ok_or(Error::Unsupported("cutter command"))?;
@@ -870,6 +916,34 @@ impl Controller {
         let layer = self.document().current_layer;
         let mut mutations = Vec::new();
         let removed = session.cut.as_ref().map(|cut| cut.removed_mm3);
+        #[cfg(feature = "occt-brep")]
+        let mut brep_guards = Vec::new();
+        #[cfg(feature = "occt-brep")]
+        if session.boolean.cuts() && session.target_brep {
+            let target = session.target.ok_or(Error::Missing("cutter boolean surface"))?;
+            let limit = session.boolean.cutter_limit().unwrap_or(bodies.len()).min(bodies.len());
+            let (cut, guard) = self.gem_cutter_brep_cut(target, &bodies[..limit])?;
+            brep_guards.push(guard);
+            let source = self.document().stamp(target)?;
+            let mut extensions = self.document().entities.get(&target).ok_or(Error::Stale("cutter boolean surface"))?.extensions.clone();
+            let record = serde_json::json!({
+                "version": CUTTER_PAYLOAD_VERSION,
+                "kind": match session.tool {
+                    CutterTool::GemCutter => "gem_cutter",
+                    CutterTool::GemCutterLibrary => "gem_cutter_library",
+                },
+                "seat": session.seat_label(),
+                "applied": limit,
+                "preserve": session.keep.label(),
+            })
+            .to_string();
+            extensions.insert(
+                CUTTER_CUT_SLOT.to_owned(),
+                om9_core::model::Extension::new(CUTTER_PAYLOAD_VERSION, record)?,
+            );
+            mutations.push(Mutation::Geometry { source, geometry: Geometry::Brep(cut) });
+            mutations.push(Mutation::Extensions { source, extensions });
+        }
         if let Some(cut) = &session.cut {
             let target = session
                 .target
@@ -944,6 +1018,28 @@ impl Controller {
         if mutations.is_empty() {
             return Err(Error::Invalid("cutter commit is empty"));
         }
+        #[cfg(feature = "occt-brep")]
+        if !brep_guards.is_empty() {
+            let target = session.target.into_iter().collect();
+            let result = self.commit_solid_result_with_reserved_sources(
+                session.tool.feature(),
+                session.tool.transaction_label(),
+                mutations,
+                Some(target),
+                &mut brep_guards,
+            );
+            if result.is_err() {
+                self.coordinator.prune_orphaned_brep_representations();
+            }
+            result?;
+            self.report_measurement(Measurement::with_text(
+                session.tool.feature(),
+                session.total_volume_mm3(),
+                MeasureUnit::CubicMillimetre,
+                session.message.clone(),
+            ));
+            return Ok(());
+        }
         self.commit_utility_mutations(session.tool.transaction_label(), mutations)?;
         self.report_measurement(Measurement::with_text(
             session.tool.feature(),
@@ -953,6 +1049,83 @@ impl Controller {
         ));
         Ok(())
     }
+}
+
+impl Controller {
+    /// The B-Rep `target` minus the cutter bodies (world meshes), in the target's own frame:
+    /// each body becomes a closed B-Rep and is subtracted by the kernel's checked Boolean.
+    #[cfg(feature = "occt-brep")]
+    fn gem_cutter_brep_cut(
+        &self,
+        target: om9_core::identity::ObjectId,
+        bodies: &[Mesh],
+    ) -> Result<(om9_core::brep::CanonicalBrep, om9_core::transaction::ExternalMemoryReservation)> {
+        use om9_kernel::editing::{self, BooleanOutcome};
+        let entity = self.document().entities.get(&target).ok_or(Error::Stale("cutter boolean surface"))?;
+        let to_local = rigid_inverse(&entity.placement).ok_or(Error::Unsupported(
+            "the cutter Boolean needs a rigid placement on the solid",
+        ))?;
+        let limits = self.coordinator.limits();
+        let deflection = self.solid_output_deflection(target)?;
+        let source = self.solid_brep(target)?;
+        let mut tools = Vec::new();
+        for mesh in bodies {
+            let mut local = mesh.clone();
+            for v in &mut local.vertices {
+                *v = to_local.point(*v)?;
+            }
+            tools.push(
+                om9_kernel::brep::from_mesh(&local, deflection, limits)
+                    .map_err(|error| Error::Io(format!("cutter body: {error}")))?,
+            );
+        }
+        if tools.is_empty() {
+            return Err(Error::Invalid("cutter bodies"));
+        }
+        // All cutters in one OCCT cut per group of 128 (seats side by side overlap): one result
+        // check per group instead of a checked Boolean per stone.
+        let mut body: Option<om9_core::brep::Brep> = None;
+        for group in tools.chunks(128) {
+            let outcome = match &body {
+                Some(b) => editing::cut_tools(b, group, deflection, limits),
+                None => editing::cut_tools(source, group, deflection, limits),
+            }
+            .map_err(|error| Error::Io(format!("cutter boolean: {error}")))?;
+            body = Some(match outcome {
+                BooleanOutcome::Body(b) => b,
+                BooleanOutcome::Empty => return Err(Error::Invalid("the cutters remove the whole solid")),
+            });
+        }
+        let body = body.ok_or(Error::Invalid("cutter bodies"))?;
+        self.reserve_solid_candidate(body)
+    }
+}
+
+/// The inverse of a rigid placement (rotation and translation), or `None` when it scales,
+/// shears or projects.
+#[cfg(feature = "occt-brep")]
+fn rigid_inverse(t: &Transform) -> Option<Transform> {
+    let m = t.0;
+    if m[3] != [0.0, 0.0, 0.0, 1.0] {
+        return None;
+    }
+    for i in 0..3 {
+        for j in 0..3 {
+            let d: f64 = (0..3).map(|k| m[k][i] * m[k][j]).sum();
+            if (d - if i == j { 1.0 } else { 0.0 }).abs() > 1e-9 {
+                return None;
+            }
+        }
+    }
+    let mut r = [[0.0; 4]; 4];
+    for i in 0..3 {
+        for j in 0..3 {
+            r[i][j] = m[j][i];
+        }
+        r[i][3] = -(0..3).map(|k| m[k][i] * m[k][3]).sum::<f64>();
+    }
+    r[3][3] = 1.0;
+    Some(Transform(r))
 }
 
 impl GemCutterSession {

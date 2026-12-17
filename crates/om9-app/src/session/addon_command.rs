@@ -36,7 +36,60 @@ fn cross(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
     ]
 }
 
+/// A new add-on command on an OM9 menu page: shown while its add-on is enabled, with the
+/// icon the add-on ships (an SVG inside its package).
+#[derive(Debug, Clone)]
+pub struct AddonMenuCommand {
+    pub code: String,
+    pub label: String,
+    /// The OM9 menu page (`Builder`, `SubD` …).
+    pub menu: &'static str,
+    pub svg: std::sync::Arc<[u8]>,
+}
+
+/// The OM9 menu page of an add-on command's manifest `group`.
+fn menu_page(group: &str) -> Option<&'static str> {
+    const PAGES: [&str; 12] = [
+        "Curve", "Surface", "Solid", "Transform", "SubD", "Art", "Builder", "Tools", "Gems",
+        "Setting", "Cutters", "Render",
+    ];
+    let g = group.trim();
+    match g.to_ascii_lowercase().as_str() {
+        "clayoo" | "tsclay" => Some("SubD"),
+        "settings" => Some("Setting"),
+        "gem" => Some("Gems"),
+        "cutter" => Some("Cutters"),
+        _ => PAGES.iter().copied().find(|p| p.eq_ignore_ascii_case(g)),
+    }
+}
+
 impl Controller {
+    /// New add-on commands (`new = true` with an `icon`) for an OM9 menu page, in manifest
+    /// order of their add-on. A command OM9 already draws an icon for is left out.
+    pub fn addon_menu_commands(&self, menu: &str) -> impl Iterator<Item = &AddonMenuCommand> {
+        self.addon_menu.iter().filter(move |c| c.menu == menu)
+    }
+    fn refresh_addon_menu(&mut self) {
+        let commands = match self.addons.as_ref().map(|h| h.lock()) {
+            Some(Ok(host)) => host.menu_commands(),
+            _ => Vec::new(),
+        };
+        let mut menu = Vec::new();
+        for c in commands {
+            let Some(page) = menu_page(&c.group) else { continue };
+            if crate::icons::icon_for_command(&c.code).is_some() {
+                continue;
+            }
+            // Icons are small SVGs; a missing or oversized file leaves the command typed only.
+            match std::fs::metadata(&c.icon) {
+                Ok(m) if m.len() <= 256 * 1024 => {}
+                _ => continue,
+            }
+            let Ok(bytes) = std::fs::read(&c.icon) else { continue };
+            menu.push(AddonMenuCommand { code: c.code, label: c.label, menu: page, svg: bytes.into() });
+        }
+        self.addon_menu = menu;
+    }
     /// Attach the add-on host and the feature rows used to resolve typed command names.
     pub fn attach_addons(&mut self, host: SharedHost, features: &[FeatureName<'_>]) {
         self.addons = Some(host);
@@ -49,6 +102,8 @@ impl Controller {
             self.addons = previous.addons.take();
             self.addon_names = std::mem::take(&mut previous.addon_names);
             self.addon_typed = std::mem::take(&mut previous.addon_typed);
+            self.addon_typeable = std::mem::take(&mut previous.addon_typeable);
+            self.addon_menu = std::mem::take(&mut previous.addon_menu);
             self.tr = std::mem::take(&mut previous.tr);
         }
         self.addon_messages
@@ -91,12 +146,37 @@ impl Controller {
                     .map(|cmd| (code.clone(), cmd.trim().to_owned()))
             })
             .collect();
+        // Names to suggest while typing: each command's code and aliases. OM9's menu codes
+        // (MainMenu.ini keys such as `CurvePolylinePolyline`) name icons, not typed commands, and
+        // a renamed command keeps its old code only so the icon still reaches it.
+        self.addon_typeable = match self.addons.as_ref().map(|h| h.lock()) {
+            Some(Ok(host)) => {
+                let menu_codes = crate::addons::catalog().map(|c| c.codes).unwrap_or_default();
+                let codes: std::collections::BTreeSet<&String> = self.addon_names.values().collect();
+                let mut names = std::collections::BTreeSet::new();
+                for code in codes {
+                    let aliases = host.command_info(code).map(|i| i.command.aliases).unwrap_or_default();
+                    for name in std::iter::once(code.clone()).chain(aliases) {
+                        if !menu_codes.contains(&name) {
+                            names.insert(name);
+                        }
+                    }
+                }
+                names.into_iter().collect()
+            }
+            _ => Vec::new(),
+        };
+        self.refresh_addon_menu();
         // A builder whose command is no longer provided (add-on disabled) closes.
         if let Some(b) = &self.addon_builder
             && !self.addon_names.contains_key(&b.code.to_ascii_lowercase())
         {
             self.addon_builder = None;
         }
+    }
+    /// The names enabled add-on commands are typed by, for the command-line suggestions.
+    pub fn addon_typeable_names(&self) -> &[String] {
+        &self.addon_typeable
     }
     /// The Matrix command name an add-on command is typed as (`gvGemOnCrv`).
     pub fn addon_typed_name(&self, code: &str) -> Option<&str> {
@@ -128,6 +208,12 @@ impl Controller {
     /// icon's catalog code runs; otherwise OM9's own command (its feature available and its
     /// menu catalog row implemented). `fallback` is a feature the caller found for the icon
     /// by other means.
+    /// An add-on command's own label (its menu name, translated), e.g. "TSClay Signet Ring".
+    pub fn addon_command_label(&self, code: &str) -> Option<String> {
+        let label = self.addons.as_ref()?.lock().ok()?.command_info(code)?.command.label;
+        (!label.trim().is_empty()).then(|| self.tr().command(code, &label).to_string())
+    }
+
     pub fn icon_target(&self, icon: &str, fallback: Option<&str>) -> Option<IconTarget> {
         if let Some(code) = self.icon_addon(icon) {
             return Some(IconTarget {
@@ -145,7 +231,8 @@ impl Controller {
             .or(fallback)
             .or_else(|| {
                 let candidate = crate::icons::command_key_for(icon).unwrap_or(icon);
-                (super::gem_cutters::CutterTool::handles(candidate)
+                (crate::offline::command(candidate).is_some()
+                    || super::gem_cutters::CutterTool::handles(candidate)
                     || super::channel_cutters::RowTool::handles(candidate)
                     || super::ring_cutters::RingCutterTool::handles(candidate)
                     || candidate == super::head_commands::BEZEL_CUTTER)
@@ -187,14 +274,6 @@ impl Controller {
             .unwrap_or_default()
     }
 
-    /// Declared display label of a bound add-on command, if any.
-    pub fn addon_command_label(&self, code: &str) -> Option<String> {
-        let host = self.addons.as_ref()?;
-        host.lock()
-            .ok()
-            .and_then(|h| h.command_info(code).map(|i| i.command.label))
-    }
-
     /// Use the same interactive geometry owner for the packaged menu and the standalone CMD.
     /// The add-on still handles its multi-guide, multi-head and untagged mesh inputs.
     pub(super) fn start_settings_with_handles(&mut self, code:&str) -> Result<bool> {
@@ -202,7 +281,12 @@ impl Controller {
         let ids=self.selected_ordered();
         let ready=match code {
             head::HEAD_BUILDER | head::BEZEL_BUILDER => ids.len()==1 && om9_core::gem::gem_record_in(self.document(),ids[0]).is_some(),
-            head::BEZEL_CUTTER | setting::PRONG_BUILDER | setting::PRONG_ON_SURFACE=>true,
+            // SDK stones keep their own per-gem style and Match Attributes
+            // contract. Only native records are handled by the native builder.
+            setting::PRONG_BUILDER => !ids.iter().any(|id| self.document().entities.get(id)
+                .is_some_and(|e| e.extension(om9_core::model::GEM_EXTENSION_SLOT).is_some()
+                    && om9_core::gem::gem_record_in(self.document(), *id).is_none())),
+            head::BEZEL_CUTTER | setting::PRONG_ON_SURFACE=>true,
             setting::PRONG_EDITOR=>ids.iter().all(|id| self.document().entities.get(id).is_some_and(|e|e.extension(setting::PRONG_SLOT).is_some())),
             setting::CHANNEL_BORDER | setting::METAL_PIECE=>ids.iter().filter(|id|om9_core::gem::gem_record_in(self.document(),**id).is_some()).count()>=2,
             setting::PULL_TO_RAIL=>!ids.is_empty() && self.document().entities.values().any(|e|{
@@ -225,6 +309,11 @@ impl Controller {
     pub fn run_addon_command(&mut self, code: &str) -> Result<()> {
         let ring_rail = (code == "TopIconRingRail").then(|| self.addon_code(code)).flatten();
         let code = ring_rail.as_deref().unwrap_or(code);
+        if code=="gvSmartMSR" && self.addon_session().is_some_and(|s|s.code==code) {
+            self.cancel_addon_session();
+            self.cancel_addon_builder();
+            return Ok(());
+        }
         if is_join_history(code) {
             self.cancel_addon_builder();
             self.cancel_addon_session();
@@ -232,6 +321,21 @@ impl Controller {
         }
         if self.is_running() {
             return Err(Error::Busy);
+        }
+        // On an OM9 that keeps TSClay cages as its own T-Spline cages, Edit Item / Edit Points
+        // are OM9's T-Spline manipulator (gumball) on the picked points, edges or faces.
+        if matches!(code, "TSClayEditItem" | "TSClayEditPoints")
+            && self.selected().iter().any(|id| self.document().entities.get(id).is_some_and(om9_core::model::is_tspline_box_cage))
+        {
+            use om9_scene::scene::PickKind;
+            let kind = match (code, self.tspline_component_kind()) {
+                (_, Some(k)) => k,
+                ("TSClayEditPoints", _) => PickKind::Vertex,
+                _ => PickKind::Object,
+            };
+            self.cancel_addon_builder();
+            self.cancel_addon_session();
+            return self.start_cage_manipulator(om9_scene::gumball_view::Mode::Move, kind);
         }
         if super::metal::handles_command(code) {
             self.cancel_addon_builder();
@@ -247,6 +351,18 @@ impl Controller {
             .lock()
             .map_err(|_| Error::Io("add-on host poisoned".into()))?
             .command_info(code);
+        // The Matrix library only creates cutter objects. A preselected metal
+        // mesh together with native gems needs the host's interactive Boolean
+        // session (also used by gvGemCutterLibrary). Keep SDK gems on their
+        // own handler: their world-space mesh is not a native cutter target.
+        if code == super::gem_cutters::GEM_CUTTER_LIBRARY
+            && info.as_ref().is_some_and(|i| matches!(i.owner.as_str(), "om9_matrix" | "om9_cutters"))
+            && self.native_library_selection()
+        {
+            self.cancel_addon_builder();
+            self.cancel_addon_session();
+            return self.dispatch_gem_cutter(code);
+        }
         if info.as_ref().is_some_and(|i|matches!(i.owner.as_str(),"om9_matrix"|"om9_settings"|"om9_setting_tools"))
             && self.start_settings_with_handles(code)? {
             return Ok(());
@@ -257,12 +373,14 @@ impl Controller {
             self.start_addon_session(code, &label)?;
             // A command with its own menu panel (Gem Cutter …) also opens the builder; its
             // values travel with every step and Enter goes to the session.
-            if panel {
+            // A session the preselection already finished (Select Coplanar on picked faces)
+            // has nothing left for a panel to drive.
+            if panel && self.addon_session.as_ref().is_some_and(|s| s.code == code) {
                 self.start_addon_builder(code)?;
                 if let Some(b) = self.addon_builder.as_mut() {
                     b.interactive = true;
                 }
-                if code == "ClayooCreationClayooBezel" {
+                if matches!(code, "TSClayBezel" | "ClayooCreationClayooBezel" | "BuilderMillArea" | "BuilderPatternBuilder") {
                     self.session_step(om9_addon_abi::session::Input::Selection)?;
                 }
             }

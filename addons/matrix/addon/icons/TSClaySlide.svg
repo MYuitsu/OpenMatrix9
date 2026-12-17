@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+<title>Slide</title>
+<desc>Edge slid along its neighbours. OpenMatrix9 TSClay add-on icon; authored vector geometry.</desc>
+<path d="M4 6 H28 V26 H4 Z" fill="#D92D32" fill-opacity="0.18" stroke="#D92D32" stroke-width="2"/><path d="M13 6 V26" stroke="#FFFFFF" stroke-width="2"/><path d="M17 16 H25 M22 13 L25 16 L22 19" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

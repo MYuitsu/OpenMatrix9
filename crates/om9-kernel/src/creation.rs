@@ -2265,6 +2265,29 @@ pub fn measure_canonical_cancellable_admitted(
     Ok(measure)
 }
 
+/// Measure a native `.3dm` B-Rep payload via OCCT conversion with cooperative
+/// cancellation and memory admission.
+pub fn measure_native_3dm_cancellable_admitted(
+    payload: &[u8],
+    tolerance_mm: f64,
+    limits: &Limits,
+    cancel: &om9_core::transaction::Cancellation,
+    mut admit: impl FnMut(u64, u64) -> om9_core::Result<()>,
+) -> om9_core::Result<Measures> {
+    if cancel.is_canceled() { return Err(om9_core::Error::Canceled); }
+    let source = crate::brep::from_3dm_source_typed_admitted(payload, tolerance_mm, limits, |live, pending| {
+        if cancel.is_canceled() { return Err(om9_core::Error::Canceled); }
+        admit(live, pending)?;
+        if cancel.is_canceled() { return Err(om9_core::Error::Canceled); }
+        Ok(())
+    })?;
+    if cancel.is_canceled() { return Err(om9_core::Error::Canceled); }
+    let measure = measure_validated_source(&source)
+        .map_err(|error| om9_core::Error::Io(format!("metal source measurement: {error}")))?;
+    if cancel.is_canceled() { return Err(om9_core::Error::Canceled); }
+    Ok(measure)
+}
+
 /// Caller must have validated and admitted the immutable source beforehand.
 pub(crate) fn measure_validated_source(source: &str) -> Result<Measures, CreationError> {
     let mut out = MeasuresOut {

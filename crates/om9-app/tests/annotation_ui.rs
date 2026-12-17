@@ -47,7 +47,7 @@ fn typed(app: &mut MatrixApp, ctx: &egui::Context, text: &str) {
     );
 }
 fn app() -> (MatrixApp, egui::Context) {
-    let mut app = MatrixApp::new(Document::new("annotation UI")).unwrap();
+    let mut app = MatrixApp::new(Document::with_template_tolerance("annotation UI")).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]);
     frame(&mut app, &ctx, vec![]);
@@ -120,7 +120,10 @@ fn hovering_distance_draws_a_value_before_commit_and_keeps_the_document_unchange
     let (mut app, ctx) = app();
     typed(&mut app, &ctx, "Distance");
     typed(&mut app, &ctx, "0,0,0");
+    assert!(app.controller.is_running(), "{}", app.transcript.text());
     let before = app.controller.document().clone();
+    app.controller.workspace.active = om9_scene::workspace::ViewId::LookingDown;
+    frame(&mut app, &ctx, vec![]);
     let rect = app.view_rects[&app.controller.workspace.active];
     let at = rect.center() + Vec2::new(20., 30.);
     frame(&mut app, &ctx, vec![Event::PointerMoved(at)]);
@@ -128,7 +131,7 @@ fn hovering_distance_draws_a_value_before_commit_and_keeps_the_document_unchange
     assert!(
         output_texts(&output)
             .iter()
-            .any(|(text, _)| text.starts_with("Distance = "))
+            .any(|(text, _)| text.starts_with("Distance = ")), "{} / {:?}", app.transcript.text(), output_texts(&output).iter().filter(|(s,_)|s.contains("mm") || s.contains("Distance")).collect::<Vec<_>>()
     );
     assert!(app.controller.is_running());
     assert_eq!(app.controller.document(), &before);

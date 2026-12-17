@@ -6,6 +6,40 @@ use om9_core::geometry::Geometry;
 use om9_core::model::{Document, Entity};
 use om9_kernel::creation;
 
+// Match the default face curves one-to-one at world-space samples. The
+// remaining curves are checked independently against the analytic edge oracle.
+fn checked_boundaries<'a>(c: &'a Controller, expected_isos: usize) -> Vec<&'a Entity> {
+    use om9_core::evaluation::{evaluate_curve, Parameter};
+    let limits = c.coordinator().limits();
+    let mut wires: Vec<_> = c.document().entities.values()
+        .filter(|e| e.label == "ExtractWire").collect();
+    let mut checked = 0;
+    for source in c.document().entities.values() {
+        let Geometry::Brep(body) = &source.geometry else { continue };
+        let isos = om9_kernel::editing::default_face_isocurves_from_source_admitted(
+            body.source(), limits, |_, _| Ok(())).unwrap();
+        for iso in isos {
+            let sample = |curve: &om9_core::geometry::Curve, placement| {
+                [0., 0.125, 0.375, 0.5, 0.625, 0.875, 1.].map(|t|
+                    evaluate_curve(curve, Parameter::Fraction(t), 0, placement, limits).unwrap()[0])
+            };
+            let expected = sample(&iso, source.placement);
+            let index = wires.iter().position(|entity| {
+                let Geometry::Curve(curve) = &entity.geometry else { return false };
+                let actual = sample(curve, entity.placement);
+                [false, true].into_iter().any(|reverse| (0..7).all(|i| {
+                    let p = actual[if reverse { 6 - i } else { i }];
+                    (0..3).all(|j| (p[j] - expected[i][j]).abs() < 1e-7)
+                }))
+            }).expect("missing source face wire");
+            wires.swap_remove(index);
+            checked += 1;
+        }
+    }
+    assert_eq!(checked, expected_isos);
+    wires
+}
+
 // Check all default interior wires once, then let boundary-specific tests continue
 // to exercise their original geometric assertions.
 fn without_interior_wires<'a>(outputs: Vec<&'a Entity>, surface: &om9_core::geometry::NurbsSurface, limits: &Limits) -> Vec<&'a Entity> {
@@ -32,12 +66,12 @@ fn extract_wireframe_rejects_trimmed_surfaces_without_partial_output() {
         inners: vec![vec![[0.4,0.4],[0.6,0.4],[0.5,0.6]]], reversed: false };
     let mut trimmed = Entity::new("trimmed", Geometry::Surface(surface), None);
     set_trimmed_surface(&mut trimmed, &trim, &limits).unwrap();
-    let box_entity = Entity::new("box", Geometry::Brep(creation::primitive(
+    let box_entity = Entity::new("box", paired::body(creation::primitive(
         creation::Primitive::Box { x_mm: 4., y_mm: 5., z_mm: 6. }, 0.1, &limits).unwrap()), None);
     let ids = [trimmed.id, box_entity.id];
     let mut document = Document::new("trimmed surface wireframe");
     for entity in [trimmed, box_entity] { document.entities.insert(entity.id, entity); }
-    let seed = Controller::new(document, limits).unwrap();
+    let seed = paired::controller(document, limits).unwrap();
     for multiple in [false, true] {
         for menu in [false, true] {
             let mut c = reopen_controller(&seed, limits);
@@ -67,12 +101,12 @@ fn extract_wireframe_trimmed_plane_preserves_loops_and_undo() {
     set_trimmed_surface(&mut entity, &trim, &limits).unwrap();
     entity.placement = Transform::translation([20., 30., 4.]);
     let id = entity.id;
-    let box_entity = Entity::new("box", Geometry::Brep(creation::primitive(
+    let box_entity = Entity::new("box", paired::body(creation::primitive(
         creation::Primitive::Box { x_mm: 4., y_mm: 5., z_mm: 6. }, 0.1, &limits).unwrap()), None);
     let box_id = box_entity.id;
     let mut doc = Document::new("trimmed plane wireframe");
     doc.entities.insert(id, entity); doc.entities.insert(box_id, box_entity);
-    let seed = Controller::new(doc, limits).unwrap();
+    let seed = paired::controller(doc, limits).unwrap();
     let selection = [id, box_id];
     let expected: Vec<_> = [outer, inner].iter().flat_map(|loop_| (0..loop_.len()).map(move |i| {
         [loop_[i], loop_[(i + 1) % loop_.len()]].map(|p| [20. + 10. * p[0], 30. + 10. * p[1], 4.])
@@ -710,12 +744,12 @@ fn extract_wireframe_mixed_reopened_sources_are_one_transaction() {
     let mut surface = Entity::new("surface", Geometry::Surface(om9_core::surface_kernel::plane(
         [0.,0.,0.], [1.,0.,0.], [0.,1.,0.], 4., 3., &limits).unwrap()), None);
     surface.placement = Transform::translation([40., 0., 0.]);
-    let brep = Entity::new("box", Geometry::Brep(creation::primitive(
+    let brep = Entity::new("box", paired::body(creation::primitive(
         creation::Primitive::Box { x_mm: 4., y_mm: 5., z_mm: 6. }, 0.1, &limits).unwrap()), None);
     let ids = [mesh.id, surface.id, brep.id];
     let mut doc = Document::new("mixed sources");
     for entity in [mesh, surface, brep] { doc.entities.insert(entity.id, entity); }
-    let seed = Controller::new(doc, limits).unwrap();
+    let seed = paired::controller(doc, limits).unwrap();
     for menu in [false, true] {
     let mut c = reopen_controller(&seed, limits);
     c.select_objects(&ids).unwrap();
@@ -723,6 +757,8 @@ fn extract_wireframe_mixed_reopened_sources_are_one_transaction() {
     if menu { c.dispatch("OM9-CURVE-054", om9_app::session::InvocationOrigin::Menu).unwrap(); }
     else { c.submit("ExtractWireframe").unwrap(); }
     let outputs: Vec<_> = c.document().entities.values().filter(|e| e.label == "ExtractWire").collect();
+    assert_eq!(outputs.len(), 33);
+        let outputs = paired::verify_box_wires(&outputs, [4.,5.,6.], om9_core::geometry::Transform::identity());
     assert_eq!(outputs.len(), 21);
     assert_eq!(outputs.iter().filter(|e| matches!(e.geometry, Geometry::Curve(Curve::Line { .. })) && e.placement == Transform::translation([20.,0.,0.])).count(), 3);
     assert_eq!(outputs.iter().filter(|e| e.placement == Transform::translation([40.,0.,0.])).count(), 6);
@@ -763,7 +799,7 @@ fn extract_wireframe_mixed_affine_sources_keep_world_edges_and_measurement() {
     let box_transform = Transform([[2.,0.25,0.,3.],[0.,1.,0.,-2.],[0.,0.,0.5,1.],[0.,0.,0.,1.]]);
     let mesh_transform = Transform([[-2.,0.5,0.,20.],[0.,1.,0.,4.],[0.,0.,1.,2.],[0.,0.,0.,1.]]);
     let surface_transform = Transform([[1.,0.5,0.,40.],[0.,2.,0.,-3.],[0.,0.,1.,7.],[0.,0.,0.,1.]]);
-    let mut box_entity = Entity::new("box", Geometry::Brep(creation::primitive(
+    let mut box_entity = Entity::new("box", paired::body(creation::primitive(
         creation::Primitive::Box { x_mm:4.,y_mm:5.,z_mm:6. },0.1,&limits).unwrap()), None);
     box_entity.placement = box_transform;
     let mut mesh = Entity::new("mesh", Geometry::Mesh(Mesh { vertices:vec![[0.,0.,0.],[2.,0.,0.],[0.,2.,0.]],
@@ -775,7 +811,7 @@ fn extract_wireframe_mixed_affine_sources_keep_world_edges_and_measurement() {
     let ids = [box_entity.id, mesh.id, surface.id];
     let mut doc = Document::new("affine mixed wire");
     for entity in [box_entity,mesh,surface] { doc.entities.insert(entity.id,entity); }
-    let mut c = reopen_controller(&Controller::new(doc,limits).unwrap(),limits);
+    let mut c = reopen_controller(&paired::controller(doc,limits).unwrap(),limits);
     c.select_objects(&ids).unwrap(); let before = c.document().clone();
     c.submit("ExtractWireframe").unwrap();
     let mut expected:[Vec<[[f64;3];2]>;3]=Default::default();
@@ -792,7 +828,7 @@ fn extract_wireframe_mixed_affine_sources_keep_world_edges_and_measurement() {
     }
     let mut seen:[Vec<bool>;3]=[vec![false;12],vec![false;3],vec![false;6]];
     let mut chosen:[Option<(om9_core::identity::ObjectId,f64)>;3]=[None,None,None];
-    for entity in c.document().entities.values().filter(|e| e.label=="ExtractWire") {
+    for entity in paired::verify_box_wires(&c.document().entities.values().filter(|e| e.label == "ExtractWire").collect::<Vec<_>>(), [4.,5.,6.], box_transform) {
         let group=if entity.placement==box_transform {0} else if entity.placement==mesh_transform {1}
             else if entity.placement==surface_transform {2} else {panic!("unexpected placement")};
         let Geometry::Curve(curve)=&entity.geometry else {panic!("curve")};
@@ -818,7 +854,7 @@ fn extract_wireframe_mixed_sources_refuse_late_invalid_edge_and_pressure_atomica
     use om9_core::{budget::memory::MemoryClass, geometry::Mesh};
     let limits = Limits::default();
     for invalid in [true, false] {
-        let mut brep = Entity::new("box", Geometry::Brep(creation::primitive(
+        let mut brep = Entity::new("box", paired::body(creation::primitive(
             creation::Primitive::Box { x_mm: 4., y_mm: 5., z_mm: 6. }, 0.1, &limits).unwrap()), None);
         let mut mesh = Entity::new("mesh", Geometry::Mesh(Mesh {
             vertices: vec![[0.,0.,0.], if invalid { [0.,0.,0.] } else { [2.,0.,0.] }, [0.,2.,0.]],
@@ -829,7 +865,7 @@ fn extract_wireframe_mixed_sources_refuse_late_invalid_edge_and_pressure_atomica
         let ids = [brep.id, mesh.id];
         let mut doc = Document::new("mixed failure");
         for entity in [brep, mesh] { doc.entities.insert(entity.id, entity); }
-        let mut c = reopen_controller(&Controller::new(doc, limits).unwrap(), limits);
+        let mut c = reopen_controller(&paired::controller(doc, limits).unwrap(), limits);
         c.submit("Point").unwrap(); c.submit("7,8,9").unwrap(); c.undo().unwrap();
         c.select_objects(&ids).unwrap();
         let before = c.coordinator().snapshot();
@@ -842,7 +878,9 @@ fn extract_wireframe_mixed_sources_refuse_late_invalid_edge_and_pressure_atomica
             assert_eq!(c.coordinator().snapshot(), before); assert_eq!(c.coordinator().redo_len(), 1);
             drop(pressure);
             c.submit("ExtractWireframe").unwrap();
-            assert_eq!(c.document().entities.values().filter(|e| e.label == "ExtractWire").count(), 15);
+            let outputs = c.document().entities.values().filter(|e| e.label == "ExtractWire").collect::<Vec<_>>();
+    assert_eq!(outputs.len(), 27);
+            assert_eq!(paired::verify_box_wires(&outputs, [4.,5.,6.], om9_core::geometry::Transform::identity()).len(), 15);
             c.undo().unwrap();
             assert_eq!(c.document().entities, before.world.documents.values().next().unwrap().entities);
             continue;
@@ -1313,7 +1351,7 @@ fn extract_wireframe_reopened_box_uses_source_and_one_transaction() {
     original.submit("Box 10 20 30").unwrap();
     let id = *original.document().entities.keys().next().unwrap();
     let path = std::env::temp_dir().join(format!("om9-extract-reopen-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, original.document(), &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    original.save_archive_for_batch(&path).unwrap();
     let mut c = Controller::from_file(&path, limits).unwrap();
     std::fs::remove_file(path).unwrap();
     c.set_current_layer(om9_app::layer_command::LayerChoice::Slot(om9_core::layers::PresetSlot::new(5).unwrap())).unwrap();
@@ -1321,10 +1359,11 @@ fn extract_wireframe_reopened_box_uses_source_and_one_transaction() {
     c.select_objects(&[id]).unwrap();
     c.submit("ExtractWireframe").unwrap();
     let curves: Vec<_> = c.document().entities.values().filter(|e| e.label == "ExtractWire").collect();
-    assert_eq!(curves.len(), 12);
+    let edges = paired::box_edges(&curves, [10., 20., 30.], Transform::identity());
+    assert_eq!(edges.len(), 12);
     assert!(curves.iter().all(|entity| entity.attributes.layer == layer));
     let mut unique = std::collections::BTreeSet::new();
-    for entity in curves {
+    for entity in edges {
         let Geometry::Curve(curve) = &entity.geometry else { panic!() };
         let eval = |t| evaluate_curve(curve, Parameter::Fraction(t), 0, Transform::identity(), &limits).unwrap()[0];
         let (a, b) = (eval(0.), eval(1.));
@@ -1338,7 +1377,7 @@ fn extract_wireframe_reopened_box_uses_source_and_one_transaction() {
     }
     assert_eq!(unique.len(), 12);
     let saved = reopen_controller(&c, limits);
-    assert_eq!(saved.document().entities.len(), 13);
+    assert_eq!(saved.document().entities.len(), 25);
     for (id, entity) in &c.document().entities {
         let restored = &saved.document().entities[id];
         assert_eq!(restored.geometry, entity.geometry);
@@ -1346,7 +1385,7 @@ fn extract_wireframe_reopened_box_uses_source_and_one_transaction() {
         assert_eq!(restored.attributes.layer, entity.attributes.layer);
     }
     c.undo().unwrap(); assert_eq!(c.document().entities.len(), 1);
-    c.redo().unwrap(); assert_eq!(c.document().entities.len(), 13);
+    c.redo().unwrap(); assert_eq!(c.document().entities.len(), 25);
 }
 
 #[test]
@@ -1363,11 +1402,12 @@ fn extract_wireframe_product_box_uses_source_edges_and_one_transaction() {
     let before = c.coordinator().undo_len();
     c.submit("ExtractWireframe").unwrap();
     let curves: Vec<_> = c.document().entities.values().filter(|e| e.label == "ExtractWire").collect();
-    assert_eq!(curves.len(), 12);
+    let edges = paired::box_edges(&curves, [10., 20., 30.], Transform::identity());
+    assert_eq!(edges.len(), 12);
     assert!(curves.iter().all(|e| matches!(e.geometry, Geometry::Curve(om9_core::geometry::Curve::Nurbs(_)))));
     assert!(curves.iter().all(|e| e.attributes.layer == layer));
     let dimensions = [10.,20.,30.];
-    for entity in &curves {
+    for entity in &edges {
         let Geometry::Curve(curve) = &entity.geometry else { unreachable!() };
         let eval = |t| evaluate_curve(curve,Parameter::Fraction(t),0,Transform::identity(),&Limits::default()).unwrap()[0];
         let (a,b) = (eval(0.),eval(1.));
@@ -1378,7 +1418,7 @@ fn extract_wireframe_product_box_uses_source_edges_and_one_transaction() {
         assert!((0..3).all(|i| (mid[i]-(a[i]+b[i])*0.5).abs()<1e-9));
     }
     let path = std::env::temp_dir().join(format!("om9-extractwire-{}.om9",uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path,c.document(),&Limits::default(),&om9_core::transaction::Cancellation::default()).unwrap();
+    c.save_archive_for_batch(&path).unwrap();
     let restored = Controller::from_file(&path,Limits::default()).unwrap();
     for entity in &curves {
         let restored_entity = &restored.document().entities[&entity.id];
@@ -1389,7 +1429,7 @@ fn extract_wireframe_product_box_uses_source_edges_and_one_transaction() {
     std::fs::remove_file(path).unwrap();
     assert_eq!(c.coordinator().undo_len(), before + 1);
     c.undo().unwrap(); assert_eq!(c.document().entities.len(), 1);
-    c.redo().unwrap(); assert_eq!(c.document().entities.len(), 13);
+    c.redo().unwrap(); assert_eq!(c.document().entities.len(), 25);
 }
 
 #[test]
@@ -1402,7 +1442,8 @@ fn extract_wireframe_box_edges_match_analytic_corners_in_two_profiles() {
         let (mut c,id) = attested_controller(seed.source(),deflection,Transform::identity(),limits);
         c.select_objects(&[id]).unwrap(); c.submit("ExtractWireframe").unwrap();
         let mut edges = Vec::new();
-        for entity in c.document().entities.values().filter(|e| e.label=="ExtractWire") {
+        let curves: Vec<_> = c.document().entities.values().filter(|e| e.label=="ExtractWire").collect();
+        for entity in paired::box_edges(&curves, [4.,5.,6.], Transform::identity()) {
             let Geometry::Curve(curve) = &entity.geometry else { panic!() };
             let eval = |t| evaluate_curve(curve,Parameter::Fraction(t),0,Transform::identity(),&limits).unwrap()[0];
             let (a,b)=(eval(0.),eval(1.));
@@ -1446,7 +1487,7 @@ fn extract_wireframe_closed_curves_are_exact_for_both_display_profiles() {
         else { c.submit("ExtractWireframe").unwrap(); }
         let mut closed = Vec::new();
         let mut seams = 0;
-        let curves: Vec<_> = c.document().entities.values().filter(|e| e.label == "ExtractWire").collect();
+        let curves = checked_boundaries(&c, 2);
         assert_eq!(curves.len(), count);
         for entity in curves {
             let Geometry::Curve(curve @ Curve::Nurbs(_)) = &entity.geometry else { panic!("source NURBS required") };
@@ -1467,7 +1508,7 @@ fn extract_wireframe_closed_curves_are_exact_for_both_display_profiles() {
         });
         assert_eq!(c.coordinator().undo_len(), before+1);
         c.undo().unwrap(); assert_eq!(c.document().entities.len(),1);
-        c.redo().unwrap(); assert_eq!(c.document().entities.len(),count+1);
+        c.redo().unwrap(); assert_eq!(c.document().entities.len(),count+2+1);
         outputs.push(closed);
     }
     assert_eq!(outputs[0],outputs[1]);
@@ -1484,7 +1525,7 @@ fn extract_wireframe_reopened_sphere_skips_poles_and_keeps_source_seam() {
         let before = c.document().entities.clone();
         if menu { c.dispatch("OM9-CURVE-054", om9_app::session::InvocationOrigin::Menu).unwrap(); }
         else { c.submit("ExtractWireframe").unwrap(); }
-        let curves: Vec<_> = c.document().entities.values().filter(|e| e.label == "ExtractWire").collect();
+        let curves = checked_boundaries(&c, 2);
         assert_eq!(curves.len(), 1, "one nondegenerate seam, not the two pole edges");
         let Geometry::Curve(curve) = &curves[0].geometry else { panic!("curve") };
         let points: Vec<_> = [0., 0.1, 0.25, 0.5, 0.75, 0.9, 1.].into_iter().map(|t|
@@ -1515,7 +1556,7 @@ fn extract_wireframe_scaled_sphere_single_curve_keeps_placement() {
     let (c,id) = attested_controller(sphere.source(),0.01,placement,limits);
     let mut c = reopen_controller(&c,limits); c.select_objects(&[id]).unwrap();
     let before = c.document().entities.clone(); c.submit("ExtractWireframe").unwrap();
-    let curves: Vec<_> = c.document().entities.values().filter(|e| e.label=="ExtractWire").collect();
+    let curves = checked_boundaries(&c, 2);
     assert_eq!(curves.len(),1); assert_eq!(curves[0].placement,placement);
     let Geometry::Curve(curve) = &curves[0].geometry else { panic!("curve") };
     for t in [0.,0.1,0.25,0.5,0.75,0.9,1.] {
@@ -1553,7 +1594,7 @@ fn extract_wireframe_trimmed_arcs_keep_geometry_for_two_profiles() {
         assert_eq!(endpoints.len(),2);
         c.select_objects(&[id]).unwrap();
         c.submit("ExtractWireframe").unwrap();
-        let curves: Vec<_> = c.document().entities.values().filter_map(|entity|
+        let curves: Vec<_> = checked_boundaries(&c, 4).into_iter().filter_map(|entity|
             match &entity.geometry { Geometry::Curve(curve) if entity.label == "ExtractWire" => Some(curve), _ => None }).collect();
         assert_eq!(curves.len(),expected_count);
         let mut arcs = Vec::new();
@@ -1634,7 +1675,8 @@ fn extract_wireframe_reopened_pressure_preserves_document_and_redo() {
     assert_eq!(c.coordinator().redo_len(), 1);
     drop(pressure);
     c.submit("ExtractWireframe").unwrap();
-    assert_eq!(c.document().entities.len(), 13);
+    assert_eq!(c.document().entities.len(), 25);
+    paired::box_edges(&c.document().entities.values().filter(|e| e.label == "ExtractWire").collect::<Vec<_>>(), [10.,20.,30.], om9_core::geometry::Transform::identity());
 }
 
 #[test]
@@ -1654,6 +1696,8 @@ fn extract_wireframe_reopened_affine_box_keeps_source_placement_and_edges() {
         if menu { c.dispatch("OM9-CURVE-054", om9_app::session::InvocationOrigin::Menu).unwrap(); }
         else { c.submit("ExtractWireframe").unwrap(); }
         let curves: Vec<_> = c.document().entities.values().filter(|e| e.label == "ExtractWire").collect();
+        assert!(curves.iter().all(|e|e.placement == placement));
+            let curves = paired::box_edges(&curves, [4.,5.,6.], placement);
         assert_eq!(curves.len(), 12);
         let mut unique = std::collections::BTreeSet::new();
         for entity in curves {
@@ -1717,14 +1761,14 @@ fn extract_wireframe_reopened_native_brep_uses_source_and_one_undo() {
     for p in &mut std::sync::Arc::make_mut(&mut native.display).vertices {p[0]+=1000.;}
     for (placement,menu) in [(Transform::translation([7.,-3.,2.]),false),
         (Transform([[1.,0.5,0.,3.],[0.,1.,0.,-2.],[0.,0.,2.,1.],[0.,0.,0.,1.]]),true)] {
-        let mut entity=Entity::new("native",Geometry::NativeBrep(native.clone()),None);entity.placement=placement;let id=entity.id;
+        let mut entity=Entity::new("native",paired::native(native.clone()),None);entity.placement=placement;let id=entity.id;
         let mut doc=Document::with_template_tolerance("native edge source");doc.entities.insert(id,entity);
-        let mut c=reopen_controller(&Controller::new(doc,limits).unwrap(),limits);
+        let mut c=reopen_controller(&paired::controller(doc,limits).unwrap(),limits);
         c.submit("Point").unwrap();c.submit("100,100,100").unwrap();c.undo().unwrap();c.select_objects(&[id]).unwrap();
         let before=c.document().clone();let pressure=c.coordinator().reserve_remaining_external_memory_with_held(om9_core::budget::memory::MemoryClass::Kernel,None,c.scene_cache_usage().unwrap()).unwrap();
         assert!(c.submit("ExtractWireframe").is_err());assert_eq!(c.document(),&before);assert_eq!(c.coordinator().redo_len(),1);drop(pressure);
         if menu {c.dispatch("OM9-CURVE-054",om9_app::session::InvocationOrigin::Menu).unwrap();} else {c.submit("ExtractWireframe").unwrap();}
-        let outputs:Vec<_>=c.document().entities.values().filter(|e|e.label=="ExtractWire").collect();assert_eq!(outputs.len(),12);
+        let outputs:Vec<_>=c.document().entities.values().filter(|e|e.label=="ExtractWire").collect();let outputs = paired::box_edges(&outputs, [4.,5.,6.], placement); assert_eq!(outputs.len(),12);
         let corners:Vec<_>=(0..8).map(|i|placement.point([if i&1==0 {0.}else{4.},if i&2==0 {0.}else{5.},if i&4==0 {0.}else{6.}]).unwrap()).collect();
         let expected:Vec<_>=(0..8).flat_map(|a|(a+1..8).filter(move |b|((a^b) as u32).count_ones()==1).map(move |b|(a,b))).collect();
         let mut seen=std::collections::BTreeSet::new();
@@ -1741,11 +1785,11 @@ fn extract_wireframe_reopened_native_brep_uses_source_and_one_undo() {
 #[test]
 fn extract_wireframe_native_brep_failure_after_other_source_keeps_redo() {
     let limits=Limits::default();let shape=om9_kernel::brep::box_brep([4.,5.,6.],0.1,&limits).unwrap();
-    let mut native=om9_kernel::brep::to_3dm(&shape,0.001,&limits).unwrap();native.payload=vec![1,2,3,4].into();
-    let mut good=Entity::new("first",Geometry::Brep(shape),None);good.id=om9_core::identity::ObjectId(uuid::Uuid::from_u128(1));
-    let mut bad=Entity::new("invalid native",Geometry::NativeBrep(native),None);bad.id=om9_core::identity::ObjectId(uuid::Uuid::from_u128(2));
+    let native=om9_kernel::brep::to_3dm(&shape,0.001,&limits).unwrap();
+    let mut good=Entity::new("first",paired::body(shape),None);good.id=om9_core::identity::ObjectId(uuid::Uuid::from_u128(1));
+    let mut bad=Entity::new("invalid native",paired::damaged_native(native),None);bad.id=om9_core::identity::ObjectId(uuid::Uuid::from_u128(2));
     let ids=[good.id,bad.id];let mut doc=Document::with_template_tolerance("bad native");doc.entities.insert(good.id,good);doc.entities.insert(bad.id,bad);
-    let mut c=reopen_controller(&Controller::new(doc,limits).unwrap(),limits);
+    let mut c=paired::controller(doc,limits).unwrap();
     c.submit("Point").unwrap();c.submit("100,100,100").unwrap();c.undo().unwrap();c.select_objects(&ids).unwrap();let before=c.coordinator().snapshot();
     assert!(c.submit("ExtractWireframe").is_err());assert_eq!(c.coordinator().snapshot(),before);assert_eq!(c.coordinator().redo_len(),1);
 }
@@ -1754,18 +1798,18 @@ fn extract_wireframe_native_brep_failure_after_other_source_keeps_redo() {
 fn extract_wireframe_native_brep_and_mesh_share_one_transaction() {
     use om9_core::{evaluation::{evaluate_curve,Parameter},geometry::{Mesh,Transform}};
     let limits=Limits::default();let shape=om9_kernel::brep::box_brep([4.,5.,6.],0.1,&limits).unwrap();
-    let native=om9_kernel::brep::to_3dm(&shape,0.001,&limits).unwrap();let entity=Entity::new("native",Geometry::NativeBrep(native),None);
+    let native=om9_kernel::brep::to_3dm(&shape,0.001,&limits).unwrap();let entity=Entity::new("native",paired::native(native),None);
     let mut mesh=Entity::new("mesh",Geometry::Mesh(Mesh {vertices:vec![[0.,0.,0.],[2.,0.,0.],[0.,2.,0.]],faces:vec![vec![0,1,2]],normals:vec![],colors:vec![],corner_uvs:vec![]}),None);
     mesh.placement=Transform::translation([20.,0.,0.]);let ids=[entity.id,mesh.id];
     let mut doc=Document::with_template_tolerance("native and mesh");for e in [entity,mesh] {doc.entities.insert(e.id,e);}
-    let mut c=reopen_controller(&Controller::new(doc,limits).unwrap(),limits);c.select_objects(&ids).unwrap();let before=c.document().clone();
-    c.submit("ExtractWireframe").unwrap();let outputs:Vec<_>=c.document().entities.values().filter(|e|e.label=="ExtractWire").collect();assert_eq!(outputs.len(),15);
-    let mut native_count=0;let mut mesh_count=0;
+    let mut c=reopen_controller(&paired::controller(doc,limits).unwrap(),limits);c.select_objects(&ids).unwrap();let before=c.document().clone();
+    c.submit("ExtractWireframe").unwrap();let outputs:Vec<_>=c.document().entities.values().filter(|e|e.label=="ExtractWire").collect();assert_eq!(outputs.len(),27);
+    let mut native_curves=Vec::new();let mut mesh_count=0;
     for e in outputs {let Geometry::Curve(curve)=&e.geometry else {panic!("curve")};
         let p=evaluate_curve(curve,Parameter::Fraction(0.5),0,e.placement,&limits).unwrap()[0];
-        if (20.-1e-7..=22.+1e-7).contains(&p[0]) {mesh_count+=1;} else {assert!((0.-1e-7..=4.+1e-7).contains(&p[0]));native_count+=1;}
+        if (20.-1e-7..=22.+1e-7).contains(&p[0]) {mesh_count+=1;} else {assert!((0.-1e-7..=4.+1e-7).contains(&p[0]));native_curves.push(e);}
     }
-    assert_eq!((native_count,mesh_count),(12,3));let after=c.document().clone();c.undo().unwrap();assert_eq!(c.document(),&before);c.redo().unwrap();assert_eq!(c.document(),&after);
+    assert_eq!((paired::box_edges(&native_curves, [4.,5.,6.], Transform::identity()).len(),mesh_count),(12,3));let after=c.document().clone();c.undo().unwrap();assert_eq!(c.document(),&before);c.redo().unwrap();assert_eq!(c.document(),&after);
 }
 
 #[test]
@@ -1970,10 +2014,10 @@ fn extract_wireframe_reopened_compound_keeps_box_and_sphere_edges() {
     let sphere = om9_kernel::transform_ops::transform_brep(&sphere, &Transform::translation([20., 0., 0.]), 0.1, &limits).unwrap();
     let BooleanOutcome::Body(shape) = boolean(&box_shape, &sphere, BooleanOp::Union, 0.1, &limits).unwrap() else { panic!("compound expected") };
     let mut document = Document::new("late edge refusal");
-    let entity = Entity::new("box and sphere", Geometry::Brep(shape), None);
+    let entity = Entity::new("box and sphere", paired::body(shape), None);
     let id = entity.id;
     document.entities.insert(id, entity);
-    let seed = Controller::new(document, limits).unwrap();
+    let seed = paired::controller(document, limits).unwrap();
     let mut c = reopen_controller(&seed, limits);
     let Geometry::Brep(shape) = &c.document().entities[&id].geometry else { panic!() };
     let mut admissions = 0;
@@ -1985,7 +2029,7 @@ fn extract_wireframe_reopened_compound_keeps_box_and_sphere_edges() {
     assert!(admissions >= 3);
     c.select_objects(&[id]).unwrap(); let before = c.document().entities.clone();
     c.submit("ExtractWireframe").unwrap();
-    assert_eq!(c.document().entities.values().filter(|e| e.label == "ExtractWire").count(),13);
+    assert_eq!(checked_boundaries(&c, 14).len(),13);
     let after = c.document().entities.clone(); c.undo().unwrap(); assert_eq!(c.document().entities,before);
     c.redo().unwrap(); assert_eq!(c.document().entities,after);
 }
@@ -1996,13 +2040,13 @@ fn extract_wireframe_reopened_multiple_boxes_is_one_transaction() {
     let limits = Limits::default();
     let body = creation::primitive(creation::Primitive::Box { x_mm: 4., y_mm: 5., z_mm: 6. },0.1,&limits).unwrap();
     for menu in [false, true] {
-        let first = Entity::new("first",Geometry::Brep(body.clone()),None);
-        let mut second = Entity::new("second",Geometry::Brep(body.clone()),None);
+        let first = Entity::new("first",paired::body(body.clone()),None);
+        let mut second = Entity::new("second",paired::body(body.clone()),None);
         second.placement = Transform::translation([20., 0., 0.]);
         let ids = [first.id,second.id];
         let mut document = Document::new("multiple reopened boxes");
         document.entities.insert(first.id,first); document.entities.insert(second.id,second);
-        let seed = Controller::new(document,limits).unwrap();
+        let seed = paired::controller(document,limits).unwrap();
         let mut c = reopen_controller(&seed,limits);
         c.set_current_layer(om9_app::layer_command::LayerChoice::Slot(om9_core::layers::PresetSlot::new(5).unwrap())).unwrap();
         let layer = c.document().current_layer;
@@ -2011,6 +2055,10 @@ fn extract_wireframe_reopened_multiple_boxes_is_one_transaction() {
         if menu { c.dispatch("OM9-CURVE-054", om9_app::session::InvocationOrigin::Menu).unwrap(); }
         else { c.submit("ExtractWireframe").unwrap(); }
         let curves: Vec<_> = c.document().entities.values().filter(|e| e.label == "ExtractWire").collect();
+        assert_eq!(curves.len(), 48);
+        assert!(curves.iter().all(|e| e.attributes.layer == layer));
+        let curves = paired::verify_box_wires(&curves, [4.,5.,6.], om9_core::geometry::Transform::identity());
+        let curves = paired::verify_box_wires(&curves, [4.,5.,6.], Transform::translation([20.,0.,0.]));
         assert_eq!(curves.len(),24);
         let mut counts = [0, 0];
         for entity in curves {
@@ -2031,22 +2079,22 @@ fn extract_wireframe_reopened_multiple_boxes_is_one_transaction() {
 #[test]
 fn extract_wireframe_multiple_reopened_box_and_sphere_are_atomic() {
     let limits = Limits::default();
-    let mut first = Entity::new("box", Geometry::Brep(creation::primitive(
+    let mut first = Entity::new("box", paired::body(creation::primitive(
         creation::Primitive::Box { x_mm: 4., y_mm: 5., z_mm: 6. }, 0.1, &limits).unwrap()), None);
-    let mut second = Entity::new("sphere", Geometry::Brep(creation::primitive(
+    let mut second = Entity::new("sphere", paired::body(creation::primitive(
         creation::Primitive::Sphere { radius_mm: 3. }, 0.1, &limits).unwrap()), None);
     if first.id > second.id { std::mem::swap(&mut first.id, &mut second.id); }
     let ids = [first.id, second.id];
     let mut document = Document::new("multi source sphere");
     document.entities.insert(first.id, first); document.entities.insert(second.id, second);
-    let seed = Controller::new(document, limits).unwrap();
+    let seed = paired::controller(document, limits).unwrap();
     let mut c = reopen_controller(&seed, limits);
     let Geometry::Brep(box_source) = &c.document().entities[&ids[0]].geometry else { panic!("box B-rep") };
     assert_eq!(om9_kernel::editing::all_source_edges_nurbs_admitted(box_source, &limits, |_, _| Ok(())).unwrap().len(), 12);
     assert!(ids[0] < ids[1], "BTreeSet visits the valid box first");
     c.select_objects(&ids).unwrap(); let before = c.document().entities.clone();
     c.submit("ExtractWireframe").unwrap();
-    assert_eq!(c.document().entities.values().filter(|e| e.label == "ExtractWire").count(),13);
+    assert_eq!(checked_boundaries(&c, 14).len(),13);
     let after = c.document().entities.clone(); c.undo().unwrap(); assert_eq!(c.document().entities,before);
     c.redo().unwrap(); assert_eq!(c.document().entities,after);
 }
@@ -2059,16 +2107,16 @@ fn extract_wireframe_multiple_reopened_box_and_cylinder_shell_preserves_edges() 
     let circle = om9_core::curve_build::circle_on_frame([0.; 3], [1.,0.,0.], [0.,1.,0.], 2.).unwrap();
     let shell = om9_kernel::extrusion::shell(&circle, [0.,0.,5.], 0.1, &limits).unwrap();
     for (profile, menu) in [(0.5, false), (0.01, true)] {
-        let a = Entity::new("box", Geometry::Brep(om9_kernel::brep::read_brep(box_body.source(), profile, &limits).unwrap()), None);
-        let mut b = Entity::new("cylinder", Geometry::Brep(om9_kernel::brep::read_brep(shell.source(), profile, &limits).unwrap()), None);
+        let a = Entity::new("box", paired::body(om9_kernel::brep::read_brep(box_body.source(), profile, &limits).unwrap()), None);
+        let mut b = Entity::new("cylinder", paired::body(om9_kernel::brep::read_brep(shell.source(), profile, &limits).unwrap()), None);
         b.placement = Transform::translation([20., 0., 0.]);
         let ids = [a.id, b.id]; let mut doc = Document::new("mixed wireframe roots");
         doc.entities.insert(a.id, a); doc.entities.insert(b.id, b);
-        let seed = Controller::new(doc, limits).unwrap(); let mut c = reopen_controller(&seed, limits);
+        let seed = paired::controller(doc, limits).unwrap(); let mut c = reopen_controller(&seed, limits);
         c.select_objects(&ids).unwrap(); let before = c.document().entities.clone();
         if menu { c.dispatch("OM9-CURVE-054", om9_app::session::InvocationOrigin::Menu).unwrap(); }
         else { c.submit("ExtractWireframe").unwrap(); }
-        let curves: Vec<_> = c.document().entities.values().filter(|e| e.label == "ExtractWire").collect();
+        let curves = checked_boundaries(&c, 14);
         assert_eq!(curves.len(), 15);
         let mut closed = 0; let mut seam = 0; let mut box_edges = 0;
         for entity in curves {
@@ -2101,17 +2149,17 @@ fn extract_wireframe_multiple_affine_cylinder_and_box_match_world_geometry() {
     let shell = om9_kernel::extrusion::shell(&circle, [0.,0.,5.], 0.1, &limits).unwrap();
     let placement = Transform([[2.,0.5,0.,20.],[0.,1.,0.,0.],[0.,0.,1.,0.],[0.,0.,0.,1.]]);
     for (profile, menu) in [(0.5, true), (0.01, false)] {
-        let a = Entity::new("box",Geometry::Brep(om9_kernel::brep::read_brep(block.source(),profile,&limits).unwrap()),None);
-        let mut b = Entity::new("shell",Geometry::Brep(om9_kernel::brep::read_brep(shell.source(),profile,&limits).unwrap()),None);
+        let a = Entity::new("box",paired::body(om9_kernel::brep::read_brep(block.source(),profile,&limits).unwrap()),None);
+        let mut b = Entity::new("shell",paired::body(om9_kernel::brep::read_brep(shell.source(),profile,&limits).unwrap()),None);
         b.placement = placement;
         let ids = [a.id,b.id]; let mut doc = Document::new("affine mixed wireframe");
         doc.entities.insert(a.id,a); doc.entities.insert(b.id,b);
-        let seed = Controller::new(doc,limits).unwrap(); let mut c = reopen_controller(&seed,limits);
+        let seed = paired::controller(doc,limits).unwrap(); let mut c = reopen_controller(&seed,limits);
         c.select_objects(&ids).unwrap(); let before = c.document().entities.clone();
         if menu { c.dispatch("OM9-CURVE-054", om9_app::session::InvocationOrigin::Menu).unwrap(); }
         else { c.submit("ExtractWireframe").unwrap(); }
         let mut box_count=0; let mut circular=0; let mut seam=0;
-        for entity in c.document().entities.values().filter(|e| e.label=="ExtractWire") {
+        for entity in checked_boundaries(&c, 14) {
             let Geometry::Curve(curve) = &entity.geometry else { panic!("curve") };
             if entity.placement == Transform::identity() { box_count+=1; continue; }
             assert_eq!(entity.placement,placement);
@@ -2170,12 +2218,12 @@ fn extract_wireframe_reopened_affine_circle_extrudes_in_world_direction() {
 fn extract_wireframe_multiple_roots_budget_refusal_preserves_redo() {
     let limits = Limits { max_objects: 20, ..Limits::default() };
     let body = creation::primitive(creation::Primitive::Box { x_mm: 4., y_mm: 5., z_mm: 6. },0.1,&limits).unwrap();
-    let first = Entity::new("first", Geometry::Brep(body.clone()), None);
-    let mut second = Entity::new("second", Geometry::Brep(body), None);
+    let first = Entity::new("first", paired::body(body.clone()), None);
+    let mut second = Entity::new("second", paired::body(body), None);
     second.placement = om9_core::geometry::Transform::scale([2., 1., 1.]).unwrap();
     let ids = [first.id, second.id]; let mut document = Document::new("multi output limit");
     document.entities.insert(first.id, first); document.entities.insert(second.id, second);
-    let seed = Controller::new(document, limits).unwrap(); let mut c = reopen_controller(&seed, limits);
+    let seed = paired::controller(document, limits).unwrap(); let mut c = reopen_controller(&seed, limits);
     c.submit("Point").unwrap(); c.submit("1,2,3").unwrap(); c.undo().unwrap();
     c.select_objects(&ids).unwrap(); let before = c.coordinator().snapshot();
     assert!(c.submit("ExtractWireframe").is_err());
@@ -2187,12 +2235,12 @@ fn extract_wireframe_multiple_roots_memory_refusal_can_retry() {
     use om9_core::budget::memory::MemoryClass;
     let limits = Limits { max_bytes: 64 * 1024 * 1024, ..Limits::default() };
     let body = creation::primitive(creation::Primitive::Box { x_mm: 4., y_mm: 5., z_mm: 6. },0.1,&limits).unwrap();
-    let first = Entity::new("first", Geometry::Brep(body.clone()), None);
-    let mut second = Entity::new("second", Geometry::Brep(body), None);
+    let first = Entity::new("first", paired::body(body.clone()), None);
+    let mut second = Entity::new("second", paired::body(body), None);
     second.placement = om9_core::geometry::Transform::scale([2., 1., 1.]).unwrap();
     let ids = [first.id, second.id]; let mut document = Document::new("multi memory limit");
     document.entities.insert(first.id, first); document.entities.insert(second.id, second);
-    let seed = Controller::new(document, limits).unwrap(); let mut c = reopen_controller(&seed, limits);
+    let seed = paired::controller(document, limits).unwrap(); let mut c = reopen_controller(&seed, limits);
     c.submit("Point").unwrap(); c.submit("1,2,3").unwrap(); c.undo().unwrap();
     c.select_objects(&ids).unwrap(); let before = c.coordinator().snapshot();
     let pressure = c.coordinator().reserve_remaining_external_memory_with_held(
@@ -2200,12 +2248,17 @@ fn extract_wireframe_multiple_roots_memory_refusal_can_retry() {
     assert!(c.submit("ExtractWireframe").is_err());
     assert_eq!(c.coordinator().snapshot(), before); assert_eq!(c.coordinator().redo_len(), 1);
     drop(pressure); c.submit("ExtractWireframe").unwrap();
-    assert_eq!(c.document().entities.values().filter(|e| e.label == "ExtractWire").count(), 24);
+    let outputs = c.document().entities.values().filter(|e| e.label == "ExtractWire").collect::<Vec<_>>();
+    assert_eq!(outputs.len(), 48);
+    let outputs = paired::verify_box_wires(&outputs, [4.,5.,6.], om9_core::geometry::Transform::identity());
+    assert_eq!(paired::verify_box_wires(&outputs, [4.,5.,6.], om9_core::geometry::Transform::scale([2.,1.,1.]).unwrap()).len(), 24);
 }
 
 fn reopen_controller(c: &Controller, limits: Limits) -> Controller {
     let path = std::env::temp_dir().join(format!("om9-wireframe-reopen-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, c.document(), &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    // Reopen the original display pair, including intentionally reordered edges.
+    paired::remember(c);
+    paired::save(&path, c.document(), &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     let reopened = Controller::from_file(&path, limits).unwrap();
     std::fs::remove_file(path).unwrap();
     reopened
@@ -2215,12 +2268,12 @@ fn attested_controller(source: &str, deflection: f64, placement: om9_core::geome
     limits: Limits) -> (Controller, om9_core::identity::ObjectId) {
     let captured = om9_kernel::brep::capture_source_topology(source, deflection, 0.3, &limits, |_, _| Ok(())).unwrap();
     let (body, proof) = captured.into_parts();
-    let mut entity = Entity::new("source", Geometry::Brep(body), None);
+    let mut entity = Entity::new("source", paired::body(body), None);
     entity.placement = placement;
     let id = entity.id;
     let mut document = Document::new("DupEdge exact");
     document.entities.insert(id, entity);
-    let mut c = Controller::new(document, limits).unwrap();
+    let mut c = paired::controller(document, limits).unwrap();
     let bytes = proof.storage_bytes().unwrap();
     let mut lease = c.coordinator().reserve_external_memory_with_held(
         om9_core::budget::memory::MemoryClass::CpuCache, bytes,
@@ -2296,9 +2349,9 @@ fn dupedge_commit_refusal_preserves_all_outputs_and_redo() {
 fn dupedge_rejects_unattested_legacy_edges_without_writing() {
     let limits = Limits::default();
     let body = creation::primitive(creation::Primitive::Box { x_mm: 4., y_mm: 5., z_mm: 6. }, 0.1, &limits).unwrap();
-    let entity = Entity::new("legacy", Geometry::Brep(body), None); let id = entity.id;
+    let entity = Entity::new("legacy", paired::body(body), None); let id = entity.id;
     let mut doc = Document::new("legacy"); doc.entities.insert(id,entity);
-    let mut c = Controller::new(doc, limits).unwrap(); select_edges(&mut c,id,&[0]);
+    let mut c = paired::controller(doc, limits).unwrap(); select_edges(&mut c,id,&[0]);
     let before = c.coordinator().snapshot();
     assert!(matches!(c.submit("DupEdge"), Err(om9_core::Error::Unsupported(_))));
     assert_eq!(c.coordinator().snapshot(), before);
@@ -2311,7 +2364,7 @@ fn dupedge_reopened_product_box_refuses_without_proof_or_mutation() {
     original.submit("Box 4 5 6").unwrap();
     let id = *original.document().entities.keys().next().unwrap();
     let path = std::env::temp_dir().join(format!("om9-dupedge-reopen-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, original.document(), &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    original.save_archive_for_batch(&path).unwrap();
     let mut reopened = Controller::from_file(&path, limits).unwrap();
     std::fs::remove_file(path).unwrap();
     select_edges(&mut reopened, id, &[0]);
@@ -2331,7 +2384,7 @@ fn reopened_box_source_projection_distinguishes_two_edge_midpoints() {
     c.submit("Box 4 5 6").unwrap();
     let id = *c.document().entities.keys().next().unwrap();
     let path = std::env::temp_dir().join(format!("om9-dupedge-projection-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, c.document(), &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    c.save_archive_for_batch(&path).unwrap();
     let reopened = Controller::from_file(&path, limits).unwrap();
     std::fs::remove_file(path).unwrap();
     let Geometry::Brep(shape) = &reopened.document().entities[&id].geometry else { panic!() };
@@ -2421,10 +2474,10 @@ fn extract_wireframe_reopened_multiple_cylinders_process_memory_probe() {
     let body=creation::primitive(creation::Primitive::Cylinder {radius_mm:2.,height_mm:5.},0.01,&limits).unwrap();
     let mut doc=Document::new("wireframe memory sample"); let mut ids=Vec::new();
     for i in 0..8 {
-        let mut entity=Entity::new("cylinder",Geometry::Brep(body.clone()),None);
+        let mut entity=Entity::new("cylinder",paired::body(body.clone()),None);
         entity.placement=Transform::translation([10.*i as f64,0.,0.]); ids.push(entity.id); doc.entities.insert(entity.id,entity);
     }
-    let seed=Controller::new(doc,limits).unwrap(); let mut c=reopen_controller(&seed,limits); drop(seed);
+    let seed=paired::controller(doc,limits).unwrap(); let mut c=reopen_controller(&seed,limits); drop(seed);
     c.select_objects(&ids).unwrap(); let before_doc=c.document().entities.clone();
     let before=om9_native_owner::process_memory().expect("process counters"); let started=std::time::Instant::now();
     c.submit("ExtractWireframe").unwrap(); let elapsed=started.elapsed();
@@ -2901,10 +2954,10 @@ fn wireframe_capture_refusal_preserves_document_and_redo() {
     let brep = creation::primitive(creation::Primitive::Box { x_mm: 10., y_mm: 20., z_mm: 30. },
         creation::DEFAULT_DEFLECTION_MM, &limits).unwrap();
     let mut document = Document::new("wireframe pressure");
-    let entity = Entity::new("box", Geometry::Brep(brep), None);
+    let entity = Entity::new("box", paired::body(brep), None);
     let id = entity.id;
     document.entities.insert(id, entity);
-    let mut controller = Controller::new(document, limits).unwrap();
+    let mut controller = paired::controller(document, limits).unwrap();
     controller.submit("Point").unwrap();
     controller.submit("1,2,3").unwrap();
     controller.undo().unwrap();
@@ -2931,7 +2984,7 @@ fn extract_wireframe_nested_blocks_reopened_instances_and_undo() {
         normals: vec![], colors: vec![], corner_uvs: vec![],
     }), None);
     mesh.placement = Transform::translation([1.,2.,0.]);
-    let mut box_member = Entity::new("box", Geometry::Brep(creation::primitive(
+    let mut box_member = Entity::new("box", paired::body(creation::primitive(
         creation::Primitive::Box { x_mm: 1., y_mm: 1., z_mm: 1. }, 0.1, &limits).unwrap()), None);
     box_member.placement = Transform::translation([5.,0.,0.]);
     let inner = Definition::new("inner", vec![mesh, box_member]); let inner_id = inner.id;
@@ -2946,18 +2999,21 @@ fn extract_wireframe_nested_blocks_reopened_instances_and_undo() {
     let mut doc = Document::new("nested wire");
     doc.definitions.insert(inner_id, inner); doc.definitions.insert(outer_id, outer);
     doc.entities.insert(first.id, first); doc.entities.insert(second.id, second);
-    let seed = Controller::new(doc, limits).unwrap();
+    let seed = paired::controller(doc, limits).unwrap();
     for menu in [false, true] {
         let mut c = reopen_controller(&seed, limits);
         c.select_objects(&ids).unwrap(); let before = c.document().clone();
         if menu { c.dispatch("OM9-CURVE-054", om9_app::session::InvocationOrigin::Menu).unwrap(); }
         else { c.submit("ExtractWireframe").unwrap(); }
         let outputs: Vec<_> = c.document().entities.values().filter(|e| e.label == "ExtractWire").collect();
-        assert_eq!(outputs.len(), 30);
+        assert_eq!(outputs.len(), 54);
+        let mut outputs = outputs;
         let mut expected = Vec::new();
         for offset in [10., 40.] {
             let transform = Transform::translation([offset,0.,0.]).compose(
                 Transform([[2.,0.5,0.,0.],[0.,1.,0.,3.],[0.,0.,1.,0.],[0.,0.,0.,1.]])).unwrap();
+            let placed = transform.compose(Transform::translation([5.,0.,0.])).unwrap();
+            outputs = paired::verify_box_wires(&outputs, [1.;3], placed);
             for point in [[2.,2.,0.],[2.,3.,0.],[1.,3.,0.]] {
                 expected.push(transform.point(point).unwrap());
             }
@@ -2969,6 +3025,7 @@ fn extract_wireframe_nested_blocks_reopened_instances_and_undo() {
                 }}
             }
         }
+        assert_eq!(outputs.len(), 30);
         let mut seen = vec![false; expected.len()];
         for e in outputs {
             let Geometry::Curve(curve) = &e.geometry else { panic!("curve") };
@@ -3065,20 +3122,23 @@ fn extract_wireframe_nested_invalid_native_after_valid_leaf_keeps_redo() {
     use om9_core::{geometry::Mesh, model::Definition};
     let limits = Limits::default();
     let shape = om9_kernel::brep::box_brep([4.,5.,6.], 0.1, &limits).unwrap();
-    let mut native = om9_kernel::brep::to_3dm(&shape, 0.001, &limits).unwrap();
-    native.payload = vec![1,2,3,4].into();
+    let native = om9_kernel::brep::to_3dm(&shape, 0.001, &limits).unwrap();
+
     let mesh = Entity::new("valid first", Geometry::Mesh(Mesh {
         vertices: vec![[0.,0.,0.],[2.,0.,0.],[0.,2.,0.]], faces: vec![vec![0,1,2]],
         normals: vec![], colors: vec![], corner_uvs: vec![],
     }), None);
-    let invalid = Entity::new("bad native second", Geometry::NativeBrep(native), None);
+    let invalid = Entity::new("bad native second", paired::damaged_native(native), None);
     let def = Definition::new("mixed block", vec![mesh,invalid]); let def_id = def.id;
     let root = Entity::new("root", Geometry::Instance(def_id), None); let root_id = root.id;
     let mut doc = Document::with_template_tolerance("invalid native block");
     doc.definitions.insert(def_id, def); doc.entities.insert(root_id, root);
-    let mut c = reopen_controller(&Controller::new(doc, limits).unwrap(), limits);
+    let mut c = paired::controller(doc, limits).unwrap();
     c.submit("Point").unwrap(); c.submit("100,100,100").unwrap(); c.undo().unwrap();
     c.select_objects(&[root_id]).unwrap(); let before = c.coordinator().snapshot();
     assert!(c.submit("ExtractWireframe").is_err());
     assert_eq!(c.coordinator().snapshot(), before); assert_eq!(c.coordinator().redo_len(),1);
 }
+
+#[path = "common/paired.rs"]
+mod paired;

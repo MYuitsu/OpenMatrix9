@@ -86,7 +86,7 @@ fn text_height_follows_document_units_after_save_and_reopen() {
             "unit {unit:?}, menu {menu}: {actual:?}");
         for (a, b) in actual.bounds_mm.iter().zip(expected.bounds_mm) { assert!((a-b).abs() < 1e-5); }
         let after = c.document().clone(); c.undo().unwrap(); assert_eq!(c.document(), &before); c.redo().unwrap(); assert_eq!(c.document(), &after);
-        om9_archive::Archive::save(&path, c.document(), &limits, &Cancellation::default()).unwrap();
+        c.save_archive_for_batch(&path).unwrap();
         let reopened = Controller::from_file(&path, limits).unwrap(); std::fs::remove_file(&path).unwrap();
         let Geometry::Brep(body) = &reopened.document().entities[&id].geometry else { panic!() };
         let restored = creation::measure(body, &limits).unwrap();
@@ -164,12 +164,12 @@ fn difference_multiple_tools_commits_once_and_undo_restores_inputs() {
         for (side, position) in [(10.0, [0.0,0.0,0.0]), (2.0, [1.0,1.0,1.0]),
             (2.0, [if overlap { 2.0 } else { 6.0 }, if overlap { 1.0 } else { 6.0 }, if overlap { 1.0 } else { 6.0 }])] {
             let body = creation::primitive(creation::Primitive::Box { x_mm: side, y_mm: side, z_mm: side }, 0.01, &limits).unwrap();
-            let mut entity = Entity::new("body", Geometry::Brep(body), None);
+            let mut entity = Entity::new("body", paired::body(body), None);
             entity.placement = Transform::translation(position);
             ids.push(entity.id);
             doc.entities.insert(entity.id, entity);
         }
-        let mut c = Controller::new(doc, limits).unwrap();
+        let mut c = paired::controller(doc, limits).unwrap();
         c.select_objects(&ids[..1]).unwrap();
         c.submit("BooleanDifference").unwrap();
         c.submit("DeleteInput=Yes").unwrap();
@@ -788,12 +788,12 @@ fn boss_smooth_nurbs_line_on_cylinder_commit_and_undo() {
         let count=creation::measure(&cylinder,&Limits::default()).unwrap().faces;
         let face=(0..count).map(|i| om9_kernel::editing::extract_face(&cylinder,i,0.01,&Limits::default()).unwrap())
             .find(|b| (creation::measure(b,&Limits::default()).unwrap().area_mm2-100.*std::f64::consts::PI).abs()<1e-6).unwrap();
-        let mut target=Entity::new("cylinder",Geometry::Brep(face),None); target.placement=Transform::translation([10.,0.,0.]); let id=target.id;
+        let mut target=Entity::new("cylinder",paired::body(face),None); target.placement=Transform::translation([10.,0.,0.]); let id=target.id;
         let arch=Curve::Nurbs(om9_core::geometry::NurbsCurve {degree:2,poles:vec![[-1.,0.,3.],[-1.,0.,4.],[1.,0.,4.],[1.,0.,3.]],weights:vec![1.,0.7,1.2,1.],knots:vec![0.,0.,0.,0.5,1.,1.,1.],domain:[0.,1.],periodic:false,reversed:inner,seam:None});
         let line=Curve::Line {start:if inner {[-1.,0.,3.]} else {[1.,0.,3.]},end:if inner {[1.,0.,3.]} else {[-1.,0.,3.]},domain:[0.,1.]};
         let mut rail=Entity::new("profile",Geometry::Curve(Curve::Polycurve {segments:vec![arch,line],reversed:outer}),None); rail.placement=Transform::translation([10.,0.,0.]); let rail_id=rail.id;
         let mut doc=Document::new("polycurve cylinder Boss"); doc.entities.insert(id,target); doc.entities.insert(rail_id,rail);
-        let mut c=Controller::new(doc,Limits::default()).unwrap(); let before=c.document().clone();
+        let mut c=paired::controller(doc,Limits::default()).unwrap(); let before=c.document().clone();
         if outer {c.dispatch("OM9-SOLID-021",InvocationOrigin::Menu).unwrap();} else {c.submit("Boss").unwrap();}
         c.solid_pipe_pick_curve(rail_id).unwrap(); c.submit("").unwrap(); c.solid_boolean_pick(id,false).unwrap();
         let Geometry::Brep(body)=&c.document().entities[&id].geometry else {panic!()};
@@ -809,11 +809,11 @@ fn boss_smooth_rational_nurbs_on_cylinder_commit_and_undo() {
         let count=creation::measure(&cylinder,&Limits::default()).unwrap().faces;
         let face=(0..count).map(|i| om9_kernel::editing::extract_face(&cylinder,i,0.01,&Limits::default()).unwrap())
             .find(|b| (creation::measure(b,&Limits::default()).unwrap().area_mm2-100.*std::f64::consts::PI).abs()<1e-6).unwrap();
-        let mut target=Entity::new("cylinder",Geometry::Brep(face),None); target.placement=Transform::translation([10.,0.,0.]); let id=target.id;
+        let mut target=Entity::new("cylinder",paired::body(face),None); target.placement=Transform::translation([10.,0.,0.]); let id=target.id;
         let n=om9_core::geometry::NurbsCurve {degree:2,poles:vec![[1.,0.,3.],[1.,0.,4.],[-1.,0.,4.],[-1.,0.,2.],[1.,0.,2.],[1.,0.,3.]],weights:vec![1.,0.7,1.2,0.8,1.3,1.],knots:vec![0.,0.,0.,0.25,0.5,0.75,1.,1.,1.],domain:[0.,1.],periodic:false,reversed,seam:None};
         let mut rail=Entity::new("profile",Geometry::Curve(Curve::Nurbs(n)),None); rail.placement=Transform::translation([10.,0.,0.]); let rail_id=rail.id;
         let mut doc=Document::new("smooth cylinder Boss"); doc.entities.insert(id,target); doc.entities.insert(rail_id,rail);
-        let mut c=Controller::new(doc,Limits::default()).unwrap(); let before=c.document().clone();
+        let mut c=paired::controller(doc,Limits::default()).unwrap(); let before=c.document().clone();
         if reversed {c.dispatch("OM9-SOLID-021",InvocationOrigin::Menu).unwrap();} else {c.submit("Boss").unwrap();}
         c.solid_pipe_pick_curve(rail_id).unwrap(); c.submit("").unwrap(); c.solid_boolean_pick(id,false).unwrap();
         let Geometry::Brep(body)=&c.document().entities[&id].geometry else {panic!()};
@@ -828,11 +828,11 @@ fn boss_cylinder_circle_and_polygon_commit_together() {
     let count=creation::measure(&cylinder,&Limits::default()).unwrap().faces;
     let face=(0..count).map(|i| om9_kernel::editing::extract_face(&cylinder,i,0.01,&Limits::default()).unwrap())
         .find(|b| (creation::measure(b,&Limits::default()).unwrap().area_mm2-100.*std::f64::consts::PI).abs()<1e-6).unwrap();
-    let target=Entity::new("cylinder",Geometry::Brep(face),None); let id=target.id;
+    let target=Entity::new("cylinder",paired::body(face),None); let id=target.id;
     let circle=Entity::new("circle",Geometry::Curve(om9_core::curve_build::circle_on_frame([0.,0.,2.],[1.,0.,0.],[0.,0.,1.],0.5).unwrap()),None); let cid=circle.id;
     let polygon=Entity::new("polygon",Geometry::Curve(om9_core::curve_build::polygon(&[[-1.,0.,5.],[1.,0.,5.],[1.,0.,6.],[-1.,0.,6.]]).unwrap()),None); let pid=polygon.id;
     let mut doc=Document::new("mixed cylinder Boss"); doc.entities.insert(id,target); doc.entities.insert(cid,circle); doc.entities.insert(pid,polygon);
-    let mut c=Controller::new(doc,Limits::default()).unwrap(); let before=c.document().clone(); c.submit("Boss").unwrap();
+    let mut c=paired::controller(doc,Limits::default()).unwrap(); let before=c.document().clone(); c.submit("Boss").unwrap();
     c.solid_pipe_pick_curve(cid).unwrap(); c.solid_pipe_pick_curve(pid).unwrap(); c.submit("").unwrap(); c.solid_boolean_pick(id,false).unwrap();
     let Geometry::Brep(body)=&c.document().entities[&id].geometry else {panic!()};
     let m=creation::measure(body,c.coordinator().limits()).unwrap(); assert_eq!(m.faces,6); assert_eq!(m.shells,1); assert_eq!(c.coordinator().undo_len(),1);
@@ -846,12 +846,12 @@ fn boss_circle_and_ellipse_on_cylinder_commit_and_undo() {
         let count=creation::measure(&cylinder,&Limits::default()).unwrap().faces;
         let face=(0..count).map(|i| om9_kernel::editing::extract_face(&cylinder,i,0.01,&Limits::default()).unwrap())
             .find(|b| (creation::measure(b,&Limits::default()).unwrap().area_mm2-100.*std::f64::consts::PI).abs()<1e-6).unwrap();
-        let mut target=Entity::new("cylinder",Geometry::Brep(face),None); target.placement=Transform::translation([10.,0.,0.]); let id=target.id;
+        let mut target=Entity::new("cylinder",paired::body(face),None); target.placement=Transform::translation([10.,0.,0.]); let id=target.id;
         let curve=if circle {om9_core::curve_build::circle_on_frame([0.,0.,3.],[1.,0.,0.],[0.,0.,1.],1.).unwrap()}
             else {Curve::Nurbs(om9_core::curve_build::ellipse([0.,0.,3.],[1.,0.,0.],[0.,0.,1.],1.,0.5,&Limits::default()).unwrap())};
         let mut rail=Entity::new("profile",Geometry::Curve(curve),None); rail.placement=Transform::translation([10.,0.,0.]); let rail_id=rail.id;
         let mut doc=Document::new("curved cylinder Boss"); doc.entities.insert(id,target); doc.entities.insert(rail_id,rail);
-        let mut c=Controller::new(doc,Limits::default()).unwrap(); let before=c.document().clone();
+        let mut c=paired::controller(doc,Limits::default()).unwrap(); let before=c.document().clone();
         if circle { c.submit("Boss").unwrap(); } else { c.dispatch("OM9-SOLID-021",InvocationOrigin::Menu).unwrap(); }
         c.solid_pipe_pick_curve(rail_id).unwrap(); c.submit("").unwrap(); c.solid_boolean_pick(id,false).unwrap();
         let Geometry::Brep(body)=&c.document().entities[&id].geometry else {panic!()};
@@ -867,14 +867,14 @@ fn boss_multiple_polygons_on_cylinder_is_atomic() {
         let count=creation::measure(&cylinder,&Limits::default()).unwrap().faces;
         let face=(0..count).map(|i| om9_kernel::editing::extract_face(&cylinder,i,0.01,&Limits::default()).unwrap())
             .find(|b| (creation::measure(b,&Limits::default()).unwrap().area_mm2-100.*std::f64::consts::PI).abs()<1e-6).unwrap();
-        let target=Entity::new("cylinder",Geometry::Brep(face),None); let id=target.id;
+        let target=Entity::new("cylinder",paired::body(face),None); let id=target.id;
         let a=om9_core::curve_build::polygon(&[[-1.,0.,2.],[1.,0.,2.],[1.,0.,3.],[-1.,0.,3.]]).unwrap();
         let z=if overlap {2.5} else {6.};
         let b=om9_core::curve_build::polygon(&[[-1.,0.,z],[1.,0.,z],[1.,0.,z+1.],[-1.,0.,z+1.]]).unwrap();
         let one=Entity::new("first",Geometry::Curve(a),None); let aid=one.id;
         let two=Entity::new("second",Geometry::Curve(b),None); let bid=two.id;
         let mut doc=Document::new("multi cylinder Boss"); doc.entities.insert(id,target); doc.entities.insert(aid,one); doc.entities.insert(bid,two);
-        let mut c=Controller::new(doc,Limits::default()).unwrap(); let before=c.document().clone();
+        let mut c=paired::controller(doc,Limits::default()).unwrap(); let before=c.document().clone();
         c.submit("Boss").unwrap(); c.solid_pipe_pick_curve(aid).unwrap(); c.solid_pipe_pick_curve(bid).unwrap(); c.submit("").unwrap();
         if overlap {
             assert!(c.solid_boolean_pick(id,false).is_err()); assert_eq!(c.document(),&before); assert_eq!(c.coordinator().undo_len(),0);
@@ -894,13 +894,13 @@ fn boss_oblique_curved_profiles_on_cylinder_commit_and_undo() {
         let count=creation::measure(&cylinder,&Limits::default()).unwrap().faces;
         let face=(0..count).map(|i| om9_kernel::editing::extract_face(&cylinder,i,0.01,&Limits::default()).unwrap())
             .find(|b| (creation::measure(b,&Limits::default()).unwrap().area_mm2-100.*std::f64::consts::PI).abs()<1e-6).unwrap();
-        let mut boundary=Entity::new("cylinder face",Geometry::Brep(face),None); boundary.placement=Transform::translation([10.,0.,0.]); let id=boundary.id;
+        let mut boundary=Entity::new("cylinder face",paired::body(face),None); boundary.placement=Transform::translation([10.,0.,0.]); let id=boundary.id;
         let h=3.0_f64.sqrt()/2.; let v=if reversed {[0.,-0.5,-h]} else {[0.,0.5,h]};
         let curve=if circle {om9_core::curve_build::circle_on_frame([0.,0.,5.],[1.,0.,0.],v,1.).unwrap()}
             else {Curve::Nurbs(om9_core::curve_build::ellipse([0.,0.,5.],[1.,0.,0.],v,1.,0.5,&Limits::default()).unwrap())};
         let mut rail=Entity::new("profile",Geometry::Curve(curve),None); rail.placement=Transform::translation([10.,0.,0.]); let rail_id=rail.id;
         let mut doc=Document::new("oblique curved Boss"); doc.entities.insert(rail_id,rail); doc.entities.insert(id,boundary);
-        let mut c=Controller::new(doc,Limits::default()).unwrap(); let before=c.document().clone();
+        let mut c=paired::controller(doc,Limits::default()).unwrap(); let before=c.document().clone();
         if reversed {c.dispatch("OM9-SOLID-021",InvocationOrigin::Menu).unwrap();} else {c.submit("Boss").unwrap();}
         c.solid_pipe_pick_curve(rail_id).unwrap(); c.submit("").unwrap(); c.solid_boolean_pick(id,false).unwrap();
         let Geometry::Brep(body)=&c.document().entities[&id].geometry else {panic!()};
@@ -916,12 +916,12 @@ fn boss_oblique_polygon_on_cylinder_commit_and_undo() {
         let count=creation::measure(&cylinder,&Limits::default()).unwrap().faces;
         let face=(0..count).map(|i| om9_kernel::editing::extract_face(&cylinder,i,0.01,&Limits::default()).unwrap())
             .find(|b| (creation::measure(b,&Limits::default()).unwrap().area_mm2-100.*std::f64::consts::PI).abs()<1e-6).unwrap();
-        let mut boundary=Entity::new("cylinder face",Geometry::Brep(face),None); boundary.placement=Transform::translation([10.,0.,0.]); let id=boundary.id;
+        let mut boundary=Entity::new("cylinder face",paired::body(face),None); boundary.placement=Transform::translation([10.,0.,0.]); let id=boundary.id;
         let h=3.0_f64.sqrt()/2.; let mut points=vec![[-1.,0.,4.],[1.,0.,4.],[1.,0.5,4.+h],[-1.,0.5,4.+h]];
         if reversed {points.reverse();}
         let mut rail=Entity::new("profile",Geometry::Curve(om9_core::curve_build::polygon(&points).unwrap()),None); rail.placement=Transform::translation([10.,0.,0.]); let rail_id=rail.id;
         let mut doc=Document::new("oblique cylinder Boss"); doc.entities.insert(rail_id,rail); doc.entities.insert(id,boundary);
-        let mut c=Controller::new(doc,Limits::default()).unwrap(); let before=c.document().clone();
+        let mut c=paired::controller(doc,Limits::default()).unwrap(); let before=c.document().clone();
         if reversed {c.dispatch("OM9-SOLID-021",InvocationOrigin::Menu).unwrap();} else {c.submit("Boss").unwrap();}
         c.solid_pipe_pick_curve(rail_id).unwrap(); c.submit("").unwrap(); c.solid_boolean_pick(id,false).unwrap();
         let Geometry::Brep(body)=&c.document().entities[&id].geometry else {panic!()};
@@ -937,12 +937,12 @@ fn boss_polygon_on_cylindrical_face_with_placement_and_undo() {
     let count=creation::measure(&cylinder,&Limits::default()).unwrap().faces;
     let face=(0..count).map(|i| om9_kernel::editing::extract_face(&cylinder,i,0.01,&Limits::default()).unwrap())
         .find(|b| (creation::measure(b,&Limits::default()).unwrap().area_mm2-100.*std::f64::consts::PI).abs()<1e-6).unwrap();
-    let mut boundary=Entity::new("cylinder face",Geometry::Brep(face),None); boundary.placement=Transform::translation([10.,0.,0.]); let id=boundary.id;
+    let mut boundary=Entity::new("cylinder face",paired::body(face),None); boundary.placement=Transform::translation([10.,0.,0.]); let id=boundary.id;
     let points=if reversed { [[-1.,0.,4.],[1.,0.,4.],[1.,0.,2.],[-1.,0.,2.]] } else { [[-1.,0.,2.],[1.,0.,2.],[1.,0.,4.],[-1.,0.,4.]] };
     let curve=om9_core::curve_build::polygon(&points).unwrap();
     let mut rail=Entity::new("profile",Geometry::Curve(curve),None); rail.placement=Transform::translation([10.,0.,0.]); let rail_id=rail.id;
     let mut doc=Document::new("cylinder Boss"); doc.entities.insert(rail_id,rail); doc.entities.insert(id,boundary);
-    let mut c=Controller::new(doc,Limits::default()).unwrap(); let before=c.document().clone();
+    let mut c=paired::controller(doc,Limits::default()).unwrap(); let before=c.document().clone();
     if reversed { c.dispatch("OM9-SOLID-021",InvocationOrigin::Menu).unwrap(); } else { c.submit("Boss").unwrap(); }
     c.solid_pipe_pick_curve(rail_id).unwrap(); c.submit("").unwrap(); c.solid_boolean_pick(id,false).unwrap();
     let Geometry::Brep(body)=&c.document().entities[&id].geometry else { panic!() };
@@ -961,9 +961,9 @@ fn boss_piecewise_nurbs_near_inclined_boundary_with_undo() {
         let segments=(0..4).map(|i| Curve::Nurbs(om9_core::geometry::NurbsCurve { degree:2,poles:e.poles[2*i..=2*i+2].to_vec(),weights:e.weights[2*i..=2*i+2].to_vec(),knots:vec![0.,0.,0.,1.,1.,1.],domain:[0.,1.],periodic:false,reversed:false,seam:None })).collect();
         let mut rail=Entity::new("ellipse",Geometry::Curve(Curve::Polycurve { segments,reversed }),None); rail.placement=Transform::translation([10.,0.,0.]); let rail_id=rail.id;
         let p=creation::Profile::new(vec![[0.,0.,-1.38],[10.,0.,0.62],[10.,10.,2.62],[0.,10.,0.62]]).unwrap();
-        let mut face=Entity::new("inclined",Geometry::Brep(creation::planar(&p,0.01,&Limits::default()).unwrap()),None); face.placement=Transform::translation([10.,0.,0.]); let id=face.id;
+        let mut face=Entity::new("inclined",paired::body(creation::planar(&p,0.01,&Limits::default()).unwrap()),None); face.placement=Transform::translation([10.,0.,0.]); let id=face.id;
         let mut doc=Document::new("piecewise near plane Boss"); doc.entities.insert(rail_id,rail); doc.entities.insert(id,face);
-        let mut c=Controller::new(doc,Limits::default()).unwrap(); let before=c.document().clone();
+        let mut c=paired::controller(doc,Limits::default()).unwrap(); let before=c.document().clone();
         if reversed { c.dispatch("OM9-SOLID-021",InvocationOrigin::Menu).unwrap(); } else { c.submit("Boss").unwrap(); }
         c.solid_pipe_pick_curve(rail_id).unwrap(); c.submit("").unwrap(); c.solid_boolean_pick(id,false).unwrap();
         let Geometry::Brep(body)=&c.document().entities[&id].geometry else { panic!() };
@@ -978,10 +978,10 @@ fn boss_rotated_nurbs_near_inclined_boundary_with_undo() {
     let curve = Curve::Nurbs(om9_core::curve_build::ellipse([5.,5.,0.],[h,h,0.],[-h,h,0.],2.,1.,&Limits::default()).unwrap());
     let mut rail = Entity::new("ellipse", Geometry::Curve(curve), None); rail.placement = Transform::translation([10.,0.,0.]); let rail_id=rail.id;
     let p = creation::Profile::new(vec![[0.,0.,-1.38],[10.,0.,0.62],[10.,10.,2.62],[0.,10.,0.62]]).unwrap();
-    let mut face = Entity::new("inclined", Geometry::Brep(creation::planar(&p, 0.01, &Limits::default()).unwrap()), None);
+    let mut face = Entity::new("inclined", paired::body(creation::planar(&p, 0.01, &Limits::default()).unwrap()), None);
     face.placement = Transform::translation([10.,0.,0.]); let id=face.id;
     let mut doc = Document::new("near plane Boss"); doc.entities.insert(rail_id,rail); doc.entities.insert(id,face);
-    let mut c = Controller::new(doc, Limits::default()).unwrap(); let before=c.document().clone();
+    let mut c = paired::controller(doc, Limits::default()).unwrap(); let before=c.document().clone();
     c.submit("Boss").unwrap(); c.solid_pipe_pick_curve(rail_id).unwrap(); c.submit("").unwrap(); c.solid_boolean_pick(id,false).unwrap();
     let Geometry::Brep(body)=&c.document().entities[&id].geometry else { panic!() };
     let m=creation::measure(body,c.coordinator().limits()).unwrap();
@@ -993,7 +993,7 @@ fn boss_rotated_nurbs_near_inclined_boundary_with_undo() {
 fn boss_curved_profiles_on_inclined_boundary_with_undo() {
     for circle in [false, true] {
         let profile = creation::Profile::new(vec![[0.,0.,5.],[10.,0.,7.],[10.,10.,7.],[0.,10.,5.]]).unwrap();
-        let mut target = Entity::new("inclined", Geometry::Brep(creation::planar(&profile, 0.01, &Limits::default()).unwrap()), None);
+        let mut target = Entity::new("inclined", paired::body(creation::planar(&profile, 0.01, &Limits::default()).unwrap()), None);
         target.placement = Transform::translation([10.,0.,0.]); let id = target.id;
         let curve = if circle {
             om9_core::curve_build::circle_on_frame([5.,5.,0.],[1.,0.,0.],[0.,1.,0.],1.).unwrap()
@@ -1002,7 +1002,7 @@ fn boss_curved_profiles_on_inclined_boundary_with_undo() {
         };
         let mut rail = Entity::new("profile", Geometry::Curve(curve), None); rail.placement = Transform::translation([10.,0.,0.]); let rail_id = rail.id;
         let mut doc = Document::new("curved Boss inclined"); doc.entities.insert(rail_id, rail); doc.entities.insert(id, target);
-        let mut c = Controller::new(doc, Limits::default()).unwrap(); let before = c.document().clone();
+        let mut c = paired::controller(doc, Limits::default()).unwrap(); let before = c.document().clone();
         if circle { c.submit("Boss").unwrap(); } else { c.dispatch("OM9-SOLID-021", InvocationOrigin::Menu).unwrap(); }
         c.solid_pipe_pick_curve(rail_id).unwrap(); c.submit("").unwrap(); c.solid_boolean_pick(id, false).unwrap();
         let Geometry::Brep(body) = &c.document().entities[&id].geometry else { panic!() };
@@ -1020,12 +1020,12 @@ fn boss_curved_profiles_on_inclined_boundary_with_undo() {
 fn boss_polygon_inclined_boundary_with_placement_and_undo() {
     for sign in [-1., 1.] {
         let profile = creation::Profile::new(vec![[0.,0.,5.*sign],[10.,0.,7.*sign],[10.,10.,7.*sign],[0.,10.,5.*sign]]).unwrap();
-        let mut target = Entity::new("inclined", Geometry::Brep(creation::planar(&profile, 0.01, &Limits::default()).unwrap()), None);
+        let mut target = Entity::new("inclined", paired::body(creation::planar(&profile, 0.01, &Limits::default()).unwrap()), None);
         target.placement = Transform::translation([10.,0.,0.]); let target_id = target.id;
         let curve = om9_core::curve_build::polygon(&[[1.,2.,0.],[3.,2.,0.],[3.,4.,0.],[1.,4.,0.]]).unwrap();
         let mut rail = Entity::new("profile", Geometry::Curve(curve), None); rail.placement = Transform::translation([10.,0.,0.]); let rail_id = rail.id;
         let mut doc = Document::new("inclined Boss"); doc.entities.insert(rail_id, rail); doc.entities.insert(target_id, target);
-        let mut c = Controller::new(doc, Limits::default()).unwrap(); let before = c.document().clone();
+        let mut c = paired::controller(doc, Limits::default()).unwrap(); let before = c.document().clone();
         if sign > 0. { c.submit("Boss").unwrap(); } else { c.dispatch("OM9-SOLID-021", InvocationOrigin::Menu).unwrap(); }
         c.solid_pipe_pick_curve(rail_id).unwrap(); c.submit("").unwrap(); c.solid_boolean_pick(target_id, false).unwrap();
         let Geometry::Brep(body) = &c.document().entities[&target_id].geometry else { panic!() };
@@ -1041,11 +1041,11 @@ fn boss_coplanar_two_face_boundary_commits_and_undoes() {
     let b = creation::Profile::new(vec![[5.,0.,0.],[10.,0.,0.],[10.,10.,0.],[5.,10.,0.]]).unwrap();
     let face = |p| creation::planar(p, 0.01, &Limits::default()).unwrap();
     let boundary = om9_kernel::editing::sew(&face(&a), &face(&b), 1e-7, 0.01, &Limits::default()).unwrap();
-    let mut target = Entity::new("two faces", Geometry::Brep(boundary), None); target.placement = Transform::translation([10.,0.,5.]); let target_id = target.id;
+    let mut target = Entity::new("two faces", paired::body(boundary), None); target.placement = Transform::translation([10.,0.,5.]); let target_id = target.id;
     let curve = om9_core::curve_build::polygon(&[[1.,2.,0.],[3.,2.,0.],[3.,4.,0.],[1.,4.,0.]]).unwrap();
     let mut rail = Entity::new("profile", Geometry::Curve(curve), None); rail.placement = Transform::translation([10.,0.,0.]); let rail_id = rail.id;
     let mut doc = Document::new("Boss coplanar boundary"); doc.entities.insert(rail_id, rail); doc.entities.insert(target_id, target);
-    let mut c = Controller::new(doc, Limits::default()).unwrap(); let before = c.document().clone();
+    let mut c = paired::controller(doc, Limits::default()).unwrap(); let before = c.document().clone();
     c.submit("Boss").unwrap(); c.solid_pipe_pick_curve(rail_id).unwrap(); c.submit("").unwrap(); c.solid_boolean_pick(target_id, false).unwrap();
     let Geometry::Brep(body) = &c.document().entities[&target_id].geometry else { panic!() };
     let m = creation::measure(body, c.coordinator().limits()).unwrap();
@@ -1065,10 +1065,10 @@ fn boss_mixed_nurbs_line_profile_and_reversal() {
         let mut rail = Entity::new("NURBS profile", Geometry::Curve(Curve::Polycurve { segments: vec![arch, line], reversed }), None);
         rail.placement = Transform::translation([10., 0., 0.]); let rail_id = rail.id;
         let profile = creation::Profile::new(vec![[0.,0.,0.],[10.,0.,0.],[10.,10.,0.],[0.,10.,0.]]).unwrap();
-        let mut face = Entity::new("boundary", Geometry::Brep(creation::planar(&profile, 0.01, &Limits::default()).unwrap()), None);
+        let mut face = Entity::new("boundary", paired::body(creation::planar(&profile, 0.01, &Limits::default()).unwrap()), None);
         face.placement = Transform::translation([10.,0.,5.]); let id = face.id;
         let mut doc = Document::new("Boss NURBS polycurve"); doc.entities.insert(rail_id, rail); doc.entities.insert(id, face);
-        let mut c = Controller::new(doc, Limits::default()).unwrap(); let before = c.document().clone();
+        let mut c = paired::controller(doc, Limits::default()).unwrap(); let before = c.document().clone();
         if reversed { c.dispatch("OM9-SOLID-021", InvocationOrigin::Menu).unwrap(); } else { c.submit("Boss").unwrap(); }
         c.solid_pipe_pick_curve(rail_id).unwrap(); c.submit("").unwrap(); c.solid_boolean_pick(id, false).unwrap();
         let Geometry::Brep(body) = &c.document().entities[&id].geometry else { panic!() };
@@ -1087,10 +1087,10 @@ fn boss_mixed_arc_line_placed_profile_and_reversal() {
         let mut rail = Entity::new("arc profile", Geometry::Curve(Curve::Polycurve { segments: vec![arc,line], reversed }), None);
         rail.placement = Transform::translation([10.0,0.0,0.0]); let rail_id = rail.id;
         let profile = creation::Profile::new(vec![[0.0,0.0,0.0],[10.0,0.0,0.0],[10.0,10.0,0.0],[0.0,10.0,0.0]]).unwrap();
-        let mut face = Entity::new("boundary", Geometry::Brep(creation::planar(&profile, 0.01, &Limits::default()).unwrap()), None);
+        let mut face = Entity::new("boundary", paired::body(creation::planar(&profile, 0.01, &Limits::default()).unwrap()), None);
         face.placement = Transform::translation([10.0,0.0,5.0]); let id = face.id;
         let mut doc = Document::new("Boss mixed arc"); doc.entities.insert(rail_id, rail); doc.entities.insert(id, face);
-        let mut c = Controller::new(doc, Limits::default()).unwrap(); let before = c.document().clone();
+        let mut c = paired::controller(doc, Limits::default()).unwrap(); let before = c.document().clone();
         if reversed { c.dispatch("OM9-SOLID-021", InvocationOrigin::Menu).unwrap(); } else { c.submit("Boss").unwrap(); }
         c.solid_pipe_pick_curve(rail_id).unwrap_or_else(|e| panic!("select profile reversed={reversed}: {e:?}"));
         c.submit("").expect("confirm profile");
@@ -1108,10 +1108,10 @@ fn boss_rational_ellipse_on_placed_boundary_preserves_geometry_and_undo() {
     let mut rail = Entity::new("ellipse", Geometry::Curve(Curve::Nurbs(nurbs)), None);
     rail.placement = Transform::translation([10.0,0.0,0.0]); let rail_id = rail.id;
     let profile = creation::Profile::new(vec![[0.0,0.0,0.0],[12.0,0.0,0.0],[12.0,12.0,0.0],[0.0,12.0,0.0]]).unwrap();
-    let mut boundary = Entity::new("boundary", Geometry::Brep(creation::planar(&profile, 0.01, &Limits::default()).unwrap()), None);
+    let mut boundary = Entity::new("boundary", paired::body(creation::planar(&profile, 0.01, &Limits::default()).unwrap()), None);
     boundary.placement = Transform::translation([10.0,0.0,5.0]); let id = boundary.id;
     let mut doc = Document::new("Boss ellipse"); doc.entities.insert(rail_id, rail); doc.entities.insert(id, boundary);
-    let mut c = Controller::new(doc, Limits::default()).unwrap(); let before = c.document().clone();
+    let mut c = paired::controller(doc, Limits::default()).unwrap(); let before = c.document().clone();
     c.submit("Boss").unwrap(); c.solid_pipe_pick_curve(rail_id).unwrap(); c.submit("").unwrap(); c.solid_boolean_pick(id, false).unwrap();
     let Geometry::Brep(body) = &c.document().entities[&id].geometry else { panic!() };
     let m = creation::measure(body, c.coordinator().limits()).unwrap();
@@ -1138,9 +1138,9 @@ fn boss_mixed_circle_and_polygon_preserves_exact_area_with_placement() {
     let mut poly = Entity::new("polygon", Geometry::Curve(curve), None); poly.placement = Transform::translation([10.0,0.0,0.0]);
     let b = poly.id; doc.entities.insert(b, poly);
     let face = creation::planar(&creation::Profile::new(vec![[0.0,0.0,0.0],[10.0,0.0,0.0],[10.0,10.0,0.0],[0.0,10.0,0.0]]).unwrap(), 0.01, &Limits::default()).unwrap();
-    let mut boundary = Entity::new("face", Geometry::Brep(face), None); boundary.placement = Transform::translation([10.0,0.0,5.0]);
+    let mut boundary = Entity::new("face", paired::body(face), None); boundary.placement = Transform::translation([10.0,0.0,5.0]);
     let id = boundary.id; doc.entities.insert(id, boundary);
-    let mut c = Controller::new(doc, Limits::default()).unwrap(); let before = c.document().clone();
+    let mut c = paired::controller(doc, Limits::default()).unwrap(); let before = c.document().clone();
     c.submit("Boss").unwrap(); c.solid_pipe_pick_curve(a).unwrap(); c.solid_pipe_pick_curve(b).unwrap(); c.submit("").unwrap();
     c.solid_boolean_pick(id, false).unwrap();
     let Geometry::Brep(body) = &c.document().entities[&id].geometry else { panic!() };
@@ -1158,8 +1158,8 @@ fn boss_multiple_profiles_commit_once_and_overlap_fails_atomically() {
             let entity = Entity::new("profile", Geometry::Curve(curve), None); ids.push(entity.id); doc.entities.insert(entity.id, entity);
         }
         let face = creation::planar(&creation::Profile::new(vec![[0.0,0.0,5.0],[10.0,0.0,5.0],[10.0,10.0,5.0],[0.0,10.0,5.0]]).unwrap(), 0.01, &Limits::default()).unwrap();
-        let boundary = Entity::new("boundary", Geometry::Brep(face), None); let boundary_id = boundary.id; doc.entities.insert(boundary_id, boundary);
-        let mut c = Controller::new(doc, Limits::default()).unwrap(); let before = c.document().clone();
+        let boundary = Entity::new("boundary", paired::body(face), None); let boundary_id = boundary.id; doc.entities.insert(boundary_id, boundary);
+        let mut c = paired::controller(doc, Limits::default()).unwrap(); let before = c.document().clone();
         c.submit("Boss").unwrap();
         for id in &ids { c.solid_pipe_pick_curve(*id).unwrap(); }
         c.submit("Undo").unwrap(); c.solid_pipe_pick_curve(ids[1]).unwrap(); c.submit("").unwrap();
@@ -1183,10 +1183,10 @@ fn boss_selection_cancel_and_invalid_boundary_are_atomic() {
     if let Curve::Circle { domain, .. } = &mut arc { *domain = [0.0, std::f64::consts::PI]; }
     let circle = Entity::new("arc", Geometry::Curve(arc), None);
     let circle_id = circle.id;
-    let solid = Entity::new("solid", Geometry::Brep(creation::primitive(creation::Primitive::Box { x_mm: 10.0, y_mm: 10.0, z_mm: 10.0 }, 0.01, &Limits::default()).unwrap()), None);
+    let solid = Entity::new("solid", paired::body(creation::primitive(creation::Primitive::Box { x_mm: 10.0, y_mm: 10.0, z_mm: 10.0 }, 0.01, &Limits::default()).unwrap()), None);
     let solid_id = solid.id; let mut doc = Document::new("Boss invalid");
     doc.entities.insert(id, rail); doc.entities.insert(circle_id, circle); doc.entities.insert(solid_id, solid);
-    let mut c = Controller::new(doc, Limits::default()).unwrap(); let before = c.document().clone();
+    let mut c = paired::controller(doc, Limits::default()).unwrap(); let before = c.document().clone();
     c.submit("Boss").unwrap(); c.solid_pipe_pick_curve(circle_id).unwrap();
     assert!(c.submit("").is_err()); assert_eq!(c.document(), &before);
     c.submit("Undo").unwrap();
@@ -1205,10 +1205,10 @@ fn boss_polygon_and_placed_planar_boundary_commit_and_undo() {
         rail.placement = Transform::translation([10.0, 0.0, 0.0]); let profile_id = rail.id;
         let polygon = creation::Profile::new(vec![[0.0,0.0,0.0], [10.0,0.0,0.0], [10.0,10.0,0.0], [0.0,10.0,0.0]]).unwrap();
         let face = creation::planar(&polygon, 0.01, &Limits::default()).unwrap();
-        let mut boundary = Entity::new("boundary", Geometry::Brep(face), None);
+        let mut boundary = Entity::new("boundary", paired::body(face), None);
         boundary.placement = Transform::translation([10.0, 0.0, 5.0]); let boundary_id = boundary.id;
         let mut doc = Document::new("Boss"); doc.entities.insert(profile_id, rail); doc.entities.insert(boundary_id, boundary);
-        let mut c = Controller::new(doc, Limits::default()).unwrap(); let before = c.document().clone();
+        let mut c = paired::controller(doc, Limits::default()).unwrap(); let before = c.document().clone();
         if via_menu { c.dispatch("OM9-SOLID-021", InvocationOrigin::Menu).unwrap(); } else { c.submit("Boss").unwrap(); }
         c.solid_pipe_pick_curve(profile_id).unwrap(); c.submit("").unwrap();
         assert_eq!(c.coordinator().undo_len(), 0);
@@ -1293,6 +1293,7 @@ fn pipe_full_circle_no_cap_builds_exact_surface_walls() {
         assert!((m.area_mm2 - expected).abs() < 1e-6, "{m:?}");
         if thick {
             let mut signed = [0.0_f64; 2];
+            let body = c.coordinator().materialize_brep(body).unwrap();
             for [ia, ib, ic, _] in &body.display().triangles {
                 let a = body.display().points[*ia as usize]; let b = body.display().points[*ib as usize]; let c = body.display().points[*ic as usize];
                 let p = std::array::from_fn::<_, 3, _>(|i| (a[i] + b[i] + c[i]) / 3.0);
@@ -2393,6 +2394,7 @@ fn pipe_thick_open_has_two_uncapped_walls() {
             assert_eq!(m.faces, 2);
             assert_eq!(m.naked_edges, 4);
             let mut orientation = std::collections::BTreeMap::<u32, f64>::new();
+            let brep = c.coordinator().materialize_brep(brep).unwrap();
             for [a, b, c, face] in &brep.display().triangles {
                 let a = brep.display().points[*a as usize];
                 let b = brep.display().points[*b as usize];
@@ -2664,7 +2666,7 @@ fn pipe_numeric_and_point_radii_use_document_units_after_reopen() {
         assert!(measure.closed && (measure.volume_mm3 - expected).abs() < 1e-5, "mode {mode}: {measure:?}, expected {expected}");
         let after = c.document().clone(); c.undo().unwrap(); assert_eq!(c.document(), &before); c.redo().unwrap(); assert_eq!(c.document(), &after);
         let output = std::env::temp_dir().join(format!("om9-pipe-units-output-{}.om9", uuid::Uuid::new_v4()));
-        om9_archive::Archive::save(&output, c.document(), &limits, &Cancellation::default()).unwrap();
+        c.save_archive_for_batch(&output).unwrap();
         let reopened = Controller::from_file(&output, limits).unwrap(); std::fs::remove_file(output).unwrap();
         let Geometry::Brep(body) = &reopened.document().entities[&result_id].geometry else { panic!() };
         let reopened_volume = creation::measure(body, &limits).unwrap().volume_mm3;
@@ -2734,7 +2736,7 @@ fn pipe_extract_fillet_shell_and_cap_have_measured_menu_results() {
     );
     let id = entity.id;
     doc.entities.insert(id, entity);
-    let mut c = Controller::new(doc, limits).unwrap();
+    let mut c = paired::controller(doc, limits).unwrap();
     c.select_objects(&[id]).unwrap();
     review_fixture(&c, "Pipe-before");
     c.dispatch("OM9-SOLID-011", InvocationOrigin::Menu).unwrap();
@@ -2795,10 +2797,10 @@ fn pipe_extract_fillet_shell_and_cap_have_measured_menu_results() {
     .unwrap();
     let open = om9_kernel::editing::remove_face(&boxed, 0, 0.01, &limits).unwrap();
     let mut doc = Document::new("cap");
-    let entity = Entity::new("open box", Geometry::Brep(open), None);
+    let entity = Entity::new("open box", paired::body(open), None);
     let id = entity.id;
     doc.entities.insert(id, entity);
-    let mut c = Controller::new(doc, limits).unwrap();
+    let mut c = paired::controller(doc, limits).unwrap();
     c.select_objects(&[id]).unwrap();
     review_fixture(&c, "Cap-before");
     c.dispatch("OM9-SOLID-005", InvocationOrigin::Menu).unwrap();
@@ -2858,3 +2860,6 @@ fn native_ui_saved_solid_workflows() {
         println!("native_ui_saved {name} entities={entities} solids={count} volume={total:.12}");
     }
 }
+
+#[path = "common/paired.rs"]
+mod paired;

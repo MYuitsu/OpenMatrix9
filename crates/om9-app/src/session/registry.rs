@@ -475,6 +475,11 @@ impl Controller {
     /// Canonical immediate view commands accepted by the command line.
     pub fn view_command(text: &str) -> Option<&'static str> {
         let text = text.trim();
+        for command in ["Wireframe", "Shaded", "Ghosted", "ShowGrid"] {
+            if text.eq_ignore_ascii_case(command) {
+                return Some(command);
+            }
+        }
         let aliases: &[&str] = match text {
             t if t.eq_ignore_ascii_case("ZoomExtents")
                 || t.eq_ignore_ascii_case("ZE")

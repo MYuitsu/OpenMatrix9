@@ -14,6 +14,25 @@ pub struct GemWires {
     pub guides: Vec<[Point3; 2]>,
 }
 
+/// SDK stones arrive as triangle soups with shared vertex indices, already
+/// rotated into world space. Drop only two-sided edges inside a flat facet.
+pub fn filter_triangle_wires(mesh: &crate::geometry::Mesh, edges: &mut Vec<[u32;2]>) {
+    if mesh.faces.len()>8192 || mesh.faces.iter().any(|f|f.len()!=3) {return;}
+    let mut adjacency=BTreeMap::new();
+    let key=|a:u32,b:u32|(a.min(b),a.max(b));
+    for face in &mesh.faces {
+        let [a,b,c]=[face[0],face[1],face[2]];
+        let [Some(&p),Some(&q),Some(&r)]=[a,b,c].map(|i|mesh.vertices.get(i as usize)) else {return};
+        let Ok(n)=unit(cross(sub(q,p),sub(r,p))) else {return};
+        for (u,v) in [(a,b),(b,c),(c,a)]{
+            let (count,normal,flat)=adjacency.entry(key(u,v)).or_insert((0,n,false));
+            *count+=1;
+            *flat=norm(sub(*normal,n))<1e-7;
+        }
+    }
+    edges.retain(|&[a,b]| !matches!(adjacency.get(&key(a,b)),Some((2,_,true))));
+}
+
 fn section(tri: Triangle, axis: Point3, level: f64, tol: f64) -> Option<[Point3; 2]> {
     let d = tri.map(|p| dot(p, axis) - level);
     if d.iter().all(|v| v.abs() <= tol) {
@@ -158,6 +177,7 @@ fn dome_layout(tris: &[Triangle], cut: GemCut, tol: f64) -> Option<DomeLayout> {
     let base = if pearl { DOME_ROWS + 1 } else { 1 };
     let top = levels[base];
     let bottom = levels[base - 1];
+    let bullet = !pearl && (levels[base + 1] - top - (levels.last()? - top) / DOME_ROWS as f64).abs() <= tol;
     let mut outline = BTreeMap::new();
     for &p in tris.iter().flatten().filter(|p| (p[2] - top).abs() <= tol) {
         outline.insert(point_key(p, tol), p);
@@ -168,7 +188,7 @@ fn dome_layout(tris: &[Triangle], cut: GemCut, tol: f64) -> Option<DomeLayout> {
     let mut scales = BTreeMap::new();
     for (i, &z) in levels.iter().enumerate() {
         let row = if i >= base { i - base } else { base - 1 - i };
-        scales.insert((z / tol).round() as i64, super::dome_profile(row).0);
+        scales.insert((z / tol).round() as i64, super::dome_section(row,bullet).0);
     }
     // A customer may edit a stored stone at the same Z height. Keep source
     // edges when a vertex no longer belongs to a scaled copy of the girdle.
@@ -183,7 +203,7 @@ fn dome_layout(tris: &[Triangle], cut: GemCut, tol: f64) -> Option<DomeLayout> {
     }
     // Check the sampled dome profile before substituting presentation wires.
     for row in 1..DOME_ROWS {
-        let (_, z) = super::dome_profile(row);
+        let (_, z) = super::dome_section(row,bullet);
         if (levels[base + row] - (top + (levels.last()? - top) * z)).abs() > tol
             || (pearl && (levels[base - 1 - row] - (bottom + (levels[0] - bottom) * z)).abs() > tol)
         {

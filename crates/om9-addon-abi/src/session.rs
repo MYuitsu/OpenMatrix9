@@ -105,6 +105,20 @@ pub struct SubPick {
     /// edge is a pole.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub exact: Option<Geo>,
+    /// A point of a cage ([`Geo::Cage`] vertex index), picked in OM9's T-Spline selection.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vertex: Option<usize>,
+    /// An edge of a cage, by its two vertex indices.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ends: Option<[usize; 2]>,
+}
+
+/// The points, edges or faces of one cage that OM9 shows selected once a command finishes
+/// (a selection command, or the faces an extrusion made), replacing that cage's picks.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct SubSelect {
+    pub id: String,
+    pub picks: Vec<SubPick>,
 }
 
 /// Triangles of a selected object in world millimetres.
@@ -179,6 +193,12 @@ pub enum Input {
     /// The selection changed while the command waits for objects.
     Selection,
 }
+
+/// Set (`true`) in [`Event::settings`] by an OM9 that takes [`Geo::Cage`]; an older OM9
+/// leaves it out, and an add-on then sends its cages as triangle meshes.
+pub const HOST_CAGES: &str = "_om9_host_cages";
+/// World-space displacement for one face extrusion, supplied only on the final drag event.
+pub const CAGE_DRAG_MM: &str = "_om9_cage_drag_mm";
 
 /// One step sent to the add-on.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -304,6 +324,26 @@ pub enum Geo {
         meta: Option<Value>,
         /// Layer to put the object on, by name (`Cutting`, `Gem 01` …); the current layer when
         /// absent or unknown.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        layer: Option<String>,
+    },
+    /// A SubD control cage (T-Splines box mode): polygon faces (quads, and triangles or
+    /// n-gons only where the cage has them), stored as OM9's own T-Spline cage
+    /// (`om9.tspline.box_cage`), so OM9 draws its real edges, picks its points, edges and
+    /// faces, and moves them with the T-Splines manipulator. `sharpness` is the add-on's crease
+    /// data, kept with the object and handed back. Commands with `mesh_data = true` receive a
+    /// selected cage as [`Selected::exact`] in this form (and its triangles as
+    /// [`Selected::mesh`]).
+    Cage {
+        #[serde(default)]
+        name: String,
+        vertices: Vec<Vec3>,
+        faces: Vec<Vec<u32>>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        sharpness: Option<Value>,
+        /// Shown smooth (Catmull–Clark, with the creases) with the cage drawn over it.
+        #[serde(default)]
+        smooth: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         layer: Option<String>,
     },
@@ -455,6 +495,10 @@ pub struct Reply {
     /// options ("Maximum deviation: 0.012").
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub notes: Vec<(String, String)>,
+    /// With `done`, on an OM9 that keeps cages: the cage points, edges or faces to show
+    /// selected afterwards (OM9's own T-Spline selection, which its manipulator drags).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub sub_select: Vec<SubSelect>,
 }
 
 /// New geometry for one selected object.

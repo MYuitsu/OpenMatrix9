@@ -22,7 +22,7 @@ fn sphere_command_gumball_translation_and_history_keep_source_and_scene_in_step(
     let Geometry::Brep(shape) = &original.geometry else { panic!("sphere BRep") };
     let source = shape.source().to_owned();
     let topology = shape.topology().clone();
-    let display = shape.display_identity();
+    let display = controller.coordinator().materialize_brep(shape).unwrap().display_identity();
     let face = topology.faces[0];
     let camera = Camera::orthographic([0., 0., 50.], [0., 0., 0.], [0., 1., 0.], 30.).unwrap();
     let viewport = Viewport { origin: [0., 0.], size: [800., 600.] };
@@ -58,7 +58,7 @@ fn sphere_command_gumball_translation_and_history_keep_source_and_scene_in_step(
         let Geometry::Brep(brep) = &entity.geometry else { panic!("sphere BRep") };
         assert_eq!(brep.source(), source);
         assert_eq!(brep.topology(), &topology);
-        assert!(display.same(&brep.display_identity()));
+        assert!(display.same(&controller.coordinator().materialize_brep(brep).unwrap().display_identity()));
         assert_eq!(entity.placement, Transform::translation(expected));
         let bounds = om9_kernel::brep::world_bounds(brep, &entity.placement, &limits).unwrap();
         for axis in 0..3 {
@@ -95,27 +95,28 @@ fn sphere_command_gumball_translation_and_history_keep_source_and_scene_in_step(
 #[test]
 fn v4_sphere_with_unattested_face_id_keeps_display_when_remesh_is_requested() {
     let limits = Limits::default();
-    let mut creator = Controller::new(Document::with_template_tolerance("v4 sphere"), limits).unwrap();
+    let mut creator = paired::controller(Document::with_template_tolerance("v4 sphere"), limits).unwrap();
     creator.submit("Sphere 5").unwrap();
     let id = *creator.document().entities.keys().next().unwrap();
     let mut document = creator.document().clone();
     let entity = document.entities.get_mut(&id).unwrap();
     let Geometry::Brep(original) = &entity.geometry else { panic!("sphere BRep") };
     let original_face = original.topology().faces[0];
-    let mut display = original.display().clone();
+    let mut display = creator.coordinator().materialize_brep(original).unwrap().display().clone();
     let unattested_face = uuid::Uuid::new_v4();
     display.topology.faces[0] = unattested_face;
     let unverified = om9_core::brep::Brep::from_native(original.source().to_owned(), display, &limits).unwrap();
-    entity.geometry = Geometry::Brep(unverified);
-    let bytes = om9_archive::Archive::encode(&document, &limits).unwrap();
+    entity.geometry = paired::body(unverified);
+    let bytes = paired::legacy(&document).unwrap();
     assert_eq!(u32::from_le_bytes(bytes[8..12].try_into().unwrap()), 4);
-    let decoded = om9_archive::Archive::decode(&bytes, &limits).unwrap();
-    let mut controller = Controller::new(decoded, limits).unwrap();
+    let decoded = paired::open(bytes.clone(), limits).unwrap().document().clone();
+    assert_eq!(decoded.entities[&id].geometry, document.entities[&id].geometry);
+    let mut controller = paired::open(bytes, limits).unwrap();
     let before = controller.document().clone();
     let Geometry::Brep(brep) = &before.entities[&id].geometry else { panic!("sphere BRep") };
     assert_ne!(unattested_face, original_face);
     assert_eq!(brep.topology().faces[0], unattested_face);
-    let display = brep.display_identity();
+    let display = controller.coordinator().materialize_brep(brep).unwrap().display_identity();
     let publication = controller.scene().unwrap().publication_id();
     let undo = controller.coordinator().undo_len();
     let redo = controller.coordinator().redo_len();
@@ -127,7 +128,7 @@ fn v4_sphere_with_unattested_face_id_keeps_display_when_remesh_is_requested() {
     assert_eq!(controller.coordinator().undo_len(), undo);
     assert_eq!(controller.coordinator().redo_len(), redo);
     let Geometry::Brep(current) = &controller.document().entities[&id].geometry else { panic!("sphere BRep") };
-    assert!(display.same(&current.display_identity()), "v4 document must retain the same display allocation");
+    assert!(display.same(&controller.coordinator().materialize_brep(current).unwrap().display_identity()), "v4 document must retain the same display allocation");
     let camera = Camera::orthographic([0., 0., 50.], [0., 0., 0.], [0., 1., 0.], 20.).unwrap();
     let viewport = Viewport { origin: [0., 0.], size: [800., 600.] };
     let cursor = camera.project([0., 0., 5.], viewport).unwrap().unwrap().screen;
@@ -135,3 +136,6 @@ fn v4_sphere_with_unattested_face_id_keeps_display_when_remesh_is_requested() {
     assert_eq!(hit.root, id);
     assert_eq!(hit.subset, Subelement::BrepFace(unattested_face));
 }
+
+#[path = "common/paired.rs"]
+mod paired;

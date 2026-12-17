@@ -216,6 +216,14 @@
     "next": "cluster shader multi-level errors selection; instance path; image-diff/zoom matrix"
   },
   "runtime_implementation": {
+    "gem_viewport_100k_2026_12_13": {
+      "status": "NATIVE_WINDOW_SCOPED_PASS",
+      "evidence": "docs/validation/2026-12-13-gem-viewport.md",
+      "verified": "100,000 shared round gem occurrences on RTX 3060. Serialized orbit and zoom about 15 to 20 FPS. Median selection-to-publication 29583 to 133 ms. 184 targeted tests passed, one ignored.",
+      "uncertainty": "Audit-only raised limits. No independent-mesh capacity or physical scanout claim.",
+      "next_document": "docs/validation/2026-12-13-gem-viewport.md",
+      "next_action": "Measure mixed gem definitions, continuous input and large selections separately."
+    },
     "picking_cache_recency_qos_2026_11_05": {
       "status": "PARTIAL_CHECKS_PASSED",
       "scope": "Passive GPU bounds cannot allocate/reclaim/promote picking caches; shared account reclaims unused quotas before arenas ordered by interactive read recency",

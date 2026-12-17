@@ -673,3 +673,18 @@ fn round_wire_midpoints_use_trimmed_facets_across_mesh_tessellation() {
     let edge = om9_core::gem::table_outline(&spec).unwrap()[0];
     assert!((edge[0].hypot(edge[1])/5.0 - 0.53).abs()<0.002);
 }
+
+#[test]
+fn oval_brilliant_preserves_the_axis_of_four_diagonal_head_prongs() {
+    use om9_core::{geometry::Transform, settings::head::GemGirdle};
+    let spec = GemSpec::oval(7.6, 5.8, 3.5).unwrap();
+    let mesh = build_mesh(&spec).unwrap().mesh;
+    assert_eq!(mesh.faces.iter().map(|f| f.len() - 2).sum::<usize>(), 302);
+    let girdle = GemGirdle::from_spec(&spec, &Transform::identity()).unwrap();
+    let a = girdle.point_at_fraction(0.125).unwrap();
+    for index in 1..4 {
+        let b = girdle.point_at_fraction(0.125 + index as f64 / 4.).unwrap();
+        assert!((a[0].abs() - b[0].abs()).abs() < 1e-8);
+        assert!((a[1].abs() - b[1].abs()).abs() < 1e-8);
+    }
+}

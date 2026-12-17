@@ -189,7 +189,6 @@ impl Cache {
 #[cfg(all(test, feature = "occt-brep"))]
 mod tests {
     use super::{AsyncCache, Cache};
-    use crate::ui::MatrixApp;
     use om9_core::{
         budget::Limits,
         geometry::{Geometry, Transform, Unit},
@@ -204,8 +203,8 @@ mod tests {
         let limits = Limits::default();
         let make = |size| creation::primitive(Primitive::Box { x_mm: size, y_mm: size, z_mm: size }, DEFAULT_DEFLECTION_MM, &limits).unwrap();
         let mut doc = Document::new("async object info");
-        let first = Entity::new("first", Geometry::Brep(make(4.)), None);
-        let second = Entity::new("second", Geometry::Brep(make(8.)), None);
+        let first = Entity::new("first", Geometry::Brep(make(4.).into_canonical_and_representation().0), None);
+        let second = Entity::new("second", Geometry::Brep(make(8.).into_canonical_and_representation().0), None);
         let (first_id, second_id) = (first.id, second.id);
         doc.entities.insert(first_id, first);
         doc.entities.insert(second_id, second);
@@ -271,7 +270,8 @@ mod tests {
             &limits,
         )
         .unwrap();
-        let mut entity = Entity::new("box", Geometry::Brep(shape), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let mut entity = Entity::new("box", fixtures.body(shape), None);
         entity.placement = Transform([
             [0., -1., 0., 100.],
             [1., 0., 0., 200.],
@@ -282,7 +282,7 @@ mod tests {
         let mut doc = Document::new("object info");
         doc.page_unit = Unit::Centimeter;
         doc.entities.insert(id, entity);
-        let mut app = MatrixApp::new(doc).unwrap();
+        let mut app = fixtures.app(doc).unwrap();
         app.select_objects(&[id]).unwrap();
         let result = app.object_info_block().unwrap();
         assert_eq!(result["label"], "B-rep · 0.600 × 0.400 × 0.800 · valid");
@@ -302,7 +302,7 @@ mod tests {
             &limits,
         )
         .unwrap();
-        let entity = Entity::new("box", Geometry::Brep(shape), None);
+        let entity = Entity::new("box", Geometry::Brep(shape.into_canonical_and_representation().0), None);
         let id = entity.id;
         let mut doc = Document::new("bounds cache");
         doc.entities.insert(id, entity);
@@ -341,7 +341,7 @@ mod tests {
         )
         .unwrap();
         let entity = doc.entities.get_mut(&id).unwrap();
-        entity.geometry = Geometry::Brep(replacement);
+        entity.geometry = Geometry::Brep(replacement.into_canonical_and_representation().0);
         entity.geometry_revision += 1;
         let replaced = size(&mut cache, &doc);
         assert!((replaced[0] - 0.4 * c).abs() < 5e-8, "{replaced:?}");
@@ -370,7 +370,7 @@ mod tests {
             &limits,
         )
         .unwrap();
-        let entity = Entity::new("corrupt", Geometry::Brep(corrupt), None);
+        let entity = Entity::new("corrupt", Geometry::Brep(corrupt.into_canonical_and_representation().0), None);
         let id = entity.id;
         let mut doc = Document::new("invalid kernel source");
         doc.entities.insert(id, entity);
@@ -389,7 +389,7 @@ mod tests {
             &limits,
         )
         .unwrap();
-        let mut entity = Entity::new("sphere", Geometry::Brep(shape), None);
+        let mut entity = Entity::new("sphere", Geometry::Brep(shape.into_canonical_and_representation().0), None);
         let c = std::f64::consts::FRAC_1_SQRT_2;
         entity.placement = Transform([
             [c, -c, 0., 25.],

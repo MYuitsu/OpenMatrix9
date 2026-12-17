@@ -147,21 +147,30 @@ pub fn apply(
     if removed <= 1.0e-9 {
         return Err(Error::Invalid("cutter boolean removed nothing"));
     }
-    let summary = format!(
-        "Interactive Boolean {}: {} cutter{} applied, {:.3} mm³ removed, cutter bodies {}",
-        mode.label(),
-        applied,
-        if applied == 1 { "" } else { "s" },
-        removed,
-        if keep.keeps() { "kept" } else { "removed" }
-    );
-    Ok(CutterCut {
+    let mut cut = CutterCut {
         result: current,
         removed_mm3: removed,
         applied,
         keep_cutters: keep.keeps(),
-        summary,
-    })
+        summary: String::new(),
+    };
+    cut.set_keep(mode, keep);
+    Ok(cut)
+}
+
+impl CutterCut {
+    /// Cutter disposition affects commit only, never the difference mesh.
+    pub fn set_keep(&mut self, mode: BooleanMode, keep: CutterKeep) {
+        self.keep_cutters = keep.keeps();
+        self.summary = format!(
+            "Interactive Boolean {}: {} cutter{} applied, {:.3} mm³ removed, cutter bodies {}",
+            mode.label(),
+            self.applied,
+            if self.applied == 1 { "" } else { "s" },
+            self.removed_mm3,
+            if self.keep_cutters { "kept" } else { "removed" }
+        );
+    }
 }
 
 #[cfg(test)]

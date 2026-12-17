@@ -230,5 +230,12 @@
       "Prong clearance is measured against the inscribed girdle radius; a faceted outline is inscribed in its profile circle.",
       "A selection without a gem object is refused: the builder consumes the gem owner's om9.gem record."
     ]
+  },
+  "runtime_implementation": {
+    "oval_pave_2026_12_13": {
+      "status": "PARTIAL",
+      "scope": "The oval head measures angular position from the long axis. The four diagonal prong sites have mirrored coordinates in the automated fixture.",
+      "evidence": "docs/validation/2026-12-13-oval-pave-fixes.md"
+    }
   }
 }

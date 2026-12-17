@@ -3184,7 +3184,7 @@
   },
   {
     "id": "OM9-SUBD-006",
-    "name": "Clayoo Divide",
+    "name": "TSClay Divide",
     "command": "ClayDivide",
     "module": "SubD"
   },
@@ -3208,25 +3208,25 @@
   },
   {
     "id": "OM9-SUBD-010",
-    "name": "Clayoo Extrude",
+    "name": "TSClay Extrude",
     "command": "ClayExtrude",
     "module": "SubD"
   },
   {
     "id": "OM9-SUBD-011",
-    "name": "Clayoo Knife",
+    "name": "TSClay Knife",
     "command": "ClayKnife",
     "module": "SubD"
   },
   {
     "id": "OM9-SUBD-012",
-    "name": "Clayoo Bridge",
+    "name": "TSClay Bridge",
     "command": "ClayBridge",
     "module": "SubD"
   },
   {
     "id": "OM9-SUBD-013",
-    "name": "Clayoo Offset",
+    "name": "TSClay Offset",
     "command": "ClayOffset",
     "module": "SubD"
   },
@@ -3238,31 +3238,31 @@
   },
   {
     "id": "OM9-SUBD-015",
-    "name": "Clayoo Pipe",
+    "name": "TSClay Pipe",
     "command": "ClayPipe",
     "module": "SubD"
   },
   {
     "id": "OM9-SUBD-016",
-    "name": "Clayoo Bezel",
+    "name": "TSClay Bezel",
     "command": "ClayBezel",
     "module": "SubD"
   },
   {
     "id": "OM9-SUBD-017",
-    "name": "Clayoo Ring",
+    "name": "TSClay Ring",
     "command": "ClayRing",
     "module": "SubD"
   },
   {
     "id": "OM9-SUBD-018",
-    "name": "Clayoo Signet Ring",
+    "name": "TSClay Signet Ring",
     "command": "ClaySignetRing",
     "module": "SubD"
   },
   {
     "id": "OM9-SUBD-019",
-    "name": "Clayoo Project to Plane",
+    "name": "TSClay Project to Plane",
     "command": "ClayProjectToPlane",
     "module": "SubD"
   },
@@ -3292,7 +3292,7 @@
   },
   {
     "id": "OM9-SUBD-024",
-    "name": "Clayoo Symmetry",
+    "name": "TSClay Symmetry",
     "command": "ClaySymmetry",
     "module": "SubD"
   },
@@ -3304,61 +3304,61 @@
   },
   {
     "id": "OM9-SUBD-026",
-    "name": "Clayoo Box",
+    "name": "TSClay Box",
     "command": "ClayBox",
     "module": "SubD"
   },
   {
     "id": "OM9-SUBD-027",
-    "name": "Clayoo Sphere",
+    "name": "TSClay Sphere",
     "command": "ClaySphere",
     "module": "SubD"
   },
   {
     "id": "OM9-SUBD-028",
-    "name": "Clayoo Cylinder",
+    "name": "TSClay Cylinder",
     "command": "ClayCylinder",
     "module": "SubD"
   },
   {
     "id": "OM9-SUBD-029",
-    "name": "Clayoo Cone",
+    "name": "TSClay Cone",
     "command": "ClayCone",
     "module": "SubD"
   },
   {
     "id": "OM9-SUBD-030",
-    "name": "Clayoo Plane",
+    "name": "TSClay Plane",
     "command": "ClayPlane",
     "module": "SubD"
   },
   {
     "id": "OM9-SUBD-031",
-    "name": "Clayoo Sweep 1",
+    "name": "TSClay Sweep 1",
     "command": "ClaySweep1",
     "module": "SubD"
   },
   {
     "id": "OM9-SUBD-032",
-    "name": "Clayoo Sweep 2",
+    "name": "TSClay Sweep 2",
     "command": "ClaySweep2",
     "module": "SubD"
   },
   {
     "id": "OM9-SUBD-033",
-    "name": "Clayoo Loft",
+    "name": "TSClay Loft",
     "command": "ClayLoft",
     "module": "SubD"
   },
   {
     "id": "OM9-SUBD-034",
-    "name": "Clayoo Wrap",
+    "name": "TSClay Wrap",
     "command": "ClayWrap",
     "module": "SubD"
   },
   {
     "id": "OM9-SUBD-035",
-    "name": "Clayoo Revolve",
+    "name": "TSClay Revolve",
     "command": "ClayRevolve",
     "module": "SubD"
   },
@@ -3376,25 +3376,25 @@
   },
   {
     "id": "OM9-SUBD-038",
-    "name": "Clayoo Extract",
+    "name": "TSClay Extract",
     "command": "ClayooExtract",
     "module": "SubD"
   },
   {
     "id": "OM9-SUBD-039",
-    "name": "Clayoo Fill",
+    "name": "TSClay Fill",
     "command": "ClayFill",
     "module": "SubD"
   },
   {
     "id": "OM9-SUBD-040",
-    "name": "Clayoo Shell",
+    "name": "TSClay Shell",
     "command": "ClayShell",
     "module": "SubD"
   },
   {
     "id": "OM9-SUBD-041",
-    "name": "Clayoo Flip Normals",
+    "name": "TSClay Flip Normals",
     "command": "ClayFlip",
     "module": "SubD"
   },
@@ -3424,19 +3424,19 @@
   },
   {
     "id": "OM9-SUBD-046",
-    "name": "Clayoo Sets",
+    "name": "TSClay Sets",
     "command": "ClaySets",
     "module": "SubD"
   },
   {
     "id": "OM9-SUBD-047",
-    "name": "Clayoo Loop Selection",
+    "name": "TSClay Loop Selection",
     "command": "ClaySelectEdgeLoop",
     "module": "SubD"
   },
   {
     "id": "OM9-SUBD-048",
-    "name": "Clayoo Ring Selection",
+    "name": "TSClay Ring Selection",
     "command": "ClaySelectRingEdges",
     "module": "SubD"
   },
@@ -3454,61 +3454,61 @@
   },
   {
     "id": "OM9-SUBD-051",
-    "name": "Clayoo Paint Selection",
+    "name": "TSClay Paint Selection",
     "command": "ClayPaintSelection",
     "module": "SubD"
   },
   {
     "id": "OM9-SUBD-052",
-    "name": "Clayoo Select All",
+    "name": "TSClay Select All",
     "command": "ClaySelectAll",
     "module": "SubD"
   },
   {
     "id": "OM9-SUBD-053",
-    "name": "Clayoo Select None",
+    "name": "TSClay Select None",
     "command": "ClaySelectNone",
     "module": "SubD"
   },
   {
     "id": "OM9-SUBD-054",
-    "name": "Clayoo Invert",
+    "name": "TSClay Invert",
     "command": "ClayInvert",
     "module": "SubD"
   },
   {
     "id": "OM9-SUBD-055",
-    "name": "Clayoo Selection Grow",
+    "name": "TSClay Selection Grow",
     "command": "ClaySelectionGrow",
     "module": "SubD"
   },
   {
     "id": "OM9-SUBD-056",
-    "name": "Clayoo Selection Shrink",
+    "name": "TSClay Selection Shrink",
     "command": "ClaySelectionShrink",
     "module": "SubD"
   },
   {
     "id": "OM9-SUBD-057",
-    "name": "Clayoo Select Crease Edges",
+    "name": "TSClay Select Crease Edges",
     "command": null,
     "module": "SubD"
   },
   {
     "id": "OM9-SUBD-058",
-    "name": "Clayoo Select Naked Edges",
+    "name": "TSClay Select Naked Edges",
     "command": "ClaySelectNakedEdges",
     "module": "SubD"
   },
   {
     "id": "OM9-SUBD-059",
-    "name": "Clayoo Select Uncrease Edges",
+    "name": "TSClay Select Uncrease Edges",
     "command": null,
     "module": "SubD"
   },
   {
     "id": "OM9-SUBD-060",
-    "name": "Clayoo Library",
+    "name": "TSClay Library",
     "command": "gvUserLibraryCustom",
     "module": "SubD"
   },

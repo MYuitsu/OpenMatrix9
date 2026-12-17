@@ -118,5 +118,15 @@
       ]
     }
   ],
-  "l4_status": "PLANNED_NOT_EXECUTED"
+  "l4_status": "PLANNED_NOT_EXECUTED",
+  "runtime_implementation": {
+    "target": "standalone_om9",
+    "status": "partial",
+    "checked": "2026-12-12",
+    "command": "BuilderJump",
+    "scope": "Make Ring, rail phẳng hoặc cong. Kiểm kích thước ngoài và chiều dày với tiết diện tròn, vuông, bán nguyệt.",
+    "limits": "Chưa có trình sửa rail phẳng tùy ý.",
+    "desktop_review": "pending",
+    "evidence": "docs/validation/2026-12-12-builder-manual.md"
+  }
 }

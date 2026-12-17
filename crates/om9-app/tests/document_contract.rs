@@ -342,6 +342,8 @@ fn snapshot_and_master_pressure_keep_history_and_observers_then_retry() {
         c.add_document_observer(Box::new(recorder.clone()));
         let before = c.coordinator().snapshot();
         let selection = c.selected().clone();
+        // Establish the baseline after evicting optional projection data.
+        c.coordinator().reclaim_optional_memory(u64::MAX).unwrap();
         let cpu_before = c.coordinator().external_reserved_bytes(MemoryClass::CpuCache);
         let pressure = c.coordinator().reserve_remaining_external_memory_with_held(
             MemoryClass::Export, None, c.scene_cache_usage().unwrap(),

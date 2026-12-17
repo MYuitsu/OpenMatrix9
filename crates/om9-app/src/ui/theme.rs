@@ -2,6 +2,12 @@
 //! Shared palette for egui panels, dialogs, anchored menus and their detached children.
 use eframe::egui::{self, Color32, FontId, Stroke};
 
+pub(crate) fn editor_window<'a>(ctx: &egui::Context, id: &'static str, title: &'static str) -> egui::Window<'a> {
+    egui::Window::new(title)
+        .id(egui::Id::new(id))
+        .frame(egui::Frame::window(&ctx.style_of(egui::Theme::Light)))
+}
+
 pub(super) const DOCK: Color32 = super::command::COMMAND_BG;
 pub(super) const BODY: Color32 = Color32::from_rgb(23, 51, 40);
 pub(super) const HEADER: Color32 = Color32::from_rgb(0, 81, 38);

@@ -31,7 +31,7 @@ fn ring_feasibility_uses_source_not_viewport_triangles() {
     let alternate = om9_core::brep::Brep::from_native(body.source().to_owned(), misleading, &limits()).unwrap();
     let source_measure = creation::measure(&body, &limits()).unwrap();
     let alternate_measure = creation::measure(&alternate, &limits()).unwrap();
-    let report = om9_kernel::associative::inspect_ring_geometry(&Geometry::Brep(alternate), &limits()).unwrap();
+    let report = om9_kernel::associative::inspect_ring_geometry(&Geometry::Brep((alternate).into_canonical_and_representation().0), &limits()).unwrap();
     let expected = 36.0 * std::f64::consts::PI;
     assert!((source_measure.volume_mm3 - expected).abs() < 1e-6);
     assert!((alternate_measure.volume_mm3 - expected).abs() < 1e-6);
@@ -44,7 +44,7 @@ fn ring_feasibility_uses_source_not_viewport_triangles() {
     let mut tight = limits();
     tight.max_bytes = body.storage_usage(&limits()).unwrap().bytes;
     assert!(creation::measure(&body, &tight).is_err(), "live display and source-validation scratch both require admission");
-    assert!(matches!(ring_builder::inspect_geometry(&Geometry::Brep(body), &limits()),
+    assert!(matches!(ring_builder::inspect_geometry(&Geometry::Brep((body).into_canonical_and_representation().0), &limits()),
         Err(om9_core::Error::Unsupported(_))));
 }
 
@@ -147,9 +147,12 @@ fn ring_producer_admission_covers_staging_and_retained_output() {
         assert!(worker.signature.deviation_from(&synchronous.signature) < 1e-8);
     }
     let remesh = om9_kernel::brep::read_brep(body.source(), 0.02, &limits()).unwrap();
-    let remesh_names = om9_kernel::associative::OcctTopology.subshapes(&Geometry::Brep(remesh), &limits()).unwrap();
+    let remesh_names = om9_kernel::associative::OcctTopology.subshapes(&Geometry::Brep((remesh).into_canonical_and_representation().0), &limits()).unwrap();
     assert_eq!(direct, remesh_names);
-    let retained = body.storage_usage(&limits()).unwrap().bytes as usize
+    assert_eq!(feature.brep_candidates.len(), 1);
+    assert_eq!(feature.brep_candidates[0].source(), body.source());
+    let retained = feature.brep_candidates[0].storage_usage(&limits()).unwrap().bytes as usize
+        + feature.brep_candidates.capacity() * std::mem::size_of::<om9_core::brep::Brep>()
         + feature.outputs.capacity() * std::mem::size_of::<om9_core::associative::RebuiltOutput>()
         + feature.subshapes.capacity() * std::mem::size_of::<om9_core::associative::ProducedSubshapes>()
         + names.capacity() * std::mem::size_of::<om9_core::associative::Subshape>()
@@ -244,7 +247,7 @@ fn every_ring_kind_sews_into_one_closed_brep_matching_the_mesh_volume() {
         assert!(brep.source().contains("CASCADE Topology"));
         assert!(!brep.display().faces.is_empty());
         // The same gate the mesh path runs accepts the OCCT body and measures it.
-        let geometry = Geometry::Brep(brep);
+        let geometry = Geometry::Brep((brep).into_canonical_and_representation().0);
         let report = om9_kernel::associative::inspect_ring_geometry(&geometry, &limits()).unwrap();
         assert!(report.closed);
         assert!((receipt_volume - report.volume_mm3).abs() <= report.volume_mm3 * 1e-8,
@@ -309,7 +312,7 @@ fn the_occt_registry_rebuilds_the_ring_family_as_brep() {
         let report =
             om9_kernel::associative::inspect_ring_geometry(&rebuilt.outputs[0].geometry, &limits()).unwrap();
         assert!(report.closed && report.volume_mm3 > 0.0);
-        assert!(brep.display().faces.len() >= 4);
+        assert!(brep.topology().faces.len() >= 4);
         // The OCCT topology policy resolved the sewn body into published subshapes.
         assert!(!rebuilt.subshapes.is_empty());
     }

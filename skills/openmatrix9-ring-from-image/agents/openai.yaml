@@ -1,0 +1,4 @@
+interface:
+  display_name: "OM9 · Dựng nhẫn từ ảnh"
+  short_description: "Dựng và kiểm tra nhẫn theo ảnh bằng OpenMatrix9"
+  default_prompt: "Dùng $openmatrix9-ring-from-image để dựng nhẫn trong OM9 theo ảnh mẫu và đối chiếu kích thước, đá, chấu."

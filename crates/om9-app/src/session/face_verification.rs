@@ -22,7 +22,18 @@ pub(super) fn choose_witness(display: &om9_core::brep::BrepDisplay, index: usize
         let cross = [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
         let area2 = cross.iter().map(|v| v*v).sum::<f64>();
         if !area2.is_finite() { return Err(Error::Invalid("display triangle area")); }
-        if best.as_ref().is_none_or(|(old, _)| area2 > *old) { best = Some((area2, points)); }
+        // A long chord on a curved surface can put the centroid of the
+        // largest triangle outside the display deflection. Prefer a compact,
+        // well-shaped witness. The kernel still verifies the complete display
+        // and resolves the witness uniquely against the trimmed source.
+        let length2 = |v: Point3| v.iter().map(|x| x * x).sum::<f64>();
+        let span = length2(a).max(length2(b)).max(length2(std::array::from_fn(|i| a[i] - b[i])));
+        if span > 0. && area2 > 0. {
+            let quality = area2 / span / span;
+            if best.as_ref().is_none_or(|(old, _)| quality > *old) {
+                best = Some((quality, points));
+            }
+        }
     }
     best.map(|(_, points)| points).ok_or(Error::Stale("display face triangle"))
 }

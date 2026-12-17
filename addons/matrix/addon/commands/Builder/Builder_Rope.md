@@ -10,7 +10,7 @@ Dây xoắn: nhiều sợi xoắn theo đường cong (hoặc vòng nhẫn) vớ
 
 ## Cách dùng
 
-1. Chọn đường cong (hoặc không chọn để tạo vòng nhẫn).
+1. Chọn đường cong, hoặc bật Ring để tạo vòng khi không có đường dẫn.
 2. Chỉnh số sợi, cỡ dây, số vòng xoắn, khoảng cách sợi, kiểu đầu.
 3. Enter.
 
@@ -19,6 +19,7 @@ Dây xoắn: nhiều sợi xoắn theo đường cong (hoặc vòng nhẫn) vớ
 
 | Dòng lệnh | Ý nghĩa | Mặc định | Khoảng |
 |---|---|---|---|
+| `Ring=` | Tạo vòng khi thiếu đường dẫn | No |  |
 | `SizeSystem=` | Hệ cỡ nhẫn | us | us, iso, diameter |
 | `RingSize=` | Cỡ nhẫn | 7 | 0 … 80 |
 | `Threads=` | Số sợi | 3 | 1 … 6 |

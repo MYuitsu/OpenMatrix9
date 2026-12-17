@@ -1871,6 +1871,26 @@ fn multi_cut_disjoint_tools_and_overlapping_fallback() {
 }
 
 #[test]
+fn multi_cut_overlapping_tools_in_one_checked_cut() {
+    let limits = limits();
+    let target = box_shape(10.0, 10.0, 10.0);
+    // Two overlapping 2 mm cubes (union 12 mm³) and a separate one (8 mm³).
+    let tools = [box_at([1.0, 1.0, 1.0], 2.0, 2.0, 2.0), box_at([2.0, 1.0, 1.0], 2.0, 2.0, 2.0),
+                 box_at([6.0, 6.0, 6.0], 2.0, 2.0, 2.0)];
+    let original = target.source().to_owned();
+    let outcome = editing::cut_tools(&target, &tools, deflection(), &limits).expect("overlapping cut");
+    let measures = measured(outcome.body().expect("remaining solid"));
+    assert!(close(measures.volume_mm3, 1000.0 - 12.0 - 8.0, 1e-6), "{}", measures.volume_mm3);
+    assert_eq!(measures.solids, 1);
+    assert!(measures.closed);
+    assert_eq!(target.source(), original);
+    let covering = [box_at([-1.0, -1.0, -1.0], 12.0, 12.0, 12.0), tools[0].clone()];
+    assert!(matches!(editing::cut_tools(&target, &covering, deflection(), &limits).unwrap(),
+        editing::BooleanOutcome::Empty));
+    assert!(editing::cut_tools(&target, &[], deflection(), &limits).is_err());
+}
+
+#[test]
 fn dice_spheres_take_disjoint_multi_cut_path() {
     let l = limits();
     let target = box_shape(20.0, 20.0, 20.0);

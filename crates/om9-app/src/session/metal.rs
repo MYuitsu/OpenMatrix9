@@ -7,14 +7,12 @@
 //! previous valid report intact.
 use super::measure::{MeasureUnit, Measurement};
 use super::*;
-#[cfg(feature = "occt-brep")]
 use om9_core::geometry::Transform;
 use om9_core::metal_weight::{
-    DEFAULT_MATERIAL_ID, MassBreakdown, MassPart, MetalMaterialRegistry,
+    DEFAULT_MATERIAL_ID, MassBreakdown, MassPart, MetalMaterialRegistry, SolidMeasure,
+    closed_mesh_volume_mm3, closed_solid_volume_mm3,
 };
-#[cfg(feature = "occt-brep")]
-use om9_core::metal_weight::{SolidMeasure, closed_solid_volume_mm3};
-use om9_core::model::Entity;
+use om9_core::model::{Entity, GEM_EXTENSION_SLOT};
 use om9_core::identity::MaterialId;
 
 pub(crate) fn effective_render_material(
@@ -103,30 +101,77 @@ pub(super) fn measure_metal_source_volume_with_count(
             }
             return Ok(total);
         }
-        measure_metal_leaf_admitted(entity, placement, limits, cancel, admit)
+        let tolerance_mm = document.effective_tolerance().map(|t| t.absolute_mm).unwrap_or(0.001);
+        measure_metal_leaf_admitted(entity, placement, tolerance_mm, limits, cancel, admit)
     }
     visit(document, root, Transform::identity(), limits, None, 0, count, cancel, admit)
 }
 
-#[cfg(feature = "occt-brep")]
-pub(super) fn measure_metal_leaf_admitted(entity: &Entity, placement: Transform, limits: &om9_core::budget::Limits,
-    cancel: &om9_core::transaction::Cancellation, admit: &mut dyn FnMut(u64, u64) -> Result<()>) -> Result<f64> {
-    let Geometry::Brep(brep) = &entity.geometry else {
-        return Err(Error::Invalid("metal weights need closed BRep solids"));
-    };
-    let measure = om9_kernel::creation::measure_canonical_cancellable_admitted(brep, limits, cancel, admit)
-        .map_err(|error| match error { Error::Io(_) => Error::Invalid("metal weight geometry"), other => other })?;
-    if !measure.closed || measure.solids == 0 {
-        return Err(Error::Invalid("metal weight requires a closed solid"));
-    }
+fn transform_determinant(placement: Transform) -> f64 {
     let m = placement.0;
-    let determinant = m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1])
+    m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1])
         - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0])
-        + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
-    closed_solid_volume_mm3(SolidMeasure {
-        volume: measure.volume_mm3.abs() * determinant.abs(), unit: Unit::Millimeter,
-        closed: measure.closed, solids: measure.solids,
-    })
+        + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0])
+}
+
+#[cfg(feature = "occt-brep")]
+pub(super) fn measure_metal_leaf_admitted(entity: &Entity, placement: Transform, tolerance_mm: f64, limits: &om9_core::budget::Limits,
+    cancel: &om9_core::transaction::Cancellation, admit: &mut dyn FnMut(u64, u64) -> Result<()>) -> Result<f64> {
+    let det = transform_determinant(placement).abs();
+    match &entity.geometry {
+        Geometry::Brep(brep) => {
+            let measure = om9_kernel::creation::measure_canonical_cancellable_admitted(brep, limits, cancel, admit)
+                .map_err(|error| match error { Error::Io(_) => Error::Invalid("metal weight geometry"), other => other })?;
+            if !measure.closed || measure.solids == 0 {
+                return Err(Error::Invalid("metal weight requires a closed solid"));
+            }
+            closed_solid_volume_mm3(SolidMeasure {
+                volume: measure.volume_mm3.abs() * det, unit: Unit::Millimeter,
+                closed: measure.closed, solids: measure.solids,
+            })
+        }
+        Geometry::NativeBrep(native) => {
+            let measure = om9_kernel::creation::measure_native_3dm_cancellable_admitted(
+                &native.payload, tolerance_mm, limits, cancel, admit,
+            ).map_err(|error| match error { Error::Io(_) => Error::Invalid("metal weight geometry"), other => other })?;
+            if !measure.closed || measure.solids == 0 {
+                return Err(Error::Invalid("metal weight requires a closed solid"));
+            }
+            closed_solid_volume_mm3(SolidMeasure {
+                volume: measure.volume_mm3.abs() * det, unit: Unit::Millimeter,
+                closed: measure.closed, solids: measure.solids,
+            })
+        }
+        Geometry::Mesh(mesh) => {
+            if cancel.is_canceled() { return Err(Error::Canceled); }
+            let volume = closed_mesh_volume_mm3(mesh)?;
+            closed_solid_volume_mm3(SolidMeasure::closed_mm3(volume * det, 1))
+        }
+        _ => Err(Error::Invalid("metal weights need closed BRep solids")),
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MetalReportKind {
+    Single,
+    Catalog,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct MetalSelectionSummary {
+    pub total: usize,
+    pub breps: usize,
+    pub native_breps: usize,
+    pub meshes: usize,
+    pub instances: usize,
+    pub gems: usize,
+    pub other: usize,
+}
+
+impl MetalSelectionSummary {
+    pub fn measurable_count(&self) -> usize {
+        self.breps + self.native_breps + self.meshes + self.instances
+    }
 }
 
 /// Matrix Tools > Metal Weights icon (`BuilderMetalWeights`).
@@ -290,6 +335,97 @@ impl Controller {
         self.last_metal_catalog_report.as_ref()
     }
 
+    pub fn last_metal_kind(&self) -> Option<MetalReportKind> {
+        self.last_metal_kind
+    }
+
+    pub fn last_metal_error(&self) -> Option<&str> {
+        self.last_metal_error.as_deref()
+    }
+
+    pub fn set_last_metal_error(&mut self, error: Option<String>) {
+        self.last_metal_error = error;
+    }
+
+    fn is_gem_entity(&self, entity: &Entity) -> bool {
+        entity.extension(GEM_EXTENSION_SLOT).is_some()
+            || om9_core::gem::gem_record_in(self.document(), entity.id).is_some()
+    }
+
+    fn is_metal_candidate(&self, entity: &Entity) -> bool {
+        !self.is_gem_entity(entity)
+            && matches!(
+                entity.geometry,
+                Geometry::Brep(_) | Geometry::NativeBrep(_) | Geometry::Mesh(_) | Geometry::Instance(_)
+            )
+    }
+
+    pub fn metal_selection_summary(&self) -> MetalSelectionSummary {
+        let mut summary = MetalSelectionSummary::default();
+        for id in self.selected_ordered() {
+            let Some(entity) = self.document().entities.get(&id) else { continue };
+            summary.total += 1;
+            if self.is_gem_entity(entity) {
+                summary.gems += 1;
+            } else {
+                match entity.geometry {
+                    Geometry::Brep(_) => summary.breps += 1,
+                    Geometry::NativeBrep(_) => summary.native_breps += 1,
+                    Geometry::Mesh(_) => summary.meshes += 1,
+                    Geometry::Instance(_) => summary.instances += 1,
+                    _ => summary.other += 1,
+                }
+            }
+        }
+        summary
+    }
+
+    /// Filter the active selection to measurable metal solids (excluding gems & curves),
+    /// or select all visible measurable metal solids in the document when nothing is selected.
+    pub fn select_metal_candidates(&mut self) -> Result<usize> {
+        let current = self.selected_ordered();
+        let candidates: Vec<om9_core::identity::ObjectId> = if !current.is_empty() {
+            current
+                .into_iter()
+                .filter(|id| {
+                    self.document()
+                        .entities
+                        .get(id)
+                        .is_some_and(|e| self.is_metal_candidate(e))
+                })
+                .collect()
+        } else if let Some(scene) = self.scene.as_ref() {
+            let mut seen = std::collections::BTreeSet::new();
+            scene
+                .objects
+                .iter()
+                .filter(|o| o.selectable && o.has_pick_geometry())
+                .filter_map(|o| seen.insert(o.root).then_some(o.root))
+                .filter(|id| {
+                    self.document()
+                        .entities
+                        .get(id)
+                        .is_some_and(|e| self.is_metal_candidate(e))
+                })
+                .collect()
+        } else {
+            self.document()
+                .entities
+                .values()
+                .filter(|e| e.attributes.visible && !e.attributes.hidden && e.attributes.selectable && !e.attributes.locked)
+                .filter(|e| self.is_metal_candidate(e))
+                .map(|e| e.id)
+                .collect()
+        };
+        if candidates.is_empty() {
+            self.clear_selection();
+            return Ok(0);
+        }
+        let count = candidates.len();
+        self.select_objects(&candidates)?;
+        Ok(count)
+    }
+
     pub fn metal_panel_open(&self) -> bool { self.metal_panel_open }
 
     pub fn close_metal_panel(&mut self) {
@@ -354,12 +490,29 @@ impl Controller {
     }
 
     pub fn calculate_metal_panel(&mut self) -> Result<()> {
+        self.last_metal_error = None;
         #[cfg(feature = "occt-brep")]
-        if self.background_metal { return self.start_metal_worker(); }
-        if self.metal_panel_object_materials { return self.calculate_object_metal_weights().map(|_| ()); }
-        let material = self.metal_panel_material.clone();
-        if let Some(id) = material { self.calculate_metal_weights(Some(&id)).map(|_| ()) }
-        else { self.calculate_metal_weights_filtered(self.metal_panel_reference, self.metal_panel_user).map(|_| ()) }
+        if self.background_metal {
+            let result = self.start_metal_worker();
+            if let Err(ref error) = result {
+                self.last_metal_error = Some(error.to_string());
+            }
+            return result;
+        }
+        let result = if self.metal_panel_object_materials {
+            self.calculate_object_metal_weights().map(|_| ())
+        } else {
+            let material = self.metal_panel_material.clone();
+            if let Some(id) = material {
+                self.calculate_metal_weights(Some(&id)).map(|_| ())
+            } else {
+                self.calculate_metal_weights_filtered(self.metal_panel_reference, self.metal_panel_user).map(|_| ())
+            }
+        };
+        if let Err(ref error) = result {
+            self.last_metal_error = Some(error.to_string());
+        }
+        result
     }
 
     /// Resolve object/layer/parent material at every occurrence; any missing
@@ -427,7 +580,8 @@ impl Controller {
                     let mut admission = |live: u64, pending: u64| {
                         (self.admit)(retained.checked_add(live).ok_or(Error::Overflow("metal worker memory"))?, pending)
                     };
-                    let volume = measure_metal_leaf_admitted(e, placement, self.limits, self.cancel, &mut admission)?;
+                    let tolerance_mm = self.doc.effective_tolerance().map(|t| t.absolute_mm).unwrap_or(0.001);
+                    let volume = measure_metal_leaf_admitted(e, placement, tolerance_mm, self.limits, self.cancel, &mut admission)?;
                     let label_bound = self.doc.entities[&root].label.len().checked_add(e.label.len())
                         .and_then(|v| v.checked_add(self.path.len().checked_mul(37)?))
                         .and_then(|v| v.checked_add(128)).ok_or(Error::Overflow("metal worker memory"))? as u64;
@@ -522,6 +676,8 @@ impl Controller {
         self.report_measurement(Measurement::with_text(METAL_WEIGHTS_COMMAND, report.estimates.len() as f64,
             MeasureUnit::Count, report.text.clone()));
         self.last_metal_catalog_report = Some(report);
+        self.last_metal_kind = Some(MetalReportKind::Catalog);
+        self.last_metal_error = None;
     }
 
     /// Calculate the report for the current selection using one material.
@@ -662,6 +818,8 @@ impl Controller {
             report.text.clone(),
         ));
         self.last_metal_report = Some(report);
+        self.last_metal_kind = Some(MetalReportKind::Single);
+        self.last_metal_error = None;
     }
 
     pub fn dispatch_metal_tool(&mut self, feature: &str) -> Result<()> {
@@ -670,6 +828,7 @@ impl Controller {
         }
         #[cfg(feature = "occt-brep")]
         self.cancel_metal_worker();
+        self.last_metal_error = None;
         self.metal_panel_open = true;
         Ok(())
     }
@@ -680,8 +839,15 @@ impl Controller {
     }
 
     #[cfg(not(feature = "occt-brep"))]
-    fn measure_metal_entity(&self, _entity: &Entity) -> Result<f64> {
-        Err(Error::Unsupported("metal weights require OCCT adapter"))
+    fn measure_metal_entity(&self, entity: &Entity) -> Result<f64> {
+        match &entity.geometry {
+            Geometry::Mesh(mesh) => {
+                let det = transform_determinant(entity.placement).abs();
+                let volume = closed_mesh_volume_mm3(mesh)?;
+                closed_solid_volume_mm3(SolidMeasure::closed_mm3(volume * det, 1))
+            }
+            _ => Err(Error::Unsupported("metal weights require OCCT adapter")),
+        }
     }
 }
 

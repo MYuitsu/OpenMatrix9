@@ -201,6 +201,13 @@ pub fn end_tangent(g: &Geo, end: bool) -> Option<Vec3> {
     (norm(d) > 1e-15).then(|| unit(d))
 }
 
+/// Orient a pair of Smart Target handles for the same preview and History replay.
+pub fn smart_blend(p:Vec3,mut d:Vec3,q:Vec3,mut e:Vec3,bulge:f64)->Geo {
+    if dot(d,sub(q,p))<0. {d=scale(d,-1.);}
+    if dot(e,sub(q,p))<0. {e=scale(e,-1.);}
+    blend(p,d,q,e,[bulge,bulge],false)
+}
+
 /// A cubic (G1) or quintic (G2-like) Bézier blend from `p0` leaving along `t0` to `p1`
 /// arriving along `t1`, with handle lengths scaled by `bulge`.
 pub fn blend(p0: Vec3, t0: Vec3, p1: Vec3, t1: Vec3, bulge: [f64; 2], curvature: bool) -> Geo {

@@ -14,13 +14,15 @@ entry = "@ENTRY@"
 tags = ["Settings"]
 
 [[commands]]
-id = "ClayooCreationClayooBezel"
-label = "Clayoo Bezel"
+id = "TSClayBezel"
+new = true
+group = "Clayoo"
+label = "SubD Bezel"
 handler = "om9_addon_session"
 interactive = true
 builder = true
 mesh_data = true
-aliases = ["ClayooBezel", "SubDBezel", "ClayBezel"]
+aliases = ["ClayooCreationClayooBezel", "ClayooBezel", "SubDBezel", "ClayBezel"]
 summary = "Tạo bezel mềm (thành bo tròn) quanh đá; tự cắt phần chạm finger rail nếu chọn rail."
 steps = ["Chọn đá (và finger rail nếu muốn cắt).", "Chỉnh cao, dày trên/dưới, góc, vị trí.", "Enter."]
 options = ["SeatLength, SeatAngle: kéo chung đĩa ở đầu bệ hoặc nhập chiều dài (mm) và góc (độ).", "DomeHeight: nâng đỉnh bo bằng mũi tên đỏ hoặc nhập chiều cao (mm).", "Giá trị khởi tạo SeatLength và DomeHeight trong bảng dưới ứng với đường chéo đường bao đá 3 mm.", "Boolean: cắt theo finger rail."]
@@ -93,7 +95,7 @@ default = 2.0
 min = 0.2
 max = 20.0
 step = 0.05
-commands = ["ClayooCreationClayooBezel"]
+commands = ["TSClayBezel"]
 
 [[settings]]
 key = "sdb_top"
@@ -104,7 +106,7 @@ default = 0.5
 min = 0.1
 max = 5.0
 step = 0.02
-commands = ["ClayooCreationClayooBezel"]
+commands = ["TSClayBezel"]
 
 [[settings]]
 key = "sdb_base"
@@ -115,7 +117,7 @@ default = 0.6
 min = 0.1
 max = 5.0
 step = 0.02
-commands = ["ClayooCreationClayooBezel"]
+commands = ["TSClayBezel"]
 
 [[settings]]
 key = "sdb_angle"
@@ -126,7 +128,7 @@ default = 10.0
 min = -45.0
 max = 45.0
 step = 1.0
-commands = ["ClayooCreationClayooBezel"]
+commands = ["TSClayBezel"]
 
 [[settings]]
 key = "sdb_placement"
@@ -137,7 +139,7 @@ default = 0.0
 min = -5.0
 max = 5.0
 step = 0.02
-commands = ["ClayooCreationClayooBezel"]
+commands = ["TSClayBezel"]
 
 [[settings]]
 key = "sdb_scale"
@@ -148,7 +150,7 @@ default = 100.0
 min = 50.0
 max = 150.0
 step = 1.0
-commands = ["ClayooCreationClayooBezel"]
+commands = ["TSClayBezel"]
 
 [[settings]]
 key = "sdb_lip"
@@ -159,7 +161,7 @@ default = 0.3
 min = 0.0
 max = 3.0
 step = 0.02
-commands = ["ClayooCreationClayooBezel"]
+commands = ["TSClayBezel"]
 
 [[settings]]
 key = "sdb_seat_length"
@@ -169,7 +171,7 @@ label = "Chiều dài bệ đỡ đá"
 default = 0.4
 min = 0
 step = 0.01
-commands = ["ClayooCreationClayooBezel"]
+commands = ["TSClayBezel"]
 
 [[settings]]
 key = "sdb_seat_angle"
@@ -180,7 +182,7 @@ default = 45
 min = -360
 max = 360
 step = 1.0
-commands = ["ClayooCreationClayooBezel"]
+commands = ["TSClayBezel"]
 
 [[settings]]
 key = "sdb_dome_height"
@@ -190,7 +192,7 @@ label = "Chiều cao mép bo"
 default = 0.25
 min = 0
 step = 0.01
-commands = ["ClayooCreationClayooBezel"]
+commands = ["TSClayBezel"]
 
 [[settings]]
 key = "sdb_boolean"
@@ -198,7 +200,7 @@ type = "bool"
 option = "Boolean"
 label = "Cắt theo finger rail"
 default = true
-commands = ["ClayooCreationClayooBezel"]
+commands = ["TSClayBezel"]
 
 [[settings]]
 key = "ptr_zone"

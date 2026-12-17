@@ -17,6 +17,7 @@ default = ["export"]
 export = []
 
 [dependencies]
+om9-addon-geom = { path = "../geom" }
 om9-addon-abi = { path = "../../crates/om9-addon-abi" }
 
 [dev-dependencies]

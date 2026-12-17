@@ -33,6 +33,13 @@ fn directory() -> io::Result<PathBuf> {
     Ok(PathBuf::from(base).join("OpenMatrix9").join("mcp-live"))
 }
 
+// Value::Display streams JSON in many tiny writes. Serialize once per frame.
+fn send_line(mut out: impl Write, value: &Value) -> io::Result<()> {
+    let mut bytes = serde_json::to_vec(value)?;
+    bytes.push(b'\n');
+    out.write_all(&bytes)
+}
+
 fn line<R: Read>(reader: R) -> io::Result<String> {
     let mut text = String::new();
     let size = BufReader::new(reader)
@@ -52,6 +59,7 @@ pub struct LiveHost {
     server: Server,
     stop: Arc<AtomicBool>,
     registration: PathBuf,
+    address: SocketAddr,
 }
 
 impl LiveHost {
@@ -60,7 +68,15 @@ impl LiveHost {
         let dir = directory()?;
         fs::create_dir_all(&dir)?;
         let listener = TcpListener::bind("127.0.0.1:0")?;
-        listener.set_nonblocking(true)?;
+        let address = listener.local_addr()?;
+        let mut server = Server::new();
+        server.controller = Some(
+            Controller::new(
+                Document::new("MCP bridge placeholder"),
+                crate::document_limits(),
+            )
+            .map_err(|e| io::Error::other(e.to_string()))?,
+        );
         let token = uuid::Uuid::new_v4().to_string();
         let registration = dir.join(format!(
             "{}-{}.json",
@@ -74,15 +90,17 @@ impl LiveHost {
         writeln!(
             file,
             "{}",
-            json!({"address": listener.local_addr()?.to_string(), "token": token})
+            json!({"address": address.to_string(), "token": token})
         )?;
         let (sender, receiver) = mpsc::sync_channel::<Request>(1);
         let stop = Arc::new(AtomicBool::new(false));
         let stopping = stop.clone();
         std::thread::spawn(move || {
             while !stopping.load(Ordering::Acquire) {
+                // Block until a connection arrives. Drop wakes accept without an idle poll.
                 match listener.accept() {
-                    Ok((mut stream, peer)) if peer.ip().is_loopback() => {
+                    Ok(_) if stopping.load(Ordering::Acquire) => break,
+                    Ok((stream, peer)) if peer.ip().is_loopback() => {
                         let _ = stream.set_read_timeout(Some(IO_TIMEOUT));
                         let _ = stream.set_write_timeout(Some(IO_TIMEOUT));
                         let request = line(&stream)
@@ -93,7 +111,7 @@ impl LiveHost {
                             continue;
                         }
                         if request.get("probe").and_then(Value::as_bool) == Some(true) {
-                            let _ = writeln!(stream, "{}", json!({"ready":true}));
+                            let _ = send_line(stream, &json!({"ready":true}));
                             continue;
                         }
                         let Some(value) = request.get("request").cloned() else {
@@ -107,7 +125,7 @@ impl LiveHost {
                         loop {
                             match response.recv_timeout(Duration::from_millis(200)) {
                                 Ok(value) => {
-                                    let _ = writeln!(stream, "{value}");
+                                    let _ = send_line(stream, &value);
                                     break;
                                 }
                                 Err(mpsc::RecvTimeoutError::Timeout)
@@ -117,26 +135,17 @@ impl LiveHost {
                         }
                     }
                     Ok(_) => {}
-                    Err(e) if e.kind() == io::ErrorKind::WouldBlock => {
-                        std::thread::sleep(Duration::from_millis(25))
-                    }
+                    Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
                     Err(_) => break,
                 }
             }
         });
-        let mut server = Server::new();
-        server.controller = Some(
-            Controller::new(
-                Document::new("MCP bridge placeholder"),
-                crate::document_limits(),
-            )
-            .map_err(|e| io::Error::other(e.to_string()))?,
-        );
         Ok(Self {
             receiver,
             server,
             stop,
             registration,
+            address,
         })
     }
 
@@ -152,6 +161,7 @@ impl LiveHost {
             changed |= matches!(
                 tool,
                 "om9_command"
+                    | "om9_answer"
                     | "om9_dispatch"
                     | "om9_point"
                     | "om9_select"
@@ -169,6 +179,7 @@ impl Drop for LiveHost {
     fn drop(&mut self) {
         self.stop.store(true, Ordering::Release);
         let _ = fs::remove_file(&self.registration);
+        let _ = TcpStream::connect_timeout(&self.address, Duration::from_millis(100));
     }
 }
 
@@ -179,7 +190,7 @@ impl Server {
             .pointer("/params/name")
             .and_then(Value::as_str)
             .unwrap_or("");
-        let file_command = (tool == "om9_command"
+        let file_command = (matches!(tool, "om9_command" | "om9_answer")
             && request
                 .pointer("/params/arguments/text")
                 .and_then(Value::as_str)
@@ -196,6 +207,22 @@ impl Server {
         {
             return json!({"jsonrpc":"2.0", "id":id, "result":{"content":[{"type":"text", "text":"Use OM9's window to create or open a document; use om9_save to save the live document."}], "isError":true}});
         }
+        // Guard prompt input on the UI thread in the same turn that consumes it.
+        // Older hosts reject the new verb instead of treating it as an idle command.
+        let mut answer;
+        let request = if tool == "om9_answer" {
+            if !controller.is_running()
+                && matches!(controller.prompt_with_options().trim(), "" | "Command:" | "Lệnh:")
+            {
+                return json!({"jsonrpc":"2.0","id":id,"result":{"isError":true,
+                    "content":[{"type":"text","text":"No OM9 prompt is active."}]}});
+            }
+            answer = request.clone();
+            answer["params"]["name"] = json!("om9_command");
+            &answer
+        } else {
+            request
+        };
         std::mem::swap(
             controller,
             self.controller.as_mut().expect("live placeholder"),
@@ -252,15 +279,24 @@ impl Server {
                     FileKind::SaveAs
                 })
                 .map_err(message)?;
-            if outcome == FileOutcome::Saved {
-                return Ok(());
+            let mut outcome = outcome;
+            if !same && outcome != FileOutcome::Saved && !controller.file_save_worker_pending() {
+                let token = controller.file_operation().ok_or("save operation disappeared")?.token();
+                let path = requested.as_ref().ok_or("missing save path")?;
+                outcome = controller.accept_file_path(token, path).map_err(message)?;
             }
-            let token = controller
-                .file_operation()
-                .ok_or("save operation disappeared")?
-                .token();
-            let path = requested.as_ref().ok_or("missing save path")?;
-            let outcome = controller.accept_file_path(token, path).map_err(message)?;
+            // A BRep save returns Pending until the worker has published the archive.
+            let started = std::time::Instant::now();
+            while controller.file_save_worker_pending() {
+                if started.elapsed() >= Duration::from_secs(600) {
+                    return Err("save timed out; check the document in OM9".into());
+                }
+                if let Some(result) = controller.poll_file_save_worker() {
+                    outcome = result.map_err(message)?;
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(2));
+            }
             if outcome != FileOutcome::Saved {
                 return Err("save needs confirmation in OM9".into());
             }
@@ -286,18 +322,14 @@ fn exchange(address: SocketAddr, token: &str, request: &Value, probe: bool) -> i
     if !address.ip().is_loopback() {
         return Err(io::Error::other("invalid bridge address"));
     }
-    let mut stream = TcpStream::connect_timeout(&address, IO_TIMEOUT)?;
+    let stream = TcpStream::connect_timeout(&address, IO_TIMEOUT)?;
     stream.set_read_timeout(Some(if probe {
         IO_TIMEOUT
     } else {
         Duration::from_secs(600)
     }))?;
     stream.set_write_timeout(Some(IO_TIMEOUT))?;
-    writeln!(
-        stream,
-        "{}",
-        json!({"token":token,"probe":probe,"request":request})
-    )?;
+    send_line(&stream, &json!({"token":token,"probe":probe,"request":request}))?;
     let mut response = String::new();
     BufReader::new(stream)
         .take(32 * 1024 * 1024)
@@ -357,6 +389,21 @@ mod tests {
         assert_ne!(response["result"]["isError"], true, "{response}");
         serde_json::from_str(response["result"]["content"][0]["text"].as_str().unwrap()).unwrap()
     }
+    #[test]
+    fn guarded_answer_requires_a_prompt_and_rejects_files() {
+        let mut server = Server::new();
+        server.controller =
+            Some(Controller::new(Document::new("placeholder"), crate::document_limits()).unwrap());
+        let mut window = Controller::new(Document::new("test"), crate::document_limits()).unwrap();
+        let answer = |text: &str| request(1, "om9_answer", json!({"text":text}));
+        assert_eq!(server.handle_live(&mut window, &answer("Point"))["result"]["isError"], true);
+        window.submit("Point").unwrap();
+        assert_eq!(server.handle_live(&mut window, &answer("Save"))["result"]["isError"], true);
+        let placed = content(&server.handle_live(&mut window, &answer("1,2,3")));
+        assert_eq!(placed["result"]["ok"], true);
+        assert_eq!(window.document().entities.len(), 1);
+    }
+
     #[test]
     fn live_memory_observes_the_window_without_changing_pending_command() {
         let mut server = Server::new();
@@ -484,7 +531,7 @@ pub fn serve_stdio() -> om9_core::Result<()> {
                 Err(e) => json!({"jsonrpc":"2.0", "id":id, "error":{"code":-32000,"message":e.to_string()}}),
             }
         };
-        writeln!(stdout, "{response}").map_err(|e| om9_core::Error::Io(e.to_string()))?;
+        send_line(&mut stdout, &response).map_err(|e| om9_core::Error::Io(e.to_string()))?;
         stdout
             .flush()
             .map_err(|e| om9_core::Error::Io(e.to_string()))?;

@@ -25,6 +25,7 @@ pub(super) struct Preferences {
     pub(super) single_click_maximize: bool,
     wireframe_grid: crate::display::GridVisibility,
     shaded_grid: crate::display::GridVisibility,
+    ghosted_grid: crate::display::GridVisibility,
 }
 
 impl Default for Preferences {
@@ -34,6 +35,7 @@ impl Default for Preferences {
             single_click_maximize: false,
             wireframe_grid: Default::default(),
             shaded_grid: Default::default(),
+            ghosted_grid: Default::default(),
         }
     }
 }
@@ -47,6 +49,7 @@ impl Preferences {
         match mode {
             Wireframe => self.wireframe_grid,
             Shaded => self.shaded_grid,
+            Ghosted => self.ghosted_grid,
         }
     }
 
@@ -183,10 +186,11 @@ impl MatrixApp {
             if MenuAction::Preset(preset).availability().is_err() {
                 ui.weak("This display mode is unavailable in the OM9 viewport.");
             } else if page.label == "Grid" {
-                let grid = if preset == DisplayPreset::Wireframe {
-                    &mut draft.preferences.wireframe_grid
-                } else {
-                    &mut draft.preferences.shaded_grid
+                let grid = match preset {
+                    DisplayPreset::Wireframe => &mut draft.preferences.wireframe_grid,
+                    DisplayPreset::Shaded => &mut draft.preferences.shaded_grid,
+                    DisplayPreset::Ghosted => &mut draft.preferences.ghosted_grid,
+                    _ => return,
                 };
                 ui.checkbox(&mut grid.lines, "Show grid lines");
                 ui.checkbox(&mut grid.axes, "Show grid axes");
@@ -295,6 +299,10 @@ impl MatrixApp {
                         (GumballAlignment::World, "World"),
                         (GumballAlignment::Object, "Object"),
                         (GumballAlignment::CPlane, "CPlane"),
+                        (GumballAlignment::Shape, "Shape"),
+                        (GumballAlignment::Custom, "Custom"),
+                        (GumballAlignment::Normal, "Normal"),
+                        (GumballAlignment::View, "View"),
                     ] {
                         ui.selectable_value(
                             &mut draft.gumball_settings.alignment,
@@ -337,7 +345,7 @@ impl MatrixApp {
             }
             "Display Modes" => {
                 ui.label("Select a display mode to inspect its properties.");
-                ui.label("Available in the viewport: Wireframe and Shaded.");
+                ui.label("Available in the viewport: Wireframe, Shaded and Ghosted.");
             }
             "Document Properties" => {
                 ui.label(&self.controller.document().name);

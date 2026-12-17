@@ -7023,6 +7023,28 @@ impl TransactionCoordinator {
 mod retained_validation_tests {
     use super::*;
 
+    // These tests isolate document and reservation ownership. Each peer also
+    // builds a private optional projection whose size depends on live weak keys.
+    fn projection_index_bytes(account: &ExternalReservations) -> u64 {
+        Usage::array::<OptionalCacheEntry>(account.optional_caches.capacity()).unwrap().bytes
+    }
+
+    fn without_projection_cost(coordinator: &TransactionCoordinator) -> Usage {
+        let mut usage = coordinator.retained_usage().unwrap();
+        let account = coordinator.external_reservations.lock().unwrap();
+        usage.bytes -= account.projection_cache_bytes.load(Ordering::Acquire) + projection_index_bytes(&account);
+        usage
+    }
+
+    fn fixed_account(coordinator: &TransactionCoordinator) -> [u64; 6] {
+        use crate::budget::memory::MemoryClass;
+        let account = coordinator.external_reservations.lock().unwrap();
+        let mut classes = account.accounted_classes(0).unwrap().bytes;
+        classes[MemoryClass::CpuCache.index()] -= account.projection_cache_bytes.load(Ordering::Acquire);
+        classes[MemoryClass::Document.index()] -= projection_index_bytes(&account);
+        classes
+    }
+
     #[test]
     fn allocated_transfer_preserves_shared_totals_pending_and_receiver_probe() {
         use crate::budget::memory::MemoryClass;
@@ -8718,7 +8740,7 @@ mod retained_validation_tests {
         use crate::budget::memory::MemoryClass;
         let limits = Limits::default();
         let coordinator = TransactionCoordinator::new(World::new(vec![], &limits).unwrap(), limits).unwrap();
-        let before = coordinator.external_reservations.lock().unwrap().accounted_classes(0).unwrap().bytes;
+        let before = fixed_account(&coordinator);
         let minimum = std::mem::size_of::<Mutex<ExternalReservations>>()
             + std::mem::size_of::<Mutex<Vec<Weak<Document>>>>()
             + std::mem::size_of::<AtomicBool>() + std::mem::size_of::<AtomicU64>()
@@ -8727,10 +8749,10 @@ mod retained_validation_tests {
             "account, document index, export gate, generation and empty peer ledger allocations all remain live");
         let peer = coordinator.memory_admission_peer().unwrap();
         let account = peer.external_memory_account();
-        assert_eq!(peer.external_reservations.lock().unwrap().accounted_classes(0).unwrap().bytes, before);
+        assert_eq!(fixed_account(&peer), before);
         drop(account);
         drop(peer);
-        assert_eq!(coordinator.external_reservations.lock().unwrap().accounted_classes(0).unwrap().bytes, before);
+        assert_eq!(fixed_account(&coordinator), before);
     }
 
     #[test]
@@ -8758,10 +8780,10 @@ mod retained_validation_tests {
         *coordinator.current_validation_cache.lock().unwrap() = Some((weak, limits));
         drop(document);
         let block = (std::mem::size_of::<Document>() + 2 * std::mem::size_of::<usize>()) as u64;
-        let before = coordinator.retained_usage().unwrap().bytes;
+        let before = without_projection_cost(&coordinator).bytes;
         assert!(coordinator.current_validation_cache.lock().unwrap().is_none(), "expired validation proof is retired during inventory");
         coordinator.external_documents.lock().unwrap().clear();
-        let after = coordinator.retained_usage().unwrap().bytes;
+        let after = without_projection_cost(&coordinator).bytes;
         assert_eq!(before - after, block, "payload is dropped, but the Arc allocation containing Document is still live");
     }
 
@@ -9838,16 +9860,16 @@ mod retained_validation_tests {
         use crate::budget::memory::MemoryClass;
         let limits = Limits::default();
         let old = TransactionCoordinator::new(World::new(vec![Document::new("old")], &limits).unwrap(), limits).unwrap();
-        let initial = old.retained_usage().unwrap().bytes;
+        let initial = without_projection_cost(&old).bytes;
         let reservation = old.reserve_external_memory(MemoryClass::Export, 10_000, None).unwrap();
-        assert_eq!(old.retained_usage().unwrap().bytes, initial + 10_000);
+        assert_eq!(without_projection_cost(&old).bytes, initial + 10_000);
         let mut replacement = TransactionCoordinator::new(World::new(vec![Document::new("new")], &limits).unwrap(), limits).unwrap();
-        let baseline = replacement.retained_usage().unwrap().bytes;
+        let baseline = without_projection_cost(&replacement).bytes;
         replacement.adopt_external_captures(&old).unwrap();
         drop(old);
-        let with_reservation = replacement.retained_usage().unwrap().bytes;
+        let with_reservation = without_projection_cost(&replacement).bytes;
         drop(reservation);
-        let after_release = replacement.retained_usage().unwrap().bytes;
+        let after_release = without_projection_cost(&replacement).bytes;
         assert_eq!(with_reservation - after_release, 10_000);
         assert!(after_release >= baseline && after_release - baseline < 1024, "only small registry capacity should remain");
     }
@@ -10016,9 +10038,9 @@ mod retained_validation_tests {
         }]);
         request.owner = Some(token.clone());
         current.commit(current.prepare(request).unwrap()).unwrap();
-        let with_staged = peer.retained_usage().unwrap().bytes;
+        let with_staged = without_projection_cost(&peer).bytes;
         current.abort(&token).unwrap();
-        let after_abort = peer.retained_usage().unwrap().bytes;
+        let after_abort = without_projection_cost(&peer).bytes;
         assert!(with_staged - after_abort >= 1024 * 1024, "peer must charge private staged document until abort");
         let token = current.book("scope again", true).unwrap();
         current.begin(&token).unwrap();
@@ -10029,11 +10051,11 @@ mod retained_validation_tests {
         request.owner = Some(token.clone());
         current.commit(current.prepare(request).unwrap()).unwrap();
         current.finish(&token).unwrap();
-        let after_finish = peer.retained_usage().unwrap().bytes;
+        let after_finish = without_projection_cost(&peer).bytes;
         assert!(after_finish - after_abort >= 1024 * 1024, "finished version must remain charged");
         current.undo().unwrap();
         current.redo().unwrap();
-        assert!(peer.retained_usage().unwrap().bytes >= after_finish);
+        assert!(without_projection_cost(&peer).bytes >= after_finish);
     }
 
     #[test]
@@ -10463,11 +10485,11 @@ mod retained_validation_tests {
                 Usage { bytes: candidate_bytes, ..Usage::default() }, Usage::default()).unwrap()
                 .publish(|| old = Some(std::mem::replace(&mut current, replacement)));
         }
-        let with_old = current.retained_usage().unwrap().bytes;
+        let with_old = without_projection_cost(&current).bytes;
         drop(old);
-        assert_eq!(current.retained_usage().unwrap().bytes, with_old, "capture keeps old document accounted after old coordinator drops");
+        assert_eq!(without_projection_cost(&current).bytes, with_old, "capture keeps old document accounted after old coordinator drops");
         drop(old_capture);
-        let without_old = current.retained_usage().unwrap().bytes;
+        let without_old = without_projection_cost(&current).bytes;
         assert!(with_old - without_old >= 1024 * 1024, "old payload must be accounted until release");
     }
 
@@ -11194,12 +11216,12 @@ mod retained_validation_tests {
         let old = TransactionCoordinator::new(World::new(vec![old_document], &limits).unwrap(), limits).unwrap();
         let capture = old.capture_retained_document(id).unwrap();
         let mut replacement = TransactionCoordinator::new(World::new(vec![Document::new("new")], &limits).unwrap(), limits).unwrap();
-        let before = replacement.retained_usage().unwrap().bytes;
+        let before = without_projection_cost(&replacement).bytes;
         replacement.limits.max_bytes = before + 1;
         assert!(matches!(replacement.adopt_external_captures(&old), Err(Error::Budget(_))));
         assert!(replacement.external_documents.lock().unwrap().is_empty());
         replacement.limits = limits;
-        assert_eq!(replacement.retained_usage().unwrap().bytes, before);
+        assert_eq!(without_projection_cost(&replacement).bytes, before);
         assert!(old.retained_usage().is_ok());
         assert_eq!(capture.id, id);
     }
@@ -11211,17 +11233,17 @@ mod retained_validation_tests {
         let id = document.id;
         let mut coordinator = TransactionCoordinator::new(World::new(vec![document], &limits).unwrap(), limits).unwrap();
         let first = coordinator.capture_retained_document(id).unwrap();
-        let current_usage = coordinator.retained_usage().unwrap();
+        let current_usage = without_projection_cost(&coordinator);
         let second = coordinator.capture_retained_document(id).unwrap();
         assert!(Arc::ptr_eq(&first, &second));
-        assert_eq!(coordinator.retained_usage().unwrap(), current_usage);
+        assert_eq!(without_projection_cost(&coordinator), current_usage);
         let old_bytes = first.storage_usage(&limits).unwrap().bytes;
         Arc::make_mut(coordinator.world.documents.get_mut(&id).unwrap()).name = "new owner".into();
-        let with_capture = coordinator.retained_usage().unwrap();
+        let with_capture = without_projection_cost(&coordinator);
         drop(first);
-        assert_eq!(coordinator.retained_usage().unwrap(), with_capture);
+        assert_eq!(without_projection_cost(&coordinator), with_capture);
         drop(second);
-        let after_drop = coordinator.retained_usage().unwrap();
+        let after_drop = without_projection_cost(&coordinator);
         assert_eq!(with_capture.bytes - after_drop.bytes, old_bytes - std::mem::size_of::<Document>() as u64,
             "dropped payload is released; the external Weak still retains Document's fixed Arc body/header");
         coordinator.limits.max_bytes = with_capture.bytes - 1;

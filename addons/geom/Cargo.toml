@@ -8,6 +8,7 @@ description = "Shared curve math for OM9 add-ons: interpolation, exact conics, c
 publish = false
 
 [dependencies]
+om9-core = { path = "../../crates/om9-core" }
 om9-addon-abi = { path = "../../crates/om9-addon-abi", features = ["session"] }
 serde_json = { workspace = true }
 serde = { workspace = true }

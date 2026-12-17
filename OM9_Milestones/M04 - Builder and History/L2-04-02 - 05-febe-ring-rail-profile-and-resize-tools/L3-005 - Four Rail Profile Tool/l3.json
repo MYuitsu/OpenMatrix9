@@ -4,6 +4,7 @@
   "milestone": "M04",
   "parent_l2_id": "OM9-L2-04-02",
   "title": "Four Rail Profile Tool",
+  "runtime_implementation": {"tools_2026_12_14": {"status": "partial", "scope": "Four Rail Profile builds a NURBS surface from sections. Associative Sweep 4 remains open.", "evidence": "docs/validation/2026-12-14-tools-manual.md"}},
   "parameter_contract": {
     "schema": "om9.parameter_contract.v1",
     "status": "DOMAIN_ONLY",

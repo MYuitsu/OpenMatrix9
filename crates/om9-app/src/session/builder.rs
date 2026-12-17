@@ -162,12 +162,19 @@ impl Controller {
     pub(crate) fn builder_registry(&self) -> Result<ProducerRegistry> {
         #[cfg(feature = "occt-brep")]
         {
-            om9_kernel::associative::history_registry()
+            let mut registry = om9_kernel::associative::history_registry()?;
+            super::ring_sweep::register(&mut registry)?;
+            super::smart_blend::register(&mut registry)?;
+            super::mirror_history::register(&mut registry)?;
+            Ok(registry)
         }
         #[cfg(not(feature = "occt-brep"))]
         {
             let mut registry = ProducerRegistry::new();
             om9_core::builder::register_reference_producers(&mut registry)?;
+            super::ring_sweep::register(&mut registry)?;
+            super::smart_blend::register(&mut registry)?;
+            super::mirror_history::register(&mut registry)?;
             Ok(registry)
         }
     }
@@ -184,6 +191,21 @@ impl Controller {
         self.builder_saved.clear();
         let selection = self.builder_selection(kind);
         self.start_builder(kind, &selection)
+    }
+
+    pub(super) fn begin_outside_ring_rail(&mut self) -> Result<()> {
+        if self.ring_rail_history_pending() || self.is_running() { return Err(Error::Busy); }
+        let mut selection = self.builder_selection(BuilderKind::OutsideRail);
+        if selection.is_empty() && let Some(current) = self.current_ring_rail()? {
+            selection.push(current);
+        }
+        let mut session = BuilderSession::new(BuilderKind::OutsideRail, self.document(), &selection)?;
+        session.configure_outside()?;
+        session.refresh(self.document(), &self.builder_registry()?)?;
+        self.builder_saved.clear();
+        self.builder = Some(session);
+        self.events.emit(crate::command_events::EventKind::Started, BuilderKind::OutsideRail.command(), "builder", None);
+        Ok(())
     }
 
     /// Start Profile Placer with an existing profile whose curve is expressed
@@ -690,7 +712,7 @@ impl Controller {
             }
         }
         if kind == BuilderKind::RingRail { mutations.extend(self.ring_rail_current_mutations(plan.entity.id)?); }
-        if kind == BuilderKind::RingRail && editing && self.ring_rail_has_dependents(plan.entity.id)
+        if matches!(kind, BuilderKind::RingRail | BuilderKind::OutsideRail) && editing && self.ring_rail_has_dependents(plan.entity.id)
             && mutations.iter().any(|mutation| matches!(mutation, Mutation::Geometry { .. } | Mutation::Placement { .. })) {
             self.request_ring_rail_history_worker(TransactionRequest::new(kind.title(), mutations))?;
             self.events.emit(crate::command_events::EventKind::Progress, kind.command(), "updating dependent features", None);
@@ -724,8 +746,11 @@ impl Controller {
             if record || editing {
                 self.sync_published(ChangeCause::Edit);
             }
-            if !(kind == BuilderKind::RingRail && self.addon_session.as_ref().is_some_and(|session|
-                matches!(session.code.as_str(), "BuilderRingRail" | "TopIconRingRail"))) {
+            if !self.addon_session.as_ref().is_some_and(|session| matches!(
+                (kind, session.code.as_str()),
+                (BuilderKind::RingRail, "BuilderRingRail" | "TopIconRingRail")
+                    | (BuilderKind::OutsideRail, "BuilderOutsideRingRail")
+            )) {
                 self.events.emit(crate::command_events::EventKind::Finished, kind.command(), if replacing { "Ring Rail replaced" } else { "applied" }, None);
             }
         }
@@ -840,6 +865,22 @@ impl Controller {
         }
         if lower == "reset" {
             return Some(self.builder_reset());
+        }
+        if self.builder.as_ref().is_some_and(|b| b.kind()==BuilderKind::OutsideRail && b.field("top_mm").is_some())
+            && let Some((key,raw))=lower.split_once('=') {
+            let field=match key {
+                "topthickness"|"top_mm"=>"top_mm",
+                "sidethickness"|"side_mm"=>"side_mm",
+                "bottomthickness"|"bottom_mm"=>"bottom_mm",
+                "lock"=>return Some(match raw {
+                    "on"|"true"|"yes"=>self.builder_set_field("lock",Value::Boolean(true)),
+                    "off"|"false"|"no"=>self.builder_set_field("lock",Value::Boolean(false)),
+                    _=>Err(Error::Invalid("Outside lock")),
+                }),
+                "shape"=>return Some(self.builder_set_field("shape",Value::Choice(raw.into()))),
+                _=>return Some(Err(Error::Invalid("Outside Ring Rail option"))),
+            };
+            return Some(self.builder_length(raw).and_then(|v|self.builder_set_field(field,v)));
         }
         if let Some(rest) = lower.strip_prefix("solid=") {
             let value = match rest {
@@ -1118,7 +1159,10 @@ impl Controller {
         if refresh_inputs {
             om9_core::history_ops::refresh_inputs(&base, &mut draft.history, id)?;
         }
-        let registry = self.builder_registry()?;
+        #[allow(unused_mut)]
+        let mut registry = self.builder_registry()?;
+        #[cfg(feature = "occt-brep")]
+        let pipes = super::pipe_history::Replay::register(&mut registry, self.viewport_detail.angular())?;
         let mut candidates = Vec::new();
         let mut staged_cache = self.history_cache.clone();
         let outcome = om9_core::producers::recompute_registered_with_candidates(
@@ -1139,7 +1183,11 @@ impl Controller {
             let Some(before) = base.entities.get(object) else {
                 continue;
             };
-            if entity.geometry != before.geometry {
+            // A replay can publish a new revision of an identical curve. Keep the
+            // entity in step with its PublishedResult and downstream source stamps.
+            if entity.geometry_revision != before.geometry_revision
+                || entity.geometry != before.geometry
+            {
                 mutations.push(Mutation::Geometry {
                     source: base.stamp(*object)?,
                     geometry: entity.geometry.clone(),
@@ -1210,6 +1258,8 @@ impl Controller {
             guard.set_allocated_bytes(bytes)?;
             guards.push(guard);
         }
+        #[cfg(feature = "occt-brep")]
+        let pipe_proofs = pipes.reserve(&self.coordinator, held)?;
         let mut prepared = self.coordinator.prepare_with_held_usage(
             TransactionRequest::new("Recompute History", mutations),
             held,
@@ -1247,6 +1297,8 @@ impl Controller {
         let before = self.coordinator.capture_retained_document(self.document)?;
         let receipt = self.commit_with_candidate_scene(prepared, held)?;
         if receipt.published {
+            #[cfg(feature = "occt-brep")]
+            pipe_proofs.publish(self);
             self.history_cache = staged_cache;
             self.record_history_change(&before, ChangeCause::Edit);
             self.sync_published(ChangeCause::Edit);

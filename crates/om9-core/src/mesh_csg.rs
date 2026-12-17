@@ -13,6 +13,9 @@ use crate::{
     geometry::{Mesh, Point3},
 };
 mod spatial;
+mod manifold;
+mod sequential;
+pub use sequential::mesh_boolean_one_by_one;
 use spatial::{Bounds, Index};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -513,6 +516,15 @@ fn run(a: &Mesh, b: Option<&Mesh>, op: BooleanOp, o: CsgOptions, cancellation: O
     let mut budget = Budget::new(o.max_work);
     budget.cancellation = cancellation.cloned();
     budget.spend(0)?;
+    // Splitting a curved shank by every cutter's supporting planes creates
+    // slivers far beyond the seat. Intersect the finite triangles instead.
+    // The arrangement path remains responsible for UVs and winding repair.
+    if let Some(other) = b
+        && count >= 512
+        && a.corner_uvs.is_empty()
+    {
+        return manifold::compute(a, other, op, o, origin, scale, &mut budget);
+    }
     let a_solid = Solid::new(&ap, eps, &mut budget)?;
     let b_solid = Solid::new(&bp, eps, &mut budget)?;
     let source_bounds: Vec<_> = sources

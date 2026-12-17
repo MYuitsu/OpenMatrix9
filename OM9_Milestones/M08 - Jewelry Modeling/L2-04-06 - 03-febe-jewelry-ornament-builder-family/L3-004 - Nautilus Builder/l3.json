@@ -118,5 +118,15 @@
       ]
     }
   ],
-  "l4_status": "PLANNED_NOT_EXECUTED"
+  "l4_status": "PLANNED_NOT_EXECUTED",
+  "runtime_implementation": {
+    "target": "standalone_om9",
+    "status": "partial",
+    "checked": "2026-12-12",
+    "command": "BuilderNautilusBuilder",
+    "scope": "Auto dùng tâm, bán kính và trục của đường tròn nguồn. Giữ tên gvNatBuiler của sách.",
+    "limits": "Khi thiếu mô tả tròn chính xác, lệnh dùng mẫu điểm. Chế độ nhân bản là mở rộng OM9.",
+    "desktop_review": "pending",
+    "evidence": "docs/validation/2026-12-12-builder-manual.md"
+  }
 }

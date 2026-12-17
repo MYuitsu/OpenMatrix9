@@ -22,6 +22,11 @@ pub(super) struct BoundsCache {
     centre: Option<om9_core::geometry::Point3>,
 }
 
+#[cfg(test)]
+impl BoundsCache {
+    pub(super) fn seed_stale_centre(&mut self) { self.centre = Some([42.; 3]); }
+}
+
 /// Persisted Gumball preferences (`OM9-INFO-020`). The selection pivot is intentionally not
 /// saved: the guide keeps a relocated pivot for the session only.
 pub const GUMBALL_SETTINGS_SCHEMA: u32 = 1;
@@ -187,7 +192,7 @@ impl Controller {
                 }
             }
             let origin = self
-                .gumball_origin
+                .relocated_gumball_origin()
                 .unwrap_or_else(|| std::array::from_fn(|i| min[i] * 0.5 + max[i] * 0.5));
             let axes = match self.gumball_alignment {
                 GumballAlignment::CPlane => cplane_frame(self),
@@ -213,8 +218,10 @@ impl Controller {
             cache.centre
         } else {
             drop(cached);
-            let centre = if components.is_some() {
-                self.cage_component_center()
+            // Parts mode with no part picked yet: the gumball stays on the whole cage.
+            let parts = if components.is_some() { self.cage_component_center() } else { None };
+            let centre = if parts.is_some() {
+                parts
             } else {
                 let (mut min, mut max) = ([f64::INFINITY; 3], [f64::NEG_INFINITY; 3]);
                 let mut found = false;
@@ -254,13 +261,23 @@ impl Controller {
             });
             centre
         };
-        let origin = self.gumball_origin.unwrap_or(centre?);
+        let origin = self.relocated_gumball_origin().unwrap_or(centre?);
         let axes = match self.gumball_alignment {
             GumballAlignment::World => Frame::world(),
             GumballAlignment::CPlane => cplane_frame(self),
             GumballAlignment::Object => {
                 object_frame(self, &scene.objects).unwrap_or_else(Frame::world)
             }
+            GumballAlignment::Shape => self.shape_axes().unwrap_or_else(Frame::world),
+            GumballAlignment::Custom => self
+                .gumball_custom_axes
+                .and_then(|(x, y)| axes_from(x, y))
+                .unwrap_or_else(Frame::world),
+            GumballAlignment::Normal => self
+                .cage_normal_axes()
+                .or_else(|| self.shape_axes())
+                .unwrap_or_else(Frame::world),
+            GumballAlignment::View => view_frame(self).unwrap_or_else(Frame::world),
         };
         Some(Frame {
             origin,
@@ -270,19 +287,86 @@ impl Controller {
         })
     }
 
+    /// The selection's principal axes, longest first.
+    pub fn shape_axes(&self) -> Option<Frame> {
+        use om9_scene::scene::RenderBuffers;
+        let scene = self.scene.as_ref()?;
+        let mut points = Vec::new();
+        let parts = self.cage_component_mode().is_some() && !self.subselection().is_empty();
+        if parts {
+            points = self.cage_component_points();
+        }
+        if points.len() < 2 {
+            points.clear();
+            for object in &scene.objects {
+                if !self.selection.contains(&object.root) || !object.visible {
+                    continue;
+                }
+                let local = match object.buffers.as_ref() {
+                    RenderBuffers::Points { points, .. } | RenderBuffers::Curve { points, .. } => points,
+                    RenderBuffers::Mesh { vertices, .. } => vertices,
+                };
+                let Ok(transform) = object.display_transform() else { continue };
+                points.extend(local.iter().filter_map(|p| transform.point(*p).ok()));
+            }
+        }
+        principal_axes(&points)
+    }
+
+    /// Sets the custom gumball axes: `x`, and `y` made square to it.
+    pub fn set_gumball_custom_axes(&mut self, x: [f64; 3], y: [f64; 3]) -> Result<()> {
+        axes_from(x, y).ok_or(Error::Invalid("gumball axes are parallel or empty"))?;
+        self.gumball_custom_axes = Some((x, y));
+        self.gumball_alignment = GumballAlignment::Custom;
+        Ok(())
+    }
+
     /// Moves the gumball to `origin`, or back to the selection centre with `None`.
     pub fn relocate_gumball(&mut self, origin: Option<om9_core::geometry::Point3>) {
         self.gumball_origin = origin;
+        self.gumball_origin_at = (self.selection_revision, self.sub_revision);
     }
 
-    /// The origin the user set, if any.
+    /// The origin the user set, if any, while the same objects or parts stay picked.
     pub fn gumball_origin(&self) -> Option<om9_core::geometry::Point3> {
+        self.relocated_gumball_origin()
+    }
+
+    fn relocated_gumball_origin(&self) -> Option<om9_core::geometry::Point3> {
         self.gumball_origin
+            .filter(|_| self.gumball_origin_at == (self.selection_revision, self.sub_revision))
+    }
+
+    /// After a committed gesture a relocated origin moves with the picked geometry
+    /// (Rhino 5), and stays bound to the selection as it is after the commit.
+    pub(super) fn follow_gumball_origin(&mut self, followed: Option<om9_core::geometry::Point3>) {
+        if followed.is_some() {
+            self.relocate_gumball(followed);
+        }
+    }
+
+    pub(super) fn followed_gumball_origin(
+        &self,
+        delta: om9_core::geometry::Transform,
+    ) -> Option<om9_core::geometry::Point3> {
+        self.relocated_gumball_origin()
+            .and_then(|origin| delta.point(origin).ok())
     }
 
     /// Chooses between world axes and the first selected object's axes.
     pub fn set_gumball_alignment(&mut self, alignment: GumballAlignment) {
         self.gumball_alignment = alignment;
+    }
+
+    /// Blender's pivot point for picked cage parts; Individual is the Multiple Gumball.
+    pub fn set_gumball_pivot_mode(&mut self, pivot: GumballPivot) {
+        self.gumball_pivot_mode = pivot;
+        *self.gumball_bounds_cache.borrow_mut() = None;
+        self.preview_revision = self.preview_revision.saturating_add(1);
+    }
+
+    pub fn gumball_pivot_mode(&self) -> GumballPivot {
+        self.gumball_pivot_mode
     }
 
     /// The alignment in use.
@@ -352,17 +436,23 @@ impl Controller {
             return Ok(());
         }
         self.validate_gumball_targets(session)?;
-        if self.cage_component_mode().is_some() {
-            return self.commit_cage_vertices(session.accumulated(), name);
+        let followed = self.followed_gumball_origin(session.accumulated());
+        let result = if self.cage_component_mode().is_some() {
+            self.commit_cage_vertices(session.accumulated(), name)
+        } else if self.grips_selected() {
+            self.commit_gumball_grips(session)
+        } else {
+            let mutations = session.move_mutations(self.document())?;
+            if self.source_edits_update_join_history(session.targets()) {
+                self.request_join_history_edit_worker(TransactionRequest::new(name, mutations))
+            } else {
+                self.commit_gumball_mutations(name, mutations)
+            }
+        };
+        if result.is_ok() {
+            self.follow_gumball_origin(followed);
         }
-        if self.grips_selected() {
-            return self.commit_gumball_grips(session);
-        }
-        let mutations = session.move_mutations(self.document())?;
-        if self.source_edits_update_join_history(session.targets()) {
-            return self.request_join_history_edit_worker(TransactionRequest::new(name, mutations));
-        }
-        self.commit_gumball_mutations(name, mutations)
+        result
     }
 
     /// Copy variant of [`Controller::commit_gumball`]: the selection stays where it is and each target is
@@ -374,12 +464,21 @@ impl Controller {
             return Ok(());
         }
         self.validate_gumball_targets(session)?;
+        let followed = self.followed_gumball_origin(session.accumulated());
         if self.cage_component_mode().is_some() {
-            return self.commit_cage_vertices(session.accumulated(), name);
+            let result = self.commit_cage_vertices(session.accumulated(), name);
+            if result.is_ok() {
+                self.follow_gumball_origin(followed);
+            }
+            return result;
         }
         if self.grips_selected() {
             // Grips cannot be copied: the gesture moves them.
-            return self.commit_gumball_grips(session);
+            let result = self.commit_gumball_grips(session);
+            if result.is_ok() {
+                self.follow_gumball_origin(followed);
+            }
+            return result;
         }
         let mutations = session.copy_mutations(self.document())?;
         self.commit_gumball_mutations(name, mutations)
@@ -466,6 +565,30 @@ pub enum GumballAlignment {
     /// The active view's construction plane axes, which is Matrix9's "CPlane" alignment.
     CPlane,
     Object,
+    /// The selection's own box: X along its longest side, Y along the next,
+    /// Z the third (principal axes of its points), as Blender's "Normal".
+    Shape,
+    /// Axes the user picked with TSClayGumballAxis.
+    Custom,
+    /// Z along the picked parts' surface normal (faces, or the faces around picked
+    /// edges / points), X along their longest spread: Blender's "Normal".
+    Normal,
+    /// The active view's screen axes: X right, Y up, Z toward the viewer.
+    View,
+}
+
+/// What the gumball turns and scales about on picked cage parts (Blender's pivot point).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub enum GumballPivot {
+    /// The middle of the parts' bounding box.
+    #[default]
+    Bounds,
+    /// The average of the picked points.
+    Median,
+    /// The part picked last.
+    Active,
+    /// Each picked part about its own middle (Multiple Gumball, Blender's Individual Origins).
+    Individual,
 }
 
 /// The active view's construction-plane axes, normalised, with `z = x cross y`. The cplane origin is not used
@@ -483,6 +606,23 @@ fn cplane_frame(controller: &Controller) -> Frame {
         y: plane.y,
         z: normal,
     }
+}
+
+/// The active view's screen axes: X right, Y up, Z toward the eye.
+fn view_frame(controller: &Controller) -> Option<Frame> {
+    let camera = &controller.workspace.views.get(&controller.workspace.active)?.camera;
+    let back = [
+        camera.eye[0] - camera.target[0],
+        camera.eye[1] - camera.target[1],
+        camera.eye[2] - camera.target[2],
+    ];
+    let up = camera.up;
+    let right = [
+        up[1] * back[2] - up[2] * back[1],
+        up[2] * back[0] - up[0] * back[2],
+        up[0] * back[1] - up[1] * back[0],
+    ];
+    axes_from(right, up)
 }
 
 /// The axes of the first selected object's placement, normalised, falling back to the world when the
@@ -508,4 +648,108 @@ fn object_frame(
         y,
         z,
     })
+}
+
+/// A right-handed frame from an X direction and a point direction for Y.
+pub(crate) fn axes_from(x: [f64; 3], y: [f64; 3]) -> Option<Frame> {
+    let norm = |v: [f64; 3]| {
+        let l = (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt();
+        (l > 1e-12 && l.is_finite()).then(|| [v[0] / l, v[1] / l, v[2] / l])
+    };
+    let cross = |a: [f64; 3], b: [f64; 3]| [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    let x = norm(x)?;
+    let z = norm(cross(x, y))?;
+    let y = cross(z, x);
+    Some(Frame { origin: [0.0; 3], x, y, z })
+}
+
+/// Principal axes of a point cloud (Jacobi eigen solve of the covariance),
+/// sorted longest spread first. Flat or straight sets still get a full frame.
+pub(crate) fn principal_axes(points: &[[f64; 3]]) -> Option<Frame> {
+    if points.len() < 2 {
+        return None;
+    }
+    let n = points.len() as f64;
+    let mut c = [0.0; 3];
+    for p in points {
+        for i in 0..3 {
+            c[i] += p[i] / n;
+        }
+    }
+    let mut a = [[0.0f64; 3]; 3];
+    for p in points {
+        let d = [p[0] - c[0], p[1] - c[1], p[2] - c[2]];
+        for i in 0..3 {
+            for j in 0..3 {
+                a[i][j] += d[i] * d[j] / n;
+            }
+        }
+    }
+    if !a.iter().flatten().all(|v| v.is_finite()) {
+        return None;
+    }
+    let mut v = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
+    for _ in 0..50 {
+        let (mut p, mut q, mut big) = (0, 1, a[0][1].abs());
+        for (i, j) in [(0, 2), (1, 2)] {
+            if a[i][j].abs() > big {
+                (p, q, big) = (i, j, a[i][j].abs());
+            }
+        }
+        if big < 1e-15 * (a[0][0].abs() + a[1][1].abs() + a[2][2].abs()).max(1e-300) {
+            break;
+        }
+        let theta = (a[q][q] - a[p][p]) / (2.0 * a[p][q]);
+        let sign = if theta >= 0.0 { 1.0 } else { -1.0 };
+        let t = sign / (theta.abs() + (theta * theta + 1.0).sqrt());
+        let cs = 1.0 / (t * t + 1.0).sqrt();
+        let sn = t * cs;
+        for k in 0..3 {
+            let (akp, akq) = (a[k][p], a[k][q]);
+            a[k][p] = cs * akp - sn * akq;
+            a[k][q] = sn * akp + cs * akq;
+        }
+        for k in 0..3 {
+            let (apk, aqk) = (a[p][k], a[q][k]);
+            a[p][k] = cs * apk - sn * aqk;
+            a[q][k] = sn * apk + cs * aqk;
+        }
+        for row in &mut v {
+            let (vp, vq) = (row[p], row[q]);
+            row[p] = cs * vp - sn * vq;
+            row[q] = sn * vp + cs * vq;
+        }
+    }
+    let mut order = [0usize, 1, 2];
+    order.sort_by(|&i, &j| a[j][j].total_cmp(&a[i][i]));
+    let column = |k: usize| [v[0][k], v[1][k], v[2][k]];
+    // Keep each axis pointing the way of its nearest world axis, so the gumball does not flip.
+    let tidy = |d: [f64; 3]| {
+        let k = (0..3).max_by(|&i, &j| d[i].abs().total_cmp(&d[j].abs())).unwrap_or(0);
+        if d[k] < 0.0 { [-d[0], -d[1], -d[2]] } else { d }
+    };
+    // X and Z keep their world-ish sense; Y follows so the frame stays right-handed.
+    let x = tidy(column(order[0]));
+    let z = tidy(column(order[2]));
+    let y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]];
+    axes_from(x, y)
+}
+
+#[cfg(test)]
+mod shape_axes_tests {
+    use super::principal_axes;
+
+    #[test]
+    fn longest_side_is_x_on_a_tilted_box() {
+        let (c, s) = (0.6f64, 0.8f64);
+        let mut points = Vec::new();
+        for (x, y, z) in [(-10., -2., -1.), (10., -2., -1.), (10., 2., -1.), (-10., 2., -1.),
+            (-10., -2., 1.), (10., -2., 1.), (10., 2., 1.), (-10., 2., 1.)] {
+            points.push([c * x - s * y, s * x + c * y, z]);
+        }
+        let f = principal_axes(&points).unwrap();
+        assert!((f.x[0] - c).abs() < 1e-9 && (f.x[1] - s).abs() < 1e-9, "{:?}", f.x);
+        assert!((f.y[0] + s).abs() < 1e-9 && (f.y[1] - c).abs() < 1e-9, "{:?}", f.y);
+        assert!((f.z[2] - 1.0).abs() < 1e-9, "{:?}", f.z);
+    }
 }

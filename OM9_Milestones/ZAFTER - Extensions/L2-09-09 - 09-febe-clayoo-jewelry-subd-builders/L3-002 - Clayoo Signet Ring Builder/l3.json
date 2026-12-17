@@ -82,5 +82,15 @@
     "execution_status": "SPEC_ONLY; NOT READY TO CODE UNTIL M00 AND TASK L4 AUDIT"
   },
   "children_l4": [],
-  "l4_status": "NOT_PLANNED_YET"
+  "l4_status": "NOT_PLANNED_YET",
+  "runtime_implementation": {
+    "target": "standalone_om9",
+    "status": "partial",
+    "checked": "2026-12-12",
+    "command": "ClayooCreationSignetRing",
+    "scope": "OK, Seal và Shoulder. Nhận Corner 0.0001 và Top Thickness 0.36. Hai chiều góc có ảnh hưởng riêng.",
+    "limits": "Xấp xỉ bằng mesh. Chưa đối chiếu mặt chia nhỏ với Clayoo.",
+    "desktop_review": "pending",
+    "evidence": "docs/validation/2026-12-12-builder-manual.md"
+  }
 }

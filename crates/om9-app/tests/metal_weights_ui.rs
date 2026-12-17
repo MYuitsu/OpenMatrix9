@@ -205,3 +205,66 @@ fn builder_creates_a_persistent_user_material() {
     std::fs::remove_file(path).unwrap();
     std::fs::remove_dir(dir).unwrap();
 }
+
+#[test]
+fn metal_panel_renders_catalog_table_with_grams_dwt_and_chi() {
+    let mut app = MatrixApp::new(Document::with_template_tolerance("metal table ui")).unwrap();
+    app.controller.submit("Box 10 20 30").unwrap();
+    let box_id = *app.controller.document().entities.keys().next().unwrap();
+    app.controller.select_objects(&[box_id]).unwrap();
+    app.controller.dispatch("OM9-TOOLS-006", InvocationOrigin::Menu).unwrap();
+
+    let ctx = egui::Context::default();
+    frame(&mut app, &ctx, vec![]);
+    let out = frame(&mut app, &ctx, vec![]);
+    let calc = out.shapes.iter().find_map(|item| find_text(&item.shape, "Calculate")).unwrap();
+    click(&mut app, &ctx, calc);
+    wait_metal(&mut app, &ctx);
+
+    let out = frame(&mut app, &ctx, vec![]);
+    let mut visible_texts = Vec::new();
+    for item in &out.shapes {
+        texts(&item.shape, &mut visible_texts);
+    }
+    assert!(visible_texts.iter().any(|t| t.contains("6000")), "expected volume in panel: {visible_texts:?}");
+    assert!(visible_texts.iter().any(|t| t.contains("93.000 g")), "expected 18k gold grams in table: {visible_texts:?}");
+    assert!(visible_texts.iter().any(|t| t.contains("24.800")), "expected chi in table: {visible_texts:?}");
+}
+
+#[cfg(feature = "test-fixtures")]
+#[test]
+fn metal_panel_renders_catalog_and_single_results_table_and_metal_only_filter() {
+    use om9_core::{geometry::Curve, model::{Entity, Extension, GEM_EXTENSION_SLOT}};
+    let mut app = MatrixApp::new(Document::with_template_tolerance("metal table ui")).unwrap();
+    app.controller.submit("Box 10 20 30").unwrap();
+    let box_id = *app.controller.document().entities.keys().next().unwrap();
+    let mut gem = Entity::new("stone", om9_core::geometry::Geometry::Point([0., 0., 5.]), None);
+    gem.extensions.insert(GEM_EXTENSION_SLOT.into(), Extension::new(1, r#"{"shape":"round","size_mm":5.0}"#).unwrap());
+    let gem_id = gem.id;
+    let curve = Entity::new("curve", om9_core::geometry::Geometry::Curve(Curve::Line { start: [0.; 3], end: [5., 0., 0.], domain: [0., 5.] }), None);
+    let curve_id = curve.id;
+    app.controller.test_insert_metal_definitions(vec![], vec![gem, curve]).unwrap();
+    app.controller.select_objects(&[box_id, gem_id, curve_id]).unwrap();
+    app.controller.dispatch("OM9-TOOLS-006", InvocationOrigin::Menu).unwrap();
+
+    let ctx = egui::Context::default();
+    frame(&mut app, &ctx, vec![]);
+    let out = frame(&mut app, &ctx, vec![]);
+    let metal_only = out.shapes.iter().find_map(|item| find_text(&item.shape, "Metal Only")).expect("Metal Only button");
+    click(&mut app, &ctx, metal_only);
+    assert_eq!(app.controller.selected_ordered(), vec![box_id]);
+
+    let out = frame(&mut app, &ctx, vec![]);
+    let calc = out.shapes.iter().find_map(|item| find_text(&item.shape, "Calculate")).unwrap();
+    click(&mut app, &ctx, calc);
+    wait_metal(&mut app, &ctx);
+
+    let out = frame(&mut app, &ctx, vec![]);
+    let mut visible_texts = Vec::new();
+    for item in &out.shapes {
+        texts(&item.shape, &mut visible_texts);
+    }
+    assert!(visible_texts.iter().any(|t| t.contains("6000")), "expected volume in panel: {visible_texts:?}");
+    assert!(visible_texts.iter().any(|t| t.contains("93.000 g")), "expected 18k gold grams in table: {visible_texts:?}");
+    assert!(visible_texts.iter().any(|t| t.contains("24.800")), "expected chi in table: {visible_texts:?}");
+}

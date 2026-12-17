@@ -1,23 +1,34 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Shape audit of the Curve menu through the real controller: every command is run as a
-//! user would (clicks, typed values, picks), the result is checked against what the
-//! command is documented to make, and the displayed points are written to
-//! `OM9_AUDIT_DIR` (when set) so the shapes can be drawn and inspected.
-mod common;
-use common::*;
+//! Print registered Curve menu prompts, including commands requiring preselection.
+use om9_app::{
+    curve_menu::{self, BINDINGS},
+    session::{Controller, InvocationOrigin},
+};
+use om9_core::{budget::Limits, model::Document};
 
 #[test]
 fn dump_curve_prompts() {
-    let (mut c, tmp) = controller("dump");
-    for code in CURVE_MENU {
-        let r = c.run_addon_command(code);
-        let prompt = c.prompt_text();
-        let tokens: Vec<String> = c
-            .addon_session()
-            .map(|s| s.tokens(c.tr()).into_iter().map(|(_, t)| t).collect())
-            .unwrap_or_default();
-        eprintln!("{code}: {r:?} | {prompt} | {tokens:?}");
+    let mut c = Controller::new(
+        Document::with_template_tolerance("curve audit"),
+        Limits::default(),
+    )
+    .unwrap();
+    let mut visited = 0;
+    for row in BINDINGS.iter().filter(|r| r.enabled()) {
+        assert_eq!(
+            curve_menu::by_label(row.label).unwrap().feature,
+            row.feature
+        );
+        let result = c.dispatch(row.feature, InvocationOrigin::Menu);
+        eprintln!(
+            "{} {:?} {} {:?}",
+            row.feature,
+            result,
+            c.prompt(),
+            c.addon_session().map(|s| s.tokens(c.tr()))
+        );
         c.cancel();
+        visited += 1;
     }
-    let _ = std::fs::remove_dir_all(&tmp);
+    assert!(visited > 0);
 }

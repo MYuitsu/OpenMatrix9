@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Parametric Round Diamond facets in the gem's local frame.
+//! Parametric round and oval brilliant facets in the gem's local frame.
 
 use super::{GemCut, GemShape, GemSpec, Point3};
 
@@ -16,7 +16,7 @@ pub(super) const PAVILION_START: usize = CROWN_START + 4 * OCTANTS;
 const FACE_COUNT: usize = PAVILION_START + 3 * OCTANTS;
 
 pub(super) fn applies(spec: &GemSpec) -> bool {
-    spec.shape == GemShape::Round && spec.cut == GemCut::Diamond
+    matches!(spec.shape, GemShape::Round | GemShape::Oval) && spec.cut == GemCut::Diamond
         && spec.facet_count == GemCut::Diamond.default_facet_count() && spec.profile.is_none()
 }
 

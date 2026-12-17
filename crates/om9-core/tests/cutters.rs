@@ -29,6 +29,70 @@ use om9_core::{
     },
 };
 
+fn pave_round() -> GemSpec {
+    GemSpec {
+        length_mm: 1.55,
+        width_mm: 1.55,
+        girdle_mm: 0.062,
+        crown_height_mm: 0.253394,
+        pavilion_depth_mm: 0.692106,
+        facet_count: 16,
+        pavilion_rows: 0,
+        ..round_brilliant()
+    }
+}
+
+#[test]
+fn small_pave_defaults_preserve_absolute_clearance() {
+    let spec = pave_round();
+    let params = GemCutterParams::for_gem(&spec).unwrap();
+    assert_eq!(params.clearance_mm, 0.05);
+    let plan = build_gem_cutter(&spec, &identity(), "gem:pave", &params).unwrap();
+    assert!(plan.min_clearance_mm >= params.clearance_mm - 1e-9);
+    assert_closed(&plan.bodies[0].mesh, "pave cutter");
+}
+
+#[test]
+fn fourteen_pave_seats_on_a_round_band() {
+    use om9_core::mesh_csg::{self, BooleanOp};
+    use om9_core::transaction::Cancellation;
+    let mut band = Mesh {
+        vertices: vec![], faces: vec![], normals: vec![], colors: vec![], corner_uvs: vec![],
+    };
+    // A 17.4 mm finger opening, a 1.42 mm wall and two shoulders.
+    for i in 0..144u32 {
+        let (s,c) = (std::f64::consts::TAU * i as f64 / 144.).sin_cos();
+        for (r,y) in [(8.7,-0.91),(8.7,0.91),(10.12,0.91),(10.12,-0.91)] {
+            band.vertices.push([r*s, y, r*c]);
+        }
+        for j in 0..4 {
+            let a = i*4+j;
+            let b = i*4+(j+1)%4;
+            let c = (a+4)%576;
+            let d = (b+4)%576;
+            band.faces.extend([vec![a,b,d],vec![a,d,c]]);
+        }
+    }
+    let spec = pave_round();
+    let mut tools = vec![];
+    for sign in [-1.,1.] {
+        for i in 0..7 {
+            let (s,c) = (sign * std::f64::consts::TAU * (0.0555+0.02625*i as f64)).sin_cos();
+            let frame = Transform([[c,0.,s,10.21*s],[0.,1.,0.,0.],[-s,0.,c,10.21*c],[0.,0.,0.,1.]]);
+            let body = build_library_cutter(&spec,&frame,"gem:pave",&LibraryParams::default()).unwrap();
+            tools.push(om9_core::settings::triangulate_mesh(&body.mesh).unwrap());
+        }
+    }
+    let before = inspect_solid(&band).unwrap().volume_mm3;
+    let result = mesh_csg::mesh_boolean_batch_cancellable(&[band.clone()],&tools,
+        BooleanOp::Difference,CsgOptions::default(),&Cancellation::default()).unwrap();
+    assert_closed(&result[0],"round band with seats");
+    let removed = before-inspect_solid(&result[0]).unwrap().volume_mm3;
+    assert!(removed>1. && removed<20., "removed {removed}");
+    let single = apply_boolean(&band,&tools[..1],BooleanMode::One,CutterKeep::Preserve,CsgOptions::default()).unwrap();
+    assert!(single.removed_mm3>0. && single.removed_mm3<removed);
+}
+
 fn round_brilliant() -> GemSpec {
     GemSpec {
         shape: GemShape::Round,

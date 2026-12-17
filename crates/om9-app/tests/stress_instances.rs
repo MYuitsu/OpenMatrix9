@@ -18,7 +18,6 @@
 //! closest to this triangle count, default 2160), `OM9_STRESS_SPACING` (mm, default 1.4) and
 //! `OM9_STRESS_SCALE` (default 0.2) tune the scene.
 
-use om9_archive::Archive;
 use om9_core::{
     brep::Brep,
     budget::Limits,
@@ -26,7 +25,6 @@ use om9_core::{
     model::{Definition, Document, Entity, Layer},
     transaction::Cancellation,
 };
-use std::collections::BTreeSet;
 
 fn env_f64(name: &str, default: f64) -> f64 {
     std::env::var(name)
@@ -68,18 +66,18 @@ fn generate_instance_stress_project() {
     let spacing = env_f64("OM9_STRESS_SPACING", if whole { 2.0 } else { 1.4 });
     let scale = env_f64("OM9_STRESS_SCALE", if whole { 0.12 } else { 0.2 });
 
-    let restored = Archive::open_restored(
-        std::path::Path::new(&source),
-        &Limits::default(),
-        &BTreeSet::new(),
-    )
-    .expect("read the source project");
-    let source_document = restored.document;
+    let owner = om9_app::session::Controller::from_file(std::path::Path::new(&source), Limits::default()).unwrap();
+
+
+
+
+
+    let source_document = owner.document().clone();
 
     if std::env::var("OM9_STRESS_INSPECT").is_ok_and(|value| value == "1") {
         for entity in source_document.entities.values() {
             let kind = match &entity.geometry {
-                Geometry::Brep(brep) => format!("Brep {} tris", brep.display().triangles.len()),
+                Geometry::Brep(brep) => format!("Brep {} tris", owner.coordinator().materialize_brep(brep).unwrap().display().triangles.len()),
                 Geometry::Instance(id) => format!("Instance {id:?}"),
                 other => format!("{other:?}"),
             };
@@ -97,7 +95,7 @@ fn generate_instance_stress_project() {
             );
             for member in &definition.members {
                 let kind = match &member.geometry {
-                    Geometry::Brep(brep) => format!("Brep {} tris", brep.display().triangles.len()),
+                    Geometry::Brep(brep) => format!("Brep {} tris", owner.coordinator().materialize_brep(brep).unwrap().display().triangles.len()),
                     Geometry::Instance(id) => format!("Instance {id:?}"),
                     other => format!("{other:?}"),
                 };
@@ -128,7 +126,7 @@ fn generate_instance_stress_project() {
                     .placement
                     .compose(member.placement)
                     .expect("instance member transform");
-                let mut display = brep.display().clone();
+                let mut display = owner.coordinator().materialize_brep(brep).unwrap().display().clone();
                 for point in &mut display.points {
                     *point = placement.point(*point).expect("instance member point");
                 }
@@ -136,7 +134,7 @@ fn generate_instance_stress_project() {
                     Brep::from_native(brep.source().to_string(), display, &Limits::default())
                         .expect("transformed display binding");
                 let mut member = member.clone();
-                member.geometry = Geometry::Brep(brep);
+                member.geometry = paired::body(brep);
                 member.placement = Transform::identity();
                 members.push(member);
             }
@@ -145,7 +143,7 @@ fn generate_instance_stress_project() {
     } else {
         for entity in source_document.entities.values() {
             if let Geometry::Brep(brep) = &entity.geometry {
-                let score = brep.display().triangles.len().abs_diff(wanted_triangles);
+                let score = owner.coordinator().materialize_brep(brep).unwrap().display().triangles.len().abs_diff(wanted_triangles);
                 if chosen.as_ref().is_none_or(|(best, _)| score < *best) {
                     chosen = Some((score, entity));
                 }
@@ -158,7 +156,7 @@ fn generate_instance_stress_project() {
     let triangles: usize = members
         .iter()
         .map(|entity| match &entity.geometry {
-            Geometry::Brep(brep) => brep.display().triangles.len(),
+            Geometry::Brep(brep) => paired::fixture_display(brep).unwrap_or_else(|| owner.coordinator().materialize_brep(brep).unwrap().display().clone()).triangles.len(),
             _ => 0,
         })
         .sum();
@@ -172,7 +170,7 @@ fn generate_instance_stress_project() {
     let mut max = [f64::NEG_INFINITY; 3];
     for entity in &members {
         if let Geometry::Brep(brep) = &entity.geometry {
-            for point in &brep.display().points {
+            for point in &paired::fixture_display(brep).unwrap_or_else(|| owner.coordinator().materialize_brep(brep).unwrap().display().clone()).points {
                 for axis in 0..3 {
                     min[axis] = min[axis].min(point[axis]);
                     max[axis] = max[axis].max(point[axis]);
@@ -262,7 +260,7 @@ fn generate_instance_stress_project() {
         document.entities.insert(entity.id, entity);
     }
 
-    Archive::save(
+    paired::save(
         std::path::Path::new(&target),
         &document,
         &om9_app::document_limits(),
@@ -279,3 +277,6 @@ fn generate_instance_stress_project() {
         std::path::Path::new(&target)
     );
 }
+
+#[path = "common/paired.rs"]
+mod paired;

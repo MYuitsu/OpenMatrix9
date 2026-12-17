@@ -13,14 +13,29 @@ use om9_addon_abi::session::{
     Event, Geo, Input, Interactive, ObjectMatrix, Replacement, Reply, Selected, SelectedMesh,
     TransformOp, Vec3, Want, add, apply, cross, dist, dot, fmt, norm, scale, sub, unit,
 };
-use om9_addon_geom::cmd::{Collected, Flow, Show, load, save};
+use om9_addon_geom::cmd::{Flow, Show, load, save};
 use om9_addon_geom::csg::{self, Op};
 use om9_addon_geom::mesh::{self, Frame, Mesh};
 use om9_addon_geom::path::{Path, Target, frame_matrix};
 use om9_addon_geom::{interpolate, nurbs, section, shapes};
-use serde::{Deserialize, Serialize};
+// serde traits are used directly inside tool submodules
 use serde_json::json;
 use std::f64::consts::{PI, TAU};
+
+mod mapping;
+pub mod mesh_repair;
+pub mod printing;
+pub mod profiles;
+pub mod pullback;
+pub mod rails;
+pub mod resizer;
+
+pub use mesh_repair::repair;
+pub use profiles::{
+    OUTSIDE_RAIL_SHAPES, PROFILE_SHAPES, outside_rail_points, outside_rail_shape_points,
+    profile_shape, rail_profiles,
+};
+pub use resizer::{ResizeOptions, resized_ring, resized_ring_protected};
 
 pub const RING_RAIL: &str = "BuilderRingRail";
 pub const PROFILE_PLACER: &str = "BuilderProfilePlacer";
@@ -49,6 +64,7 @@ pub const CUSTOM_RAIL_ADVANCED: &str = "BuilderCustomRailAdvanced";
 pub const OBJECT_ON_CURVE: &str = "BuilderObjectOnCrv";
 pub const SURFACE_INSET: &str = "BuilderSurfaceInset";
 pub const MESH_REDUCER: &str = "BuilderMeshReducer";
+pub const CONVERT_MESH: &str = "MeshFromNURBSObject";
 pub const MESH: &str = "BuilderMesh";
 pub const CURVE_TRANSFORM: &str = "BuilderCurveTransformTool";
 pub const CENTER_LINE: &str = "BuilderCenterLine";
@@ -85,19 +101,20 @@ impl Interactive for Tools {
         SURFACE_INSET,
         MESH_REDUCER,
         MESH,
+        CONVERT_MESH,
         CURVE_TRANSFORM,
         CENTER_LINE,
     ];
     fn step(e: &Event) -> Result<Reply, String> {
         Ok(match e.command.as_str() {
             RING_RAIL => ring_rail(e),
-            PROFILE_PLACER => profile_placer(e),
-            OUTSIDE_RAIL => outside_rail(e),
-            CUSTOM_RAIL | CUSTOM_RAIL_ADVANCED => custom_rail(e),
-            FOUR_PROFILE => four_profile(e),
+            PROFILE_PLACER => profiles::profile_placer(e),
+            OUTSIDE_RAIL => profiles::outside_rail(e),
+            CUSTOM_RAIL | CUSTOM_RAIL_ADVANCED => rails::custom_rail(e),
+            FOUR_PROFILE => rails::four_profile(e),
             METAL_WEIGHTS => metal_weights(e),
-            RESIZE => resize(e),
-            SURFACE_PULLBACK => surface_pullback(e),
+            RESIZE => resizer::resize(e),
+            SURFACE_PULLBACK => pullback::surface_pullback(e),
             SETTINGS_LIBRARY | FINDINGS_LIBRARY => library(e),
             SMART_TARGET => smart_target(e),
             SMART_TARGET_ADD => smart_target_add(e),
@@ -107,17 +124,18 @@ impl Interactive for Tools {
             JOIN_HISTORY => join(e),
             IMAGE_TRACE => image_trace(e),
             OBJECT_CHECKER => object_checker(e),
-            MESH_REPAIR => mesh_repair(e),
-            PRINTING => printing(e),
+            MESH_REPAIR => mesh_repair::mesh_repair(e),
+            PRINTING => printing::printing(e),
             PROFILE => profile(e),
             PROFILE_MERGE => profile_merge(e),
             PROFILE_END_CAP => end_cap(e),
             OBJECT_ON_CURVE => object_on_curve(e),
-            SURFACE_INSET => surface_inset(e),
+            SURFACE_INSET => if e.text("si_mode","surface")=="pocket" { surface_inset(e) } else { mapping::inset(e) },
             MESH_REDUCER => mesh_reducer(e),
-            MESH => to_mesh_command(e),
+            MESH => mapping::map_mesh(e),
+            CONVERT_MESH => to_mesh_command(e),
             CURVE_TRANSFORM => curve_transform(e),
-            CENTER_LINE => center_line(e),
+            CENTER_LINE => mapping::center_line(e),
             other => return Err(format!("unknown command {other}")),
         })
     }
@@ -125,16 +143,17 @@ impl Interactive for Tools {
 
 // ---- shared ----------------------------------------------------------------------------------
 
-/// Inner diameter (mm) of a ring size: US/Canada, ISO (inner circumference) or a diameter.
+/// Inner diameter (mm) of a ring size: US/Canada, ISO (inner circumference) or diameter/VNM (mm).
 pub fn inner_diameter(system: &str, size: f64) -> f64 {
+    if let Ok(d)=om9_core::ring_size::rail_diameter_mm(system,size){return d;}
     match system {
-        "diameter" => size,
+        "diameter" | "vnm" => size,
         "iso" => size / PI,
         _ => 11.63 + 0.8128 * size,
     }
 }
 
-fn ring_radius(e: &Event, p: &str) -> f64 {
+pub(crate) fn ring_radius(e: &Event, p: &str) -> f64 {
     inner_diameter(
         e.text(&format!("{p}_size_system"), "us"),
         e.number(&format!("{p}_ring_size"), 7.0),
@@ -151,33 +170,33 @@ pub fn rail_circle(r: f64) -> Geo {
     }
 }
 
-fn rail_point(r: f64, t: f64) -> (Vec3, Vec3) {
+pub(crate) fn rail_point(r: f64, t: f64) -> (Vec3, Vec3) {
     let n = [t.sin(), 0.0, t.cos()];
     (scale(n, r), n)
 }
 
-fn to_mesh(m: &SelectedMesh) -> Mesh {
+pub(crate) fn to_mesh(m: &SelectedMesh) -> Mesh {
     Mesh {
         vertices: m.vertices.clone(),
         triangles: m.triangles.clone(),
     }
 }
 
-fn sel_mesh(m: &Mesh) -> SelectedMesh {
+pub(crate) fn sel_mesh(m: &Mesh) -> SelectedMesh {
     SelectedMesh {
         vertices: m.vertices.clone(),
         triangles: m.triangles.clone(),
     }
 }
 
-fn curves(e: &Event) -> Vec<&Selected> {
+pub(crate) fn curves(e: &Event) -> Vec<&Selected> {
     e.selection
         .iter()
         .filter(|s| s.kind == "curve" && s.points.len() >= 2)
         .collect()
 }
 
-fn solids(e: &Event) -> Vec<&Selected> {
+pub(crate) fn solids(e: &Event) -> Vec<&Selected> {
     e.selection
         .iter()
         .filter(|s| {
@@ -189,7 +208,7 @@ fn solids(e: &Event) -> Vec<&Selected> {
         .collect()
 }
 
-fn smooth(points: &[Vec3], closed: bool) -> Option<Geo> {
+pub(crate) fn smooth(points: &[Vec3], closed: bool) -> Option<Geo> {
     if points.len() == 2 && !closed {
         return Some(Geo::Line {
             start: points[0],
@@ -199,7 +218,7 @@ fn smooth(points: &[Vec3], closed: bool) -> Option<Geo> {
     interpolate(points, 3, closed)
 }
 
-fn built(
+pub(crate) fn built(
     e: &Event,
     label: &str,
     ask: &str,
@@ -229,7 +248,7 @@ fn built(
     }
 }
 
-fn replaced(
+pub(crate) fn replaced(
     e: &Event,
     label: &str,
     ask: &str,
@@ -273,45 +292,6 @@ fn replaced(
                 r
             }
         }
-    }
-}
-
-/// A closed profile `(across, up)` of `width` × `height` centered on its base line.
-pub fn profile_shape(kind: &str, width: f64, height: f64) -> Vec<[f64; 2]> {
-    let (w, h) = (width / 2.0, height);
-    let n = 16;
-    match kind {
-        "d" => {
-            let mut p = vec![[w, 0.0]];
-            for k in 0..=n {
-                let a = PI * k as f64 / n as f64;
-                p.push([w * a.cos(), h * a.sin()]);
-            }
-            p.push([-w, 0.0]);
-            p.dedup();
-            p.pop();
-            p
-        }
-        "comfort" => (0..2 * n)
-            .map(|k| {
-                let a = TAU * k as f64 / (2 * n) as f64;
-                let (c, s) = (a.cos(), a.sin());
-                let up = if s >= 0.0 {
-                    h * (0.15 + 0.85 * s)
-                } else {
-                    h * 0.15 * (1.0 + s)
-                };
-                [w * c.signum() * c.abs().powf(0.6), up]
-            })
-            .collect(),
-        "knife" => vec![[w, 0.0], [w, h * 0.4], [0.0, h], [-w, h * 0.4], [-w, 0.0]],
-        "round" => (0..2 * n)
-            .map(|k| {
-                let a = TAU * k as f64 / (2 * n) as f64;
-                [w * a.cos(), h / 2.0 + h / 2.0 * a.sin()]
-            })
-            .collect(),
-        _ => vec![[w, 0.0], [w, h], [-w, h], [-w, 0.0]],
     }
 }
 
@@ -366,7 +346,7 @@ pub fn ring_rail(e: &Event) -> Reply {
 }
 
 /// The ring rail under the selection (a circle in the Front view), else the size set.
-fn rail_radius(e: &Event, p: &str) -> f64 {
+pub(crate) fn rail_radius(e: &Event, p: &str) -> f64 {
     for s in &e.selection {
         if let Some(Geo::Circle { radius, .. }) = &s.exact {
             return *radius;
@@ -375,225 +355,63 @@ fn rail_radius(e: &Event, p: &str) -> f64 {
     ring_radius(e, p)
 }
 
-/// Profiles on the rail: closed curves standing across it at `angles` (0 = top), each sized
-/// `(width, height)`, their base on the rail, growing outward.
-pub fn rail_profiles(r: f64, kind: &str, stations: &[(f64, f64, f64)]) -> Vec<Geo> {
-    stations
-        .iter()
-        .map(|&(t, w, h)| {
-            let (c, n) = rail_point(r, t);
-            let pts: Vec<Vec3> = profile_shape(kind, w, h)
-                .iter()
-                .map(|q| add(c, add(scale([0.0, 1.0, 0.0], q[0]), scale(n, q[1]))))
-                .collect();
-            Geo::Polyline {
-                points: pts,
-                closed: true,
-            }
-        })
-        .collect()
-}
-
-fn profile_placer(e: &Event) -> Reply {
-    let kind = e.text("pp_shape", "comfort").to_owned();
-    let (tw, th) = (
-        e.number("pp_top_width", 4.0),
-        e.number("pp_top_height", 2.0),
-    );
-    let (sw, sh) = (
-        e.number("pp_side_width", 3.0),
-        e.number("pp_side_height", 1.8),
-    );
-    let (bw, bh) = (
-        e.number("pp_bottom_width", 2.5),
-        e.number("pp_bottom_height", 1.5),
-    );
-    let five = e.number("pp_count", 3.0).round() as usize >= 5;
-    built(
-        e,
-        "Profile Placer",
-        "select the ring rail (or use the size), Enter",
-        || {
-            let r = rail_radius(e, "pp");
-            let mut st = vec![
-                (0.0, tw, th),
-                (PI / 2.0, sw, sh),
-                (PI, bw, bh),
-                (-PI / 2.0, sw, sh),
-            ];
-            if five {
-                let mid = |a: f64, b: f64| (a + b) / 2.0;
-                st.push((PI / 4.0, mid(tw, sw), mid(th, sh)));
-                st.push((-PI / 4.0, mid(tw, sw), mid(th, sh)));
-            }
-            Ok((
-                rail_profiles(r, &kind, &st),
-                format!("{} profiles on a {} mm rail", st.len(), fmt(2.0 * r)),
-            ))
-        },
-    )
-}
-
-/// The outside rail: thickness from the finger `top`, `side` and `bottom`, smooth between.
-pub fn outside_rail_points(r: f64, top: f64, side: f64, bottom: f64, n: usize) -> Vec<Vec3> {
-    (0..n)
-        .map(|k| {
-            let t = TAU * k as f64 / n as f64;
-            let c = t.cos();
-            // Blend top↔side↔bottom by cos: c = 1 top, 0 side, −1 bottom.
-            let th = if c >= 0.0 {
-                side + (top - side) * c * c
-            } else {
-                side + (bottom - side) * c * c
-            };
-            rail_point(r + th, t).0
-        })
-        .collect()
-}
-
-fn outside_rail(e: &Event) -> Reply {
-    let (t, s, b) = (
-        e.number("orr_top", 3.0),
-        e.number("orr_side", 1.8),
-        e.number("orr_bottom", 1.5),
-    );
-    built(
-        e,
-        "Outside Ring Rail",
-        "select the ring rail (or use the size), Enter",
-        || {
-            let r = rail_radius(e, "orr");
-            let g = smooth(&outside_rail_points(r, t, s, b, 64), true).ok_or("rail")?;
-            Ok((
-                vec![g],
-                format!("top {} / side {} / bottom {} mm", fmt(t), fmt(s), fmt(b)),
-            ))
-        },
-    )
-}
-
-/// y of a top-view shape curve at x (first crossing), linear between samples.
-fn y_at(shape: &[Vec3], x: f64) -> Option<f64> {
-    shape.windows(2).find_map(|w| {
-        let (a, b) = (w[0], w[1]);
-        ((a[0] - x) * (b[0] - x) <= 0.0 && (b[0] - a[0]).abs() > 1e-12)
-            .then(|| a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]))
-    })
-}
-
-fn custom_rail(e: &Event) -> Reply {
-    let advanced = e.command == CUSTOM_RAIL_ADVANCED;
-    let label = if advanced {
-        "Custom Rail Advanced"
-    } else {
-        "Custom Rail"
-    };
-    let mirror_y = e.flag("cr_mirror", false);
-    built(
-        e,
-        label,
-        "select the ring rail and the shape curve(s) drawn in the Top view, Enter",
-        || {
-            let cs = curves(e);
-            let rail = cs
-                .iter()
-                .find(|c| {
-                    matches!(c.exact, Some(Geo::Circle { .. }))
-                        || c.points.iter().all(|p| p[1].abs() < 1e-6)
-                })
-                .ok_or("select the ring rail")?;
-            let shapes: Vec<&&Selected> = cs.iter().filter(|c| c.id != rail.id).collect();
-            let top = shapes.first().ok_or("select the shape curve (Top view)")?;
-            // Advanced: a second shape (Side view, y against z) blended in by the angle.
-            let side = if advanced { shapes.get(1) } else { None };
-            let side_pts: Option<Vec<Vec3>> =
-                side.map(|s| s.points.iter().map(|p| [p[2], p[1], 0.0]).collect());
-            let mut pts = Vec::new();
-            for &p in &rail.points {
-                let Some(yt) = y_at(&top.points, p[0]) else {
-                    continue;
-                };
-                let y = match &side_pts {
-                    Some(sp) => {
-                        let ys = y_at(sp, p[2]).unwrap_or(yt);
-                        let r = norm(p).max(1e-9);
-                        let w = (p[2] / r).abs();
-                        yt * w + ys * (1.0 - w)
-                    }
-                    None => yt,
-                };
-                pts.push([p[0], y, p[2]]);
-            }
-            if pts.len() < 4 {
-                return Err("the shape curve must span the rail across the Top view".into());
-            }
-            let mut out: Vec<Geo> = smooth(&pts, rail.closed && pts.len() == rail.points.len())
-                .into_iter()
-                .collect();
-            if mirror_y {
-                let m: Vec<Vec3> = pts.iter().map(|p| [p[0], -p[1], p[2]]).collect();
-                out.extend(smooth(&m, rail.closed && pts.len() == rail.points.len()));
-            }
-            let n = out.len();
-            Ok((out, format!("{n} rails")))
-        },
-    )
-}
-
-fn four_profile(e: &Event) -> Reply {
-    let flow = Flow::new("Four Rail Profile")
-        .point("Start of the profile line")
-        .point("End of the profile line");
-    let make = |c: &Collected, end: Option<Vec3>| -> Result<Geo, String> {
-        let cs = curves(e);
-        if cs.len() != 4 {
-            return Err("select four curves".into());
-        }
-        let (Some(a), Some(b)) = (c.p(0), c.p(1).or(end)) else {
-            return Err("pick the line".into());
-        };
-        let n = unit(cross(sub(b, a), e.plane.normal()));
-        let mut hits = Vec::new();
-        for s in &cs {
-            let p = &s.points;
-            let m = if s.closed { p.len() } else { p.len() - 1 };
-            let hit = (0..m).find_map(|i| {
-                let (x, y) = (p[i], p[(i + 1) % p.len()]);
-                let (dx, dy) = (dot(sub(x, a), n), dot(sub(y, a), n));
-                ((dx > 0.0) != (dy > 0.0)).then(|| add(x, scale(sub(y, x), dx / (dx - dy))))
-            });
-            hits.push(hit.ok_or("a curve does not cross the line's plane")?);
-        }
-        let c0 = scale(hits.iter().fold([0.0; 3], |s, &p| add(s, p)), 0.25);
-        let f = Frame::new(c0, n, sub(hits[0], c0));
-        hits.sort_by(|p, q| {
-            let (lp, lq) = (f.local(*p), f.local(*q));
-            lp[1].atan2(lp[0]).total_cmp(&lq[1].atan2(lq[0]))
-        });
-        smooth(&hits, true).ok_or_else(|| "profile".into())
-    };
-    flow.step(
-        e,
-        &|c, h| Show {
-            geo: make(c, h).into_iter().collect(),
-            ..Default::default()
-        },
-        &|c| {
-            let g = make(c, None)?;
-            let mut r =
-                Reply::finish(vec![g]).say("Four Rail Profile: profile through the four rails");
-            if e.flag("frp_delete", false) {
-                r.delete = curves(e).iter().map(|s| s.id.clone()).collect();
-            }
-            Ok(r)
-        },
-    )
-}
-
 fn profile(e: &Event) -> Reply {
     let kind = e.text("prof_shape", "comfort").to_owned();
     let w = e.number("prof_width", 4.0);
     let h = e.number("prof_height", 2.0);
+    if !e.selection.is_empty() {
+        return built(e, "Profile", "select one closed planar curve", || {
+            let cs = curves(e);
+            if e.selection.len() != 1 || cs.len() != 1 || !cs[0].closed {
+                return Err("select one closed planar curve".into());
+            }
+            let c = cs[0];
+            let (o, n) = shapes::loop_plane(&c.points).ok_or("degenerate profile")?;
+            if c.points.iter().any(|&p| dot(sub(p, o), n).abs() > 1e-6) {
+                return Err("the profile must lie in one plane".into());
+            }
+            let src = c.exact.clone().unwrap_or_else(|| Geo::Polyline {
+                points: c.points.clone(),
+                closed: true,
+            });
+            let mut nc = om9_addon_geom::exact::Nc::from_geo(&src).ok_or("unsupported profile")?;
+            let x = unit(sub(c.points[1], c.points[0]));
+            let frame = Frame::new(o, n, x);
+            let mut low = [f64::INFINITY; 2];
+            let mut high = [f64::NEG_INFINITY; 2];
+            for &p in &c.points {
+                let q = frame.local(p);
+                for j in 0..2 {
+                    low[j] = low[j].min(q[j]);
+                    high[j] = high[j].max(q[j]);
+                }
+            }
+            let base = frame.point([(low[0] + high[0]) * 0.5, low[1], 0.]);
+            if e.flag("prof_fit", false) {
+                if (0..2).any(|i| high[i] - low[i] < 1e-9) {
+                    return Err("degenerate profile".into());
+                }
+                for p in &mut nc.points {
+                    let mut q = frame.local(om9_addon_geom::exact::euclid(*p));
+                    q[0] *= w / (high[0] - low[0]);
+                    q[1] = (q[1] - low[1]) * h / (high[1] - low[1]) + low[1];
+                    let pt = frame.point(q);
+                    for j in 0..3 {
+                        p[j] = pt[j] * p[3];
+                    }
+                }
+            }
+            if e.flag("prof_origin", false) {
+                let shift = sub(e.plane.origin, base);
+                for p in &mut nc.points {
+                    for j in 0..3 {
+                        p[j] += shift[j] * p[3];
+                    }
+                }
+            }
+            Ok((vec![nc.to_geo()], "closed planar profile".into()))
+        });
+    }
     let flow = Flow::new("Profile")
         .no_selection()
         .point("Where to place the profile (Top view)");
@@ -645,10 +463,17 @@ fn profile_merge(e: &Event) -> Reply {
         "select two overlapping closed profiles, Enter",
         || {
             let cs: Vec<&Selected> = curves(e).into_iter().filter(|c| c.closed).collect();
-            if cs.len() < 2 {
-                return Err("select two closed profiles".into());
+            if cs.len() != 2 || e.selection.len() != 2 {
+                return Err("select exactly two closed profiles".into());
             }
-            let n = shapes::loop_plane(&cs[0].points).map_or(e.plane.normal(), |p| p.1);
+            let (o, n) = shapes::loop_plane(&cs[0].points).ok_or("invalid profile")?;
+            if cs
+                .iter()
+                .flat_map(|c| &c.points)
+                .any(|&p| dot(sub(p, o), n).abs() > 1e-6)
+            {
+                return Err("profiles must share a plane".into());
+            }
             let out: Vec<Geo> = outline_boolean(
                 &cs.iter().map(|c| c.points.clone()).collect::<Vec<_>>(),
                 n,
@@ -657,6 +482,9 @@ fn profile_merge(e: &Event) -> Reply {
             .into_iter()
             .map(|(p, closed)| Geo::Polyline { points: p, closed })
             .collect();
+            if !matches!(out.as_slice(), [Geo::Polyline { closed: true, .. }]) {
+                return Err("profiles must overlap in a single outline".into());
+            }
             Ok((out, "merged outline".into()))
         },
     )
@@ -679,35 +507,42 @@ fn end_cap(e: &Event) -> Reply {
             if flip {
                 n = scale(n, -1.0);
             }
-            // A dome from the profile out along its normal: rings shrinking to the tip.
-            let k = 10;
-            let mut rings: Vec<Vec<Vec3>> = (0..k)
-                .map(|i| {
-                    let a = PI / 2.0 * i as f64 / k as f64;
-                    let s = a.cos();
-                    c.points
-                        .iter()
-                        .map(|&p| {
-                            add(
-                                add(center, scale(sub(p, center), s)),
-                                scale(n, amount * a.sin()),
-                            )
-                        })
-                        .collect()
-                })
-                .collect();
-            rings.reverse();
-            let m = mesh::ring_stack(&rings, Some(add(center, scale(n, amount))), Some(center));
-            let m = if m.volume() < 0.0 {
-                Mesh {
-                    triangles: m.triangles.iter().map(|t| [t[0], t[2], t[1]]).collect(),
-                    ..m
-                }
-            } else {
-                m
+            // A rational quadratic quarter ellipse at each pole retains the
+            // original profile (including its knots and weights) at the seam.
+            use om9_addon_geom::exact::{Nc, euclid};
+            if !amount.is_finite() || amount <= 0.0 || e.selection.len() != 1 {
+                return Err("select one profile and a positive cap length".into());
+            }
+            let fallback = Geo::Polyline {
+                points: c.points.clone(),
+                closed: true,
             };
+            let rail =
+                Nc::from_geo(c.exact.as_ref().unwrap_or(&fallback)).ok_or("invalid profile")?;
+            if !rail.closed(1e-6)
+                || rail
+                    .points
+                    .iter()
+                    .any(|&p| dot(sub(euclid(p), center), n).abs() > 1e-6)
+            {
+                return Err("the profile must be closed and planar".into());
+            }
+            let rise = scale(n, amount);
+            let mut points = Vec::new();
+            let mut weights = Vec::new();
+            for &h in &rail.points {
+                let p = euclid(h);
+                points.extend([p, add(p, rise), add(center, rise)]);
+                weights.extend([h[3], h[3] * std::f64::consts::FRAC_1_SQRT_2, h[3]]);
+            }
             Ok((
-                vec![m.geo("End cap", None, None)],
+                vec![Geo::Surface {
+                    degree: [rail.degree, 2],
+                    size: [rail.points.len(), 3],
+                    points,
+                    weights,
+                    knots: [rail.knots, vec![0., 0., 0., 1., 1., 1.]],
+                }],
                 format!("cap {} mm", fmt(amount)),
             ))
         },
@@ -767,7 +602,13 @@ fn target_of(s: &Selected) -> Option<(Vec3, Vec3)> {
 fn smart_target_add(e: &Event) -> Reply {
     let handle = e.number("st_handle", 2.0);
     let flow = Flow::new("Smart Target Add").point("Direction of the new handle");
-    let at = || curves(e).first().and_then(|s| target_of(s)).map(|t| t.0);
+    let at = || {
+        e.selection
+            .iter()
+            .find(|s| s.kind == "point")
+            .map(|s| scale(add(s.bbox[0], s.bbox[1]), 0.5))
+            .or_else(|| curves(e).first().and_then(|s| target_of(s)).map(|t| t.0))
+    };
     flow.step(
         e,
         &|_, h| Show {
@@ -801,7 +642,16 @@ fn smart_target_end(e: &Event) -> Reply {
         } else {
             (*p.last().unwrap(), p[p.len() - 2])
         };
-        let dir = unit(sub(end, prev));
+        if s.closed {
+            return Err("select an open curve".into());
+        }
+        let at_end = dist(end, p[0]) > 1e-9;
+        let dir = s
+            .exact
+            .as_ref()
+            .and_then(|g| nurbs::end_tangent(g, at_end))
+            .map(|d| if at_end { d } else { scale(d, -1.) })
+            .unwrap_or_else(|| unit(sub(end, prev)));
         // The handle's back half lies on the curve, the front half continues it.
         Ok(Reply::finish(vec![
             Geo::Point { point: end },
@@ -818,16 +668,12 @@ fn smart_blend(e: &Event) -> Reply {
         if ts.len() != 2 {
             return Err("select two smart targets".into());
         }
-        let ((p0, mut d0), (p1, mut d1)) = (ts[0], ts[1]);
-        // Leave the first toward the second; arrive along the second's handle.
-        if dot(d0, sub(p1, p0)) < 0.0 {
-            d0 = scale(d0, -1.0);
-        }
-        if dot(d1, sub(p1, p0)) < 0.0 {
-            d1 = scale(d1, -1.0);
+        let ((p0, d0), (p1, d1)) = (ts[0], ts[1]);
+        if dist(p0, p1) < 1e-9 {
+            return Err("select targets at different blend points".into());
         }
         Ok((
-            vec![nurbs::blend(p0, d0, p1, d1, [bulge, bulge], false)],
+            vec![nurbs::smart_blend(p0, d0, p1, d1, bulge)],
             "blend between the targets".into(),
         ))
     })
@@ -918,35 +764,15 @@ pub fn join_curves(pieces: &[Vec<Vec3>], tol: f64) -> Vec<(Vec<Vec3>, bool)> {
     out
 }
 
+// The add-on ABI cannot publish a dependency recipe. Interactive OM9 dispatch
+// intercepts this command before invoking the package (Controller::create_join_history).
 fn join(e: &Event) -> Reply {
-    let flow = Flow::new("Join");
-    flow.step(e, &|_, _| Show::default(), &|_| {
-        let cs = curves(e);
-        if cs.len() < 2 {
-            return Err("select two or more curves that meet".into());
-        }
-        let pieces: Vec<Vec<Vec3>> = cs.iter().map(|c| c.points.clone()).collect();
-        let chains = join_curves(&pieces, 0.05);
-        if chains.len() >= pieces.len() {
-            return Err("curves do not meet within tolerance".into());
-        }
-        let mut out = Vec::new();
-        for (pts, closed) in chains {
-            if let Some(g) = smooth(&pts, closed) {
-                out.push(g);
-            }
-        }
-        if out.is_empty() {
-            return Err("curves do not meet within tolerance".into());
-        }
-        let n = out.len();
-        let mut reply = Reply::finish(out).say(format!("Joined into {n} curve(s)"));
-        reply.delete = cs.iter().map(|c| c.id.clone()).collect();
-        Ok(reply)
-    })
+    let prompt = "Join History requires the OM9 History controller";
+    let r = Reply::ask(prompt, json!({})).want(Want::Objects);
+    if matches!(e.input, Input::Start) { r } else { r.refuse(prompt) }
 }
 
-// ---- metal weights, resizer, pullback --------------------------------------------------------
+// ---- metal weights ---------------------------------------------------------------------------
 
 fn metal_weights(e: &Event) -> Reply {
     let reply = Reply::ask("Metal Weights requires source-based measurement in OM9", json!({}));
@@ -955,153 +781,6 @@ fn metal_weights(e: &Event) -> Reply {
     } else {
         reply
     }
-}
-
-/// Resize a ring about the world Y axis: every point moves out by the change of the finger
-/// radius, so the shank keeps its thickness.
-pub fn resized_ring(m: &SelectedMesh, from_r: f64, to_r: f64) -> SelectedMesh {
-    let dr = to_r - from_r;
-    let mut out = m.clone();
-    for v in &mut out.vertices {
-        let rho = (v[0] * v[0] + v[2] * v[2]).sqrt();
-        if rho > 1e-9 {
-            let k = (rho + dr) / rho;
-            v[0] *= k;
-            v[2] *= k;
-        }
-    }
-    out
-}
-
-fn resize(e: &Event) -> Reply {
-    let from = inner_diameter(
-        e.text("rs_size_system", "us"),
-        e.number("rs_ring_size", 7.0),
-    ) / 2.0;
-    let sizes: Vec<f64> = e
-        .text("rs_sizes", "6, 8")
-        .split([',', ';', ' '])
-        .filter_map(|t| t.trim().parse().ok())
-        .collect();
-    let gap = e.number("rs_spacing", 30.0);
-    let system = e.text("rs_size_system", "us").to_owned();
-    built(
-        e,
-        "Ring Resizer",
-        "select the ring (no stones), Enter",
-        || {
-            let objs = solids(e);
-            if objs.is_empty() || sizes.is_empty() {
-                return Err("select the ring and list the sizes".into());
-            }
-            let mut out = Vec::new();
-            for (k, s) in sizes.iter().enumerate() {
-                let to = inner_diameter(&system, *s) / 2.0;
-                for o in &objs {
-                    let mut m = resized_ring(o.mesh.as_ref().unwrap(), from, to);
-                    for v in &mut m.vertices {
-                        v[0] += gap * (k + 1) as f64;
-                    }
-                    out.push(Geo::Mesh {
-                        name: format!("Ring size {}", fmt(*s)),
-                        vertices: m.vertices,
-                        triangles: m.triangles,
-                        meta: None,
-                        layer: None,
-                    });
-                }
-            }
-            Ok((
-                out,
-                format!(
-                    "{} sizes: {}",
-                    sizes.len(),
-                    sizes.iter().map(|s| fmt(*s)).collect::<Vec<_>>().join(", ")
-                ),
-            ))
-        },
-    )
-}
-
-#[derive(Default, Serialize, Deserialize)]
-struct Group {
-    items: Vec<Selected>,
-}
-
-fn surface_pullback(e: &Event) -> Reply {
-    let label = "Surface Pullback";
-    let mut st: Group = load(e);
-    if st.items.is_empty() {
-        if matches!(e.input, Input::Enter) && !e.selection.is_empty() {
-            st.items = e.selection.clone();
-            return Reply::ask(
-                format!(
-                    "{label}: {} objects. Now select the target surface, Enter",
-                    st.items.len()
-                ),
-                save(&st),
-            )
-            .want(Want::Objects);
-        }
-        return Reply::ask(
-            format!("{label}: select the flat design (curves, meshes) lying on the CPlane, Enter"),
-            save(&st),
-        )
-        .want(Want::Objects);
-    }
-    let ids: Vec<&str> = st.items.iter().map(|s| s.id.as_str()).collect();
-    let Some(target) = e
-        .selection
-        .iter()
-        .find(|s| !ids.contains(&s.id.as_str()) && s.mesh.is_some())
-    else {
-        return Reply::ask(
-            format!("{label}: select the target surface, Enter"),
-            save(&st),
-        )
-        .want(Want::Objects);
-    };
-    let n = e.plane.normal();
-    let t = Target::new(target.mesh.as_ref().unwrap(), n);
-    // Each point drops onto the surface and keeps its height above the CPlane along the
-    // surface normal there.
-    let pull = |p: Vec3| -> Vec3 {
-        let h = e.plane.local(p)[2];
-        t.as_ref()
-            .and_then(|t| t.drop(add(p, scale(n, 1e6))))
-            .map_or(p, |(q, nn)| add(q, scale(nn, h)))
-    };
-    let mut out = Vec::new();
-    for s in &st.items {
-        if let Some(m) = &s.mesh {
-            let v: Vec<Vec3> = m.vertices.iter().map(|&p| pull(p)).collect();
-            out.push(Geo::Mesh {
-                name: format!("{} on surface", s.name),
-                vertices: v,
-                triangles: m.triangles.clone(),
-                meta: None,
-                layer: None,
-            });
-        } else if s.kind == "curve" {
-            let p: Vec<Vec3> = s.points.iter().map(|&p| pull(p)).collect();
-            out.extend(smooth(&p, s.closed));
-        }
-    }
-    if !matches!(e.input, Input::Enter) {
-        return Reply::ask(
-            format!("{label}: {} objects onto the surface, Enter", out.len()),
-            save(&st),
-        )
-        .want(Want::Objects)
-        .preview(
-            out.iter()
-                .filter(|g| !matches!(g, Geo::Mesh { .. }))
-                .cloned()
-                .collect(),
-        );
-    }
-    let k = out.len();
-    Reply::finish(out).say(format!("{label}: {k} objects"))
 }
 
 // ---- findings libraries ----------------------------------------------------------------------
@@ -1191,6 +870,9 @@ pub fn finding(kind: &str, size: f64) -> Mesh {
 }
 
 fn library(e: &Event) -> Reply {
+    if !e.flag("lib_procedural",false) {
+        return Reply::ask("Choose a local 3DM item in the library or enable OM9 parametric items",json!({}));
+    }
     let settings = e.command == SETTINGS_LIBRARY;
     let (p, label) = if settings {
         ("lib_setting", "Settings Library")
@@ -1236,6 +918,7 @@ pub fn read_image(path: &std::path::Path) -> Result<Grey, String> {
         let mut dec = png::Decoder::new(std::io::Cursor::new(&bytes));
         dec.set_transformations(png::Transformations::EXPAND | png::Transformations::STRIP_16);
         let mut r = dec.read_info().map_err(|e| e.to_string())?;
+        if u64::from(r.info().width)*u64::from(r.info().height)>16_777_216 {return Err("PNG dimensions exceed trace budget".into());}
         let mut buf = vec![0; r.output_buffer_size().ok_or("png too large")?];
         let info = r.next_frame(&mut buf).map_err(|e| e.to_string())?;
         let ch = info.color_type.samples();
@@ -1277,6 +960,7 @@ pub fn read_image(path: &std::path::Path) -> Result<Grey, String> {
             hh > 0,
         );
         let row = (w * bpp / 8).div_ceil(4) * 4;
+        if w==0 || h==0 || w.saturating_mul(h)>16_777_216 || row.saturating_mul(h)>bytes.len().saturating_sub(off) {return Err("invalid bitmap dimensions".into());}
         let mut px = vec![1.0; w * h];
         for y in 0..h {
             let src = if bottom_up { h - 1 - y } else { y };
@@ -1300,7 +984,9 @@ pub fn read_image(path: &std::path::Path) -> Result<Grey, String> {
         let h: usize = it.next().and_then(|t| t.parse().ok()).ok_or("pnm")?;
         let maxv: f64 = it.next().and_then(|t| t.parse().ok()).ok_or("pnm")?;
         let ch = if magic == "P6" { 3 } else { 1 };
-        let data = &bytes[bytes.len() - w * h * ch..];
+        let len=w.checked_mul(h).filter(|n|*n>0 && *n<=16_777_216).and_then(|n|n.checked_mul(ch)).ok_or("invalid image size")?;
+        if !(1.0..=255.).contains(&maxv) || bytes.len()<=len {return Err("invalid image payload".into());}
+        let data = &bytes[bytes.len() - len..];
         let px = (0..w * h)
             .map(|i| {
                 if ch == 1 {
@@ -1375,12 +1061,24 @@ fn image_trace(e: &Event) -> Reply {
         if file.trim().is_empty() {
             return Err("choose the image file in the builder (File=…)".into());
         }
-        let img = read_image(std::path::Path::new(&file))?;
+        let mut img = read_image(std::path::Path::new(&file))?;
+        if e.flag("it_invert",false){for p in &mut img.px{*p=1.-*p;}}
+        for _ in 0..e.number("it_blur",0.).clamp(0.,8.) as usize {
+            let mut tmp=img.px.clone();
+            for y in 0..img.h {for x in 0..img.w {
+                let i=y*img.w+x;
+                tmp[i]=(2.*img.px[i]+img.px[y*img.w+x.saturating_sub(1)]+img.px[y*img.w+(x+1).min(img.w-1)])*0.25;
+            }}
+            for y in 0..img.h {for x in 0..img.w {
+                let i=y*img.w+x;
+                img.px[i]=(2.*tmp[i]+tmp[y.saturating_sub(1)*img.w+x]+tmp[(y+1).min(img.h-1)*img.w+x])*0.25;
+            }}
+        }
         let k = width / img.w.max(1) as f64;
         let l = e.plane.local(at);
         let mut out = Vec::new();
         for (pts, closed) in trace(&img, threshold) {
-            if pts.len() < 6 {
+            if pts.len() < e.number("it_despeckle",6.).clamp(3.,1000.) as usize {
                 continue;
             }
             let w: Vec<Vec3> = pts
@@ -1526,54 +1224,6 @@ fn object_checker(e: &Event) -> Reply {
     .preview(naked)
 }
 
-/// Weld, drop degenerate triangles, fill holes and turn the normals outward.
-pub fn repair(m: &SelectedMesh, tol: f64) -> Mesh {
-    let welded = shapes::weld(&to_mesh(m), tol);
-    let tris: Vec<[u32; 3]> = welded
-        .triangles
-        .iter()
-        .copied()
-        .filter(|t| t[0] != t[1] && t[1] != t[2] && t[0] != t[2])
-        .filter(|t| {
-            let [a, b, c] = [
-                welded.vertices[t[0] as usize],
-                welded.vertices[t[1] as usize],
-                welded.vertices[t[2] as usize],
-            ];
-            norm(cross(sub(b, a), sub(c, a))) > 1e-16
-        })
-        .collect();
-    let m = Mesh {
-        vertices: welded.vertices,
-        triangles: tris,
-    };
-    let (mut m, _) = shapes::cap_holes(&m);
-    if m.volume() < 0.0 {
-        for t in &mut m.triangles {
-            t.swap(1, 2);
-        }
-    }
-    m
-}
-
-fn mesh_repair(e: &Event) -> Reply {
-    let tol = e.number("mr_tolerance", 0.001);
-    replaced(e, "Mesh Repair", "select meshes to repair, Enter", || {
-        let objs = solids(e);
-        let items: Vec<(String, Geo)> = objs
-            .iter()
-            .map(|s| {
-                (
-                    s.id.clone(),
-                    repair(s.mesh.as_ref().unwrap(), tol).geo(&s.name, None, None),
-                )
-            })
-            .collect();
-        let n = items.len();
-        Ok((items, format!("{n} meshes welded, cleaned and closed")))
-    })
-}
-
 /// Reduce a mesh by clustering vertices on a grid of `cell` mm.
 pub fn reduce(m: &SelectedMesh, cell: f64) -> Mesh {
     let mut map = std::collections::HashMap::<[i64; 3], (u32, Vec3, f64)>::new();
@@ -1617,10 +1267,19 @@ pub fn reduce(m: &SelectedMesh, cell: f64) -> Mesh {
 
 fn mesh_reducer(e: &Event) -> Reply {
     let target = e.number("mred_percent", 50.0) / 100.0;
-    replaced(e, "Mesh Reducer", "select meshes, Enter", || {
+    let mut reply = built(e, "Mesh Reducer", "select source meshes, Enter", || {
+        if !(0.01..=1.).contains(&target)
+            || e.selection.iter().any(|s| {
+                s.kind != "mesh"
+                    || s.gem.is_some()
+                    || s.mesh.as_ref().is_none_or(|m| m.triangles.is_empty())
+            })
+        {
+            return Err("select source meshes and 1–100 percent".into());
+        }
         let objs = solids(e);
         let mut what = Vec::new();
-        let items: Vec<(String, Geo)> = objs
+        let items: Vec<Geo> = objs
             .iter()
             .map(|s| {
                 let m = s.mesh.as_ref().unwrap();
@@ -1641,11 +1300,21 @@ fn mesh_reducer(e: &Event) -> Reply {
                     }
                 }
                 what.push(format!("{} → {}", m.triangles.len(), best.triangles.len()));
-                (s.id.clone(), best.geo(&s.name, None, None))
+                best.geo(&s.name, None, None)
             })
             .collect();
+        if items
+            .iter()
+            .any(|m| matches!(m,Geo::Mesh{triangles,..} if triangles.is_empty()))
+        {
+            return Err("reduction collapsed a mesh".into());
+        }
         Ok((items, format!("triangles {}", what.join(", "))))
-    })
+    });
+    if reply.done && e.flag("mred_delete", false) {
+        reply.delete = solids(e).iter().map(|s| s.id.clone()).collect();
+    }
+    reply
 }
 
 fn to_mesh_command(e: &Event) -> Reply {
@@ -1656,6 +1325,14 @@ fn to_mesh_command(e: &Event) -> Reply {
         "select surfaces or solids to convert, Enter",
         || {
             let objs = solids(e);
+            if objs.is_empty()
+                || objs.len() != e.selection.len()
+                || objs
+                    .iter()
+                    .any(|o| o.mesh.as_ref().is_none_or(|m| m.triangles.is_empty()))
+            {
+                return Err("all sources must provide mesh data".into());
+            }
             let out: Vec<Geo> = objs
                 .iter()
                 .map(|s| Geo::Mesh {
@@ -1681,64 +1358,7 @@ fn to_mesh_command(e: &Event) -> Reply {
     r
 }
 
-// ---- 3D printing, surface inset --------------------------------------------------------------
-
-fn printing(e: &Event) -> Reply {
-    let count = e.number("pr_sprues", 3.0).round().clamp(1.0, 12.0) as usize;
-    let d = e.number("pr_diameter", 1.2);
-    let len = e.number("pr_length", 4.0);
-    let base = e.flag("pr_base", true);
-    built(
-        e,
-        "3D Printing Supports",
-        "select the ring (or model), Enter",
-        || {
-            let objs = solids(e);
-            let s = objs.first().ok_or("select the model")?;
-            let m = s.mesh.as_ref().unwrap();
-            let b = to_mesh(m).bbox();
-            let bottom = b[0][2];
-            // Sprues under the lowest part, spread across its width.
-            let mut out = Vec::new();
-            let low: Vec<Vec3> = m
-                .vertices
-                .iter()
-                .copied()
-                .filter(|v| v[2] < bottom + (b[1][2] - bottom) * 0.1)
-                .collect();
-            let (x0, x1) = low
-                .iter()
-                .fold((f64::MAX, f64::MIN), |a, v| (a.0.min(v[0]), a.1.max(v[0])));
-            for k in 0..count {
-                let x = if count == 1 {
-                    (x0 + x1) / 2.0
-                } else {
-                    x0 + (x1 - x0) * (k as f64 + 0.5) / count as f64
-                };
-                let tip = low
-                    .iter()
-                    .copied()
-                    .min_by(|a, c| (a[0] - x).abs().total_cmp(&(c[0] - x).abs()))
-                    .unwrap_or([x, 0.0, bottom]);
-                let top = add(tip, [0.0, 0.0, d * 0.3]);
-                let foot = [tip[0], tip[1], bottom - len];
-                if let Some(p) = mesh::pipe(&[foot, top], false, d / 2.0, 16) {
-                    out.push(p.geo("Sprue", None, Some("Supports")));
-                }
-            }
-            if base {
-                let c = [(b[0][0] + b[1][0]) / 2.0, (b[0][1] + b[1][1]) / 2.0];
-                let pad = mesh::cuboid(
-                    [b[0][0] - 2.0, c[1] - 3.0, bottom - len - 1.0],
-                    [b[1][0] + 2.0, c[1] + 3.0, bottom - len],
-                );
-                out.push(pad.geo("Support base", None, Some("Supports")));
-            }
-            let n = out.len();
-            Ok((out, format!("{n} support pieces")))
-        },
-    )
-}
+// ---- surface inset ---------------------------------------------------------------------------
 
 fn surface_inset(e: &Event) -> Reply {
     let depth = e.number("si_depth", 0.5);
@@ -1750,11 +1370,14 @@ fn surface_inset(e: &Event) -> Reply {
         || {
             let objs = solids(e);
             let s = objs.first().ok_or("select the solid")?;
+            if s.kind != "mesh" || objs.len() != 1 || e.selection.len() != 2 {
+                return Err("pocket requires one source mesh and one closed curve".into());
+            }
             let c = curves(e)
                 .into_iter()
                 .find(|c| c.closed)
                 .ok_or("select a closed curve on the surface")?;
-            let m = s.mesh.as_ref().unwrap();
+            let m = s.mesh.as_ref().ok_or("no mesh data")?;
             let n = e.plane.normal();
             let t = Target::new(m, n).ok_or("surface")?;
             // The pocket: the curve (inset in the CPlane) dropped onto the surface, cut down by
@@ -1824,11 +1447,38 @@ fn object_on_curve(e: &Event) -> Reply {
     let Some(path) = Path::new(&c.points, c.closed) else {
         return Reply::ask(label, json!({}));
     };
-    let len = path.length();
+    let start = e.number("ooc_start", 0.) / 100.;
+    let end = e.number("ooc_end", 100.) / 100.;
+    let roll = e.number("ooc_roll", 0.).to_radians();
+    let offset = e.number("ooc_z", 0.);
+    let first = e.number("ooc_start_scale", 100.) / 100.;
+    let mirror = e.flag("ooc_mirror", false);
+    let len = path.length() * (end - start);
+    let copies = if mode == "spacing" {
+        (len / spacing).ceil() as usize
+    } else {
+        count
+    };
+    if cs.len() != 1
+        || !(0.0..1.).contains(&start)
+        || end > 1.
+        || end <= start
+        || spacing <= 0.
+        || copies.saturating_mul(objs.len()) > 10000
+    {
+        return Reply::ask(label, json!({}))
+            .want(Want::Objects)
+            .refuse("check range, spacing and number of copies");
+    }
+    let wrap = c.closed && start == 0. && end == 1.;
     let stations: Vec<f64> = if mode == "spacing" {
-        let n = (len / spacing.max(0.01)).floor() as usize + usize::from(!c.closed);
+        let n = if wrap {
+            copies.max(1)
+        } else {
+            (len / spacing).floor() as usize + 1
+        };
         (0..n).map(|k| k as f64 * spacing).collect()
-    } else if c.closed {
+    } else if wrap {
         (0..count).map(|k| len * k as f64 / count as f64).collect()
     } else {
         (0..count)
@@ -1851,16 +1501,32 @@ fn object_on_curve(e: &Event) -> Reply {
             } else {
                 0.0
             };
-            let f = path.frame(s, Some(e.plane.normal())).rotated(twist * t);
-            frame_matrix(&from, &f, 1.0 + (scale_end - 1.0) * t)
+            let t = if mirror { 1. - (2. * t - 1.).abs() } else { t };
+            let mut f = path
+                .frame(s + start * path.length(), Some(e.plane.normal()))
+                .rotated(roll + twist * t);
+            f.origin = add(f.origin, scale(f.z, offset));
+            if e.flag("ooc_flip", false) {
+                f.z = scale(f.z, -1.);
+                f.y = scale(f.y, -1.);
+            }
+            frame_matrix(&from, &f, first + (scale_end - first) * t)
         })
         .collect();
     let n = mats.len();
     if matches!(e.input, Input::Enter) {
         return Reply::finish_transform(TransformOp {
-            matrices: mats,
+            matrices: Vec::new(),
             keep_original: true,
-            per_object: Vec::new(),
+            per_object: objs
+                .iter()
+                .flat_map(|obj| {
+                    mats.iter().map(move |&matrix| ObjectMatrix {
+                        id: obj.id.clone(),
+                        matrix,
+                    })
+                })
+                .collect(),
         })
         .say(format!("{label}: {n} copies"));
     }
@@ -1869,6 +1535,7 @@ fn object_on_curve(e: &Event) -> Reply {
         json!({}),
     )
     .want(Want::Objects);
+    r.state = json!({"pattern_groups":[objs.iter().map(|s|&s.id).collect::<Vec<_>>(),[],[]]});
     r.preview_transforms = mats;
     r
 }
@@ -1876,29 +1543,67 @@ fn object_on_curve(e: &Event) -> Reply {
 /// Bend a curve like wire: points after the bend point (arc-length fraction `bend`) rotate
 /// by `angle` about the axis through the bend point; points before the hold point stay.
 pub fn bent(points: &[Vec3], hold: f64, bend: f64, angle: f64, axis: Vec3) -> Vec<Vec3> {
-    let Some(p) = Path::new(points, false) else {
-        return points.to_vec();
+    transform_wire(points, hold, bend, angle, axis, 1., 0., 0.)
+}
+
+// Evaluate the free end using the transformed bend point, so the rigid
+// continuation and the bending interval always meet at the same position.
+fn transform_wire(
+    points: &[Vec3],
+    hold: f64,
+    bend: f64,
+    angle: f64,
+    axis: Vec3,
+    stretch: f64,
+    straighten: f64,
+    blend: f64,
+) -> Vec<Vec3> {
+    if hold > bend {
+        let reversed: Vec<_> = points.iter().copied().rev().collect();
+        let mut out = transform_wire(
+            &reversed,
+            1. - hold,
+            1. - bend,
+            angle,
+            axis,
+            stretch,
+            straighten,
+            blend,
+        );
+        out.reverse();
+        return out;
+    }
+    let Some(path) = Path::new(points, false) else {
+        return vec![];
     };
-    let len = p.length();
-    let (h, b) = (hold.min(bend) * len, bend.max(hold) * len);
-    let pivot = p.at(b);
-    points
-        .iter()
-        .map(|&q| {
-            let s = p.closest(q);
-            // Full turn after the bend point, easing in between the hold and bend points.
-            let w = if s >= b {
-                1.0
-            } else if s <= h || b - h < 1e-9 {
-                0.0
-            } else {
-                (s - h) / (b - h)
-            };
-            let a = angle * w;
-            let m = om9_addon_abi::session::rotation(if s >= b { pivot } else { p.at(h) }, axis, a);
-            apply(&m, q)
-        })
-        .collect()
+    let h = hold * path.length();
+    let b = bend * path.length();
+    let pivot = path.at(h);
+    let end = path.at(b);
+    let rotate =
+        |q: Vec3, t: f64| apply(&om9_addon_abi::session::rotation(pivot, axis, angle * t), q);
+    let mut s = 0.;
+    let mut out = Vec::with_capacity(points.len());
+    for (i, &q) in points.iter().enumerate() {
+        if i > 0 {
+            s += dist(q, points[i - 1]);
+        }
+        out.push(if s <= h {
+            q
+        } else if s >= b {
+            rotate(
+                add(add(pivot, scale(sub(end, pivot), stretch)), sub(q, end)),
+                1.,
+            )
+        } else {
+            let t = (s - h) / (b - h);
+            let weight = t + blend * (t * t * (3. - 2. * t) - t);
+            let chord = add(pivot, scale(sub(end, pivot), t));
+            let mid = add(q, scale(sub(chord, q), straighten));
+            rotate(add(pivot, scale(sub(mid, pivot), stretch)), weight)
+        });
+    }
+    out
 }
 
 fn curve_transform(e: &Event) -> Reply {
@@ -1907,87 +1612,39 @@ fn curve_transform(e: &Event) -> Reply {
     let angle = e.number("ct_angle", 30.0).to_radians();
     replaced(e, "Curve Transform", "select curves, Enter", || {
         let cs = curves(e);
-        if cs.is_empty() {
-            return Err("select a curve".into());
+        if cs.is_empty() || cs.len() != e.selection.len() || cs.iter().any(|c| c.closed) {
+            return Err("select open curves only".into());
         }
-        let items: Vec<(String, Geo)> = cs
-            .iter()
-            .filter(|c| !c.closed)
-            .filter_map(|c| {
-                smooth(&bent(&c.points, hold, bend, angle, e.plane.normal()), false)
-                    .map(|g| (c.id.clone(), g))
-            })
-            .collect();
+        let stretch = e.number("ct_scale", 100.) / 100.;
+        let straighten = e.number("ct_straighten", 0.) / 100.;
+        let blend = e.number("ct_blend", 0.) / 100.;
+        let mut items = Vec::new();
+        for c in cs {
+            let path = Path::new(&c.points, false).ok_or("invalid curve")?;
+            let mut samples: Vec<_> = (0..=96).map(|i| i as f64 / 96.).collect();
+            samples.extend([hold, bend]);
+            samples.sort_by(f64::total_cmp);
+            samples.dedup_by(|a, b| (*a - *b).abs() < 1e-7);
+            let pts: Vec<_> = samples.iter().map(|f| path.at(f * path.length())).collect();
+            let transformed = transform_wire(
+                &pts,
+                hold,
+                bend,
+                angle,
+                e.plane.normal(),
+                stretch,
+                straighten,
+                blend,
+            );
+            let geo = smooth(&transformed, false).ok_or("invalid transformed curve")?;
+            items.push((c.id.clone(), geo));
+        }
         let n = items.len();
         Ok((
             items,
             format!("{n} curves bent {}°", fmt(angle.to_degrees())),
         ))
     })
-}
-
-fn center_line(e: &Event) -> Reply {
-    built(
-        e,
-        "Center Line",
-        "select two curves (or one closed curve), Enter",
-        || {
-            let cs = curves(e);
-            match cs.len() {
-                2 => {
-                    let (a, b) = (
-                        Path::new(&cs[0].points, cs[0].closed).ok_or("curve")?,
-                        Path::new(&cs[1].points, cs[1].closed).ok_or("curve")?,
-                    );
-                    let flip = dist(a.at(0.0), b.at(0.0)) > dist(a.at(0.0), b.at(b.length()));
-                    let n = 64;
-                    let pts: Vec<Vec3> = (0..=n)
-                        .map(|k| {
-                            let t = k as f64 / n as f64;
-                            let tb = if flip { 1.0 - t } else { t };
-                            scale(add(a.at(t * a.length()), b.at(tb * b.length())), 0.5)
-                        })
-                        .collect();
-                    Ok((
-                        smooth(&pts, false).into_iter().collect(),
-                        "middle line between the curves".into(),
-                    ))
-                }
-                1 => {
-                    let c = cs[0];
-                    let cen = scale(
-                        c.points.iter().fold([0.0; 3], |s, &p| add(s, p)),
-                        1.0 / c.points.len() as f64,
-                    );
-                    let l = e.plane.local(cen);
-                    let pl = |u: f64, v: f64| e.plane.at(l[0] + u, l[1] + v, l[2]);
-                    let ext = c
-                        .points
-                        .iter()
-                        .map(|&p| {
-                            let q = e.plane.local(p);
-                            (q[0] - l[0]).abs().max((q[1] - l[1]).abs())
-                        })
-                        .fold(0.0, f64::max)
-                        * 1.2;
-                    Ok((
-                        vec![
-                            Geo::Line {
-                                start: pl(-ext, 0.0),
-                                end: pl(ext, 0.0),
-                            },
-                            Geo::Line {
-                                start: pl(0.0, -ext),
-                                end: pl(0.0, ext),
-                            },
-                        ],
-                        "center cross".into(),
-                    ))
-                }
-                _ => Err("select one or two curves".into()),
-            }
-        },
-    )
 }
 
 #[cfg(test)]

@@ -211,6 +211,7 @@ fn downstream_join_failure_keeps_parent_and_both_children_unchanged() {
     let parent = app.controller.document().history.recipes.values()
         .find(|recipe| recipe.outputs[0] == outputs[0]).unwrap().inputs[1].source.object;
     app.controller.select_objects(&[parent]).unwrap();
+    app.controller.top11_invoke(Top11Action::ControlPoints).unwrap();
     let handle = app.controller.top11_grip_handles().unwrap().into_iter()
         .find(|handle| handle.object == parent && handle.index == 1).unwrap();
     let ctx = egui::Context::default();

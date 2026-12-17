@@ -22,7 +22,7 @@ Nhẫn eternity kênh: đá chạy quanh cả vòng, có kênh giữ đá và da
 | `SizeSystem=` | Hệ cỡ nhẫn | us | us, iso, diameter |
 | `RingSize=` | Cỡ nhẫn | 7 | 0 … 80 |
 | `EdgeProfile=` | Tiết diện mép | flat | flat, comfort, d, bevel |
-| `Width=` | Rộng bản | 3 | 1 … 20 |
+| `RingWidth=` | Rộng bản | 3 | 1 … 20 |
 | `CuletToFinger=` | Culet tới ngón | 0.3 | 0 … 5 |
 | `GemSpacing=` | Khoảng cách đá | 0.1 | 0 … 3 |
 | `ChannelWidth=` | Kênh phủ đá | 85 | 50 … 120 |

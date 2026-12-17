@@ -776,6 +776,16 @@
   "readiness_state": "SPEC_HARDENED_RUNTIME_UNVERIFIED",
   "acceptance_category": "UI_COMMAND",
   "runtime_implementation": {
+    "pipe_history_2026_12_16": {
+      "status": "SCOPED_WINDOWS_VALIDATED",
+      "scope": "Whole-curve Pipe and Multiple retain per-axis recipes and rebuild BRep bodies in place, including linked Mirror curves. ChainEdges excluded.",
+      "evidence": "docs/validation/2026-12-16-mirror-pipe-history.md"
+    },
+    "multiple_pipe_save_2026_12_14": {
+      "status": "SCOPED_WINDOWS_VALIDATED",
+      "scope": "Two-radius Multiple Pipe retains topology evidence per output across Undo and Redo.",
+      "evidence": "docs/validation/2026-12-14-ring-rail-pair.md"
+    },
     "multi_pipe_menu_2026_10_29": {
       "status": "PARTIAL_CHECKS_PASSED",
       "evidence": "docs/validation/2026-10-29-solid-multi-pipe-menu.md",

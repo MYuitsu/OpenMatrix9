@@ -107,6 +107,11 @@ fn every_window_of_the_application_carries_an_identity() {
                     ("ui/command.rs", "command-suggestions"), ("ui/command.rs", "cmd-session-tokens"),
                     ("ui/command.rs", "cmd-builder-tokens"), ("ui/addons_window.rs", "addon-drop-hint"),
                     ("ui/gumball_gpu_tests.rs", "test-gumball-overlay"),
+                    ("ui/from_lines.rs", "From Lines face chooser"),
+                    ("ui/setting_handles.rs", "head settings"),
+                    ("ui/setting_handles.rs", "surface bead guide"),
+                    ("ui/setting_handles.rs", "bead prototype"),
+                    ("ui/setting_handles.rs", "metal controls"),
                 ].iter().any(|(owner, id)| file == *owner && line.contains(id));
                 if !approved { offenders.push(format!("{file}:{} unregistered Area", line_of(&text, at))); }
             }

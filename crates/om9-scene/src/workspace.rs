@@ -46,6 +46,7 @@ impl ViewId {
 pub enum DisplayMode {
     Wireframe,
     Shaded,
+    Ghosted,
 }
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ViewState {
@@ -53,6 +54,9 @@ pub struct ViewState {
     pub camera: Camera,
     pub cplane: CPlane,
     pub mode: DisplayMode,
+    /// Per-view visibility mask, independent of the mode's grid style and snapping.
+    #[serde(default)]
+    pub grid_hidden: bool,
     pub revision: u64,
     #[serde(skip)]
     runtime_owner: SessionId,
@@ -64,6 +68,7 @@ impl ViewState {
             camera,
             cplane,
             mode: DisplayMode::Wireframe,
+            grid_hidden: false,
             revision: 1,
             runtime_owner: SessionId::new(),
         }

@@ -227,5 +227,12 @@
       "Every stone gets the same parameter set; per-stone overrides are not part of this owner.",
       "A mixed selection (gems plus one metal body) uses the metal body as the Interactive Boolean surface."
     ]
+  },
+  "runtime_implementation": {
+    "oval_pave_2026_12_13": {
+      "status": "PARTIAL",
+      "scope": "Small stone cutter defaults respect the absolute clearance gate. Tested with fourteen 1.55 mm round stones and with a translated stone.",
+      "evidence": "docs/validation/2026-12-13-oval-pave-fixes.md"
+    }
   }
 }

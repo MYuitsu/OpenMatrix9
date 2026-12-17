@@ -176,6 +176,10 @@
     "OM9-L4-09-005-03"
   ],
   "runtime_implementation": {
+    "loader_facet_checks_2026_12_13": {
+      "scope": "Emerald and Baguette steps, keel and tapered variants.",
+      "evidence": "docs/validation/2026-12-13-gem-facets.md"
+    },
     "date": "2026-10-27",
     "status": "AUTOMATED_VERIFIED_MANUAL_UI_PENDING",
     "target": "Standalone Rust OM9; Windows x64; CARGO_TARGET_DIR=L:/om9-target; -j 2",

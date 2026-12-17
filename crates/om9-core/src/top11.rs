@@ -1285,6 +1285,23 @@ pub struct MirrorOutcome {
     pub placements: Vec<(ObjectId, Transform)>,
 }
 
+/// Rebuild a linked curve copy using the same world-space reflection as Mirror.
+pub fn mirror_curve_geometry(
+    entity: &Entity,
+    origin: Point3,
+    normal: Point3,
+    limits: &Limits,
+) -> Result<Geometry> {
+    finite(origin)?;
+    if !matches!(entity.geometry, Geometry::Curve(_)) {
+        return Err(Error::Invalid("Mirror History requires a curve"));
+    }
+    let baked = bake_geometry(&entity.geometry, entity.placement, limits)?;
+    let reflected = reflect_geometry(baked, origin, unit(normal)?)?;
+    reflected.validate(limits)?;
+    Ok(reflected)
+}
+
 /// Mirror selected objects about a world plane.
 pub fn mirror_entities(
     document: &Document,

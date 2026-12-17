@@ -231,6 +231,7 @@ fn prepare_history_wire(coordinator: &om9_core::transaction::TransactionCoordina
     let limits = *coordinator.limits();
     let physical = || om9_native_owner::physical_memory().map(|s| (s.total_bytes, s.available_bytes));
     if cancel.load(Ordering::Acquire) { return Err(Error::Canceled); }
+    let started = std::time::Instant::now();
     let representation = coordinator.brep_representation(source)?;
     let profile = match representation.profile() {
         om9_core::brep::BrepRepresentationProfile::Certified { linear, angular, .. } => [linear, angular],
@@ -251,6 +252,8 @@ fn prepare_history_wire(coordinator: &om9_core::transaction::TransactionCoordina
         reservation.recheck_pending()
     })?;
     reservation.set_allocated_bytes(0)?;
+    om9_kernel::editing::profile("scene wire: body read back", started);
+    let started = std::time::Instant::now();
     let (buffers, actual) = prepare_source_buffers(source.source(), &candidate, &limits, |live, pending| {
         if cancel.load(Ordering::Acquire) { return Err(Error::Canceled); }
         let needed = live.checked_add(pending).ok_or(Error::Overflow("history wire reservation"))?.max(1);
@@ -261,6 +264,7 @@ fn prepare_history_wire(coordinator: &om9_core::transaction::TransactionCoordina
         reservation.set_allocated_bytes(live)?;
         reservation.recheck_pending()
     })?;
+    om9_kernel::editing::profile("scene wire: isocurves + buffers", started);
     reservation.set_allocated_bytes(actual.bytes)?;
     reservation.shrink_to(actual.bytes.max(1))?;
     Ok(HistoryWire { stamp, candidate, buffers, reservation, profile })
@@ -434,6 +438,9 @@ fn apply_history_wire(coordinator: &om9_core::transaction::TransactionCoordinato
 // Build the same source-derived wires for each B-rep representation. The
 // admission callback covers curves and sampled lines until the final buffers
 // have been copied, including their overlapping allocations.
+/// Isocurve points one body may draw (a fifth of the document's point budget).
+const WIRE_POINTS: usize = 400_000;
+
 pub(super) fn prepare_source_buffers(source: &str, candidate: &om9_core::brep::Brep,
     limits: &om9_core::budget::Limits, mut admit: impl FnMut(u64, u64) -> Result<()>)
     -> Result<(om9_scene::scene::PreparedBrepBuffers, om9_core::budget::Usage)> {
@@ -442,11 +449,24 @@ pub(super) fn prepare_source_buffers(source: &str, candidate: &om9_core::brep::B
     // the same source. Native topology attestation is a separate requirement.
     if source != candidate.source() { return Err(Error::Stale("source wire candidate")); }
     let refusal = std::cell::RefCell::new(None);
-    let curves = om9_kernel::editing::default_face_isocurves_from_source_admitted(source, limits, |live, pending| {
+    // These are display curves, not new document objects. Apply the
+    // node and allocation budgets while retaining max_outputs for commands.
+    let display_limits = om9_core::budget::Limits { max_outputs: limits.max_nodes, ..*limits };
+    let curves = om9_kernel::editing::default_face_isocurves_from_source_admitted(source, &display_limits, |live, pending| {
         let result = admit(live, pending);
         if let Err(error) = &result { *refusal.borrow_mut() = Some(error.clone()); }
         result
     }).map_err(|error| refusal.into_inner().unwrap_or_else(|| Error::Io(format!("source face wires: {error}"))))?;
+    // A body with thousands of faces and knots (a long woven knot strand) would draw an
+    // isocurve at every knot and fill the document's point budget with wires: past a share of
+    // the budget every k-th isocurve is drawn (the faces and edges are unchanged).
+    let mut curves = curves;
+    let samples: usize = curves.iter().map(om9_scene::scene::PreparedBrepBuffers::interior_curve_samples).sum();
+    if samples > WIRE_POINTS {
+        let keep_every = samples.div_ceil(WIRE_POINTS);
+        let mut index = 0usize;
+        curves.retain(|_| { index += 1; (index - 1) % keep_every == 0 });
+    }
     let curve_bytes = curves.iter().try_fold(Usage::array::<om9_core::geometry::Curve>(curves.capacity())?.bytes,
         |sum, curve| sum.checked_add(curve.validate(limits)?.bytes).ok_or(Error::Overflow("source wire curves")))?;
     let (lines, line_bytes) = om9_scene::scene::PreparedBrepBuffers::sample_interior_curves(&curves, limits,
@@ -734,10 +754,11 @@ mod dupedge_source_view_tests {
         let shape = om9_kernel::creation::primitive(
             om9_kernel::creation::Primitive::Box { x_mm: 4., y_mm: 5., z_mm: 6. }, 0.01, &limits).unwrap();
         let mut document = Document::new("source-view worker");
-        let entity = Entity::new("box", Geometry::Brep(shape), document.current_layer);
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity = Entity::new("box", fixtures.body(shape), document.current_layer);
         let id = entity.id;
         document.entities.insert(id, entity);
-        let mut controller = Controller::new(document, limits).unwrap();
+        let mut controller = fixtures.controller(document, limits).unwrap();
         controller.submit("Point").unwrap(); controller.submit("10,10,10").unwrap(); controller.undo().unwrap();
         controller.submit("DupEdge").unwrap();
         (controller, id)
@@ -745,13 +766,14 @@ mod dupedge_source_view_tests {
 
     #[test]
     fn native_source_view_worker_is_private_and_rejects_stale_session() {
-        use om9_core::{budget::Limits,geometry::Geometry,model::{Document,Entity}};
+        use om9_core::{budget::Limits,model::{Document,Entity}};
         let limits=Limits::default();
         let shape=om9_kernel::brep::box_brep([4.,5.,6.],0.1,&limits).unwrap();
         let native=om9_kernel::brep::to_3dm(&shape,1e-6,&limits).unwrap();
         let mut doc=Document::with_template_tolerance("native worker");
-        let entity=Entity::new("box",Geometry::NativeBrep(native),None);let id=entity.id;doc.entities.insert(id,entity);
-        let mut c=Controller::new(doc,limits).unwrap();c.submit("Point").unwrap();c.submit("10,10,10").unwrap();c.undo().unwrap();
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity=Entity::new("box",fixtures.native(native),None);let id=entity.id;doc.entities.insert(id,entity);
+        let mut c=fixtures.controller(doc,limits).unwrap();c.submit("Point").unwrap();c.submit("10,10,10").unwrap();c.undo().unwrap();
         c.submit("DupEdge").unwrap();let before=c.coordinator().snapshot();
         let receipt=wait(c.start_dupedge_source_view(id,16*1024*1024,8*1024*1024).unwrap()).unwrap();
         assert!(receipt.validate_current(&c).is_ok());assert_eq!(receipt.candidate().topology().edges.len(),12);
@@ -784,15 +806,20 @@ mod dupedge_source_view_tests {
 
     #[test]
     fn native_source_view_worker_refuses_bad_payload_and_small_budget_without_changing_history() {
-        use om9_core::{budget::Limits,geometry::Geometry,model::{Document,Entity}};
+        use om9_core::{budget::Limits,model::{Document,Entity}};
         let limits=Limits::default();
         let shape=om9_kernel::brep::box_brep([4.,5.,6.],0.1,&limits).unwrap();
-        let native=om9_kernel::brep::to_3dm(&shape,1e-6,&limits).unwrap();
+        let mut native=om9_kernel::brep::to_3dm(&shape,1e-6,&limits).unwrap();
+        // Keep a valid viewport mesh while corrupting only the worker input.
+        let mesh = std::sync::Arc::make_mut(&mut native.display);
+        mesh.vertices = shape.display().points.clone();
+        mesh.faces = shape.display().triangles.iter().map(|t| t[..3].to_vec()).collect();
         for bad in [false,true] {
             let mut source=native.clone();if bad {source.payload=vec![1,2,3,4].into();}
             let mut doc=Document::with_template_tolerance("native worker failure");
-            let entity=Entity::new("box",Geometry::NativeBrep(source),None);let id=entity.id;doc.entities.insert(id,entity);
-            let mut c=Controller::new(doc,limits).unwrap();c.submit("Point").unwrap();c.submit("10,10,10").unwrap();c.undo().unwrap();
+            let mut fixtures = crate::session::TestBreps::default();
+            let entity=Entity::new("box",fixtures.native(source),None);let id=entity.id;doc.entities.insert(id,entity);
+            let mut c=fixtures.controller(doc,limits).unwrap();c.submit("Point").unwrap();c.submit("10,10,10").unwrap();c.undo().unwrap();
             c.submit("DupEdge").unwrap();let before=c.coordinator().snapshot();let publication=c.scene().unwrap().publication_id();
             let job=c.start_dupedge_source_view(id,if bad {16*1024*1024} else {1},8*1024*1024).unwrap();
             assert!(wait(job).is_err());assert_eq!(c.coordinator().snapshot(),before);assert_eq!(c.coordinator().redo_len(),1);
@@ -802,14 +829,15 @@ mod dupedge_source_view_tests {
 
     #[test]
     fn native_source_view_at_extreme_zoom_refuses_offscreen_source_without_loop() {
-        use om9_core::{budget::Limits,geometry::Geometry,model::{Document,Entity}};
+        use om9_core::{budget::Limits,model::{Document,Entity}};
         use om9_scene::{camera::{Camera,Viewport},scene::Subelement};
         let limits=Limits::default();let shape=om9_kernel::creation::primitive(
             om9_kernel::creation::Primitive::Cylinder {radius_mm:2.,height_mm:5.},0.1,&limits).unwrap();
         let native=om9_kernel::brep::to_3dm(&shape,1e-6,&limits).unwrap();
         let mut doc=Document::with_template_tolerance("native zoom");
-        let entity=Entity::new("cylinder",Geometry::NativeBrep(native),None);let id=entity.id;doc.entities.insert(id,entity);
-        let mut c=Controller::new(doc,limits).unwrap();c.submit("Point").unwrap();c.submit("10,10,10").unwrap();c.undo().unwrap();c.submit("DupEdge").unwrap();
+        let mut fixtures = crate::session::TestBreps::default();
+        let entity=Entity::new("cylinder",fixtures.native(native),None);let id=entity.id;doc.entities.insert(id,entity);
+        let mut c=fixtures.controller(doc,limits).unwrap();c.submit("Point").unwrap();c.submit("10,10,10").unwrap();c.undo().unwrap();c.submit("DupEdge").unwrap();
         let receipt=wait(c.start_dupedge_source_view(id,16*1024*1024,8*1024*1024).unwrap()).unwrap();receipt.prepare_scene(&c,8*1024*1024).unwrap().publish(&mut c).unwrap();
         let stamp=c.document().stamp(id).unwrap();let display=c.scene().unwrap().root_brep_pick_display(&stamp).unwrap();
         let s=display.segments.iter().find(|s| {let a=display.points[s[0] as usize];let b=display.points[s[1] as usize];
@@ -828,13 +856,14 @@ mod dupedge_source_view_tests {
 
     #[test]
     fn native_source_view_memory_refusal_reports_budget_until_context_changes() {
-        use om9_core::{budget::Limits,geometry::Geometry,model::{Document,Entity}};
+        use om9_core::{budget::Limits,model::{Document,Entity}};
         let limits=Limits::default();let shape=om9_kernel::brep::box_brep([4.,5.,6.],0.1,&limits).unwrap();
         let native=om9_kernel::brep::to_3dm(&shape,1e-6,&limits).unwrap();
         for change in [false,true] {
             let mut doc=Document::with_template_tolerance("native source-view admission");
-            let entity=Entity::new("box",Geometry::NativeBrep(native.clone()),None);let id=entity.id;doc.entities.insert(id,entity);
-            let mut c=Controller::new(doc,limits).unwrap();c.submit("Point").unwrap();c.submit("10,10,10").unwrap();c.undo().unwrap();c.submit("DupEdge").unwrap();
+            let mut fixtures = crate::session::TestBreps::default();
+            let entity=Entity::new("box",fixtures.native(native.clone()),None);let id=entity.id;doc.entities.insert(id,entity);
+            let mut c=fixtures.controller(doc,limits).unwrap();c.submit("Point").unwrap();c.submit("10,10,10").unwrap();c.undo().unwrap();c.submit("DupEdge").unwrap();
             let before=c.coordinator().snapshot();c.request_dupedge_source_view(id).unwrap();
             c.inject_dupedge_source_view_error_for_test(Error::Budget("bytes")).unwrap();
             if change {c.select_objects(&[id]).unwrap();}
@@ -1254,9 +1283,10 @@ mod dupedge_source_view_tests {
         let limits=Limits::default();
         let shape=om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Box{x_mm:4.,y_mm:5.,z_mm:6.},0.01,&limits).unwrap();
         let placement=Transform([[2.,0.5,0.,3.],[0.,1.,0.,-2.],[0.,0.,1.,1.],[0.,0.,0.,1.]]);
-        let mut entity=Entity::new("box",Geometry::Brep(shape),None); entity.placement=placement; let id=entity.id;
+        let mut fixtures = crate::session::TestBreps::default();
+        let mut entity=Entity::new("box",fixtures.body(shape),None); entity.placement=placement; let id=entity.id;
         let mut doc=Document::new("affine temporary view"); doc.entities.insert(id,entity);
-        let mut c=Controller::new(doc,limits).unwrap(); c.submit("Point").unwrap(); c.submit("1,2,3").unwrap(); c.undo().unwrap(); c.submit("DupEdge").unwrap();
+        let mut c=fixtures.controller(doc,limits).unwrap(); c.submit("Point").unwrap(); c.submit("1,2,3").unwrap(); c.undo().unwrap(); c.submit("DupEdge").unwrap();
         let receipt=wait(c.start_dupedge_source_view(id,16*1024*1024,8*1024*1024).unwrap()).unwrap();
         let shape=receipt.candidate().clone(); receipt.prepare_scene(&c,8*1024*1024).unwrap().publish(&mut c).unwrap();
         let segment=shape.display().segments.iter().find(|s| {

@@ -294,9 +294,9 @@ fn editable_sphere_export_preserves_source_with_projection_reservation() {
     let limits = Limits::default();
     let mut document = Document::with_template_tolerance("sphere export");
     let brep = om9_kernel::brep::sphere_brep(3., 0.1, &limits).unwrap();
-    let entity = Entity::new("sphere", Geometry::Brep(brep), None);
+    let entity = Entity::new("sphere", paired::body(brep), None);
     document.entities.insert(entity.id, entity);
-    let controller = Controller::new(document, limits).unwrap();
+    let controller = paired::controller(document, limits).unwrap();
     let before = controller.coordinator().snapshot();
     controller.export_3dm(&target.0).unwrap();
     assert_eq!(controller.coordinator().snapshot(), before);
@@ -440,3 +440,6 @@ fn imported_3dm_document_json_preserves_canonical_state() {
     assert_eq!(reopened, *source);
     om9_archive::Archive::open_restored(&path.0, &Limits::default(), &Default::default()).unwrap();
 }
+
+#[path = "common/paired.rs"]
+mod paired;

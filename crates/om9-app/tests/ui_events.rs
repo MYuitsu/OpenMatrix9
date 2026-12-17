@@ -1303,10 +1303,7 @@ fn click_factory_object_manipulators_switch_visible_handles() {
         click_f6_row(&mut app, &ctx, label);
         assert_eq!(app.gumball_mode(), mode);
         assert!(!app.f6_open);
-        assert_eq!(
-            app.gumball_scale_boxes(ViewId::LookingDown).is_empty(),
-            mode != Mode::Scale
-        );
+        assert!(!app.gumball_scale_boxes(ViewId::LookingDown).is_empty());
     }
     assert_eq!(app.controller.coordinator().undo_len(), 1);
 }
@@ -1379,7 +1376,8 @@ fn click_factory_face_translate_drag_escape_then_switch_to_edge_picking() {
     assert_eq!(app.controller.coordinator().undo_len(), 2);
     scroll_click_f6(&mut app, &ctx, "Edge");
     assert!(app.controller.subselection().is_empty());
-    assert!(app.controller.gumball_pivot().is_none());
+    // The gumball stays on the whole cage until a part is picked.
+    assert!(app.controller.gumball_pivot().is_some());
     let pos = top_pixel(&app, [7.5, 5., 0.]);
     frame(&mut app, &ctx, vec![Event::PointerMoved(pos)]);
     for pressed in [true, false] {
@@ -2080,6 +2078,8 @@ fn click_factory_extrude_lines_hover_then_pick_through_finger_matches_cmd() {
     app.controller.workspace.active = ViewId::LookingDown;
     app.controller.select_objects(&ids).unwrap();
     scroll_click_f6(&mut app, &ctx, "ts Extrude Lines");
+    app.focus_command_editor();
+    frame(&mut app, &ctx, vec![]);
     text(&mut app, &ctx, "Direction");
     assert!(
         app.controller
@@ -2087,7 +2087,7 @@ fn click_factory_extrude_lines_hover_then_pick_through_finger_matches_cmd() {
             .unwrap()
             .reply
             .prompt
-            .contains("Start of extrusion direction")
+            .contains("Start of extrusion direction"), "{} / {}",app.controller.prompt(), app.transcript.text()
     );
     for (i, p) in [[-7., 0., -5.], [-3., 0., 3.], [6., 0., 12.]]
         .into_iter()

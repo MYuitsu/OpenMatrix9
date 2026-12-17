@@ -57,7 +57,7 @@ impl MatrixApp {
         let Some(session) = self.controller.addon_session() else {
             return;
         };
-        if session.code != "ClayooCreationClayooBezel"
+        if !matches!(session.code.as_str(), "TSClayBezel" | "ClayooCreationClayooBezel")
             || !matches!(session.owner.as_str(), "om9_matrix" | "om9_setting_tools")
         {
             return;

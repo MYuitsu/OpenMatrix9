@@ -50,6 +50,18 @@ pub fn provided_names<'a>(host: &Host, features: &[FeatureName<'a>]) -> BTreeMap
             }
         }
     }
+    // Prefer editable TSClay cages for ring icons when SubD is installed. Keep the
+    // standalone Builders package and its legacy settings usable without SubD.
+    for (code, aliases) in [
+        ("TSClayRing", &["ClayooCreationRing", "ClayRing", "ClayooRing", "SubDRing"][..]),
+        ("TSClaySignetRing", &["ClayooCreationSignetRing", "ClaySignetRing", "ClayooSignet", "SubDSignet"][..]),
+    ] {
+        if map.contains_key(&code.to_ascii_lowercase()) {
+            for alias in aliases {
+                map.insert(alias.to_ascii_lowercase(), code.to_owned());
+            }
+        }
+    }
     // Explicit command IDs and manifest aliases outrank inferred feature names.
     let reserved: std::collections::BTreeSet<String> = map.keys().cloned().collect();
     for (code, _owner, _label) in &bound {

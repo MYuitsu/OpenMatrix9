@@ -149,6 +149,7 @@ pub enum Top11Pending {
         points: Vec<Point3>,
         copy: bool,
         three_point: bool,
+        history: bool,
     },
 }
 
@@ -287,8 +288,9 @@ impl Top11Pending {
                 },
             )];
         }
-        if let Self::Mirror { copy, .. } = self {
+        if let Self::Mirror { copy, history, .. } = self {
             return vec![
+                ("History", if *history { "History=No" } else { "History=Yes" }),
                 ("Copy", if *copy { "Copy=No" } else { "Copy=Yes" }),
                 ("3Point", "3Point"),
                 ("XAxis", "XAxis"),
@@ -2754,6 +2756,7 @@ impl Controller {
             points: Vec::new(),
             copy,
             three_point,
+            history: false,
         });
         Ok(Top11Result::Awaiting {
             label: Top11Action::Mirror.label(),
@@ -3735,6 +3738,7 @@ impl Controller {
                         points: Vec::new(),
                         copy: true,
                         three_point: false,
+                        history: false,
                     },
                     _ => unreachable!(),
                 });
@@ -4332,6 +4336,7 @@ impl Controller {
                 ids,
                 mut points,
                 copy,
+                history,
                 three_point,
             } => {
                 points.push(point);
@@ -4341,6 +4346,7 @@ impl Controller {
                         ids,
                         points,
                         copy,
+                        history,
                         three_point,
                     });
                     return Ok(Top11Result::Awaiting {
@@ -4353,7 +4359,7 @@ impl Controller {
                     });
                 }
                 let (origin, normal) = mirror_plane(&points[..points.len()-1], point, three_point, self.input_plane())?;
-                self.commit_top11_mirror_axis(&ids, origin, normal, copy)?;
+                self.commit_top11_mirror_axis(&ids, origin, normal, copy, history)?;
                 if self.join_history_worker_pending() {
                     return Ok(Top11Result::Awaiting { label: Top11Action::Mirror.label(), prompt: "updating History" });
                 }
@@ -5128,8 +5134,18 @@ impl Controller {
         origin: Point3,
         normal: Point3,
         copy: bool,
+        history: bool,
     ) -> Result<()> {
         let result = (|| {
+        if history {
+            if !copy || !self.history_record {
+                return Err(Error::Invalid("Mirror History needs Copy=Yes and Record History"));
+            }
+            if !ids.iter().all(|id| self.document().entities.get(id)
+                .is_some_and(|e| matches!(e.geometry, Geometry::Curve(_)))) {
+                return Err(Error::Invalid("Mirror History requires whole curves"));
+            }
+        }
         if !copy && ids.iter().any(|id| self.source_edits_update_join_history(std::slice::from_ref(id))) {
             return self.request_join_history_mirror(ids, origin, normal);
         }
@@ -5147,6 +5163,15 @@ impl Controller {
             document: self.document,
             entity,
         }));
+        if history {
+            // Whole curves are emitted in the same BTreeSet order as the source IDs.
+            if new_ids.len() != ids.len() {
+                return Err(Error::Invalid("Mirror History copies"));
+            }
+            for (&source, &output) in ids.iter().zip(&new_ids) {
+                mutations.push(self.mirror_history_mutation(source, output, origin, normal)?);
+            }
+        }
         let selection = if copy {
             new_ids
         } else {
@@ -5453,20 +5478,34 @@ impl Controller {
             }));
         }
         if matches!(self.top11_pending, Some(Top11Pending::Mirror { .. })) {
+            if let Some((key, value)) = text.split_once('=')
+                && key.eq_ignore_ascii_case("History")
+                && let Some(Top11Pending::Mirror { history, .. }) = self.top11_pending.as_mut()
+            {
+                *history = match value.to_ascii_lowercase().as_str() {
+                    "yes" | "y" | "on" | "1" | "true" => true,
+                    "no" | "n" | "off" | "0" | "false" => false,
+                    _ => return Some(Err(Error::Invalid("mirror history option"))),
+                };
+                return Some(Ok(Top11Result::Awaiting {
+                    label: Top11Action::Mirror.label(),
+                    prompt: "pick mirror plane points or choose XAxis / YAxis",
+                }));
+            }
             let axis = match text.to_ascii_lowercase().as_str() {
                 "xaxis" | "x axis" => Some(true),
                 "yaxis" | "y axis" => Some(false),
                 _ => None,
             };
             if let Some(x_axis) = axis {
-                let Some(Top11Pending::Mirror { ids, copy, .. }) = self.top11_pending.clone()
+                let Some(Top11Pending::Mirror { ids, copy, history, .. }) = self.top11_pending.clone()
                 else {
                     unreachable!()
                 };
                 let plane = self.input_plane();
                 let normal = if x_axis { plane.y } else { plane.x };
                 let pending = self.top11_pending.take();
-                let result = self.commit_top11_mirror_axis(&ids, plane.origin, normal, copy);
+                let result = self.commit_top11_mirror_axis(&ids, plane.origin, normal, copy, history);
                 if result.is_err() {
                     self.top11_pending = pending;
                 }

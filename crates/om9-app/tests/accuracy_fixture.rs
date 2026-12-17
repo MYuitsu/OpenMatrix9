@@ -1,27 +1,26 @@
 //! Accuracy evidence on a real imported jewellery project.
 //!
 //! `OM9_ACCURACY_FIXTURE=<path.om9> cargo test --release -p om9-app --test accuracy_fixture -- --ignored --nocapture`
-use om9_archive::Archive;
 use om9_core::{budget::Limits, geometry::Geometry};
 use om9_render::MeshData;
-use std::collections::BTreeSet;
 
 #[test]
 #[ignore = "needs an imported jewellery fixture selected by OM9_ACCURACY_FIXTURE"]
 fn jewellery_lod_keeps_surface_area() {
     let path = std::env::var_os("OM9_ACCURACY_FIXTURE").expect("OM9_ACCURACY_FIXTURE");
-    let restored = Archive::open_restored(
-        std::path::Path::new(&path),
-        &Limits::default(),
-        &BTreeSet::new(),
-    )
-    .expect("open fixture");
+    let restored = om9_app::session::Controller::from_file(std::path::Path::new(&path), Limits::default()).unwrap();
+
+
+
+
+
     let mut worst = 0.0f64;
     let mut pieces = 0usize;
-    for entity in restored.document.entities.values() {
+    for entity in restored.document().entities.values() {
         let Geometry::Brep(brep) = &entity.geometry else {
             continue;
         };
+        let brep = restored.coordinator().materialize_brep(brep).unwrap();
         let display = &brep.display();
         if display.triangles.len() < 40 {
             continue;
@@ -68,22 +67,23 @@ fn jewellery_lod_keeps_surface_area() {
 fn jewellery_lod_matches_the_full_detail_image() {
     use om9_render::{Camera, Projection, Renderer};
     let path = std::env::var_os("OM9_ACCURACY_FIXTURE").expect("OM9_ACCURACY_FIXTURE");
-    let restored = Archive::open_restored(
-        std::path::Path::new(&path),
-        &Limits::default(),
-        &BTreeSet::new(),
-    )
-    .expect("open fixture");
+    let restored = om9_app::session::Controller::from_file(std::path::Path::new(&path), Limits::default()).unwrap();
+
+
+
+
+
     let Some(mut renderer) = Renderer::new() else {
         eprintln!("no GPU adapter; skip image diff");
         return;
     };
     let mut checked = 0usize;
     let mut worst = 0.0f64;
-    for entity in restored.document.entities.values() {
+    for entity in restored.document().entities.values() {
         let Geometry::Brep(brep) = &entity.geometry else {
             continue;
         };
+        let brep = restored.coordinator().materialize_brep(brep).unwrap();
         let display = &brep.display();
         if display.triangles.len() < 400 {
             continue;

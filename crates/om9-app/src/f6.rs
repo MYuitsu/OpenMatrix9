@@ -200,6 +200,20 @@ pub fn context(
             } else if !editable {
                 Action::disabled("EditHistory", "Edit Ring Rail", "Ring Rail or its History is locked")
             } else { Action::enabled("EditHistory", "Edit Ring Rail") });
+            if providers.m04_builder {
+                context.actions.push(Action::enabled("OM9-TOOLS-003","Outside Ring Rail"));
+            }
+    } else if selection.len()==1 && let Some(object)=selection.first()
+        && let Some(recipe)=document.history.owner(*object).and_then(|id|document.history.recipes.get(&id))
+        && recipe.command == om9_core::producers::OUTSIDE_RAIL_COMMAND
+        && recipe.state != om9_core::history::EvaluationState::Detached {
+        let editable=!recipe.policy.lock && document.entities.get(object).is_some_and(|entity|
+            document.permissions_for_entity(entity,false).is_ok_and(|p|p.editable));
+        context.actions.push(if editable && providers.m04_builder {
+            Action::enabled("EditHistory","Edit Outside")
+        } else {
+            Action::disabled("EditHistory","Edit Outside","Outside rail is locked or builder is unavailable")
+        });
         }
     context
 }

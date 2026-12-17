@@ -7,7 +7,7 @@ gọi được từ icon trên menu, từ dòng lệnh (tên lệnh hoặc tên 
 
 Mỗi lệnh có một trang trong `commands/<Menu>/`.
 
-Tổng cộng: 338 lệnh.
+Tổng cộng: 353 lệnh.
 
 ## Builder (16 lệnh)
 
@@ -15,8 +15,6 @@ Tổng cộng: 338 lệnh.
 |---|---|---|
 | `BuilderEternity` | [Eternity Band](commands/Builder/BuilderEternity.md) | Builder #1 |
 | `BuilderSignet` | [Signet](commands/Builder/BuilderSignet.md) | Builder #2 |
-| `ClayooCreationSignetRing` | [SubD Signet](commands/Builder/ClayooCreationSignetRing.md) | Clayoo #13 |
-| `ClayooCreationRing` | [SubD Ring](commands/Builder/ClayooCreationRing.md) | Clayoo #12 |
 | `TextOnCurve` | [Text on Curve](commands/Builder/TextOnCurve.md) | Builder #5 |
 | `BuilderRaised` | [Raised Band](commands/Builder/BuilderRaised.md) | Builder #6 |
 | `BuilderAwardRingBuilder` | [Award Ring Top](commands/Builder/BuilderAwardRingBuilder.md) | Builder #7 |
@@ -29,6 +27,8 @@ Tổng cộng: 338 lệnh.
 | `BuilderMillWork` | [Mill Work](commands/Builder/BuilderMillWork.md) | Builder #14 |
 | `BuilderMillArea` | [Mill Area](commands/Builder/BuilderMillArea.md) | Builder #15 |
 | `BuilderMillWorkC` | [Mill Work Across](commands/Builder/BuilderMillWorkC.md) | Builder #16 |
+| `BuilderBailCreator` | [Bail Creator](commands/Builder/BuilderBailCreator.md) | — |
+| `BuilderGallery` | [Gallery](commands/Builder/BuilderGallery.md) | — |
 
 ## Curve (59 lệnh)
 
@@ -159,7 +159,7 @@ Tổng cộng: 338 lệnh.
 | `BuilderHead` | [Head Builder](commands/Settings/BuilderHead.md) | Settings #1 |
 | `BuilderBeadOnCrv` | [Bead on Curve](commands/Settings/BuilderBeadOnCrv.md) | Settings #11 |
 | `BuilderChannelBorderCurve` | [Channel Border Curve](commands/Settings/BuilderChannelBorderCurve.md) | Settings #12 |
-| `ClayooCreationClayooBezel` | [Clayoo Bezel](commands/Settings/ClayooCreationClayooBezel.md) | Clayoo #11 |
+| `TSClayBezel` | [SubD Bezel](commands/Settings/TSClayBezel.md) | — |
 | `BuilderPullToRail` | [Pull Object to Rail](commands/Settings/BuilderPullToRail.md) | Settings #4 |
 | `BuilderProngEditor` | [Prong Editor](commands/Settings/BuilderProngEditor.md) | Settings #7 |
 | `BuilderProngOnSurface` | [Prong on Surface](commands/Settings/BuilderProngOnSurface.md) | Settings #8 |
@@ -201,65 +201,79 @@ Tổng cộng: 338 lệnh.
 | `SolidShell` | [Shell](commands/Solid/SolidShell.md) | Solid #29 |
 | `SolidPtOn` | [Solid Points On](commands/Solid/SolidPtOn.md) | Solid #30 |
 
-## SubD (55 lệnh)
+## SubD (69 lệnh)
 
 | Mã lệnh | Lệnh | Vị trí menu |
 |---|---|---|
-| `ClayooEditItem` | [Edit Item](commands/SubD/ClayooEditItem.md) | Clayoo #1 |
-| `ClayooEditDivide` | [Divide](commands/SubD/ClayooEditDivide.md) | Clayoo #2 |
-| `ClayooEditSplitSides` | [Split Sides](commands/SubD/ClayooEditSplitSides.md) | Clayoo #3 |
-| `ClayooEditInset` | [Inset](commands/SubD/ClayooEditInset.md) | Clayoo #4 |
-| `ClayooEditKnife` | [Knife](commands/SubD/ClayooEditKnife.md) | Clayoo #5 |
-| `ClayooEditOffset` | [Offset](commands/SubD/ClayooEditOffset.md) | Clayoo #6 |
-| `ClayooEditExtrude` | [Extrude](commands/SubD/ClayooEditExtrude.md) | Clayoo #7 |
-| `ClayooEditBridge` | [Bridge](commands/SubD/ClayooEditBridge.md) | Clayoo #8 |
-| `ClayooCreationAppendFace` | [Append Face](commands/SubD/ClayooCreationAppendFace.md) | Clayoo #9 |
-| `ClayooCreationPipe` | [SubD Pipe](commands/SubD/ClayooCreationPipe.md) | Clayoo #10 |
-| `ClayooEditCrease` | [Crease](commands/SubD/ClayooEditCrease.md) | Clayoo #14 |
-| `ClayooEditFlipNormals` | [Flip Normals](commands/SubD/ClayooEditFlipNormals.md) | Clayoo #15 |
-| `ClayooEditProjectToPlane` | [Project to Plane](commands/SubD/ClayooEditProjectToPlane.md) | Clayoo #16 |
-| `ClayooEditCollapse` | [Collapse](commands/SubD/ClayooEditCollapse.md) | Clayoo #17 |
-| `ClayooEditMatch` | [Match](commands/SubD/ClayooEditMatch.md) | Clayoo #18 |
-| `ClayooEditWeld` | [Weld](commands/SubD/ClayooEditWeld.md) | Clayoo #19 |
-| `ClayooEditSymmetry` | [Symmetry](commands/SubD/ClayooEditSymmetry.md) | Clayoo #20 |
-| `ClayooPrimitivesBox` | [SubD Box](commands/SubD/ClayooPrimitivesBox.md) | Clayoo #21 |
-| `ClayooPrimitivesSphere` | [SubD Sphere](commands/SubD/ClayooPrimitivesSphere.md) | Clayoo #22 |
-| `ClayooPrimitivesCylinder` | [SubD Cylinder](commands/SubD/ClayooPrimitivesCylinder.md) | Clayoo #23 |
-| `ClayooPrimitivesCone` | [SubD Cone](commands/SubD/ClayooPrimitivesCone.md) | Clayoo #24 |
-| `ClayooPrimitivesTorus` | [SubD Torus](commands/SubD/ClayooPrimitivesTorus.md) | Clayoo #25 |
-| `ClayooPrimitivesPlane` | [SubD Plane](commands/SubD/ClayooPrimitivesPlane.md) | Clayoo #26 |
-| `ClayooCreationSweep1Rail` | [SubD Sweep 1 Rail](commands/SubD/ClayooCreationSweep1Rail.md) | Clayoo #27 |
-| `ClayooCreationSweep2Rails` | [SubD Sweep 2 Rails](commands/SubD/ClayooCreationSweep2Rails.md) | Clayoo #28 |
-| `ClayooCreationLoft` | [SubD Loft](commands/SubD/ClayooCreationLoft.md) | Clayoo #29 |
-| `ClayooEditWrap` | [Wrap](commands/SubD/ClayooEditWrap.md) | Clayoo #30 |
-| `ClayooCreationRevolve` | [SubD Revolve](commands/SubD/ClayooCreationRevolve.md) | Clayoo #31 |
-| `ClayooCreationFromCurve` | [SubD from Curve](commands/SubD/ClayooCreationFromCurve.md) | Clayoo #32 |
-| `ClayooCreationFrom2Curves` | [SubD from 2 Curves](commands/SubD/ClayooCreationFrom2Curves.md) | Clayoo #33 |
-| `ClayooEditFill` | [Fill](commands/SubD/ClayooEditFill.md) | Clayoo #34 |
-| `ClayooEditShell` | [Shell](commands/SubD/ClayooEditShell.md) | Clayoo #35 |
-| `ClayooEditExtract` | [Extract](commands/SubD/ClayooEditExtract.md) | Clayoo #36 |
-| `ClayooCreationFromSurface` | [SubD from Surface](commands/SubD/ClayooCreationFromSurface.md) | Clayoo #37 |
-| `ClayooCreationFromTSplines` | [SubD from T-Splines](commands/SubD/ClayooCreationFromTSplines.md) | Clayoo #38 |
-| `ClayooCreationFromMesh` | [SubD from Mesh](commands/SubD/ClayooCreationFromMesh.md) | Clayoo #39 |
-| `ClayooCreationToNurbs` | [SubD to NURBS](commands/SubD/ClayooCreationToNurbs.md) | Clayoo #40 |
-| `ClayooSelectionSelectionSets` | [Selection Sets](commands/SubD/ClayooSelectionSelectionSets.md) | Clayoo #41 |
-| `ClayooSelectionSelectRing` | [Select Ring](commands/SubD/ClayooSelectionSelectRing.md) | Clayoo #42 |
-| `ClayooSelectionSelectLoop` | [Select Loop](commands/SubD/ClayooSelectionSelectLoop.md) | Clayoo #43 |
-| `ClayooSelectUV` | [Select UV](commands/SubD/ClayooSelectUV.md) | Clayoo #44 |
-| `ClayooSelectionSelectAll` | [Select All](commands/SubD/ClayooSelectionSelectAll.md) | Clayoo #45 |
-| `ClayooSelectionSelectNone` | [Select None](commands/SubD/ClayooSelectionSelectNone.md) | Clayoo #46 |
-| `ClayooSelectionPaintSelection` | [Paint Selection](commands/SubD/ClayooSelectionPaintSelection.md) | Clayoo #47 |
-| `ClayooSelectionGrowSelection` | [Grow Selection](commands/SubD/ClayooSelectionGrowSelection.md) | Clayoo #48 |
-| `ClayooSelectionShrink` | [Shrink Selection](commands/SubD/ClayooSelectionShrink.md) | Clayoo #49 |
-| `ClayooSelectionInvertSelection` | [Invert Selection](commands/SubD/ClayooSelectionInvertSelection.md) | Clayoo #50 |
-| `ClayooSelectionSelectCreased` | [Select Creased](commands/SubD/ClayooSelectionSelectCreased.md) | Clayoo #51 |
-| `ClayooSelectionSelectNaked` | [Select Naked](commands/SubD/ClayooSelectionSelectNaked.md) | Clayoo #52 |
-| `ClayooSelectionSelectCoplanar` | [Select Coplanar](commands/SubD/ClayooSelectionSelectCoplanar.md) | Clayoo #53 |
-| `ClayooEditSubdivisionLevel` | [Subdivision Level](commands/SubD/ClayooEditSubdivisionLevel.md) | Clayoo #54 |
-| `ClayooCreationClayooLibrary` | [SubD Library](commands/SubD/ClayooCreationClayooLibrary.md) | Clayoo #55 |
-| `ClayooSelectionSetPlane` | [Set SubD Plane](commands/SubD/ClayooSelectionSetPlane.md) | Clayoo #56 |
-| `ClayooSelectionResetPlane` | [Reset SubD Plane](commands/SubD/ClayooSelectionResetPlane.md) | Clayoo #57 |
-| `ClayooCreateIsocurves` | [Create Isocurves](commands/SubD/ClayooCreateIsocurves.md) | Clayoo #58 |
+| `TSClayEditItem` | [Edit Item](commands/SubD/TSClayEditItem.md) | — |
+| `TSClayDivide` | [Divide](commands/SubD/TSClayDivide.md) | — |
+| `TSClaySplitSides` | [Split Sides](commands/SubD/TSClaySplitSides.md) | — |
+| `TSClayInset` | [Inset](commands/SubD/TSClayInset.md) | — |
+| `TSClayKnife` | [Knife](commands/SubD/TSClayKnife.md) | — |
+| `TSClayOffset` | [Offset](commands/SubD/TSClayOffset.md) | — |
+| `TSClayExtrude` | [Extrude](commands/SubD/TSClayExtrude.md) | — |
+| `TSClayBridge` | [Bridge](commands/SubD/TSClayBridge.md) | — |
+| `TSClayAppendFace` | [Append Face](commands/SubD/TSClayAppendFace.md) | — |
+| `TSClayPipe` | [SubD Pipe](commands/SubD/TSClayPipe.md) | — |
+| `TSClayCrease` | [Crease](commands/SubD/TSClayCrease.md) | — |
+| `TSClayFlipNormals` | [Flip Normals](commands/SubD/TSClayFlipNormals.md) | — |
+| `TSClayProjectToPlane` | [Project to Plane](commands/SubD/TSClayProjectToPlane.md) | — |
+| `TSClayCollapse` | [Collapse](commands/SubD/TSClayCollapse.md) | — |
+| `TSClayMatch` | [Match](commands/SubD/TSClayMatch.md) | — |
+| `TSClayWeld` | [Weld](commands/SubD/TSClayWeld.md) | — |
+| `TSClaySymmetry` | [Symmetry](commands/SubD/TSClaySymmetry.md) | — |
+| `TSClayBox` | [TSClay Box](commands/SubD/TSClayBox.md) | — |
+| `TSClaySphere` | [TSClay Sphere](commands/SubD/TSClaySphere.md) | — |
+| `TSClayCylinder` | [TSClay Cylinder](commands/SubD/TSClayCylinder.md) | — |
+| `TSClayCone` | [TSClay Cone](commands/SubD/TSClayCone.md) | — |
+| `TSClayTorus` | [TSClay Torus](commands/SubD/TSClayTorus.md) | — |
+| `TSClayPlane` | [TSClay Plane](commands/SubD/TSClayPlane.md) | — |
+| `TSClaySweep1Rail` | [SubD Sweep 1 Rail](commands/SubD/TSClaySweep1Rail.md) | — |
+| `TSClaySweep2Rails` | [SubD Sweep 2 Rails](commands/SubD/TSClaySweep2Rails.md) | — |
+| `TSClayLoft` | [SubD Loft](commands/SubD/TSClayLoft.md) | — |
+| `TSClayWrap` | [Wrap](commands/SubD/TSClayWrap.md) | — |
+| `TSClayRevolve` | [SubD Revolve](commands/SubD/TSClayRevolve.md) | — |
+| `TSClayFromCurve` | [SubD from Curve](commands/SubD/TSClayFromCurve.md) | — |
+| `TSClayFrom2Curves` | [SubD from 2 Curves](commands/SubD/TSClayFrom2Curves.md) | — |
+| `TSClayFill` | [Fill](commands/SubD/TSClayFill.md) | — |
+| `TSClayExtract` | [Extract](commands/SubD/TSClayExtract.md) | — |
+| `TSClayFromSurface` | [SubD from Surface](commands/SubD/TSClayFromSurface.md) | — |
+| `TSClayFromTSplines` | [SubD from T-Splines](commands/SubD/TSClayFromTSplines.md) | — |
+| `TSClayFromMesh` | [SubD from Mesh](commands/SubD/TSClayFromMesh.md) | — |
+| `TSClayToNurbs` | [SubD to NURBS](commands/SubD/TSClayToNurbs.md) | — |
+| `TSClaySelectionSets` | [Selection Sets](commands/SubD/TSClaySelectionSets.md) | — |
+| `TSClaySelectRing` | [Select Ring](commands/SubD/TSClaySelectRing.md) | — |
+| `TSClaySelectLoop` | [Select Loop](commands/SubD/TSClaySelectLoop.md) | — |
+| `TSClaySelectUV` | [Select UV](commands/SubD/TSClaySelectUV.md) | — |
+| `TSClaySelectAll` | [Select All](commands/SubD/TSClaySelectAll.md) | — |
+| `TSClaySelectNone` | [Select None](commands/SubD/TSClaySelectNone.md) | — |
+| `TSClayPaintSelection` | [Paint Selection](commands/SubD/TSClayPaintSelection.md) | — |
+| `TSClayGrowSelection` | [Grow Selection](commands/SubD/TSClayGrowSelection.md) | — |
+| `TSClayShrink` | [Shrink Selection](commands/SubD/TSClayShrink.md) | — |
+| `TSClayInvertSelection` | [Invert Selection](commands/SubD/TSClayInvertSelection.md) | — |
+| `TSClaySelectCreased` | [Select Creased](commands/SubD/TSClaySelectCreased.md) | — |
+| `TSClaySelectNaked` | [Select Naked](commands/SubD/TSClaySelectNaked.md) | — |
+| `TSClaySelectCoplanar` | [Select Coplanar](commands/SubD/TSClaySelectCoplanar.md) | — |
+| `TSClaySubdivisionLevel` | [Subdivision Level](commands/SubD/TSClaySubdivisionLevel.md) | — |
+| `TSClayRebuild` | [Rebuild](commands/SubD/TSClayRebuild.md) | — |
+| `TSClayRing` | [TSClay Ring](commands/SubD/TSClayRing.md) | — |
+| `TSClaySignetRing` | [TSClay Signet Ring](commands/SubD/TSClaySignetRing.md) | — |
+| `TSClaySetPlane` | [Set SubD Plane](commands/SubD/TSClaySetPlane.md) | — |
+| `TSClayResetPlane` | [Reset SubD Plane](commands/SubD/TSClayResetPlane.md) | — |
+| `TSClayCreateIsocurves` | [Create Isocurves](commands/SubD/TSClayCreateIsocurves.md) | — |
+| `TSClayThicken` | [Thicken](commands/SubD/TSClayThicken.md) | — |
+| `TSClayRemoveCreases` | [Remove Creases](commands/SubD/TSClayRemoveCreases.md) | — |
+| `TSClayUnweld` | [Unweld](commands/SubD/TSClayUnweld.md) | — |
+| `TSClayInsertPoint` | [Insert Point](commands/SubD/TSClayInsertPoint.md) | — |
+| `TSClaySlide` | [Slide](commands/SubD/TSClaySlide.md) | — |
+| `TSClayMerge` | [Merge](commands/SubD/TSClayMerge.md) | — |
+| `TSClayFlattenPoints` | [Flatten Points](commands/SubD/TSClayFlattenPoints.md) | — |
+| `TSClayMakeUniform` | [Make Uniform](commands/SubD/TSClayMakeUniform.md) | — |
+| `TSClaySmooth` | [Smooth](commands/SubD/TSClaySmooth.md) | — |
+| `TSClayExtrudeAlongCurve` | [Extrude Along Curve](commands/SubD/TSClayExtrudeAlongCurve.md) | — |
+| `TSClayWeight` | [Weight](commands/SubD/TSClayWeight.md) | — |
+| `TSClaySmoothToggle` | [Smooth Toggle](commands/SubD/TSClaySmoothToggle.md) | — |
+| `TSClayHub` | [TSClay Hub](commands/SubD/TSClayHub.md) | — |
 
 ## Surface (40 lệnh)
 
@@ -306,7 +320,7 @@ Tổng cộng: 338 lệnh.
 | `SurfaceSurfaceEditToolsSetSurfaceTangent` | [Set Surface Tangent](commands/Surface/SurfaceSurfaceEditToolsSetSurfaceTangent.md) | Surface #39 |
 | `SurfaceSurfaceEditToolsRefittoTolerance` | [Refit to Tolerance](commands/Surface/SurfaceSurfaceEditToolsRefittoTolerance.md) | Surface #40 |
 
-## Tools (30 lệnh)
+## Tools (31 lệnh)
 
 | Mã lệnh | Lệnh | Vị trí menu |
 |---|---|---|
@@ -318,14 +332,14 @@ Tổng cộng: 338 lệnh.
 | `BuilderMetalWeights` | [Metal Weights](commands/Tools/BuilderMetalWeights.md) | Tools #6 |
 | `BuilderResize` | [Ring Resizer](commands/Tools/BuilderResize.md) | Tools #7 |
 | `BuilderSurfacePullback` | [Surface Pullback](commands/Tools/BuilderSurfacePullback.md) | Tools #8 |
-| `BuilderBermarkLibrary` | [Settings Library](commands/Tools/BuilderBermarkLibrary.md) | Tools #9 |
-| `BuilderStullerFindingsLibrary` | [Findings Library](commands/Tools/BuilderStullerFindingsLibrary.md) | Tools #10 |
+| `BuilderBermarkLibrary` | [Bermark Library](commands/Tools/BuilderBermarkLibrary.md) | Tools #9 |
+| `BuilderStullerFindingsLibrary` | [Stuller Findings Library](commands/Tools/BuilderStullerFindingsLibrary.md) | Tools #10 |
 | `gvSmartTarget` | [Smart Target](commands/Tools/gvSmartTarget.md) | Tools #11 |
 | `gvSmartTargetAdd` | [Smart Target Add](commands/Tools/gvSmartTargetAdd.md) | Tools #12 |
 | `gvSmartTargetOnCrvEnd` | [Smart Target on Curve End](commands/Tools/gvSmartTargetOnCrvEnd.md) | Tools #13 |
 | `gvSmartBlend` | [Smart Blend](commands/Tools/gvSmartBlend.md) | Tools #14 |
 | `gvSmartMSR` | [Smart MSR](commands/Tools/gvSmartMSR.md) | Tools #15 |
-| `gvJoinHistory` | [Join](commands/Tools/gvJoinHistory.md) | Tools #16 |
+| `gvJoinHistory` | [Join History](commands/Tools/gvJoinHistory.md) | Tools #16 |
 | `BuilderImageTrace` | [Image Trace](commands/Tools/BuilderImageTrace.md) | Tools #17 |
 | `BuilderObjectChecker` | [Object Checker](commands/Tools/BuilderObjectChecker.md) | Tools #18 |
 | `BuilderMeshRepair` | [Mesh Repair](commands/Tools/BuilderMeshRepair.md) | Tools #19 |
@@ -337,7 +351,8 @@ Tổng cộng: 338 lệnh.
 | `BuilderObjectOnCrv` | [Object on Curve](commands/Tools/BuilderObjectOnCrv.md) | Tools #25 |
 | `BuilderSurfaceInset` | [Surface Inset](commands/Tools/BuilderSurfaceInset.md) | Tools #26 |
 | `BuilderMeshReducer` | [Mesh Reducer](commands/Tools/BuilderMeshReducer.md) | Tools #27 |
-| `BuilderMesh` | [Mesh](commands/Tools/BuilderMesh.md) | Tools #28 |
+| `BuilderMesh` | [Mesh Mapper](commands/Tools/BuilderMesh.md) | Tools #28 |
+| `MeshFromNURBSObject` | [Convert to Mesh](commands/Tools/MeshFromNURBSObject.md) | Utilities #19 |
 | `BuilderCurveTransformTool` | [Curve Transform](commands/Tools/BuilderCurveTransformTool.md) | Tools #29 |
 | `BuilderCenterLine` | [Center Line](commands/Tools/BuilderCenterLine.md) | Tools #30 |
 

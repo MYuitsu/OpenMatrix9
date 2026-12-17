@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 #![cfg(all(feature = "occt-brep", windows))]
 //! Run each case in a fresh release process; counters cover the whole process.
-use om9_app::session::{Controller, SurfaceSnapJob};
-use om9_core::{budget::{Limits, memory::MemoryClass}, geometry::{Geometry, Transform}, model::{Document, Entity}};
+use om9_app::session::{SurfaceSnapJob};
+use om9_core::{budget::{Limits, memory::MemoryClass}, geometry::{Transform}, model::{Document, Entity}};
 use om9_scene::{camera::{Camera, Viewport}, osnap::{self, SnapKind}};
 
 #[test]
@@ -34,11 +34,11 @@ fn surface_memory_probe() {
     let faces = brep.display().faces.len();
     let mut document = Document::with_template_tolerance("surface memory probe");
     for i in 0..count {
-        let mut entity = Entity::new("probe body", Geometry::Brep(brep.clone()), None);
+        let mut entity = Entity::new("probe body", paired::body(brep.clone()), None);
         entity.placement = Transform::translation([0., 0., i as f64 * 0.02]);
         document.entities.insert(entity.id, entity);
     }
-    let controller = Controller::new(document, limits).unwrap();
+    let controller = paired::controller(document, limits).unwrap();
     let camera = Camera::orthographic([0., 0., 30.], [0., 0., 0.], [0., 1., 0.], 12.).unwrap();
     let viewport = Viewport { origin: [0., 0.], size: [600., 600.] };
     let cursor = [300., 300.];
@@ -66,3 +66,6 @@ fn surface_memory_probe() {
         elapsed.as_secs_f64()*1000., before.private_bytes, before.peak_pagefile_bytes, before.peak_working_set_bytes,
         after.private_bytes, after.peak_pagefile_bytes, after.peak_working_set_bytes);
 }
+
+#[path = "common/paired.rs"]
+mod paired;

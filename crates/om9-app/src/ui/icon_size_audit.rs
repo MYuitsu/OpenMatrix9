@@ -12,17 +12,34 @@ fn frame(app: &mut MatrixApp, ctx: &egui::Context, physical: Vec2, ppp: f32) {
         |ui| app.show(ui),
     );
     output.textures_delta.clear();
+    assert!(app.toolbar_rect.is_none());
+    let mut toolbar = ctx.run_ui(egui::RawInput {
+        screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, physical / ppp)),
+        ..Default::default()
+    }, |ui| app.toolbars_ui(ui));
+    toolbar.textures_delta.clear();
 }
 
 fn palette_rects(app: &MatrixApp, section: SectionId, next: SectionId) -> Vec<Rect> {
     let top = app.section_rect(section.key()).unwrap().bottom();
     let bottom = app.section_rect(next.key()).unwrap().top();
     let top11 = top11_rects(app);
-    app.rail_icon_rects
+    let mut slots: Vec<_> = app.rail_icon_rects
         .iter()
         .copied()
         .filter(|r| r.top() >= top && r.bottom() <= bottom && !top11.contains(r))
-        .collect()
+        .collect();
+    if section == SectionId::Snaps {
+        let glyph = slots.pop().expect("O-Snap master glyph");
+        let master = app.current_ui_context.as_ref().unwrap().data(|data| {
+            data.get_temp::<Rect>(egui::Id::new("om9-snap-master-hit")).unwrap()
+        });
+        assert!(master.expand(0.001).contains_rect(glyph), "master {master:?}, glyph {glyph:?}");
+        assert!((glyph.width() - glyph.height()).abs() < 0.1);
+        assert!(master.width() >= 2. * master.height());
+        slots.insert(9, master);
+    }
+    slots
 }
 
 fn top11_rects(app: &MatrixApp) -> Vec<Rect> {
@@ -56,12 +73,20 @@ fn check_slots(rects: &[Rect], sidebar: Rect, label: &str) {
 }
 
 fn check_slots_min(rects: &[Rect], sidebar: Rect, label: &str, minimum_edge: f32) {
+    // Only the two-column O-Snap master switch may be wider than a square.
+    let mut master_seen = false;
     for (i, rect) in rects.iter().enumerate() {
+        let wide = rect.width() >= 2. * rect.height() && rect.width() <= 3. * rect.height()
+            && (rect.right() - sidebar.right()).abs() <= 16.;
+        if wide {
+            assert!(!master_seen, "{label}: duplicate wide switch");
+            master_seen = true;
+        }
         assert!(
-            rect.is_finite() && (rect.width() - rect.height()).abs() < 0.1,
+            rect.is_finite() && ((rect.width() - rect.height()).abs() < 0.1 || wide),
             "{label}: {rect:?}"
         );
-        assert!(rect.width() >= minimum_edge, "{label}: too small: {rect:?}");
+        assert!(rect.height() >= minimum_edge, "{label}: too small: {rect:?}");
         assert!(
             rect.left() >= sidebar.left() - 0.5 && rect.right() <= sidebar.right() + 0.5,
             "{label}: horizontal overflow: {rect:?} / {sidebar:?}"
@@ -120,7 +145,7 @@ fn icons_resize_in_the_same_window_and_restore_without_changing_slots() {
             for (section, next, count) in [
                 (SectionId::MainMenu, SectionId::Display, 20),
                 (SectionId::Display, SectionId::Snaps, 11),
-                (SectionId::Snaps, SectionId::InfoSettings, 16),
+                (SectionId::Snaps, SectionId::InfoSettings, 17),
                 (SectionId::InfoSettings, SectionId::Layers, 22),
             ] {
                 let rects = palette_rects(app, section, next);
@@ -233,7 +258,7 @@ fn icon_size_audit_all_categories_at_common_resolutions_and_scales() {
             let sidebar = app.sidebar_rect.unwrap();
             for (section, next, count, top_count) in [
                 (SectionId::Display, SectionId::Snaps, 11, 11),
-                (SectionId::Snaps, SectionId::InfoSettings, 16, 9),
+                (SectionId::Snaps, SectionId::InfoSettings, 17, 10),
                 (SectionId::InfoSettings, SectionId::Layers, 22, 11),
             ] {
                 let rects = palette_rects(&app, section, next);

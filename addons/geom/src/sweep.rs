@@ -765,6 +765,32 @@ fn touch(rail: &Nc, s: &Nc) -> (f64, f64) {
 /// to rail (scaled by the distance between the rails; height too unless `maintain_height`),
 /// so the surface's two edges run on the rails.
 pub fn sweep2(rail_a: &Nc, rail_b: &Nc, sections: &[Nc], o: &Options2) -> Result<Swept, String> {
+    sweep2_impl(rail_a, rail_b, sections, o, None)
+}
+
+/// A linked outside rail is parameterized in quarters, starting at 12 o'clock.
+/// Pair its stations with the same radius on the bore. A fraction of the
+/// outside perimeter generally corresponds to a different angle.
+pub fn sweep2_ring(inner: &Nc, outer: &Nc, sections: &[Nc]) -> Result<Swept, String> {
+    let mut options = Options2 { closed: true, maintain_height: true, ..Default::default() };
+    let circle = circle_of(inner).filter(|(center, axis, radius)| {
+        sections.len() == 4 && outer.points.iter().all(|p| {
+            dot(sub(euclid(*p), *center), *axis).abs() < 1e-8 * radius.max(1.)
+        }) && (0..4).all(|i| {
+            let t = i as f64 / 4.;
+            let ray = sub(outer.eval(t), *center);
+            norm(ray) > *radius && dist(inner.eval(t), add(*center, scale(unit(ray), *radius))) < 1e-7
+        })
+    });
+    if circle.is_some() {
+        options.rail_structure = false;
+        options.tol = 0.00001;
+    }
+    sweep2_impl(inner, outer, sections, &options, circle)
+}
+
+fn sweep2_impl(rail_a: &Nc, rail_b: &Nc, sections: &[Nc], o: &Options2,
+    ring: Option<(Vec3, Vec3, f64)>) -> Result<Swept, String> {
     if sections.is_empty() {
         return Err("select the cross section curves".into());
     }
@@ -900,6 +926,13 @@ pub fn sweep2(rail_a: &Nc, rail_b: &Nc, sections: &[Nc], o: &Options2) -> Result
     // The frame at driving place t (arc length fraction on rail A): origin on rail A, x to
     // rail B (scaled by the gap), y across, z along.
     let frame = |t: f64| -> (Frame, f64) {
+        if let Some((center, axis, radius)) = ring {
+            let delta = sub(b.eval(t), center);
+            let x = unit(delta);
+            let origin = add(center, scale(x, radius));
+            let y = scale(axis, -1.);
+            return (Frame { o: origin, x, y, z: cross(x, y) }, norm(delta) - radius);
+        }
         let tb_ = lookup(&ta, &tb, t);
         let (u_a, u_b) = (arc_a.u_of(t), arc_b.u_of(tb_));
         let (pa, pb) = (a.eval(u_a), b.eval(u_b));
@@ -1083,6 +1116,9 @@ pub fn sweep2(rail_a: &Nc, rail_b: &Nc, sections: &[Nc], o: &Options2) -> Result
         }
     }
     let mut initial = at.clone();
+    if ring.is_some() {
+        initial.extend(b.knots.iter().copied());
+    }
     initial.extend(ta.iter().copied());
     for k in a.knots.iter() {
         initial.push(arc_a.s_of(*k));

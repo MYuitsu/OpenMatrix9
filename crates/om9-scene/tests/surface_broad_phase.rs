@@ -44,7 +44,7 @@ fn fallback_surface_does_not_hide_the_snap_candidate_behind_it() {
     set_trimmed_surface(&mut front,&trim,&limits).unwrap();let front_id=front.id;
     let mut behind=Entity::new("valid behind",Geometry::Surface(surface),None);
     behind.placement=Transform::translation([0.,0.,-1.]);let behind_id=behind.id;
-    let mut document=Document::new("fallback snap candidates");document.entities.insert(front_id,front);document.entities.insert(behind_id,behind);
+    let mut document=Document::with_template_tolerance("fallback snap candidates");document.entities.insert(front_id,front);document.entities.insert(behind_id,behind);
     let scene=Scene::capture(Arc::new(document),0,&limits).unwrap();
     let viewport=Viewport {origin:[0.,0.],size:[400.,400.]};
     let camera=Camera::orthographic([0.,0.,10.],[0.,0.,0.],[0.,1.,0.],4.).unwrap();
@@ -59,7 +59,7 @@ fn visible_small_surface_triangles_remain_snap_candidates() {
     let limits = Limits::default();
     let surface = om9_core::surface_kernel::plane([0., 0., 0.], [1., 0., 0.], [0., 1., 0.], 2., 2., &limits).unwrap();
     for scale in [1e-4_f64, 1e-7] {
-        let mut document = Document::new("small displayed surface");
+        let mut document = Document::with_template_tolerance("small displayed surface");
         let mut entity = Entity::new("plane", Geometry::Surface(surface.clone()), None);
         entity.placement = Transform::scale([scale, scale, 1.]).unwrap();
         let id = entity.id;
@@ -117,10 +117,18 @@ fn native_brep_display_blocks_surface_behind_even_if_not_a_snap_reference() {
         payload: vec![1].into(), crc: 0,
     };
     let mut document = Document::new("native brep display occlusion");
-    let entity = Entity::new("occluder", Geometry::NativeBrep(native), None);
+    let (source, mut display) = native.into_source_and_representation();
+    let entity = Entity::new("occluder", Geometry::NativeBrep(source.clone()), None);
     let id = entity.id;
     document.entities.insert(id, entity);
-    let mut scene = Scene::capture(Arc::new(document), 0, &limits).unwrap();
+    let owner = om9_core::transaction::TransactionCoordinator::new(
+        om9_core::transaction::World::new(vec![document.clone()], &limits).unwrap(), limits).unwrap();
+    let bytes = display.display_bytes().unwrap();
+    let mut lease = owner.reserve_external_memory(om9_core::budget::memory::MemoryClass::CpuCache, bytes, None).unwrap();
+    lease.set_allocated_bytes(bytes).unwrap();
+    display.bind_owner(&source, Arc::new(std::sync::Mutex::new(lease)), &owner.external_memory_account(), &limits).unwrap();
+    owner.representation_store().lock().unwrap().insert_native(&source, display, &limits).unwrap();
+    let mut scene = Scene::capture_with_representations(Arc::new(document), 0, &limits, owner.representation_store()).unwrap();
     let object = scene.objects.iter_mut().find(|object| object.root == id).unwrap();
     object.selectable = false;
     object.reference_snappable = false;
@@ -181,7 +189,7 @@ fn indexed_surface_candidates_match_analytic_planes_across_instances_and_preview
     let surface = om9_core::surface_kernel::plane([0., 0., 0.], [1., 0., 0.], [0., 1., 0.], 2., 2., &limits).unwrap();
     let definition = Definition::new("shared surface", vec![Entity::new("plane", Geometry::Surface(surface), None)]);
     let definition_id = definition.id;
-    let mut document = Document::new("surface index oracle");
+    let mut document = Document::with_template_tolerance("surface index oracle");
     document.definitions.insert(definition_id, definition);
     let mut rectangles = Vec::new();
     for i in 0..60 {

@@ -19,6 +19,15 @@ impl Controller {
     /// `delta` is already expressed in world space and about the pivot the caller chose; the placement of
     /// each object is `delta.compose(placement)`, the same composition the drag path uses.
     pub fn numeric_transform(&mut self, delta: Transform, name: &str) -> Result<usize> {
+        let followed = self.followed_gumball_origin(delta);
+        let moved = self.numeric_transform_targets(delta, name)?;
+        if moved > 0 {
+            self.follow_gumball_origin(followed);
+        }
+        Ok(moved)
+    }
+
+    fn numeric_transform_targets(&mut self, delta: Transform, name: &str) -> Result<usize> {
         let targets = self.gumball_targets();
         if targets.is_empty() {
             return Err(Error::Missing("selection"));

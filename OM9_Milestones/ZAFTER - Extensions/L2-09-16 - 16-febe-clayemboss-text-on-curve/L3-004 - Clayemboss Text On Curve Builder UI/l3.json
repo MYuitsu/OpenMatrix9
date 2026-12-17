@@ -82,5 +82,15 @@
     "execution_status": "SPEC_ONLY; NOT READY TO CODE UNTIL M00 AND TASK L4 AUDIT"
   },
   "children_l4": [],
-  "l4_status": "NOT_PLANNED_YET"
+  "l4_status": "NOT_PLANNED_YET",
+  "runtime_implementation": {
+    "target": "standalone_om9",
+    "status": "partial",
+    "checked": "2026-12-12",
+    "command": "TextOnCurve",
+    "scope": "Nhập chữ, chọn họ phông hệ thống, chỉnh căn và hai điểm đỏ. Both Sides chỉ hiện khi đùn dương.",
+    "limits": "Không đảm bảo mọi phông đều tạo được khối.",
+    "desktop_review": "pending",
+    "evidence": "docs/validation/2026-12-12-builder-manual.md"
+  }
 }

@@ -15,8 +15,32 @@ pub struct Poly {
 
 pub mod selection;
 pub mod from_lines;
+pub mod sharp;
+pub mod ts;
 
 pub type Edge = (u32, u32);
+
+/// (edge, face) pairs sorted by edge then face: the faces of an edge without a map of vectors
+/// (fast on big cages).
+struct EdgeIndex(Vec<(Edge, usize)>);
+
+impl EdgeIndex {
+    fn new(faces: &[Vec<u32>]) -> EdgeIndex {
+        let mut v = Vec::with_capacity(faces.iter().map(Vec::len).sum());
+        for (i, f) in faces.iter().enumerate() {
+            for k in 0..f.len() {
+                v.push((edge(f[k], f[(k + 1) % f.len()]), i));
+            }
+        }
+        v.sort_unstable();
+        EdgeIndex(v)
+    }
+    fn faces(&self, e: Edge) -> &[(Edge, usize)] {
+        let lo = self.0.partition_point(|x| x.0 < e);
+        let hi = lo + self.0[lo..].partition_point(|x| x.0 == e);
+        &self.0[lo..hi]
+    }
+}
 
 pub fn edge(a: u32, b: u32) -> Edge {
     (a.min(b), a.max(b))
@@ -206,6 +230,24 @@ impl Poly {
         }
     }
 
+    /// Whether every edge has exactly two faces.
+    pub fn is_closed(&self) -> bool {
+        let idx = EdgeIndex::new(&self.faces);
+        let k = &idx.0;
+        let mut i = 0;
+        while i < k.len() {
+            let mut j = i + 1;
+            while j < k.len() && k[j].0 == k[i].0 {
+                j += 1;
+            }
+            if j - i != 2 {
+                return false;
+            }
+            i = j;
+        }
+        true
+    }
+
     /// Edge → faces using it.
     pub fn edge_faces(&self) -> BTreeMap<Edge, Vec<usize>> {
         polygon_edge_faces(&self.faces)
@@ -309,7 +351,7 @@ impl Poly {
     /// The same faces wound consistently (each edge run both ways by its two faces), face by
     /// face from the first face of every connected piece.
     pub fn oriented(&self) -> Poly {
-        let ef = self.edge_faces();
+        let idx = EdgeIndex::new(&self.faces);
         let mut faces = self.faces.clone();
         let mut seen = vec![false; faces.len()];
         for start in 0..faces.len() {
@@ -322,7 +364,7 @@ impl Poly {
                 let face = faces[f].clone();
                 for k in 0..face.len() {
                     let (a, b) = (face[k], face[(k + 1) % face.len()]);
-                    for &g in &ef[&edge(a, b)] {
+                    for &(_, g) in idx.faces(edge(a, b)) {
                         if g == f || seen[g] {
                             continue;
                         }
@@ -436,122 +478,12 @@ impl Poly {
 
 /// One Catmull–Clark step. Boundary edges and `creases` (vertex pairs) stay sharp.
 pub fn catmull_clark(p: &Poly, creases: &BTreeSet<Edge>) -> Poly {
-    let nv = p.verts.len();
-    let ef = p.edge_faces();
-    let fp: Vec<Vec3> = (0..p.faces.len()).map(|f| p.face_center(f)).collect();
-    let edges: Vec<Edge> = ef.keys().copied().collect();
-    let eidx: HashMap<Edge, usize> = edges.iter().enumerate().map(|(i, e)| (*e, i)).collect();
-    let sharp = |e: &Edge| ef[e].len() != 2 || creases.contains(e);
-    let ep: Vec<Vec3> = edges
-        .iter()
-        .map(|e| {
-            let (a, b) = (p.verts[e.0 as usize], p.verts[e.1 as usize]);
-            if sharp(e) {
-                scale(add(a, b), 0.5)
-            } else {
-                let f = &ef[e];
-                scale(add(add(a, b), add(fp[f[0]], fp[f[1]])), 0.25)
-            }
-        })
-        .collect();
-    // Per vertex: incident faces and edges.
-    let mut vf: Vec<Vec<usize>> = vec![Vec::new(); nv];
-    for (i, f) in p.faces.iter().enumerate() {
-        for &v in f {
-            vf[v as usize].push(i);
-        }
-    }
-    let mut ve: Vec<Vec<Edge>> = vec![Vec::new(); nv];
-    for e in &edges {
-        ve[e.0 as usize].push(*e);
-        ve[e.1 as usize].push(*e);
-    }
-    let vp: Vec<Vec3> = (0..nv)
-        .map(|v| {
-            let pv = p.verts[v];
-            let es = &ve[v];
-            if es.is_empty() {
-                return pv;
-            }
-            let sharp_es: Vec<&Edge> = es.iter().filter(|e| sharp(e)).collect();
-            match sharp_es.len() {
-                0 => {
-                    let n = es.len() as f64;
-                    let f = scale(
-                        vf[v].iter().fold([0.0; 3], |a, &i| add(a, fp[i])),
-                        1.0 / vf[v].len() as f64,
-                    );
-                    let r = scale(
-                        es.iter().fold([0.0; 3], |a, e| {
-                            add(
-                                a,
-                                scale(add(p.verts[e.0 as usize], p.verts[e.1 as usize]), 0.5),
-                            )
-                        }),
-                        1.0 / n,
-                    );
-                    scale(add(add(f, scale(r, 2.0)), scale(pv, n - 3.0)), 1.0 / n)
-                }
-                1 => pv,
-                // A corner of an open border (one face) stays put.
-                2 if vf[v].len() == 1 => pv,
-                2 => {
-                    let other =
-                        |e: &Edge| p.verts[if e.0 as usize == v { e.1 } else { e.0 } as usize];
-                    add(
-                        scale(pv, 0.75),
-                        scale(add(other(sharp_es[0]), other(sharp_es[1])), 0.125),
-                    )
-                }
-                _ => pv,
-            }
-        })
-        .collect();
-    let mut verts = vp;
-    let e_base = verts.len() as u32;
-    verts.extend(ep.iter().copied());
-    let f_base = verts.len() as u32;
-    verts.extend(fp.iter().copied());
-    let mut faces = Vec::new();
-    for (i, f) in p.faces.iter().enumerate() {
-        let n = f.len();
-        for k in 0..n {
-            let (prev, cur, next) = (f[(k + n - 1) % n], f[k], f[(k + 1) % n]);
-            faces.push(vec![
-                cur,
-                e_base + eidx[&edge(cur, next)] as u32,
-                f_base + i as u32,
-                e_base + eidx[&edge(prev, cur)] as u32,
-            ]);
-        }
-    }
-    Poly { verts, faces }
+    sharp::step(p, &sharp::Sharpness::hard(creases.iter().copied())).0
 }
 
 /// `levels` subdivision steps; creases stay creased on the new edges along them.
 pub fn subdivide(p: &Poly, levels: usize, creases: &BTreeSet<Edge>) -> Poly {
-    let mut cur = p.clone();
-    let mut cr = creases.clone();
-    for _ in 0..levels {
-        let next = catmull_clark(&cur, &cr);
-        // A creased edge (a, b) becomes (a', mid) and (mid, b'): find the mid by position.
-        if !cr.is_empty() {
-            let ef = cur.edge_faces();
-            let edges: Vec<Edge> = ef.keys().copied().collect();
-            let base = cur.verts.len() as u32;
-            let mut ncr = BTreeSet::new();
-            for (i, e) in edges.iter().enumerate() {
-                if cr.contains(e) {
-                    let m = base + i as u32;
-                    ncr.insert(edge(e.0, m));
-                    ncr.insert(edge(m, e.1));
-                }
-            }
-            cr = ncr;
-        }
-        cur = next;
-    }
-    cur
+    sharp::subdivide(p, levels, &sharp::Sharpness::hard(creases.iter().copied()))
 }
 
 /// Grid cage from rows of points (rows along u); closed directions wrap.

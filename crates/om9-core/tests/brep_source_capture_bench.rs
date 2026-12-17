@@ -23,7 +23,7 @@ fn source_capture_scaling() {
             let mut document = Document::new("capture timing");
             let mut ids = Vec::new();
             for index in 0..count {
-                let entity = Entity::new("object", Geometry::Brep(if distinct { shape(index) } else { shared.clone() }), None);
+                let entity = Entity::new("object", Geometry::Brep((if distinct { shape(index) } else { shared.clone() }).into_canonical_and_representation().0), None);
                 ids.push(entity.id);
                 document.entities.insert(entity.id, entity);
             }

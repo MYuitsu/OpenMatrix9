@@ -879,7 +879,9 @@ fn end_counts(row: &GemRow, params: &ProngParams, spec: &LayoutSpec) -> Result<[
 fn pair_offset(params: &ProngParams, prong_radius: f64) -> f64 {
     match params.spacing_mm {
         Some(spacing) => spacing * 0.5,
-        None => prong_radius * 0.9,
+        // Centre separation must exceed a full diameter. Keep the gap
+        // proportional for small pavé while leaving explicit spacing intact.
+        None => prong_radius * 1.1,
     }
 }
 
@@ -1579,6 +1581,7 @@ mod tests {
         let tight_pair = tight.iter().filter(|s| matches!(s.kind, ProngSiteKind::Junction { from: 0, .. })).collect::<Vec<_>>();
         let wide_pair = wide.iter().filter(|s| matches!(s.kind, ProngSiteKind::Junction { from: 0, .. })).collect::<Vec<_>>();
         let gap = |pair: &[&ProngSite]| norm(sub(pair[0].frame.origin, pair[1].frame.origin));
+        assert!(gap(&tight_pair) > tight_pair[0].diameter_mm);
         assert!(gap(&wide_pair) > gap(&tight_pair));
     }
 

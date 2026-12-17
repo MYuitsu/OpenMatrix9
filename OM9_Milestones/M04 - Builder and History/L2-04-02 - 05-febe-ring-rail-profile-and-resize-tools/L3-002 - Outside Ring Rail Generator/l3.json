@@ -5,6 +5,17 @@
   "parent_l2_id": "OM9-L2-04-02",
   "title": "Outside Ring Rail Generator",
   "runtime_implementation": {
+    "radial_alignment_2026_12_14": {
+      "status": "SCOPED_WINDOWS_VALIDATED",
+      "scope": "Euro Shank extrema between handles and radial sections on the linked circular sweep.",
+      "evidence": "docs/validation/2026-12-14-ring-rail-pair.md"
+    },
+    "ring_rail_pair_2026_12_14": {
+      "status": "SCOPED_WINDOWS_VALIDATED",
+      "scope": "Placed cubic outside curve, station dimensions, Lock, saved profile, F6 and replay.",
+      "evidence": "docs/validation/2026-12-14-ring-rail-pair.md",
+      "limitations": "See scoped test cases and remaining desktop interaction checks."
+    },
     "status": "PARTIAL_ALIAS_ROUTING",
     "scope": "gvOutsideRingRail is explicitly declared in both add-on manifests; headless menu and alias fixtures produce equal default rail geometry.",
     "evidence": "docs/validation/2026-11-17-tools-alias-routing.md",

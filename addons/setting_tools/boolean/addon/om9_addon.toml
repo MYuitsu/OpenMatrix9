@@ -42,3 +42,20 @@ option = "KeepCutters"
 label = "Giữ dao cắt"
 default = false
 commands = ["BuilderBooleanBuilder"]
+
+[[settings]]
+key = "bb_one_by_one"
+type = "bool"
+option = "OneByOne"
+label = "Xử lý lần lượt, giữ dao cắt bị lỗi"
+default = false
+commands = ["BuilderBooleanBuilder"]
+
+[[settings]]
+key = "bb_force"
+type = "bool"
+option = "ForceBoolean"
+label = "Thử lại bằng bản sao dao cắt dịch nhẹ và phóng 1,001 lần"
+default = false
+enabled_when = "bb_one_by_one=true"
+commands = ["BuilderBooleanBuilder"]

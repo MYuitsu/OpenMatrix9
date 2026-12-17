@@ -398,6 +398,7 @@ impl Controller {
                     if matches!(
                         command,
                         ZOOM_EXTENTS | ZOOM_SELECTED | VIEW_HOME | VIEW_CENTER
+                            | "Wireframe" | "Shaded" | "Ghosted" | "ShowGrid"
                     ) =>
                 {
                     self.dispatch(command, InvocationOrigin::Cmd)

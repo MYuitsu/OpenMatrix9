@@ -22,3 +22,5 @@ Boolean có kiểm tra: chọn vật, rồi dao cắt; báo cạnh hở / không
 |---|---|---|---|
 | `Mode=` | Kiểu boolean | difference | difference, union, intersection |
 | `KeepCutters=` | Giữ dao cắt | No |  |
+| `OneByOne=` | Xử lý lần lượt, giữ dao cắt bị lỗi | No |  |
+| `ForceBoolean=` | Thử lại bằng bản sao dao cắt dịch nhẹ và phóng 1,001 lần | No |  |

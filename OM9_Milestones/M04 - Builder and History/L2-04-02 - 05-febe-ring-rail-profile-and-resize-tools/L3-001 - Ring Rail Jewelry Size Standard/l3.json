@@ -214,6 +214,12 @@
     "special_manual_flags": []
   },
   "runtime_implementation": {
+    "ring_rail_pair_2026_12_14": {
+      "status": "SCOPED_WINDOWS_VALIDATED",
+      "scope": "Replace updates linked outer curve and supported four-section sweeps.",
+      "evidence": "docs/validation/2026-12-14-ring-rail-pair.md",
+      "limitations": "See scoped test cases and remaining desktop interaction checks."
+    },
     "region_toolbar_2026_11_22": {
       "status": "SCOPED_WINDOWS_VALIDATED",
       "scope": "Compact Top11 bar, confirmed region and native desktop placement from USA size 7 to VNM 17.32 mm.",
@@ -228,7 +234,12 @@
     "scope": "One Ring Rail core serves the left Tools and Top11 icons. Shared Yes/No/Cancel uses a persisted current pointer and source/frontend guards. Edited/replaced rail and supported dependent features publish through one History worker transaction with one Undo.",
     "evidence": "docs/validation/2026-11-17-ring-rail-shared-input.md",
     "validation": "39 focused checks plus 1 native fixture passed: host ring_rail_ 6 (24 filtered), join_history 6, core dependent_history_transaction 3, producers 10, builder_session 14. Both routes cover two dependent Outside Rails, success/cancel/stale/locked refusal, matching source-scene stamps, one Undo/Redo and archive persistence.",
-    "limitations": "Native rail/profile/sweep F6-worker fixture passed (1 test, 9 filtered, 389.04 s); no current desktop confirmation or installed native add-on acceptance. Custom shape/library and remaining region tables remain open. Native OCCT sweep cancellation is checked around the call, not inside it; complete transient allocation admission is unproved. Broad all-tests check currently has 319 older CanonicalBrep fixture errors."
+    "limitations": "Native rail/profile/sweep F6-worker fixture passed (1 test, 9 filtered, 389.04 s); no current desktop confirmation or installed native add-on acceptance. Custom shape/library and remaining region tables remain open. Native OCCT sweep cancellation is checked around the call, not inside it; complete transient allocation admission is unproved. Broad all-tests check currently has 319 older CanonicalBrep fixture errors.",
+    "oval_pave_2026_12_13": {
+      "status": "PARTIAL",
+      "scope": "Ring Rail validates Diameter in millimetres and updates the Matrix preview and commit. With previous VNM size 18, 20.42 and 20.42mm produced radius 10.21.",
+      "evidence": "docs/validation/2026-12-13-oval-pave-fixes.md"
+    }
   },
   "task_ids": [
     "OM9-L4-04-02-001-01",

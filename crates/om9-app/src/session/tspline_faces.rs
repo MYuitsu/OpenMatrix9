@@ -16,6 +16,99 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use om9_addon_geom::subd::selection::{Component, Operation};
 
+/// The cage after a T-Splines delete of picked faces, points and edges; None when no face
+/// is left. Points remove their faces (a round hole in the smooth surface); edges remove
+/// the faces along them (edges closing one square remove just that square). Unused points go.
+pub(crate) fn cage_delete_parts(
+    mesh: &Mesh,
+    faces: &BTreeSet<u32>,
+    verts: &BTreeSet<u32>,
+    edges: &BTreeSet<(u32, u32)>,
+) -> Option<(Mesh, BTreeMap<u32, u32>)> {
+    let key = |a: u32, b: u32| (a.min(b), a.max(b));
+    let face_edges = |f: &[u32]| (0..f.len()).map(|k| key(f[k], f[(k + 1) % f.len()])).collect::<Vec<_>>();
+    let mut work: Vec<Option<Vec<u32>>> = mesh.faces.iter().cloned().map(Some).collect();
+    let mut gone = BTreeSet::<usize>::new();
+    for (i, f) in mesh.faces.iter().enumerate() {
+        if faces.contains(&(i as u32))
+            || f.iter().any(|v| verts.contains(v))
+            || (!edges.is_empty() && face_edges(f).iter().all(|e| edges.contains(e)))
+        {
+            gone.insert(i);
+        }
+    }
+    for &i in &gone {
+        work[i] = None;
+    }
+    // Edges already used up by a square they close stay with that square.
+    let closed: BTreeSet<(u32, u32)> = gone
+        .iter()
+        .filter(|&&i| face_edges(&mesh.faces[i]).iter().all(|e| edges.contains(e)))
+        .flat_map(|&i| face_edges(&mesh.faces[i]))
+        .collect();
+    for &(a, b) in edges.iter().filter(|e| !closed.contains(e)) {
+        let around: Vec<usize> = (0..work.len())
+            .filter(|&i| work[i].as_ref().is_some_and(|f| face_edges(f).contains(&(a, b))))
+            .collect();
+        // The cage holds only 3- and 4-sided faces, so an edge cannot be dissolved into an
+        // n-gon: the faces along it go, opening the square(s) there.
+        for i in around {
+            work[i] = None;
+        }
+    }
+    let kept: Vec<Vec<u32>> = work.into_iter().flatten().filter(|f| f.len() >= 3).collect();
+    if kept.is_empty() {
+        return None;
+    }
+    let mut map = BTreeMap::<u32, u32>::new();
+    let mut vertices = Vec::new();
+    let mut normals = Vec::new();
+    let mut colors = Vec::new();
+    let faces = kept
+        .iter()
+        .map(|f| {
+            f.iter()
+                .map(|&v| {
+                    *map.entry(v).or_insert_with(|| {
+                        vertices.push(mesh.vertices[v as usize]);
+                        if let Some(n) = mesh.normals.get(v as usize) { normals.push(*n); }
+                        if let Some(c) = mesh.colors.get(v as usize) { colors.push(*c); }
+                        (vertices.len() - 1) as u32
+                    })
+                })
+                .collect()
+        })
+        .collect();
+    if normals.len() != vertices.len() { normals.clear(); }
+    if colors.len() != vertices.len() { colors.clear(); }
+    Some((Mesh { vertices, faces, normals, colors, corner_uvs: Vec::new() }, map))
+}
+
+/// Deletion compacts the control points. Keep crease indices bound to the
+/// surviving points and edges, including coincident but topologically distinct ones.
+fn remap_cage_sharpness(ext: &mut Extension, indices: &BTreeMap<u32, u32>, mesh: &Mesh) -> Result<()> {
+    use om9_addon_geom::subd::{Poly, sharp};
+    let mut payload: serde_json::Value = serde_json::from_str(&ext.payload)
+        .map_err(|_| Error::Invalid("T-Spline cage payload"))?;
+    let Some(data) = payload.get_mut("sharpness") else { return Ok(()); };
+    for (key, count) in [("verts", 1), ("edges", 2)] {
+        if let Some(rows) = data[key].as_array_mut() {
+            rows.retain_mut(|row| {
+                for k in 0..count {
+                    let Some(next) = row[k].as_u64().and_then(|n| u32::try_from(n).ok())
+                        .and_then(|n| indices.get(&n)) else { return false; };
+                    row[k] = (*next).into();
+                }
+                true
+            });
+        }
+    }
+    let poly = Poly { verts: mesh.vertices.clone(), faces: mesh.faces.clone() };
+    *data = sharp::sharp_json(&sharp::sharp_from_json(data, &poly));
+    ext.payload = payload.to_string();
+    Ok(())
+}
+
 fn cage_component(subset: &Subelement) -> Option<Component> {
     match *subset {
         Subelement::MeshFace(f) => Some(Component::Face(f as usize)),
@@ -365,6 +458,48 @@ impl Controller {
         })
     }
 
+    /// The Hub's region selection (box, lasso, brush): `parts` are cage points, edges or faces
+    /// of root cages, found by the window from what is drawn. `Add` keeps the picks there are,
+    /// `Remove` takes these away, `Replace` leaves only these.
+    pub(crate) fn set_cage_parts(&mut self, parts: &[(ObjectId, Subelement)], change: super::GripPick) -> Result<()> {
+        let scene = self.scene.as_ref().ok_or(Error::Missing("T-Spline scene"))?;
+        let mut refs = Vec::new();
+        refs.try_reserve_exact(parts.len()).map_err(|_| Error::Budget("cage selection"))?;
+        for (root, subset) in parts {
+            let Some(object) = scene.objects.iter().find(|o| o.root == *root && o.path.is_empty()) else {
+                continue;
+            };
+            if !self.document().entities.get(root).is_some_and(om9_core::model::is_tspline_box_cage) {
+                continue;
+            }
+            let reference = super::SelectedSubobject {
+                root: *root,
+                path: Vec::new(),
+                subset: subset.clone(),
+                source: object.source,
+                world_epoch: scene.epoch,
+            };
+            if reference.validate(scene, self.coordinator.epoch()).is_ok() {
+                refs.push(reference);
+            }
+        }
+        let same = |a: &super::SelectedSubobject, b: &super::SelectedSubobject| {
+            a.root == b.root && a.path == b.path && a.subset == b.subset
+        };
+        match change {
+            super::GripPick::Add => {
+                let fresh: Vec<_> = refs.into_iter().filter(|r| !self.subselection().iter().any(|o| same(o, r))).collect();
+                self.update_cage_subselection(fresh, |_| true)
+            }
+            super::GripPick::Remove => self.update_cage_subselection(Vec::new(), |p| !refs.iter().any(|r| same(p, r))),
+            super::GripPick::Replace => {
+                let keep = refs.clone();
+                let fresh: Vec<_> = refs.into_iter().filter(|r| !self.subselection().iter().any(|o| same(o, r))).collect();
+                self.update_cage_subselection(fresh, |p| keep.iter().any(|r| same(p, r)))
+            }
+        }
+    }
+
     pub(super) fn edit_tspline_faces(&mut self, side: om9_core::top11::MeshFaceSide) -> Result<()> {
         use om9_core::top11::{MeshFaceSide, mesh_face_subset};
         if !self.tspline_faces_selected() {
@@ -448,7 +583,69 @@ impl Controller {
         Ok(())
     }
 
+    /// Delete on picked cage points or edges (T-Splines): a point takes every face around it
+    /// (the smooth surface opens a round hole); edges that close a face take that face, and
+    /// any other picked edge takes the faces along it.
+    fn delete_cage_points_edges(&mut self) -> Result<bool> {
+        let picks: Vec<_> = self.subselection().to_vec();
+        if picks.iter().all(|p| matches!(p.subset, Subelement::MeshFace(_)))
+            || picks.iter().any(|p| !matches!(p.subset,
+                Subelement::MeshFace(_) | Subelement::MeshVertex(_) | Subelement::MeshEdge { .. }))
+        {
+            return Ok(false);
+        }
+        let scene = self.scene.as_ref().ok_or(Error::Missing("T-Spline scene"))?;
+        for pick in &picks {
+            pick.validate(scene, self.coordinator.epoch())?;
+        }
+        let mut owners = BTreeMap::<ObjectId, (BTreeSet<u32>, BTreeSet<u32>, BTreeSet<(u32, u32)>)>::new();
+        for pick in &picks {
+            let e = owners.entry(pick.root).or_default();
+            match pick.subset {
+                Subelement::MeshFace(f) => { e.0.insert(f); }
+                Subelement::MeshVertex(v) => { e.1.insert(v); }
+                Subelement::MeshEdge { a, b } => { e.2.insert((a.min(b), a.max(b))); }
+                _ => {}
+            }
+        }
+        let mut mutations = Vec::new();
+        for (id, (faces, verts, edges)) in owners {
+            let entity = &self.document().entities[&id];
+            if !om9_core::model::is_tspline_box_cage(entity) {
+                return Ok(false);
+            }
+            if !self.document().permissions_for_entity(entity, false)?.editable {
+                return Err(Error::Permission("T-Spline cage"));
+            }
+            let Geometry::Mesh(mesh) = &entity.geometry else {
+                return Err(Error::Invalid("T-Spline cage"));
+            };
+            let source = self.document().stamp(id)?;
+            match cage_delete_parts(mesh, &faces, &verts, &edges) {
+                None => mutations.push(Mutation::Delete { source }),
+                Some((new_mesh, remap)) => {
+                    // The point / face layout changed: an old texture mapping no longer fits.
+                    let mut extensions = entity.extensions.clone();
+                    extensions.remove(MESH_UV_EXTENSION_SLOT);
+                    if let Some(ext) = extensions.get_mut(TSPLINE_BOX_CAGE_SLOT) {
+                        remap_cage_sharpness(ext, &remap, &new_mesh)?;
+                    }
+                    if extensions != entity.extensions {
+                        mutations.push(Mutation::Extensions { source, extensions });
+                    }
+                    mutations.push(Mutation::Geometry { source, geometry: Geometry::Mesh(new_mesh) });
+                }
+            }
+        }
+        self.publish_request_with_selection(TransactionRequest::new("Delete", mutations), None)?;
+        self.clear_subselection();
+        Ok(true)
+    }
+
     pub(crate) fn delete_current_selection(&mut self) -> Result<()> {
+        if self.delete_cage_points_edges()? {
+            return Ok(());
+        }
         if self.subselection().iter().any(|pick| {
             self.document()
                 .entities

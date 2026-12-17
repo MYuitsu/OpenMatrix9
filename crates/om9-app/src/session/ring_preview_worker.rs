@@ -285,9 +285,18 @@ impl super::Controller {
         let physical = om9_native_owner::physical_memory().map(|s| (s.total_bytes, s.available_bytes));
         let mut extra = self.coordinator.reserve_external_memory_with_held(MemoryClass::Kernel, 64 * 1024, physical, held)?;
         let RingPreviewProduct { prepared, _feature: mut feature, _reservation: mut reservation } = candidate.product;
-        let output = feature.outputs.first_mut().ok_or(Error::Invalid("ring preview output"))?;
-        if !matches!(&output.geometry, Geometry::Brep(_)) { return Err(Error::Invalid("ring preview BRep")); }
+        if feature.outputs.len() != 1 || feature.brep_candidates.len() != 1 {
+            return Err(Error::Invalid("ring preview output"));
+        }
+        let mut output = feature.outputs.pop().ok_or(Error::Invalid("ring preview output"))?;
         let mut brep = feature.brep_candidates.pop().ok_or(Error::Missing("ring preview native candidate"))?;
+        // The producer's canonical output aliases the pending native candidate.
+        // Release that alias before assigning exclusive memory owners.
+        let Geometry::Brep(source) = output.geometry else { return Err(Error::Invalid("ring preview BRep")); };
+        if source.canonical_fingerprints() != brep.canonical_fingerprints() {
+            return Err(Error::Invalid("ring preview candidate source"));
+        }
+        drop(source);
         let display_bytes=brep.display_allocation_bytes()?;
         let topology_bytes=brep.topology_allocation_bytes()?;
         if reservation.pending_bytes()!=0 {return Err(Error::Invalid("ring preview pending output"));}
@@ -309,7 +318,12 @@ impl super::Controller {
         if let Err(error)=brep.bind_split_allocation_owners(owner.clone(),topology_owner.clone(),display_owner.clone()) {
             drop(feature);drop(display_owner);drop(topology_owner);drop(owner);return Err(error);
         }
-        output.geometry = Geometry::Brep(self.coordinator.register_brep_candidate(brep)?);
+        // Registration returns an owner-free document handle. The preview
+        // still needs its guarded source for prepare_leased_builder.
+        let preview = om9_core::brep::BrepSourceAccess::to_canonical(&brep);
+        self.coordinator.register_brep_candidate(brep)?;
+        output.geometry = Geometry::Brep(preview);
+        feature.outputs.push(output);
         drop(display_owner);drop(topology_owner);
         {
             let mut guard=owner.lock().unwrap_or_else(|error|error.into_inner());
@@ -548,6 +562,7 @@ mod tests {
         assert!(controller.builder_cancel());
         assert_eq!(controller.coordinator().external_reserved_bytes(MemoryClass::Kernel), retained);
         drop(escaped);
+        controller.coordinator().prune_orphaned_brep_representations();
         assert_eq!(controller.coordinator().external_reserved_bytes(MemoryClass::Kernel), 0);
     }
 
@@ -557,15 +572,18 @@ mod tests {
         let mut controller=Controller::new(Document::new("split candidate source"),Limits::default()).unwrap();
         controller.begin_builder(BuilderKind::SignetRing).unwrap();controller.request_ring_preview_candidate().unwrap();
         poll_candidate(&mut controller).unwrap();controller.publish_ring_preview_candidate().unwrap();
-        let Geometry::Brep(brep)=controller.builder().unwrap().preview().unwrap().geometry.clone() else {panic!("BRep")};
+        let Geometry::Brep(source) = &controller.builder().unwrap().preview().unwrap().geometry else { panic!("BRep") };
+        let brep = controller.coordinator().materialize_brep(source).unwrap();
         let display_bytes=brep.display_allocation_bytes().unwrap();let live=brep.display_liveness();
         let owner_bytes=(std::mem::size_of::<std::sync::Mutex<ExternalMemoryReservation>>() + 2*std::mem::size_of::<usize>()) as u64;
         let before=controller.coordinator().external_reserved_bytes(MemoryClass::Kernel);
         assert!(controller.builder_cancel());assert_eq!(controller.coordinator().external_reserved_bytes(MemoryClass::Kernel),before);
+        let observer = controller.coordinator().source_only_admission_peer(Default::default()).unwrap();
+        drop(controller);
         let source=brep.into_owned_source();assert!(!live.is_alive());
-        assert_eq!(before-controller.coordinator().external_reserved_bytes(MemoryClass::Kernel),display_bytes+owner_bytes);
+        assert_eq!(before-observer.external_reserved_bytes(MemoryClass::Kernel),display_bytes+owner_bytes);
         assert!(!source.source().is_empty());drop(source);
-        assert_eq!(controller.coordinator().external_reserved_bytes(MemoryClass::Kernel),0);
+        assert_eq!(observer.external_reserved_bytes(MemoryClass::Kernel),0);
     }
 
     #[test]
@@ -574,11 +592,13 @@ mod tests {
         let mut controller=Controller::new(Document::new("split candidate display"),Limits::default()).unwrap();
         controller.begin_builder(BuilderKind::SignetRing).unwrap();controller.request_ring_preview_candidate().unwrap();
         poll_candidate(&mut controller).unwrap();controller.publish_ring_preview_candidate().unwrap();
-        let Geometry::Brep(brep)=controller.builder().unwrap().preview().unwrap().geometry.clone() else {panic!("BRep")};
+        let Geometry::Brep(source) = &controller.builder().unwrap().preview().unwrap().geometry else { panic!("BRep") };
+        let brep = controller.coordinator().materialize_brep(source).unwrap();
         let display_bytes=brep.display_allocation_bytes().unwrap();let topology_bytes=brep.topology_allocation_bytes().unwrap();
         let owner_bytes=(std::mem::size_of::<std::sync::Mutex<ExternalMemoryReservation>>() + 2*std::mem::size_of::<usize>()) as u64;
         let source_live=brep.source_liveness();let display_live=brep.display_liveness();let pin=brep.pin_display(Arc::new(()));
         assert!(controller.builder_cancel());drop(brep);
+        controller.coordinator().prune_orphaned_brep_representations();
         assert!(!source_live.is_alive());assert!(display_live.is_alive());
         assert_eq!(controller.coordinator().external_reserved_bytes(MemoryClass::Kernel),display_bytes+topology_bytes+2*owner_bytes);
         drop(pin);assert!(!display_live.is_alive());assert_eq!(controller.coordinator().external_reserved_bytes(MemoryClass::Kernel),0);
@@ -602,7 +622,9 @@ mod tests {
         controller.redo().unwrap();
         assert_eq!(controller.document().entities.len(), 1);
         drop(external);
-        assert_eq!(controller.coordinator().external_reserved_bytes(MemoryClass::Kernel), 0);
+        let observer = controller.coordinator().source_only_admission_peer(Default::default()).unwrap();
+        drop(controller);
+        assert_eq!(observer.external_reserved_bytes(MemoryClass::Kernel), 0);
     }
 
     #[test]
@@ -657,7 +679,9 @@ mod tests {
         assert!(controller.document().history.recipes.is_empty());
         controller.undo().unwrap();
         assert!(controller.document().entities.is_empty());
-        assert_eq!(controller.coordinator().external_reserved_bytes(MemoryClass::Kernel), 0);
+        let observer = controller.coordinator().source_only_admission_peer(Default::default()).unwrap();
+        drop(controller);
+        assert_eq!(observer.external_reserved_bytes(MemoryClass::Kernel), 0);
     }
 
     #[test]

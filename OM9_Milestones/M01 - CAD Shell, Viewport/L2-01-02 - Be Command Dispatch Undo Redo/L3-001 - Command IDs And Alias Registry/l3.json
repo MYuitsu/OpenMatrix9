@@ -1,4 +1,12 @@
 {
+  "runtime_implementation": {
+    "mcp_menu_2026_12_13": {
+      "status": "partial",
+      "target": "standalone OM9 and local MCP",
+      "evidence": "docs/validation/2026-12-13-mcp-menu.md",
+      "coverage": "374 unique menu IDs, 15 groups, 8 adapter tests. Dispatch and selected geometry fixtures only."
+    }
+  },
   "level": "L3",
   "id": "OM9-L3-01-02-001",
   "milestone": "M01",

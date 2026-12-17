@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! Ring-family builders: Eternity Band, Signet, SubD Signet, SubD Ring, Raised Band, Award Ring Top.
-use super::{
+use super::{gallery,
     AXIS, HandleSpec, band, built_with, curves, inner_diameter, on_rail, profile, ring_radius,
     selected_ring_rail, smoothstep, stone,
 };
-use om9_addon_abi::session::{Event, Geo, Reply, Selected, Vec3, add, cross, fmt, scale};
+use om9_addon_abi::session::{Event, Geo, Input, Reply, Selected, Vec3, add, cross, fmt, scale};
 use om9_addon_geom::csg::{self, Op};
 use om9_addon_geom::gems::{Cut, Gem, PlacedGem};
 use om9_addon_geom::mesh::{self, Frame, Mesh};
@@ -195,7 +195,8 @@ pub(super) fn eternity(e: &Event) -> Reply {
                 let (c, n) = on_rail(rg, *a);
                 let f = Frame::new(c, n, AXIS);
                 let f = Frame::new(f.origin, f.z, cross(f.z, AXIS));
-                out.push(stone(&g, &f, "eternity_band", &mat));
+                let spec = super::admin_gem::spec(stone_cut, *d, *d * stone_cut.default_ratio())?;
+                out.push(super::admin_gem::gem_geo(stone_cut, &spec, &f, &mat, "eternity_band")?);
                 cutters.push(gem_cutter::cutter_for(
                     &PlacedGem {
                         id: String::new(),
@@ -214,7 +215,11 @@ pub(super) fn eternity(e: &Event) -> Reply {
             if draw_band {
                 let sec = channel_section(width, wall_top, ch, floor, &edge_profile);
                 if let Some(b) = band(r, 128, &|_| sec.clone()) {
-                    out.insert(0, b.geo("Eternity band", None, None));
+                    let display = b.geo("Eternity band", None, None);
+                    let geometry = if matches!(e.input, Input::Enter) {
+                        super::body::revolve_band(r, &sec, AXIS, display).ok_or("Invalid Eternity band section")?
+                    } else { display };
+                    out.insert(0, geometry);
                 }
             }
             let n = cutters.len();
@@ -658,10 +663,10 @@ pub(super) fn clayoo_signet(e: &Event) -> Reply {
     let r = selected_ring_rail(e).unwrap_or_else(|| ring_radius(e, "sds"));
     let seal_w = e.number("sds_seal_width", e.number("sds_top_width", 14.0)).max(2.0);
     let seal_d = e.number("sds_seal_depth", 14.0).max(2.0);
-    let corner_w = e.number("sds_corner_width", 3.5).max(0.01);
-    let corner_d = e.number("sds_corner_depth", 3.5).max(0.01);
+    let corner_w = e.number("sds_corner_width", 3.5).max(0.0001);
+    let corner_d = e.number("sds_corner_depth", 3.5).max(0.0001);
     let top_w = e.number("sds_top_width", 15.0).max(2.0);
-    let top_t = e.number("sds_top_thickness", e.number("sds_top_height", 5.0)).max(0.4);
+    let top_t = e.number("sds_top_thickness", e.number("sds_top_height", 5.0)).max(0.1);
     let sh_w = e.number("sds_shoulder_width", 11.0).max(1.0);
     let sh_t = e.number("sds_shoulder_thickness", 3.6).max(0.4);
     let mid_w = e.number("sds_middle_width", 4.5).max(1.0);
@@ -677,7 +682,8 @@ pub(super) fn clayoo_signet(e: &Event) -> Reply {
             let half_seal_x = (seal_d / 2.0).min(r * 1.15);
             let top_ang = (half_seal_x / (r + top_t)).clamp(0.1, 0.95);
             let sh_ang = (top_ang + 0.45).min(FRAC_PI_2 - 0.1);
-            let corner_exp = (2.0 + (corner_w + corner_d) * 0.25).clamp(2.0, 6.0);
+            let width_exp = 2.0 + corner_w * 0.5;
+            let depth_exp = 2.0 + corner_d * 0.5;
             let z_flat = r + top_t;
 
             let m = band(r, 160, &|t| {
@@ -685,13 +691,13 @@ pub(super) fn clayoo_signet(e: &Event) -> Reply {
                 let d = a.min(TAU - a);
                 let (w, h) = if d <= top_ang {
                     let f = (d / top_ang).clamp(0.0, 1.0);
-                    let seal_profile = (1.0 - f.powf(corner_exp)).max(0.0).powf(1.0 / corner_exp);
+                    let seal_profile = (1.0 - f.powf(depth_exp)).max(0.0).powf(1.0 / width_exp);
                     let w_seal = seal_w * seal_profile.max(0.25);
                     let w = w_seal * (1.0 - f * 0.3) + top_w * (f * 0.3);
                     (w, top_t)
                 } else if d <= sh_ang {
                     let f = smoothstep((d - top_ang) / (sh_ang - top_ang).max(1e-6));
-                    let w_start = seal_w * 0.7 + top_w * 0.3;
+                    let w_start = seal_w * 0.25 * 0.7 + top_w * 0.3;
                     (w_start + (sh_w - w_start) * f, top_t + (sh_t - top_t) * f)
                 } else if d <= FRAC_PI_2 {
                     let f = smoothstep((d - sh_ang) / (FRAC_PI_2 - sh_ang).max(1e-6));
@@ -700,7 +706,7 @@ pub(super) fn clayoo_signet(e: &Event) -> Reply {
                     let f = smoothstep((d - FRAC_PI_2) / FRAC_PI_2);
                     (mid_w + (bot_w - mid_w) * f, mid_t + (bot_t - mid_t) * f)
                 };
-                let sec = profile("comfort", w.max(0.8), h.max(0.4));
+                let sec = profile("comfort", w.max(0.8), h.max(0.1));
                 let c = t.cos();
                 sec.iter()
                     .map(|q| {
@@ -764,7 +770,7 @@ pub(super) fn clayoo_signet(e: &Event) -> Reply {
                     pos: [0.0, 0.0, z_flat],
                     axis: [0.0, 0.0, 1.0],
                     value: top_t,
-                    min: 0.4,
+                    min: 0.1,
                     max: 20.0,
                     scale: 1.0,
                     color: RED,
@@ -1063,7 +1069,7 @@ pub(super) fn subd_ring(e: &Event) -> Reply {
 fn stroke_ribbon_mesh(
     pts_uv: &[[f64; 2]],
     half_stroke: f64,
-    base_r: f64,
+    map_cyl: &dyn Fn(f64, f64, f64) -> Vec3,
     radial_h: f64,
     embed: f64,
     text_profile: &str,
@@ -1075,11 +1081,6 @@ fn stroke_ribbon_mesh(
     let path = Path::new(&path3, false)?;
     let len = path.length();
     let steps = (len / 0.35).ceil().clamp(2.0, 12.0) as usize;
-    let map_cyl = |u: f64, v: f64, h: f64| -> Vec3 {
-        let theta = u / base_r.max(1.0);
-        let rr = base_r + h;
-        [rr * theta.sin(), v, rr * theta.cos()]
-    };
     let (h0, h1) = if radial_h >= 0.0 {
         (-embed, radial_h)
     } else {
@@ -1108,17 +1109,59 @@ fn stroke_ribbon_mesh(
     mesh::loft_rings(&rings, false)
 }
 
-fn map_curve_to_cyl(pts: &[Vec3], base_r: f64, z_h: f64) -> Vec<Vec3> {
-    pts.iter()
-        .map(|p| {
-            let theta = p[0] / base_r.max(1.0);
-            let rr = base_r + z_h;
-            [rr * theta.sin(), p[1], rr * theta.cos()]
-        })
-        .collect()
+/// Map the unfolded lettering as one group so spacing survives a change of target.
+/// Estimate arc lengths on the two centre isocurves, then evaluate each vertex on
+/// the original surface and offset along its local normal.
+fn relief_on_surface(e: &Event, mut meshes: Vec<Mesh>, height: f64, show: bool) -> Result<super::BuiltReply, String> {
+    use om9_addon_geom::nurbs::Srf;
+    use om9_addon_abi::session::dist;
+    let mut surfaces = e.selection.iter().filter_map(|s| s.exact.as_ref().and_then(Srf::of));
+    let s = surfaces.next().ok_or("select an untrimmed NURBS surface")?;
+    if surfaces.next().is_some() || meshes.is_empty() {
+        return Err("select one surface and enter text or closed curves".into());
+    }
+    let span = |axis| {
+        let at = |i: usize| {
+            let t = i as f64 / 32.;
+            if axis == 0 { s.at_st(t, 0.5) } else { s.at_st(0.5, t) }
+        };
+        (0..32).map(|i| dist(at(i), at(i + 1))).sum::<f64>()
+    };
+    let (du, dv) = (span(0), span(1));
+    if du < 1e-6 || dv < 1e-6 {
+        return Err("degenerate surface".into());
+    }
+    let fit = meshes.iter().flat_map(|m| &m.vertices).fold(1.0_f64, |fit, p| {
+        fit.min(du / (2. * p[0].abs())).min(dv / (2. * p[1].abs()))
+    });
+    for p in meshes.iter_mut().flat_map(|m| &mut m.vertices) {
+        let (u,v) = (0.5 + p[0]*fit/du, 0.5 + p[1]*fit/dv);
+        let n = s.normal_st(u,v);
+        if !n.iter().all(|x| x.is_finite()) || om9_addon_abi::session::norm(n) < 0.9 {
+            return Err("singular surface normal".into());
+        }
+        *p = add(s.at_st(u,v), scale(n,p[2]));
+    }
+    let label = if height < 0. { "Recess cutter" } else { "Raised text" };
+    let preview_extra = if show {
+        vec![s.isocurve(0,0.5), s.isocurve(1,0.5)]
+    } else { vec![] };
+    Ok(super::BuiltReply {
+        create: meshes.into_iter().map(|m| m.geo(label,None,None)).collect(),
+        preview_extra, summary: format!("{label} {} mm", fmt(height)),
+        handles: vec![], delete: vec![],
+    })
 }
 
 pub(super) fn raised(e: &Event) -> Reply {
+    let pick_surface = e.flag("rb_pick_surface", false);
+    let update = e.text("_om9_rb_update", "");
+    if update == "text" {
+        return Reply::ask("Update Text, then Update Ring",
+            serde_json::json!({"can_accept": false, "builder_handles": []}))
+            .want(om9_addon_abi::session::Want::Objects);
+    }
+    let flat_preview = update == "ring";
     let r = selected_ring_rail(e).unwrap_or_else(|| ring_radius(e, "rb"));
     let w = e.number("rb_width", 5.0).max(1.0);
     let h = e.number("rb_height", 2.0).max(0.5);
@@ -1145,7 +1188,9 @@ pub(super) fn raised(e: &Event) -> Reply {
     built_with(
         e,
         "Raised Band",
-        "adjust the band and text in the builder, Enter to create",
+        if flat_preview { "Update Ring" }
+        else if pick_surface { "select one untrimmed surface and enter text" }
+        else { "adjust the band and text in the builder, Enter to create" },
         || {
             let mut out = Vec::new();
             let base_band = if let (Some(tw), Some(tt)) = (legacy_top_w, legacy_top_t) {
@@ -1169,9 +1214,47 @@ pub(super) fn raised(e: &Event) -> Reply {
                 band(r, 96, &|_| profile(&shank_profile, w, h))
             }
             .ok_or("band")?;
+            // Use the font outlines as separate exact cutting tools on a standard band.
+            // Surface-mapped text and the staged Update Text / Ring path retain their own input.
+            if raised_h < 0.0 && !pick_surface && !flat_preview && legacy_top_w.is_none()
+                && legacy_top_t.is_none() && !show_guide && e.selection.iter().all(|s| s.kind != "curve" || s.closed)
+            {
+                // Keep a cylindrical engraving land across the entire glyph height.
+                // A rounded shank alone leaves the outer strokes outside the solid.
+                let land = (w - 2.0 * edge_offset).max(0.6);
+                if h + raised_h < 0.5 {
+                    return Err("engraving must leave at least 0.5 mm of band".into());
+                }
+                let shoulder = (h * 0.25).max(0.1).min(h - 0.5);
+                let section = raised_band_section(w, h - shoulder, land + 0.2, shoulder, &shank_profile);
+                let shown = band(r, 160, &|_| section.clone()).ok_or("Raised band")?
+                    .geo("Raised band", None, None);
+                let enter = matches!(e.input, Input::Enter);
+                let band = if enter {
+                    super::body::revolve_band(r, &section, AXIS, shown).ok_or("Raised band surfaces")?
+                } else { shown };
+                let spec = om9_solid::text::Spec {
+                    text: text.clone(), font: installed_font(&rb_font), bold: rb_bold,
+                    italic: rb_italic, height: 1.0, spacing: 0.0, small_caps: None,
+                };
+                let (tools, lines) = band_font_text(&spec, (w - 2.0 * edge_offset).max(0.6),
+                    r + h, TAU * (r + h) * 0.92, raised_h, 0.10, enter)?;
+                let mut create = vec![band];
+                create.extend(tools);
+                return Ok(super::BuiltReply {
+                    create, preview_extra: lines, handles: Vec::new(), delete: Vec::new(),
+                    summary: "Engraving cutters for Boolean Difference".into(),
+                });
+            }
             let combined_band = base_band;
 
             let outer_r = r + h;
+            let map = |u: f64, v: f64, z: f64| {
+                if pick_surface || flat_preview { return [u,v,z]; }
+                let theta = u / outer_r.max(1.);
+                let rr = outer_r + z;
+                [rr * theta.sin(), v, rr * theta.cos()]
+            };
             let text_h = (w - 2.0 * edge_offset).max(0.6);
             let char_w = text_h * 0.65;
             let char_gap = text_h * 0.2;
@@ -1195,9 +1278,7 @@ pub(super) fn raised(e: &Event) -> Reply {
                         let map_pt = |p: [f64; 2], z_h: f64| -> Vec3 {
                             let u = u_start + x_g + p[0];
                             let v = v0 + p[1];
-                            let theta = u / outer_r.max(1.0);
-                            let rr = outer_r + z_h;
-                            [rr * theta.sin(), v, rr * theta.cos()]
+                            map(u, v, z_h)
                         };
                         relief_meshes.extend(crate::fonts::extrude_glyph_mapped(
                             &glyph.parts,
@@ -1219,7 +1300,7 @@ pub(super) fn raised(e: &Event) -> Reply {
                                 if let Some(m) = stroke_ribbon_mesh(
                                     &pts,
                                     half_stroke,
-                                    outer_r,
+                                    &map,
                                     raised_h,
                                     0.12,
                                     &text_profile,
@@ -1238,6 +1319,10 @@ pub(super) fn raised(e: &Event) -> Reply {
             if !sel_curves.is_empty() && raised_h.abs() >= 1e-3 {
                 for c in sel_curves {
                     if c.closed && c.points.len() >= 3 {
+                        // A supplied finger rail is a sizing reference, never lettering.
+                        if c.points.len() >= 16 && c.points.iter().all(|p|
+                            p[1].abs() < 0.15 && (p[0].hypot(p[2]) - r).abs() < 0.15)
+                        { continue; }
                         let pts2: Vec<[f64; 2]> = c
                             .points
                             .iter()
@@ -1248,16 +1333,9 @@ pub(super) fn raised(e: &Event) -> Reply {
                             .collect();
                         let h0 = if raised_h >= 0.0 { -0.1 } else { raised_h };
                         let h1 = if raised_h >= 0.0 { raised_h } else { 0.1 };
-                        let base_ring = map_curve_to_cyl(
-                            &pts2.iter().map(|q| [q[0], q[1], 0.0]).collect::<Vec<_>>(),
-                            outer_r,
-                            h0,
-                        );
-                        let top_ring = map_curve_to_cyl(
-                            &pts2.iter().map(|q| [q[0], q[1], 0.0]).collect::<Vec<_>>(),
-                            outer_r,
-                            h1,
-                        );
+                        let contour = |z| pts2.iter().map(|q| map(q[0],q[1],z)).collect::<Vec<Vec3>>();
+                        let base_ring = contour(h0);
+                        let top_ring = contour(h1);
                         if let Some(m) = mesh::loft_rings(&[top_ring, base_ring], false) {
                             relief_meshes.push(m);
                         }
@@ -1265,6 +1343,16 @@ pub(super) fn raised(e: &Event) -> Reply {
                 }
             }
 
+            if flat_preview {
+                return Ok(super::BuiltReply {
+                    create: vec![],
+                    preview_extra: relief_meshes.into_iter().map(|m| m.geo("Text preview", None, None)).collect(),
+                    summary: String::new(), handles: vec![], delete: vec![],
+                });
+            }
+            if pick_surface {
+                return relief_on_surface(e, relief_meshes, raised_h, show_guide);
+            }
             if raised_h < 0.0 && !relief_meshes.is_empty() {
                 let mut cutter = Mesh::default();
                 for rm in &relief_meshes {
@@ -1308,47 +1396,8 @@ pub(super) fn raised(e: &Event) -> Reply {
                 });
             }
 
-            let handles = vec![
-                HandleSpec {
-                    id: "rb_width".into(),
-                    key: "rb_width".into(),
-                    label: "Raised Band Width".into(),
-                    pos: [0.0, w / 2.0, outer_r],
-                    axis: [0.0, 2.0, 0.0],
-                    value: w,
-                    min: 1.0,
-                    max: 20.0,
-                    scale: 1.0,
-                    color: YELLOW,
-                    kind: "arrow",
-                },
-                HandleSpec {
-                    id: "rb_height".into(),
-                    key: "rb_height".into(),
-                    label: "Raised Band Height".into(),
-                    pos: [0.0, 0.0, outer_r],
-                    axis: [0.0, 0.0, 1.0],
-                    value: h,
-                    min: 0.5,
-                    max: 10.0,
-                    scale: 1.0,
-                    color: YELLOW,
-                    kind: "arrow",
-                },
-                HandleSpec {
-                    id: "rb_raised_height".into(),
-                    key: "rb_raised_height".into(),
-                    label: "Text Raised Height".into(),
-                    pos: [0.0, 0.0, outer_r + raised_h],
-                    axis: [0.0, 0.0, 1.0],
-                    value: raised_h,
-                    min: -2.0,
-                    max: 3.0,
-                    scale: 1.0,
-                    color: BLUE,
-                    kind: "arrow",
-                },
-            ];
+            // Matrix 8 Book 2 p348 uses the viewer controls only.
+            let handles = Vec::new();
 
             Ok(super::BuiltReply {
                 create: out,
@@ -1469,7 +1518,7 @@ pub(super) fn award(e: &Event) -> Reply {
     built_with(
         e,
         "Award Ring Top",
-        "select the signet (optional), Enter",
+        if artwork_mode { "select closed planar artwork in Top view" } else { "select the signet (optional), Enter" },
         || {
             let solids: Vec<&Selected> = e
                 .selection
@@ -1605,52 +1654,52 @@ pub(super) fn award(e: &Event) -> Reply {
                 }
             }
 
-            if artwork_mode && aw_text_h.abs() >= 1e-3 {
-                for c in curves(e) {
-                    if c.closed && c.points.len() >= 3 {
-                        let pts2: Vec<[f64; 2]> = c
-                            .points
-                            .iter()
-                            .map(|p| {
-                                let l = e.plane.local(*p);
-                                [l[0], l[1]]
-                            })
-                            .collect();
-                        let (mut min_x, mut max_x, mut min_y, mut max_y) =
-                            (f64::MAX, f64::MIN, f64::MAX, f64::MIN);
-                        for [px, py] in &pts2 {
-                            min_x = min_x.min(*px);
-                            max_x = max_x.max(*px);
-                            min_y = min_y.min(*py);
-                            max_y = max_y.max(*py);
+            if artwork_mode {
+                let paths = curves(e);
+                if paths.is_empty() || aw_text_h.abs() < 1e-3 {
+                    return Err("select closed artwork and set a nonzero height".into());
+                }
+                // Scale all artwork together. Normalizing every contour by its own
+                // bounds would stack disjoint letters on top of one another.
+                let mut lo = [f64::INFINITY; 2];
+                let mut hi = [f64::NEG_INFINITY; 2];
+                for c in &paths {
+                    if !c.closed || c.points.len() < 3 {
+                        return Err("artwork must be closed".into());
+                    }
+                    let z = e.plane.local(c.points[0])[2];
+                    for &p in &c.points {
+                        let q = e.plane.local(p);
+                        if (q[2] - z).abs() > 1e-6 {
+                            return Err("artwork must lie in the construction plane".into());
                         }
-                        let cx = (min_x + max_x) * 0.5;
-                        let cy = (min_y + max_y) * 0.5;
-                        let span_x = (max_x - min_x).max(1e-4);
-                        let span_y = (max_y - min_y).max(1e-4);
-                        let fit_s = ((ihx * 1.4 / span_x).min(ihy * 1.4 / span_y)).min(1.0);
-                        let r0 = if aw_text_h >= 0.0 {
-                            top_z - 0.05
-                        } else {
-                            top_z + aw_text_h
-                        };
-                        let r1 = if aw_text_h >= 0.0 {
-                            top_z + aw_text_h
-                        } else {
-                            top_z + 0.05
-                        };
-                        let ring_lo: Vec<Vec3> = pts2
-                            .iter()
-                            .map(|[px, py]| add(base, [(px - cx) * fit_s, (py - cy) * fit_s, r0]))
-                            .collect();
-                        let ring_hi: Vec<Vec3> = pts2
-                            .iter()
-                            .map(|[px, py]| add(base, [(px - cx) * fit_s, (py - cy) * fit_s, r1]))
-                            .collect();
-                        if let Some(m) = mesh::loft_rings(&[ring_hi, ring_lo], false) {
-                            out.push(m.geo("Award artwork", None, None));
+                        for i in 0..2 {
+                            lo[i] = lo[i].min(q[i]);
+                            hi[i] = hi[i].max(q[i]);
                         }
                     }
+                }
+                let cx = (lo[0]+hi[0])/2.;
+                let cy = (lo[1]+hi[1])/2.;
+                let fit = (ihx*1.4/(hi[0]-lo[0]).max(1e-4))
+                    .min(ihy*1.4/(hi[1]-lo[1]).max(1e-4)).min(1.);
+                let (bottom, top) = if aw_text_h > 0. {
+                    (top_z - 0.05, top_z + aw_text_h)
+                } else {
+                    (top_z + aw_text_h, top_z + 0.05)
+                };
+                for c in paths {
+                    let mut points = c.points.as_slice();
+                    if points.first() == points.last() {
+                        points = &points[..points.len()-1];
+                    }
+                    let contour = |z| points.iter().map(|&p| {
+                        let q = e.plane.local(p);
+                        add(base, [(q[0]-cx)*fit, (q[1]-cy)*fit, z])
+                    }).collect::<Vec<Vec3>>();
+                    let m = mesh::loft_rings(&[contour(top), contour(bottom)], false)
+                        .ok_or("invalid artwork")?;
+                    out.push(m.geo("Award artwork", None, None));
                 }
             }
 
@@ -1872,4 +1921,99 @@ impl WithUnion for Reply {
         });
         self
     }
+}
+
+/// The font picked from the panel's list, or, when this computer lacks it (the list holds
+/// the usual Windows fonts), the nearest common sans font it has. A name typed in "Other
+/// installed font" is used as typed (a missing one is refused by the text layout).
+fn installed_font(name: &str) -> String {
+    use om9_solid::text::{find, installed};
+    if find(name, false, false).is_some() {
+        return name.to_owned();
+    }
+    ["Arial", "Segoe UI", "Liberation Sans", "DejaVu Sans", "FreeSans"]
+        .into_iter()
+        .find(|f| find(f, false, false).is_some())
+        .map(str::to_owned)
+        .or_else(|| installed().first().map(|f| f.family.clone()))
+        .unwrap_or_else(|| name.to_owned())
+}
+
+/// Letters of an installed font round a band: the text is scaled so its full height fills
+/// `avail` across the band (Text Edge Offset kept at both edges) and centred on the top of
+/// the ring. Every letter is wrapped onto the band (bent with it, as Matrix lays text on a
+/// band), so it sits flush along its whole width: an exact solid between the radii
+/// `r_surf + z0` and `r_surf + z1` (`r_surf`: the band's outer radius; only when `solids`),
+/// and its outlines on the band as the preview.
+fn band_font_text(
+    spec: &om9_solid::text::Spec,
+    avail: f64,
+    r_surf: f64,
+    max_arc: f64,
+    z0: f64,
+    z1: f64,
+    solids: bool,
+) -> Result<(Vec<Geo>, Vec<Geo>), String> {
+    if spec.text.trim().is_empty() {
+        return Err("enter text or select text curves".into());
+    }
+    let glyphs = om9_solid::text::layout(spec)?;
+    let pts = || glyphs.iter().flatten().flatten();
+    let (x0, x1) = (pts().map(|p| p[0]).fold(f64::MAX, f64::min), pts().map(|p| p[0]).fold(f64::MIN, f64::max));
+    let (y0, y1) = (pts().map(|p| p[1]).fold(f64::MAX, f64::min), pts().map(|p| p[1]).fold(f64::MIN, f64::max));
+    let sc = avail / (y1 - y0).max(1e-9);
+    let total = (x1 - x0) * sc;
+    if total > max_arc {
+        return Err(format!("text ({} mm) is too long for the ring ({} mm round)", fmt(total), fmt(max_arc)));
+    }
+    let (cx, cy) = ((x0 + x1) / 2.0, (y0 + y1) / 2.0);
+    // The band's cylinder: θ = 0 on top (+Z), growing towards +X; width along the finger.
+    let e1 = [0.0, 0.0, 1.0];
+    let cyl = gallery::Cyl { center: [0.0; 3], axis: AXIS, e1, e2: cross(AXIS, e1), r: r_surf };
+    let flat = |p: [f64; 2]| [(p[0] - cx) * sc, (p[1] - cy) * sc];
+    let (r0, r1) = (r_surf + z0.min(z1), r_surf + z0.max(z1));
+    let mut letters = Vec::new();
+    let mut outlines = Vec::new();
+    for g in &glyphs {
+        let contours: Vec<Vec<[f64; 2]>> = g.iter().map(|c| gallery::bezier_poly(c, &flat, 0.05)).collect();
+        let (made, lines) = gallery::wrapped_outlines(&cyl, &contours, r0, r1, solids)?;
+        if solids && made.is_empty() && !contours.is_empty() {
+            return Err("this font gives no closed letter outlines".into());
+        }
+        letters.extend(made);
+        outlines.extend(lines);
+    }
+    Ok((letters, outlines))
+}
+
+fn raised_band_section(
+    shank_w: f64,
+    shank_t: f64,
+    band_w: f64,
+    band_h: f64,
+    kind: &str,
+) -> Vec<[f64; 2]> {
+    let sw = shank_w.max(band_w + 0.3) * 0.5;
+    let bw = band_w * 0.5;
+    let st = shank_t.max(0.5);
+    let bh = band_h.max(0.1);
+    let edge_h = match kind {
+        "flat" => st,
+        "knife" => st * 0.45,
+        _ => st * 0.65,
+    };
+    let inner_arch = if kind == "comfort" { st * 0.14 } else { 0.0 };
+    // Single non-self-intersecting CCW polygon: shank + raised text band on outer face.
+    vec![
+        [sw, inner_arch],
+        [sw, edge_h],
+        [bw, st],
+        [bw, st + bh],
+        [-bw, st + bh],
+        [-bw, st],
+        [-sw, edge_h],
+        [-sw, inner_arch],
+        [-sw * 0.5, 0.0],
+        [sw * 0.5, 0.0],
+    ]
 }

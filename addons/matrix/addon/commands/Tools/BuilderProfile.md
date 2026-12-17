@@ -1,6 +1,6 @@
 # Profile
 
-Đặt profile thư viện (phẳng, D, comfort, knife, tròn) ở Top view.
+Tạo profile từ đường kín đồng phẳng hoặc chọn mẫu trong thư viện.
 
 - **Mã lệnh:** `BuilderProfile`
 - **Vị trí:** menu Tools, ô số 21
@@ -18,6 +18,8 @@
 
 | Dòng lệnh | Ý nghĩa | Mặc định | Khoảng |
 |---|---|---|---|
-| `Shape=` | Kiểu profile | comfort | flat, d, comfort, knife, round |
+| `Shape=` | Kiểu profile | comfort | flat, d, comfort, court, knife, double_knife, round, beveled, concave, cathedral, cushion, euro_shank, channel, signet |
 | `Width=` | Rộng | 4 | 0.2 … 50 |
 | `Height=` | Cao | 2 | 0.2 … 50 |
+| `Fit=` | Đổi kích thước đường được chọn | No |  |
+| `Origin=` | Đặt giữa đáy tại gốc mặt phẳng | No |  |

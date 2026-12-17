@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 #![forbid(unsafe_code)]
 pub mod addons;
+pub mod autocheck;
 
 /// Replay modules implemented by every supported OM9 runtime configuration.
 pub fn supported_replay_modules() -> std::collections::BTreeSet<om9_archive::ReplayKey> {
@@ -16,6 +17,29 @@ pub fn supported_replay_modules() -> std::collections::BTreeSet<om9_archive::Rep
     }, om9_archive::ReplayKey {
         solver: "om9-builder".into(), solver_version: env!("CARGO_PKG_VERSION").into(), schema_version: 1,
         command: om9_core::producers::RAIL_PROFILE_COMMAND.into(), command_version: 1,
+    }, om9_archive::ReplayKey {
+        solver: "om9-builder".into(), solver_version: env!("CARGO_PKG_VERSION").into(), schema_version: 1,
+        command: om9_core::producers::RING_RAIL_COMMAND.into(), command_version: 1,
+    }, om9_archive::ReplayKey {
+        solver: "om9-builder".into(), solver_version: env!("CARGO_PKG_VERSION").into(), schema_version: 1,
+        command: om9_core::producers::OUTSIDE_RAIL_COMMAND.into(), command_version: 1,
+    }, om9_archive::ReplayKey {
+        solver: "om9-app".into(), solver_version: env!("CARGO_PKG_VERSION").into(), schema_version: 1,
+        command: session::ring_sweep::COMMAND.into(), command_version: 1,
+    }, om9_archive::ReplayKey {
+        solver: "om9-app".into(), solver_version: env!("CARGO_PKG_VERSION").into(), schema_version: 1,
+        command: session::smart_blend::COMMAND.into(), command_version: 1,
+    }, om9_archive::ReplayKey {
+        solver: "om9-app".into(), solver_version: env!("CARGO_PKG_VERSION").into(), schema_version: 1,
+        command: om9_core::producers::JOIN_HISTORY_COMMAND.into(), command_version: 1,
+    }, om9_archive::ReplayKey {
+        solver: "om9-app".into(), solver_version: env!("CARGO_PKG_VERSION").into(), schema_version: 1,
+        command: session::mirror_history::COMMAND.into(), command_version: 1,
+    },
+    #[cfg(feature = "occt-brep")]
+    om9_archive::ReplayKey {
+        solver: "om9-app".into(), solver_version: env!("CARGO_PKG_VERSION").into(), schema_version: 1,
+        command: session::pipe_history::COMMAND.into(), command_version: 1,
     }].into_iter().collect()
 }
 mod brep_bridge;
@@ -31,6 +55,7 @@ pub mod dock_layout;
 pub mod layout_profiles;
 pub mod tool_panel;
 pub mod f6;
+pub mod fonts;
 pub mod file_lifecycle;
 pub mod gpu_viewport;
 pub mod gpu_budget;
@@ -64,6 +89,7 @@ pub mod transform_menu;
 pub mod transcript;
 pub mod ui;
 pub mod ui_replay;
+mod offline;
 mod viewport_capture;
 pub mod utilities;
 pub mod viewport_menu;

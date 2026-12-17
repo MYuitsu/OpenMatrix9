@@ -271,15 +271,18 @@ fn one_tapered_baguette_measures_the_two_wall_fractions() {
     let mut params = om9_core::gem_cluster::ChannelParams::new(baguette(2.0, 1.2)).unwrap();
     params.point_a = 0.2;
     params.point_b = 0.8;
+    params.taper = 0.8;
     let gem = tapered_baguette(&a, &b, &params, &limits()).expect("taper");
     let p = origin(&gem.instance.placement);
     assert!(
         (p[0] - 5.0).abs() < 1.0e-6,
         "the stone is centered on the span"
     );
-    assert!((p[1] - 1.25).abs() < 1.0e-6);
+    // The picked stations are (2,0) and (8,2.8), not both at 50%.
+    assert!((p[1] - 1.4).abs() < 1.0e-6);
     assert!(gem.instance.spec.profile.is_some());
-    let _ = &gem.instance.spec;
+    let body=om9_core::gem::build_mesh(&gem.instance.spec).unwrap();
+    assert!(body.closed && body.authored_faces().unwrap().len()>13);
 }
 
 #[test]

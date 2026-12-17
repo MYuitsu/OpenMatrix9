@@ -74,6 +74,17 @@ fn icon_file(code: &str) -> Option<String> {
     })
 }
 
+/// The icon files of every add-on folder the package is made from.
+fn source_icons() -> Vec<std::path::PathBuf> {
+    let mut out = Vec::new();
+    for (_, dir) in om9_matrix::SOURCES {
+        let Ok(rd) = fs::read_dir(root().join(format!("addons/{dir}/addon/icons"))) else { continue };
+        out.extend(rd.map(|e| e.unwrap().path()).filter(|p| p.extension().is_some_and(|x| x == "svg")));
+    }
+    out.sort();
+    out
+}
+
 struct Generated {
     manifest: String,
     pages: BTreeMap<PathBuf, String>,
@@ -108,11 +119,11 @@ fn generate() -> Generated {
          [[settings]]\n\
          key = \"language\"\n\
          type = \"enum\"\n\
-         label = \"Ngôn ngữ / Language\"\n\
-         description = \"Tên menu, lệnh, lệnh con và câu nhắc. Tên tiếng Anh luôn gõ được.\"\n\
+         label = \"Language / Ngôn ngữ\"\n\
+         description = \"Choose the language for menus, commands, options and prompts. English command names always work.\"\n\
          choices = [\"vi\", \"en\"]\n\
          choice_labels = [\"Tiếng Việt\", \"English\"]\n\
-         default = \"vi\"\n\
+         default = \"en\"\n\
          scope = \"addon\"\n"
     );
     let positions = menu_positions();
@@ -121,6 +132,15 @@ fn generate() -> Generated {
     let mut setting_keys = std::collections::BTreeSet::new();
     for (menu, dir) in om9_matrix::SOURCES {
         let text = fs::read_to_string(root().join(format!("addons/{dir}/addon/om9_addon.toml"))).unwrap();
+        // The standalone Builder package keeps its mesh fallback. The full
+        // Matrix package ships the cage provider and its own ring settings.
+        let text = if *dir == "builders" {
+            blocks(&text).into_iter().filter(|(_, body)| {
+                !body.lines().any(|line| matches!(line.trim(),
+                    "id = \"ClayooCreationRing\"" | "id = \"ClayooCreationSignetRing\"" |
+                    "commands = [\"ClayooCreationRing\"]" | "commands = [\"ClayooCreationSignetRing\"]"))
+            }).map(|(kind, body)| format!("[[{kind}]]\n{body}")).collect()
+        } else { text };
         let parsed = toml::parse(&text).unwrap();
         let commands: Vec<&Table> = match parsed.get("commands") {
             Some(Value::Array(a)) => a.iter().filter_map(Value::as_table).collect(),
@@ -154,15 +174,34 @@ fn generate() -> Generated {
                 page.push_str(&format!("{sum}\n\n"));
             }
             page.push_str(&format!("- **Mã lệnh:** `{code}`\n"));
-            match positions.get(code) {
-                Some((m, i)) => page.push_str(&format!("- **Vị trí:** menu {m}, ô số {i}\n")),
-                None => page.push_str("- **Vị trí:** gõ tên lệnh trên dòng lệnh hoặc tìm bằng F6\n"),
+            // A renamed command (new = true) keeps its old menu code as an alias so OM9's menu
+            // icon still calls it; that code is internal: it gives the place and icon but is not
+            // listed as a name to type.
+            let is_new = matches!(c.get("new"), Some(Value::Bool(true)));
+            let legacy: Vec<String> = if is_new {
+                strs(c, "aliases").into_iter().filter(|a| positions.contains_key(a.as_str())).collect()
+            } else {
+                Vec::new()
+            };
+            let place = positions.get(code).or_else(|| legacy.iter().find_map(|a| positions.get(a.as_str())));
+            match (place, s(c, "icon")) {
+                // The SubD menu is shown as TSClay (its catalog section keeps the old name).
+                (Some((m, i)), _) => {
+                    let m = if m == "Clayoo" { "TSClay" } else { m.as_str() };
+                    page.push_str(&format!("- **Vị trí:** menu {m}, ô số {i}\n"))
+                }
+                (None, Some(_)) => page.push_str(&format!(
+                    "- **Vị trí:** menu {menu}, sau các icon có sẵn (icon đi kèm add-on, chỉ hiện khi add-on bật)\n"
+                )),
+                (None, None) => page.push_str("- **Vị trí:** gõ tên lệnh trên dòng lệnh hoặc tìm bằng F6\n"),
             }
             if let Some(icon) = icon_file(code) {
                 page.push_str(&format!("- **Icon:** `Resources/icons/{icon}`\n"));
+            } else if let Some(icon) = s(c, "icon") {
+                page.push_str(&format!("- **Icon:** `{icon}` (trong gói add-on)\n"));
             }
             let mut names = vec![code.to_owned()];
-            names.extend(strs(c, "aliases"));
+            names.extend(strs(c, "aliases").into_iter().filter(|a| !legacy.contains(a)));
             page.push_str(&format!(
                 "- **Gọi bằng dòng lệnh:** {}\n",
                 names.iter().map(|n| format!("`{n}`")).collect::<Vec<_>>().join(", ")
@@ -284,11 +323,14 @@ fn package_files_match_the_menu_crates() {
         }
         // The command icons a manifest references travel with the package.
         fs::create_dir_all(addon.join("icons")).unwrap();
-        for e in fs::read_dir(root().join("addons/gem_on_curve/addon/icons")).unwrap() {
-            let e = e.unwrap().path();
+        for e in source_icons() {
             fs::copy(&e, addon.join("icons").join(e.file_name().unwrap())).unwrap();
         }
         return;
+    }
+    for e in source_icons() {
+        let packaged = addon.join("icons").join(e.file_name().unwrap());
+        assert_eq!(fs::read(&packaged).ok(), fs::read(&e).ok(), "{}: OM9_UPDATE_PACKAGE=1 to regenerate", packaged.display());
     }
     let read = |p: &Path| fs::read_to_string(p).unwrap_or_default();
     assert_eq!(read(&addon.join("om9_addon.toml")), g.manifest, "OM9_UPDATE_PACKAGE=1 to regenerate");
@@ -376,7 +418,7 @@ fn vietnamese_table_covers_the_package() {
         .find(|t| s(t, "key") == Some("language"))
         .expect("language setting");
     assert_eq!(s(lang, "scope"), Some("addon"));
-    assert_eq!(s(lang, "default"), Some("vi"));
+    assert_eq!(s(lang, "default"), Some("en"));
 }
 
 /// Every prompt and message of the Curve commands reworked to the Matrix 9 sub-options has a
@@ -444,4 +486,49 @@ fn curve_prompts_have_vietnamese() {
         }
     }
     assert!(missing.is_empty(), "no Vietnamese text: {missing:#?}");
+}
+
+
+/// Verify Tools independently of unrelated layout changes in other menus.
+/// A scoped refresh preserves all pages and manifest sections outside Tools.
+#[test]
+fn tools_package_matches_sources() {
+    let g = generate();
+    let addon = Path::new(env!("CARGO_MANIFEST_DIR")).join("addon");
+    let refresh = std::env::var_os("OM9_REFRESH_TOOLS").is_some();
+    let check = |path: &Path, expected: &str| {
+        if refresh {
+            fs::write(path, expected).unwrap();
+        }
+        assert_eq!(
+            fs::read_to_string(path).unwrap(),
+            expected,
+            "{}",
+            path.display()
+        );
+    };
+    for (p, content) in &g.pages {
+        if p.starts_with("commands/Tools") || p.ends_with("BuilderBooleanBuilder.md") {
+            check(&addon.join(p), content);
+        }
+    }
+    fn span(text: &str, marker: &str, end: &str) -> std::ops::Range<usize> {
+        let start = text.find(marker).unwrap();
+        let stop = text[start..].find(end).map_or(text.len(), |i| start + i);
+        start..stop
+    }
+    let manifest = addon.join("om9_addon.toml");
+    let mut current = fs::read_to_string(&manifest).unwrap();
+    for marker in ["(addons/tools) ----", "(addons/setting_tools/boolean) ----"] {
+        let replace = span(&current, marker, "\n# ---- ");
+        current.replace_range(replace, &g.manifest[span(&g.manifest, marker, "\n# ---- ")]);
+    }
+    check(&manifest, &current);
+    let readme = addon.join("README.md");
+    let mut index = fs::read_to_string(&readme).unwrap();
+    for (marker, end) in [("## Tools (", "\n## "), ("Tổng cộng: ", "\n")] {
+        let replace = span(&index, marker, end);
+        index.replace_range(replace, &g.readme[span(&g.readme, marker, end)]);
+    }
+    check(&readme, &index);
 }

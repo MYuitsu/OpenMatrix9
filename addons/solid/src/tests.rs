@@ -566,7 +566,7 @@ fn text_uses_installed_font_outlines() {
 }
 
 /// Text with FilletRadius (solids only): each letter is one closed solid, flat underneath, with
-/// its top edges rounded. "I" is a rectangle w × h, so the volume is exact:
+/// its top edges rounded. The vertical bar avoids serif caps and is a rectangle w × h, so the volume is exact:
 /// w·h·t − (perimeter, corrected at the 4 corners) × (1 − π/4)·r².
 #[test]
 fn text_solids_get_rounded_top_edges() {
@@ -576,8 +576,8 @@ fn text_solids_get_rounded_top_edges() {
         return;
     };
     let (t, r) = (1.0, 0.3);
-    let set = |create: &str, fillet: f64| json!({"text_string": "I", "text_font_other": font, "text_create": create, "text_height": 20.0, "text_depth": t, "text_fillet": fillet});
-    // The I's rectangle, from its exact outline.
+    let set = |create: &str, fillet: f64| json!({"text_string": "|", "text_font_other": font, "text_create": create, "text_height": 20.0, "text_depth": t, "text_fillet": fillet});
+    // The bar's rectangle, from its exact outline.
     let c = run_with(TEXT, set("curves", 0.0), vec![pt([0.0; 3])]);
     assert_eq!(c.create.len(), 1);
     let nc = om9_addon_geom::exact::Nc::from_geo(&c.create[0]).unwrap();
@@ -587,7 +587,7 @@ fn text_solids_get_rounded_top_edges() {
     let (w, h) = (x1 - x0, y1 - y0);
     let started = std::time::Instant::now();
     let done = run_with(TEXT, set("solids", r), vec![pt([0.0; 3])]);
-    eprintln!("rounded I in {:?}: {}", started.elapsed(), done.messages.join(" | "));
+    eprintln!("rounded bar in {:?}: {}", started.elapsed(), done.messages.join(" | "));
     assert_eq!(done.create.len(), 1, "one solid per letter");
     let m = match &done.create[0] {
         Geo::Mesh { vertices, triangles, .. } => Mesh { vertices: vertices.clone(), triangles: triangles.clone() },

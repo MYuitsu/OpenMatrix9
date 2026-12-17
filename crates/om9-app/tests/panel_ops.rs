@@ -1101,6 +1101,11 @@ fn n34_menu_placement_has_exactly_one_door_in_the_ui() {
                     .chars()
                     .take_while(|c| c.is_alphanumeric() || *c == '_')
                     .collect();
+                // A field read such as self.dock.f6_pinned is not a method call.
+                if !rest[method.len()..].trim_start().starts_with('(') {
+                    rest = &rest[method.len()..];
+                    continue;
+                }
                 let call = format!(".{method}(");
                 assert!(
                     allowlist.contains(&call.as_str()),

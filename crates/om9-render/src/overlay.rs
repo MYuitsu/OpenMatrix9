@@ -43,6 +43,11 @@ pub struct OverlayBatch {
     counts: Vec<u32>,
     model: [[f32; 4]; 4],
     on_top: bool,
+    // Repeated shaded edges append transform/tint rows and an edge index buffer.
+    occurrences: Vec<[[f32; 4]; 4]>,
+    edge_indices: Vec<[u32; 2]>,
+    index_count: u32,
+    repeated: u32,
 }
 
 impl OverlayBatch {
@@ -67,6 +72,36 @@ impl OverlayBatch {
         samples: u32,
         on_top: bool,
     ) -> Self {
+        Self::make(device, queue, samples, on_top, 0)
+    }
+
+    /// One local line list, with a world transform and tint for each occurrence.
+    /// Only the shaded line pass uses this layout. The wireframe pass needs
+    /// world-space endpoints for its screen-space width and depth computation.
+    pub fn repeated_edges(
+        device: wgpu::Device, queue: wgpu::Queue, samples: u32,
+        vertices: &[[f64; 3]], edges: &[[u32; 2]], occurrences: Vec<[[f32; 4]; 4]>,
+    ) -> Option<Self> {
+        let limit = device.limits().max_buffer_size as usize;
+        // A template fits in one vertex chunk. Larger meshes use the
+        // ordinary split-buffer path. Validate before creating GPU resources.
+        if occurrences.is_empty() || edges.is_empty() || vertices.len() > 262_144
+            || std::mem::size_of_val(edges) > limit
+            || std::mem::size_of_val(occurrences.as_slice()) > limit
+            || edges.iter().flatten().any(|&i| i as usize >= vertices.len()) {
+            return None;
+        }
+        let mut out = Self::make(device, queue, samples, false, occurrences.len().try_into().ok()?);
+        out.batch.vertices.extend(vertices.iter().map(|p| LineVertex {
+            position: p.map(|v| v as f32), colour: [1.; 4],
+        }));
+        out.index_count = edges.len().checked_mul(2)?.try_into().ok()?;
+        out.edge_indices = edges.to_vec();
+        out.occurrences = occurrences;
+        Some(out)
+    }
+
+    fn make(device: wgpu::Device, queue: wgpu::Queue, samples: u32, on_top: bool, repeated: u32) -> Self {
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("overlay lines"),
             source: wgpu::ShaderSource::Wgsl(
@@ -91,6 +126,14 @@ impl OverlayBatch {
                     out.colour = input.colour;
                     out.colour.a = select(input.colour.a, 1.0, input.colour.a < 0.0);
                     return out;
+                }
+
+                @vertex
+                fn vs_repeat(input: VertexIn, @location(2) x: vec4<f32>, @location(3) y: vec4<f32>,
+                             @location(4) z: vec4<f32>, @location(5) tint: vec4<f32>) -> VertexOut {
+                    let p = vec4<f32>(input.position, 1.0);
+                    let world = vec4<f32>(dot(x, p), dot(y, p), dot(z, p), 1.0);
+                    return VertexOut(uniforms.view_projection * uniforms.model * world, tint);
                 }
 
                 @fragment
@@ -124,7 +167,7 @@ impl OverlayBatch {
             layout: Some(&pipeline_layout),
             vertex: wgpu::VertexState {
                 module: &shader,
-                entry_point: Some("vs_main"),
+                entry_point: Some(if repeated == 0 { "vs_main" } else { "vs_repeat" }),
                 compilation_options: Default::default(),
                 buffers: &[Some(wgpu::VertexBufferLayout {
                     array_stride: std::mem::size_of::<LineVertex>() as u64,
@@ -141,6 +184,10 @@ impl OverlayBatch {
                             shader_location: 1,
                         },
                     ],
+                }), (repeated != 0).then_some(wgpu::VertexBufferLayout {
+                    array_stride: 64,
+                    step_mode: wgpu::VertexStepMode::Instance,
+                    attributes: &wgpu::vertex_attr_array![2 => Float32x4, 3 => Float32x4, 4 => Float32x4, 5 => Float32x4],
                 })],
             },
             primitive: wgpu::PrimitiveState {
@@ -182,6 +229,10 @@ impl OverlayBatch {
             queue,
             pipeline,
             wire_pipeline: None,
+            occurrences: Vec::new(),
+            edge_indices: Vec::new(),
+            index_count: 0,
+            repeated,
             samples,
             bind_layout: layout,
             upload_cursor: 0,
@@ -307,10 +358,13 @@ impl OverlayBatch {
         let counts = self.counts.clone();
         let model = self.model;
         let on_top = self.on_top;
+        let repeated = self.repeated;
+        let index_count = self.index_count;
         let wires = self.batch.wires.clone();
         let bounds = self.batch.wire_bounds;
         Box::new(move || {
-            let mut fork = Self::with_depth_mode(device, queue, samples, on_top);
+            let mut fork = Self::make(device, queue, samples, on_top, repeated);
+            fork.index_count = index_count;
             fork.buffers = buffers;
             fork.counts = counts;
             fork.model = model;
@@ -394,9 +448,25 @@ impl OverlayBatch {
                 }));
             self.counts.push(chunk.len() as u32);
         }
+        if !self.occurrences.is_empty() && !self.counts.is_empty() {
+            self.buffers.push(self.device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("overlay occurrences"),
+                size: std::mem::size_of_val(self.occurrences.as_slice()) as u64,
+                usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
+                mapped_at_creation: false,
+            }));
+            self.buffers.push(self.device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("overlay edge indices"),
+                size: std::mem::size_of_val(self.edge_indices.as_slice()) as u64,
+                usage: wgpu::BufferUsages::INDEX | wgpu::BufferUsages::COPY_DST,
+                mapped_at_creation: false,
+            }));
+        }
     }
     pub fn pending_upload_bytes(&self) -> usize {
-        std::mem::size_of_val(self.batch.vertices.as_slice()).saturating_sub(self.upload_cursor)
+        (std::mem::size_of_val(self.batch.vertices.as_slice())
+            + std::mem::size_of_val(self.occurrences.as_slice())
+            + std::mem::size_of_val(self.edge_indices.as_slice())).saturating_sub(self.upload_cursor)
     }
     /// Allocated sizes of the currently held GPU vertex buffers.
     pub fn gpu_buffer_capacity_bytes(&self) -> u64 {
@@ -436,6 +506,20 @@ impl OverlayBatch {
                 offset as u64,
                 &bytes[self.upload_cursor..self.upload_cursor + n],
             );
+            self.upload_cursor += n;
+        }
+        let rows: &[u8] = bytemuck::cast_slice(&self.occurrences);
+        while self.upload_cursor >= bytes.len() && self.pending_upload_bytes() >= 4
+            && self.upload_cursor - initial + 4 <= max_bytes && std::time::Instant::now() < deadline
+        {
+            let offset = self.upload_cursor - bytes.len();
+            let (data, slot, offset) = if offset < rows.len() {
+                (rows, self.counts.len(), offset)
+            } else {
+                (bytemuck::cast_slice(&self.edge_indices), self.counts.len()+1, offset-rows.len())
+            };
+            let n = (data.len() - offset).min(max_bytes - (self.upload_cursor - initial)).min(1 << 20) / 4 * 4;
+            self.queue.write_buffer(&self.buffers[slot], offset as u64, &data[offset..offset+n]);
             self.upload_cursor += n;
         }
         self.upload_cursor - initial
@@ -618,7 +702,13 @@ impl OverlayBatch {
                 }
                 if cursor < end {
                     pass.set_pipeline(&self.pipeline);
-                    pass.draw((cursor - base) as u32..*count, 0..1);
+                    if self.repeated > 0 {
+                        pass.set_vertex_buffer(1, self.buffers[self.counts.len()].slice(..));
+                        pass.set_index_buffer(self.buffers[self.counts.len()+1].slice(..), wgpu::IndexFormat::Uint32);
+                        pass.draw_indexed(0..self.index_count, 0, 0..self.repeated);
+                    } else {
+                        pass.draw((cursor - base) as u32..*count, 0..1);
+                    }
                 }
                 base = end;
             }

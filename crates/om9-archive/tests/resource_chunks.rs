@@ -46,7 +46,7 @@ fn pack(version: u32, metadata: &[u8], blobs: &[([u8; 16], &[u8])]) -> Vec<u8> {
 fn schema4_resources_are_binary_chunks_and_hydrated_exactly_without_external_paths() {
     let d = document();
     let bytes = Archive::encode(&d, &Limits::default()).unwrap();
-    assert_eq!(u32::from_le_bytes(bytes[8..12].try_into().unwrap()), 4);
+    assert_eq!(u32::from_le_bytes(bytes[8..12].try_into().unwrap()), 5);
     assert_eq!(u32::from_le_bytes(bytes[12..16].try_into().unwrap()), 3);
     let decoded = Archive::decode(&bytes, &Limits::default()).unwrap();
     assert_eq!(decoded, d);
@@ -189,7 +189,7 @@ fn legacy_schema1_requires_explicit_migration_with_empty_resources_and_unchanged
         Err(Error::Unsupported(_))
     ));
     let migrated = Archive::migrate_from_v1(&bytes, &Limits::default()).unwrap();
-    assert_eq!((migrated.from_version, migrated.to_version), (1, 4));
+    assert_eq!((migrated.from_version, migrated.to_version), (1, 5));
     assert_eq!(
         Archive::decode(&migrated.bytes, &Limits::default()).unwrap(),
         d
@@ -223,7 +223,7 @@ fn schema2_migration_preserves_binary_resources_without_inventing_source_provena
         Err(Error::Unsupported(_))
     ));
     let migrated = Archive::migrate_from_v2(&bytes, &Limits::default()).unwrap();
-    assert_eq!((migrated.from_version, migrated.to_version), (2, 4));
+    assert_eq!((migrated.from_version, migrated.to_version), (2, 5));
     let restored = Archive::decode(&migrated.bytes, &Limits::default()).unwrap();
     assert_eq!(restored, d);
     assert!(restored.retained_sources.is_empty() && restored.import_namespaces.is_empty());

@@ -1,6 +1,6 @@
-# Join
+# Join History
 
-Nối các đường cong chạm nhau thành một.
+Giữ đường cha và tạo đường con liên kết qua History.
 
 - **Mã lệnh:** `gvJoinHistory`
 - **Vị trí:** menu Tools, ô số 16
@@ -12,10 +12,3 @@ Nối các đường cong chạm nhau thành một.
 
 1. Chọn đường cong.
 2. Enter.
-
-## Tuỳ chọn (lệnh phụ)
-
-
-| Dòng lệnh | Ý nghĩa | Mặc định | Khoảng |
-|---|---|---|---|
-| `Tolerance=` | Dung sai nối | 0.01 | 0.0001 … 1 |

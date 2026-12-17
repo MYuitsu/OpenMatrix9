@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+<title>Edit Points</title>
+<desc>Show cage control points to drag. OpenMatrix9 TSClay add-on icon; authored vector geometry.</desc>
+<path d="M5 9 L16 4 L27 9 L27 23 L16 28 L5 23 Z" fill="#D92D32" fill-opacity="0.18" stroke="#D92D32" stroke-width="2" stroke-linejoin="round"/><g fill="#FFFFFF" stroke="#D92D32" stroke-width="1.2"><circle cx="5" cy="9" r="2.2"/><circle cx="16" cy="4" r="2.2"/><circle cx="27" cy="9" r="2.2"/><circle cx="27" cy="23" r="2.2"/><circle cx="16" cy="28" r="2.2"/><circle cx="5" cy="23" r="2.2"/></g>
+</svg>

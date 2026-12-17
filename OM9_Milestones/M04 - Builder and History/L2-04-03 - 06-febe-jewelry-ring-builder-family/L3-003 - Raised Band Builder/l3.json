@@ -236,5 +236,20 @@
     "OM9-L4-04-03-003-05",
     "OM9-L4-04-03-003-07",
     "OM9-L4-04-03-003-06"
-  ]
+  ],
+  "runtime_implementation": {
+    "integration_2026_12_17": {
+      "status": "partial",
+      "scope": "Standard band with negative relief produces a separate band and cutting solids. Checked explicit Boolean Difference with two letters, closure, solid count and volume reduction. Pick Surface retains its separate workflow.",
+      "evidence": "docs/validation/2026-12-17-pr11-integration.md"
+    },
+    "target": "standalone_om9",
+    "status": "partial",
+    "checked": "2026-12-12",
+    "command": "BuilderRaised",
+    "scope": "Sau khi chỉnh chữ, bấm Update Text để xem chữ phẳng rồi Update Ring để đặt lên đai hoặc một mặt NURBS đã chọn. Không có tay nắm trên viewport.",
+    "limits": "Pick Surface hỗ trợ một mặt chưa cắt. Chiều cao âm trên mặt riêng tạo khối cắt rời. Chưa hỗ trợ mặt trim hoặc tự trừ khối trên mặt này.",
+    "desktop_review": "pending",
+    "evidence": "docs/validation/2026-12-12-builder-manual.md"
+  }
 }

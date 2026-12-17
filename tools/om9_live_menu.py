@@ -1,0 +1,344 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+"""Local MCP stdio adapter for the OM9 Matrix profile. Geometry stays in OM9."""
+from collections import Counter, defaultdict
+import json
+import math
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tomllib
+import unicodedata
+from uuid import UUID
+
+ROOT = Path(__file__).resolve().parents[1]
+PROFILE = Path(os.environ.get('OM9_LIVE_PROFILE', ROOT / 'build/logs/gem-fix-1213/matrix-profile-en'))
+DEMO = ROOT / 'build/DDLR-651/ChatGPT'
+server = Path(os.environ.get('OM9_LIVE_EXECUTABLE', ROOT / 'target/release/om9.exe'))
+if not server.is_file():
+    server = ROOT / 'target/debug/om9.exe'
+env = os.environ.copy()
+env.update(LOCALAPPDATA=str(ROOT / 'build/logs/menu-DDLR-651/private-chatgpt'),
+           RUST_MIN_STACK='16777216', PATH=str(server.parent) + os.pathsep + env['PATH'])
+for key in ('CONTROL_PLANE_API_KEY', 'OPENAI_API_KEY'):
+    env.pop(key, None)
+
+TOOLS = {'om9_state', 'om9_dispatch', 'om9_select', 'om9_point', 'om9_command',
+         'om9_undo', 'om9_redo'}
+FILE_INPUT = {'SurfaceHeightfieldfromImage', 'BuilderImageTrace', 'OthersSaveStyle', 'OthersLoadStyle'}
+MENU_TOOL = {
+    'name': 'om9_menu',
+    'description': 'List OM9 menu groups, filter by menu or search labels, IDs and aliases. Use feature for exact command help, steps and settings. Catalog availability does not validate your current selection.',
+    'annotations': {'readOnlyHint': True, 'openWorldHint': False},
+    'inputSchema': {'type': 'object', 'additionalProperties': False, 'properties': {
+        'menu': {'type': 'string'}, 'query': {'type': 'string'}, 'feature': {'type': 'string'},
+        'offset': {'type': 'integer', 'minimum': 0},
+        'limit': {'type': 'integer', 'minimum': 1, 'maximum': 100},
+    }},
+}
+
+
+def normal(value):
+    value = unicodedata.normalize('NFKD', value.casefold().replace('đ', 'd'))
+    return ''.join(c for c in value if c.isalnum())
+
+
+def menu_key(value):
+    key = normal(value)
+    return {'clayoo': 'subd', 'setting': 'settings', 'top11': 'quick', 'gem': 'gems',
+            'cutter': 'cutters', 'art': 'emboss'}.get(key, key)
+
+
+class Catalog:
+    def __init__(self, profile=PROFILE):
+        layout = json.loads((ROOT / 'Resources/menu/layout.json').read_text(encoding='utf8'))
+        path = profile / 'extensions/user/om9_matrix/om9_addon.toml'
+        with path.open('rb') as f:
+            manifest = tomllib.load(f)
+        if manifest.get('id') != 'om9_matrix':
+            raise ValueError('Expected the standard OM9 Matrix manifest')
+        self.version = manifest['version']
+        routes = json.loads(Path(__file__).with_name('om9_live_routes.json').read_text())
+        groups = defaultdict(list)
+        for group in [dict(name='Quick', commands=layout['quick']), *layout['menus']]:
+            name = {'Clayoo': 'SubD', 'Emboss': 'Art'}.get(group['name'], group['name'])
+            for code in group['commands']:
+                groups[code].append(name)
+        self.entries = {}
+        self.aliases = defaultdict(set)
+        self.settings = defaultdict(list)
+        self.commands = {row['id']: row for row in manifest['commands']}
+        # The menu keeps its icon IDs. Resolve the renamed SubD provider once
+        # so menu dispatch, help, options and both spellings agree.
+        renamed = {}
+        for row in manifest['commands']:
+            code = row['id']
+            if code.startswith('TSClay'):
+                for alias in row.get('aliases', []):
+                    if alias in groups and alias.startswith('Clayoo') and alias not in self.commands:
+                        self.commands[alias] = row
+                        renamed[alias] = code
+            if code in ('BuilderBailCreator', 'BuilderGallery') and code not in groups:
+                groups[code].append('Builder')
+        # Extra Matrix items can appear in submenus outside the icon strip.
+        if 'CurveMeanCurve' in self.commands and 'CurveMeanCurve' not in groups:
+            groups['CurveMeanCurve'].append('Curve')
+        # Native Surface submenu. Its icon is shared with the ordinary add-on Sweep 2.
+        groups['Sweep2History'].append('Surface')
+        self.commands['Sweep2History'] = dict(
+            label='Sweep 2 History', aliases=['gvSweep2History'],
+            summary='Sweep selected cross sections between two rails with History.',
+            steps=['Select the inner rail, outside rail and ordered sections.',
+                   'For the linked ring use four open sections from inner to outer at 12, 3, 6 and 9.',
+                   'Set Closed=Yes and Flip=No, then press Enter. Repeat for the other side.'],
+            options=['Closed', 'Flip', 'Slash'])
+        self.excluded = {}
+        for code, menus in groups.items():
+            row = self.commands.get(code, {})
+            if 'File' in menus or code in FILE_INPUT:
+                self.excluded[code] = 'file access'
+                continue
+            if code not in routes and (not row or row.get('builtin')):
+                self.excluded[code] = 'no verified menu route'
+                continue
+            label = row.get('label') or re.sub(r'(?<=[a-z])(?=[A-Z])', ' ', code)
+            route = routes.get(code, renamed.get(code, code))
+            aliases = row.get('aliases', [])
+            self.entries[code] = dict(feature=code, label=label, menus=menus, aliases=aliases,
+                                      route=route)
+            for name in [code, label, route, *aliases]:
+                if normal(name):
+                    self.aliases[normal(name)].add(code)
+        for opt in manifest.get('settings', []):
+            for code in opt.get('commands', []):
+                if opt.get('option'):
+                    self.settings[code].append({k: opt[k] for k in
+                        ('option','type','default','min','max','choices','unit') if k in opt})
+
+    def resolve(self, feature):
+        if not isinstance(feature, str) or not 0 < len(feature) <= 128:
+            raise ValueError('Expected a menu command ID')
+        if feature in self.entries:
+            return self.entries[feature]
+        matches = self.aliases.get(normal(feature), set())
+        if len(matches) > 1:
+            raise ValueError('Ambiguous name. Choose one of ' + ', '.join(sorted(matches)))
+        if not matches:
+            raise ValueError('Unavailable command. Use om9_menu to find an enabled menu ID.')
+        return self.entries[next(iter(matches))]
+
+    def search(self, args):
+        if not isinstance(args, dict) or set(args) - set(MENU_TOOL['inputSchema']['properties']):
+            raise ValueError('Invalid menu filters')
+        start, count = args.get('offset', 0), args.get('limit', 40)
+        if type(start) != int or start < 0 or type(count) != int or not 1 <= count <= 100:
+            raise ValueError('Invalid pagination')
+        if not all(isinstance(args.get(k,''), str) for k in ('menu','feature','query')):
+            raise ValueError('Expected text filters')
+        if 'feature' in args:
+            entry = self.resolve(args['feature'])
+            code = entry['feature']
+            row = self.commands.get(code, {})
+            return {**entry, **{k: row[k] for k in ('summary','steps','options') if k in row},
+                    'settings': self.settings.get(row.get('id', code), [])}
+        group, query = menu_key(args.get('menu','')), normal(args.get('query',''))
+        rows = list(self.entries.values())
+        if not group and not query:
+            return dict(version=self.version, unique=len(rows),
+                        menus=dict(Counter(m for e in rows for m in e['menus'])),
+                        excluded=len(self.excluded))
+        hits = [e for e in rows if (not group or group in map(menu_key,e['menus']))
+                and (not query or any(query in normal(v) for v in
+                [e['label'], e['feature'], e['route'], *e['aliases']]))]
+        return dict(total=len(hits), offset=start, commands=hits[start:start+count])
+
+
+def text_result(req, value, error=False):
+    data = value if isinstance(value,str) else json.dumps(value, ensure_ascii=False)
+    return {'jsonrpc':'2.0','id':req.get('id'),
+            'result':{'isError':error,'content':[{'type':'text','text':data}]}}
+
+
+def rpc(child, req):
+    child.stdin.write(json.dumps(req, allow_nan=False)+'\n')
+    child.stdin.flush()
+    reply = child.stdout.readline()
+    if not reply:
+        raise RuntimeError('OM9 closed the MCP stream. Check the live window before retrying.')
+    return json.loads(reply)
+
+
+def simple_id(value):
+    return isinstance(value, str) and str(UUID(value)) == value.lower()
+
+
+def selection(args):
+    fields = {'ids','labels','all','clear','subobjects','clear_subobjects','append_subobjects'}
+    if not args or set(args)-fields:
+        return False
+    for key in ('all','clear','clear_subobjects','append_subobjects'):
+        if key in args and type(args[key]) != bool:
+            return False
+    for key in ('ids','labels','subobjects'):
+        items = args.get(key, [])
+        if not isinstance(items,list) or len(items)>5000:
+            return False
+    if not all(simple_id(v) for v in args.get('ids', [])):
+        return False
+    if not all(isinstance(v,str) and 0<len(v)<=256 for v in args.get('labels', [])):
+        return False
+    for part in args.get('subobjects', []):
+        if not isinstance(part,dict) or set(part)-{'id','label','kind','sub_id','index','a','b'}:
+            return False
+        if part.get('kind') not in ('brep_edge','brep_face','brep_vertex','mesh_face',
+                                    'mesh_edge','mesh_vertex','cloud_point'):
+            return False
+        if 'id' in part and not simple_id(part['id']):
+            return False
+        if any(type(part[k])!=int or part[k]<0 for k in ('index','a','b') if k in part):
+            return False
+        if any(not isinstance(part[k],str) or len(part[k])>256 for k in ('label','sub_id') if k in part):
+            return False
+    return True
+
+
+def direct_input(line):
+    return line in ('Cancel','Delete') or bool(re.fullmatch(r'Layer=\d{1,3}',line))
+
+
+def valid_input(line):
+    # CMD receives one option, coordinate, text or answer. Never pass arbitrary idle commands.
+    if not isinstance(line,str) or len(line)>512 or not line.isprintable():
+        return False
+    if direct_input(line):
+        return True
+    if any(c in line for c in '\\/:;|') or '..' in line:
+        return False
+    if re.match(r'(?i)^[ _!-]*(?:file|open|save(?:as)?|export|import|write|loadstyle|run|script|print|new|quit|exit|delete|purge)(?:\s|$)',line):
+        return False
+    return True
+
+
+def legacy_prompt_active(child):
+    req = {'jsonrpc':'2.0','id':0,'method':'tools/call',
+           'params':{'name':'om9_state','arguments':{'limit':1}}}
+    response = rpc(child, req).get('result', {})
+    if response.get('isError') or not response.get('content'):
+        return False
+    state = json.loads(response['content'][0]['text'])
+    command = state.get('command', {})
+    # Legacy interactive sessions (e.g. Circle) may report running=false while
+    # requesting a point or radius. A bare Command: prompt is not an input step.
+    prompt = command.get('prompt', '').strip()
+    return command.get('running') is True or prompt not in ('', 'Command:', 'Lệnh:')
+
+
+def forward(catalog, name, args):
+    if not isinstance(args,dict) or name not in TOOLS:
+        raise ValueError('Tool unavailable in this local OM9 profile')
+    value = ''
+    if name=='om9_dispatch':
+        if set(args)-{'feature','origin'} or args.get('origin','menu')!='menu':
+            raise ValueError('Only menu dispatch is available')
+        e = catalog.resolve(args.get('feature'))
+        return {'feature':e['route'],'origin':'menu'}, e['label']+' / '+e['feature']
+    if name=='om9_command':
+        value=args.get('text')
+        valid = set(args)=={'text'} and valid_input(value)
+        value=value or 'Enter'
+    elif name=='om9_point':
+        p=args.get('point')
+        valid = set(args)=={'point'} and isinstance(p,list) and len(p)==3 and all(
+            type(x) in (int,float) and math.isfinite(x) and abs(x)<=1e6 for x in p)
+        value=str(p)
+    elif name=='om9_state':
+        limit=args.get('limit',100)
+        valid=set(args)<={'limit'} and type(limit)==int and 1<=limit<=5000
+    elif name=='om9_select':
+        valid=selection(args)
+        value='Selection'
+    else:
+        valid=not args
+    if not valid:
+        raise ValueError('Invalid input or idle command. Start with om9_dispatch and read om9_state.')
+    return args,value
+
+
+def handle(child, catalog, req, note=None):
+    method = req.get('method')
+    if method=='ping':
+        return {'jsonrpc':'2.0','id':req.get('id'),'result':{}}
+    if method not in ('initialize','tools/list','tools/call'):
+        return {'jsonrpc':'2.0','id':req.get('id'),'error':{'code':-32601,'message':'Unknown method'}}
+    if method=='tools/call':
+        params=req.get('params',{})
+        name=params.get('name')
+        args=params.get('arguments',{})
+        try:
+            if name=='om9_menu':
+                return text_result(req,catalog.search(args))
+            args,label=forward(catalog,name,args)
+        except (ValueError, TypeError, OverflowError) as exc:
+            return text_result(req,str(exc),True)
+        req={**req,'params':{'name':name,'arguments':args}}
+        if note and name!='om9_state':
+            try:
+                note.write_text(name+'   '+label[:85],encoding='utf8')
+            except OSError:
+                pass
+    if method=='tools/call' and name=='om9_command' and not direct_input(args['text']):
+        # The live window checks the prompt and consumes the answer atomically.
+        # Only an explicit unsupported-tool response permits a legacy retry.
+        answer = rpc(child, {**req, 'params':{'name':'om9_answer','arguments':args}})
+        reply = answer.get('result', {})
+        if not (reply.get('isError') is True and reply.get('content') == [
+                {'type':'text', 'text':'unknown tool `om9_answer`'}]):
+            return answer
+        if not legacy_prompt_active(child):
+            return text_result(req,'No OM9 prompt is active.',True)
+    result=rpc(child,req)
+    if 'result' not in result:
+        return result
+    if method=='tools/list':
+        tools=[t for t in result['result']['tools'] if t['name'] in TOOLS]
+        for tool in tools:
+            name=tool['name']
+            tool['annotations']={'readOnlyHint':name=='om9_state','openWorldHint':False}
+            schema=tool['inputSchema']
+            schema['additionalProperties']=False
+            if name=='om9_dispatch':
+                schema['properties']['origin']['enum']=['menu']
+                tool['description']='Run a menu command by feature ID or unambiguous name. Discover IDs with om9_menu. Check result.ok and the next prompt.'
+            if name=='om9_command':
+                schema['required']=['text']
+                tool['description']='Answer the active OM9 prompt. Empty text means Enter. Cancel aborts. Layer=N selects a layer. Delete removes the selection and requires user permission.'
+        result['result']['tools']=[MENU_TOOL,*tools]
+    if method=='initialize':
+        result['result']['instructions']=('Read om9_state first. Discover menus with om9_menu. '
+            'Use om9_dispatch with origin menu. Ask before deleting geometry. No file or export tools.')
+    return result
+
+
+def main():
+    sys.stdin.reconfigure(encoding='utf8')
+    sys.stdout.reconfigure(encoding='utf8')
+    catalog=Catalog()
+    with subprocess.Popen([str(server),'--mcp-live'],cwd=ROOT,env=env,stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE,text=True,encoding='utf8') as child:
+        try:
+            for line in sys.stdin:
+                try:
+                    req=json.loads(line)
+                    if not isinstance(req,dict) or 'id' not in req:
+                        continue
+                    answer=handle(child,catalog,req,DEMO/'last-command.txt')
+                except (ValueError,TypeError,AttributeError):
+                    answer={'jsonrpc':'2.0','id':None,'error':{'code':-32600,'message':'Invalid request'}}
+                print(json.dumps(answer,allow_nan=False),flush=True)
+        finally:
+            child.stdin.close()
+
+
+if __name__=='__main__':
+    main()

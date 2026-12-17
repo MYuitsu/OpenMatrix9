@@ -48,6 +48,9 @@ impl Controller {
     }
 
     pub fn accept_world_point(&mut self, point: Point3) -> Result<()> {
+        if !self.workspace.views.contains_key(&self.workspace.active) {
+            return Err(om9_core::Error::Missing("active viewport"));
+        }
         self.input_revision = self.input_revision.wrapping_add(1);
         finite(point)?;
         if self.gem_loader_accepts_point() {

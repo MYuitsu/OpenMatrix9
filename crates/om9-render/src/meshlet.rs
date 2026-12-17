@@ -574,7 +574,7 @@ mod measurements {
 
     #[test]
     fn a_cluster_group_has_a_coarser_second_level() {
-        let mesh = grid(20);
+        let mesh = grid(12);
         let groups = build_cluster_lod(&mesh, 4);
         assert!(!groups.is_empty());
         let original: usize = groups

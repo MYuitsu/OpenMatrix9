@@ -97,7 +97,10 @@ pub(super) fn text_on_curve(e: &Event) -> om9_addon_abi::session::Reply {
         let path = Path::new(&c.points, c.closed).ok_or("curve")?;
         let len = path.length();
         let s_start = legacy_start.unwrap_or(len * start_frac).clamp(0.0, len);
-        let s_end = (len * end_frac).clamp(s_start + 1e-4, len);
+        if len - s_start <= 1e-6 || len * end_frac <= s_start {
+            return Err("choose a longer text span".into());
+        }
+        let s_end = len * end_frac;
         let span = (s_end - s_start).max(1e-4);
 
         let chars: Vec<char> = text.chars().collect();
@@ -278,7 +281,7 @@ pub(super) fn text_on_curve(e: &Event) -> om9_addon_abi::session::Reply {
         Ok(super::BuiltReply {
             create: out,
             preview_extra: Vec::new(),
-            summary: format!("\"{text}\": {n} letters {} mm", fmt(h)),
+            summary: format!("\"{text}\": {n} letters {} mm ({font_name})", fmt(h)),
             handles,
             delete: Vec::new(),
         })
@@ -423,13 +426,15 @@ pub(super) fn rope(e: &Event) -> om9_addon_abi::session::Reply {
     built_with(
         e,
         "Rope",
-        "select a curve (or Enter for a ring of the size set)",
+        "select a curve or enable Ring, Enter",
         || {
-            let explicit_curve = curves(e).into_iter().find(|c| {
-                ring_rail_r.is_none() || c.points.iter().any(|p| p[1].abs() > 0.15)
-            });
+            let explicit_curve = curves(e).into_iter().next();
             let (path, closed, up) = match explicit_curve {
-                Some(c) => (c.points.clone(), c.closed, e.plane.normal()),
+                Some(c) => {
+                    let up = if c.points.iter().all(|p| p[1].abs() < 1e-6) { AXIS } else { e.plane.normal() };
+                    (c.points.clone(), c.closed, up)
+                }
+                None if !e.flag("rope_ring", false) => return Err("select a curve".into()),
                 None => (
                     (0..256)
                         .map(|k| on_rail(r_ring + wire * 1.5, TAU * k as f64 / 256.0).0)
@@ -523,23 +528,20 @@ pub(super) fn jump_ring(e: &Event) -> om9_addon_abi::session::Reply {
                     e.plane.at(a.max(0.2) * t.cos(), b.max(0.2) * t.sin(), z)
                 })
                 .collect();
+            // Sweep coordinates are radial then axial. Use the same radial
+            // thickness for the inside/outside offset across all profiles.
             let sec: Vec<[f64; 2]> = match section.as_str() {
                 "square" => vec![
-                    [width / 2.0, -wire / 2.0],
-                    [width / 2.0, wire / 2.0],
-                    [-width / 2.0, wire / 2.0],
-                    [-width / 2.0, -wire / 2.0],
+                    [wire / 2.0, -width / 2.0],
+                    [wire / 2.0, width / 2.0],
+                    [-wire / 2.0, width / 2.0],
+                    [-wire / 2.0, -width / 2.0],
                 ],
-                "half_round" => {
-                    let mut p = vec![[width / 2.0, 0.0]];
-                    for k in 0..=12 {
-                        let ang = PI * k as f64 / 12.0;
-                        p.push([width / 2.0 * ang.cos(), wire * ang.sin()]);
-                    }
-                    p.push([-width / 2.0, 0.0]);
-                    p.dedup();
-                    p
-                }
+                "half_round" => (0..=12)
+                    .map(|k| {
+                        let angle = PI * k as f64 / 12.0;
+                        [wire / 2.0 * angle.cos(), width * angle.sin()]
+                    }).collect(),
                 _ => (0..16)
                     .map(|k| {
                         let t = TAU * k as f64 / 16.0;

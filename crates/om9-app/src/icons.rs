@@ -2180,7 +2180,7 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "ClayooEditWeld",
         "ClayooEditWeld",
-        "OM9-TSPLINE-038",
+        "OM9-TSPLINE-039",
         "subd-minimal/ClayooEditWeld.svg"
     ),
     icon!(
@@ -2258,7 +2258,7 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "ClayooCreationFromCurve",
         "ClayooCreationFromCurve",
-        "OM9-TSPLINE-049",
+        "OM9-SUBD-036",
         "subd-minimal/ClayooCreationFromCurve.svg"
     ),
     icon!(
@@ -2282,7 +2282,7 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "ClayooEditExtract",
         "ClayooEditExtract",
-        "OM9-TSPLINE-063",
+        "OM9-SUBD-038",
         "subd-minimal/ClayooEditExtract.svg"
     ),
     icon!(
@@ -2394,10 +2394,10 @@ const MENU_PALETTE: &[Icon] = &[
         "subd-minimal/ClayooEditSubdivisionLevel.svg"
     ),
     icon!(
-        "ClayooCreationClayooLibrary",
-        "ClayooCreationClayooLibrary",
+        "ClayooEditRebuild",
+        "ClayooEditRebuild",
         "OM9-SUBD-060",
-        "subd-minimal/ClayooCreationClayooLibrary.svg"
+        "subd-minimal/ClayooEditRebuild.svg"
     ),
     icon!(
         "ClayooSelectionSetPlane",
@@ -3460,6 +3460,8 @@ pub fn icon_name(name: &str) -> Option<&'static str> {
 pub struct Icons {
     context: Option<egui::Context>,
     textures: BTreeMap<&'static str, Option<egui::TextureHandle>>,
+    /// Icons add-ons ship with their commands, by command code.
+    addon_textures: BTreeMap<String, Option<egui::TextureHandle>>,
 }
 impl Icons {
     pub fn new() -> Self {
@@ -3477,11 +3479,7 @@ impl Icons {
             fallback_monogram(ui, rect, name, opacity);
             return;
         };
-        // A texture ID is local to its egui context, including offscreen replay.
-        if self.context.as_ref() != Some(ui.ctx()) {
-            self.textures.clear();
-            self.context = Some(ui.ctx().clone());
-        }
+        self.sync_context(ui);
         let texture = self.textures.entry(icon.name).or_insert_with(|| {
             raster(icon.svg).map(|image| {
                 ui.ctx().load_texture(
@@ -3505,6 +3503,49 @@ impl Icons {
         }
     }
 }
+impl Icons {
+    /// A texture ID is local to its egui context, including offscreen replay.
+    fn sync_context(&mut self, ui: &egui::Ui) {
+        if self.context.as_ref() != Some(ui.ctx()) {
+            self.textures.clear();
+            self.addon_textures.clear();
+            self.context = Some(ui.ctx().clone());
+        }
+    }
+    /// Paints the SVG icon an add-on ships for command `code` (rastered once and cached);
+    /// a file that does not render draws the neutral placeholder.
+    pub(crate) fn paint_addon(&mut self, ui: &egui::Ui, rect: egui::Rect, code: &str, svg: &[u8], opacity: u8) {
+        if !rect.is_finite() || rect.width() <= 0.0 || rect.height() <= 0.0 {
+            return;
+        }
+        self.sync_context(ui);
+        if !self.addon_textures.contains_key(code) {
+            let texture = raster(svg).map(|image| {
+                ui.ctx().load_texture(format!("om9-addon-icon-{code}"), image, egui::TextureOptions::LINEAR)
+            });
+            self.addon_textures.insert(code.to_owned(), texture);
+        }
+        match self.addon_textures.get(code).and_then(Option::as_ref) {
+            Some(texture) => {
+                let side = rect.width().min(rect.height());
+                let square = egui::Rect::from_center_size(rect.center(), egui::vec2(side, side));
+                ui.painter().image(
+                    texture.id(),
+                    square,
+                    egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)),
+                    egui::Color32::from_white_alpha(opacity),
+                );
+            }
+            None => fallback(ui, rect, opacity),
+        }
+    }
+}
+
+/// Whether an add-on's SVG icon renders (the package check uses it too).
+pub fn addon_svg_renders(svg: &[u8]) -> bool {
+    raster(svg).is_some_and(|image| image.pixels.iter().any(|p| p.a() > 0))
+}
+
 fn raster(svg: &[u8]) -> Option<egui::ColorImage> {
     const SIDE: u32 = 64;
     let tree = resvg::usvg::Tree::from_data(svg, &resvg::usvg::Options::default()).ok()?;

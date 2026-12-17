@@ -167,6 +167,10 @@
     "OM9-L4-09-003-03"
   ],
   "runtime_implementation": {
+    "loader_facet_checks_2026_12_13": {
+      "scope": "All loader shape/size entries on both measurement axes.",
+      "evidence": "docs/validation/2026-12-13-gem-facets.md"
+    },
     "dust_marquire_2026_11_23": {
       "status": "SCOPED_AUTOMATED_RUNTIME_VERIFIED",
       "date": "2026-11-23",
@@ -213,6 +217,11 @@
       "implementation/evidence/M05/OM9-L3-04-09-003/negative.json"
     ],
     "manual_gate": "M05-UI",
-    "notes": "one gemstone with the selected shape, cut and size in one Undo step; its preview is painted in the viewport and the committed body is an editable B-Rep; invalid sizes/options and a locked layer never mutate the document"
+    "notes": "one gemstone with the selected shape, cut and size in one Undo step; its preview is painted in the viewport and the committed body is an editable B-Rep; invalid sizes/options and a locked layer never mutate the document",
+    "oval_pave_2026_12_13": {
+      "status": "PARTIAL",
+      "scope": "Oval Diamond has 302 triangles at 7.6 by 5.8 by 3.5 mm. The girdle preserves dimensions and the head references the long axis.",
+      "evidence": "docs/validation/2026-12-13-oval-pave-fixes.md"
+    }
   }
 }

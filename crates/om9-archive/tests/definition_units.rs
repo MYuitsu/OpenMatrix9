@@ -168,5 +168,5 @@ fn definition_units_roundtrip_preserves_native_and_source_identity_in_schema4() 
     let bytes = Archive::encode(&d, &Limits::default()).unwrap();
     let reopened = Archive::decode(&bytes, &Limits::default()).unwrap();
     assert_eq!(reopened, d);
-    assert_eq!(u32::from_le_bytes(bytes[8..12].try_into().unwrap()), 4);
+    assert_eq!(u32::from_le_bytes(bytes[8..12].try_into().unwrap()), 5);
 }

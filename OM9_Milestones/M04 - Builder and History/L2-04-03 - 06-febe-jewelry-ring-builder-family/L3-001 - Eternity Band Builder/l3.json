@@ -245,5 +245,25 @@
     "OM9-L4-04-03-001-05",
     "OM9-L4-04-03-001-07",
     "OM9-L4-04-03-001-06"
-  ]
+  ],
+  "runtime_implementation": {
+    "integration_2026_12_17": {
+      "status": "partial",
+      "scope": "Checked that the ring body accepts the gem cutter and that Builder stones are available to OM9 as gems.",
+      "evidence": "docs/validation/2026-12-17-pr11-integration.md"
+    },
+    "target": "standalone_om9",
+    "status": "partial",
+    "checked": "2026-12-12",
+    "command": "BuilderEternity",
+    "scope": "Khi thiếu rail, chọn cỡ trong + Ring Rail rồi Start. RingWidth và Width dùng chung một giá trị. Danh sách đá, đổi cỡ, kéo tay nắm, nhập số và Styles.",
+    "limits": "Bộ chọn đá gọn trong bảng. Chưa tái hiện toàn bộ Gem Loader.",
+    "desktop_review": "pending",
+    "evidence": "docs/validation/2026-12-12-builder-manual.md",
+    "oval_pave_2026_12_13": {
+      "status": "PARTIAL",
+      "scope": "Seven adjacent flat Matrix stone records from Eternity Band fed Prong Builder. The two command routes each added 16 prongs.",
+      "evidence": "docs/validation/2026-12-13-oval-pave-fixes.md"
+    }
+  }
 }

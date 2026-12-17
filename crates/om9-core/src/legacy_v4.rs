@@ -158,10 +158,14 @@ impl GeometryV4 {
     }
 }
 impl EntityV4 {
-    fn split(self, displays: &mut LegacyDisplays) -> Entity {
+    fn split(mut self, displays: &mut LegacyDisplays) -> Entity {
+        let creation_order = crate::model::creation_order(&self.extensions);
+        if creation_order.is_some() {
+            self.extensions.remove(crate::model::CREATION_ORDER_SLOT);
+        }
         Entity { id: self.id, label: self.label, generation: self.generation,
             geometry_revision: self.geometry_revision, attributes_revision: self.attributes_revision,
-            creation_order: None,
+            creation_order,
             geometry: self.geometry.split(displays), placement: self.placement,
             attributes: self.attributes, extensions: self.extensions }
     }

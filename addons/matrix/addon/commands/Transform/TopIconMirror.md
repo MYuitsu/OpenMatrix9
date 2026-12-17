@@ -16,4 +16,5 @@ Lấy đối xứng vật qua một đường.
 ## Tuỳ chọn (lệnh phụ)
 
 - Copy: giữ bản gốc (mặc định Yes).
+- History=Yes: liên kết bản sao của đường cong khi Copy=Yes và Record History bật. Mặc định No.
 - XAxis / YAxis: trục CPlane.

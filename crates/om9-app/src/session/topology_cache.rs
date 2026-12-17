@@ -134,7 +134,7 @@ impl TopologyProofCache {
                     && now.owner_session == stamp.owner_session && now.session_generation == stamp.session_generation
                     && now.generation == stamp.generation)
                 && document.entities.get(&stamp.object).is_some_and(|entity|
-                    matches!(&entity.geometry, Geometry::Brep(brep) if if source_only { proof.may_candidate_source(brep) } else { proof.may_candidate_source(brep) }))
+                    matches!(&entity.geometry, Geometry::Brep(brep) if if source_only { proof.may_candidate_source(brep) } else { proof.shares_canonical_allocations(brep) }))
         };
         self.state.lock().unwrap_or_else(|e| e.into_inner()).find_matching(matches)
     }
@@ -277,9 +277,9 @@ impl OptionalMemoryCache for TopologyProofCache {
                 })
             };
             let mut oldest = None;
-            let mut consider = |proof: &SharedTopologyProof| {
+            let mut consider = |proof: &Arc<SharedTopologyProof>| {
                 let id = proof.source_identity();
-                if proof.source_strong_count() > 1 && !is_current(id) && store.has_rebuildable_unpinned(id, &account) {
+                if (proof.source_strong_count() > 1 || Arc::strong_count(proof) > 1) && !is_current(id) && store.has_rebuildable_unpinned(id, &account) {
                     let used = state.source_last_used(id);
                     if oldest.is_none_or(|(previous, _)| used < previous) { oldest = Some((used, id)); }
                 }

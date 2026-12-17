@@ -604,6 +604,29 @@ impl BuilderSession {
         Ok(session)
     }
 
+
+    /// The profiled mode is distinct from legacy concentric Offset recipes.
+    pub fn configure_outside(&mut self) -> Result<()> {
+        if self.kind != BuilderKind::OutsideRail { return Err(Error::Invalid("outside builder")); }
+        let length = |name, label, value| -> Result<BuilderField> {
+            Ok(BuilderField {
+                name, label, value: Value::length(crate::units::LengthMm::try_new(value)?),
+                domain: OptionDomain::Number {
+                    dimension: Dimension::Length, min: Some(0.2), min_inclusive: true, max: Some(20.), step: None,
+                },
+            })
+        };
+        self.fields = vec![
+            BuilderField::choice("shape", "Shape", crate::outside_rail::OUTSIDE_RAIL_SHAPES.iter().copied(), "smooth"),
+            length("top_mm", "TopThickness", 3.)?,
+            length("side_mm", "SideThickness", 1.8)?,
+            length("bottom_mm", "BottomThickness", 1.5)?,
+            BuilderField {name:"lock", label:"Lock", domain:OptionDomain::Boolean,value:Value::Boolean(true)},
+        ];
+        self.preview = None;
+        self.revision = self.revision.wrapping_add(1);
+        Ok(())
+    }
     pub fn kind(&self) -> BuilderKind {
         self.kind
     }
@@ -644,6 +667,12 @@ impl BuilderSession {
         }
         let inputs: Vec<_> = recipe.inputs.iter().map(|binding| binding.source.object).collect();
         let mut session = Self::new(kind, document, &inputs)?;
+        if kind == BuilderKind::OutsideRail && recipe.parameters.contains_key("top_mm") {
+            session.configure_outside()?;
+            if let Some(Value::Text(text)) = recipe.parameters.get("custom_rail") {
+                session.rail_shape = Some(crate::ring_rail_shape::RailShape::from_json(text, &Limits::default())?);
+            }
+        }
         if kind == BuilderKind::RingRail {
             if let Some(value) = recipe.parameters.get("custom_rail") {
                 let Value::Text(text) = value else { return Err(Error::Invalid("custom Ring Rail snapshot")); };
@@ -678,7 +707,7 @@ impl BuilderSession {
     }
     pub fn rail_shape(&self) -> Option<&crate::ring_rail_shape::RailShape> { self.rail_shape.as_ref() }
     pub fn set_rail_shape(&mut self, shape: Option<crate::ring_rail_shape::RailShape>, limits: &Limits) -> Result<()> {
-        if self.kind != BuilderKind::RingRail { return Err(Error::Unsupported("custom Ring Rail builder")); }
+        if self.kind != BuilderKind::RingRail && !(self.kind == BuilderKind::OutsideRail && self.field("top_mm").is_some()) { return Err(Error::Unsupported("custom Ring Rail builder")); }
         if let Some(shape) = &shape { shape.validate(limits)?; }
         if self.rail_shape != shape {
             self.rail_shape = shape;
@@ -925,6 +954,9 @@ impl BuilderSession {
                 let rail = self.inputs.first().ok_or(Error::Missing("profile rail"))?.1;
                 Self::new_with_pending_profile(document, rail, profile)?
             } else { Self::new(self.kind, document, selection)? };
+            if self.kind == BuilderKind::OutsideRail && self.field("top_mm").is_some() {
+                fresh.configure_outside()?;
+            }
             fresh.output = self.output;
             fresh.recipe = self.recipe;
             fresh.rail_frame = self.rail_frame;
@@ -985,6 +1017,13 @@ impl BuilderSession {
                     Some(Value::Boolean(false))
                 )
             }
+            BuilderKind::OutsideRail if self.field("top_mm").is_some() => {
+                self.rail_shape.is_some()
+                    || self.field("shape").and_then(BuilderField::selected_choice) != Some("smooth")
+                    || !matches!(self.field("lock").map(|f| &f.value), Some(Value::Boolean(true)))
+                    || [("top_mm",3.),("side_mm",1.8),("bottom_mm",1.5)].iter().any(|(key, expected)|
+                        self.field(key).and_then(BuilderField::numeric).is_none_or(|v| (v-expected).abs()>1e-12))
+            }
             BuilderKind::OutsideRail => self
                 .field("offset_mm")
                 .and_then(BuilderField::numeric)
@@ -1023,6 +1062,8 @@ impl BuilderSession {
             .collect();
         if self.kind == BuilderKind::RingRail {
             parameters.insert("rail_frame".into(), Value::Choice(self.rail_frame.into()));
+        }
+        if self.kind == BuilderKind::RingRail || (self.kind == BuilderKind::OutsideRail && self.field("top_mm").is_some()) {
             parameters.insert("model_mm_per_unit".into(), Value::ratio(self.rail_mm_per_unit).expect("validated model units"));
             if let Some(shape) = &self.rail_shape { parameters.insert("custom_rail".into(), Value::Text(shape.to_json())); }
         }
@@ -1288,6 +1329,8 @@ impl BuilderSession {
                     _ => preset.to_ascii_lowercase(),
                 }
             }
+            (BuilderKind::OutsideRail, Geometry::Curve(Curve::Nurbs(_))) => format!("Outside Ring Rail · {}",
+                self.rail_shape().map(|v|v.name()).or_else(||self.field("shape").and_then(BuilderField::selected_choice)).unwrap_or("smooth")),
             (BuilderKind::OutsideRail, Geometry::Curve(Curve::Circle { radius, .. })) => {
                 let offset = self
                     .field("offset_mm")
@@ -1508,6 +1551,22 @@ impl BuilderSession {
                 });
             }
             BuilderKind::RailSweep => {}
+            BuilderKind::OutsideRail if self.field("top_mm").is_some() => {
+                let Geometry::Curve(Curve::Nurbs(curve)) = geometry else { return Err(Error::Invalid("outside profile")); };
+                let stride=(curve.poles.len()-1)/4;
+                let unlocked=matches!(self.field("lock").map(|v| &v.value),Some(Value::Boolean(false)));
+                for (i,(name,field,label)) in [
+                    ("top","top_mm","TopThickness"),("right","side_mm","SideThickness"),
+                    ("bottom","bottom_mm","BottomThickness"),("left","side_mm","SideThickness")
+                ].into_iter().enumerate() {
+                    let position=curve.poles[i*stride];
+                    let opposite=curve.poles[((i+2)%4)*stride];
+                    let axis=unit(std::array::from_fn(|j|position[j]-opposite[j]))?;
+                    handles.push(BuilderHandle {name,field,label,position,axis,
+                        value:self.ring_numeric(field,"outside dimension")?,min:0.2,max:20.,
+                        scale:self.rail_mm_per_unit / if unlocked && i%2==1 {0.76} else {1.}});
+                }
+            }
             BuilderKind::OutsideRail => {
                 let Geometry::Curve(Curve::Circle {
                     center, x, radius, ..

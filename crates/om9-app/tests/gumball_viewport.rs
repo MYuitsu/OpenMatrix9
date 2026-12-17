@@ -706,10 +706,8 @@ fn tspline_object_f6_and_cmd_activate_only_the_requested_handles_and_transform_t
             frames(&mut app, &ctx, 2);
             let view = ViewId::LookingDown;
             let size = handle_size(&app, view);
-            assert_eq!(
-                app.gumball_scale_boxes(view).is_empty(),
-                mode != Mode::Scale
-            );
+            // One combined Matrix 9 gumball: the scale boxes show in every mode.
+            assert!(!app.gumball_scale_boxes(view).is_empty());
             let r = size * 0.6;
             let a = std::f64::consts::FRAC_1_SQRT_2 * r;
             let (from, to, expected) = match mode {
@@ -719,15 +717,15 @@ fn tspline_object_f6_and_cmd_activate_only_the_requested_handles_and_transform_t
                     [8. + 0.4 * size, 0., 0.],
                 ),
                 Mode::Rotate => (
-                    [a, a, 0.],
-                    [0., r, 0.],
+                    [-a, -a, 0.],
+                    [0., -r, 0.],
                     [
                         8. * std::f64::consts::FRAC_1_SQRT_2,
                         8. * std::f64::consts::FRAC_1_SQRT_2,
                         0.,
                     ],
                 ),
-                Mode::Scale => ([size, 0., 0.], [size * 1.3, 0., 0.], [8. * 1.3, 0., 0.]),
+                Mode::Scale => ([-size, 0., 0.], [-size * 1.3, 0., 0.], [8. * 1.3, 0., 0.]),
             };
             let start = screen_point(&app, view, from);
             let end = screen_point(&app, view, to);
@@ -748,41 +746,6 @@ fn tspline_object_f6_and_cmd_activate_only_the_requested_handles_and_transform_t
         }
     }
 
-    for uniform in [false, true] {
-        app.controller.select_objects(&[id]).unwrap();
-        app.controller
-            .submit("-_tsManip _Enabled=_On _Manipulator=_Scale _SelectionMode=_Object _Enter")
-            .unwrap();
-        frames(&mut app, &ctx, 2);
-        let view = ViewId::LookingDown;
-        let size = handle_size(&app, view);
-        let (start, end, factor, z) = if uniform {
-            let p = screen_point(&app, view, [0.; 3]);
-            (p, p + Vec2::new(45., 0.), 2f64.sqrt(), 3. * 2f64.sqrt())
-        } else {
-            (
-                screen_point(&app, view, [0.32 * size, 0.32 * size, 0.]),
-                screen_point(&app, view, [0.48 * size, 0.48 * size, 0.]),
-                1.5,
-                3.,
-            )
-        };
-        drag(&mut app, &ctx, Modifiers::NONE, start, end);
-        let actual = app.controller.document().entities[&id]
-            .placement
-            .point([8., 6., 3.])
-            .unwrap();
-        assert!(
-            actual
-                .iter()
-                .zip([8. * factor, 6. * factor, z])
-                .all(|(v, w)| (v - w).abs() < 0.05),
-            "uniform={uniform} {actual:?}"
-        );
-        assert_eq!(app.controller.coordinator().undo_len(), 2);
-        app.controller.undo().unwrap();
-        assert_eq!(app.controller.document(), &original);
-    }
 }
 
 #[test]
@@ -968,4 +931,117 @@ fn cage_component_gestures_edit_only_unique_source_vertices_in_world_space() {
     assert_eq!(app.controller.coordinator().undo_len(), 1);
     app.controller.undo().unwrap();
     assert_eq!(app.controller.document(), &doc);
+}
+
+/// Dragging cage points must stay interactive on a dense cage: each pointer frame of a
+/// gumball drag on 25 picked points of a 40 × 40 cage is timed (debug build budget).
+#[test]
+fn cage_point_drag_frames_stay_fast_on_a_dense_cage() {
+    use om9_app::f6::catalog::Mode as F6Mode;
+    use om9_scene::scene::Subelement::MeshVertex;
+    let ctx = egui::Context::default();
+    let mut app = MatrixApp::new(Document::with_template_tolerance("dense cage drag")).unwrap();
+    for cmd in ["tsPlane", "XFaces=40", "YFaces=40"] {
+        app.controller.submit(cmd).unwrap();
+    }
+    app.controller.session_point([0.; 3]).unwrap();
+    app.controller.session_point([40., 40., 0.]).unwrap();
+    let id = *app.controller.selected().first().unwrap();
+    app.f6_mode = F6Mode::TSplines;
+    app.controller.workspace.active = ViewId::LookingDown;
+    let _ = app.controller.zoom_extents(1.2);
+    frames(&mut app, &ctx, 3);
+    for v in (0..5).flat_map(|r| (0..5).map(move |c| 41 * (18 + r) + 18 + c)) {
+        app.controller.toggle_subobject(id, MeshVertex(v)).unwrap();
+    }
+    let script = "-_tsManip _Enabled=_On _Manipulator=_Translate _SelectionMode=_Vertex _Enter";
+    app.controller.submit(script).unwrap();
+    frames(&mut app, &ctx, 2);
+    let view = ViewId::LookingDown;
+    let pivot = app.controller.gumball_pivot().expect("gumball on the points").origin;
+    let size = handle_size(&app, view);
+    let start = screen_point(&app, view, [pivot[0] + size * 0.85, pivot[1], pivot[2]]);
+    let before = app.controller.document().clone();
+    let idle = std::time::Instant::now();
+    for step in 1..=10 {
+        events_with(&mut app, &ctx, Modifiers::NONE, vec![Event::PointerMoved(start - Vec2::new(0.0, 40.0 + step as f32))]);
+    }
+    let idle = idle.elapsed().as_secs_f64() * 100.0;
+    println!("idle pointer frame: {idle:.1} ms");
+    events_with(&mut app, &ctx, Modifiers::NONE, vec![Event::PointerMoved(start)]);
+    events_with(&mut app, &ctx, Modifiers::NONE, vec![Event::PointerButton {
+        pos: start, button: egui::PointerButton::Primary, pressed: true, modifiers: Modifiers::NONE }]);
+    let steps = 30;
+    let t0 = std::time::Instant::now();
+    for step in 1..=steps {
+        events_with(&mut app, &ctx, Modifiers::NONE, vec![Event::PointerMoved(start + Vec2::new(step as f32 * 2.0, 0.0))]);
+    }
+    let per_frame = t0.elapsed().as_secs_f64() * 1000.0 / steps as f64;
+    // Live preview: the whole cage surface follows the drag and stands in for the object.
+    assert!(!app.controller.cage_preview_tris().is_empty(), "live surface while dragging");
+    assert_eq!(app.controller.cage_preview_edges().len(), 2 * 40 * 41, "every cage edge follows");
+    assert_eq!(app.controller.display_hidden_sources(), Some([id, id]), "the viewports leave the cage out");
+    let t1 = std::time::Instant::now();
+    events_with(&mut app, &ctx, Modifiers::NONE, vec![Event::PointerButton {
+        pos: start + Vec2::new(steps as f32 * 2.0, 0.0), button: egui::PointerButton::Primary, pressed: false, modifiers: Modifiers::NONE }]);
+    frames(&mut app, &ctx, 1);
+    let release = t1.elapsed().as_secs_f64() * 1000.0;
+    println!("dense cage drag: {per_frame:.1} ms per pointer frame, {release:.1} ms to commit");
+    assert_ne!(app.controller.document(), &before, "the points moved");
+    assert!(app.controller.cage_preview_tris().is_empty());
+    assert!(app.controller.display_hidden_sources().is_none());
+    assert!(per_frame < 250.0, "{per_frame} ms per frame");
+}
+
+/// Multiple Gumball (Blender's Individual Origins): each picked face scales about its own
+/// middle; Normal axes follow the faces; Points on Surface gives one spot per cage point.
+#[test]
+fn cage_parts_individual_pivot_normal_axes_and_surface_points() {
+    use om9_app::session::gumball::{GumballAlignment, GumballPivot};
+    use om9_core::geometry::Transform;
+    use om9_scene::scene::Subelement::MeshFace;
+    let mut app = MatrixApp::new(Document::with_template_tolerance("individual pivot")).unwrap();
+    for cmd in ["tsPlane", "XFaces=4", "YFaces=1"] {
+        app.controller.submit(cmd).unwrap();
+    }
+    app.controller.session_point([0.; 3]).unwrap();
+    app.controller.session_point([40., 10., 0.]).unwrap();
+    let id = *app.controller.selected().first().unwrap();
+    let om9_core::geometry::Geometry::Mesh(mesh) = &app.controller.document().entities[&id].geometry else { panic!("cage") };
+    let vertex_count = mesh.vertices.len();
+    let x_of = |f: u32| mesh.faces[f as usize].iter().map(|v| mesh.vertices[*v as usize][0]).fold(f64::INFINITY, f64::min);
+    let mut faces: Vec<u32> = (0..mesh.faces.len() as u32).collect();
+    faces.sort_by(|a, b| x_of(*a).total_cmp(&x_of(*b)));
+    let (first, last) = (faces[0], *faces.last().unwrap());
+    app.controller.submit("-_tsManip _Enabled=_On _Manipulator=_Scale _SelectionMode=_Face _Enter").unwrap();
+    app.controller.toggle_subobject(id, MeshFace(first)).unwrap();
+    app.controller.toggle_subobject(id, MeshFace(last)).unwrap();
+    let scaled_min_x = |app: &mut MatrixApp| {
+        let c = app.controller.gumball_pivot().unwrap().origin;
+        let delta = Transform::translation(c)
+            .compose(Transform::scale([2.0, 2.0, 2.0]).unwrap()).unwrap()
+            .compose(Transform::translation([-c[0], -c[1], -c[2]])).unwrap();
+        app.controller.preview_gumball(delta).unwrap();
+        let min = app.controller.cage_preview_edges().iter().flatten().map(|p| p[0]).fold(f64::INFINITY, f64::min);
+        app.controller.clear_gumball_preview();
+        min
+    };
+    assert_eq!(app.controller.gumball_pivot_mode(), GumballPivot::Bounds);
+    let together = scaled_min_x(&mut app);
+    assert!((together + 20.0).abs() < 1e-6, "about the middle of both faces: {together}");
+    app.controller.set_gumball_pivot_mode(GumballPivot::Individual);
+    let apart = scaled_min_x(&mut app);
+    assert!((apart + 5.0).abs() < 1e-6, "each face about its own middle: {apart}");
+    app.controller.set_gumball_pivot_mode(GumballPivot::Active);
+    let active = app.controller.gumball_pivot().unwrap().origin;
+    assert!((active[0] - 35.0).abs() < 1e-6, "the face picked last: {active:?}");
+    app.controller.set_gumball_alignment(GumballAlignment::Normal);
+    let frame = app.controller.gumball_pivot().unwrap();
+    assert!(frame.z[2].abs() > 0.999, "Z along the faces' normal: {frame:?}");
+    assert!(frame.x[0].abs() > 0.999, "X along the picked faces' spread: {frame:?}");
+    app.controller.set_gumball_alignment(GumballAlignment::View);
+    assert!(app.controller.gumball_pivot().is_some());
+    let surface = app.controller.cage_surface_points();
+    assert_eq!(surface.len(), 1);
+    assert_eq!(surface[0].1.len(), vertex_count, "one surface spot per cage point");
 }

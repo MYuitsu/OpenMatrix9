@@ -1,6 +1,6 @@
-# Findings Library
+# Stuller Findings Library
 
-Thư viện phụ kiện tham số của OM9 (chốt bông tai, bail, khoen, chặn, khoá).
+Duyệt thư viện Stuller Findings 3DM cục bộ hoặc dùng mẫu tham số OM9.
 
 - **Mã lệnh:** `BuilderStullerFindingsLibrary`
 - **Vị trí:** menu Tools, ô số 10
@@ -10,8 +10,8 @@ Thư viện phụ kiện tham số của OM9 (chốt bông tai, bail, khoen, ch�
 
 ## Cách dùng
 
-1. Chọn loại và kích thước.
-2. Bấm vị trí.
+1. Chọn thư mục và tệp 3DM, xem trước và nhấn Add.
+2. Với mẫu tham số OM9, chọn loại, kích thước và bấm vị trí.
 
 ## Tuỳ chọn (lệnh phụ)
 
@@ -20,3 +20,4 @@ Thư viện phụ kiện tham số của OM9 (chốt bông tai, bail, khoen, ch�
 |---|---|---|---|
 | `Item=` | Loại | post | post, bail, jump_ring, clutch, clasp |
 | `Size=` | Cỡ | 10 | 0.5 … 50 |
+| `Parametric=` | Mẫu tham số OM9 | No |  |

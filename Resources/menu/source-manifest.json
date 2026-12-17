@@ -9735,6 +9735,25 @@
       "symbol": "F6ModeMaterials",
       "mapping": "authored-panel-symbol",
       "sha256": "3aba7be2cc16130e0a169479550b0d7e0a49053b0b719b8fcc608bbf39925a73"
+    },
+    "ClayooEditRebuild": {
+      "symbol": "ClayooEditRebuild",
+      "label": "TSClay Rebuild",
+      "meaning": "Rebuild a TSClay cage grid to U x V points, keeping its shape",
+      "style": "minimal-subd-v1-reviewed",
+      "mapping": "authored-command-symbol",
+      "sha256": "af8745e1cc0f736819ee0cefc41c2fe30cad24b2546bb6e79cd55aee9be095fe",
+      "palette": [
+        "#FF6A68",
+        "#FFB5A2",
+        "#FFFFFF"
+      ],
+      "spec_id": "OM9-SUBD-060",
+      "related_spec_ids": [],
+      "semantic_source": "local SubD spec",
+      "semantic_status": "local-spec-reviewed",
+      "source_url": null,
+      "design_note": "Same symbol as Surface Rebuild (OthersSurfaceRebuild.svg)."
     }
   },
   "curve_icon_style": {

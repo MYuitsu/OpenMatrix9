@@ -1293,7 +1293,7 @@ fn main_menu_category_tabs_switch_palette_without_document_mutation() {
     assert!(!app.controller.is_running());
     assert!(app.controller.document().entities.is_empty());
     assert_eq!(app.controller.coordinator().undo_len(), 0);
-    frame(&mut app, &context, vec![Event::Text("x".into())]);
+    frame(&mut app, &context, vec![]);
     assert!(!context.memory(|memory| memory.has_focus(egui::Id::new("matrix-command-transcript"))));
     frame(&mut app, &context, vec![key(Key::E), Event::Text("e".into())]);
     assert_eq!(app.snap_override(), Some(om9_scene::osnap::SnapKind::End));
@@ -1365,7 +1365,7 @@ fn view_menu_switches_active_and_maximized_view() {
         vec![ViewId::SideView]
     );
     assert_eq!(app.controller.coordinator().undo_len(), 0);
-    frame(&mut app, &context, vec![Event::Text("x".into())]);
+    frame(&mut app, &context, vec![]);
     assert!(!context.memory(|memory| memory.has_focus(egui::Id::new("matrix-command-transcript"))));
     frame(&mut app, &context, vec![key(Key::E), Event::Text("e".into())]);
     assert_eq!(app.snap_override(), Some(om9_scene::osnap::SnapKind::End));

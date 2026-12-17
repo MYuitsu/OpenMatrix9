@@ -4803,10 +4803,9 @@ impl Controller {
             match self.commit_entity_reserved_brep(feature, name, entity, &mut body_reservation) {
                 Ok(()) => {
                     drop(body_reservation);
-                    if let Ok(stamp) = self.document().stamp(id) {
-                        // A cache refusal must not turn a committed command into an error.
-                        let _ = self.adopt_topology_proof(stamp, proof, proof_reservation);
-                    }
+                    // Keep the proof with the journal entry as well as the
+                    // optional cache, so Redo can save the exact same solid.
+                    let _ = self.retain_published_brep_proof(id, proof, proof_reservation);
                     return Ok(());
                 }
                 Err(Error::Budget(_) | Error::Invalid("reserved BRep input owner")
@@ -5201,7 +5200,15 @@ impl Controller {
         output: om9_core::brep::Brep,
     ) -> Result<(om9_core::brep::CanonicalBrep, om9_core::transaction::ExternalMemoryReservation,
         om9_kernel::brep::TopologyAttestation, om9_core::transaction::ExternalMemoryReservation)> {
-        let held = self.scene_cache_usage()?;
+        self.reserve_attested_brep_candidate_with_held(output, self.scene_cache_usage()?)
+    }
+
+    pub(super) fn reserve_attested_brep_candidate_with_held(
+        &self,
+        output: om9_core::brep::Brep,
+        held: om9_core::budget::Usage,
+    ) -> Result<(om9_core::brep::CanonicalBrep, om9_core::transaction::ExternalMemoryReservation,
+        om9_kernel::brep::TopologyAttestation, om9_core::transaction::ExternalMemoryReservation)> {
         let limits = self.coordinator.limits();
         let physical =
             || om9_native_owner::physical_memory().map(|s| (s.total_bytes, s.available_bytes));
@@ -5328,17 +5335,12 @@ impl Controller {
 
     fn commit_reserved_brep_replacement(&mut self, feature: &'static str, name: &'static str,
         target: om9_core::identity::SourceStamp, candidate: om9_core::brep::Brep) -> Result<()> {
-        let held = self.scene_cache_usage()?;
-        let bytes = candidate.storage_usage(self.coordinator.limits())?.bytes;
-        let physical = om9_native_owner::physical_memory().map(|sample| (sample.total_bytes, sample.available_bytes));
-        let mut reservation = self.coordinator.reserve_external_memory_with_held(
-            om9_core::budget::memory::MemoryClass::Kernel, bytes, physical, held)?;
-        reservation.set_allocated_bytes(bytes)?;
-        let source = self.coordinator.register_reserved_brep_candidate(candidate, &mut reservation, held)?;
+        let (source, mut reservation, proof, storage) = self.reserve_attested_brep_candidate(candidate)?;
         let mutation = Mutation::Geometry { source: target, geometry: Geometry::Brep(source) };
         let result = self.commit_solid_result_with_reserved_sources(feature, name, vec![mutation],
             Some(vec![target.object]), std::slice::from_mut(&mut reservation));
         if result.is_err() { self.coordinator.prune_orphaned_brep_representations(); }
+        else { self.keep_solid_proof(feature, target.object, proof, storage); }
         result
     }
 
@@ -5630,8 +5632,18 @@ impl Controller {
                 held.add(body.validate(self.coordinator.limits())?, self.coordinator.limits())?;
                 cutter_bodies.push(body);
             }
-            editing::cut_disjoint_tools(&target_body, &cutter_bodies, deflection, self.coordinator.limits())
+            match editing::cut_disjoint_tools(&target_body, &cutter_bodies, deflection, self.coordinator.limits())
                 .map_err(|error| Error::Io(format!("solid boolean: {error}")))?
+            {
+                Some(outcome) => Some(outcome),
+                // Overlapping cutters (letters of a text, stone seats side by side): one cut
+                // with all of them and one result check, not a checked union per cutter.
+                None if cutter_bodies.len() <= 128 => Some(
+                    editing::cut_tools(&target_body, &cutter_bodies, deflection, self.coordinator.limits())
+                        .map_err(|error| Error::Io(format!("solid boolean: {error}")))?,
+                ),
+                None => None,
+            }
         } else { None };
         let result = if let Some(outcome) = fast { outcome } else {
             let mut cutter_body = self.boolean_group_brep(cutter_stamps[0].object, common_placement)?;
@@ -5663,7 +5675,7 @@ impl Controller {
                 mutations.push(Mutation::Delete { source: cutter });
             }
         }
-        let (body, mut reservation) = self.reserve_solid_candidate(body)?;
+        let (body, mut reservation, proof, storage) = self.reserve_attested_brep_candidate(body)?;
         let mut entity = Entity::new(
             label(feature),
             Geometry::Brep(body),
@@ -5678,6 +5690,7 @@ impl Controller {
         let result = self.commit_solid_result_with_reserved_sources(feature, label(feature), mutations,
             Some(vec![output]), std::slice::from_mut(&mut reservation));
         if result.is_err() { self.coordinator.prune_orphaned_brep_representations(); }
+        else { self.keep_solid_proof(feature, output, proof, storage); }
         result
     }
 
@@ -5698,7 +5711,7 @@ impl Controller {
         let a = self.boolean_group_brep(ids[0], common_placement)?;
         let b = self.boolean_group_brep(ids[1], common_placement)?;
         let placement = common_placement.unwrap_or_else(om9_core::geometry::Transform::identity);
-        let deflection = self.viewport_detail.linear_mm();
+        let deflection = self.solid_output_deflection(ids[0])?;
         let limits = self.coordinator.limits();
         let calculate = |left: &om9_core::brep::Brep, right: &om9_core::brep::Brep, op| {
             editing::boolean_checked(left, right, op, deflection, limits)
@@ -5772,9 +5785,19 @@ impl Controller {
             .body
             .as_ref()
             .ok_or(Error::Invalid("boolean produced an empty body"))?;
+        // Synchronous previews do not have the worker's proof. Capture
+        // during commit and retain it with Undo just like the other Booleans.
+        let mut captured = None;
+        let source = if preview.topology_proof.is_none() {
+            let (source, guard, proof, storage) = self.reserve_attested_brep_candidate(body.clone())?;
+            captured = Some((guard, proof, storage));
+            source
+        } else {
+            self.coordinator.register_brep_candidate(body.clone())?
+        };
         let mut entity = Entity::new(
             "Boolean Two Objects",
-            Geometry::Brep(self.coordinator.register_brep_candidate(body.clone())?),
+            Geometry::Brep(source),
             self.document().current_layer,
         );
         entity.placement = preview.placement;
@@ -5789,6 +5812,17 @@ impl Controller {
             document: self.document,
             entity,
         });
+        if let Some((mut guard, proof, storage)) = captured {
+            let result = self.commit_solid_result_with_reserved_sources(
+                "OM9-SOLID-004", "Boolean Two Objects", mutations,
+                Some(vec![output]), std::slice::from_mut(&mut guard));
+            if result.is_ok() {
+                self.keep_solid_proof("OM9-SOLID-004", output, proof, storage);
+            } else {
+                self.coordinator.prune_orphaned_brep_representations();
+            }
+            return result;
+        }
         self.commit_solid_result_with_extra(
             "OM9-SOLID-004",
             "Boolean Two Objects",
@@ -5830,7 +5864,7 @@ impl Controller {
         // reconstructs the original placement exactly.
         let common_placement = if multi_union { self.common_boolean_affine(selected.iter().copied())? } else { None };
         let mut brep = self.boolean_group_brep(selected[0], common_placement)?;
-        let deflection = self.viewport_detail.linear_mm();
+        let deflection = self.solid_output_deflection(selected[0])?;
         for id in &selected[1..] {
             let operand = self.boolean_group_brep(*id, common_placement)?;
             let outcome =
@@ -5855,7 +5889,7 @@ impl Controller {
                 });
             }
         }
-        let (brep, mut reservation) = self.reserve_solid_candidate(brep)?;
+        let (brep, mut reservation, proof, storage) = self.reserve_attested_brep_candidate(brep)?;
         let mut entity = Entity::new(label(feature), Geometry::Brep(brep), self.document().current_layer);
         if let Some(placement) = common_placement { entity.placement = placement; }
         let result_id = entity.id;
@@ -5866,7 +5900,16 @@ impl Controller {
         let result = self.commit_solid_result_with_reserved_sources(feature, label(feature), mutations,
             Some(vec![result_id]), std::slice::from_mut(&mut reservation));
         if result.is_err() { self.coordinator.prune_orphaned_brep_representations(); }
+        else { self.keep_solid_proof(feature, result_id, proof, storage); }
         result
+    }
+
+    fn keep_solid_proof(&mut self, feature: &'static str, id: om9_core::identity::ObjectId,
+        proof: om9_kernel::brep::TopologyAttestation, storage: om9_core::transaction::ExternalMemoryReservation) {
+        if let Err(error) = self.retain_published_brep_proof(id, proof, storage) {
+            self.events.emit(crate::command_events::EventKind::Warn, feature,
+                &format!("Could not retain BRep save evidence: {error}"), None);
+        }
     }
 
     pub(super) fn solid_cap(&mut self, feature: &'static str) -> Result<()> {
@@ -6351,16 +6394,14 @@ impl Controller {
         {
             return Err(Error::Stale("fillet preview source"));
         }
-        self.commit_solid_result_with_extra(
-            "OM9-SOLID-007",
-            label("OM9-SOLID-007"),
-            vec![Mutation::Geometry {
-                source: preview.source,
-                geometry: Geometry::Brep(self.coordinator.register_brep_candidate(preview.body.clone())?),
-            }],
-            Some(vec![preview.source.object]),
-            if preview.body.has_allocation_owner() { None } else { Some(preview.usage) },
-        )
+        let feature = "OM9-SOLID-007";
+        let (source, mut guard, proof, storage) = self.reserve_attested_brep_candidate(preview.body.clone())?;
+        let result = self.commit_solid_result_with_reserved_sources(feature, label(feature),
+            vec![Mutation::Geometry { source: preview.source, geometry: Geometry::Brep(source) }],
+            Some(vec![preview.source.object]), std::slice::from_mut(&mut guard));
+        if result.is_err() { self.coordinator.prune_orphaned_brep_representations(); }
+        else { self.keep_solid_proof(feature, preview.source.object, proof, storage); }
+        result
     }
 
     /// Internal Slab publication path. The interactive Slab command remains unavailable;
@@ -6723,8 +6764,7 @@ impl Controller {
             return Err(Error::Missing("select one curve"));
         }
         let id = *self.selection.iter().next().expect("one selected");
-        let body = self.solid_pipe_shape(id, &[start_radius, end_radius], true, true)?;
-        self.insert_solid(feature, label(feature), body)
+        self.create_linked_pipe(feature, id, &[start_radius, end_radius], true, true)
     }
 
     pub(super) fn solid_pipe(&mut self, feature: &'static str, radius: f64, capped: bool) -> Result<()> {
@@ -6732,8 +6772,7 @@ impl Controller {
             return Err(Error::Missing("select one curve"));
         }
         let id = *self.selection.iter().next().expect("one selected");
-        let brep = self.solid_pipe_shape(id, &[radius], capped, false)?;
-        self.insert_solid(feature, label(feature), brep)
+        self.create_linked_pipe(feature, id, &[radius], capped, false)
     }
 
     pub(super) fn solid_pipe_linear(
@@ -6747,8 +6786,7 @@ impl Controller {
             return Err(Error::Missing("select one curve"));
         }
         let id = *self.selection.iter().next().expect("one selected");
-        let brep = self.solid_pipe_shape(id, &[start, end], capped, false)?;
-        self.insert_solid(feature, label(feature), brep)
+        self.create_linked_pipe(feature, id, &[start, end], capped, false)
     }
 
     pub(super) fn solid_pipe_thick(
@@ -6762,19 +6800,7 @@ impl Controller {
             return Err(Error::Missing("select one curve"));
         }
         let id = *self.selection.iter().next().expect("one selected");
-        let brep = self.solid_pipe_shape(id, &radii, capped, round)?;
-        self.insert_solid(feature, label(feature), brep)
-    }
-
-    pub(super) fn solid_pipe_shape(
-        &self,
-        id: om9_core::identity::ObjectId,
-        radii: &[f64],
-        capped: bool,
-        round: bool,
-    ) -> Result<om9_core::brep::Brep> {
-        let entity = &self.document().entities[&id];
-        self.solid_pipe_shape_entity(entity, radii, capped, round, self.scene_cache_usage()?)
+        self.create_linked_pipe(feature, id, &radii, capped, round)
     }
 
     pub(super) fn solid_pipe_shape_entity(
@@ -6783,9 +6809,23 @@ impl Controller {
         radii: &[f64],
         capped: bool,
         round: bool,
+        held: om9_core::budget::Usage,
+    ) -> Result<om9_core::brep::Brep> {
+        super::pipe_history::PipeBuild::interactive(self).shape(entity, radii, capped, round, held)
+    }
+}
+
+#[cfg(feature = "occt-brep")]
+impl super::pipe_history::PipeBuild<'_> {
+    pub(super) fn shape(
+        &self,
+        entity: &Entity,
+        radii: &[f64],
+        capped: bool,
+        round: bool,
         mut held: om9_core::budget::Usage,
     ) -> Result<om9_core::brep::Brep> {
-        let limits = self.coordinator.limits();
+        let limits = self.limits;
         let deflection = creation::DEFAULT_DEFLECTION_MM;
         let circle_radii = match radii {
             [radius] => Some((*radius, None)),
@@ -6922,7 +6962,7 @@ impl Controller {
                 om9_core::budget::Usage::array::<om9_core::geometry::Point3>(64)?,
                 limits,
             )?;
-            self.coordinator.retained_usage_with_held_usage(held)?;
+            self.admit(held)?;
             let mut points = om9_core::surface_kernel::sample_curve(curve, 64, limits)?;
             for point in &mut points {
                 *point = entity.placement.point(*point)?;
@@ -6954,13 +6994,13 @@ impl Controller {
             let outside = self.solid_pipe_local_round_caps(outside, &points, outer, held)?;
             if let Some(inner) = inner {
                 held.add(outside.validate(limits)?, limits)?;
-                self.coordinator.retained_usage_with_held_usage(held)?;
+                self.admit(held)?;
                 let inside =
                     creation::pipe_linear(&points, inner[0], inner[1], true, deflection, limits)
                         .map_err(|e| Error::Io(format!("Pipe Round inner: {e}")))?;
                 let inside = self.solid_pipe_local_round_caps(inside, &points, inner, held)?;
                 held.add(inside.validate(limits)?, limits)?;
-                self.coordinator.retained_usage_with_held_usage(held)?;
+                self.admit(held)?;
                 return Ok(editing::boolean(
                     &outside,
                     &inside,
@@ -7109,6 +7149,10 @@ impl Controller {
         Ok(body.clone())
     }
 
+}
+
+#[cfg(feature = "occt-brep")]
+impl Controller {
     pub(super) fn solid_tube(
         &mut self,
         _feature: &'static str,
@@ -7171,18 +7215,6 @@ impl Controller {
         // Release the Boolean inputs before accounting the retained output.
         drop(outside);
         drop(inside);
-        let held = self.scene_cache_usage()?;
-        let bytes = brep.storage_usage(limits)?.bytes;
-        let physical = om9_native_owner::physical_memory().map(|sample| (sample.total_bytes, sample.available_bytes));
-        let mut reservation = self.coordinator.reserve_external_memory_with_held(
-            om9_core::budget::memory::MemoryClass::CpuCache, bytes, physical, held)?;
-        reservation.set_allocated_bytes(bytes)?;
-        let source = self.coordinator.register_reserved_brep_candidate(brep, &mut reservation, held)?;
-        let mut entity = Entity::new(
-            label(feature),
-            Geometry::Brep(source),
-            self.document().current_layer,
-        );
         let mut matrix = om9_core::geometry::Transform::identity().0;
         let sign = height.signum();
         let normal = plane.normal();
@@ -7192,7 +7224,6 @@ impl Controller {
             matrix[i][2] = normal[i] * sign;
             matrix[i][3] = center[i];
         }
-        entity.placement = om9_core::geometry::Transform(matrix);
-        self.commit_entity_reserved_brep(feature, label(feature), entity, &mut reservation)
+        self.insert_placed_solid(feature, label(feature), brep, om9_core::geometry::Transform(matrix))
     }
 }

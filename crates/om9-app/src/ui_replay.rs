@@ -48,13 +48,14 @@ pub fn replay_app(app: &mut MatrixApp, size: [f32; 2], dpi: f32, steps: &[Value]
 
 fn frame(app: &mut MatrixApp, context: &Context, size: Vec2, time: &mut f64, events: Vec<Event>) {
     *time += 1. / 30.;
-    let raw = RawInput {
+    let mut raw = RawInput {
         screen_rect: Some(Rect::from_min_size(Pos2::ZERO, size)),
         events,
         time: Some(*time),
         focused: false,
         ..Default::default()
     };
+    eframe::App::raw_input_hook(app, context, &mut raw);
     let mut output = context.run_ui(raw, |ui| app.show(ui));
     output.textures_delta.clear();
 }
@@ -388,6 +389,12 @@ pub(crate) fn offscreen_gpu() -> Result<eframe::egui_wgpu::RenderState> {
         renderer: std::sync::Arc::new(eframe::egui::mutex::RwLock::new(renderer)),
         surface_config: egui_wgpu::SurfaceConfig::LOW_LATENCY,
     })
+}
+
+/// Drops the offscreen renderer a screenshot made, so the next replayed clicks are not held
+/// back waiting for a GPU image of the current camera (replay frames do not render).
+pub fn release_offscreen_gpu(app: &mut MatrixApp) {
+    app.gpu_state = None;
 }
 
 /// The whole window as the user sees it (menus, viewports, dialogs) after `frames` frames,

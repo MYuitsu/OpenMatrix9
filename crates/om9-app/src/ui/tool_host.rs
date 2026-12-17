@@ -100,7 +100,7 @@ impl MatrixApp {
             self.object_browser_open.then_some(ObjectBrowser),
             self.project_manager_open.then_some(ProjectManager),
             (self.project_manager_open && self.project_draft.is_some()).then_some(ProjectDetails),
-            (self.builder_ui.rail_library_open && c.ring_rail_is_open()).then_some(RailShapes),
+            (self.builder_ui.rail_library_open && c.rail_library_is_open()).then_some(RailShapes),
             c.addon_dialog()
                 .filter(|d| self.session_dialog.hidden.as_deref() != Some(&d.code))
                 .map(|_| SessionOptions),
@@ -261,7 +261,8 @@ impl MatrixApp {
             RingCutter(_) => self.ring_cutters_panel_ui(ui),
             GemMap | GemReport | GemHistory | GemLinks | GemMatch | GemStyle | GemUpdate | GemControl => self.gem_edits_panel_ui(ui),
             ObjectBrowser => self.object_browser_panel_ui(ui),
-            Builder(_) | HostedBuilder | Metal => self.builder_slot_ui(ui),
+            Builder(_) | HostedBuilder => self.builder_slot_ui(ui),
+            Metal => self.metal_weights_panel_ui(ui),
             Health => self.health_panel_ui(ui),
             History => self.history_panel_ui(ui),
             Styles => self.builder_style_panel_ui(ui),
@@ -304,6 +305,7 @@ impl MatrixApp {
                 | ToolPanel::GemUpdate
                 | ToolPanel::GemControl
                 | ToolPanel::ObjectBrowser
+                | ToolPanel::Metal
                 | ToolPanel::F6
         );
         let id = SectionId::Tool(tool);
@@ -312,6 +314,8 @@ impl MatrixApp {
             self.controller
                 .addon_builder()
                 .map_or(tool.title(), |b| b.label.as_str())
+        } else if tool == ToolPanel::Metal && self.controller.tr().lang() == om9_addons::i18n::Lang::Vi {
+            "Cân nặng kim loại"
         } else {
             tool.title()
         }

@@ -196,6 +196,11 @@
     "api": []
   },
   "runtime_implementation": {
+    "live_latency_2026_12_13": {
+      "status": "partial",
+      "verified": "Live prompt gate and serialized transport verified on a 28-step interactive replay.",
+      "evidence": "docs/validation/2026-12-13-mcp-performance.md"
+    },
     "macos_geometry_clipboard_2026_11_23": {
       "status": "APPLE_SILICON_PACKAGED_CLIPBOARD_VERIFIED",
       "source_commit": "933e355a6f14d2ece5e060c45ad066ffc8bd615a",

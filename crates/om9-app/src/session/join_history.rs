@@ -10,8 +10,7 @@ use om9_core::{
 use super::Controller;
 
 impl Controller {
-    /// Create the result and recipe atomically. User-facing routes remain disabled until
-    /// source-edit propagation is integrated with the host transaction lifecycle.
+    /// Menu and command aliases use this atomic source-preserving path, even with an add-on loaded.
     pub fn create_join_history(&mut self) -> Result<()> {
         if self.is_running() {
             return Err(Error::Busy);

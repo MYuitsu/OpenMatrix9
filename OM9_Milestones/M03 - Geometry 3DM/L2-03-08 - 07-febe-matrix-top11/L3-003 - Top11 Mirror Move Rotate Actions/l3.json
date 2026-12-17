@@ -316,6 +316,11 @@
   "readiness_state": "SPEC_HARDENED_RUNTIME_UNVERIFIED",
   "acceptance_category": "UI_COMMAND",
   "runtime_implementation": {
+    "mirror_curve_history_2026_12_16": {
+      "status": "SCOPED_WINDOWS_VALIDATED",
+      "scope": "Mirror with Copy=Yes and History=Yes records one fixed world plane per curve copy. Default copies remain independent.",
+      "evidence": "docs/validation/2026-12-16-mirror-pipe-history.md"
+    },
     "top11_routes_2026_11_21": {
       "status": "SCOPED_WINDOWS_VALIDATED",
       "scope": "Move, Mirror and Rotate share their handlers. Physical right-click Rotate and Mirror produced independent reflected and rotated circles.",

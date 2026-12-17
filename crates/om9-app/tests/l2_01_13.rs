@@ -591,7 +591,7 @@ fn m03_01_13_006() {
 
     let mut document = Document::with_template_tolerance("surface and brep");
     let surface_entity = Entity::new("surface", Geometry::Surface(surface.clone()), None);
-    let brep_entity = Entity::new("box", Geometry::Brep(boxed), None);
+    let brep_entity = Entity::new("box", paired::body(boxed), None);
     document.entities.insert(surface_entity.id, surface_entity);
     document.entities.insert(brep_entity.id, brep_entity);
     let target = temp.join("surface-brep.3dm");
@@ -774,8 +774,9 @@ fn m03_01_13_008_r5a_proxy_display_without_conversion() {
             _ => None,
         })
         .expect("retained NativeBrep");
-    assert!(!native.display.vertices.is_empty());
-    assert!(!native.display.faces.is_empty());
+    let store = coordinator.representation_store(); let store = store.lock().unwrap(); let mesh = store.get_native(native).unwrap().display();
+    assert!(!mesh.vertices.is_empty());
+    assert!(!mesh.faces.is_empty());
 }
 
 /* -------------------- OM9-L3-01-13-009 atomic scene transaction -------------------- */
@@ -1288,8 +1289,8 @@ fn mirrored_retained_brep_survives_real_3dm_export_import() {
     assert!(receipt.brep_fingerprints.as_ref().is_some_and(|p|p.exited && p.active_processes==0));
     let (mut second,second_id)=fresh_coordinator("retain mirrored");host.import_with_options(&mut second,second_id,&output,&options,&Cancellation::default()).unwrap();
     let result=document_of(&second,second_id).entities.values().find(|e|matches!(e.geometry,Geometry::NativeBrep(_))).expect("mirrored native box");
-    let Geometry::NativeBrep(native)=&result.geometry else {unreachable!()};assert!(!native.payload.is_empty());assert!(!native.display.vertices.is_empty());
-    let x:Vec<_>=native.display.vertices.iter().map(|p|result.placement.point(*p).unwrap()[0]).collect();let min=x.iter().copied().fold(f64::INFINITY,f64::min);let max=x.iter().copied().fold(f64::NEG_INFINITY,f64::max);
+    let Geometry::NativeBrep(native)=&result.geometry else {unreachable!()};assert!(!native.payload.is_empty());let store = second.representation_store(); let store = store.lock().unwrap(); let mesh = store.get_native(native).unwrap().display(); assert!(!mesh.vertices.is_empty());
+    let x:Vec<_>=mesh.vertices.iter().map(|p|result.placement.point(*p).unwrap()[0]).collect();let min=x.iter().copied().fold(f64::INFINITY,f64::min);let max=x.iter().copied().fold(f64::NEG_INFINITY,f64::max);
     assert!((min+1.).abs()<1e-6 && max.abs()<1e-6,"{min} {max}");
     let good=std::fs::read(&output).unwrap();let mut bad=controller.document().clone();
     let Geometry::NativeBrep(ref mut altered)=bad.entities.get_mut(&target).unwrap().geometry else {unreachable!()};altered.crc^=1;
@@ -1467,8 +1468,8 @@ fn split_tiny_open_nurbs_and_short_line_cutters_survive_3dm() {
 fn trimmed_reseamed_nurbs_brep_cutter_survives_real_3dm() {
     use om9_core::{curve_ops,top11::Top11Action};use om9_kernel::creation::{self,Primitive};let host=host();let limits=Limits::default();
     let curve=Curve::Nurbs(om9_core::curve_build::ellipse([0.;3],[1.,0.,0.],[0.,1.,0.],5.,5.,&limits).unwrap());let(f,_,distance)=om9_core::curve_surface_ops::closest_point_on_curve(&curve,[-1.,24_f64.sqrt(),0.],&limits).unwrap();assert!(distance<1e-7);let curve=curve_ops::set_seam(&curve,f,1e-9,&limits).unwrap();
-    let target=Entity::new("target",Geometry::Curve(curve),None);let body=creation::primitive(Primitive::Box{x_mm:6.,y_mm:20.,z_mm:2.},creation::DEFAULT_DEFLECTION_MM,&limits).unwrap();let mut cutter=Entity::new("cutter",Geometry::Brep(body),None);cutter.placement=Transform::translation([-1.,-10.,-1.]);
-    let ids=[target.id,cutter.id];let mut doc=Document::with_template_tolerance("reseamed brep trim 3dm");doc.entities.insert(ids[0],target);doc.entities.insert(ids[1],cutter);let mut c=Controller::new(doc,limits).unwrap();c.select_objects(&ids).unwrap();c.top11_invoke(Top11Action::Trim).unwrap();
+    let target=Entity::new("target",Geometry::Curve(curve),None);let body=creation::primitive(Primitive::Box{x_mm:6.,y_mm:20.,z_mm:2.},creation::DEFAULT_DEFLECTION_MM,&limits).unwrap();let mut cutter=Entity::new("cutter",paired::body(body),None);cutter.placement=Transform::translation([-1.,-10.,-1.]);
+    let ids=[target.id,cutter.id];let mut doc=Document::with_template_tolerance("reseamed brep trim 3dm");doc.entities.insert(ids[0],target);doc.entities.insert(ids[1],cutter);let mut c=paired::controller(doc,limits).unwrap();c.select_objects(&ids).unwrap();c.top11_invoke(Top11Action::Trim).unwrap();
     let d=5./2_f64.sqrt();c.top11_trim_many_accept_pick(ids[0],[d,d,0.]).unwrap();c.submit("").unwrap();let path=std::env::temp_dir().join(format!("om9-reseamed-brep-trim-{}.3dm",uuid::Uuid::new_v4()));struct Cleanup(PathBuf);impl Drop for Cleanup{fn drop(&mut self){let _=std::fs::remove_file(&self.0);}}let _cleanup=Cleanup(path.clone());
     host.export(c.coordinator(),c.document().id,&path,&Cancellation::default()).unwrap();let(imported,doc_id,_)=import_fixture(&host,&path);let doc=document_of(&imported,doc_id);let pieces:Vec<_>=doc.entities.values().filter(|e|e.label=="target").collect();assert_eq!(pieces.len(),1);
     assert!(doc.entities.values().any(|e|e.label=="cutter"&&matches!(e.geometry,Geometry::Brep(_)|Geometry::NativeBrep(_))));
@@ -2120,16 +2121,19 @@ fn placed_editable_brep_roundtrips_through_3dm() {
     use om9_kernel::creation::{self,Primitive};
     let limits=Limits::default();let host=host();
     let brep=creation::primitive(Primitive::Box{x_mm:2.,y_mm:3.,z_mm:4.},creation::DEFAULT_DEFLECTION_MM,&limits).unwrap();
-    let mut entity=Entity::new("placed box",Geometry::Brep(brep),None);entity.placement=Transform::translation([4.,0.,0.]);
+    let mut entity=Entity::new("placed box",paired::body(brep),None);entity.placement=Transform::translation([4.,0.,0.]);
     let mut doc=Document::with_template_tolerance("placed editable brep");doc.entities.insert(entity.id,entity);
-    let controller=Controller::new(doc,limits).unwrap();let path=std::env::temp_dir().join(format!("om9-placed-brep-{}.3dm",uuid::Uuid::new_v4()));
+    let controller=paired::controller(doc,limits).unwrap();let path=std::env::temp_dir().join(format!("om9-placed-brep-{}.3dm",uuid::Uuid::new_v4()));
     struct Cleanup(PathBuf);impl Drop for Cleanup {fn drop(&mut self){let _=std::fs::remove_file(&self.0);}}let _cleanup=Cleanup(path.clone());
     let receipt=host.export(controller.coordinator(),controller.document().id,&path,&Cancellation::default()).unwrap();
     assert!(receipt.brep_fingerprints.as_ref().is_some_and(|p|p.exited && p.active_processes==0));
     let options=ImportOptions{mode:ImportMode::Geometry,brep:BrepMode::RetainOpaque,..ImportOptions::default()};
     let (mut c,id)=fresh_coordinator("reimport placed");host.import_with_options(&mut c,id,&path,&options,&Cancellation::default()).unwrap();std::fs::remove_file(path).unwrap();
     let e=document_of(&c,id).entities.values().find(|e|matches!(e.geometry,Geometry::NativeBrep(_))).expect("retained box");
-    let Geometry::NativeBrep(native)=&e.geometry else{unreachable!()};let xs:Vec<_>=native.display.vertices.iter().map(|p|e.placement.point(*p).unwrap()[0]).collect();
+    let Geometry::NativeBrep(native)=&e.geometry else{unreachable!()};let store = c.representation_store(); let store = store.lock().unwrap(); let mesh = store.get_native(native).unwrap().display(); let xs:Vec<_>=mesh.vertices.iter().map(|p|e.placement.point(*p).unwrap()[0]).collect();
     let min=xs.iter().copied().fold(f64::INFINITY,f64::min);let max=xs.iter().copied().fold(f64::NEG_INFINITY,f64::max);
     assert!((min-4.).abs()<1e-6 && (max-6.).abs()<1e-6,"{min} {max}");
 }
+
+#[path = "common/paired.rs"]
+mod paired;

@@ -28,6 +28,7 @@ fn b0_product_sphere_history_default_profile() {
             let (&id, entity) = c.document().entities.iter().find(|(id,_)| !seen.contains(*id)).unwrap();
             seen.insert(id);
             let Geometry::Brep(shape) = &entity.geometry else { panic!("Sphere is not B-rep") };
+            let shape = c.coordinator().materialize_brep(shape).unwrap();
             assert_eq!(shape.display().deflection_mm,0.01);
             records.push((id,shape.display_liveness(),display_bytes(shape.display()),shape.source().len()));
             sampled_peak = sampled_peak.max(c.coordinator().retained_usage().unwrap().bytes + c.scene_cache_usage().unwrap().bytes);

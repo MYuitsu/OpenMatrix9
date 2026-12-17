@@ -1,5 +1,11 @@
 # Third-party notices
 
+The standalone mesh Boolean path uses [golf_boolmesh 0.3.0](https://crates.io/crates/golf_boolmesh/0.3.0)
+by Saki Komikado (MPL-2.0). The crate source is available from the linked
+release. The CPU preview and mesh path use [glam 0.32.1](https://crates.io/crates/glam/0.32.1)
+under the MIT option. See `Resources/licenses/golf_boolmesh-0.3.0-LICENSE`
+and `Resources/licenses/glam-0.32.1-LICENSE-MIT`.
+
 The OCCT 8.0.1 meshing toolkit can use Delabella, copyright 2018 GUMIX - Marcin
 Sokalski, under the MIT license. The upstream notice is retained in
 `Resources/licenses/delabella-LICENSE`; source: https://github.com/msokalski/delabella.

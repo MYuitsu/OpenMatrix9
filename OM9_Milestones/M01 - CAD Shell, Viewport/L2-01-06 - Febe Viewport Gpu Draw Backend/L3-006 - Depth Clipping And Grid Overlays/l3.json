@@ -207,6 +207,13 @@
       "file": "M01 - CAD Shell, Viewport/L2-01-06 - Febe Viewport Gpu Draw Backend/L3-006 - Depth Clipping And Grid Overlays/L4-05 - Acceptance Test/l4.json"
     }
   ],
+  "runtime_implementation": {
+    "grid_visibility_2026_12_13": {
+      "status": "OFFSCREEN_GRID_VERIFIED_DESKTOP_PENDING",
+      "scope": "F7 hides the active CPlane grid and its axes. Other viewports retain their own settings.",
+      "evidence": "docs/validation/2026-12-13-grid-ghosted.md"
+    }
+  },
   "execution_evidence": {
     "crate": "crates/om9-render",
     "state": "automated slice done; manual test pending",

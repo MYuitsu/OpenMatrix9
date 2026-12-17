@@ -337,14 +337,16 @@ fn the_drag_leaves_the_placement_untouched_so_the_ghost_can_stay_at_the_old_spot
 #[test]
 fn shift_pick_makes_the_rectangle_square() {
     let context = egui::Context::default();
-    let mut app = MatrixApp::new(Document::new("shift square")).expect("app");
+    let mut app = MatrixApp::new(Document::with_template_tolerance("shift square")).expect("app");
+    app.controller.workspace.active = ViewId::Perspective;
+    app.controller.workspace.maximized = Some(ViewId::Perspective);
+    frames(&mut app, &context, 4);
     app.controller.submit("Rectangle").expect("rectangle");
     frames(&mut app, &context, 3);
 
     let click = |pos: Pos2, modifiers: Modifiers| {
         vec![
             Event::ModifiersChanged(modifiers),
-            Event::PointerMoved(pos),
             Event::PointerButton {
                 pos,
                 button: egui::PointerButton::Primary,
@@ -360,14 +362,24 @@ fn shift_pick_makes_the_rectangle_square() {
         ]
     };
     let first = screen_of(&app, [0., 0., 0.]);
-    events(&mut app, &context, click(first, Modifiers::NONE));
+    events(&mut app, &context, vec![Event::PointerMoved(first)]);
+    let mut press = click(first, Modifiers::NONE);
+    let release = press.pop().unwrap();
+    events(&mut app, &context, press);
+    events(&mut app, &context, vec![release]);
     frames(&mut app, &context, 1);
+    assert!(!app.controller.prompt().starts_with("First corner"), "first {first:?} {:?} {}", view_rect(&app), app.status_line());
     let second = screen_of(&app, [10., 20., 0.]);
+    assert!(view_rect(&app).contains(second), "{second:?} outside {:?}", view_rect(&app));
     let shift = Modifiers {
         shift: true,
         ..Default::default()
     };
-    events(&mut app, &context, click(second, shift));
+    events(&mut app, &context, vec![Event::PointerMoved(second)]);
+    let mut press = click(second, shift);
+    let release = press.pop().unwrap();
+    events(&mut app, &context, press);
+    events(&mut app, &context, vec![release]);
     frames(&mut app, &context, 2);
 
     let id = *app
@@ -376,7 +388,7 @@ fn shift_pick_makes_the_rectangle_square() {
         .entities
         .keys()
         .next()
-        .expect("committed rectangle");
+        .unwrap_or_else(|| panic!("{} / {}",app.controller.prompt(),app.transcript.history()));
     let Geometry::Curve(om9_core::geometry::Curve::Polycurve { segments, .. }) =
         &app.controller.document().entities[&id].geometry
     else {

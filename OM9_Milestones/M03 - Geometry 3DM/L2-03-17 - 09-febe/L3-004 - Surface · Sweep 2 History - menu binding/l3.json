@@ -525,6 +525,17 @@
   "readiness_state": "RUNTIME_VERIFIED_MANUAL_UI_PENDING",
   "acceptance_category": "UI_COMMAND",
   "runtime_implementation": {
+    "radial_alignment_2026_12_14": {
+      "status": "SCOPED_WINDOWS_VALIDATED",
+      "scope": "Euro Shank extrema between handles and radial sections on the linked circular sweep.",
+      "evidence": "docs/validation/2026-12-14-ring-rail-pair.md"
+    },
+    "ring_rail_pair_2026_12_14": {
+      "status": "SCOPED_WINDOWS_VALIDATED",
+      "scope": "Closed ring pair plus four inner-to-outer sections. Both surfaces react to either rail after reload.",
+      "evidence": "docs/validation/2026-12-14-ring-rail-pair.md",
+      "limitations": "See scoped test cases and remaining desktop interaction checks."
+    },
     "date": "2026-10-23",
     "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
     "target": "standalone Rust OM9, Windows x64",

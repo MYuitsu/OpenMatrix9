@@ -59,6 +59,7 @@ pub mod rhino_semantics;
 pub mod ring_builder;
 pub mod ring_size;
 pub mod ring_rail_shape;
+pub mod outside_rail;
 mod scope;
 pub mod selection;
 pub mod sculpt_levels;

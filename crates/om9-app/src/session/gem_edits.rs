@@ -2122,7 +2122,8 @@ fn recompute_with_style_input(controller: &Controller, session: &mut GemEditsSes
                                 let physical = || om9_native_owner::physical_memory().map(|sample| (sample.total_bytes, sample.available_bytes));
                                 let mut reservation = controller.coordinator.reserve_external_memory_with_held(
                                     om9_core::budget::memory::MemoryClass::Kernel, 1, physical(), held)?;
-                                let volume = super::metal::measure_metal_leaf_admitted(member, Transform::identity(),
+                                let tol = controller.document().effective_tolerance().map(|t| t.absolute_mm).unwrap_or(0.001);
+                                let volume = super::metal::measure_metal_leaf_admitted(member, Transform::identity(), tol,
                                     controller.coordinator.limits(), &Default::default(), &mut |live, pending| {
                                         let needed = live.checked_add(pending).ok_or(Error::Overflow("gem report B-rep memory"))?.max(1);
                                         if needed > reservation.bytes() {

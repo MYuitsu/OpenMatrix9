@@ -8,7 +8,7 @@ use serde::ser::{SerializeMap, SerializeStruct};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::collections::BTreeMap;
 
-pub(super) const CREATION_ORDER_SLOT: &str = "om9.object.creation-order";
+pub(crate) const CREATION_ORDER_SLOT: &str = "om9.object.creation-order";
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -34,15 +34,17 @@ struct CreationOrder {
     order: [u64; 2],
 }
 
+pub(crate) fn creation_order(extensions: &BTreeMap<String, Extension>) -> Option<[u64; 2]> {
+    extensions.get(CREATION_ORDER_SLOT)
+        .filter(|slot| slot.version == 1)
+        .and_then(|slot| serde_json::from_str::<CreationOrder>(&slot.payload).ok())
+        .map(|payload| payload.order)
+}
+
 impl<'de> Deserialize<'de> for Entity {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         let mut saved = SavedEntity::deserialize(deserializer)?;
-        let stored_order = saved
-            .extensions
-            .get(CREATION_ORDER_SLOT)
-            .filter(|slot| slot.version == 1)
-            .and_then(|slot| serde_json::from_str::<CreationOrder>(&slot.payload).ok())
-            .map(|payload| payload.order);
+        let stored_order = creation_order(&saved.extensions);
         if let Some(order) = stored_order {
             if saved.creation_order.is_some_and(|inline| inline != order) {
                 return Err(serde::de::Error::custom(

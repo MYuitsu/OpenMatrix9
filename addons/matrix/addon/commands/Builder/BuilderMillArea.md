@@ -1,6 +1,6 @@
 # Mill Area
 
-Dao cắt rãnh V phủ vùng (florentine) trong đường cong kín.
+Đường bao đồ gá theo kích thước nhập hoặc dao cắt vùng kín.
 
 - **Mã lệnh:** `BuilderMillArea`
 - **Vị trí:** menu Builder, ô số 15
@@ -10,16 +10,17 @@ Dao cắt rãnh V phủ vùng (florentine) trong đường cong kín.
 
 ## Cách dùng
 
-1. Chọn đường cong kín.
-2. Chỉnh khoảng cách, góc, đan chéo hoặc kéo tay nắm.
-3. Enter.
+1. Chọn Fixture Outline và nhập kích thước đồ gá, hoặc chọn đường cong kín cho chế độ dao cắt.
+2. Kiểm tra bản xem trước rồi Enter.
 
 ## Tuỳ chọn (lệnh phụ)
 
 
 | Dòng lệnh | Ý nghĩa | Mặc định | Khoảng |
 |---|---|---|---|
-| `Mode=` | Chế độ | cutter | cutter, fixture_cam |
+| `Mode=` | Chế độ | cutter | cutter, fixture_cam, fixture_outline |
+| `FixtureX=` | Rộng đồ gá X | 40 | 0.1 … 1000 |
+| `FixtureY=` | Dài đồ gá Y | 30 | 0.1 … 1000 |
 | `Spacing=` | Khoảng cách rãnh | 0.4 | 0.05 … 5 |
 | `Width=` | Rộng rãnh | 0.3 | 0.02 … 5 |
 | `ToolDiameter=` | Đường kính dao | 1.5 | 0.1 … 12 |

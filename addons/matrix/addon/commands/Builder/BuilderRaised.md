@@ -11,14 +11,16 @@ Nhẫn chữ nổi / chìm: chữ hoặc đường cong kín chạy quanh đai n
 ## Cách dùng
 
 1. Chọn Ring Rail hoặc cỡ nhẫn (và đường cong kín tuỳ chọn).
-2. Gõ chữ, chỉnh cao nổi (+) / chìm (-), lề chữ, hiện khung UV.
-3. Enter.
+2. Hoặc bật Pick Surface và chọn một mặt NURBS chưa cắt.
+3. Gõ chữ và chỉnh lề, bấm Update Text rồi Update Ring. Chiều cao âm trên mặt riêng tạo khối cắt.
+4. Enter.
 
 ## Tuỳ chọn (lệnh phụ)
 
 
 | Dòng lệnh | Ý nghĩa | Mặc định | Khoảng |
 |---|---|---|---|
+| `PickSurface=` | Chọn mặt | No |  |
 | `SizeSystem=` | Hệ cỡ nhẫn | us | us, iso, diameter |
 | `RingSize=` | Cỡ nhẫn | 7 | 0 … 80 |
 | `ShankProfile=` | Tiết diện đai | comfort | comfort, flat, d, bevel |

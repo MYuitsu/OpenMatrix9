@@ -20,9 +20,9 @@ fn captured_boolean_worker_releases_document_displays_and_keeps_output_charge() 
     let right=om9_kernel::transform_ops::transform_brep(&left,&Transform::translation([5.,0.,0.]),0.1,&limits).unwrap();
     let left_display=left.display_liveness();let right_display=right.display_liveness();
     let mut document=Document::with_template_tolerance("source Boolean worker");
-    let a=Entity::new("left",Geometry::Brep(left),None);let aid=a.id;document.entities.insert(aid,a);
-    let b=Entity::new("right",Geometry::Brep(right),None);let bid=b.id;document.entities.insert(bid,b);
-    let controller=Controller::new(document,limits).unwrap();
+    let a=Entity::new("left",paired::body(left),None);let aid=a.id;document.entities.insert(aid,a);
+    let b=Entity::new("right",paired::body(right),None);let bid=b.id;document.entities.insert(bid,b);
+    let controller=paired::controller(document,limits).unwrap();
     let Geometry::Brep(left) = &controller.document().entities[&aid].geometry else { panic!("left") };
     let Geometry::Brep(right) = &controller.document().entities[&bid].geometry else { panic!("right") };
     let materialized = editing::split_breps_cancellable_admitted(left, right, 0.1, &limits,
@@ -171,10 +171,10 @@ fn captured_transform_worker_uses_source_without_retaining_document_display() {
     let shape = om9_kernel::brep::box_brep([10., 10., 10.], 0.1, &limits).unwrap();
     let display = shape.display_liveness();
     let mut document = Document::with_template_tolerance("captured transform");
-    let entity = Entity::new("box", Geometry::Brep(shape), None);
+    let entity = Entity::new("box", paired::body(shape), None);
     let id = entity.id;
     document.entities.insert(id, entity);
-    let controller = Controller::new(document, limits).unwrap();
+    let controller = paired::controller(document, limits).unwrap();
     let source = controller.coordinator().capture_brep_source(&controller.document().stamp(id).unwrap()).unwrap();
     let transform = Transform::translation([5., 3., -2.]);
     let canceled = Cancellation::default();
@@ -246,8 +246,8 @@ fn solid_rib_development_stages_selection_distance_and_undo() {
     use om9_kernel::creation::{self,Profile,DEFAULT_DEFLECTION_MM};
     let limits=Limits::default();let boundary=creation::planar(&Profile::new(vec![[0.,0.,5.],[10.,0.,5.],[10.,10.,5.],[0.,10.,5.]]).unwrap(),DEFAULT_DEFLECTION_MM,&limits).unwrap();
     let mut doc=Document::new("Rib development session");let source=Entity::new("rail",Geometry::Curve(om9_core::curve_build::polyline(&[[2.,5.,0.],[6.,5.,0.]]).unwrap()),None);
-    let source_id=source.id;doc.entities.insert(source_id,source);let face=Entity::new("boundary",Geometry::Brep(boundary),None);let face_id=face.id;doc.entities.insert(face_id,face);
-    let mut c=Controller::new(doc,limits).unwrap();let before=c.document().clone();
+    let source_id=source.id;doc.entities.insert(source_id,source);let face=Entity::new("boundary",paired::body(boundary),None);let face_id=face.id;doc.entities.insert(face_id,face);
+    let mut c=paired::controller(doc,limits).unwrap();let before=c.document().clone();
     c.begin_rib_development().unwrap();assert!(c.solid_pipe_needs_curve());c.solid_pipe_pick_curve(source_id).unwrap();c.submit("").unwrap();assert!(c.prompt().starts_with("Select Rib boundary"));
     assert!(c.solid_boolean_needs_object());c.solid_boolean_pick(face_id,false).unwrap();c.submit("").unwrap();assert!(c.prompt().starts_with("Rib signed distance"));
     assert!(!c.solid_boolean_needs_object());assert!(c.solid_boolean_pick(face_id,false).is_err());
@@ -266,9 +266,9 @@ fn solid_rib_development_multiple_curves_commit_as_one() {
     let mut doc=Document::new("Rib multiple curves");
     let a=Entity::new("a",Geometry::Curve(om9_core::curve_build::polyline(&[[2.,3.,0.],[6.,3.,0.]]).unwrap()),None);
     let b=Entity::new("b",Geometry::Curve(om9_core::curve_build::polyline(&[[2.,8.,0.],[6.,8.,0.]]).unwrap()),None);
-    let face=Entity::new("boundary",Geometry::Brep(boundary),None);let (a,b,f)=(a,b,face);
+    let face=Entity::new("boundary",paired::body(boundary),None);let (a,b,f)=(a,b,face);
     let (a_id,b_id,f_id)=(a.id,b.id,f.id);doc.entities.insert(a_id,a);doc.entities.insert(b_id,b);doc.entities.insert(f_id,f);
-    let mut c=Controller::new(doc,limits).unwrap();let before=c.document().clone();c.begin_rib_development().unwrap();
+    let mut c=paired::controller(doc,limits).unwrap();let before=c.document().clone();c.begin_rib_development().unwrap();
     c.solid_pipe_pick_curve(a_id).unwrap();c.solid_pipe_pick_curve(b_id).unwrap();c.submit("").unwrap();
     c.solid_boolean_pick(f_id,false).unwrap();c.submit("").unwrap();c.submit("Distance=1").unwrap();
     let m=measures(&c,f_id);assert_eq!(m.faces,9);assert!((m.area_mm2-192.).abs()<1e-6,"{m:?}");
@@ -287,8 +287,8 @@ fn solid_rib_internal_straight_publication_is_atomic() {
         let mut doc=Document::new("Rib internal");
         let mut source=Entity::new("rail",Geometry::Curve(om9_core::curve_build::polyline(&[[2.,5.,0.],[6.,5.,0.]]).unwrap()),None);source.placement=transform;
         let source_id=source.id;doc.entities.insert(source_id,source);
-        let mut target=Entity::new("boundary",Geometry::Brep(face.clone()),None);target.placement=transform;
-        let boundary_id=target.id;doc.entities.insert(boundary_id,target);let mut c=Controller::new(doc,limits).unwrap();
+        let mut target=Entity::new("boundary",paired::body(face.clone()),None);target.placement=transform;
+        let boundary_id=target.id;doc.entities.insert(boundary_id,target);let mut c=paired::controller(doc,limits).unwrap();
         let before=c.document().clone();let source_stamp=c.document().stamp(source_id).unwrap();let target_stamp=c.document().stamp(boundary_id).unwrap();
         c.solid_rib_commit_straight(source_stamp,target_stamp,[0.,0.,1.],if reflected {4.} else {2.}).unwrap();
         let m=measures(&c,boundary_id);assert_eq!(m.faces,5);assert_eq!(m.shells,1);assert!((m.area_mm2-152.).abs()<1e-6,"{m:?}");
@@ -1059,10 +1059,10 @@ fn direct_solid_dimensions_follow_centimeter_document_units() {
         assert_eq!(c.document(), &before, "{command}");
         c.redo().unwrap();
         assert_eq!(c.document(), &committed, "{command}");
-        Archive::save(&path, c.document(), c.coordinator().limits(), &Cancellation::default()).unwrap();
-        let result = Archive::open_restored(&path, c.coordinator().limits(), &Default::default()).unwrap();
+        c.save_archive_for_batch(&path).unwrap_or_else(|e| panic!("{command}: {e:?}"));
+        let result = Controller::open_archive_for_batch(&path, *c.coordinator().limits()).unwrap();
         std::fs::remove_file(&path).unwrap();
-        let Geometry::Brep(body) = &result.document.entities[&id].geometry else { panic!("{command}") };
+        let Geometry::Brep(body) = &result.document().entities[&id].geometry else { panic!("{command}") };
         let reopened_volume = creation::measure(body, c.coordinator().limits()).unwrap().volume_mm3;
         assert!((reopened_volume - expected).abs() < expected * 1e-8, "{command}: reopened {reopened_volume}");
       }
@@ -1132,8 +1132,6 @@ fn solid_primitives_are_menu_bound_and_closed() {
 #[test]
 fn solid_ellipsoid_menu_cmd_undo_and_archive_roundtrip() {
     use om9_app::session::InvocationOrigin;
-    use om9_archive::Archive;
-    use om9_core::transaction::Cancellation;
     let expected = 4.0 * std::f64::consts::PI / 3.0 * 24.0;
     let mut c = controller();
     c.dispatch("OM9-SOLID-013", InvocationOrigin::Menu).unwrap();
@@ -1159,17 +1157,17 @@ fn solid_ellipsoid_menu_cmd_undo_and_archive_roundtrip() {
     c.redo().unwrap();
     assert!((measures(&c, id).volume_mm3 / expected - 1.0).abs() < 1e-10);
     let path = std::env::temp_dir().join(format!("om9-ellipsoid-{}.om9", uuid::Uuid::new_v4()));
-    Archive::save(
-        &path,
-        c.document(),
-        c.coordinator().limits(),
-        &Cancellation::default(),
-    )
+        c.save_archive_for_batch(&path)
+
+
+
+
+
     .unwrap();
     let restored =
-        Archive::open_restored(&path, c.coordinator().limits(), &Default::default()).unwrap();
+        Controller::open_archive_for_batch(&path, *c.coordinator().limits()).unwrap();
     std::fs::remove_file(&path).unwrap();
-    let Geometry::Brep(brep) = &restored.document.entities[&id].geometry else {
+    let Geometry::Brep(brep) = &restored.document().entities[&id].geometry else {
         panic!("stored B-Rep");
     };
     assert_eq!(brep.source(), source);
@@ -3440,7 +3438,7 @@ fn solid_extrude_pipe_extract_and_fillet_dispatch() {
     assert!(measured.volume_mm3 > 0.0);
     println!("solid_fillet_volume={:.6}", measured.volume_mm3);
 
-    let mut c = controller();
+    let mut c = Controller::new(Document::with_template_tolerance("sphere surface"), Limits::default()).unwrap();
     c.submit("Sphere 5").unwrap();
     let box_id = *c.document().entities.keys().next().unwrap();
     c.select_objects(&[box_id]).unwrap();
@@ -5308,9 +5306,9 @@ fn solid_sphere_aroundcurve_trimmed_circular_edge_preserves_orientation_and_plac
     assert!((middle[0]-5.*sum[0]/length).abs() < 1e-7 && (middle[1]-5.*sum[1]/length).abs() < 1e-7, "{middle:?}");
     let placement = Transform([[0.,-1.,0.,20.],[1.,0.,0.,30.],[0.,0.,1.,7.],[0.,0.,0.,1.]]);
     for fraction in [0., 0.5, 1., 2.] {
-        let mut source = Entity::new("trimmed", Geometry::Brep(body.clone()), None); source.placement = placement;
+        let mut source = Entity::new("trimmed", paired::body(body.clone()), None); source.placement = placement;
         let id = source.id; let mut doc = Document::new("trimmed arc sphere"); doc.entities.insert(id, source);
-        let mut c = Controller::new(doc, limits.clone()).unwrap();
+        let mut c = paired::controller(doc, limits.clone()).unwrap();
         c.submit("Sphere AroundCurve").unwrap();
         if fraction == 2. {
             let pick = placement.point([middle[0]*1.5, middle[1]*1.5, middle[2]]).unwrap();
@@ -5337,7 +5335,7 @@ fn solid_sphere_aroundcurve_accepts_named_circular_brep_edge() {
         let body_id = *c.document().entities.keys().next().unwrap();
         let body = &c.document().entities[&body_id];
         let Geometry::Brep(brep) = &body.geometry else { panic!("cylinder") };
-        let (index, curve) = (0..brep.display().edges.len()).find_map(|i| om9_kernel::editing::circular_edge(brep, i, c.coordinator().limits()).ok().map(|curve| (i, curve))).unwrap();
+        let (index, curve) = (0..brep.topology().edges.len()).find_map(|i| om9_kernel::editing::circular_edge(brep, i, c.coordinator().limits()).ok().map(|curve| (i, curve))).unwrap();
         let expected = om9_core::curve_ops::point_at(&curve, 0.25, c.coordinator().limits()).unwrap();
         assert!((expected[0].hypot(expected[1]) - 5.).abs() < 1e-8);
         assert!(expected[2].abs() < 1e-8 || (expected[2] - 10.).abs() < 1e-8);
@@ -5374,8 +5372,8 @@ fn solid_sphere_aroundcurve_brep_edge_selection_stages_and_undo() {
     c.submit("Box 10 20 30").unwrap();
     let id = *c.document().entities.keys().next().unwrap();
     let Geometry::Brep(brep) = &c.document().entities[&id].geometry else { panic!("box") };
-    let edge = brep.display().edges[0];
-    let wrong_edge = brep.display().edges[1];
+    let edge = brep.topology().edges[0];
+    let wrong_edge = brep.topology().edges[1];
     let (a, b) = om9_kernel::editing::straight_edge_endpoints(brep, 0, c.coordinator().limits()).unwrap();
     let center = std::array::from_fn(|i| (a[i] + b[i]) * 0.5);
     c.clear_selection();
@@ -5734,3 +5732,6 @@ fn sphere_two_point_mode_uses_the_shared_choice_option() {
     let measured = measures(&c, id);
     assert!((measured.volume_mm3 - 4.0 * std::f64::consts::PI / 3.0 * 27.0).abs() < 1e-6);
 }
+
+#[path = "common/paired.rs"]
+mod paired;

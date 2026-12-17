@@ -28,7 +28,8 @@ fn shared_definition_overlay_ignores_member_display_change_after_snapshot() {
         triangles: vec![[0, 1, 2, 0]], segments: vec![], vertices: vec![],
         topology: BrepTopology { faces: vec![Uuid::from_u128(42)], edges: vec![], vertex_ids: vec![], face_edges: vec![] }.into(),
     }, &Limits::default()).unwrap();
-    document.definitions.get_mut(&definition_id).unwrap().members[0].geometry = Geometry::Brep(shape);
+    let mut display = shape.display().clone();
+    document.definitions.get_mut(&definition_id).unwrap().members[0].geometry = Geometry::Brep((shape).into_canonical_and_representation().0);
     let definition = &document.definitions[&definition_id];
     let records = &mut document.import_namespaces.get_mut(&namespace).unwrap().records;
     let mut definition_record = SourceRecord::bound_definition(records[0].key, "ON_InstanceDefinition", definition).unwrap();
@@ -40,13 +41,21 @@ fn shared_definition_overlay_ignores_member_display_change_after_snapshot() {
     records.remove(2);
     document.validate(&Limits::default()).unwrap();
     let Geometry::Brep(shape) = &mut document.definitions.get_mut(&definition_id).unwrap().members[0].geometry else { panic!() };
-    let mut display = shape.display().clone();
+
     display.points[1][0] = 2.;
     display.deflection_mm = 0.02;
-    *shape = Brep::from_native(shape.source().to_owned(), display, &Limits::default()).unwrap();
+    *shape = Brep::from_native(shape.source().to_owned(), display, &Limits::default()).unwrap().into_canonical_and_representation().0;
     document.reconcile_derived_export_bindings(&Limits::default()).unwrap();
-    let snapshot = om9_archive::DocumentSnapshot::capture(&document, &Limits::default()).unwrap();
-    let restored = snapshot.restore(&Limits::default()).unwrap();
+    // The synthetic member has no native attestation. Only a coordinator
+    // snapshot can own it. A portable v5 archive must reject the source.
+    let limits = Limits::default();
+    assert!(matches!(om9_archive::DocumentSnapshot::capture(&document, &limits),
+        Err(Error::Unsupported("BRep archive migration to v5 is not available"))));
+    let source = TransactionCoordinator::new(World::new(vec![document.clone()], &limits).unwrap(), limits).unwrap();
+    let snapshot = source.snapshot();
+    drop(source);
+    let restored = snapshot.world.documents[&document_id].as_ref().clone();
+    assert_eq!(restored, document);
     let coordinator = TransactionCoordinator::new(World::new(vec![restored], &Limits::default()).unwrap(), Limits::default()).unwrap();
     let capture = ExportCapture::all(&coordinator, document_id).unwrap();
     let overlay = capture.current_overlay(&coordinator, &Cancellation::default()).unwrap();

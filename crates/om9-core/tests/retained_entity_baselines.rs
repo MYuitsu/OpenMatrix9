@@ -180,19 +180,19 @@ fn brep_fixture(source: &str) -> om9_core::brep::Brep {
 fn source_baseline_ignores_display_only_remesh_and_detects_source_change() {
     let (mut document, object, namespace) = fixture();
     let entity = document.entities.get_mut(&object).unwrap();
-    entity.geometry = Geometry::Brep(brep_fixture("CASCADE Topology source A"));
+    entity.geometry = Geometry::Brep((brep_fixture("CASCADE Topology source A")).into_canonical_and_representation().0);
     let record = SourceRecord::bound_entity(key(), "ON_Brep", HostRef::Object(object), entity).unwrap();
     assert_eq!(record.entity_baseline.unwrap().geometry_hash_version, 1);
     document.import_namespaces.get_mut(&namespace).unwrap().records[0] = record;
     document.validate(&Limits::default()).unwrap();
     let Geometry::Brep(shape) = &mut document.entities.get_mut(&object).unwrap().geometry else { panic!() };
-    let mut display = shape.display().clone();
+    let mut display = brep_fixture(shape.source()).display().clone();
     display.deflection_mm = 0.02;
     display.points[1][0] = 2.;
-    *shape = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &Limits::default()).unwrap();
+    *shape = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &Limits::default()).unwrap().into_canonical_and_representation().0;
     document.reconcile_derived_export_bindings(&Limits::default()).unwrap();
     assert_eq!(document.import_namespaces[&namespace].records[0].disposition, RecordDisposition::Unchanged);
-    document.entities.get_mut(&object).unwrap().geometry = Geometry::Brep(brep_fixture("CASCADE Topology source B"));
+    document.entities.get_mut(&object).unwrap().geometry = Geometry::Brep((brep_fixture("CASCADE Topology source B")).into_canonical_and_representation().0);
     document.reconcile_derived_export_bindings(&Limits::default()).unwrap();
     assert_eq!(document.import_namespaces[&namespace].records[0].disposition, RecordDisposition::Edited);
 }
@@ -201,19 +201,28 @@ fn source_baseline_ignores_display_only_remesh_and_detects_source_change() {
 fn legacy_brep_baseline_keeps_original_display_sensitive_interpretation() {
     let (mut document, object, namespace) = fixture();
     let entity = document.entities.get_mut(&object).unwrap();
-    entity.geometry = Geometry::Brep(brep_fixture("CASCADE Topology source A"));
+    entity.geometry = Geometry::Brep((brep_fixture("CASCADE Topology source A")).into_canonical_and_representation().0);
     let mut record = SourceRecord::bound(key(), "ON_Brep", HostRef::Object(object), fingerprint(entity).unwrap());
-    record.entity_baseline = Some(EntityBaseline::capture_for_version(entity, 0).unwrap());
+    let mut baseline = EntityBaseline::capture_for_version(entity, 0).unwrap();
+    #[derive(serde::Serialize)]
+    enum LegacyGeometry { Brep(om9_core::brep::Brep) }
+    baseline.geometry_sha256 = fingerprint(&LegacyGeometry::Brep(brep_fixture("CASCADE Topology source A"))).unwrap();
+    let mut legacy_entity = serde_json::to_value(&*entity).unwrap();
+    legacy_entity["geometry"] = serde_json::to_value(LegacyGeometry::Brep(brep_fixture("CASCADE Topology source A"))).unwrap();
+    record.baseline_sha256 = Some(fingerprint(&legacy_entity).unwrap());
+    record.entity_baseline = Some(baseline);
     let encoded = serde_json::to_value(&record).unwrap();
     assert!(encoded["entity_baseline"].get("geometry_hash_version").is_none());
     document.import_namespaces.get_mut(&namespace).unwrap().records[0] = serde_json::from_value(encoded).unwrap();
-    document.validate(&Limits::default()).unwrap();
+    // A legacy full-pair digest no longer matches a canonical-only entity.
+    assert!(matches!(document.validate(&Limits::default()), Err(Error::Invalid("retained binding disposition/baseline"))));
     let Geometry::Brep(shape) = &mut document.entities.get_mut(&object).unwrap().geometry else { panic!() };
-    let mut display = shape.display().clone();
+    let mut display = brep_fixture(shape.source()).display().clone();
     display.points[1][0] = 2.;
-    *shape = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &Limits::default()).unwrap();
+    *shape = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &Limits::default()).unwrap().into_canonical_and_representation().0;
     document.reconcile_derived_export_bindings(&Limits::default()).unwrap();
     assert_eq!(document.import_namespaces[&namespace].records[0].disposition, RecordDisposition::Edited);
+    document.validate(&Limits::default()).unwrap();
 }
 
 #[test]
@@ -223,7 +232,7 @@ fn native_brep_baseline_ignores_separate_display_but_keeps_payload() {
     let entity = document.entities.get_mut(&object).unwrap();
     let display = Mesh { vertices: vec![[0., 0., 0.], [1., 0., 0.], [0., 1., 0.]],
         faces: vec![vec![0, 1, 2]], normals: vec![], colors: vec![], corner_uvs: vec![] };
-    entity.geometry = Geometry::NativeBrep(NativeBrep { display: display.into(), payload: vec![1, 2, 3].into(), crc: 12 });
+    entity.geometry = Geometry::NativeBrep((NativeBrep { display: display.clone().into(), payload: vec![1, 2, 3].into(), crc: 12 }).into_source_and_representation().0);
     let record = SourceRecord::bound_entity(key(), "ON_Brep", HostRef::Object(object), entity).unwrap();
     let bytes = serde_json::to_vec(&record).unwrap();
     let record: SourceRecord = serde_json::from_slice(&bytes).unwrap();
@@ -231,7 +240,8 @@ fn native_brep_baseline_ignores_separate_display_but_keeps_payload() {
     document.import_namespaces.get_mut(&namespace).unwrap().records[0] = record;
     document.validate(&Limits::default()).unwrap();
     let Geometry::NativeBrep(shape) = &mut document.entities.get_mut(&object).unwrap().geometry else { panic!() };
-    std::sync::Arc::make_mut(&mut shape.display).vertices[1][0] = 2.;
+    let mut remesh = display; remesh.vertices[1][0] = 2.;
+    *shape = NativeBrep { display: remesh.into(), payload: shape.payload.clone(), crc: shape.crc }.canonical_source();
     document.reconcile_derived_export_bindings(&Limits::default()).unwrap();
     assert_eq!(document.import_namespaces[&namespace].records[0].disposition, RecordDisposition::Unchanged);
     let Geometry::NativeBrep(shape) = &mut document.entities.get_mut(&object).unwrap().geometry else { panic!() };
@@ -250,13 +260,16 @@ fn unknown_entity_baseline_hash_version_is_refused() {
 fn definition_fixture(legacy: bool) -> (Document, ImportNamespaceId, DefinitionId) {
     use om9_core::model::Definition;
     let (mut document, _, namespace) = fixture();
-    let member = Entity::new("brep member", Geometry::Brep(brep_fixture("CASCADE Topology source A")), None);
+    let member = Entity::new("brep member", Geometry::Brep((brep_fixture("CASCADE Topology source A")).into_canonical_and_representation().0), None);
     let definition = Definition::new("block", vec![member]);
     let definition_id = definition.id;
     let mut definition_key = key();
     definition_key.kind = NativeRecordKind::Definition;
     let def_record = if legacy {
-        SourceRecord::bound(definition_key, "ON_InstanceDefinition", HostRef::Definition(definition_id), fingerprint(&definition).unwrap())
+        // v0 persisted the display as part of the definition member.
+        let mut legacy = serde_json::to_value(&definition).unwrap();
+        legacy["members"][0]["geometry"]["Brep"] = serde_json::to_value(brep_fixture("CASCADE Topology source A")).unwrap();
+        SourceRecord::bound(definition_key, "ON_InstanceDefinition", HostRef::Definition(definition_id), fingerprint(&legacy).unwrap())
     } else {
         SourceRecord::bound_definition(definition_key, "ON_InstanceDefinition", &definition).unwrap()
     };
@@ -267,7 +280,11 @@ fn definition_fixture(legacy: bool) -> (Document, ImportNamespaceId, DefinitionI
     }, &definition.members[0]).unwrap();
     document.import_namespaces.get_mut(&namespace).unwrap().records.extend([def_record, member_record]);
     document.definitions.insert(definition_id, definition);
-    document.validate(&Limits::default()).unwrap();
+    if legacy {
+        assert!(matches!(document.validate(&Limits::default()), Err(Error::Invalid("retained binding disposition/baseline"))));
+    } else {
+        document.validate(&Limits::default()).unwrap();
+    }
     (document, namespace, definition_id)
 }
 
@@ -280,14 +297,14 @@ fn definition_source_baseline_survives_member_remesh_and_detects_source_edits() 
     document.import_namespaces.insert(namespace, cold);
     let member = &mut document.definitions.get_mut(&definition).unwrap().members[0];
     let Geometry::Brep(shape) = &mut member.geometry else { panic!() };
-    let mut display = shape.display().clone();
+    let mut display = brep_fixture(shape.source()).display().clone();
     display.deflection_mm = 0.02;
     display.points[1][0] = 2.;
-    *shape = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &Limits::default()).unwrap();
+    *shape = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &Limits::default()).unwrap().into_canonical_and_representation().0;
     document.reconcile_derived_export_bindings(&Limits::default()).unwrap();
     let records = &document.import_namespaces[&namespace].records;
     assert_eq!((records[1].disposition, records[2].disposition), (RecordDisposition::Unchanged, RecordDisposition::Unchanged));
-    document.definitions.get_mut(&definition).unwrap().members[0].geometry = Geometry::Brep(brep_fixture("CASCADE Topology source B"));
+    document.definitions.get_mut(&definition).unwrap().members[0].geometry = Geometry::Brep((brep_fixture("CASCADE Topology source B")).into_canonical_and_representation().0);
     document.reconcile_derived_export_bindings(&Limits::default()).unwrap();
     let records = &document.import_namespaces[&namespace].records;
     assert_eq!((records[1].disposition, records[2].disposition), (RecordDisposition::Edited, RecordDisposition::Edited));
@@ -300,18 +317,19 @@ fn legacy_definition_keeps_display_sensitive_baseline() {
     assert_eq!(record.definition_hash_version, 0);
     assert!(serde_json::to_value(record).unwrap().get("definition_hash_version").is_none());
     let Geometry::Brep(shape) = &mut document.definitions.get_mut(&definition).unwrap().members[0].geometry else { panic!() };
-    let mut display = shape.display().clone();
+    let mut display = brep_fixture(shape.source()).display().clone();
     display.points[1][0] = 2.;
-    *shape = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &Limits::default()).unwrap();
+    *shape = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &Limits::default()).unwrap().into_canonical_and_representation().0;
     document.reconcile_derived_export_bindings(&Limits::default()).unwrap();
     let records = &document.import_namespaces[&namespace].records;
     assert_eq!((records[1].disposition, records[2].disposition), (RecordDisposition::Edited, RecordDisposition::Unchanged));
+    document.validate(&Limits::default()).unwrap();
 }
 
 #[test]
 fn definition_source_baseline_preserves_member_order_placement_and_metadata() {
     use om9_core::model::Definition;
-    let member = Entity::new("brep", Geometry::Brep(brep_fixture("CASCADE Topology source A")), None);
+    let member = Entity::new("brep", Geometry::Brep((brep_fixture("CASCADE Topology source A")).into_canonical_and_representation().0), None);
     let mut definition = Definition::new("block", vec![member, Entity::new("point", Geometry::Point([1., 2., 3.]), None)]);
     let mut native_key = key(); native_key.kind = NativeRecordKind::Definition;
     let hash = |definition: &Definition| SourceRecord::bound_definition(native_key, "ON_InstanceDefinition", definition).unwrap().baseline_sha256;

@@ -18,10 +18,10 @@ fn independent_export_profile_controls_sphere_mesh_and_rejects_invalid_values() 
     let limits = Limits::default();
     let sphere = om9_kernel::brep::sphere_brep(5.0, 0.1, &limits).unwrap();
     let mut document = Document::with_template_tolerance("profile sphere");
-    let entity = Entity::new("sphere", Geometry::Brep(sphere), None);
+    let entity = Entity::new("sphere", paired::body(sphere), None);
     let id = entity.id;
     document.entities.insert(id, entity);
-    let mut c = Controller::new(document, limits).unwrap();
+    let mut c = paired::controller(document, limits).unwrap();
     c.select_objects(&[id]).unwrap();
     let before = c.document().clone();
     let target = path("export-profile");
@@ -44,11 +44,11 @@ fn export_reports_scaled_occt_topology_tolerance_without_claiming_deviation() {
     let limits = Limits::default();
     let brep = om9_kernel::brep::box_brep([1., 1., 1.], 0.1, &limits).unwrap();
     let mut document = Document::with_template_tolerance("scaled source tolerance");
-    let mut entity = Entity::new("box", Geometry::Brep(brep), None);
+    let mut entity = Entity::new("box", paired::body(brep), None);
     entity.placement = Transform([[20.,0.,0.,0.], [0.,1.,0.,0.], [0.,0.,1.,0.], [0.,0.,0.,1.]]);
     let id = entity.id;
     document.entities.insert(id, entity);
-    let mut controller = Controller::new(document, limits).unwrap();
+    let mut controller = paired::controller(document, limits).unwrap();
     controller.select_objects(&[id]).unwrap();
     let target = path("scaled-source-tolerance");
     let receipt = controller.export_stl_selected_with_profile(&target, om9_app::session::StlExportProfile {
@@ -74,12 +74,12 @@ fn export_reports_maximum_occt_tolerance_across_occurrences() {
     let mut document = Document::with_template_tolerance("multiple tolerance occurrences");
     let mut ids = Vec::new();
     for (scale, x) in [(1., 0.), (20., 30.)] {
-        let mut entity = Entity::new("box", Geometry::Brep(brep.clone()), None);
+        let mut entity = Entity::new("box", paired::body(brep.clone()), None);
         entity.placement = Transform([[scale,0.,0.,x], [0.,1.,0.,0.], [0.,0.,1.,0.], [0.,0.,0.,1.]]);
         ids.push(entity.id);
         document.entities.insert(entity.id, entity);
     }
-    let mut controller = Controller::new(document, limits).unwrap();
+    let mut controller = paired::controller(document, limits).unwrap();
     controller.select_objects(&ids).unwrap();
     let target = path("maximum-source-tolerance");
     let receipt = controller.export_stl_selected(&target).unwrap();
@@ -106,10 +106,10 @@ fn high_source_tolerance_is_reported_for_real_occt_brep() {
         let snapshot = om9_kernel::brep::read_brep_with_shell_groups_and_edges(source_brep.source(), 0.1, 0.3, &limits).unwrap();
         assert!((snapshot.max_source_tolerance() - 0.01).abs() < 1e-12);
         let mut document = Document::with_template_tolerance("high source tolerance");
-        let entity = Entity::new("sphere", Geometry::Brep(source_brep), None);
+        let entity = Entity::new("sphere", paired::body(source_brep), None);
         let id = entity.id;
         document.entities.insert(id, entity);
-        let mut controller = Controller::new(document, limits).unwrap();
+        let mut controller = paired::controller(document, limits).unwrap();
         controller.select_objects(&[id]).unwrap();
         let target = path(&format!("high-source-tolerance-{kind}"));
         let receipt = controller.export_stl_selected_with_profile(&target, om9_app::session::StlExportProfile {
@@ -134,12 +134,12 @@ fn angular_export_profile_controls_canonical_and_retained_sphere() {
     let limits = Limits::default();
     let sphere = om9_kernel::brep::sphere_brep(5.0, 0.1, &limits).unwrap();
     let native = om9_kernel::brep::to_3dm(&sphere, 0.001, &limits).unwrap();
-    for (name, geometry) in [("canonical", Geometry::Brep(sphere)), ("retained", Geometry::NativeBrep(native))] {
+    for (name, geometry) in [("canonical", paired::body(sphere)), ("retained", paired::native(native))] {
         let mut document = Document::with_template_tolerance(name);
         let entity = Entity::new(name, geometry, None);
         let id = entity.id;
         document.entities.insert(id, entity);
-        let mut controller = Controller::new(document, limits).unwrap();
+        let mut controller = paired::controller(document, limits).unwrap();
         controller.select_objects(&[id]).unwrap();
         let target = path(&format!("angle-{name}"));
         let profile = |angle| om9_app::session::StlExportProfile { linear_tolerance_mm: 0.5, angular_tolerance_rad: angle };
@@ -163,11 +163,23 @@ fn native_brep_snapshot_roundtrip_preserves_sphere_source_geometry() {
     let native = om9_kernel::brep::to_3dm(&sphere, 0.001, &limits).unwrap();
     let original_payload = native.payload.clone();
     let mut document = Document::with_template_tolerance("native sphere snapshot");
-    let entity = Entity::new("sphere", Geometry::NativeBrep(native), None);
+    let entity = Entity::new("sphere", paired::native(native), None);
     let id = entity.id;
     document.entities.insert(id, entity);
-    let snapshot = om9_archive::DocumentSnapshot::capture(&document, &limits).unwrap();
-    let restored = om9_archive::DocumentSnapshot::from_json(&snapshot.to_json().unwrap(), &limits).unwrap().restore(&limits).unwrap();
+    // Opaque native geometry needs the v7 isolated writer and reader.
+    assert!(matches!(om9_archive::DocumentSnapshot::capture(&document, &limits),
+        Err(om9_core::Error::Unsupported("BRep archive migration to v5 is not available"))));
+    let controller = paired::controller(document, limits).unwrap();
+    let path = std::env::temp_dir().join(format!("native-sphere-{}.om9", uuid::Uuid::new_v4()));
+    controller.save_archive_for_batch(&path).unwrap();
+    let bytes = std::fs::read(&path).unwrap();
+    assert_eq!(u32::from_le_bytes(bytes[8..12].try_into().unwrap()), 7);
+    let reopened = Controller::open_archive_for_batch(&path, limits).unwrap();
+    std::fs::remove_file(path).unwrap();
+    let restored = reopened.document();
+    assert_eq!(restored.id, controller.document().id);
+    assert_eq!(restored.entities, controller.document().entities);
+    assert_ne!(restored.owner_session, controller.document().owner_session);
     let Geometry::NativeBrep(restored_native) = &restored.entities[&id].geometry else { panic!("native B-rep") };
     assert_eq!(&*restored_native.payload, &*original_payload);
     assert!(!std::sync::Arc::ptr_eq(&restored_native.payload, &original_payload));
@@ -183,7 +195,10 @@ fn native_brep_snapshot_roundtrip_preserves_sphere_source_geometry() {
 fn retained_brep_export_is_independent_of_its_display_mesh() {
     let limits = Limits::default();
     let sphere = om9_kernel::brep::sphere_brep(5., 0.1, &limits).unwrap();
-    let full = om9_kernel::brep::to_3dm(&sphere, 0.001, &limits).unwrap();
+    let mut full = om9_kernel::brep::to_3dm(&sphere, 0.001, &limits).unwrap();
+    let mesh = std::sync::Arc::make_mut(&mut full.display);
+    mesh.vertices.clone_from(&sphere.display().points);
+    mesh.faces = sphere.display().triangles.iter().map(|t| t[..3].to_vec()).collect();
     assert!(full.display.faces.len() > 1);
     let mut partial = full.clone();
     // An intentionally incomplete but valid display cache is a stronger
@@ -193,10 +208,10 @@ fn retained_brep_export_is_independent_of_its_display_mesh() {
     let mut outputs = Vec::new();
     for (name, native) in [("native-display-full", full), ("native-display-partial", partial)] {
         let mut document = Document::with_template_tolerance(name);
-        let entity = Entity::new(name, Geometry::NativeBrep(native), None);
+        let entity = Entity::new(name, paired::native(native), None);
         let id = entity.id;
         document.entities.insert(id, entity);
-        let mut controller = Controller::new(document, limits).unwrap();
+        let mut controller = paired::controller(document, limits).unwrap();
         controller.select_objects(&[id]).unwrap();
         let target = path(name);
         let receipt = controller.export_stl_selected_with_profile(&target, om9_app::session::StlExportProfile {
@@ -219,10 +234,10 @@ fn brep_export_is_independent_of_display_deflection() {
     let mut outputs = Vec::new();
     for (name, brep) in [("display-coarse", coarse), ("display-finer", finer)] {
         let mut document = Document::with_template_tolerance(name);
-        let entity = Entity::new(name, Geometry::Brep(brep), None);
+        let entity = Entity::new(name, paired::body(brep), None);
         let id = entity.id;
         document.entities.insert(id, entity);
-        let mut controller = Controller::new(document, limits).unwrap();
+        let mut controller = paired::controller(document, limits).unwrap();
         controller.select_objects(&[id]).unwrap();
         let target = path(name);
         controller.export_stl_selected(&target).unwrap();
@@ -237,11 +252,11 @@ fn nonuniformly_scaled_sphere_export_sampled_triangle_centers_meet_document_tole
     let limits = Limits::default();
     let sphere = om9_kernel::brep::sphere_brep(5.0, 0.1, &limits).unwrap();
     let mut document = Document::with_template_tolerance("scaled sphere");
-    let mut entity = Entity::new("sphere", Geometry::Brep(sphere), None);
+    let mut entity = Entity::new("sphere", paired::body(sphere), None);
     entity.placement = Transform::scale([3.0, 1.0, 0.5]).unwrap();
     let id = entity.id;
     document.entities.insert(id, entity);
-    let mut controller = Controller::new(document, limits).unwrap();
+    let mut controller = paired::controller(document, limits).unwrap();
     controller.select_objects(&[id]).unwrap();
     let target = path("scaled-sphere-centers");
     controller.export_stl_selected(&target).unwrap();
@@ -408,7 +423,7 @@ fn repeated_brep_instances_export_from_source_at_each_placement() {
     let limits = Limits::default();
     let mut document = Document::with_template_tolerance("B-rep instances STL");
     let sphere = om9_kernel::brep::sphere_brep(3., 0.5, &limits).unwrap();
-    let definition = Definition::new("sphere", vec![Entity::new("sphere", Geometry::Brep(sphere), None)]);
+    let definition = Definition::new("sphere", vec![Entity::new("sphere", paired::body(sphere), None)]);
     let definition_id = definition.id;
     document.definitions.insert(definition_id, definition);
     let mut ids = Vec::new();
@@ -418,7 +433,7 @@ fn repeated_brep_instances_export_from_source_at_each_placement() {
         ids.push(instance.id);
         document.entities.insert(instance.id, instance);
     }
-    let mut controller = Controller::new(document, limits).unwrap();
+    let mut controller = paired::controller(document, limits).unwrap();
     controller.select_objects(&ids).unwrap();
     let target = path("brep-instances");
     let profile = om9_app::session::StlExportProfile { linear_tolerance_mm: 0.05, angular_tolerance_rad: 0.3 };
@@ -719,10 +734,10 @@ fn nearby_solids_gap_fixture(case: &str) -> (Option<bool>, Vec<String>) {
     let compound = editing::boolean(&a, &b, BooleanOp::Union, 0.1, &limits).unwrap().body().unwrap().clone();
     assert_eq!(creation::measure(&compound, &limits).unwrap().solids, 2, "the source must contain separate solids");
     let mut document = Document::with_template_tolerance("nearby solids");
-    let entity = Entity::new("compound", Geometry::Brep(compound), None);
+    let entity = Entity::new("compound", paired::body(compound), None);
     let id = entity.id;
     document.entities.insert(id, entity);
-    let mut c = Controller::new(document, limits).unwrap();
+    let mut c = paired::controller(document, limits).unwrap();
     c.select_objects(&[id]).unwrap();
     let target = path(case);
     std::fs::write(&target, b"existing destination").unwrap();
@@ -763,10 +778,10 @@ fn separated_box_solids_without_ambiguous_welds_still_export() {
     let compound = editing::boolean(&a, &b, BooleanOp::Union, 0.1, &limits).unwrap().body().unwrap().clone();
     assert_eq!(creation::measure(&compound, &limits).unwrap().solids, 2);
     let mut document = Document::with_template_tolerance("separated solids");
-    let entity = Entity::new("compound", Geometry::Brep(compound), None);
+    let entity = Entity::new("compound", paired::body(compound), None);
     let id = entity.id;
     document.entities.insert(id, entity);
-    let mut c = Controller::new(document, limits).unwrap();
+    let mut c = paired::controller(document, limits).unwrap();
     c.select_objects(&[id]).unwrap();
     let target = path("separated-solids");
     let receipt = c.export_stl_selected(&target).unwrap();
@@ -793,11 +808,11 @@ fn mirrored_nonuniform_brep_cavity_preserves_each_encoded_shell_orientation() {
     let body = editing::boolean(&outer, &inner, BooleanOp::Difference, 0.1, &limits).unwrap().body().unwrap().clone();
     assert_eq!(creation::measure(&body, &limits).unwrap().shells, 2);
     let mut document = Document::with_template_tolerance("mirrored cavity");
-    let mut entity = Entity::new("cavity", Geometry::Brep(body), None);
+    let mut entity = Entity::new("cavity", paired::body(body), None);
     entity.placement = Transform::scale([-2., 1.5, 0.5]).unwrap();
     let id = entity.id;
     document.entities.insert(id, entity);
-    let mut controller = Controller::new(document, limits).unwrap();
+    let mut controller = paired::controller(document, limits).unwrap();
     controller.select_objects(&[id]).unwrap();
     let target = path("mirrored-nonuniform-cavity");
     let receipt = controller.export_stl_selected(&target).unwrap();
@@ -826,10 +841,10 @@ fn thin_cavity_in_one_solid_preserves_its_distinct_boundary() {
     let measures = creation::measure(&body, &limits).unwrap();
     assert_eq!((measures.solids, measures.shells), (1, 2), "fixture must have a cavity");
     let mut document = Document::with_template_tolerance("thin cavity");
-    let entity = Entity::new("cavity", Geometry::Brep(body), None);
+    let entity = Entity::new("cavity", paired::body(body), None);
     let id = entity.id;
     document.entities.insert(id, entity);
-    let mut c = Controller::new(document, limits).unwrap();
+    let mut c = paired::controller(document, limits).unwrap();
     c.select_objects(&[id]).unwrap();
     let target = path("thin-cavity");
     let receipt = c.export_stl_selected(&target).unwrap();
@@ -857,11 +872,11 @@ fn narrow_slot_in_one_shell_keeps_both_topological_edges() {
     let measures = creation::measure(&body, &limits).unwrap();
     assert_eq!((measures.solids, measures.shells), (1, 1), "slot fixture must be a single shell");
     let mut document = Document::with_template_tolerance("single shell narrow slot");
-    let mut entity = Entity::new("slotted block", Geometry::Brep(body), None);
+    let mut entity = Entity::new("slotted block", paired::body(body), None);
     entity.placement = Transform::scale([x_scale, 1., 1.]).unwrap();
     let id = entity.id;
     document.entities.insert(id, entity);
-    let mut c = Controller::new(document, limits).unwrap();
+    let mut c = paired::controller(document, limits).unwrap();
     c.select_objects(&[id]).unwrap();
     let target = path("single-shell-slot");
     let receipt = c.export_stl_selected(&target).unwrap();
@@ -898,10 +913,10 @@ fn retained_native_cavity_preserves_its_distinct_boundary() {
         "converted retained source must retain the cavity corner before STL export");
     let mut document = Document::with_template_tolerance("retained thin cavity");
     document.tolerance.as_mut().unwrap().absolute_mm = 1e-8;
-    let entity = Entity::new("native cavity", Geometry::NativeBrep(native), None);
+    let entity = Entity::new("native cavity", paired::native(native), None);
     let id = entity.id;
     document.entities.insert(id, entity);
-    let mut c = Controller::new(document, limits).unwrap();
+    let mut c = paired::controller(document, limits).unwrap();
     c.select_objects(&[id]).unwrap();
     let target = path("native-thin-cavity");
     let receipt = c.export_stl_selected_with_profile(&target, om9_app::session::StlExportProfile {
@@ -1139,10 +1154,10 @@ fn sphere_12mm_export_checks_all_triangles_and_sampled_surface_points() {
     let limits = Limits::default();
     let sphere = om9_kernel::brep::sphere_brep(12., 0.1, &limits).unwrap();
     let mut document = Document::with_template_tolerance("sphere accuracy");
-    let entity = Entity::new("sphere", Geometry::Brep(sphere), None);
+    let entity = Entity::new("sphere", paired::body(sphere), None);
     let id = entity.id;
     document.entities.insert(id, entity);
-    let mut controller = Controller::new(document, limits).unwrap();
+    let mut controller = paired::controller(document, limits).unwrap();
     controller.select_objects(&[id]).unwrap();
     let target = path("sphere-12-analytic-accuracy");
     let receipt = controller.export_stl_selected(&target).unwrap();
@@ -1425,10 +1440,10 @@ fn a_retained_native_brep_exports_its_canonical_payload() {
     let native = om9_kernel::brep::to_3dm(&brep, 0.001, &Limits::default()).unwrap();
     assert_ne!(native.crc, 0);
     let mut document = Document::with_template_tolerance("native stl");
-    let entity = Entity::new("native cube", Geometry::NativeBrep(native), None);
+    let entity = Entity::new("native cube", paired::native(native), None);
     let id = entity.id;
     document.entities.insert(id, entity);
-    let mut c = Controller::new(document, Limits::default()).unwrap();
+    let mut c = paired::controller(document, Limits::default()).unwrap();
     c.select_objects(&[id]).unwrap();
     let target = path("native");
     let receipt = c.export_stl_selected(&target).unwrap();
@@ -2100,3 +2115,6 @@ fn occt_snapshot_honors_angular_deflection_and_rejects_invalid_values() {
         assert!(om9_kernel::brep::read_brep_with_angle(source.source(), 0.5, angle, &limits).is_err());
     }
 }
+
+#[path = "common/paired.rs"]
+mod paired;

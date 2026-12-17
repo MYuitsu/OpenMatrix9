@@ -199,9 +199,9 @@ impl UnionJob {
         controller.solid_brep(selected[0])?;
         let scene = controller.scene().ok_or(Error::Missing("Boolean scene"))?;
         let first_stamp = controller.document().stamp(selected[0])?;
-        let deflection = controller.viewport_detail.linear_mm();
+        let deflection = scene.root_brep_output_deflection(&first_stamp)?;
         let angular = controller.viewport_detail.angular();
-        let _ = first_stamp;
+
         // The existing batch API admits every source lease atomically against
         // the same immutable document. Repeated single captures otherwise
         // rescan the retained document/history owners once per operand.
@@ -607,13 +607,14 @@ mod tests {
         let shape = om9_kernel::brep::box_brep([10., 10., 10.], 0.1, &limits).unwrap();
         let mut document = Document::with_template_tolerance("worker union");
         let mut ids = Vec::new();
+        let mut fixtures = crate::session::TestBreps::default();
         for x in [0., 5., 10.] {
-            let mut entity = Entity::new("box", Geometry::Brep(shape.clone()), None);
+            let mut entity = Entity::new("box", fixtures.body(shape.clone()), None);
             entity.placement = Transform::translation([x, 0., 0.]);
             ids.push(entity.id);
             document.entities.insert(entity.id, entity);
         }
-        let mut controller = Controller::new(document, limits).unwrap();
+        let mut controller = fixtures.controller(document, limits).unwrap();
         controller.enable_background_boolean_union();
         (controller, ids)
     }
@@ -730,17 +731,18 @@ mod tests {
         let target = om9_kernel::brep::box_brep([30., 10., 10.], 0.1, &limits).unwrap();
         let cutter = om9_kernel::brep::box_brep([2., 2., 2.], 0.1, &limits).unwrap();
         let mut document = Document::with_template_tolerance("disjoint tools");
-        let target = Entity::new("target", Geometry::Brep(target), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let target = Entity::new("target", fixtures.body(target), None);
         let target_id = target.id;
         document.entities.insert(target.id, target);
         let mut tools = Vec::new();
         for x in [2., 22.] {
-            let mut entity = Entity::new("tool", Geometry::Brep(cutter.clone()), None);
+            let mut entity = Entity::new("tool", fixtures.body(cutter.clone()), None);
             entity.placement = Transform::translation([x, 2., 2.]);
             tools.push(entity.id);
             document.entities.insert(entity.id, entity);
         }
-        let mut controller = Controller::new(document, limits).unwrap();
+        let mut controller = fixtures.controller(document, limits).unwrap();
         controller.enable_background_boolean_union();
         controller.select_objects(&[target_id]).unwrap();
         controller.submit("BooleanDifference").unwrap(); controller.submit("").unwrap();
@@ -823,12 +825,13 @@ mod tests {
         let frame = Transform([[2., 0., 0., 4.], [0., 1., 0., 2.], [0., 0., 1., -3.], [0., 0., 0., 1.]]);
         let mut document = Document::with_template_tolerance("split shared affine");
         let mut ids = Vec::new();
+        let mut fixtures = crate::session::TestBreps::default();
         for delta in [0., 5.] {
-            let mut entity = Entity::new("box", Geometry::Brep(shape.clone()), None);
+            let mut entity = Entity::new("box", fixtures.body(shape.clone()), None);
             entity.placement = frame.compose(Transform::translation([delta, 0., 0.])).unwrap();
             ids.push(entity.id); document.entities.insert(entity.id, entity);
         }
-        let mut controller = Controller::new(document, limits).unwrap();
+        let mut controller = fixtures.controller(document, limits).unwrap();
         controller.enable_background_boolean_union();
         controller.select_objects(&ids[..1]).unwrap(); controller.submit("BooleanSplit").unwrap();
         controller.submit("DeleteInput=Yes").unwrap(); controller.submit("").unwrap();
@@ -912,10 +915,11 @@ mod tests {
         let limits = Limits::default();
         let shape = om9_kernel::brep::box_brep([10., 10., 10.], 0.1, &limits).unwrap();
         let mut document = Document::with_template_tolerance("Boolean two empty");
-        let a = Entity::new("a", Geometry::Brep(shape.clone()), None);
-        let b = Entity::new("b", Geometry::Brep(shape), None);
+        let mut fixtures = crate::session::TestBreps::default();
+        let a = Entity::new("a", fixtures.body(shape.clone()), None);
+        let b = Entity::new("b", fixtures.body(shape), None);
         let ids = [a.id, b.id]; document.entities.insert(a.id, a); document.entities.insert(b.id, b);
-        let mut controller = Controller::new(document, limits).unwrap();
+        let mut controller = fixtures.controller(document, limits).unwrap();
         controller.enable_background_boolean_union();
         controller.select_objects(&ids).unwrap();
         let before = controller.document().clone();

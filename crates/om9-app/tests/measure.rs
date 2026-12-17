@@ -17,7 +17,7 @@ fn controller(entities: Vec<Entity>) -> Controller {
     for entity in entities {
         document.entities.insert(entity.id, entity);
     }
-    Controller::new(document, Limits::default()).expect("controller")
+    paired::controller(document, Limits::default()).expect("controller")
 }
 
 #[cfg(feature = "occt-brep")]
@@ -28,7 +28,7 @@ fn brep_bounding_box_uses_source_and_world_affine_not_display_mesh() {
     let mut observed = Vec::new();
     for deflection in [0.4, 0.01] {
         let brep = om9_kernel::brep::read_brep(seed.source(), deflection, &limits).unwrap();
-        let mut entity = Entity::new("sphere", Geometry::Brep(brep), None);
+        let mut entity = Entity::new("sphere", paired::body(brep), None);
         entity.placement = om9_core::geometry::Transform([
             [1.2, -0.8, 0., 10.], [0.4, 0.6, 0., -3.], [0., 0., 0.5, 2.], [0., 0., 0., 1.],
         ]);
@@ -70,7 +70,7 @@ fn native_brep_bounds_use_3dm_source_and_reject_invalid_payload() {
     let source = om9_kernel::brep::box_brep([4., 5., 6.], 0.1, &limits).unwrap();
     let mut native = om9_kernel::brep::to_3dm(&source, 0.001, &limits).unwrap();
     for point in &mut std::sync::Arc::make_mut(&mut native.display).vertices { point[0] += 100.; }
-    let mut entity = Entity::new("native", Geometry::NativeBrep(native), None);
+    let mut entity = Entity::new("native", paired::native(native), None);
     entity.placement = Transform::translation([10., -3., 7.]);
     let id = entity.id;
     let mut document = Document::with_template_tolerance("native bounds");
@@ -79,7 +79,7 @@ fn native_brep_bounds_use_3dm_source_and_reject_invalid_payload() {
     for (a, b) in bounds.min.into_iter().chain(bounds.max).zip([10., -3., 7., 14., 2., 13.]) {
         assert!((a - b).abs() < 1e-6, "{bounds:?}");
     }
-    let mut session = Controller::new(document.clone(), limits).unwrap();
+    let mut session = paired::controller(document.clone(), limits).unwrap();
     session.select_objects(&[id]).unwrap();
     let initial = session.coordinator().external_reserved_bytes(om9_core::budget::memory::MemoryClass::Kernel);
     let measurement = session.measure_selected_bounds().unwrap();
@@ -118,6 +118,10 @@ fn circle(center: Point3, radius: f64) -> Curve {
 /// A closed box as a native solid: the display mesh carries the exact corners, so
 /// the reported bounding box has the box's exact size and center.
 fn box_solid(origin: Point3, size: Point3) -> Geometry {
+    paired::native(box_pair(origin, size))
+}
+
+fn box_pair(origin: Point3, size: Point3) -> NativeBrep {
     let vertex = |index: usize| -> Point3 {
         std::array::from_fn(|axis| {
             origin[axis]
@@ -143,7 +147,7 @@ fn box_solid(origin: Point3, size: Point3) -> Geometry {
         vec![1, 5, 7],
         vec![1, 7, 3],
     ];
-    Geometry::NativeBrep(NativeBrep {
+    NativeBrep {
         display: std::sync::Arc::new(Mesh {
             vertices,
             faces,
@@ -153,7 +157,7 @@ fn box_solid(origin: Point3, size: Point3) -> Geometry {
         }),
         payload: vec![1, 2, 3, 4].into(),
         crc: 0,
-    })
+    }
 }
 
 /// The document fingerprint a read-only command must never change.
@@ -288,7 +292,7 @@ fn m03_03_20_002_angle_and_radius_report_degrees_and_millimetres() {
 
 #[test]
 fn m03_03_20_003_bounding_box_reports_size_and_center() {
-    let Geometry::NativeBrep(native) = box_solid([3.0, 4.0, 5.0], [10.0, 20.0, 30.0]) else { unreachable!() };
+    let native = box_pair([3., 4., 5.], [10., 20., 30.]);
     let entity = Entity::new("box mesh", Geometry::Mesh((*native.display).clone()), None);
     let id = entity.id;
     let mut controller = controller(vec![entity]);
@@ -423,3 +427,6 @@ fn m03_03_20_005_the_label_is_transient_and_never_stale() {
     assert_eq!(fingerprint(&controller), before, "read-only, no Undo entry");
     assert_eq!(controller.document(), &document);
 }
+
+#[path = "common/paired.rs"]
+mod paired;

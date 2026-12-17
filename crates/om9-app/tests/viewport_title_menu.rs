@@ -126,7 +126,10 @@ fn title_popup_has_reference_actions_instead_of_the_old_three_entry_stub() {
     let label_color = maximize
         .override_text_color
         .unwrap_or(maximize.fallback_color);
-    assert!(label_color.r() < 64 && label_color.g() < 64 && label_color.b() < 64);
+    let style = ctx.style_of(egui::Theme::Light);
+    let visuals = &style.visuals;
+    assert_eq!(label_color, visuals.text_color());
+    assert!(label_color.r() > 180 && label_color.g() > 180 && label_color.b() > 180);
     frame(
         &mut app,
         &ctx,
@@ -156,15 +159,13 @@ fn title_popup_has_reference_actions_instead_of_the_old_three_entry_stub() {
     );
     assert_eq!(app.snap_override(), Some(om9_scene::osnap::SnapKind::End));
     assert_eq!(app.transcript.draft(), "");
-    fn light_menu(shape: &egui::Shape, point: Pos2) -> bool {
+    fn themed_menu(shape: &egui::Shape, point: Pos2, fill: egui::Color32) -> bool {
         match shape {
-            egui::Shape::Vec(shapes) => shapes.iter().any(|shape| light_menu(shape, point)),
+            egui::Shape::Vec(shapes) => shapes.iter().any(|shape| themed_menu(shape, point, fill)),
             egui::Shape::Rect(rect) => {
                 rect.rect.contains(point)
                     && rect.rect.width() >= 230.
-                    && rect.fill.r() > 220
-                    && rect.fill.g() > 220
-                    && rect.fill.b() > 220
+                    && rect.fill == fill
             }
             _ => false,
         }
@@ -173,8 +174,8 @@ fn title_popup_has_reference_actions_instead_of_the_old_three_entry_stub() {
         output
             .shapes
             .iter()
-            .any(|shape| light_menu(&shape.shape, maximize.visual_bounding_rect().center())),
-        "S6 title menu must use a light background with dark labels"
+            .any(|shape| themed_menu(&shape.shape, maximize.visual_bounding_rect().center(), visuals.window_fill)),
+        "viewport menu must use the shared window background"
     );
 }
 
@@ -752,4 +753,204 @@ fn shaded_switches_only_the_view_mode_and_keeps_the_model_and_journal() {
         c.workspace.views[&ViewId::Perspective].mode,
         DisplayMode::Wireframe
     );
+}
+
+#[test]
+fn f7_toggles_only_active_grid_preserving_snap_draft_and_line() {
+    let mut app = MatrixApp::new(Document::new("grid")).unwrap();
+    let ctx = egui::Context::default();
+    frame(&mut app, &ctx, vec![]);
+    frame(&mut app, &ctx, vec![]);
+    let id = ViewId::LookingDown;
+    let at = app.view_rects[&id].center();
+    click(&mut app, &ctx, at);
+    assert_eq!(app.controller.workspace.active, id);
+    app.controller.submit("Line").unwrap();
+    app.controller.submit("2,3,4").unwrap();
+    app.transcript.set_draft("6,7");
+    app.focus_command_editor();
+    frame(&mut app, &ctx, vec![]);
+    let before = app.controller.coordinator().snapshot();
+    let views = app.controller.workspace.views.clone();
+    let snap = app.controller.grid_snap();
+    let key = |pressed, repeat, modifiers| Event::Key {
+        key: egui::Key::F7, physical_key: None, pressed, repeat, modifiers,
+    };
+    frame(&mut app, &ctx, vec![key(true, false, Modifiers::NONE)]);
+    frame(&mut app, &ctx, vec![key(true, true, Modifiers::NONE)]);
+    frame(&mut app, &ctx, vec![key(false, false, Modifiers::NONE)]);
+    for (other, view) in &views {
+        let updated = &app.controller.workspace.views[other];
+        if *other == id {
+            assert!(updated.grid_hidden);
+            assert_eq!(updated.camera, view.camera);
+            assert_eq!(updated.cplane, view.cplane);
+        } else {
+            assert_eq!(updated, view);
+        }
+    }
+    frame(&mut app, &ctx, vec![key(true, false, Modifiers::SHIFT), key(false, false, Modifiers::SHIFT)]);
+    assert!(app.controller.workspace.views[&id].grid_hidden);
+    frame(&mut app, &ctx, vec![key(true, false, Modifiers::NONE)]);
+    assert!(!app.controller.workspace.views[&id].grid_hidden);
+    assert_eq!(app.controller.grid_snap(), snap);
+    assert_eq!(app.transcript.draft(), "6,7");
+    assert_eq!(app.controller.coordinator().snapshot(), before);
+    assert_eq!(app.controller.preview([6., 7., 8.]).unwrap(), Some(([2., 3., 4.], [6., 7., 8.])));
+}
+
+#[test]
+fn ghosted_title_click_and_cmd_share_active_view_without_document_edits() {
+    let mut app = MatrixApp::new(Document::new("ghosted")).unwrap();
+    let ctx = egui::Context::default();
+    frame(&mut app, &ctx, vec![]);
+    frame(&mut app, &ctx, vec![]);
+    let rect = app.view_rects[&ViewId::LookingDown];
+    let label = |app: &mut MatrixApp, name: &str| {
+        frame(app, &ctx, vec![]).shapes.into_iter().find_map(|s| {
+            if let egui::Shape::Text(t) = s.shape {
+                (t.galley.job.text == name && rect.contains(t.visual_bounding_rect().center()))
+                    .then(|| t.visual_bounding_rect())
+            } else { None }
+        }).unwrap()
+    };
+    let before = app.controller.coordinator().snapshot();
+    let title = label(&mut app, "Looking Down");
+    click(&mut app, &ctx, Pos2::new(title.right() + 8., rect.top() + 9.));
+    for _ in 0..10 { frame(&mut app, &ctx, vec![]); }
+    let ghosted = label(&mut app, "Ghosted");
+    click(&mut app, &ctx, ghosted.center());
+    let c = &mut app.controller;
+    assert_eq!(c.workspace.views[&ViewId::LookingDown].mode, DisplayMode::Ghosted);
+    assert_eq!(c.workspace.views[&ViewId::Perspective].mode, DisplayMode::Wireframe);
+    c.submit("Shaded").unwrap();
+    c.submit("gHoStEd").unwrap();
+    let mode = c.workspace.views[&c.workspace.active].mode;
+    assert!(MenuAction::Preset(DisplayPreset::Ghosted).is_checked(mode));
+    c.submit("Wireframe").unwrap();
+    assert_eq!(c.workspace.views[&c.workspace.active].mode, DisplayMode::Wireframe);
+    c.submit("ShowGrid").unwrap();
+    assert!(c.workspace.views.values().all(|v| v.grid_hidden));
+    assert_eq!(c.coordinator().snapshot(), before);
+}
+
+#[test]
+fn display_sidebar_grid_dial_dropdown_and_typed_mode() {
+    let mut app = MatrixApp::new(Document::new("display controls")).unwrap();
+    let ctx = egui::Context::default();
+    let label = |app: &mut MatrixApp, name: &str| {
+        for _ in 0..5 { frame(app, &ctx, vec![]); }
+        frame(app, &ctx, vec![]).shapes.into_iter().find_map(|s| match s.shape {
+            egui::Shape::Text(t) if t.galley.job.text == name => Some(t.visual_bounding_rect().center()),
+            _ => None,
+        }).unwrap_or_else(|| panic!("missing {name}"))
+    };
+    let mode = label(&mut app, "Wireframe");
+    let mut row: Vec<_> = app.rail_icon_rects.iter()
+        .filter(|r| r.center().y < mode.y && r.center().y > mode.y - 32.)
+        .map(|r| r.center()).collect();
+    row.sort_by(|a,b| a.x.total_cmp(&b.x));
+    assert_eq!(row.len(), 11);
+    let id = app.controller.workspace.active;
+    click(&mut app, &ctx, row[0]);
+    assert!(app.controller.workspace.views.values().all(|v| v.grid_hidden));
+    click(&mut app, &ctx, row[8]);
+    assert_eq!(app.controller.workspace.views[&id].mode, DisplayMode::Ghosted);
+    let mode = label(&mut app, "Ghosted");
+    click(&mut app, &ctx, mode);
+    let shaded = label(&mut app, "Shaded");
+    click(&mut app, &ctx, shaded);
+    assert_eq!(app.controller.workspace.views[&id].mode, DisplayMode::Shaded);
+    click(&mut app, &ctx, row[0]);
+    assert!(app.controller.workspace.views.values().all(|v| !v.grid_hidden));
+    let editor = app.command_input_rect().unwrap().center();
+    click(&mut app, &ctx, editor);
+    frame(&mut app, &ctx, vec![Event::Text("Ghosted".into())]);
+    frame(&mut app, &ctx, vec![Event::Key {
+        key: egui::Key::Enter, physical_key: None, pressed: true, repeat: false,
+        modifiers: Modifiers::NONE,
+    }]);
+    assert_eq!(app.controller.workspace.views[&id].mode, DisplayMode::Ghosted);
+    assert_eq!(app.controller.coordinator().undo_len(), 0);
+}
+
+#[test]
+fn ghosted_gpu_reveals_rear_box_and_f7_removes_only_the_target_grid() {
+    use om9_core::{geometry::{Geometry, Mesh}, model::Entity};
+    use om9_scene::camera::{Camera, Viewport};
+
+    let mut doc = Document::new("Ghosted GPU");
+    for (label, x, y, z, w, h) in [
+        ("rear", 0., 1.234, 0., 4., 5.),
+        ("front", -1., -2., 8., 6., 4.),
+    ] {
+        let mesh = Mesh {
+            vertices: [z, z + 2.].into_iter().flat_map(|z| [
+                [x, y, z], [x + w, y, z], [x + w, y + h, z], [x, y + h, z],
+            ]).collect(),
+            faces: vec![
+                vec![3,2,1,0], vec![4,5,6,7], vec![0,1,5,4],
+                vec![1,2,6,5], vec![2,3,7,6], vec![3,0,4,7],
+            ],
+            normals: vec![], colors: vec![], corner_uvs: vec![],
+        };
+        let entity = Entity::new(label, Geometry::Mesh(mesh), doc.current_layer);
+        doc.entities.insert(entity.id, entity);
+    }
+    let mut app = MatrixApp::new(doc).unwrap();
+    let before = app.controller.coordinator().snapshot();
+    let id = ViewId::Perspective;
+    let view = app.controller.workspace.views.get_mut(&id).unwrap();
+    view.camera = Camera::orthographic([2., 1.234, 50.], [2., 1.234, 5.], [0., 1., 0.], 14.).unwrap();
+    let camera = view.camera.clone();
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../build/logs");
+    std::fs::create_dir_all(&dir).unwrap();
+    let capture = |app: &mut MatrixApp, name: &str| {
+        let path = dir.join(format!("viewport-{name}.png"));
+        om9_app::ui_replay::screenshot(app, [1280., 900.], 1., 12, &path).unwrap();
+        image::open(path).unwrap().to_rgb8()
+    };
+    let ctx = egui::Context::default();
+    // Initialize the dock layout before comparing screenshots.
+    for _ in 0..4 { frame(&mut app, &ctx, vec![]); }
+    let with_grid = capture(&mut app, "grid");
+    let initial_rect = app.view_rects[&id];
+    let keys = [true, false].map(|pressed| Event::Key {
+        key: egui::Key::F7, physical_key: None, pressed, repeat: false, modifiers: Modifiers::NONE,
+    });
+    frame(&mut app, &ctx, keys.to_vec());
+    let wire = capture(&mut app, "wire");
+    let changes = |rect: Rect, a: &image::RgbImage, b: &image::RgbImage| {
+        let r = rect.shrink(32.);
+        (r.top() as u32..r.bottom() as u32).flat_map(|y| {
+            (r.left() as u32..r.right() as u32).map(move |x| (x, y))
+        }).filter(|&(x,y)| a.get_pixel(x,y) != b.get_pixel(x,y)).count()
+    };
+    let rect = app.view_rects[&id];
+    assert_eq!(rect, initial_rect);
+    let count = changes(rect, &with_grid, &wire);
+    assert!(count > 100, "F7 should hide the grid, {count} pixels changed");
+    assert_eq!(changes(app.view_rects[&ViewId::LookingDown], &with_grid, &wire), 0);
+    app.controller.submit("Shaded").unwrap();
+    let shaded = capture(&mut app, "shaded");
+    app.controller.submit("Ghosted").unwrap();
+    let ghost = capture(&mut app, "ghosted");
+    let sample = |img: &image::RgbImage, p| {
+        let vp = Viewport {
+            origin: [rect.min.x as f64, rect.min.y as f64],
+            size: [rect.width() as f64, rect.height() as f64],
+        };
+        let [x,y] = camera.project(p, vp).unwrap().unwrap().screen;
+        img.get_pixel(x as u32, y as u32).0.iter().map(|v| u16::from(*v)).sum::<u16>()
+    };
+    let face = [1.1, 0.3, 10.];
+    let edge = [1.731, 1.234, 2.];
+    let intensities = [&wire, &ghost, &shaded].map(|img| sample(img, face));
+    eprintln!("F7 changed {count} pixels, wire/ghost/shaded face sums {intensities:?}");
+    assert!(intensities[0] < intensities[1] && intensities[1] < intensities[2]);
+    assert_eq!(sample(&shaded, edge), sample(&shaded, face));
+    // Compare the edge with the interior of the same overlapping surfaces.
+    let inside = [1.731, 1.55, 2.];
+    assert_ne!(sample(&ghost, edge), sample(&ghost, inside));
+    assert_eq!(app.controller.coordinator().snapshot(), before);
 }

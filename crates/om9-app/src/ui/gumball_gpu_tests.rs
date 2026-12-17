@@ -226,14 +226,15 @@ fn dupedge_old_display_viewport(preselected: bool, recovery_stage: u8) {
     display.segments.push([first, first + 1, edge]);
     let shape = om9_core::brep::Brep::from_native(shape.source().to_owned(), display, &limits).unwrap();
     let mut document = Document::with_template_tolerance("DupEdge old display viewport");
-    let entity = Entity::new("cylinder", Geometry::Brep(shape), document.current_layer);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = Entity::new("cylinder", fixtures.body(shape), document.current_layer);
     let id = entity.id;
     document.entities.insert(id, entity);
     let desktop_fixture = std::env::var_os("OM9_DUPEDGE_DESKTOP_FIXTURE").map(std::path::PathBuf::from);
     let path = desktop_fixture.clone().unwrap_or_else(||
         std::env::temp_dir().join(format!("om9-dupedge-old-ui-{}.om9", uuid::Uuid::new_v4())));
     if desktop_fixture.is_some() { assert!(!path.exists(), "desktop fixture destination already exists"); }
-    om9_archive::Archive::save(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    fixtures.save_v4(&path, &document, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     let mut app = MatrixApp::from_file(&path).unwrap();
     if desktop_fixture.is_none() { std::fs::remove_file(path).unwrap(); }
     if recovery_stage != 0 {
@@ -245,7 +246,9 @@ fn dupedge_old_display_viewport(preselected: bool, recovery_stage: u8) {
             vertices:vec![[2.,2.,2.];3],faces:vec![],normals:vec![],colors:vec![],corner_uvs:vec![]}),None);
             let id=entity.id;resumed.entities.insert(id,entity);Some(id)}else{None};
         let memory_limits=Limits {max_bytes:64*1024*1024,..Limits::default()};
-        app.controller=crate::session::Controller::new(resumed,memory_limits).unwrap();
+        let mut fixtures = crate::session::TestBreps::default();
+        fixtures.restore_originals(&mut resumed, &app.controller).unwrap();
+        app.controller = fixtures.controller(resumed, memory_limits).unwrap();
         app.controller.delete_objects(&[old_id]).unwrap();if let Some(id)=extra {app.controller.delete_objects(&[id]).unwrap();}
         app.controller.submit("Point").unwrap();
         app.controller.submit("100,100,100").unwrap();app.controller.undo().unwrap();
@@ -456,11 +459,12 @@ fn overlapping_brep_popup_choice(row: usize) {
     let limits = om9_core::budget::Limits::default();
     let body = om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Sphere {radius_mm: 3.},0.01,&limits).unwrap();
     let mut document = Document::new("overlapping B-reps");
+    let mut fixtures = crate::session::TestBreps::default();
     for name in ["sphere", "Boolean Union"] {
-        let entity = Entity::new(name, Geometry::Brep(body.clone()), None);
+        let entity = Entity::new(name, fixtures.body(body.clone()), None);
         document.entities.insert(entity.id, entity);
     }
-    let mut app = MatrixApp::new(document).unwrap();
+    let mut app = fixtures.app(document).unwrap();
     app.controller.submit("Point").unwrap(); app.controller.submit("20,20,20").unwrap(); app.controller.undo().unwrap();
     let before=app.controller.document().clone(); assert_eq!(app.controller.coordinator().redo_len(),1);
     app.gpu_state = Some(gpu);
@@ -543,11 +547,12 @@ fn certified_intersection_reopened_result_renders_and_undoes_in_gpu_viewport() {
     let placement = Transform([[2.,0.,0.,0.],[0.,1.,0.,-4.],[0.,0.,1.,-4.],[0.,0.,0.,1.]]);
     let block = transform_ops::transform_brep(&block, &placement, 0.01, &limits).unwrap();
     let mut doc = Document::new("certified Intersection GPU");
-    let a = Entity::new("sphere", Geometry::Brep(sphere), None);
-    let b = Entity::new("box", Geometry::Brep(block), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let a = Entity::new("sphere", fixtures.body(sphere), None);
+    let b = Entity::new("box", fixtures.body(block), None);
     let ids = [a.id, b.id]; doc.entities.insert(a.id, a); doc.entities.insert(b.id, b);
     let path = std::env::temp_dir().join(format!("om9-intersection-gpu-{}.om9", uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
+    fixtures.save_v4(&path, &doc, &limits, &om9_core::transaction::Cancellation::default()).unwrap();
     let mut app = MatrixApp::from_file(&path).unwrap(); std::fs::remove_file(path).unwrap();
     app.gpu_state = Some(state); app.controller.workspace.active = ViewId::Perspective;
     let view = app.controller.workspace.views.get_mut(&ViewId::Perspective).unwrap();
@@ -559,6 +564,12 @@ fn certified_intersection_reopened_result_renders_and_undoes_in_gpu_viewport() {
     app.invoke("OM9-SOLID-004", InvocationOrigin::Menu);
     for command in ["DeleteInput=Yes", "Intersection", ""] {
         app.transcript.set_draft(command); app.submit_draft();
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
+        while app.controller.boolean_union_worker_pending() || app.controller.boolean_builder_worker_pending() {
+            frame(&mut app, &ctx, vec![]);
+            assert!(std::time::Instant::now() < deadline);
+            std::thread::sleep(std::time::Duration::from_millis(2));
+        }
         assert!(!app.status_line().starts_with("Error:"), "{}", app.status_line());
     }
     let after = app.controller.document().clone();
@@ -604,9 +615,10 @@ fn extract_wireframe_reopened_box_uses_published_gpu_viewport_and_one_undo() {
     let limits=om9_core::budget::Limits::default();
     let shape=om9_kernel::creation::primitive(om9_kernel::creation::Primitive::Box {x_mm:4.,y_mm:5.,z_mm:6.},0.01,&limits).unwrap();
     let mut doc=Document::new("ExtractWireframe GPU");
-    let entity=Entity::new("box",Geometry::Brep(shape),None); let id=entity.id; doc.entities.insert(id,entity);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity=Entity::new("box",fixtures.body(shape),None); let id=entity.id; doc.entities.insert(id,entity);
     let path=std::env::temp_dir().join(format!("om9-wireframe-gpu-{}.om9",uuid::Uuid::new_v4()));
-    om9_archive::Archive::save(&path,&doc,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
+    fixtures.save_v4(&path,&doc,&limits,&om9_core::transaction::Cancellation::default()).unwrap();
     let mut app=MatrixApp::from_file(&path).unwrap(); std::fs::remove_file(path).unwrap();
     app.gpu_state=Some(state); app.controller.workspace.active=ViewId::Perspective;
     let view=app.controller.workspace.views.get_mut(&ViewId::Perspective).unwrap();
@@ -630,19 +642,29 @@ fn extract_wireframe_reopened_box_uses_published_gpu_viewport_and_one_undo() {
         std::thread::sleep(std::time::Duration::from_millis(5));
     }
     let curves:Vec<_>=app.controller.document().entities.values().filter(|e|e.label=="ExtractWire").collect();
-    assert_eq!(curves.len(),12,"{}",app.status_line());
+    assert_eq!(curves.len(),24,"{}",app.status_line());
+    let mut interior = 0;
     let mut edges=std::collections::BTreeSet::new(); let mut midpoints=Vec::new(); let mut curve_ids=Vec::new();
     for entity in curves {
         curve_ids.push(entity.id);
         let Geometry::Curve(curve)=&entity.geometry else {panic!("curve")};
         let eval=|t|om9_core::evaluation::evaluate_curve(curve,om9_core::evaluation::Parameter::Fraction(t),0,entity.placement,&limits).unwrap()[0];
         let (a,b)=(eval(0.),eval(1.)); midpoints.push(eval(0.5));
-        for p in [a,b] {assert!(p.iter().zip([4.,5.,6.]).all(|(v,d)|v.abs()<1e-8||(*v-d).abs()<1e-8));}
+        let boundary_count = |p: [f64; 3]| p.into_iter().zip([4.,5.,6.])
+            .filter(|(v,d)| v.abs()<1e-8 || (*v-*d).abs()<1e-8).count();
+        if boundary_count(a) == 2 && boundary_count(b) == 2 {
+            assert_eq!(boundary_count(eval(0.5)), 1, "isocurve lies on one face");
+            interior += 1;
+            continue;
+        }
+        for p in [a,b] { assert_eq!(boundary_count(p), 3); }
         let corner=|p:[f64;3]|[p[0]>2.,p[1]>2.5,p[2]>3.]; let (a,b)=(corner(a),corner(b));
         assert_eq!((0..3).filter(|i|a[*i]!=b[*i]).count(),1);
         assert!(edges.insert(if a<b {(a,b)} else {(b,a)}));
     }
-    assert_eq!(edges.len(),12); let after=app.controller.document().clone();
+    assert_eq!(edges.len(),12);
+    assert_eq!(interior,12);
+    let after=app.controller.document().clone();
     settle(&mut app,&ctx); assert!(app.gpu_viewports[&ViewId::Perspective].published_texture().is_some());
     app.controller.undo().unwrap(); assert_eq!(app.controller.document(),&before);
     app.controller.redo().unwrap(); assert_eq!(app.controller.document(),&after);
@@ -684,12 +706,13 @@ fn dupedge_rejects_mode_change_until_gpu_image_is_published() {
     let front = om9_kernel::creation::primitive(
         om9_kernel::creation::Primitive::Box { x_mm: 6., y_mm: 4., z_mm: 2. }, 0.01, &limits).unwrap();
     let mut document = Document::with_template_tolerance("DupEdge GPU mode");
-    let mut back = Entity::new("back", Geometry::Brep(back), document.current_layer);
+    let mut fixtures = crate::session::TestBreps::default();
+    let mut back = Entity::new("back", fixtures.body(back), document.current_layer);
     back.placement = Transform::translation([0., 1.234, 0.]);
-    let mut front = Entity::new("front", Geometry::Brep(front), document.current_layer);
+    let mut front = Entity::new("front", fixtures.body(front), document.current_layer);
     front.placement = Transform::translation([-1., -2., 8.]);
     document.entities.insert(back.id, back); document.entities.insert(front.id, front);
-    let mut app = MatrixApp::new(document).unwrap();
+    let mut app = fixtures.app(document).unwrap();
     app.gpu_state = Some(state);
     let view = app.controller.workspace.views.get_mut(&ViewId::Perspective).unwrap();
     view.camera = Camera::orthographic([2., -8.766, 50.], [2., 1.234, 5.], [0., 1., 0.], 10.).unwrap();
@@ -1466,7 +1489,8 @@ fn snappy_gumball_uses_published_mode_for_occlusion() {
     use om9_scene::{osnap::SnapKind, workspace::DisplayMode};
     let Some(state) = gpu() else { eprintln!("SKIP: no GPU adapter"); return };
     let limits = om9_core::budget::Limits::default();
-    let sphere = Entity::new("sphere", Geometry::Brep(om9_kernel::brep::sphere_brep(3., 0.1, &limits).unwrap()), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let sphere = Entity::new("sphere", fixtures.body(om9_kernel::brep::sphere_brep(3., 0.1, &limits).unwrap()), None);
     let mesh = Entity::new("occluder", Geometry::Mesh(om9_core::geometry::Mesh {
         vertices: vec![[-5., -5., 10.], [5., -5., 10.], [5., 5., 10.], [-5., 5., 10.]],
         faces: vec![vec![0, 1, 2, 3]], normals: vec![], colors: vec![], corner_uvs: vec![],
@@ -1477,7 +1501,7 @@ fn snappy_gumball_uses_published_mode_for_occlusion() {
     let id = line.id;
     let mut document = Document::with_template_tolerance("published mode snap");
     for entity in [sphere, mesh, line] { document.entities.insert(entity.id, entity); }
-    let mut app = MatrixApp::new(document).unwrap();
+    let mut app = fixtures.app(document).unwrap();
     app.gpu_state = Some(state);
     app.controller.workspace.active = ViewId::Perspective;
     let view = app.controller.workspace.views.get_mut(&ViewId::Perspective).unwrap();
@@ -1586,10 +1610,11 @@ fn perspective_box_gumball_drag_immediately_after_zoom() {
     let Some(state) = gpu() else { eprintln!("SKIP: no GPU adapter"); return };
     let limits = om9_core::budget::Limits::default();
     let mut document = Document::new("post-zoom box Gumball");
-    let entity = Entity::new("box", Geometry::Brep(om9_kernel::brep::box_brep([10., 10., 10.], 0.1, &limits).unwrap()), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = Entity::new("box", fixtures.body(om9_kernel::brep::box_brep([10., 10., 10.], 0.1, &limits).unwrap()), None);
     let id = entity.id;
     document.entities.insert(id, entity);
-    let mut app = MatrixApp::new(document).unwrap();
+    let mut app = fixtures.app(document).unwrap();
     app.gpu_state = Some(state);
     let trace_path = std::env::temp_dir().join(format!("om9-gumball-route-{}.jsonl", uuid::Uuid::new_v4()));
     app.interaction_log = Some(crate::interaction_log::InteractionLog::open(trace_path.clone()).expect("diagnostic log"));
@@ -1637,10 +1662,11 @@ fn perspective_box_batched_drag_after_zoom(release_same_frame: bool, outside: bo
     let Some(state) = gpu() else { eprintln!("SKIP: no GPU adapter"); return };
     let limits = om9_core::budget::Limits::default();
     let mut document = Document::new("batched post-zoom box Gumball");
-    let entity = Entity::new("box", Geometry::Brep(om9_kernel::brep::box_brep([10., 10., 10.], 0.1, &limits).unwrap()), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = Entity::new("box", fixtures.body(om9_kernel::brep::box_brep([10., 10., 10.], 0.1, &limits).unwrap()), None);
     let id = entity.id;
     document.entities.insert(id, entity);
-    let mut app = MatrixApp::new(document).unwrap();
+    let mut app = fixtures.app(document).unwrap();
     app.gpu_state = Some(state);
     let trace_path = std::env::temp_dir().join(format!("om9-gumball-batched-{}.jsonl", uuid::Uuid::new_v4()));
     app.interaction_log = Some(crate::interaction_log::InteractionLog::open(trace_path.clone()).unwrap());
@@ -1758,10 +1784,11 @@ fn perspective_box_drag_exits_viewport_before_next_frame() {
 fn focus_loss_cancels_batched_gumball_drag_and_allows_a_fresh_drag() {
     let Some(state) = gpu() else { eprintln!("SKIP: no GPU adapter"); return };
     let mut document = Document::new("batched Gumball focus loss");
-    let entity = Entity::new("box", Geometry::Brep(om9_kernel::brep::box_brep([10., 10., 10.], 0.1, &om9_core::budget::Limits::default()).unwrap()), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = Entity::new("box", fixtures.body(om9_kernel::brep::box_brep([10., 10., 10.], 0.1, &om9_core::budget::Limits::default()).unwrap()), None);
     let id = entity.id;
     document.entities.insert(id, entity);
-    let mut app = MatrixApp::new(document).unwrap();
+    let mut app = fixtures.app(document).unwrap();
     app.gpu_state = Some(state);
     app.controller.select_objects(&[id]).unwrap();
     app.controller.workspace.active = ViewId::Perspective;
@@ -1801,10 +1828,11 @@ fn gumball_does_not_capture_press_on_overlay(same_layer: bool) {
     let Some(state) = gpu() else { eprintln!("SKIP: no GPU adapter"); return };
     let limits = om9_core::budget::Limits::default();
     let mut document = Document::new("overlay Gumball");
-    let entity = Entity::new("box", Geometry::Brep(om9_kernel::brep::box_brep([10., 10., 10.], 0.1, &limits).unwrap()), None);
+    let mut fixtures = crate::session::TestBreps::default();
+    let entity = Entity::new("box", fixtures.body(om9_kernel::brep::box_brep([10., 10., 10.], 0.1, &limits).unwrap()), None);
     let id = entity.id;
     document.entities.insert(id, entity);
-    let mut app = MatrixApp::new(document).unwrap();
+    let mut app = fixtures.app(document).unwrap();
     app.gpu_state = Some(state);
     app.controller.select_objects(&[id]).unwrap();
     app.controller.workspace.active = ViewId::Perspective;
@@ -1915,7 +1943,7 @@ fn perspective_drag_retains_camera_published_when_pressed() {
 #[test]
 fn point_command_waits_for_the_current_preview_to_be_published() {
     let Some(state) = gpu() else { eprintln!("SKIP: no GPU adapter"); return };
-    let mut document = Document::new("stale preview selection");
+    let mut document = Document::with_template_tolerance("stale preview selection");
     let entity = Entity::new("line", Geometry::Curve(Curve::Line {
         start: [-3., 0., 0.], end: [3., 0., 0.], domain: [0., 6.],
     }), None);
@@ -2197,4 +2225,46 @@ fn selection_waits_for_the_current_scene_to_be_published() {
     assert!(app.gpu_viewports[&ViewId::Perspective].displays_scene(app.controller.scene().unwrap()));
     frame(&mut app, &ctx, vec![egui::Event::PointerButton { pos: point, button: egui::PointerButton::Primary, pressed: false, modifiers: egui::Modifiers::NONE }]);
     assert!(app.controller.selected().is_empty(), "publication after the press must not make a stale click valid");
+}
+
+// Repeated gems keep a single shaded edge list. Exercise the different
+// layout across selection changes and a round trip through Wireframe.
+#[test]
+fn repeated_round_instances_keep_visible_facets_and_selection() {
+    use om9_core::{gem::{gem_entity, GemSpec}, model::Definition};
+    let state = gpu().expect("GPU required");
+    let mut document = Document::with_template_tolerance("round instances");
+    let leaf = gem_entity("round", &GemSpec::round(1.5, 0.93).unwrap(), None).unwrap();
+    let def = Definition::new("round", vec![leaf]);
+    let key = def.id;
+    document.definitions.insert(key, def);
+    let mut middle = None;
+    for i in 0..289 {
+        let mut root = Entity::new("gem", Geometry::Instance(key), None);
+        root.placement = om9_core::geometry::Transform::translation([
+            ((i % 17) as f64 - 8.) * 2., ((i / 17) as f64 - 8.) * 2., 0.,
+        ]);
+        if i == 144 { middle = Some(root.id); }
+        document.entities.insert(root.id, root);
+    }
+    let mut app = MatrixApp::new(document).unwrap();
+    let ctx = egui::Context::default();
+    app.gpu_state = Some(state);
+    let id = ViewId::Perspective;
+    app.controller.workspace.maximized = Some(id);
+    let mut captures = Vec::new();
+    use om9_scene::workspace::DisplayMode::{Shaded, Wireframe};
+    for (mode, selected) in [(Shaded,false), (Shaded,true), (Wireframe,true), (Shaded,false)] {
+        app.controller.workspace.views.get_mut(&id).unwrap().mode = mode;
+        let ids = [middle.unwrap()];
+        app.controller.select_objects(if selected { &ids } else { &[] }).unwrap();
+        settle(&mut app, &ctx);
+        let port = &app.gpu_viewports[&id];
+        assert_eq!(port.displayed_mode(), Some(mode));
+        let pixels = texture_rgba(&app, port.published_texture().unwrap());
+        captures.push(pixels);
+    }
+    assert!(captures[0] != captures[1], "selected gem must change the image");
+    assert!(captures[1] != captures[2], "wireframe must show a distinct image");
+    assert!(captures[0] == captures[3], "shaded pixels changed after restoration");
 }

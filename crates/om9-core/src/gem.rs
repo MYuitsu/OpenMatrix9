@@ -1081,9 +1081,10 @@ pub struct GemLibrary {
 mod matrix_sizes;
 mod dust_marquire;
 mod round_brilliant;
+mod fancy;
 mod facet_isocurves;
 mod display_wires;
-pub use display_wires::{dome_shading_groups, gem_surface_wires, GemWires};
+pub use display_wires::{dome_shading_groups, filter_triangle_wires, gem_surface_wires, GemWires};
 pub use facet_isocurves::round_facet_isocurves;
 
 impl Default for GemLibrary {
@@ -1147,7 +1148,12 @@ impl GemLibrary {
                     (GemCut::Gem, _) => 2,
                     _ => 0,
                 };
-                let bulge = if cut == GemCut::Gem { 0.25 } else { 0.0 };
+                let bulge = match (cut,shape) {
+                    (GemCut::Gem,_) => 0.25,
+                    // Separate the two pavilion tiers instead of splitting one plane.
+                    (GemCut::Simple,GemShape::Emerald) => 0.15,
+                    _ => 0.0,
+                };
                 let (sizes, factory_weight_factor) = matrix_sizes::sizes(cut, shape)
                     .map(|(sizes, factor)| (sizes, Some(factor)))
                     .unwrap_or_else(|| (Self::ladder(shape, cut), None));
@@ -1241,6 +1247,10 @@ pub fn build_mesh(spec: &GemSpec) -> Result<GemMesh> {
         return finish_mesh(spec, vertices, faces);
     }
     let outline = base_outline(spec)?;
+    if fancy::applies(spec) {
+        let (vertices,faces)=fancy::body(spec,&outline);
+        return finish_mesh(spec,vertices,faces);
+    }
     let points = outline.len();
     if points < 3 {
         return Err(Error::Invalid("gem outline"));
@@ -1277,7 +1287,7 @@ pub fn build_mesh(spec: &GemSpec) -> Result<GemMesh> {
     if matches!(spec.cut, GemCut::Cabochon | GemCut::Pearl) {
         let mut dome = |mut previous: Vec<u32>, base: f64, height: f64| {
             for row in 1..DOME_ROWS {
-                let (scale, z) = dome_profile(row);
+                let (scale, z) = dome_section(row,spec.shape==GemShape::Bullet);
                 let ring: Vec<_> = outline.iter()
                     .map(|p| push([p[0] * scale, p[1] * scale, base + z * height], &mut vertices))
                     .collect();
@@ -1445,14 +1455,22 @@ fn ring_table_diagonal(mesh: &Mesh, a: u32, b: u32) -> bool {
     let Some(first) = mesh.faces.first() else {return false};
     if first.len()!=4 {return false;}
     let n = first.iter().copied().max().unwrap().saturating_sub(1);
-    if !(4..=128).contains(&n) || n as usize > mesh.vertices.len()/3
+    if !(4..=128).contains(&n) || n as usize > mesh.vertices.len()/2
         || (first.as_slice()!=[n,n+1,1,0] && first.as_slice()!=[0,1,n+1,n]) {return false;}
     let (lo,hi)=(a.min(b),a.max(b));
+    if hi as usize >= mesh.vertices.len(){return false;}
+    // Fancy cuts can have fewer table corners than girdle stations.
+    // Only suppress a shared horizontal diagonal, never an actual facet edge.
+    if lo >= 2*n && hi < 3*n && hi-lo>1 {
+        let z=mesh.vertices[lo as usize][2];
+        if mesh.vertices[hi as usize][2]!=z {return false;}
+        return mesh.faces.iter().skip(n as usize).take_while(|face|face.len()==3 &&
+            face.iter().all(|&i|i>=2*n && mesh.vertices.get(i as usize).is_some_and(|p|p[2]==z)))
+            .filter(|face|face.contains(&lo)&&face.contains(&hi)).count()==2;
+    }
     let cap = lo/n;
-    if !(1..=2).contains(&cap) || hi/n!=cap || !(2..n-1).contains(&(hi-lo)) {return false;}
-    let start = if cap==2 {n as usize} else {
-        let Some(start)=mesh.faces.len().checked_sub(n as usize-2) else {return false}; start
-    };
+    if cap!=1 || hi/n!=cap || !(2..n-1).contains(&(hi-lo)) {return false;}
+    let Some(start)=mesh.faces.len().checked_sub(n as usize-2) else {return false};
     let Some(faces)=mesh.faces.get(start..start+n as usize-2) else {return false};
     let z=mesh.vertices[lo as usize][2];
     faces.iter().filter(|face| face.len()==3 && face.contains(&lo) && face.contains(&hi)
@@ -1601,6 +1619,12 @@ pub fn table_outline(spec: &GemSpec) -> Result<Vec<Point3>> {
     }
     let ratio = spec.table_ratio();
     let z = spec.girdle_mm * 0.5 + spec.crown_height_mm;
+    if fancy::applies(spec) {
+        let outline=base_outline(spec)?;
+        return Ok(fancy::stations(spec.shape,outline.len()).into_iter().map(|i|{
+            let [x,y]=outline[i]; [x*ratio,y*ratio,z]
+        }).collect());
+    }
     Ok(base_outline(spec)?
         .into_iter()
         .map(|p| [p[0] * ratio, p[1] * ratio, z])
@@ -1608,6 +1632,13 @@ pub fn table_outline(spec: &GemSpec) -> Result<Vec<Point3>> {
 }
 
 const DOME_ROWS: usize = 6;
+
+// A bullet cabochon has a round footprint but a pointed ogive section.
+fn dome_section(row:usize, bullet:bool)->(f64,f64){
+    if !bullet {return dome_profile(row);}
+    let t=row as f64/DOME_ROWS as f64;
+    (1.-t*t,t)
+}
 
 /// Quick layout check for placement previews which carry the procedural mesh
 /// without its GemSpec. The display pass additionally checks the dome levels.
@@ -1645,6 +1676,10 @@ pub fn profile_points(spec: &GemSpec) -> Result<Vec<[f64; 2]>> {
             radius * dust_marquire::LOWER_SCALE,
             -girdle_top - spec.pavilion_depth_mm * dust_marquire::LOWER_DEPTH,
         ]);
+    } else if fancy::step(spec) {
+        for (scale,depth) in fancy::lower_steps(spec).into_iter().rev(){
+            points.push([radius*scale,-girdle_top-spec.pavilion_depth_mm*depth]);
+        }
     } else if spec.cut != GemCut::Cabochon {
         let rows = if spec.cut.uses_pavilion_rows() {
             spec.pavilion_rows as usize
@@ -1662,11 +1697,16 @@ pub fn profile_points(spec: &GemSpec) -> Result<Vec<[f64; 2]>> {
     points.push([radius, girdle_top]);
     if matches!(spec.cut, GemCut::Cabochon | GemCut::Pearl) {
         for row in 1..DOME_ROWS {
-            let (scale, z) = dome_profile(row);
+            let (scale, z) = dome_section(row,spec.shape==GemShape::Bullet);
             points.push([radius * scale, girdle_top + spec.crown_height_mm * z]);
         }
         points.push([0.0, girdle_top + spec.crown_height_mm]);
     } else {
+        if fancy::step(spec) {
+            for (inset,height) in fancy::CROWN_STEPS {
+                points.push([radius*(1.-inset*(1.-spec.table_ratio())),girdle_top+height*spec.crown_height_mm]);
+            }
+        }
         points.push([
             radius * spec.table_ratio(),
             girdle_top + spec.crown_height_mm,
@@ -1772,7 +1812,7 @@ pub fn gem_reference_for(record: &GemRecord, name: &str) -> Result<GemGeometryRe
 /// One crown facet: the quad between girdle vertex `index` and its table counterpart.
 pub fn crown_facet(spec: &GemSpec, index: usize) -> Result<GemReferenceGeometry> {
     spec.validate()?;
-    if round_brilliant::applies(spec) || dust_marquire::applies(spec) {
+    if round_brilliant::applies(spec) || dust_marquire::applies(spec) || fancy::applies(spec) {
         return authored_facet(spec, index, true);
     }
     let girdle = girdle_outline(spec)?;
@@ -1795,7 +1835,7 @@ pub fn crown_facet(spec: &GemSpec, index: usize) -> Result<GemReferenceGeometry>
 /// One pavilion facet at the girdle edge `index` (or its first ring row).
 pub fn pavilion_facet(spec: &GemSpec, index: usize) -> Result<GemReferenceGeometry> {
     spec.validate()?;
-    if round_brilliant::applies(spec) || dust_marquire::applies(spec) {
+    if round_brilliant::applies(spec) || dust_marquire::applies(spec) || fancy::applies(spec) {
         return authored_facet(spec, index, false);
     }
     if matches!(spec.cut, GemCut::Cabochon | GemCut::Pearl) {
@@ -1820,7 +1860,7 @@ pub fn pavilion_facet(spec: &GemSpec, index: usize) -> Result<GemReferenceGeomet
     let b = [girdle[next][0] * scale, girdle[next][1] * scale, z];
     let bottom = [girdle[index][0], girdle[index][1], -spec.girdle_mm * 0.5];
     let bottom_next = [girdle[next][0], girdle[next][1], -spec.girdle_mm * 0.5];
-    let points = vec![bottom, a, b, bottom_next];
+    let points = if rows==1 {vec![bottom,a,bottom_next]} else {vec![bottom,a,b,bottom_next]};
     let normal = facet_normal(&points)?;
     Ok(GemReferenceGeometry {
         name: format!("pavilion_facet:{index}"),
@@ -1835,6 +1875,11 @@ fn authored_facet(spec: &GemSpec, index: usize, crown: bool) -> Result<GemRefere
     let faces = gem.authored_faces.as_deref().ok_or(Error::Invalid("gem facets"))?;
     let (crown_start, pavilion_start) = if dust_marquire::applies(spec) {
         (dust_marquire::CROWN_START, dust_marquire::PAVILION_START)
+    } else if fancy::applies(spec) {
+        let start=base_outline(spec)?.len()+1;
+        let lower=faces.iter().skip(start).position(|face|face.iter().all(|&i|gem.mesh.vertices[i as usize][2]<0.))
+            .ok_or(Error::Invalid("gem pavilion"))?;
+        (start,start+lower)
     } else {
         (round_brilliant::CROWN_START, round_brilliant::PAVILION_START)
     };

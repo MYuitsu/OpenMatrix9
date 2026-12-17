@@ -867,6 +867,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "glam"
+version = "0.32.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f70749695b063ecbf6b62949ccccde2e733ec3ecbbd71d467dca4e5c6c97cca0"
+
+[[package]]
 name = "glifo"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -958,6 +964,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2c4ee00b289aba7a9e5306d57c2d05499b2e5dc427f84ac708bd2c090212cf3e"
 dependencies = [
  "gl_generator",
+]
+
+[[package]]
+name = "golf_boolmesh"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b27f3e8ed504a9609899aa38b70bbe5bbd650f2d03afba063445b3e1d0895470"
+dependencies = [
+ "glam",
 ]
 
 [[package]]
@@ -1809,11 +1824,13 @@ dependencies = [
 
 [[package]]
 name = "om9-addon-builders"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "om9-addon-abi",
  "om9-addon-gem-cutter",
  "om9-addon-geom",
+ "om9-addon-solid",
+ "om9-core",
  "serde",
  "serde_json",
  "ttf-parser",
@@ -1866,6 +1883,7 @@ name = "om9-addon-gem-on-curve"
 version = "0.4.1"
 dependencies = [
  "om9-addon-abi",
+ "om9-addon-geom",
  "om9-addons",
  "serde_json",
 ]
@@ -1897,13 +1915,14 @@ name = "om9-addon-geom"
 version = "0.1.0"
 dependencies = [
  "om9-addon-abi",
+ "om9-core",
  "serde",
  "serde_json",
 ]
 
 [[package]]
 name = "om9-addon-matrix"
-version = "0.9.5"
+version = "0.9.26"
 dependencies = [
  "om9-addon-abi",
  "om9-addon-builders",
@@ -2046,6 +2065,7 @@ version = "0.1.0"
 dependencies = [
  "eframe",
  "epaint_default_fonts",
+ "glam",
  "image",
  "om9-addon-abi",
  "om9-addon-curves",
@@ -2072,6 +2092,7 @@ dependencies = [
  "serde_json",
  "sha2",
  "skrifa",
+ "ttf-parser",
  "uuid",
 ]
 
@@ -2098,6 +2119,7 @@ dependencies = [
 name = "om9-core"
 version = "0.1.0"
 dependencies = [
+ "golf_boolmesh",
  "i_overlay",
  "serde",
  "serde_json",
