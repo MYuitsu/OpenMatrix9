@@ -1,0 +1,4 @@
+interface:
+  display_name: "OM9 · Chọn lệnh dựng trang sức"
+  short_description: "Chọn lệnh OM9 theo hình học và cách chỉnh sửa"
+  default_prompt: "Dùng $openmatrix9-command-selection để chọn lệnh OM9 cho từng chi tiết và kiểm tra hình học cùng đường dựng qua MCP."

@@ -4,6 +4,7 @@
   "milestone": "M04",
   "parent_l2_id": "OM9-L2-04-02",
   "title": "Ring Resizer Builder",
+  "runtime_implementation": {"tools_2026_12_14": {"status": "partial", "scope": "Ring Resizer source validation, translated rail and explicit manual input.", "evidence": "docs/validation/2026-12-14-tools-manual.md"}},
   "parameter_contract": {
     "schema": "om9.parameter_contract.v1",
     "status": "DOMAIN_ONLY",

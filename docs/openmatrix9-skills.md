@@ -15,6 +15,7 @@ dẫn về quy tắc chung này.
 | Khi làm việc này | Skill | Tài liệu được chọn |
 |---|---|---|
 | Bắt đầu, tiếp tục, hỏi đã làm tới đâu | `openmatrix9-workflow` | Ledger tiến độ, bằng chứng code/test, bản đồ giai đoạn |
+| Chọn lệnh dựng trang sức trong OM9 hoặc qua MCP, giữ đường dựng và khả năng chỉnh sửa | [`openmatrix9-command-selection`](../skills/openmatrix9-command-selection/SKILL.md) | [Chọn lệnh theo chi tiết](../skills/openmatrix9-command-selection/references/selection.md) và [kiểm kiểu hình học sau khi dựng](../skills/openmatrix9-command-selection/references/runtime.md) |
 | Xử lý menu, F6, CMD, viewport hoặc Project Manager | `openmatrix9-ui` | [Tương tác UI, catalog, bản nháp Info và Job Bag](../skills/openmatrix9-ui/SKILL.md) |
 | Vẽ hoặc sửa biểu tượng lệnh | `openmatrix9-icons` | Ý nghĩa lệnh, SVG tự thiết kế và khả năng nhận diện ở kích thước menu |
 | Theme, popup, dock, bảng nổi và Builder | `openmatrix9-ui-theme` | Palette dùng chung, chữ và nút dễ đọc ở cả hai dock và dạng nổi |

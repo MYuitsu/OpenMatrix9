@@ -1,4 +1,122 @@
 {
+  "mirror_pipe_2026_12_16": {
+    "stage": "feature-port-and-validation",
+    "status": "scoped_windows_verified",
+    "feature_ids": [
+      "OM9-L3-03-08-003",
+      "OM9-L3-03-18-011"
+    ],
+    "scope": "Mirror History for whole curve copies and per-curve BRep Pipe replay. Reopen, Move of one parent, four linked bodies with stable IDs, Undo, Redo and save verified on Windows.",
+    "evidence": "docs/validation/2026-12-16-mirror-pipe-history.md",
+    "limits": "Independent copies remain the default. ChainEdges and physical grip dragging were outside this check.",
+    "next_document": "crates/om9-app/tests/pipe_history.rs",
+    "next_action": "Exercise direct grip reshaping, invalid parent recovery and cancellation during multiple solid rebuilds."
+  },
+  "smart_blend_move_2026_12_16": {
+    "stage": "feature-port-and-validation",
+    "status": "scoped_live_move_verified",
+    "feature_ids": ["OM9-L3-04-04-003"],
+    "scope": "Smart Blend accepts the background Move rebuild with caller limits and cancellation checks. Verified changed endpoint and Undo after archive restore.",
+    "evidence": "docs/validation/2026-12-16-smart-blend-move.md",
+    "limits": "MCP Live Move on one handle, no claim of solid Pipe propagation or physical pointer drag coverage.",
+    "next_document": "crates/om9-app/tests/addon_session.rs",
+    "next_action": "Check multi-branch Smart Blend edits and cancellation under constrained geometry budgets."
+  },
+  "join_history_restore_2026_12_16": {
+    "stage": "feature-port-and-validation",
+    "status": "scoped_controller_restore_validated",
+    "feature_ids": ["OM9-L3-03-13-005"],
+    "evidence": "docs/validation/2026-12-16-join-history-restore.md",
+    "scope": "Register JoinHistory v1 on archive restore, publish matching geometry revisions on an unchanged replay and verify the next parent grip edit. 63 focused cases passed.",
+    "limits": "Does not certify recovery of files re-saved as Unresolved or physical desktop picking.",
+    "next_document": "crates/om9-app/tests/join_history_ui.rs",
+    "next_action": "Cover the reopened child and parent grips together in a viewport interaction test."
+  },
+  "tools_manual_2026_12_14": {
+    "stage": "feature-port-and-validation",
+    "status": "partial_tools_manual",
+    "feature_ids": [
+      "OM9-L3-04-02-003",
+      "OM9-L3-04-02-004",
+      "OM9-L3-04-02-005",
+      "OM9-L3-04-02-006",
+      "OM9-L3-04-02-007",
+      "OM9-L3-03-13-005",
+      "OM9-L3-04-04-001",
+      "OM9-L3-04-04-002",
+      "OM9-L3-04-04-003",
+      "OM9-L3-04-04-004",
+      "OM9-L3-04-04-005",
+      "OM9-L3-04-18-004",
+      "OM9-L3-05-03-001",
+      "OM9-L3-05-03-002",
+      "OM9-L3-05-03-003",
+      "OM9-L3-05-03-004"
+    ],
+    "outputs": [
+      "docs/validation/2026-12-14-tools-manual.md",
+      "docs/validation/command-source-viewport-checklist.md"
+    ],
+    "evidence": "31 Tools entries mapped to Matrix Book 2. Verified menu and CMD Mesh Mapper and native package, hosted Join History, Smart Blend replay, two NURBS outputs, failed cutter retention, original-preserving print repair and private DDLR-651 save/reopen/edit/Undo. User-approved selection rule synchronized in both skill copies.",
+    "tests": "32 Tools, 18 Setting Tools, 6 package checks. 106 app tests passed, 12 ignored in the standard configuration. Separate scoped 6-case suite, Stuller inspection and DDLR-651 recorded in the validation report.",
+    "uncertainties": "Source BRep Boolean Builder and Pullback, associative Sweep 4 and Custom Rail, full Smart Target network, printing subcommands, complete viewport and live MCP validation pending. No installed Stuller file yielded importable roots.",
+    "next_document": "addons/tools/src/pullback.rs",
+    "next_action": "Implement source BRep Pullback with trim-aware preview, validate against an editable curved face and a failing cutter. Keep the original on failure."
+  },
+  "ring_radial_alignment_2026_12_14": {
+    "stage": "feature-port",
+    "feature_ids": ["OM9-L3-04-02-002", "OM9-L3-03-17-004"],
+    "status": "scoped_windows_validated",
+    "outputs": ["docs/validation/2026-12-14-ring-rail-pair.md", "crates/om9-app/tests/outside_ring_rail.rs"],
+    "evidence": "The previous four-station test missed Euro Shank side and bottom overshoot between the handles. Updated lobe and radial alignment on the four-section circular ring sweep. Saved shank has sampled skew under 0.0001 degrees. All 21 focused Rust cases passed. Compared all 137 object IDs in the saved assembly. Only the outer rail and two surfaces changed. User approved the check for extrema between handles and radial alignment on reopen. Source and installed openmatrix9-command-selection passed quick_validate with matching hashes.",
+    "uncertainties": "Only circular bores with corresponding radial stations use this mapping. Sampling does not certify manufacturing tolerances.",
+    "next_document": "docs/validation/2026-12-14-ring-rail-pair.md",
+    "next_action": "Verify pointer edits on non-default sizes using the same extremum and cross-section measurements."
+  },
+  "linked_rail_pair_2026_12_14": {
+    "stage": "feature-port",
+    "feature_ids": [
+      "OM9-L3-04-02-001",
+      "OM9-L3-04-02-002",
+      "OM9-L3-03-17-004",
+      "OM9-L3-03-18-011",
+      "OM9-L3-01-06-003"
+    ],
+    "status": "scoped_windows_validated",
+    "outputs": [
+      "docs/validation/2026-12-14-ring-rail-pair.md",
+      "crates/om9-app/tests/outside_ring_rail.rs"
+    ],
+    "evidence": "New Matrix pair tracks center, orientation and station dimensions. Headless menu, F6 invocation, saved document replay, Replace and Undo verified. Two closed four-section surfaces each advanced once after either rail changed. Four-view render checked. Multiple Pipe retains save evidence for the two-radius path, including Redo. The 137-object archive reopens for four-view rendering, with four clean recipes and no mesh objects. The new live catalog distinguishes Sweep2History from Sweep2.",
+    "tests": "See the focused Cargo logs and measurement results in the rail pair report.",
+    "uncertainties": "Physical mouse drags, nonradial profiles and other Sweep layouts remain outside the verified subset.",
+    "next_document": "docs/validation/2026-12-14-ring-rail-pair.md",
+    "next_action": "Exercise the editor and four handles with pointer input and compare the committed curves with the saved preview."
+  },
+  "matrix_rail_pair_review_2026_12_14": {
+    "stage": "feature-port",
+    "feature_ids": ["OM9-L3-04-02-001", "OM9-L3-04-02-002"],
+    "procedure_va": null,
+    "status": "in_progress",
+    "outputs": ["docs/validation/2026-12-14-ring-rail-pair.md", "docs/validation/command-source-viewport-checklist.md"],
+    "evidence": "Release headless Matrix menu and saved geometry. Outside Rail lost the selected center offset and did not follow Replace. Oval at SideThickness 2.03 measured 1.7864 mm. Smooth Lock isolated the sampled lower stations.",
+    "tests": "Isolated menu fixtures with temporary saves, comparison of source geometry and History, NURBS radial evaluation. No product code changed.",
+    "uncertainties": "F6 Edit Outside, custom profiles, preview, Undo and desktop interaction remain unverified on this route.",
+    "next_document": "addons/tools/src/profiles.rs",
+    "next_action": "Trace selected rail placement and Outside output ownership across the add-on and host before changing shape or edit semantics."
+  },
+  "command_selection_skill_2026_12_14": {
+    "stage": "inventory",
+    "feature_ids": [],
+    "procedure_va": null,
+    "status": "documentation_validated",
+    "outputs": ["skills/openmatrix9-command-selection/SKILL.md", "skills/openmatrix9-command-selection/references/selection.md", "skills/openmatrix9-command-selection/references/runtime.md", "skills/openmatrix9-command-selection/scripts/check_geometry.py"],
+    "evidence": "Offline page text and topic review of 246 + 342 + 94 + 284 pages, with targeted visual checks. SHA256 in reference table order: 8595cc94deaf53144210686439de29b90aa776472eaee0271d34d767cab6e246, 2eaede4e55f918dce71f3f303bf4febb2c6fe33486f62c86ddd06b9fed90877e, d632bc7ec879e4d24d38c3fa9cd097d24e7e07e501cc92e30507731cf6a300c2, f42df0ecced753d98afcf93c5442597fe842df75efb03b321170e11790fa84ce.",
+    "tests": "quick_validate passed. Nine Python CLI cases included rejecting 75 live Mesh objects and accepting 46 Creation curves, one Surface and 30 Breps including 19 marked gems. Missing source ID, wrong layer, incomplete snapshot, instance, wrong gem type and curve-only cases exercised.",
+    "uncertainties": "A state inventory cannot verify associative edits, physical fit or closure. Candidate commands from manuals are not OM9 certification.",
+    "next_document": "skills/openmatrix9-command-selection/references/runtime.md",
+    "next_action": "For a request requiring associative editing, measure a source edit and resulting geometry after a save and reopen on an isolated model."
+  },
   "dev_test_disk_2026_12_14": {
     "status": "verified_om9_addon_abi",
     "verified": "Dev and Test use debug = 0 and incremental = false. Both rustc invocations used strip=debuginfo with no incremental argument. One library test passed. Removing three Cargo debug trees recovered 8.14 GiB.",

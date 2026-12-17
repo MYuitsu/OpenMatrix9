@@ -214,6 +214,12 @@
     "special_manual_flags": []
   },
   "runtime_implementation": {
+    "ring_rail_pair_2026_12_14": {
+      "status": "SCOPED_WINDOWS_VALIDATED",
+      "scope": "Replace updates linked outer curve and supported four-section sweeps.",
+      "evidence": "docs/validation/2026-12-14-ring-rail-pair.md",
+      "limitations": "See scoped test cases and remaining desktop interaction checks."
+    },
     "region_toolbar_2026_11_22": {
       "status": "SCOPED_WINDOWS_VALIDATED",
       "scope": "Compact Top11 bar, confirmed region and native desktop placement from USA size 7 to VNM 17.32 mm.",

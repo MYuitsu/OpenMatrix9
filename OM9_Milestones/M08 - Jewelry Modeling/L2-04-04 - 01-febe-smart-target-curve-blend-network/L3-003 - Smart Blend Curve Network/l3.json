@@ -4,6 +4,10 @@
   "milestone": "M08",
   "parent_l2_id": "OM9-L2-04-04",
   "title": "Smart Blend Curve Network",
+  "runtime_implementation": {
+    "move_2026_12_16": {"status": "scoped_live_move_verified", "scope": "After reopen, Move of one tagged handle updates the same curve on the background worker. Undo restores both.", "evidence": "docs/validation/2026-12-16-smart-blend-move.md"},
+    "tools_2026_12_14": {"status": "partial", "scope": "Smart Blend binds two tagged handles with recorded bulge and replays after reopen.", "evidence": "docs/validation/2026-12-14-tools-manual.md"}
+  },
   "planning_state": "SPECIFIED_L4_PLANNED_NOT_IMPLEMENTED",
   "target_implementation_milestone": "M08",
   "execution_stage": "E13",

@@ -48,9 +48,11 @@ The executable goes in `target/release/`, logs in `build/logs/` and local prefer
 
 OpenMatrix9 runs as a standalone application. Rust manages the document, undo history and interface. OCCT handles solid modeling and openNURBS handles 3DM exchange.
 
-| Area | Development snapshot · 13 Dec 2026 |
+| Area | Development snapshot · 14 Dec 2026 |
 | :--- | :--- |
 | [Viewport display](docs/validation/2026-12-13-grid-ghosted.md) | Press F7 for the active grid or use Display → Show Grid for all four views. Ghosted shows edges through translucent surfaces. Checked offscreen on two overlapping meshes. |
+| [Mirror and Pipe History](docs/validation/2026-12-16-mirror-pipe-history.md) | Enable Record History and Update. Mirror a curve with Copy=Yes and History=Yes, mirror the pair across the other axis, then run Multi Pipe once. Edit the first curve to update all four prongs. |
+| [Ring Rail and Outside Ring Rail](docs/validation/2026-12-14-ring-rail-pair.md) | With History recording and updates enabled, edit the outer contour with F6. A closed Sweep 2 History on four radial half-sections follows changes to either rail and aligns sections to the circular bore. |
 | [Ring design](addons/tools/src/tests.rs) | Choose from 14 cross-sections, adjust guide rails and resize the band while protecting the head and prongs. |
 | [Gem placement](docs/validation/2026-11-29-gems-current-run.md) | Place individual gems, arrange stones along a curve or set them on a surface. |
 | [Gem cut validation](docs/validation/2026-12-13-gem-facets.md) | Compare the facet boundaries, mesh and pavilion references across the Gem Loader presets. |
@@ -66,11 +68,11 @@ OpenMatrix9 runs as a standalone application. Rust manages the document, undo hi
 | [Production](addons/tools/src/tests.rs) | [Metal Weights](crates/om9-app/tests/metal_weights.rs) estimates weight by material. Mesh Repair joins overlapping parts and 3D Printer adds supports. |
 | [File exchange](docs/validation/2026-11-13-large-trim-support.md) | A trimmed NURBS surface retained its hole through an `.om9` save and reopen, STL export and a 3DM round trip. |
 
-**Local checks** · 21/21 Tools tests and 10/10 [Builder panel tests](crates/om9-app/tests/builder_panel.rs) passed. The Tools results include changes still in development locally. All [16 Builder commands](docs/validation/2026-12-12-builder-manual.md) passed preview, creation and Undo checks through icon dispatch and typed commands. Desktop layout and Revo tooling still need verification.
+**Local checks** · 32/32 [Tools tests](docs/validation/2026-12-14-tools-manual.md) and 10/10 [Builder panel tests](crates/om9-app/tests/builder_panel.rs) passed. The Tools results include changes still in development locally. All [16 Builder commands](docs/validation/2026-12-12-builder-manual.md) passed preview, creation and Undo checks through icon dispatch and typed commands. Desktop layout and Revo tooling still need verification.
 
 <a id="development-checkpoints"></a>
 
-[Validation reports](docs/validation/) · [Development log](docs/openmatrix9-progress.json)
+[Validation reports](docs/validation/) · [Join History after reopening a file](docs/validation/2026-12-16-join-history-restore.md) · [Smart Blend handle edits](docs/validation/2026-12-16-smart-blend-move.md) · [Development log](docs/openmatrix9-progress.json)
 
 <a id="contributors"></a>
 

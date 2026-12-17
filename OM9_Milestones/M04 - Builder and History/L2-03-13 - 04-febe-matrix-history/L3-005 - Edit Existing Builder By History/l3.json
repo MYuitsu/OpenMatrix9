@@ -5,6 +5,8 @@
   "parent_l2_id": "OM9-L2-03-13",
   "title": "Edit Existing Builder By History",
   "runtime_implementation": {
+    "join_restore_2026_12_16": {"status": "scoped_controller_restore_validated", "scope": "JoinHistory v1 replay key, unchanged geometry revision and parent edit after OM9 restore.", "evidence": "docs/validation/2026-12-16-join-history-restore.md"},
+    "tools_2026_12_14": {"status": "partial", "scope": "Host-only Join History publication. Package refuses to consume sources without the controller.", "evidence": "docs/validation/2026-12-14-tools-manual.md"},
     "status": "PARTIAL_MATRIXAPP_JOIN_HISTORY_SOURCE_EDITS",
     "scope": "MatrixApp parent grip, gumball gestures, numeric and tested Transform menu operations including Cage Edit and Smart Flow, supported interactive add-on source edits, single-piece Trim and non-copy Move/Rotate/Mirror edits feeding update-enabled Join History rebuild affected descendants on a worker; headless fixtures cover two levels, interactive mutual and one/two-surface Trim session restore, simulated grip and command-editor input, menu-origin dispatch, Undo/Redo, Escape, failure and reopen. Center Object controller placements also use the worker; no menu/CMD route has been identified.",
     "evidence": "docs/validation/2026-11-17-history-dependent-candidate.md#mirror-source-command",

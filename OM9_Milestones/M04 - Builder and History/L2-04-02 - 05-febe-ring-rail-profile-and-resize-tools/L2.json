@@ -133,6 +133,12 @@
     ]
   },
   "runtime_implementation": {
+    "ring_rail_pair_2026_12_14": {
+      "status": "SCOPED_WINDOWS_VALIDATED",
+      "scope": "Linked Ring Rail and Outside Rail replace, F6 and custom radial profiles.",
+      "evidence": "docs/validation/2026-12-14-ring-rail-pair.md",
+      "limitations": "See scoped test cases and remaining desktop interaction checks."
+    },
     "ring_rail_shared_input_2026_11_17": {
       "status": "PARTIAL_RING_RAIL_REPLACEMENT_DEPENDENT_WORKER",
       "scope": "One Ring Rail core serves the left Tools and Top11 icons. Shared Yes/No/Cancel uses a persisted current pointer and source/frontend guards. Edited/replaced rail and supported dependent features publish through one History worker transaction with one Undo.",

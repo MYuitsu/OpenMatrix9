@@ -1,5 +1,13 @@
 # Danh sách kiểm tra nguồn chính xác và viewport theo lệnh
 
+**Mirror và Pipe · 2026-12-16.** [Đối xứng và cập nhật chấu](2026-12-16-mirror-pipe-history.md). Một lần Move trên đường gốc sau khi mở lại cập nhật ba bản sao và bốn khối BRep. Đã đối chiếu hình, mã đối tượng, Undo và Redo.
+
+**Smart Blend · 2026-12-16.** [Move sau khi mở lại](2026-12-16-smart-blend-move.md). Đã kiểm tra đầu mút nguồn, ID đường con, hình trong cửa sổ OM9, chọn lại và Undo. Chưa đo độ trễ xem trước hoặc kéo bằng chuột.
+
+**Join History · 2026-12-16.** [Mở tệp và tính lại](2026-12-16-join-history-restore.md). Đã kiểm tra ID cha, đường con cùng hình, trạng thái Clean và chỉnh đầu mút sau khi mở lại. Không đổi cách chọn hay dựng hình xem trước. Chưa kiểm tra trực tiếp thao tác chuột trên tệp vừa mở.
+
+**Tools · 2026-12-14.** [Bảng 31 lệnh](2026-12-14-tools-manual.md). Đã tách hình học nguồn, lưới xem trước và đầu ra, bổ sung ca thực thi menu/CMD, bảo toàn nguồn, Undo và History. Cột cuối ghi riêng các thao tác và dạng hình học còn thiếu bằng chứng.
+
 **Viewport 100.000 viên Round · 2026-12-13.** [Kết quả đo](2026-12-13-gem-viewport.md). Đo cửa sổ Shaded với một lưới dùng chung và 100.000 ID riêng. Giới hạn bộ nhớ chỉ tăng trong phép đo.
 
 **Kiểm tra lại 103 ca · 2026-12-13.** [Kết quả và giới hạn](2026-12-13-103-recheck.md). Đã kiểm tra thứ tự tạo khi mở lại, wireframe mặt cong, Tube, Boolean Two Objects, Rectangle với Shift và bố trí O-Snap. Đã chạy kiểm thử GPU ngoài màn hình. Chưa đo tốc độ tương tác trên desktop với nhiều đá.
@@ -161,9 +169,9 @@ Audit và lập plan; chưa sửa sản phẩm. Có 30 handler Tools và một B
 
 | Lệnh / ID runtime | Phần đã có để tái dùng và phần thiếu | Trạng thái | Evidence |
 |---|---|---|---|
-| `BuilderRingRail` | Shared core/add-on units, placement, recipe, current pointer and Yes/No/Cancel; supported dependent source/scene updates use one guarded worker/Undo. Custom shape/library, further verified regions and desktop/package gates remain open. | MOT_PHAN; 39 focused worker/History checks passed; native sweep worker passed 1 fixture; desktop acceptance pending | [Current evidence](2026-11-17-ring-rail-shared-input.md), [plan](../plans/2026-11-16-tools-menu-gap-plan.md) |
+| `BuilderRingRail` | Đổi ni qua Replace Yes giữ ID, cập nhật rail ngoài và hai mặt Sweep 2 History của thân bốn vị trí. Đã thử lưu, mở và Undo. | MOT_PHAN, còn kiểm kéo tay nắm trên cửa sổ | [Kết quả](2026-12-14-ring-rail-pair.md), [worker](2026-11-17-ring-rail-shared-input.md) |
 | `BuilderProfilePlacer` | Add-on tạo các profile tại các góc circle; built-in có RailProfile/handles/history. Cần arbitrary rail, interactive Add, editor/library, mirror và đủ orientation. Count hiện đặt 3/5 nhưng sinh 4/6 section; làm rõ bằng fixture. | MOT_PHAN; source/viewport/preview/commit cần nghiệm thu theo route | [Plan 31 mục](../plans/2026-11-16-tools-menu-gap-plan.md), [receipt](2026-11-16-tools-menu-audit.json) |
-| `BuilderOutsideRingRail` | Có rail theo thickness và builder circle. Alias `gvOutsideRingRail` đã khai báo trong hai manifest và kiểm route hình học mẫu; thiếu Lock, custom shape, editor/handle và History tương ứng với nguồn rail. | MOT_PHAN; source/viewport/preview/commit cần nghiệm thu theo route | [Alias](2026-11-17-tools-alias-routing.md), [plan 31 mục](../plans/2026-11-16-tools-menu-gap-plan.md) |
+| `BuilderOutsideRingRail` | Dùng tâm và hướng nguồn, bốn tay nắm, bảy preset, Lock, Library, F6 Edit Outside và History. Đã đo thêm cực trị giữa các tay nắm Euro Shank và góc tiết diện Sweep 2 History trên lòng tròn. | MOT_PHAN, còn kiểm chuột thực và mẫu bất quy tắc | [Đo hai rail](2026-12-14-ring-rail-pair.md), [Alias](2026-11-17-tools-alias-routing.md) |
 | `BuilderCustomRail` | Add-on tạo curve từ mẫu rail/shape, mirror tùy chọn; built-in chỉ validate rồi sao chép một rail kín. Cần đúng input, kết quả, guides, Delete Curves và ràng buộc frame. | MOT_PHAN; source/viewport/preview/commit cần nghiệm thu theo route | [Plan 31 mục](../plans/2026-11-16-tools-menu-gap-plan.md), [receipt](2026-11-16-tools-menu-audit.json) |
 | `BuilderFourProfile` | Add-on có mặt phẳng cắt và profile nội suy; built-in có metadata Sweep4. Thiếu nối profile library, handles, các lần Add và associative sweep theo cùng nguồn. | MOT_PHAN; source/viewport/preview/commit cần nghiệm thu theo route | [Plan 31 mục](../plans/2026-11-16-tools-menu-gap-plan.md), [receipt](2026-11-16-tools-menu-audit.json) |
 | `BuilderMetalWeights` | Built-in có đo BRep/density/multi-material; add-on dùng mesh và vẫn tính khi hở. Tái dùng service đo nguồn, từ chối nguồn không hợp lệ, hoàn thiện panel/material binding; thêm alias gốc `gvMetalWeights`. | MOT_PHAN; source/viewport/preview/commit cần nghiệm thu theo route | [Plan 31 mục](../plans/2026-11-16-tools-menu-gap-plan.md), [receipt](2026-11-16-tools-menu-audit.json) |

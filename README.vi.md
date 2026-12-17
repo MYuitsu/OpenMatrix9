@@ -57,11 +57,11 @@ OpenMatrix9 chạy độc lập. Rust quản lý tài liệu, lịch sử hoàn 
 | [Chuẩn bị sản xuất](addons/tools/src/tests.rs) | [Metal Weights](crates/om9-app/tests/metal_weights.rs) ước tính khối lượng theo vật liệu. Mesh Repair hợp nhất các phần giao nhau và 3D Printer tạo trụ đỡ. |
 | [Trao đổi dữ liệu](docs/validation/2026-11-13-large-trim-support.md) | Mẫu mặt NURBS đã cắt vẫn giữ được lỗ khi lưu và mở lại `.om9`, xuất STL và xuất rồi nhập lại 3DM. |
 
-**Kiểm thử trên máy phát triển** · Đạt 21/21 ca cho Tools và 10/10 ca cho [bảng Builder](crates/om9-app/tests/builder_panel.rs). Kết quả Tools bao gồm các thay đổi chưa đưa lên GitHub. [16 lệnh Builder](docs/validation/2026-12-05-builder-menu-audit.md) vẫn cần kiểm tra thủ công trên giao diện.
+**Kiểm thử trên máy phát triển** · Đạt 32/32 ca [kiểm thử Tools](docs/validation/2026-12-14-tools-manual.md) và 10/10 ca cho [bảng Builder](crates/om9-app/tests/builder_panel.rs). Kết quả Tools bao gồm các thay đổi chưa đưa lên GitHub. [16 lệnh Builder](docs/validation/2026-12-05-builder-menu-audit.md) vẫn cần kiểm tra thủ công trên giao diện.
 
 <a id="development-checkpoints"></a>
 
-[Báo cáo kiểm thử](docs/validation/) · [Nhật ký phát triển](docs/openmatrix9-progress.json)
+[Báo cáo kiểm thử](docs/validation/) · [Join History khi mở lại tệp](docs/validation/2026-12-16-join-history-restore.md) · [Nhật ký phát triển](docs/openmatrix9-progress.json)
 
 <a id="contributors"></a>
 

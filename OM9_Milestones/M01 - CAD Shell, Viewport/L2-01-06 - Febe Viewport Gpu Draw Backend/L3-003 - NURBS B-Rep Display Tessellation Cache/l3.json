@@ -218,6 +218,12 @@
     "manual_pending": "the mesh must rebuild and look identical after a real OCCT parameter change"
   },
   "runtime_implementation": {
+    "ring_rail_pair_2026_12_14": {
+      "status": "SCOPED_WINDOWS_VALIDATED",
+      "scope": "Dense untrimmed closed NURBS use finer axis samples for display and picking, including memory admission.",
+      "evidence": "docs/validation/2026-12-14-ring-rail-pair.md",
+      "limitations": "See scoped test cases and remaining desktop interaction checks."
+    },
     "viewport_detail_ui_publication_2026_11_18": {
       "date": "2026-11-18",
       "scope": "A standalone High detail request is serviced by the UI independently from topology remesh. A Sphere and Box fixture covers completion and Escape while preserving the source document and Undo. An offscreen paired render compares the sphere outline under Light and High detail.",
