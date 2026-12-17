@@ -72,6 +72,15 @@ class Catalog:
         # Extra Matrix items can appear in submenus outside the icon strip.
         if 'CurveMeanCurve' in self.commands and 'CurveMeanCurve' not in groups:
             groups['CurveMeanCurve'].append('Curve')
+        # Native Surface submenu. Its icon is shared with the ordinary add-on Sweep 2.
+        groups['Sweep2History'].append('Surface')
+        self.commands['Sweep2History'] = dict(
+            label='Sweep 2 History', aliases=['gvSweep2History'],
+            summary='Sweep selected cross sections between two rails with History.',
+            steps=['Select the inner rail, outside rail and ordered sections.',
+                   'For the linked ring use four open sections from inner to outer at 12, 3, 6 and 9.',
+                   'Set Closed=Yes and Flip=No, then press Enter. Repeat for the other side.'],
+            options=['Closed', 'Flip', 'Slash'])
         self.excluded = {}
         for code, menus in groups.items():
             row = self.commands.get(code, {})

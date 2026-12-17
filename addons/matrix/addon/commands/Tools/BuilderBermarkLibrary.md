@@ -1,6 +1,6 @@
-# Settings Library
+# Bermark Library
 
-Thư viện head / ổ đá tham số của OM9 (peg head, basket, cup).
+Duyệt thư viện Bermark 3DM cục bộ hoặc dùng mẫu tham số OM9.
 
 - **Mã lệnh:** `BuilderBermarkLibrary`
 - **Vị trí:** menu Tools, ô số 9
@@ -10,8 +10,8 @@ Thư viện head / ổ đá tham số của OM9 (peg head, basket, cup).
 
 ## Cách dùng
 
-1. Chọn loại và kích thước.
-2. Bấm vị trí.
+1. Chọn thư mục và tệp 3DM, xem trước và nhấn Add.
+2. Với mẫu tham số OM9, chọn loại, kích thước và bấm vị trí.
 
 ## Tuỳ chọn (lệnh phụ)
 
@@ -20,3 +20,4 @@ Thư viện head / ổ đá tham số của OM9 (peg head, basket, cup).
 |---|---|---|---|
 | `Item=` | Loại | peg_head | peg_head, basket, cup |
 | `Size=` | Cỡ đá | 5 | 0.5 … 30 |
+| `Parametric=` | Mẫu tham số OM9 | No |  |

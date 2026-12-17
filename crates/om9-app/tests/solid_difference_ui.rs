@@ -3198,8 +3198,11 @@ fn viewport_pipe_multiple_selects_two_rails_and_commits_once() {
     assert_eq!(volumes.len(), 2);
     for volume in volumes { assert!((volume - 10.0 * std::f64::consts::PI).abs() < if point_input {0.2} else {1e-5}); }
     assert_eq!(app.controller.coordinator().undo_len(), 1);
+    app.controller.capture_brep_save_sources(Default::default()).expect("both pipes must have save evidence");
     app.controller.undo().unwrap();
     assert_eq!(app.controller.document(), &before);
+    app.controller.redo().unwrap();
+    app.controller.capture_brep_save_sources(Default::default()).expect("redo must retain both proofs");
   }
 }
 

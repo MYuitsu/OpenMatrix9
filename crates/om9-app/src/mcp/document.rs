@@ -22,6 +22,7 @@ impl Server {
             controller.disable_undo_for_benchmark().map_err(message)?;
         }
         maybe_attach_addons(&mut controller, args)?;
+        controller.enable_background_join_history();
         controller.record_changes();
         self.controller = Some(controller);
         self.path = None;
@@ -33,6 +34,7 @@ impl Server {
         let path = path_arg(args, "path")?;
         let mut controller = Controller::open_archive_for_batch(&path, self.limits).map_err(message)?;
         maybe_attach_addons(&mut controller, args)?;
+        controller.enable_background_join_history();
         controller.record_changes();
         self.controller = Some(controller);
         self.path = Some(path);

@@ -100,7 +100,7 @@ impl MatrixApp {
             self.object_browser_open.then_some(ObjectBrowser),
             self.project_manager_open.then_some(ProjectManager),
             (self.project_manager_open && self.project_draft.is_some()).then_some(ProjectDetails),
-            (self.builder_ui.rail_library_open && c.ring_rail_is_open()).then_some(RailShapes),
+            (self.builder_ui.rail_library_open && c.rail_library_is_open()).then_some(RailShapes),
             c.addon_dialog()
                 .filter(|d| self.session_dialog.hidden.as_deref() != Some(&d.code))
                 .map(|_| SessionOptions),

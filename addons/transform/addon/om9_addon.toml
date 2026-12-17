@@ -50,7 +50,7 @@ interactive = true
 aliases = ["Mirror"]
 summary = "Lấy đối xứng vật qua một đường."
 steps = ["Chọn vật.", "Bấm hai điểm của đường đối xứng (hoặc XAxis / YAxis)."]
-options = ["Copy: giữ bản gốc (mặc định Yes).", "XAxis / YAxis: trục CPlane."]
+options = ["Copy: giữ bản gốc (mặc định Yes).", "History=Yes: liên kết bản sao của đường cong khi Copy=Yes và Record History bật. Mặc định No.", "XAxis / YAxis: trục CPlane."]
 
 [[commands]]
 id = "TransformRotate3D"

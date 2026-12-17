@@ -18,7 +18,7 @@
 
 - Shape: 14 biên dạng trang sức.
 - Position / RotateZ / RotateY: kéo trực tiếp trên khung nhìn.
-- CreateSweep: tự tạo mặt Sweep 4 kín.
+- CreateSweep: tạo mặt NURBS Sweep 4 qua các tiết diện.
 - DeleteCurves: xoá đường gốc.
 
 | Dòng lệnh | Ý nghĩa | Mặc định | Khoảng |

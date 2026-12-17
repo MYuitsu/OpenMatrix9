@@ -2,7 +2,7 @@
 //! Multi-purpose jewelry cross-section library, `BuilderProfilePlacer` (Ring Set & Free Place
 //! modes with direct VCH handles), and `BuilderOutsideRingRail` (parametric outer ring shapes
 //! with Top/Side/Bottom VCH arrows & Lock toggle).
-use crate::{fmt, rail_circle, rail_point, rail_radius, smooth};
+use crate::{fmt, rail_circle, rail_point, rail_radius};
 use om9_addon_abi::session::{
     Event, Geo, Input, Reply, Selected, Vec3, Want, add, cross, dot, norm, scale, sub, unit,
 };
@@ -28,16 +28,7 @@ pub const PROFILE_SHAPES: &[&str] = &[
     "signet",
 ];
 
-/// Multi-purpose outside ring rail contour keys.
-pub const OUTSIDE_RAIL_SHAPES: &[&str] = &[
-    "smooth",
-    "cathedral",
-    "euro_shank",
-    "square",
-    "peaked",
-    "oval",
-    "bypass_taper",
-];
+pub use om9_core::outside_rail::{OUTSIDE_RAIL_SHAPES, outside_rail_points, outside_rail_shape_points};
 
 /// Rotate vector `v` about unit axis `k` by `angle_rad` (Rodrigues formula).
 pub(crate) fn rotate_axis(v: Vec3, k: Vec3, angle_rad: f64) -> Vec3 {
@@ -263,10 +254,13 @@ fn station_frame(
     t_rad: f64,
     orient: &str,
 ) -> (Vec3, Vec3, Vec3, Vec3) {
-    let is_circle = rail_curve
-        .and_then(|c| c.exact.as_ref())
-        .is_some_and(|g| matches!(g, Geo::Circle { .. }));
-    if rail_curve.is_none() || is_circle {
+    if let Some(Geo::Circle {center,x,y,radius}) = rail_curve.and_then(|c|c.exact.as_ref()) {
+        let (s,c)=t_rad.sin_cos();
+        let radial=add(scale(*x,c),scale(*y,s));
+        let tangent=sub(scale(*y,c),scale(*x,s));
+        return (add(*center,scale(radial,*radius)),unit(cross(*x,*y)),radial,tangent);
+    }
+    if rail_curve.is_none() {
         let (origin, radial) = rail_point(ring_r, t_rad);
         let tangent = unit([t_rad.cos(), 0.0, -t_rad.sin()]);
         let across = [0.0, 1.0, 0.0];
@@ -388,6 +382,7 @@ pub fn profile_placer(e: &Event) -> Reply {
     let roll = e.number("pp_roll", 0.0);
     let off_x = e.number("pp_offset_x", 0.0);
     let off_y = e.number("pp_offset_y", 0.0);
+    let off_z = e.number("pp_offset_z", 0.0);
     let orient = e.text("pp_orient", "y_axis").to_owned();
     let mirror = e.flag("pp_mirror", false);
     let added_raw = e.text("pp_added_stations", "").to_owned();
@@ -398,7 +393,7 @@ pub fn profile_placer(e: &Event) -> Reply {
     let r = rail_radius(e, "pp");
 
     let mut out = Vec::new();
-    let handles: Vec<serde_json::Value>;
+    let mut handles: Vec<serde_json::Value>;
     let summary: String;
 
     if mode == "free_place" {
@@ -417,7 +412,7 @@ pub fn profile_placer(e: &Event) -> Reply {
             tilt,
             twist,
             roll,
-            [off_x, off_y, 0.0],
+            [off_x, off_y, off_z],
         ));
         if mirror && pos_deg.abs() > 0.5 && (pos_deg - 180.0).abs() > 0.5 {
             let m_rad = (-pos_deg).to_radians();
@@ -434,7 +429,7 @@ pub fn profile_placer(e: &Event) -> Reply {
                 -tilt,
                 -twist,
                 -roll,
-                [-off_x, off_y, 0.0],
+                [-off_x, off_y, off_z],
             ));
         }
         for (epos, ew, eh, eshape) in &extra {
@@ -554,76 +549,37 @@ pub fn profile_placer(e: &Event) -> Reply {
             st.push((PI / 4.0, mid(tw, sw), mid(th, sh), "", ""));
             st.push((-PI / 4.0, mid(tw, sw), mid(th, sh), "", ""));
         }
-        let use_frame = primary_rail
-            .and_then(|c| c.exact.as_ref())
-            .is_some_and(|g| !matches!(g, Geo::Circle { .. }))
-            || secondary_rail.is_some()
-            || tilt.abs() > 1e-6
-            || twist.abs() > 1e-6
-            || roll.abs() > 1e-6
-            || off_x.abs() > 1e-6
-            || off_y.abs() > 1e-6;
-
-        if !use_frame {
-            let plain: Vec<(f64, f64, f64)> = st.iter().map(|&(a, w, h, _, _)| (a, w, h)).collect();
-            out = rail_profiles(r, &kind, &plain);
-        } else {
-            for &(ang, w, h, _, _) in &st {
-                let (orig, across, up, tangent) = station_frame(primary_rail, r, ang, &orient);
-                let eff_h = second_rail_height(secondary_rail, orig, up, h);
-                out.push(place_profile_on_frame(
-                    &kind,
-                    w,
-                    eff_h,
-                    orig,
-                    across,
-                    up,
-                    tangent,
-                    tilt,
-                    twist,
-                    roll,
-                    [off_x, off_y, 0.0],
-                ));
+        // Use one placed frame for both sections and their drag handles.
+        for &(ang, w, h, _, _) in &st {
+            let (orig, across, up, tangent) = station_frame(primary_rail, r, ang, &orient);
+            let height = second_rail_height(secondary_rail, orig, up, h);
+            out.push(place_profile_on_frame(
+                &kind, w, height, orig, across, up, tangent, tilt, twist, roll, [off_x, off_y, off_z],
+            ));
+        }
+        handles = Vec::new();
+        for (i, (prefix, name, label, color)) in [
+            ("t", "top", "Top", [255, 210, 70]),
+            ("s", "side", "Side", [95, 224, 184]),
+            ("b", "bottom", "Bottom", [150, 200, 255]),
+        ].into_iter().enumerate() {
+            let (angle, w, h, _, _) = st[i];
+            let (origin, across, up, tangent) = station_frame(primary_rail, r, angle, &orient);
+            let height = second_rail_height(secondary_rail, origin, up, h);
+            let base = add(add(origin, scale(tangent, off_z)), add(scale(across, off_x), scale(up, off_y)));
+            handles.push(json!({
+                "id": format!("pp_{prefix}w"), "key": format!("pp_{name}_width"), "label": format!("{label}Width"),
+                "pos": add(base, add(scale(across,w*0.5), scale(up,height*0.5))), "axis": across,
+                "value": w, "min": 0.5, "max": 30.0, "scale": 2.0, "color": color, "kind": "arrow"
+            }));
+            if secondary_rail.is_none() {
+                handles.push(json!({
+                    "id": format!("pp_{prefix}h"), "key": format!("pp_{name}_height"), "label": format!("{label}Height"),
+                    "pos": add(base, scale(up,h)), "axis": up, "value": h, "min": 0.2,
+                    "max": 20.0, "scale": 1.0, "color": color, "kind": "arrow"
+                }));
             }
         }
-        handles = vec![
-            json!({
-                "id": "pp_tw", "key": "pp_top_width", "label": "TopWidth",
-                "pos": [0.0, tw * 0.5, r + th * 0.5], "axis": [0.0, 1.0, 0.0],
-                "value": tw, "min": 0.5, "max": 30.0, "scale": 2.0,
-                "color": [255, 210, 70], "kind": "arrow"
-            }),
-            json!({
-                "id": "pp_th", "key": "pp_top_height", "label": "TopHeight",
-                "pos": [0.0, 0.0, r + th], "axis": [0.0, 0.0, 1.0],
-                "value": th, "min": 0.2, "max": 20.0, "scale": 1.0,
-                "color": [255, 210, 70], "kind": "arrow"
-            }),
-            json!({
-                "id": "pp_sw", "key": "pp_side_width", "label": "SideWidth",
-                "pos": [r + sh * 0.5, sw * 0.5, 0.0], "axis": [0.0, 1.0, 0.0],
-                "value": sw, "min": 0.5, "max": 30.0, "scale": 2.0,
-                "color": [95, 224, 184], "kind": "arrow"
-            }),
-            json!({
-                "id": "pp_sh", "key": "pp_side_height", "label": "SideHeight",
-                "pos": [r + sh, 0.0, 0.0], "axis": [1.0, 0.0, 0.0],
-                "value": sh, "min": 0.2, "max": 20.0, "scale": 1.0,
-                "color": [95, 224, 184], "kind": "arrow"
-            }),
-            json!({
-                "id": "pp_bw", "key": "pp_bottom_width", "label": "BottomWidth",
-                "pos": [0.0, bw * 0.5, -(r + bh * 0.5)], "axis": [0.0, 1.0, 0.0],
-                "value": bw, "min": 0.5, "max": 30.0, "scale": 2.0,
-                "color": [150, 200, 255], "kind": "arrow"
-            }),
-            json!({
-                "id": "pp_bh", "key": "pp_bottom_height", "label": "BottomHeight",
-                "pos": [0.0, 0.0, -(r + bh)], "axis": [0.0, 0.0, -1.0],
-                "value": bh, "min": 0.2, "max": 20.0, "scale": 1.0,
-                "color": [150, 200, 255], "kind": "arrow"
-            }),
-        ];
         summary = format!("{} profiles on a {} mm rail", out.len(), fmt(2.0 * r));
     }
 
@@ -649,116 +605,38 @@ pub fn profile_placer(e: &Event) -> Reply {
     .preview(preview)
 }
 
-/// The default smooth outside rail: radial thickness from the finger `top`, `side`, and `bottom`.
-pub fn outside_rail_points(r: f64, top: f64, side: f64, bottom: f64, n: usize) -> Vec<Vec3> {
-    (0..n)
-        .map(|k| {
-            let t = TAU * k as f64 / n as f64;
-            let c = t.cos();
-            let th = if c >= 0.0 {
-                side + (top - side) * c * c
-            } else {
-                side + (bottom - side) * c * c
-            };
-            rail_point(r + th, t).0
-        })
-        .collect()
-}
-
-/// Outside rail contour with selectable profile shape and Matrix `Lock` handle isolation.
-pub fn outside_rail_shape_points(
-    shape: &str,
-    r: f64,
-    top: f64,
-    side: f64,
-    bottom: f64,
-    lock: bool,
-    n: usize,
-) -> Vec<Vec3> {
-    if shape == "smooth" && lock {
-        return outside_rail_points(r, top, side, bottom, n);
-    }
-    // When Lock is OFF, top/bottom gently skew side thickness (per Matrix manual p.140).
-    let eff_side = if lock {
-        side
-    } else {
-        side * 0.76 + (top + bottom) * 0.12
-    };
-    (0..n)
-        .map(|k| {
-            let t = TAU * k as f64 / n as f64;
-            let c = t.cos();
-            let s = t.sin();
-            let base_th = if c >= 0.0 {
-                eff_side + (top - eff_side) * c * c
-            } else {
-                eff_side + (bottom - eff_side) * c * c
-            };
-            let th = match shape {
-                "cathedral" => {
-                    if c >= 0.0 {
-                        let lift = (PI * c).sin().max(0.0) * (top - eff_side).max(0.0) * 0.35;
-                        eff_side + (top - eff_side) * c.powf(1.4) + lift
-                    } else {
-                        base_th
-                    }
-                }
-                "euro_shank" => {
-                    if c < 0.0 {
-                        // Flattened square corners around 4:30 and 7:30 o'clock
-                        let lobe = (2.0 * (-c) * s.abs()).powf(1.2);
-                        base_th + bottom * 0.55 * lobe
-                    } else {
-                        base_th
-                    }
-                }
-                "square" => {
-                    let p = (c.abs().powf(3.2) + s.abs().powf(3.2)).powf(-1.0 / 3.2);
-                    let scaled_r = r * p + if c >= 0.0 { top * c * c } else { bottom * c * c } + eff_side * s * s;
-                    return rail_point(scaled_r.max(r + 0.1), t).0;
-                }
-                "peaked" => {
-                    if c >= 0.0 {
-                        eff_side + (top - eff_side) * c.powf(3.0)
-                    } else {
-                        base_th
-                    }
-                }
-                "oval" => {
-                    if c >= 0.0 {
-                        eff_side * 0.88 + (top - eff_side * 0.88) * c.abs()
-                    } else {
-                        eff_side * 0.88 + (bottom - eff_side * 0.88) * c.abs()
-                    }
-                }
-                "bypass_taper" => {
-                    let asym = 1.0 + 0.22 * s;
-                    base_th * asym.max(0.4)
-                }
-                _ => base_th,
-            };
-            rail_point(r + th.max(0.1), t).0
-        })
-        .collect()
-}
-
 pub fn outside_rail(e: &Event) -> Reply {
     let shape = e.text("orr_shape", "smooth").to_owned();
     let t = e.number("orr_top", 3.0);
     let s = e.number("orr_side", 1.8);
     let b = e.number("orr_bottom", 1.5);
     let lock = e.flag("orr_lock", true);
-    let r = rail_radius(e, "orr");
-    let has_rail = e
-        .selection
-        .iter()
-        .any(|sel| matches!(sel.exact, Some(Geo::Circle { .. })));
-
-    let Some(rail_geo) = smooth(&outside_rail_shape_points(&shape, r, t, s, b, lock, 64), true)
-    else {
-        return Reply::ask("Outside Ring Rail: select the ring rail (or use the size), Enter", json!({}))
-            .refuse("Outside Ring Rail: invalid rail");
+    let selected = e.selection.iter().find(|sel| matches!(sel.exact, Some(Geo::Circle { .. })));
+    let limits = om9_core::budget::Limits::default();
+    let build = || -> om9_core::Result<_> {
+        use om9_core::{geometry::Curve, outside_rail::Outside, ring_rail_shape::RailShape};
+        let source = if let Some(value) = e.settings.get("_om9_outside_source") {
+            serde_json::from_value::<Curve>(value.clone()).map_err(|_| om9_core::Error::Invalid("outside source"))?
+        } else if let Some(Geo::Circle {center,x,y,radius})=selected.and_then(|v|v.exact.as_ref()) {
+            Curve::Circle {center:*center,x:*x,y:*y,radius:*radius,domain:[0.,TAU],angle_domain:None}
+        } else {
+            let diameter=om9_core::ring_size::rail_diameter_mm(e.text("orr_size_system","us"),e.number("orr_ring_size",7.))?;
+            om9_core::ring_size::front_rail([0.;3],diameter)?
+        };
+        source.validate(&limits)?;
+        let custom=e.settings.get("_om9_outside_profile")
+            .map(|v|RailShape::from_json(&v.to_string(),&limits)).transpose()?;
+        let profile=Outside {shape:&shape,top:t,side:s,bottom:b,lock,custom:custom.as_ref()};
+        let r=match source {Curve::Circle {radius,..}=>radius,_=>om9_core::curve_ops::arc_length(&source,&limits)?/TAU};
+        Ok((profile.build(&source,&limits)?,r))
     };
+    let (contour,r)=match build() {
+        Ok(result)=>result,
+        Err(err)=>return Reply::ask("Outside Ring Rail: select a valid rail",json!({})).refuse(err.to_string()),
+    };
+    let has_rail = selected.is_some() || e.settings.contains_key("_om9_outside_source");
+    let n = contour.curve;
+    let rail_geo = Geo::Nurbs {degree:n.degree, points:n.poles, weights:n.weights, knots:n.knots};
 
     let summary = format!("top {} / side {} / bottom {} mm ({shape})", fmt(t), fmt(s), fmt(b));
     if matches!(e.input, Input::Enter) {
@@ -769,37 +647,21 @@ pub fn outside_rail(e: &Event) -> Reply {
     if !has_rail {
         preview.push(rail_circle(r));
     }
-    let eff_side = if lock {
-        s
-    } else {
-        s * 0.76 + (t + b) * 0.12
-    };
-    let handles = json!([
-        {
-            "id": "orr_top", "key": "orr_top", "label": "TopThickness",
-            "pos": [0.0, 0.0, r + t], "axis": [0.0, 0.0, 1.0],
-            "value": t, "min": 0.2, "max": 20.0, "scale": 1.0,
-            "color": [255, 210, 70], "kind": "arrow"
-        },
-        {
-            "id": "orr_side_r", "key": "orr_side", "label": "SideThickness",
-            "pos": [r + eff_side, 0.0, 0.0], "axis": [1.0, 0.0, 0.0],
-            "value": s, "min": 0.2, "max": 20.0, "scale": 1.0,
-            "color": [95, 224, 184], "kind": "arrow"
-        },
-        {
-            "id": "orr_side_l", "key": "orr_side", "label": "SideThickness",
-            "pos": [-(r + eff_side), 0.0, 0.0], "axis": [-1.0, 0.0, 0.0],
-            "value": s, "min": 0.2, "max": 20.0, "scale": 1.0,
-            "color": [95, 224, 184], "kind": "arrow"
-        },
-        {
-            "id": "orr_bottom", "key": "orr_bottom", "label": "BottomThickness",
-            "pos": [0.0, 0.0, -(r + b)], "axis": [0.0, 0.0, -1.0],
-            "value": b, "min": 0.2, "max": 20.0, "scale": 1.0,
-            "color": [150, 200, 255], "kind": "arrow"
-        }
+    let mut handles = json!([
+        {"id":"orr_top","key":"orr_top","label":"TopThickness","value":t,"color":[255,210,70]},
+        {"id":"orr_side_r","key":"orr_side","label":"SideThickness","value":s,"color":[95,224,184]},
+        {"id":"orr_bottom","key":"orr_bottom","label":"BottomThickness","value":b,"color":[150,200,255]},
+        {"id":"orr_side_l","key":"orr_side","label":"SideThickness","value":s,"color":[95,224,184]}
     ]);
+    for (i,(pos,axis)) in contour.handles.into_iter().enumerate(){
+        let handle=&mut handles[i];
+        handle["pos"]=json!(pos);
+        handle["axis"]=json!(axis);
+        handle["min"]=json!(0.2);
+        handle["max"]=json!(20.);
+        handle["kind"]=json!("arrow");
+        handle["scale"]=json!(if i%2==1 && !lock {1./0.76} else {1.});
+    }
     Reply::ask(
         format!("Outside Ring Rail: {summary}. Drag handles or adjust in builder, Enter to create"),
         json!({

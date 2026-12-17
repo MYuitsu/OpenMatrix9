@@ -63,7 +63,8 @@ pub(super) fn calculate(event: &Event, cancel: &Cancellation, preview: bool, pre
     if objects.is_empty() { return Err(Error::Missing("Boolean objects")); }
     let first: std::collections::BTreeSet<_> = objects.iter().map(|(id, _)| id.as_str()).collect();
     let mut cutters: Vec<_> = event.selection.iter().filter(|s| !first.contains(s.id.as_str())).collect();
-    cutters.sort_by(|a,b| a.id.cmp(&b.id));
+    let sequential=event.command=="BuilderBooleanBuilder" && event.flag("bb_one_by_one",false);
+    if !sequential { cutters.sort_by(|a,b| a.id.cmp(&b.id)); }
     if cutters.is_empty() { return Err(Error::Missing("Boolean cutters")); }
     let mesh_op = super::mesh_boolean::MeshBoolean::from_name(&event.command);
     if cutters.iter().any(|s| (mesh_op.is_none() && (s.kind != "mesh" || s.gem.is_some())) || s.mesh.as_ref().is_none_or(|m| m.triangles.is_empty())) {
@@ -85,7 +86,11 @@ pub(super) fn calculate(event: &Event, cancel: &Cancellation, preview: bool, pre
     let op = match event.text("bb_mode", "difference") {
         "union" => BooleanOp::Union, "intersection" => BooleanOp::Intersection, _ => BooleanOp::Difference,
     };
-    let meshes = mesh_boolean_batch_cancellable(&inputs, &tools, op, options, cancel)?;
+    let (meshes,failed)=if sequential {
+        om9_core::mesh_csg::mesh_boolean_one_by_one(inputs,tools,op,options,event.flag("bb_force",false),cancel)?
+    } else {
+        (mesh_boolean_batch_cancellable(&inputs,&tools,op,options,cancel)?,std::collections::BTreeSet::new())
+    };
     let mut lines = Vec::new();
     if preview {
         for mesh in &meshes {
@@ -119,12 +124,13 @@ pub(super) fn calculate(event: &Event, cancel: &Cancellation, preview: bool, pre
             reply.replace.push(Replacement { id, geo });
         }
     }
-    if !event.flag("bb_keep_cutters", false) { reply.delete = cutters.iter().map(|s| s.id.clone()).collect(); }
+    if !event.flag("bb_keep_cutters", false) { reply.delete = cutters.iter().enumerate().filter(|(i,_)| !failed.contains(i)).map(|(_,s)| s.id.clone()).collect(); }
     if preview {
         reply.prompt = format!("Boolean Builder: {} objects × {} cutters. Mode in the builder, Enter", reply.replace.len(), cutters.len());
         reply.preview = lines;
     }
     let message = format!("{}: {} objects, {} cutters, volume {} mm³", mesh_op.map_or("Boolean Builder", |op| op.label()), reply.replace.len() + reply.create.len(), cutters.len(), om9_addon_abi::session::fmt(volume));
+    let message = if failed.is_empty() {message} else {format!("{message}, {} failed cutters retained",failed.len())};
     Ok(reply.say(message))
 }
 

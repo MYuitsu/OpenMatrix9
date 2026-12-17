@@ -272,3 +272,45 @@ fn browser_curve_row_applies_undoes_and_reopens_for_edit() {
     reopened.undo().unwrap();
     check_spacing(reopened.document());
 }
+
+#[test]
+#[ignore = "requires local Stuller 3DM files and exchange worker"]
+fn tools_stuller_catalog_reports_available_3dm_sources() {
+    use om9_core::{model::Document, transaction::{Cancellation,TransactionCoordinator,World}};
+    use sha2::{Digest,Sha256};
+    let exe=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../build/native-exchange/Release/om9-exchange-native.exe").canonicalize().unwrap();
+    let digest:[u8;32]=Sha256::digest(std::fs::read(&exe).unwrap()).into();
+    let host=om9_app::three_dm_host::ThreeDmHost::admit(&exe,digest).unwrap();
+    let limits=om9_app::document_limits();
+    let doc=Document::with_template_tolerance("library");
+    let id=doc.id;
+    let co=TransactionCoordinator::new(World::new(vec![doc],&limits).unwrap(),limits).unwrap();
+    let root=std::path::Path::new(r"C:\Program Files (x86)\Matrix90\Library\StullerFindings");
+    let mut supported=0;
+    let mut empty=0;
+    let mut refused=0;
+    for dir in ["Bezels","Heads","Jump Rings"] {
+        for item in object_library::list(&root.join(dir),&limits).unwrap() {
+            let LibraryItem::Object{path,..}=item else {continue;};
+            let opt=om9_exchange::ImportOptions{mode:om9_exchange::ImportMode::Geometry,..Default::default()};
+            let result=host.prepare_import_with_metadata(&co,id,&path,&opt,None,&Cancellation::default());
+            match result{
+                Ok((_,receipt)) if receipt.root_objects>0=>{
+                    supported+=1;
+                    eprintln!("{dir} {:?} roots {}",path.file_name(),receipt.root_objects);
+                },
+                Ok((_,receipt))=>{
+                    if empty==0 {
+                        eprintln!("first empty model, BReps {}, retained {}, diagnostics {:?}",receipt.breps_opaque,receipt.retained_records,
+                            receipt.diagnostics.iter().filter(|s|!s.contains("system/default")).take(5).collect::<Vec<_>>());
+                    }
+                    empty+=1;
+                },
+                Err(_)=>{refused+=1;}
+            }
+        }
+    }
+    eprintln!("available {supported}, empty {empty}, refused {refused}");
+    assert!(supported+empty+refused>0);
+    assert!(co.world().documents[&id].entities.is_empty());
+}

@@ -7,7 +7,7 @@ gọi được từ icon trên menu, từ dòng lệnh (tên lệnh hoặc tên 
 
 Mỗi lệnh có một trang trong `commands/<Menu>/`.
 
-Tổng cộng: 338 lệnh.
+Tổng cộng: 339 lệnh.
 
 ## Builder (16 lệnh)
 
@@ -306,7 +306,7 @@ Tổng cộng: 338 lệnh.
 | `SurfaceSurfaceEditToolsSetSurfaceTangent` | [Set Surface Tangent](commands/Surface/SurfaceSurfaceEditToolsSetSurfaceTangent.md) | Surface #39 |
 | `SurfaceSurfaceEditToolsRefittoTolerance` | [Refit to Tolerance](commands/Surface/SurfaceSurfaceEditToolsRefittoTolerance.md) | Surface #40 |
 
-## Tools (30 lệnh)
+## Tools (31 lệnh)
 
 | Mã lệnh | Lệnh | Vị trí menu |
 |---|---|---|
@@ -318,14 +318,14 @@ Tổng cộng: 338 lệnh.
 | `BuilderMetalWeights` | [Metal Weights](commands/Tools/BuilderMetalWeights.md) | Tools #6 |
 | `BuilderResize` | [Ring Resizer](commands/Tools/BuilderResize.md) | Tools #7 |
 | `BuilderSurfacePullback` | [Surface Pullback](commands/Tools/BuilderSurfacePullback.md) | Tools #8 |
-| `BuilderBermarkLibrary` | [Settings Library](commands/Tools/BuilderBermarkLibrary.md) | Tools #9 |
-| `BuilderStullerFindingsLibrary` | [Findings Library](commands/Tools/BuilderStullerFindingsLibrary.md) | Tools #10 |
+| `BuilderBermarkLibrary` | [Bermark Library](commands/Tools/BuilderBermarkLibrary.md) | Tools #9 |
+| `BuilderStullerFindingsLibrary` | [Stuller Findings Library](commands/Tools/BuilderStullerFindingsLibrary.md) | Tools #10 |
 | `gvSmartTarget` | [Smart Target](commands/Tools/gvSmartTarget.md) | Tools #11 |
 | `gvSmartTargetAdd` | [Smart Target Add](commands/Tools/gvSmartTargetAdd.md) | Tools #12 |
 | `gvSmartTargetOnCrvEnd` | [Smart Target on Curve End](commands/Tools/gvSmartTargetOnCrvEnd.md) | Tools #13 |
 | `gvSmartBlend` | [Smart Blend](commands/Tools/gvSmartBlend.md) | Tools #14 |
 | `gvSmartMSR` | [Smart MSR](commands/Tools/gvSmartMSR.md) | Tools #15 |
-| `gvJoinHistory` | [Join](commands/Tools/gvJoinHistory.md) | Tools #16 |
+| `gvJoinHistory` | [Join History](commands/Tools/gvJoinHistory.md) | Tools #16 |
 | `BuilderImageTrace` | [Image Trace](commands/Tools/BuilderImageTrace.md) | Tools #17 |
 | `BuilderObjectChecker` | [Object Checker](commands/Tools/BuilderObjectChecker.md) | Tools #18 |
 | `BuilderMeshRepair` | [Mesh Repair](commands/Tools/BuilderMeshRepair.md) | Tools #19 |
@@ -337,7 +337,8 @@ Tổng cộng: 338 lệnh.
 | `BuilderObjectOnCrv` | [Object on Curve](commands/Tools/BuilderObjectOnCrv.md) | Tools #25 |
 | `BuilderSurfaceInset` | [Surface Inset](commands/Tools/BuilderSurfaceInset.md) | Tools #26 |
 | `BuilderMeshReducer` | [Mesh Reducer](commands/Tools/BuilderMeshReducer.md) | Tools #27 |
-| `BuilderMesh` | [Mesh](commands/Tools/BuilderMesh.md) | Tools #28 |
+| `BuilderMesh` | [Mesh Mapper](commands/Tools/BuilderMesh.md) | Tools #28 |
+| `MeshFromNURBSObject` | [Convert to Mesh](commands/Tools/MeshFromNURBSObject.md) | Utilities #19 |
 | `BuilderCurveTransformTool` | [Curve Transform](commands/Tools/BuilderCurveTransformTool.md) | Tools #29 |
 | `BuilderCenterLine` | [Center Line](commands/Tools/BuilderCenterLine.md) | Tools #30 |
 

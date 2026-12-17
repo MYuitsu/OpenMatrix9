@@ -67,6 +67,7 @@
   "SolidTruncatedCone": "OM9-SOLID-020",
   "SolidTube": "OM9-SOLID-017",
   "SolidUnion": "OM9-SOLID-003",
+  "Sweep2History": "OM9-SURFACE-104",
   "TopIconControlPointsOn": "TopIconControlPointsOn",
   "TopIconDuplicate": "TopIconDuplicate",
   "TopIconEditPointsOn": "TopIconEditPointsOn",

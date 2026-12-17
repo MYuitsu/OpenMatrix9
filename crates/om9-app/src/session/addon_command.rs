@@ -231,6 +231,11 @@ impl Controller {
     pub fn run_addon_command(&mut self, code: &str) -> Result<()> {
         let ring_rail = (code == "TopIconRingRail").then(|| self.addon_code(code)).flatten();
         let code = ring_rail.as_deref().unwrap_or(code);
+        if code=="gvSmartMSR" && self.addon_session().is_some_and(|s|s.code==code) {
+            self.cancel_addon_session();
+            self.cancel_addon_builder();
+            return Ok(());
+        }
         if is_join_history(code) {
             self.cancel_addon_builder();
             self.cancel_addon_session();

@@ -503,30 +503,35 @@ impl Controller {
             return Err(Error::Missing("select one curve"));
         }
         let id = *self.selection.iter().next().expect("one selected");
-        let entity = self
-            .document()
-            .entities
-            .get(&id)
-            .ok_or(Error::Stale("Pipe curve"))?;
+        self.create_profile_pipe(pending.feature, id, super::pipe_history::Profile {
+            radii: &pending.values, capped: pending.pipe_capped, round: pending.pipe_round,
+            local: true, stations: &[],
+        })
+    }
+}
+
+#[cfg(feature = "occt-brep")]
+impl super::pipe_history::PipeBuild<'_> {
+    pub(super) fn local(&self, entity:&Entity, radii:&[f64], capped:bool, round:bool,
+        mut held:om9_core::budget::Usage) -> Result<om9_core::brep::Brep> {
         let Geometry::Curve(curve) = &entity.geometry else {
             return Err(Error::Invalid("pipe needs a curve"));
         };
         let count = 64usize;
-        if count as u64 > self.coordinator.limits().max_points {
+        if count as u64 > self.limits.max_points {
             return Err(Error::Budget("Pipe samples"));
         }
-        let mut held = self.scene_cache_usage()?;
         held.add(
             om9_core::budget::Usage::array::<om9_core::geometry::Point3>(count)?,
-            self.coordinator.limits(),
+            self.limits,
         )?;
         held.add(
-            om9_core::budget::Usage::array::<f64>(count * if pending.pipe_thick { 3 } else { 2 })?,
-            self.coordinator.limits(),
+            om9_core::budget::Usage::array::<f64>(count * if radii.len() == 4 { 3 } else { 2 })?,
+            self.limits,
         )?;
-        self.coordinator.retained_usage_with_held_usage(held)?;
+        self.admit(held)?;
         let mut points =
-            om9_core::surface_kernel::sample_curve(curve, count, self.coordinator.limits())?;
+            om9_core::surface_kernel::sample_curve(curve, count, self.limits)?;
         for point in &mut points {
             *point = entity.placement.point(*point)?;
         }
@@ -549,20 +554,20 @@ impl Controller {
         if !total.is_finite() || total <= 1e-9 {
             return Err(Error::Invalid("Pipe path length"));
         }
-        let ends = if pending.pipe_thick {
-            let v = &pending.values;
+        let ends = if radii.len() == 4 {
+            let v = radii;
             let inner = [v[0].min(v[1]), v[2].min(v[3])];
             let outer = [v[0].max(v[1]), v[2].max(v[3])];
             if outer[0] <= inner[0]
                 || outer[1] <= inner[1]
-                || (!pending.pipe_capped
+                || (!capped
                     && (outer[0] - inner[0] <= 1e-7 || outer[1] - inner[1] <= 1e-7))
             {
                 return Err(Error::Invalid("Thick Pipe radii must differ at each end"));
             }
             (outer, Some(inner))
         } else {
-            ([pending.values[0], pending.values[1]], None)
+            ([radii[0], radii[1]], None)
         };
         let radii = |ends: [f64; 2]| -> Result<Vec<f64>> {
             let mut values = Vec::new();
@@ -579,43 +584,43 @@ impl Controller {
         let mut outer = creation::pipe_sampled_sections(
             &points,
             &radii(ends.0)?,
-            pending.pipe_capped,
+            capped,
             creation::DEFAULT_DEFLECTION_MM,
-            self.coordinator.limits(),
+            self.limits,
         )
         .map_err(|e| Error::Io(format!("Pipe Local: {e}")))?;
-        if pending.pipe_round {
+        if round {
             outer = self.solid_pipe_local_round_caps(outer, &points, ends.0, held)?;
         }
         let body = if let Some(inner_ends) = ends.1 {
             held.add(
-                outer.validate(self.coordinator.limits())?,
-                self.coordinator.limits(),
+                outer.validate(self.limits)?,
+                self.limits,
             )?;
-            self.coordinator.retained_usage_with_held_usage(held)?;
+            self.admit(held)?;
             let mut inner = creation::pipe_sampled_sections(
                 &points,
                 &radii(inner_ends)?,
-                pending.pipe_capped,
+                capped,
                 creation::DEFAULT_DEFLECTION_MM,
-                self.coordinator.limits(),
+                self.limits,
             )
             .map_err(|e| Error::Io(format!("Pipe Local inner: {e}")))?;
-            if pending.pipe_round {
+            if round {
                 inner = self.solid_pipe_local_round_caps(inner, &points, inner_ends, held)?;
             }
             held.add(
-                inner.validate(self.coordinator.limits())?,
-                self.coordinator.limits(),
+                inner.validate(self.limits)?,
+                self.limits,
             )?;
-            self.coordinator.retained_usage_with_held_usage(held)?;
-            if pending.pipe_capped {
+            self.admit(held)?;
+            if capped {
                 editing::boolean(
                     &outer,
                     &inner,
                     BooleanOp::Difference,
                     creation::DEFAULT_DEFLECTION_MM,
-                    self.coordinator.limits(),
+                    self.limits,
                 )
                 .map_err(|e| Error::Io(format!("Pipe Local hollow: {e}")))?
                 .body()
@@ -627,17 +632,16 @@ impl Controller {
                     &inner,
                     1e-7,
                     creation::DEFAULT_DEFLECTION_MM,
-                    self.coordinator.limits(),
+                    self.limits,
                 )
                 .map_err(|e| Error::Io(format!("Pipe Local open walls: {e}")))?
             }
         } else {
             outer
         };
-        self.insert_solid(pending.feature, label(pending.feature), body)
+        Ok(body)
     }
 
-    #[cfg(feature = "occt-brep")]
     pub(super) fn solid_pipe_local_round_caps(
         &self,
         mut body: om9_core::brep::Brep,
@@ -654,8 +658,8 @@ impl Controller {
             (end, end_direction, radii[1], true),
         ] {
             held.add(
-                body.validate(self.coordinator.limits())?,
-                self.coordinator.limits(),
+                body.validate(self.limits)?,
+                self.limits,
             )?;
             let cap = creation::hemisphere(
                 center,
@@ -663,20 +667,20 @@ impl Controller {
                 radius,
                 forward,
                 creation::DEFAULT_DEFLECTION_MM,
-                self.coordinator.limits(),
+                self.limits,
             )
             .map_err(|e| Error::Io(format!("Pipe Local cap: {e}")))?;
             held.add(
-                cap.validate(self.coordinator.limits())?,
-                self.coordinator.limits(),
+                cap.validate(self.limits)?,
+                self.limits,
             )?;
-            self.coordinator.retained_usage_with_held_usage(held)?;
+            self.admit(held)?;
             body = editing::boolean(
                 &body,
                 &cap,
                 BooleanOp::Union,
                 creation::DEFAULT_DEFLECTION_MM,
-                self.coordinator.limits(),
+                self.limits,
             )
             .map_err(|e| Error::Io(format!("Pipe Local cap union: {e}")))?
             .body()
@@ -686,12 +690,17 @@ impl Controller {
         Ok(body)
     }
 
+}
+
+impl Controller {
     #[cfg(not(feature = "occt-brep"))]
     pub(super) fn solid_pipe_local(&mut self, _pending: &SolidPending) -> Result<()> {
         Err(Error::Unsupported("Local Pipe requires OCCT"))
     }
 
-    #[cfg(feature = "occt-brep")]
+}
+#[cfg(feature = "occt-brep")]
+impl super::pipe_history::PipeBuild<'_> {
     pub(super) fn solid_pipe_curve_station_shape(
         &self,
         entity: &Entity,
@@ -707,7 +716,7 @@ impl Controller {
         let count = 64usize
             .checked_add(stations.len())
             .ok_or(Error::Overflow("Pipe samples"))?;
-        if count as u64 > self.coordinator.limits().max_points {
+        if count as u64 > self.limits.max_points {
             return Err(Error::Budget("Pipe samples"));
         }
         for usage in [
@@ -717,9 +726,9 @@ impl Controller {
             om9_core::budget::Usage::array::<f64>(count)?,
             om9_core::budget::Usage::array::<usize>(stations.len())?,
         ] {
-            held.add(usage, self.coordinator.limits())?;
+            held.add(usage, self.limits)?;
         }
-        self.coordinator.retained_usage_with_held_usage(held)?;
+        self.admit(held)?;
         let mut fractions = Vec::new();
         fractions
             .try_reserve_exact(count)
@@ -739,7 +748,7 @@ impl Controller {
             points.push(entity.placement.point(om9_core::curve_ops::point_at(
                 curve,
                 t,
-                self.coordinator.limits(),
+                self.limits,
             )?)?);
         }
         let distance =
@@ -795,7 +804,7 @@ impl Controller {
             &radii,
             capped,
             creation::DEFAULT_DEFLECTION_MM,
-            self.coordinator.limits(),
+            self.limits,
         )
         .map_err(|e| Error::Io(format!("Pipe stations: {e}")))?;
         if round {
@@ -809,8 +818,19 @@ impl Controller {
         Ok(body)
     }
 
+}
+impl Controller {
     #[cfg(feature = "occt-brep")]
     pub(super) fn solid_pipe_commit_stations(&mut self, pending: &SolidPending) -> Result<()> {
+        if !pending.pipe_chain {
+            if pending.pipe_multiple { return self.solid_pipe_commit_multiple(pending); }
+            if self.selection.len() != 1 { return Err(Error::Missing("select one curve")); }
+            let id = *self.selection.iter().next().expect("one selected");
+            return self.create_profile_pipe(pending.feature, id, super::pipe_history::Profile {
+                radii: &pending.values, capped: pending.pipe_capped, round: pending.pipe_round,
+                local: !pending.pipe_global, stations: &pending.pipe_stations,
+            });
+        }
         let mut stations = Vec::new();
         stations
             .try_reserve_exact(pending.pipe_stations.len() + 2)
@@ -819,104 +839,6 @@ impl Controller {
         stations.extend_from_slice(&pending.pipe_stations);
         stations.push((1.0, pending.values[1]));
         stations.sort_by(|a, b| a.0.total_cmp(&b.0));
-        if pending.pipe_multiple && !pending.pipe_chain {
-            let ids = self.selected_ordered();
-            if ids.is_empty() {
-                return Err(Error::Missing("select curves"));
-            }
-            if ids.len() as u64 > self.coordinator.limits().max_outputs {
-                return Err(Error::Budget("Pipe output count"));
-            }
-            let result = (|| {
-            let mut held = self.scene_cache_usage()?;
-            let (mut guards, _guard_storage) = self.reserve_solid_guard_vector_with_held(ids.len(), held)?;
-            let mut mutations = Vec::new();
-            mutations
-                .try_reserve_exact(ids.len())
-                .map_err(|_| Error::Budget("Pipe outputs"))?;
-            for id in ids {
-                let entity = self
-                    .document()
-                    .entities
-                    .get(&id)
-                    .ok_or(Error::Stale("Pipe curve"))?;
-                let shape =
-                    if let Geometry::Curve(om9_core::geometry::Curve::Line { start, end, .. }) =
-                        &entity.geometry
-                        && !pending.pipe_round
-                    {
-                        let endpoints = [
-                            entity.placement.point(*start)?,
-                            entity.placement.point(*end)?,
-                        ];
-                        creation::pipe_stations_straight(
-                            endpoints,
-                            &stations,
-                            pending.pipe_capped,
-                            creation::DEFAULT_DEFLECTION_MM,
-                            self.coordinator.limits(),
-                        )
-                        .map_err(|e| Error::Io(format!("Pipe stations: {e}")))?
-                    } else {
-                        self.solid_pipe_curve_station_shape(
-                            entity,
-                            &stations,
-                            pending.pipe_capped,
-                            false,
-                            pending.pipe_round,
-                            held,
-                        )?
-                    };
-                let mut counts = shape.storage_usage(self.coordinator.limits())?;
-                counts.bytes = 0;
-                held.add(counts, self.coordinator.limits())?;
-                let (candidate, guard) = self.reserve_solid_candidate_with_held(shape, held)?;
-                guards.push(guard);
-                self.coordinator.retained_usage_with_held_usage(held)?;
-                let result = Entity::new(
-                    label(pending.feature),
-                    Geometry::Brep(candidate),
-                    self.document().current_layer,
-                );
-                mutations.push(Mutation::Insert {
-                    document: self.document,
-                    entity: result,
-                });
-            }
-            self.commit_solid_result_with_reserved_sources(
-                pending.feature,
-                label(pending.feature),
-                mutations,
-                None,
-                &mut guards,
-            )
-            })();
-            if result.is_err() { self.coordinator.prune_orphaned_brep_representations(); }
-            return result;
-        }
-        if !pending.pipe_chain && !pending.pipe_multiple && self.selection.len() == 1 {
-            let id = *self.selection.iter().next().expect("one selected");
-            let entity = self
-                .document()
-                .entities
-                .get(&id)
-                .ok_or(Error::Stale("Pipe curve"))?;
-            if let Geometry::Curve(curve) = &entity.geometry
-                && (pending.pipe_round
-                    || !pending.pipe_global
-                    || !matches!(curve, om9_core::geometry::Curve::Line { .. }))
-            {
-                let body = self.solid_pipe_curve_station_shape(
-                    entity,
-                    &stations,
-                    pending.pipe_capped,
-                    !pending.pipe_global,
-                    pending.pipe_round,
-                    self.scene_cache_usage()?,
-                )?;
-                return self.insert_solid(pending.feature, label(pending.feature), body);
-            }
-        }
         let endpoints = self.solid_pipe_radius_endpoints(pending)?;
         let brep = creation::pipe_stations_straight(
             endpoints,
@@ -944,18 +866,26 @@ impl Controller {
             return Err(Error::Budget("Pipe output count"));
         }
         let radii =
-            if !pending.pipe_thick && !pending.pipe_round && pending.values[0] == pending.values[1]
+            if pending.pipe_stations.is_empty() && !pending.pipe_thick && !pending.pipe_round && pending.values[0] == pending.values[1]
             {
                 &pending.values[..1]
             } else {
                 &pending.values[..]
             };
+        let profile = super::pipe_history::Profile {
+            radii, capped: pending.pipe_capped, round: pending.pipe_round,
+            local: false, stations: &pending.pipe_stations,
+        };
         let result = (|| {
         let mut held = self.scene_cache_usage()?;
         let (mut guards, _guard_storage) = self.reserve_solid_guard_vector_with_held(ids.len(), held)?;
+        // Keep each proof paired with the inserted body until the whole batch commits.
+        let mut proofs = Vec::new();
+        proofs.try_reserve_exact(ids.len()).map_err(|_| Error::Budget("Pipe topology proofs"))?;
         let mut mutations = Vec::new();
         mutations
-            .try_reserve_exact(ids.len())
+            .try_reserve_exact(ids.len().checked_mul(if self.history_record { 2 } else { 1 })
+                .ok_or(Error::Overflow("Pipe mutations"))?)
             .map_err(|_| Error::Budget("Pipe outputs"))?;
         for id in ids {
             let entity = self
@@ -963,17 +893,11 @@ impl Controller {
                 .entities
                 .get(&id)
                 .ok_or(Error::Stale("Pipe curve"))?;
-            let shape = self.solid_pipe_shape_entity(
-                entity,
-                radii,
-                pending.pipe_capped,
-                pending.pipe_round,
-                held,
-            )?;
+            let shape = profile.build(&super::pipe_history::PipeBuild::interactive(self), entity, held)?;
             let mut counts = shape.storage_usage(self.coordinator.limits())?;
             counts.bytes = 0;
             held.add(counts, self.coordinator.limits())?;
-            let (candidate, guard) = self.reserve_solid_candidate_with_held(shape, held)?;
+            let (candidate, guard, proof, storage) = self.reserve_attested_brep_candidate_with_held(shape, held)?;
             guards.push(guard);
             self.coordinator.retained_usage_with_held_usage(held)?;
             let entity = Entity::new(
@@ -981,12 +905,24 @@ impl Controller {
                 Geometry::Brep(candidate),
                 self.document().current_layer,
             );
+            let output = entity.id;
+            proofs.push((output, proof, storage));
             mutations.push(Mutation::Insert {
                 document: self.document,
                 entity,
             });
+            if self.history_record {
+                mutations.push(self.pipe_history_mutation(id, output, profile)?);
+            }
         }
-        self.commit_solid_result_with_reserved_sources(pending.feature, label(pending.feature), mutations, None, &mut guards)
+        self.commit_solid_result_with_reserved_sources(pending.feature, label(pending.feature), mutations, None, &mut guards)?;
+        for (id, proof, storage) in proofs {
+            if let Err(error) = self.retain_published_brep_proof(id, proof, storage) {
+                self.events.emit(crate::command_events::EventKind::Warn, pending.feature,
+                    &format!("Could not retain Pipe save evidence: {error}"), None);
+            }
+        }
+        Ok(())
         })();
         if result.is_err() { self.coordinator.prune_orphaned_brep_representations(); }
         result

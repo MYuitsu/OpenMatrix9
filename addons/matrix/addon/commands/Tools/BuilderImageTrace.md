@@ -23,3 +23,6 @@ Dò ảnh (PNG, BMP, PGM) thành đường cong theo ngưỡng tối.
 | `Width=` | Rộng kết quả | 20 | 0.5 … 500 |
 | `Threshold=` | Ngưỡng tối | 50 | 1 … 99 |
 | `Smooth=` | Làm mượt | Yes |  |
+| `Invert=` | Đảo màu | No |  |
+| `Blur=` | Làm mờ | 0 | 0 … 8 |
+| `Despeckle=` | Số điểm tối thiểu của đường bao | 6 | 3 … 1000 |

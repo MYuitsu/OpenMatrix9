@@ -362,6 +362,9 @@ fn run_inset_pullback(
 ) -> Reply {
     let cplane_n = e.plane.normal();
     let drop_target = Target::new(target_sm, cplane_n);
+    if target.kind!="mesh" {
+        return Reply::ask("Surface Pullback",json!({})).refuse("select a source mesh for mesh cutting, or Surface Inset for a NURBS wall");
+    }
     let target_mesh = to_mesh(target_sm);
 
     let pulled: Vec<(Vec3, Vec3)> = curve

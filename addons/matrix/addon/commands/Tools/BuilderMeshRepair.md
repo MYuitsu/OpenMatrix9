@@ -25,4 +25,4 @@ Sửa lưới & gộp nhiều khối rời (chấu, ổ đá, đai) thành 1 kh�
 | `SmoothIters=` | Làm mượt bề mặt | 1 | 0 … 5 |
 | `Simplify=` | Giữ lại lưới (%) | 100 | 10 … 100 |
 | `Tolerance=` | Dung sai hàn | 0.001 | 0 … 1 |
-| `DeleteInput=` | Xoá vật gốc | Yes |  |
+| `DeleteInput=` | Xoá vật gốc | No |  |

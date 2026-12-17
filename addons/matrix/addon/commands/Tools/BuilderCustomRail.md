@@ -28,5 +28,5 @@ Tạo rail 3D (bypass…) từ ring rail và đường dáng vẽ ở Top view, 
 | `RingSizeRef=` | Đường gióng cỡ ni | Yes |  |
 | `RingWidthRef=` | Đường gióng rộng đai | No |  |
 | `RingWidth=` | Bề rộng gióng (mm) | 6 | 1 … 30 |
-| `SplitHalves=` | Tách nửa trên/dưới | No |  |
+| `SplitHalves=` | Tách nửa trên/dưới | Yes |  |
 | `DeleteCurves=` | Xoá đường gốc | No |  |

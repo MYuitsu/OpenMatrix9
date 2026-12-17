@@ -851,6 +851,29 @@ impl FeatureProducer for OutsideRailProducer {
     fn produce(&self, request: &RebuildRequest) -> Result<Vec<crate::associative::RebuiltOutput>> {
         let output = single_output(request)?;
         let rail = input_curve(request, "rail")?;
+        if request.parameters.contains_key("top_mm") {
+            let scale = request.parameters.get("model_mm_per_unit").ok_or(Error::Missing("outside units"))?.as_ratio()?;
+            if !scale.is_finite() || scale <= 0. { return Err(Error::Invalid("outside units")); }
+            let Some(Value::Choice(shape)) = request.parameters.get("shape") else {return Err(Error::Missing("outside shape"));};
+            let Some(Value::Boolean(lock)) = request.parameters.get("lock") else {return Err(Error::Missing("outside lock"));};
+            let limits = Limits::default();
+            let custom = match request.parameters.get("custom_rail") {
+                Some(Value::Text(text)) => Some(crate::ring_rail_shape::RailShape::from_json(text, &limits)?),
+                None => None,
+                _ => return Err(Error::Invalid("outside profile")),
+            };
+            let source = request.inputs.iter().find(|i| i.role == "rail").ok_or(Error::Missing("outside source"))?;
+            let placed = crate::top11::bake_curve(rail,source.entity.placement)?;
+            let dim = |key| positive_length(request,key).map(|mm|mm/scale);
+            let profile = crate::outside_rail::Outside {
+                shape, top:dim("top_mm")?, side:dim("side_mm")?, bottom:dim("bottom_mm")?, lock:*lock, custom:custom.as_ref(),
+            };
+            let contour = profile.build(&placed,&limits)?;
+            return Ok(vec![crate::associative::RebuiltOutput {
+                object: output, placement: None, pave_frame: None, gem_record: None,
+                geometry: Geometry::Curve(Curve::Nurbs(contour.curve)),
+            }]);
+        }
         let offset = length_parameter(request, "offset_mm")?;
         if !offset.is_finite() || offset <= 0.0 {
             return Err(Error::Invalid("outside rail offset"));

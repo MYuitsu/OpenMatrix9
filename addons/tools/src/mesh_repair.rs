@@ -2,7 +2,7 @@
 //! Mesh Repair & Solid Merger (`BuilderMeshRepair`): cleans single meshes (weld, degenerate
 //! cleanup, hole capping, outward orientation) or fuses multi-part heavy prong/shank assemblies
 //! into a single watertight mesh using multi-threaded Voxel/SDF solid union.
-use crate::{fmt, reduce, replaced, sel_mesh, solids, to_mesh};
+use crate::{built, fmt, reduce, sel_mesh, solids, to_mesh};
 use om9_addon_abi::session::{Event, Input, Reply, SelectedMesh, Want, cross, dist, norm, sub};
 use om9_addon_geom::mesh::Mesh;
 use om9_addon_geom::{sdf, shapes};
@@ -97,12 +97,15 @@ pub fn mesh_repair(e: &Event) -> Reply {
     let custom_res = e.number("mr_resolution", 0.08);
     let smooth_iters = e.number("mr_smooth_iters", 1.0).round().clamp(0.0, 5.0) as usize;
     let simplify_percent = e.number("mr_simplify_percent", 100.0).clamp(10.0, 100.0);
-    let delete_input = e.flag("mr_delete_input", true);
+    let delete_input = e.flag("mr_delete_input", false);
 
     let objs = solids(e);
     if objs.is_empty() {
-        let r = Reply::ask("Mesh Repair: select meshes or solids to repair/merge, Enter", json!({}))
-            .want(Want::Objects);
+        let r = Reply::ask(
+            "Mesh Repair: select meshes or solids to repair/merge, Enter",
+            json!({}),
+        )
+        .want(Want::Objects);
         return if matches!(e.input, Input::Enter) {
             r.refuse("Mesh Repair: select meshes or solids")
         } else {
@@ -119,16 +122,31 @@ pub fn mesh_repair(e: &Event) -> Reply {
     let cell = resolve_cell(&preset, custom_res);
     let merge = mode == "voxel_union" || (mode == "auto" && in_parts >= 2);
 
+    if objs
+        .iter()
+        .any(|s| s.mesh.as_ref().is_none_or(|m| m.triangles.is_empty()))
+    {
+        return Reply::ask("Mesh Repair", json!({}))
+            .refuse("missing geometry for one or more inputs");
+    }
     if !merge {
-        let mut r = replaced(e, "Mesh Repair", "select meshes to repair, Enter", || {
-            let items: Vec<(String, om9_addon_abi::session::Geo)> = objs
-                .iter()
-                .filter_map(|s| s.mesh.as_ref().map(|m| (s, m)))
-                .map(|(s, m)| (s.id.clone(), repair(m, tol).geo(&s.name, None, None)))
-                .collect();
-            let n = items.len();
-            Ok((items, format!("{n} meshes welded, cleaned and closed")))
+        let mut r = built(e, "Mesh Repair", "select meshes to repair, Enter", || {
+            let mut items = Vec::new();
+            for s in &objs {
+                let m = repair(s.mesh.as_ref().ok_or("missing source mesh")?, tol);
+                if m.triangles.is_empty() || !m.is_closed() {
+                    return Err(format!(
+                        "{}: repair left open or non-manifold edges",
+                        s.name
+                    ));
+                }
+                items.push(m.geo(&s.name, None, None));
+            }
+            Ok((items, format!("{} meshes repaired", objs.len())))
         });
+        if r.done && delete_input {
+            r.delete = objs.iter().map(|s| s.id.clone()).collect();
+        }
         if !r.done {
             r.state = json!({
                 "mr_input_parts": in_parts,
@@ -177,6 +195,11 @@ pub fn mesh_repair(e: &Event) -> Reply {
     let elapsed_ms = start.elapsed().as_millis();
     let (open, nm) = out.open_and_nonmanifold_edges();
     let vol = out.volume();
+    if open != 0 || nm != 0 || !vol.is_finite() || vol.abs() <= 1e-12 {
+        return Reply::ask("Mesh Repair", json!({})).refuse(format!(
+            "incomplete repair: {open} open, {nm} non-manifold edges"
+        ));
+    }
     let out_tris = out.triangles.len();
     let mut r = Reply::finish(vec![out.geo("Merged solid mesh", None, None)]).say(format!(
         "Mesh Repair: {in_parts} parts ({in_tris} tris) → 1 watertight mesh ({out_tris} tris, {open} open, {nm} non-manifold, vol {} mm³, {elapsed_ms} ms)",

@@ -65,7 +65,7 @@ impl Controller {
         }
         match feature {
             PROFILE_PLACER => self.begin_builder(BuilderKind::RailProfile),
-            OUTSIDE_RING_RAIL => self.begin_builder(BuilderKind::OutsideRail),
+            OUTSIDE_RING_RAIL => self.begin_outside_ring_rail(),
             CUSTOM_RAIL => {
                 if self.selected_ordered().len() >= 5 {
                     self.dispatch_four_rail_profile(super::surface_edit::FOUR_RAIL_PROFILE)

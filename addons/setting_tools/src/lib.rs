@@ -993,6 +993,8 @@ fn boolean_builder(e: &Event) -> Reply {
         _ => Op::Difference,
     };
     let keep = e.flag("bb_keep_cutters", false);
+    let sequential=e.flag("bb_one_by_one",false);
+    let force=sequential && e.flag("bb_force",false);
     let tolerance = e.number("_om9_document_tolerance_mm", om9_core::mesh_csg::CsgOptions::default().tolerance);
     if !tolerance.is_finite() || tolerance <= 0.0 {
         return Reply::ask(format!("{label}: invalid document tolerance"), e.state.clone())
@@ -1037,7 +1039,7 @@ fn boolean_builder(e: &Event) -> Reply {
     }
     let mut cutters: Vec<&Selected> = objs.into_iter().filter(|s| !ids.contains(&&s.id)).collect();
     // The same cutters give the same result whatever order the selection lists them in.
-    cutters.sort_by(|a, b| a.id.cmp(&b.id));
+    if !sequential { cutters.sort_by(|a, b| a.id.cmp(&b.id)); }
     if cutters.is_empty() {
         let r = Reply::ask(format!("{label}: select the cutters, Enter"), save(&st))
             .want(Want::Objects);
@@ -1052,7 +1054,8 @@ fn boolean_builder(e: &Event) -> Reply {
         return Reply::ask(format!("{label}: select valid objects and cutters"), save(&st)).want(Want::Objects)
             .refuse(format!("{label}: {bad}"));
     }
-    let compute = |validate_output: bool| -> Result<Vec<(String, Mesh)>, String> {
+    let mut failed=std::collections::BTreeSet::new();
+    let mut compute = |validate_output: bool| -> Result<Vec<(String, Mesh)>, String> {
         use om9_core::{geometry::Mesh as CoreMesh, mesh_csg::{BooleanOp, CsgOptions, mesh_boolean_batch_cancellable}, transaction::Cancellation};
         let options = CsgOptions { tolerance, ..CsgOptions::default() };
         let convert = |mesh: &SelectedMesh| -> Result<CoreMesh, String> {
@@ -1068,7 +1071,14 @@ fn boolean_builder(e: &Event) -> Reply {
         let objects = st.objects.iter().map(|(_, mesh)| convert(mesh)).collect::<Result<Vec<_>, _>>()?;
         let tools = cutters.iter().map(|s| convert(s.mesh.as_ref().unwrap())).collect::<Result<Vec<_>, _>>()?;
         let operation = match op { Op::Union => BooleanOp::Union, Op::Difference => BooleanOp::Difference, Op::Intersection => BooleanOp::Intersection };
-        let results = mesh_boolean_batch_cancellable(&objects, &tools, operation, options, &Cancellation::default()).map_err(|e| e.to_string())?;
+        let cancel=Cancellation::default();
+        let results = if sequential {
+            let (result,missed)=om9_core::mesh_csg::mesh_boolean_one_by_one(objects,tools,operation,options,force,&cancel).map_err(|e|e.to_string())?;
+            failed.extend(missed.into_iter().map(|i|cutters[i].id.clone()));
+            result
+        } else {
+            mesh_boolean_batch_cancellable(&objects, &tools, operation, options, &cancel).map_err(|e| e.to_string())?
+        };
         st.objects.iter().zip(results).map(|((id, _), result)| {
             let triangles = result.faces.iter().map(|face| <[u32; 3]>::try_from(face.as_slice())
                 .map_err(|_| "Boolean output contains a non-triangle face".to_owned())).collect::<Result<Vec<_>, _>>()?;
@@ -1082,7 +1092,8 @@ fn boolean_builder(e: &Event) -> Reply {
     // The result of the last objects × cutters × mode: the preview is redrawn on every cursor
     // move, but a boolean of a ring against its cutters takes seconds.
     if !matches!(e.input, Input::Enter) {
-        let key = boolean_preview_key(&st, &cutters, op, tolerance);
+        let mut key = boolean_preview_key(&st, &cutters, op, tolerance);
+        key[0]^=u8::from(sequential) | (u8::from(force)<<1);
         let mut cache = BOOLEAN_PREVIEW.lock().unwrap_or_else(|p| p.into_inner());
         if cache.as_ref().is_none_or(|(k, _)| *k != key) {
             let results = match compute(false) {
@@ -1111,9 +1122,10 @@ fn boolean_builder(e: &Event) -> Reply {
             .want(Want::Objects).refuse(format!("{label}: {reason}")),
     };
     let mut r = Reply::finish(Vec::new()).say(format!(
-        "{label}: {} objects, {} cutters, volume {} mm³",
+        "{label}: {} objects, {} cutters, {} failed (retained), volume {} mm³",
         results.len(),
         cutters.len(),
+        failed.len(),
         fmt(results.iter().map(|r| r.1.volume()).sum::<f64>())
     ));
     r.replace = results
@@ -1124,7 +1136,7 @@ fn boolean_builder(e: &Event) -> Reply {
         })
         .collect();
     if !keep {
-        r.delete = cutters.iter().map(|s| s.id.clone()).collect();
+        r.delete = cutters.iter().filter(|s| !failed.contains(&s.id)).map(|s| s.id.clone()).collect();
     }
     r
 }

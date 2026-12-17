@@ -95,6 +95,19 @@ impl Server {
     }
 
     fn tool(&mut self, name: &str, args: &Value) -> Result<Value, String> {
+        // Headless sessions have no frame loop to publish a completed source edit.
+        // Poll without blocking so Cancel remains available during long rebuilds.
+        if matches!(name, "om9_state" | "om9_save" | "om9_report")
+            && let Some(controller) = self.controller.as_mut()
+            && controller.join_history_worker_pending()
+        {
+            if let Some(result) = controller.poll_join_history_worker() {
+                result.map_err(message)?;
+            }
+            if name != "om9_state" && controller.join_history_worker_pending() {
+                return Err("History is updating. Poll om9_state before saving or reporting.".into());
+            }
+        }
         match name {
             "om9_new" => self.new_document(args),
             "om9_open" => self.open_document(args),

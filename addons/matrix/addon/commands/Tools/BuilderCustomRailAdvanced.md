@@ -25,6 +25,5 @@ Custom rail nâng cao từ 1–2 ring rail (trong/ngoài) và hai đường dán
 | `RingSizeRef=` | Đường gióng cỡ ni | Yes |  |
 | `RingWidthRef=` | Đường gióng rộng đai | No |  |
 | `RingWidth=` | Bề rộng gióng (mm) | 6 | 1 … 30 |
-| `SplitHalves=` | Tách nửa trên/dưới | No |  |
 | `DeleteCurves=` | Xoá đường gốc | No |  |
 | `SideBlend=` | Hoà dáng Side (%) | 50 | 0 … 100 |

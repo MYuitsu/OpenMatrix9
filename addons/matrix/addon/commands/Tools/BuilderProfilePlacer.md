@@ -43,3 +43,4 @@
 | `Orientation=` | Hướng mặt cắt | y_axis | y_axis, origin, flat |
 | `Mirror=` | Đối xứng profile | No |  |
 | `AddedStations=` | Các điểm đã đặt |  |  |
+| `ZOffset=` | Dịch theo tiếp tuyến (mm) | 0 | -10 … 10 |

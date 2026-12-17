@@ -490,3 +490,25 @@ fn every_command_starts() {
         assert!(!r.done && !r.prompt.is_empty(), "{c}");
     }
 }
+
+#[test]
+fn sequential_difference_keeps_failed_and_undoable_sources() {
+    let object = solid("body", cuboid([0.; 3], [4.; 3]));
+    let good = solid("cut", cuboid([2.; 3], [6.; 3]));
+    let miss = solid("miss", cuboid([10.; 3], [14.; 3]));
+    for force in [false, true] {
+        let mut e = event(
+            BOOLEAN_BUILDER,
+            Input::Enter,
+            vec![object.clone()],
+            json!({"bb_one_by_one":true,"bb_force":force}),
+        );
+        let r = step_all(
+            &mut e,
+            vec![(Input::Enter, Some(vec![miss.clone(), good.clone()]))],
+        );
+        assert_eq!(r.delete, vec!["cut"]);
+        assert_eq!(r.replace.len(), 1);
+        assert!((mesh_of(&r.replace[0].geo).volume() - 56.).abs() < 1e-6);
+    }
+}

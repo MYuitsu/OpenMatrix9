@@ -138,7 +138,12 @@ impl Controller {
     }
 
     pub(super) fn publish_root_selection(&mut self, next: ReservedRootSelection) {
-        let ReservedRootSelection { selection, order, reservation } = next;
+        let ReservedRootSelection { mut selection, mut order, reservation } = next;
+        if self.addon_session().is_some_and(|s|s.code=="gvSmartMSR") {
+            selection.retain(|id| self.document().entities.get(id)
+                .is_some_and(|e|e.extension("om9.smart_target").is_some()));
+            order.retain(|id| selection.contains(id));
+        }
         if selection != self.selection || order != self.selection_order {
             self.selection_revision = self.selection_revision.saturating_add(1);
         }
@@ -164,6 +169,12 @@ impl Controller {
     /// Extend the existing tree. Only a full order Vec requires a replacement;
     /// Shift-click does not clone the complete selection tree.
     pub(super) fn append_root_selection(&mut self, ids: &[ObjectId]) -> Result<()> {
+        let filtered;
+        let ids=if self.addon_session().is_some_and(|s|s.code=="gvSmartMSR") {
+            filtered=ids.iter().copied().filter(|id|self.document().entities.get(id)
+                .is_some_and(|e|e.extension("om9.smart_target").is_some())).collect::<Vec<_>>();
+            filtered.as_slice()
+        }else{ids};
         let additional = ids.iter().filter(|id| !self.selection.contains(*id)).count();
         if additional == 0 { return Ok(()); }
         let count = self.selection.len().checked_add(additional).ok_or(Error::Overflow("selection count"))?;

@@ -79,6 +79,8 @@ class TestMenu(unittest.TestCase):
         self.assertEqual(self.call('menu',feature='Mirror')['feature'],'TopIconMirror')
         self.assertIn('Thickness',[v['option'] for v in self.call('menu',feature='Bezel')['settings']])
         self.assertEqual(self.call('menu',feature='Cylinder')['route'],'OM9-SOLID-016')
+        self.assertEqual(self.call('menu',feature='gvSweep2History')['route'],'OM9-SURFACE-104')
+        self.assertEqual(self.call('menu',feature='Sweep2')['route'],'SurfaceSweepSweep2Rails')
         self.assertEqual(self.call('menu',menu='Clayoo')['total'],about['menus']['SubD'])
         self.assertGreaterEqual(self.call('menu',query='array',menu='Transform')['total'],6)
         for code in self.catalog.entries:

@@ -145,6 +145,7 @@ fn custom_rail_follows_the_top_view_shape() {
         json!({}),
         vec![Input::Enter],
     );
+    assert_eq!(r.create.len(),2);
     for q in nurbs::samples(&r.create[0], 50) {
         assert!((q[1] - q[0] / 4.0).abs() < 0.05, "{q:?}");
     }
@@ -199,7 +200,7 @@ fn weights_and_resizer() {
     assert!((inner - (7.66 + to - from)).abs() < 0.01, "{inner}");
     let r = run(
         RESIZE,
-        vec![band],
+        vec![rail_sel(from),band],
         json!({"rs_sizes": "6, 8, 10"}),
         vec![Input::Enter],
     );
@@ -240,17 +241,12 @@ fn smart_targets_blend() {
 }
 
 #[test]
-fn join_history_joins_meeting_curves_and_preserves_disjoint_parents() {
+fn join_history_requires_host_and_never_consumes_parents() {
     let a = curve("a", vec![[0.0; 3], [1.0, 0.0, 0.0]], false);
     let b = curve("b", vec![[2.0, 0.0, 0.0], [1.0, 0.0, 0.0]], false);
-    let mut e = event(JOIN_HISTORY, Input::Start, vec![a.clone(), b], json!({}));
-    let first = Tools::step(&e).unwrap();
-    e.state = first.state;
-    e.input = Input::Enter;
-    let reply = Tools::step(&e).unwrap();
-    assert!(reply.done, "{:?}", reply.error);
-    assert_eq!(reply.create.len(), 1);
-    assert_eq!(reply.delete.len(), 2);
+    let reply = Tools::step(&event(JOIN_HISTORY, Input::Enter, vec![a.clone(), b], json!({}))).unwrap();
+    assert!(reply.error.is_some());
+    assert!(reply.create.is_empty() && reply.delete.is_empty() && reply.replace.is_empty());
 
     let disjoint = curve("c", vec![[5.0, 0.0, 0.0], [6.0, 0.0, 0.0]], false);
     let mut e2 = event(JOIN_HISTORY, Input::Start, vec![a, disjoint], json!({}));
@@ -316,7 +312,8 @@ fn checker_repair_and_reducer() {
         json!({}),
         vec![Input::Enter],
     );
-    let m = mesh_of(&r.replace[0].geo);
+    assert!(r.delete.is_empty() && r.replace.is_empty());
+    let m = mesh_of(&r.create[0]);
     assert!(m.is_closed(), "repaired");
     let ball = solid("s", mesh::sphere(5.0, 64));
     let n0 = ball.mesh.as_ref().unwrap().triangles.len();
@@ -326,7 +323,8 @@ fn checker_repair_and_reducer() {
         json!({"mred_percent": 25}),
         vec![Input::Enter],
     );
-    let n1 = mesh_of(&r.replace[0].geo).triangles.len();
+    assert!(r.replace.is_empty() && r.delete.is_empty());
+    let n1 = mesh_of(&r.create[0]).triangles.len();
     assert!(n1 < n0 / 2 && n1 > n0 / 10, "{n0} → {n1}");
 }
 
@@ -346,7 +344,7 @@ fn inset_pullback_and_printing() {
     let r = run(
         SURFACE_INSET,
         vec![block.clone(), sq],
-        json!({"si_depth": 1.0}),
+        json!({"si_mode":"pocket","si_depth": 1.0}),
         vec![Input::Enter],
     );
     let m = mesh_of(&r.replace[0].geo);
@@ -394,7 +392,7 @@ fn curve_tools_and_libraries() {
     let r = run(
         CENTER_LINE,
         vec![line, other],
-        json!({}),
+        json!({"cl_mean_only":true}),
         vec![Input::Enter],
     );
     assert!(
@@ -418,7 +416,7 @@ fn curve_tools_and_libraries() {
     let r = run(
         FINDINGS_LIBRARY,
         vec![],
-        json!({"lib_finding": "bail"}),
+        json!({"lib_finding": "bail","lib_procedural":true}),
         vec![pt([0.0; 3])],
     );
     assert_eq!(r.create.len(), 1);
@@ -452,8 +450,7 @@ fn curve_tools_and_libraries() {
         true,
     );
     let r = run(PROFILE_END_CAP, vec![ring], json!({}), vec![Input::Enter]);
-    let m = mesh_of(&r.create[0]);
-    assert!(m.is_closed() && m.volume() > 0.0);
+    assert!(matches!(r.create[0], Geo::Surface { .. }));
 }
 
 #[test]
@@ -514,9 +511,8 @@ fn object_checker_brep_and_join_curves() {
         points: vec![[5., 0., 0.], [5., 5., 0.]],
         ..Default::default()
     };
-    let j = run(JOIN_HISTORY, vec![c1, c2], json!({}), vec![Input::Enter]);
-    assert_eq!(j.create.len(), 1);
-    assert_eq!(j.delete.len(), 2);
+    let j = Tools::step(&event(JOIN_HISTORY, Input::Enter, vec![c1,c2], json!({}))).unwrap();
+    assert!(j.delete.is_empty() && j.create.is_empty());
 }
 
 #[test]
@@ -627,7 +623,7 @@ fn printing_auto_supports_tree_outline_manual_click_and_auto_repair() {
     assert!(done.done);
     // Supports + outline base + 1 fused repaired solid.
     assert!(done.create.len() >= 4);
-    assert_eq!(done.delete.len(), 2);
+    assert!(done.delete.is_empty(), "printing never replaces the model with the print copy");
     for g in &done.create {
         let m = mesh_of(g);
         assert!(m.is_closed(), "every support, base and repaired solid must be watertight");
@@ -796,9 +792,13 @@ fn four_rail_profile_library_bbox_rotate_y_vch_and_sweep4() {
         json!({"frp_shape": "comfort", "frp_create_sweep": true}),
         vec![Input::Enter],
     );
-    assert_eq!(sweep.create.len(), 2, "profile + Sweep 4 mesh");
-    let m = mesh_of(&sweep.create[1]);
-    assert!(m.is_closed() && m.volume() > 10.0, "Sweep 4 closed solid vol={}", m.volume());
+    assert_eq!(sweep.create.len(), 2, "profile + Sweep 4 surface");
+    let Geo::Surface { points, size, .. } = &sweep.create[1] else {panic!("NURBS required")};
+    for row in points.chunks_exact(size[1]) {
+        assert!(dist(row[0], row[size[1]-1]) < 1e-8);
+    }
+    assert!((points[0][0]+10.).abs()<1e-8 && (points.last().unwrap()[0]-10.).abs()<1e-8);
+    assert!(sweep.delete.is_empty());
 }
 
 #[test]
@@ -858,4 +858,242 @@ fn surface_pullback_insert_bevel_and_cap_on_solid() {
         cap.is_closed(),
         cap.volume()
     );
+}
+
+#[test]
+fn outside_all_shapes_use_placed_rail_and_exact_stations() {
+    let mut rail = rail_sel(8.46);
+    if let Some(Geo::Circle { center, x, y, .. }) = &mut rail.exact {
+        *center = [4.,2.,-3.];
+        *x = [0.,1.,0.];
+        *y = [0.,0.,1.];
+    }
+    for shape in OUTSIDE_RAIL_SHAPES {
+        let args = json!({"orr_shape":shape, "orr_top":2.48, "orr_side":2.03, "orr_bottom":1.85, "orr_lock":true});
+        let preview = Tools::step(&event(OUTSIDE_RAIL, Input::Start, vec![rail.clone()], args.clone())).unwrap();
+        let reply = run(OUTSIDE_RAIL, vec![rail.clone()], args, vec![Input::Enter]);
+        let [Geo::Nurbs{points,..}] = reply.create.as_slice() else {panic!("{shape}")};
+        let expected = [[4.,12.94,-3.],[4.,2.,7.49],[4.,-8.31,-3.],[4.,2.,-13.49]];
+        for (i,p) in expected.into_iter().enumerate() {
+            let handle: [f64;3] = serde_json::from_value(preview.state["builder_handles"][i]["pos"].clone()).unwrap();
+            assert!(dist(handle,p)<1e-9 && dist(points[i*(points.len()-1)/4],p)<1e-9,"{shape} {i}");
+        }
+        assert_eq!(points.first(),points.last());
+    }
+}
+
+#[test]
+fn mesh_mapper_uses_both_guide_layouts_and_keeps_source() {
+    let mesh = solid("original", cuboid([0., 0., 0.], [2., 2., 1.]));
+    let line = |id: &str, a, b| curve(id, vec![a, b], false);
+    for (mode, a, b) in [
+        (
+            "top_bottom",
+            line("top", [0., 4., 2.], [8., 4., 2.]),
+            line("bottom", [8., 0., 2.], [0., 0., 2.]),
+        ),
+        (
+            "left_right",
+            line("left", [0., 4., 2.], [0., 0., 2.]),
+            line("right", [8., 0., 2.], [8., 4., 2.]),
+        ),
+    ] {
+        for keep in [true, false] {
+            let selection = vec![mesh.clone(), a.clone(), b.clone()];
+            let opts = json!({"map_lines":mode,"map_maintain_z":keep,"mesh_delete_input":true});
+            let start =
+                Tools::step(&event(MESH, Input::Start, selection.clone(), opts.clone())).unwrap();
+            let r = run(MESH, selection, opts, vec![Input::Enter]);
+            assert_eq!(start.preview, r.create);
+            assert!(r.replace.is_empty() && r.delete.is_empty());
+            let m = mesh_of(&r.create[0]);
+            assert_eq!(m.triangles, mesh.mesh.as_ref().unwrap().triangles);
+            let height = if keep {
+                1.
+            } else if mode == "top_bottom" {
+                2.
+            } else {
+                4.
+            };
+            assert_eq!(m.bbox(), [[0., 0., 2.], [8., 4., 2. + height]]);
+        }
+    }
+    let invalid = Tools::step(&event(MESH, Input::Enter, vec![mesh.clone()], json!({}))).unwrap();
+    assert!(invalid.error.is_some() && invalid.delete.is_empty());
+    let converted = run(CONVERT_MESH, vec![mesh], json!({}), vec![Input::Enter]);
+    assert_eq!(converted.create.len(), 1);
+}
+
+#[test]
+fn center_line_projects_to_curved_nurbs_and_rejects_off_surface_guides() {
+    let surface = om9_addon_geom::fit::surface_on_grid(
+        &[
+            vec![[0., -1., 0.], [0., 0., 1.], [0., 1., 0.]],
+            vec![[4., -1., 0.], [4., 0., 1.], [4., 1., 0.]],
+        ],
+        [1, 2],
+    )
+    .unwrap();
+    let guide = |id: &str, y, z| curve(id, vec![[0., y, z], [4., y, z]], false);
+    let support = Selected {
+        kind: "surface".into(),
+        exact: Some(surface),
+        ..Default::default()
+    };
+    let mut selection = vec![support, guide("a", -1., 0.), guide("b", 1., 0.)];
+    selection[2].points.reverse();
+    let r = run(
+        CENTER_LINE,
+        selection.clone(),
+        json!({}),
+        vec![Input::Enter],
+    );
+    for p in nurbs::samples(&r.create[0], 32) {
+        assert!((p[2] - 0.5).abs() < 1e-5 && p[1].abs() < 1e-5, "{p:?}");
+    }
+    selection[2] = guide("off", 1., 0.1);
+    let bad = Tools::step(&event(CENTER_LINE, Input::Enter, selection, json!({}))).unwrap();
+    assert!(bad.error.is_some() && bad.create.is_empty());
+}
+
+#[test]
+fn inset_wall_has_specified_length_and_seam_and_keeps_source() {
+    let target = solid("block", cuboid([-2., -2., 0.], [2., 2., 2.]));
+    let boundary = curve(
+        "boundary",
+        vec![[-1., -1., 2.], [1., -1., 2.], [1., 1., 2.], [-1., 1., 2.]],
+        true,
+    );
+    for mode in ["sweep", "loft"] {
+        let r = run(
+            SURFACE_INSET,
+            vec![target.clone(), boundary.clone()],
+            json!({"si_surface":mode,"si_depth":0.7,"si_angle":15.}),
+            vec![Input::Enter],
+        );
+        assert!(r.delete.is_empty() && r.replace.is_empty());
+        let surf = nurbs::Srf::of(&r.create[0]).unwrap();
+        let pt = |s, t| {
+            if mode == "sweep" {
+                surf.at_st(s, t)
+            } else {
+                surf.at_st(t, s)
+            }
+        };
+        assert!(dist(pt(0., 0.), pt(1., 0.)) < 1e-8);
+        assert!((dist(pt(0., 0.), pt(0., 1.)) - 0.7).abs() < 1e-8);
+        assert!(pt(0., 1.)[2] < 2.);
+    }
+}
+
+#[test]
+fn reducer_never_consumes_a_brep_display_mesh() {
+    let mut s = solid("source", cuboid([0.; 3], [1.; 3]));
+    s.kind = "brep".into();
+    let r = Tools::step(&event(
+        MESH_REDUCER,
+        Input::Enter,
+        vec![s],
+        json!({"mred_delete":true}),
+    ))
+    .unwrap();
+    assert!(r.error.is_some() && r.delete.is_empty() && r.replace.is_empty());
+}
+
+#[test]
+fn profile_placer_z_offset_moves_the_section_along_the_tangent() {
+    let place = |z: f64| {
+        let r = run(
+            PROFILE_PLACER,
+            vec![rail_sel(8.)],
+            json!({"pp_mode":"free_place","pp_position":0.,"pp_offset_z":z}),
+            vec![Input::Enter],
+        );
+        nurbs::samples(&r.create[0], 24)
+    };
+    for (a, b) in place(0.).iter().zip(place(1.25)) {
+        assert!((dist(*a, b) - 1.25).abs() < 1e-7);
+    }
+}
+
+#[test]
+fn custom_rail_halves_share_endpoints_and_never_delete_unrelated_sources() {
+    let top = curve("top", vec![[-12., 1., 0.], [12., 1., 0.]], false);
+    let spare = curve("spare", vec![[0., 0., 0.], [0., 0., 5.]], false);
+    let r = run(
+        CUSTOM_RAIL,
+        vec![rail_sel(8.), top, spare],
+        json!({"cr_delete_curves":true}),
+        vec![Input::Enter],
+    );
+    assert_eq!(r.create.len(), 2);
+    assert_eq!(r.delete, vec!["rail", "top"]);
+    let a = nurbs::samples(&r.create[0], 64);
+    let b = nurbs::samples(&r.create[1], 64);
+    assert!(dist(a[0], *b.last().unwrap()) < 1e-6 && dist(*a.last().unwrap(), b[0]) < 1e-6);
+}
+
+#[test]
+fn manual_resize_and_projection_must_be_explicit() {
+    let mut object = solid("source", cuboid([0.; 3], [2.; 3]));
+    let r = Tools::step(&event(
+        RESIZE,
+        Input::Enter,
+        vec![object.clone()],
+        json!({"rs_keep_original":false}),
+    ))
+    .unwrap();
+    assert!(r.error.is_some() && r.delete.is_empty());
+    object.kind = "brep".into();
+    let outline = curve(
+        "loop",
+        vec![[0., 0., 2.], [1., 0., 2.], [1., 1., 2.], [0., 1., 2.]],
+        true,
+    );
+    let r = Tools::step(&event(
+        SURFACE_PULLBACK,
+        Input::Enter,
+        vec![object, outline],
+        json!({}),
+    ))
+    .unwrap();
+    assert!(r.error.is_some() && r.replace.is_empty() && r.delete.is_empty());
+}
+
+#[test]
+fn object_on_curve_copies_only_objects_in_the_requested_interval() {
+    let guide = curve("guide", vec![[0.; 3], [10., 0., 0.]], false);
+    let item = solid("bead", cuboid([0.; 3], [1.; 3]));
+    let reply = run(
+        OBJECT_ON_CURVE,
+        vec![guide, item],
+        json!({"ooc_count":3,"ooc_start":20.,"ooc_end":80.,"ooc_z":2.}),
+        vec![Input::Enter],
+    );
+    let transform = reply.transform.unwrap();
+    assert!(transform.keep_original && transform.matrices.is_empty());
+    assert_eq!(transform.per_object.len(), 3);
+    for (copy, x) in transform.per_object.iter().zip([2., 5., 8.]) {
+        assert_eq!(copy.id, "bead");
+        assert!(dist(apply(&copy.matrix, [0.; 3]), [x, 0., 2.]) < 1e-8);
+    }
+}
+
+#[test]
+fn curve_transform_holds_either_end_and_is_continuous_at_bend() {
+    let points: Vec<_> = (0..=100).map(|i| [i as f64 / 10., 0., 0.]).collect();
+    let p = transform_wire(&points, 0.2, 0.6, PI / 2., [0., 0., 1.], 1.5, 0., 1.);
+    assert!(dist(p[0], points[0]) < 1e-10);
+    assert!(dist(p[60], [2., 6., 0.]) < 1e-8);
+    assert!((dist(p[60], p[61]) - 0.1).abs() < 1e-9);
+    let reverse = bent(&points, 0.8, 0.4, PI / 2., [0., 0., 1.]);
+    assert!(dist(reverse[100], points[100]) < 1e-8 && dist(reverse[0], points[0]) > 1.);
+}
+
+#[test]
+fn catalog_default_does_not_insert_procedural_meshes() {
+    for command in [SETTINGS_LIBRARY, FINDINGS_LIBRARY] {
+        let r = Tools::step(&event(command, pt([0.; 3]), vec![], json!({}))).unwrap();
+        assert!(!r.done && r.create.is_empty());
+    }
 }

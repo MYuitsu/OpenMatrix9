@@ -882,6 +882,9 @@ impl Controller {
                     "UseLastDirection" => CommandValue::Flag(*use_last_direction),
                     _ => CommandValue::None,
                 },
+                Some(super::top11::Top11Pending::Mirror { history, .. }) if name == "History" => {
+                    CommandValue::Flag(*history)
+                }
                 Some(super::top11::Top11Pending::Mirror { copy, .. }) if name == "Copy" => {
                     CommandValue::Flag(*copy)
                 }

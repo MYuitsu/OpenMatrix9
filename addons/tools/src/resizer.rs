@@ -184,11 +184,32 @@ fn build_handles(guide_r: f64, symmetrical: bool, left_deg: f64, right_deg: f64)
 pub fn resize(e: &Event) -> Reply {
     let system = e.text("rs_size_system", "us").to_owned();
     let detected_r = detect_rail_radius(e);
-    let from = detected_r.unwrap_or_else(|| inner_diameter(&system, e.number("rs_ring_size", 7.0)) / 2.0);
+    let rail = curves(e).into_iter().find_map(|c| match &c.exact {
+        Some(Geo::Circle {
+            center,
+            x,
+            y,
+            radius,
+        }) if Some(*radius) == detected_r => Some((*center, x[1].abs() + y[1].abs())),
+        _ => None,
+    });
+    let (center, tilt) = rail.unwrap_or(([0.; 3], 0.));
+    if tilt > 1e-6 || (detected_r.is_none() && !e.flag("rs_manual_source", false)) {
+        let r = Reply::ask("Ring Resizer: select the original XZ ring rail", json!({}))
+            .want(Want::Objects);
+        return if matches!(e.input, Input::Enter) {
+            r.refuse("select the original XZ ring rail or enable manual size")
+        } else {
+            r
+        };
+    }
+    let from =
+        detected_r.unwrap_or_else(|| inner_diameter(&system, e.number("rs_ring_size", 7.0)) / 2.0);
     let sizes: Vec<f64> = e
         .text("rs_sizes", "6, 8")
         .split([',', ';', ' '])
-        .filter_map(|t| t.trim().parse().ok())
+        .filter(|t| !t.trim().is_empty())
+        .map(|t| t.trim().parse().unwrap_or(f64::NAN))
         .collect();
     let gap = e.number("rs_spacing", 30.0);
     let protect_head = e.flag("rs_protect_head", true);
@@ -217,8 +238,11 @@ pub fn resize(e: &Event) -> Reply {
             "rs_skipped_gems": skipped_gems,
             "rs_solid_count": objs.len(),
         });
-        let r = Reply::ask("Ring Resizer: select the ring (gems excluded automatically), Enter", state)
-            .want(Want::Objects);
+        let r = Reply::ask(
+            "Ring Resizer: select the ring (gems excluded automatically), Enter",
+            state,
+        )
+        .want(Want::Objects);
         return if matches!(e.input, Input::Enter) {
             r.refuse("Ring Resizer: select the ring and list the sizes")
         } else {
@@ -226,11 +250,22 @@ pub fn resize(e: &Event) -> Reply {
         };
     }
 
+    if objs
+        .iter()
+        .any(|s| s.mesh.as_ref().is_none_or(|m| m.triangles.is_empty()))
+        || !from.is_finite()
+        || from <= 0.
+        || sizes
+            .iter()
+            .any(|s| om9_core::ring_size::rail_diameter_mm(&system, *s).is_err())
+    {
+        return Reply::ask("Ring Resizer", json!({})).refuse("invalid size or missing geometry");
+    }
     let mut max_outer_r = (from + 3.0).max(10.0);
     for o in &objs {
         if let Some(m) = o.mesh.as_ref() {
             for v in &m.vertices {
-                max_outer_r = max_outer_r.max((v[0] * v[0] + v[2] * v[2]).sqrt());
+                max_outer_r = max_outer_r.max((v[0] - center[0]).hypot(v[2] - center[2]));
             }
         }
     }
@@ -243,8 +278,13 @@ pub fn resize(e: &Event) -> Reply {
             let Some(src_mesh) = o.mesh.as_ref() else {
                 continue;
             };
-            let mut m = resized_ring_protected(src_mesh, from, to, &opts);
+            let mut local = src_mesh.clone();
+            for p in &mut local.vertices {
+                *p = om9_addon_abi::session::sub(*p, center);
+            }
+            let mut m = resized_ring_protected(&local, from, to, &opts);
             for v in &mut m.vertices {
+                *v = om9_addon_abi::session::add(*v, center);
                 v[0] += gap * (k + 1) as f64;
             }
             out.push(Geo::Mesh {
@@ -257,13 +297,13 @@ pub fn resize(e: &Event) -> Reply {
         }
     }
 
-    let size_list = sizes
-        .iter()
-        .map(|s| fmt(*s))
-        .collect::<Vec<_>>()
-        .join(", ");
+    let size_list = sizes.iter().map(|s| fmt(*s)).collect::<Vec<_>>().join(", ");
     let mode_tag = if protect_head {
-        format!("head protected ±{}°/{}°", fmt(left_angle_deg), fmt(right_angle_deg))
+        format!(
+            "head protected ±{}°/{}°",
+            fmt(left_angle_deg),
+            fmt(right_angle_deg)
+        )
     } else {
         "uniform shank".to_owned()
     };
@@ -279,9 +319,15 @@ pub fn resize(e: &Event) -> Reply {
 
     let mut preview = out;
     if protect_head {
-        preview.extend(preview_cone_guides(guide_r, left_angle_deg, right_angle_deg));
+        for mut line in preview_cone_guides(guide_r, left_angle_deg, right_angle_deg) {
+            if let Geo::Line { start, end } = &mut line {
+                *start = om9_addon_abi::session::add(*start, center);
+                *end = om9_addon_abi::session::add(*end, center);
+            }
+            preview.push(line);
+        }
     }
-    let state = json!({
+    let mut state = json!({
         "rs_detected_diameter": detected_r.map(|r| r * 2.0),
         "rs_skipped_gems": skipped_gems,
         "rs_solid_count": objs.len(),
@@ -291,6 +337,13 @@ pub fn resize(e: &Event) -> Reply {
             json!([])
         }
     });
+    if let Some(handles) = state["builder_handles"].as_array_mut() {
+        for handle in handles {
+            if let Ok(pt) = serde_json::from_value::<Vec3>(handle["pos"].clone()) {
+                handle["pos"] = json!(om9_addon_abi::session::add(pt, center));
+            }
+        }
+    }
     Reply::ask(
         format!("Ring Resizer: {what}. Adjust in the builder, Enter to create"),
         state,

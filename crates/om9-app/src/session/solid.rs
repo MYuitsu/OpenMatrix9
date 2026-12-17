@@ -5200,7 +5200,15 @@ impl Controller {
         output: om9_core::brep::Brep,
     ) -> Result<(om9_core::brep::CanonicalBrep, om9_core::transaction::ExternalMemoryReservation,
         om9_kernel::brep::TopologyAttestation, om9_core::transaction::ExternalMemoryReservation)> {
-        let held = self.scene_cache_usage()?;
+        self.reserve_attested_brep_candidate_with_held(output, self.scene_cache_usage()?)
+    }
+
+    pub(super) fn reserve_attested_brep_candidate_with_held(
+        &self,
+        output: om9_core::brep::Brep,
+        held: om9_core::budget::Usage,
+    ) -> Result<(om9_core::brep::CanonicalBrep, om9_core::transaction::ExternalMemoryReservation,
+        om9_kernel::brep::TopologyAttestation, om9_core::transaction::ExternalMemoryReservation)> {
         let limits = self.coordinator.limits();
         let physical =
             || om9_native_owner::physical_memory().map(|s| (s.total_bytes, s.available_bytes));
@@ -6746,8 +6754,7 @@ impl Controller {
             return Err(Error::Missing("select one curve"));
         }
         let id = *self.selection.iter().next().expect("one selected");
-        let body = self.solid_pipe_shape(id, &[start_radius, end_radius], true, true)?;
-        self.insert_solid(feature, label(feature), body)
+        self.create_linked_pipe(feature, id, &[start_radius, end_radius], true, true)
     }
 
     pub(super) fn solid_pipe(&mut self, feature: &'static str, radius: f64, capped: bool) -> Result<()> {
@@ -6755,8 +6762,7 @@ impl Controller {
             return Err(Error::Missing("select one curve"));
         }
         let id = *self.selection.iter().next().expect("one selected");
-        let brep = self.solid_pipe_shape(id, &[radius], capped, false)?;
-        self.insert_solid(feature, label(feature), brep)
+        self.create_linked_pipe(feature, id, &[radius], capped, false)
     }
 
     pub(super) fn solid_pipe_linear(
@@ -6770,8 +6776,7 @@ impl Controller {
             return Err(Error::Missing("select one curve"));
         }
         let id = *self.selection.iter().next().expect("one selected");
-        let brep = self.solid_pipe_shape(id, &[start, end], capped, false)?;
-        self.insert_solid(feature, label(feature), brep)
+        self.create_linked_pipe(feature, id, &[start, end], capped, false)
     }
 
     pub(super) fn solid_pipe_thick(
@@ -6785,19 +6790,7 @@ impl Controller {
             return Err(Error::Missing("select one curve"));
         }
         let id = *self.selection.iter().next().expect("one selected");
-        let brep = self.solid_pipe_shape(id, &radii, capped, round)?;
-        self.insert_solid(feature, label(feature), brep)
-    }
-
-    pub(super) fn solid_pipe_shape(
-        &self,
-        id: om9_core::identity::ObjectId,
-        radii: &[f64],
-        capped: bool,
-        round: bool,
-    ) -> Result<om9_core::brep::Brep> {
-        let entity = &self.document().entities[&id];
-        self.solid_pipe_shape_entity(entity, radii, capped, round, self.scene_cache_usage()?)
+        self.create_linked_pipe(feature, id, &radii, capped, round)
     }
 
     pub(super) fn solid_pipe_shape_entity(
@@ -6806,9 +6799,23 @@ impl Controller {
         radii: &[f64],
         capped: bool,
         round: bool,
+        held: om9_core::budget::Usage,
+    ) -> Result<om9_core::brep::Brep> {
+        super::pipe_history::PipeBuild::interactive(self).shape(entity, radii, capped, round, held)
+    }
+}
+
+#[cfg(feature = "occt-brep")]
+impl super::pipe_history::PipeBuild<'_> {
+    pub(super) fn shape(
+        &self,
+        entity: &Entity,
+        radii: &[f64],
+        capped: bool,
+        round: bool,
         mut held: om9_core::budget::Usage,
     ) -> Result<om9_core::brep::Brep> {
-        let limits = self.coordinator.limits();
+        let limits = self.limits;
         let deflection = creation::DEFAULT_DEFLECTION_MM;
         let circle_radii = match radii {
             [radius] => Some((*radius, None)),
@@ -6945,7 +6952,7 @@ impl Controller {
                 om9_core::budget::Usage::array::<om9_core::geometry::Point3>(64)?,
                 limits,
             )?;
-            self.coordinator.retained_usage_with_held_usage(held)?;
+            self.admit(held)?;
             let mut points = om9_core::surface_kernel::sample_curve(curve, 64, limits)?;
             for point in &mut points {
                 *point = entity.placement.point(*point)?;
@@ -6977,13 +6984,13 @@ impl Controller {
             let outside = self.solid_pipe_local_round_caps(outside, &points, outer, held)?;
             if let Some(inner) = inner {
                 held.add(outside.validate(limits)?, limits)?;
-                self.coordinator.retained_usage_with_held_usage(held)?;
+                self.admit(held)?;
                 let inside =
                     creation::pipe_linear(&points, inner[0], inner[1], true, deflection, limits)
                         .map_err(|e| Error::Io(format!("Pipe Round inner: {e}")))?;
                 let inside = self.solid_pipe_local_round_caps(inside, &points, inner, held)?;
                 held.add(inside.validate(limits)?, limits)?;
-                self.coordinator.retained_usage_with_held_usage(held)?;
+                self.admit(held)?;
                 return Ok(editing::boolean(
                     &outside,
                     &inside,
@@ -7132,6 +7139,10 @@ impl Controller {
         Ok(body.clone())
     }
 
+}
+
+#[cfg(feature = "occt-brep")]
+impl Controller {
     pub(super) fn solid_tube(
         &mut self,
         _feature: &'static str,

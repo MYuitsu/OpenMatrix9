@@ -1773,18 +1773,40 @@ fn surface_buffer_usage(usage: &mut Usage, l: &Limits) -> Result<()> {
     usage.add(Usage::array::<([u32; 3], u32)>(2 * (SURFACE_SAMPLES - 1) * (SURFACE_SAMPLES - 1))?, l)?;
     usage.add(Usage::array::<[u32; 2]>(4 * (SURFACE_SAMPLES - 1))?, l)
 }
+// For dense closed lofts and sweeps, sample around the seam finely enough
+// to avoid drawing the circular bore as an eleven-sided polygon. Trimmed
+// fallbacks retain the fixed budget used by surface_buffer_usage.
+fn surface_sample_counts(surface: &om9_core::geometry::NurbsSurface, interior: bool) -> [usize; 2] {
+    let [u, v] = surface.size;
+    let base = [SURFACE_SAMPLES; 2];
+    if !interior || u.max(v) < 32 || u.min(v) == 0 || u.checked_mul(v) != Some(surface.poles.len()) {
+        return base;
+    }
+    let same = |a: usize, b: usize| (0..3).all(|k| (surface.poles[a][k] - surface.poles[b][k]).abs() < 1e-8);
+    let closed_u = u >= 32 && (0..v).all(|j| same(j, (u - 1) * v + j));
+    let closed_v = v >= 32 && (0..u).all(|i| same(i * v, i * v + v - 1));
+    match (closed_u, closed_v) {
+        (true, true) => [129, 129],
+        (true, false) => [129, 25],
+        (false, true) => [25, 129],
+        _ => base,
+    }
+}
 fn surface_buffer_usage_for(surface: &om9_core::geometry::NurbsSurface, interior: bool, usage: &mut Usage, l: &Limits) -> Result<(usize, usize)> {
-    let wires = if interior {
+    let [nu, nv] = surface_sample_counts(surface, interior);
+    let mut vertices = nu * nv;
+    let triangles = 2 * (nu - 1) * (nv - 1);
+    let mut edges = 2 * (nu + nv - 2);
+    if interior {
         surface.validate(l)?;
-        om9_core::surface_kernel::default_wire_parameters(surface, 0)?.count()
-            .checked_add(om9_core::surface_kernel::default_wire_parameters(surface, 1)?.count())
-            .ok_or(Error::Overflow("surface display wires"))?
-    } else { 0 };
-    let vertices = wires.checked_mul(SURFACE_SAMPLES).and_then(|n| n.checked_add(SURFACE_SAMPLES * SURFACE_SAMPLES))
-        .ok_or(Error::Overflow("surface display vertices"))?;
-    let triangles = 2 * (SURFACE_SAMPLES - 1) * (SURFACE_SAMPLES - 1);
-    let edges = wires.checked_add(4).and_then(|n| n.checked_mul(SURFACE_SAMPLES - 1))
-        .ok_or(Error::Overflow("surface display edges"))?;
+        for (axis, samples) in [nv, nu].into_iter().enumerate() {
+            let wires = om9_core::surface_kernel::default_wire_parameters(surface, axis)?.count();
+            vertices = wires.checked_mul(samples).and_then(|n| n.checked_add(vertices))
+                .ok_or(Error::Overflow("surface display vertices"))?;
+            edges = wires.checked_mul(samples - 1).and_then(|n| n.checked_add(edges))
+                .ok_or(Error::Overflow("surface display edges"))?;
+        }
+    }
     u32::try_from(vertices).map_err(|_| Error::Overflow("surface display indices"))?;
     usage.add(Usage { points: vertices as u64, ..Usage::array::<Point3>(vertices)? }, l)?;
     usage.add(Usage::array::<([u32; 3], u32)>(triangles)?, l)?;
@@ -1797,49 +1819,49 @@ fn surface_buffers(
     l: &Limits,
     interior: bool,
 ) -> Result<RenderBuffers> {
-    const SAMPLES: usize = SURFACE_SAMPLES;
+    let [nu, nv] = surface_sample_counts(surface, interior);
     let (vertex_count, edge_count) = surface_buffer_usage_for(surface, interior, usage, l)?;
     let evaluate = om9_core::surface_kernel::point_evaluator(surface, l)?;
     // Preserve exact domain endpoints on split faces. Interpolation at the
     // final sample can round one ULP outside a trimmed parameter interval.
-    let parameter = |low: f64, high: f64, index: usize| {
-        if index == SAMPLES - 1 { high }
-        else { (low + (high - low) * (index as f64 / (SAMPLES - 1) as f64)).clamp(low, high) }
+    let parameter = |low: f64, high: f64, index: usize, count: usize| {
+        if index == count - 1 { high }
+        else { (low + (high - low) * (index as f64 / (count - 1) as f64)).clamp(low, high) }
     };
     let [u0, u1] = surface.domain[0];
     let [v0, v1] = surface.domain[1];
     let mut vertices = display_vector(vertex_count, "surface display vertices")?;
-    for i in 0..SAMPLES {
-        let u = parameter(u0, u1, i);
-        for j in 0..SAMPLES {
-            let v = parameter(v0, v1, j);
+    for i in 0..nu {
+        let u = parameter(u0, u1, i, nu);
+        for j in 0..nv {
+            let v = parameter(v0, v1, j, nv);
             vertices.push(evaluate(u, v)?);
         }
     }
-    let mut triangles = display_vector(2 * (SAMPLES - 1) * (SAMPLES - 1), "surface display triangles")?;
-    for i in 0..SAMPLES - 1 {
-        for j in 0..SAMPLES - 1 {
-            let a = (i * SAMPLES + j) as u32;
-            let b = ((i + 1) * SAMPLES + j) as u32;
-            let c = ((i + 1) * SAMPLES + j + 1) as u32;
-            let d = (i * SAMPLES + j + 1) as u32;
+    let mut triangles = display_vector(2 * (nu - 1) * (nv - 1), "surface display triangles")?;
+    for i in 0..nu - 1 {
+        for j in 0..nv - 1 {
+            let a = (i * nv + j) as u32;
+            let b = ((i + 1) * nv + j) as u32;
+            let c = ((i + 1) * nv + j + 1) as u32;
+            let d = (i * nv + j + 1) as u32;
             triangles.push(([a, b, c], 0));
             triangles.push(([a, c, d], 0));
         }
     }
     let mut edges = display_vector(edge_count, "surface display edges")?;
-    for i in 0..SAMPLES - 1 {
-        edges.push([(i * SAMPLES) as u32, ((i + 1) * SAMPLES) as u32]);
+    for i in 0..nu - 1 {
+        edges.push([(i * nv) as u32, ((i + 1) * nv) as u32]);
         edges.push([
-            (i * SAMPLES + SAMPLES - 1) as u32,
-            ((i + 1) * SAMPLES + SAMPLES - 1) as u32,
+            (i * nv + nv - 1) as u32,
+            ((i + 1) * nv + nv - 1) as u32,
         ]);
     }
-    for j in 0..SAMPLES - 1 {
+    for j in 0..nv - 1 {
         edges.push([j as u32, (j + 1) as u32]);
         edges.push([
-            ((SAMPLES - 1) * SAMPLES + j) as u32,
-            ((SAMPLES - 1) * SAMPLES + j + 1) as u32,
+            ((nu - 1) * nv + j) as u32,
+            ((nu - 1) * nv + j + 1) as u32,
         ]);
     }
     if interior {
@@ -1847,8 +1869,9 @@ fn surface_buffers(
             for fixed in om9_core::surface_kernel::default_wire_parameters(surface, axis)? {
                 let first = vertices.len();
                 let [start, end] = surface.domain[1 - axis];
-                for i in 0..SAMPLES {
-                    let varying = parameter(start, end, i);
+                let count = [nv, nu][axis];
+                for i in 0..count {
+                    let varying = parameter(start, end, i, count);
                     let (u, v) = if axis == 0 { (fixed, varying) } else { (varying, fixed) };
                     vertices.push(evaluate(u, v)?);
                     if i > 0 { edges.push([(first + i - 1) as u32, (first + i) as u32]); }

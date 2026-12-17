@@ -1421,7 +1421,7 @@ impl MatrixApp {
         if let Some(summary) = self.controller.builder_summary() {
             ui.label(summary);
         }
-        if self.controller.builder().is_some_and(|builder| builder.kind() == om9_core::builder::BuilderKind::RingRail) {
+        if self.controller.rail_library_is_open() {
             self.ring_rail_shape_ui(ui);
         }
         if !self.controller.builder_editable() {

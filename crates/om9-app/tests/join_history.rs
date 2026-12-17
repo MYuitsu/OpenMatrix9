@@ -64,6 +64,7 @@ fn host_join_history_keeps_parents_records_recipe_and_undoes_together() {
     )
     .unwrap();
     let reopened = om9_archive::Archive::open(&path, &Limits::default()).unwrap();
+    let restored = Controller::open_archive_for_batch(&path, Limits::default()).unwrap();
     std::fs::remove_file(path).unwrap();
     assert_eq!(reopened, after);
     c.undo().unwrap();
@@ -71,7 +72,15 @@ fn host_join_history_keeps_parents_records_recipe_and_undoes_together() {
     c.redo().unwrap();
     assert_eq!(c.document(), &after);
 
-    let mut c = Controller::new(reopened, Limits::default()).unwrap();
+    // Exercise replay-module resolution on the same restore path as the UI and MCP.
+    let mut c = restored;
+    assert_eq!(c.document().history.recipes[&recipe_id].state, recipe.state);
+    c.recompute_history(recipe_id).unwrap();
+    assert_eq!(c.history_state_counts().get("clean"), Some(&1));
+    assert_eq!(
+        c.document().entities[&output].geometry,
+        after.entities[&output].geometry
+    );
     c.select_objects(&[ids[1]]).unwrap();
     c.top11_invoke(om9_core::top11::Top11Action::ControlPoints)
         .unwrap();

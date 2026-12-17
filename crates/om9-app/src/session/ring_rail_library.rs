@@ -12,10 +12,18 @@ impl Controller {
                 matches!(session.code.as_str(), "BuilderRingRail" | "TopIconRingRail")
                     && matches!(session.owner.as_str(), "om9_matrix" | "om9_tools" | "om9_top11"))
     }
+    pub fn outside_rail_is_open(&self) -> bool {
+        self.builder.as_ref().is_some_and(|builder| builder.kind() == BuilderKind::OutsideRail && builder.field("top_mm").is_some())
+            || self.addon_session.as_ref().is_some_and(|session|
+                session.code == "BuilderOutsideRingRail" && matches!(session.owner.as_str(), "om9_matrix" | "om9_tools"))
+    }
+    pub fn rail_library_is_open(&self) -> bool {
+        self.ring_rail_is_open() || self.outside_rail_is_open()
+    }
     pub(super) fn submit_ring_rail_shape(&mut self, text: &str) -> Option<Result<()>> {
-        if !self.ring_rail_is_open() { return None; }
+        if !self.rail_library_is_open() { return None; }
         let (name, value) = text.trim().split_once('=')?;
-        if name.eq_ignore_ascii_case("Shape") { return Some(self.select_ring_rail_shape(value.trim())); }
+        if (self.ring_rail_is_open() && name.eq_ignore_ascii_case("Shape")) || (self.outside_rail_is_open() && name.eq_ignore_ascii_case("OutsideProfile")) { return Some(self.select_ring_rail_shape(value.trim())); }
         if name.eq_ignore_ascii_case("ShapeSave") {
             return Some(self.add_selected_ring_rail_shape(value.trim()).and_then(|_| self.select_ring_rail_shape(value.trim())));
         }
@@ -25,9 +33,9 @@ impl Controller {
         self.ring_rail_library.shapes().iter().map(|shape| shape.name().to_owned()).collect()
     }
     pub fn ring_rail_selected_shape(&self) -> Option<&RailShape> {
-        if let Some(builder) = self.builder.as_ref().filter(|builder| builder.kind() == BuilderKind::RingRail) {
+        if let Some(builder) = self.builder.as_ref().filter(|builder| builder.kind() == BuilderKind::RingRail || self.outside_rail_is_open()) {
             builder.rail_shape()
-        } else { self.ring_rail_shape.as_ref() }
+        } else if self.outside_rail_is_open() { self.outside_rail_shape.as_ref() } else { self.ring_rail_shape.as_ref() }
     }
     pub fn ring_rail_library_shape(&self, name: &str) -> Option<&RailShape> { self.ring_rail_library.find(name) }
 
@@ -84,24 +92,23 @@ impl Controller {
         let shape = if name.eq_ignore_ascii_case("Round") { None } else {
             Some(self.ring_rail_library.find(name).ok_or(Error::Missing("custom Ring Rail shape"))?.clone())
         };
-        if let Some(builder) = self.builder.as_ref().filter(|builder| builder.kind() == BuilderKind::RingRail) {
+        if let Some(builder) = self.builder.as_ref().filter(|builder| builder.kind() == BuilderKind::RingRail || self.outside_rail_is_open()) {
             if !self.builder_editable() { return Err(Error::Permission("Ring Rail builder")); }
             let before = builder.clone();
             self.builder.as_mut().expect("Ring Rail").set_rail_shape(shape.clone(), self.coordinator.limits())?;
             if let Err(error) = self.builder_refresh() { self.builder = Some(before); return Err(error); }
-        } else if self.addon_session.as_ref().is_some_and(|session|
-            matches!(session.code.as_str(), "BuilderRingRail" | "TopIconRingRail")
-                && matches!(session.owner.as_str(), "om9_matrix" | "om9_tools" | "om9_top11")) {
-            let before = self.ring_rail_shape.clone();
-            self.ring_rail_shape = shape.clone();
+        } else if self.rail_library_is_open() {
+            let outside = self.outside_rail_is_open();
             let builder = self.addon_builder.as_mut().ok_or(Error::Missing("Ring Rail builder"))?;
             builder.revision = builder.revision.wrapping_add(1);
+            let before = std::mem::replace(if outside { &mut self.outside_rail_shape } else { &mut self.ring_rail_shape }, shape);
             if let Err(error) = self.session_step(om9_addon_abi::session::Input::Selection) {
-                self.ring_rail_shape = before;
+                if outside { self.outside_rail_shape = before; } else { self.ring_rail_shape = before; }
                 return Err(error);
             }
+            return Ok(());
         } else { return Err(Error::Missing("open Ring Rail before choosing a shape")); }
-        self.ring_rail_shape = shape;
+        if !self.outside_rail_is_open() { self.ring_rail_shape = shape; }
         Ok(())
     }
 }

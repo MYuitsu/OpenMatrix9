@@ -2268,10 +2268,14 @@ fn pattern_detail_limit<'a>(objects: impl Iterator<Item = &'a om9_scene::scene::
     (32_768 / cost).clamp(1, 4096)
 }
 
-fn draw_object_library_preview(painter: &egui::Painter, rect: egui::Rect, preview: &crate::object_library::LibraryPreview) {
+pub(super) fn draw_object_library_preview(painter: &egui::Painter, rect: egui::Rect, preview: &crate::object_library::LibraryPreview) {
+    draw_library_view(painter,rect,preview,0);
+}
+
+pub(super) fn draw_library_view(painter:&egui::Painter,rect:egui::Rect,preview:&crate::object_library::LibraryPreview,view:u8) {
     let mut lines = Vec::<([f64; 2], [f64; 2])>::new();
     for object in preview.scene.objects.iter().filter(|object| object.visible && preview.staged.roots().contains(&object.root)) {
-        let project = |p| object.transform.point(p).ok().map(|p| [p[0] - p[1] * 0.45, p[2] + p[1] * 0.3]);
+        let project = |p| object.transform.point(p).ok().map(|p| match view {1=>[p[0],p[1]],2=>[p[0],p[2]],3=>[p[1],p[2]],_=>[p[0] - p[1] * 0.45, p[2] + p[1] * 0.3]});
         let mut push = |a, b| { if lines.len() < 10_000 && let (Some(a), Some(b)) = (project(a), project(b)) { lines.push((a,b)); } };
         match object.buffers.as_ref() {
             om9_scene::scene::RenderBuffers::Curve { points, .. } => for pair in points.windows(2).take(10_000) { push(pair[0], pair[1]); },

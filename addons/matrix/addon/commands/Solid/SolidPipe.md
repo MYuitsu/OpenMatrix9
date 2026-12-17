@@ -12,3 +12,8 @@ Tạo ống tròn theo đường cong.
 
 1. Chọn đường cong.
 2. Gõ bán kính.
+
+## Tuỳ chọn (lệnh phụ)
+
+- Multiple: chọn nhiều đường tâm trong một lần.
+- Bật Record History trước khi tạo Pipe trên đường cong nguyên vẹn. Bật Update để ống tự đổi theo đường tâm.

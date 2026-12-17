@@ -24,3 +24,10 @@ Rải bản sao vật (dựng ở gốc CPlane) dọc đường cong, co dần, 
 | `Spacing=` | Khoảng cách | 2 | 0.05 … 100 |
 | `EndScale=` | Tỉ lệ cuối | 100 | 1 … 500 |
 | `Rotation=` | Xoay dần tới | 0 | -720 … 720 |
+| `StartPosition=` | Vị trí đầu | 0 | 0 … 99.9 |
+| `EndPosition=` | Vị trí cuối | 100 | 0.1 … 100 |
+| `Roll=` | Góc quay | 0 | -360 … 360 |
+| `ZOffset=` | Dịch theo pháp tuyến | 0 | -100 … 100 |
+| `StartScale=` | Tỷ lệ đầu | 100 | 1 … 500 |
+| `Mirror=` | Đối xứng tỷ lệ và góc tại giữa | No |  |
+| `Flip=` | Lật hướng | No |  |

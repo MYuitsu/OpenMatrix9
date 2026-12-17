@@ -6,22 +6,24 @@ use om9_core::{budget::Limits, ring_rail_shape::RailShape};
 impl MatrixApp {
     pub(super) fn ring_rail_shape_ui(&mut self, ui: &mut egui::Ui) {
         let names = self.controller.ring_rail_shape_names();
+        let outside = self.controller.outside_rail_is_open();
+        let default_label = if outside { "Use preset" } else { "Round" };
         let previous = self.controller.ring_rail_selected_shape().map(|shape| shape.name()).unwrap_or("Round").to_owned();
         let mut selected = previous.clone();
         let editable = !self.controller.join_history_worker_pending()
             && (self.controller.addon_builder().is_some() || self.controller.builder_editable());
         ui.horizontal_wrapped(|ui| {
-            ui.label("Shape");
+            ui.label(if outside { "Outside profile" } else { "Shape" });
             ui.add_enabled_ui(editable, |ui| {
-                egui::ComboBox::from_id_salt("ring-rail-shape").selected_text(&selected).show_ui(ui, |ui| {
-                    ui.selectable_value(&mut selected, "Round".into(), "Round");
+                egui::ComboBox::from_id_salt("ring-rail-shape").selected_text(if selected == "Round" { default_label } else { selected.as_str() }).show_ui(ui, |ui| {
+                    ui.selectable_value(&mut selected, "Round".into(), default_label);
                     for name in &names { ui.selectable_value(&mut selected, name.clone(), name); }
                 });
                 if ui.button("Library…").clicked() { self.builder_ui.rail_library_open = true; }
             });
         });
         if selected != previous { let result = self.controller.select_ring_rail_shape(&selected); self.feedback(result); }
-        if self.controller.ring_rail_selected_shape().is_some() { ui.small("Size sets the inner circumference; shape scales uniformly."); }
+        if self.controller.ring_rail_selected_shape().is_some() { ui.small(if outside { "Custom profile overrides Shape. Thickness controls the four stations." } else { "Size sets the inner circumference; shape scales uniformly." }); }
     }
 
     pub(super) fn ring_rail_library_body(&mut self, ui: &mut egui::Ui) {

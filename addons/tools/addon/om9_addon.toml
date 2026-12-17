@@ -65,7 +65,7 @@ builder = true
 aliases = ["FourRailProfile"]
 summary = "Đặt profile từ thư viện qua bốn đường rail theo vị trí/góc hoặc hai điểm bấm, tuỳ chọn quét mặt Sweep 4."
 steps = ["Chọn đúng 4 đường ray.", "Chỉnh biên dạng, vị trí, Rotate Z/Y trên khung nhìn (hoặc bấm 2 điểm cắt).", "Enter."]
-options = ["Shape: 14 biên dạng trang sức.", "Position / RotateZ / RotateY: kéo trực tiếp trên khung nhìn.", "CreateSweep: tự tạo mặt Sweep 4 kín.", "DeleteCurves: xoá đường gốc."]
+options = ["Shape: 14 biên dạng trang sức.", "Position / RotateZ / RotateY: kéo trực tiếp trên khung nhìn.", "CreateSweep: tạo mặt NURBS Sweep 4 qua các tiết diện.", "DeleteCurves: xoá đường gốc."]
 
 [[commands]]
 id = "BuilderMetalWeights"
@@ -86,7 +86,7 @@ builder = true
 mesh_data = true
 aliases = ["RingResizer", "Resize"]
 summary = "Tạo các cỡ nhẫn khác từ nhẫn đã làm (giữ độ dày bản)."
-steps = ["Chọn nhẫn (không chọn đá).", "Gõ cỡ gốc và danh sách cỡ mới.", "Enter."]
+steps = ["Chọn thân kim loại và Ring Rail gốc, bỏ đá.", "Nhập các cỡ mới. Bật ManualSize khi muốn nhập cỡ gốc bằng tay.", "Enter."]
 
 [[commands]]
 id = "BuilderSurfacePullback"
@@ -102,23 +102,23 @@ options = ["Mode=InsertOnly/Cap/Project.", "DropDepth: độ sâu hốc.", "Beve
 
 [[commands]]
 id = "BuilderBermarkLibrary"
-label = "Settings Library"
+label = "Bermark Library"
 handler = "om9_addon_session"
 interactive = true
 builder = true
 aliases = ["BermarkLibrary"]
-summary = "Thư viện head / ổ đá tham số của OM9 (peg head, basket, cup)."
-steps = ["Chọn loại và kích thước.", "Bấm vị trí."]
+summary = "Duyệt thư viện Bermark 3DM cục bộ hoặc dùng mẫu tham số OM9."
+steps = ["Chọn thư mục và tệp 3DM, xem trước và nhấn Add.", "Với mẫu tham số OM9, chọn loại, kích thước và bấm vị trí."]
 
 [[commands]]
 id = "BuilderStullerFindingsLibrary"
-label = "Findings Library"
+label = "Stuller Findings Library"
 handler = "om9_addon_session"
 interactive = true
 builder = true
 aliases = ["FindingsLibrary"]
-summary = "Thư viện phụ kiện tham số của OM9 (chốt bông tai, bail, khoen, chặn, khoá)."
-steps = ["Chọn loại và kích thước.", "Bấm vị trí."]
+summary = "Duyệt thư viện Stuller Findings 3DM cục bộ hoặc dùng mẫu tham số OM9."
+steps = ["Chọn thư mục và tệp 3DM, xem trước và nhấn Add.", "Với mẫu tham số OM9, chọn loại, kích thước và bấm vị trí."]
 
 [[commands]]
 id = "gvSmartTarget"
@@ -171,12 +171,12 @@ steps = ["Chọn smart target, Enter.", "Gõ góc, tỉ lệ; bấm điểm dờ
 
 [[commands]]
 id = "gvJoinHistory"
-label = "Join"
+label = "Join History"
 handler = "om9_addon_session"
 interactive = true
 builder = true
 aliases = ["JoinHistory"]
-summary = "Nối các đường cong chạm nhau thành một."
+summary = "Giữ đường cha và tạo đường con liên kết qua History."
 steps = ["Chọn đường cong.", "Enter."]
 
 [[commands]]
@@ -229,7 +229,7 @@ handler = "om9_addon_session"
 interactive = true
 builder = true
 aliases = ["Profile", "gvProfile"]
-summary = "Đặt profile thư viện (phẳng, D, comfort, knife, tròn) ở Top view."
+summary = "Tạo profile từ đường kín đồng phẳng hoặc chọn mẫu trong thư viện."
 steps = ["Chọn kiểu, rộng, cao.", "Bấm vị trí."]
 
 [[commands]]
@@ -280,9 +280,9 @@ handler = "om9_addon_session"
 interactive = true
 builder = true
 mesh_data = true
-aliases = ["SurfaceInset"]
-summary = "Khoét lõm vùng trong đường cong kín trên mặt vật."
-steps = ["Chọn vật và đường cong kín trên mặt.", "Chỉnh sâu, thụt.", "Enter."]
+aliases = ["SurfaceInset", "gvInset"]
+summary = "Dựng thành lõm NURBS từ đường kín trên mặt."
+steps = ["Chọn vật và đường cong kín trên mặt.", "Chỉnh góc, chiều dài thành và hướng.", "Enter."]
 
 [[commands]]
 id = "BuilderMeshReducer"
@@ -297,7 +297,18 @@ steps = ["Chọn lưới.", "Chỉnh %.", "Enter."]
 
 [[commands]]
 id = "BuilderMesh"
-label = "Mesh"
+label = "Mesh Mapper"
+handler = "om9_addon_session"
+interactive = true
+builder = true
+mesh_data = true
+aliases = ["MeshMapper"]
+summary = "Ánh xạ bản sao lưới theo hai đường dẫn."
+steps = ["Chọn lưới và hai đường dẫn trên/dưới hoặc trái/phải.", "Chọn hướng và Maintain Z.", "Enter."]
+
+[[commands]]
+id = "MeshFromNURBSObject"
+label = "Convert to Mesh"
 handler = "om9_addon_session"
 interactive = true
 builder = true
@@ -322,9 +333,11 @@ id = "BuilderCenterLine"
 label = "Center Line"
 handler = "om9_addon_session"
 interactive = true
+builder = true
+mesh_data = true
 aliases = ["CenterLine"]
-summary = "Đường giữa hai đường cong, hoặc chữ thập tâm của một đường kín."
-steps = ["Chọn hai đường (hoặc một đường kín).", "Enter."]
+summary = "Dựng đường giữa trên mặt theo hai đường dẫn."
+steps = ["Chọn mặt và hai đường hở trên mặt.", "Enter."]
 
 [[settings]]
 key = "rr_size_system"
@@ -717,8 +730,8 @@ key = "cr_split_halves"
 type = "bool"
 option = "SplitHalves"
 label = "Tách nửa trên/dưới"
-default = false
-commands = ["BuilderCustomRail", "BuilderCustomRailAdvanced"]
+default = true
+commands = ["BuilderCustomRail"]
 
 [[settings]]
 key = "cr_delete_curves"
@@ -1034,17 +1047,6 @@ step = 0.05
 commands = ["gvSmartBlend"]
 
 [[settings]]
-key = "jh_tolerance"
-type = "length"
-option = "Tolerance"
-label = "Dung sai nối"
-default = 0.01
-min = 0.0001
-max = 1.0
-step = 0.001
-commands = ["gvJoinHistory"]
-
-[[settings]]
 key = "it_file"
 type = "path"
 option = "File"
@@ -1154,8 +1156,7 @@ key = "mr_delete_input"
 type = "bool"
 option = "DeleteInput"
 label = "Xoá vật gốc"
-default = true
-enabled_when = "mr_mode=auto|voxel_union"
+default = false
 commands = ["BuilderMeshRepair"]
 
 [[settings]]
@@ -1414,8 +1415,8 @@ commands = ["BuilderObjectOnCrv"]
 [[settings]]
 key = "si_depth"
 type = "length"
-option = "Depth"
-label = "Sâu"
+option = "Length"
+label = "Chiều dài thành (mm)"
 default = 0.5
 min = 0.01
 max = 20.0
@@ -1450,7 +1451,7 @@ type = "bool"
 option = "DeleteInput"
 label = "Xoá vật gốc"
 default = false
-commands = ["BuilderMesh"]
+commands = ["MeshFromNURBSObject"]
 
 [[settings]]
 key = "ct_hold"
@@ -1482,5 +1483,279 @@ label = "Góc uốn"
 default = 30.0
 min = -360.0
 max = 360.0
+step = 1.0
+commands = ["BuilderCurveTransformTool"]
+
+[[settings]]
+key = "pp_offset_z"
+type = "length"
+option = "ZOffset"
+label = "Dịch theo tiếp tuyến (mm)"
+default = 0.0
+min = -10.0
+max = 10.0
+step = 0.05
+commands = ["BuilderProfilePlacer"]
+
+[[settings]]
+key = "rs_manual_source"
+type = "bool"
+option = "ManualSize"
+label = "Dùng ni gốc nhập tay thay cho Ring Rail"
+default = false
+commands = ["BuilderResize"]
+
+[[settings]]
+key = "mred_delete"
+type = "bool"
+option = "Delete"
+label = "Xóa lưới gốc sau khi giảm thành công"
+default = false
+commands = ["BuilderMeshReducer"]
+
+[[settings]]
+key = "map_lines"
+type = "enum"
+option = "Lines"
+label = "Thứ tự đường dẫn"
+choices = ["top_bottom", "left_right"]
+default = "top_bottom"
+commands = ["BuilderMesh"]
+
+[[settings]]
+key = "map_maintain_z"
+type = "bool"
+option = "MaintainZ"
+label = "Giữ chiều cao Z"
+default = true
+commands = ["BuilderMesh"]
+
+[[settings]]
+key = "cl_mean_only"
+type = "bool"
+option = "MeanOnly"
+label = "Lấy đường trung bình khi không chọn mặt"
+default = false
+commands = ["BuilderCenterLine"]
+
+[[settings]]
+key = "si_mode"
+type = "enum"
+option = "Mode"
+label = "Kiểu tạo lõm"
+choices = ["surface", "pocket"]
+default = "surface"
+commands = ["BuilderSurfaceInset"]
+
+[[settings]]
+key = "si_angle"
+type = "angle"
+option = "Angle"
+label = "Góc nghiêng thành"
+default = 0.0
+min = -85.0
+max = 85.0
+step = 1.0
+enabled_when = "si_mode=surface"
+commands = ["BuilderSurfaceInset"]
+
+[[settings]]
+key = "si_tolerance"
+type = "length"
+option = "Tolerance"
+label = "Dung sai (mm)"
+default = 0.01
+min = 0.01
+max = 0.1
+step = 0.01
+enabled_when = "si_mode=surface"
+commands = ["BuilderSurfaceInset"]
+
+[[settings]]
+key = "si_splits"
+type = "int"
+option = "Splits"
+label = "Số đoạn"
+default = 64
+min = 8
+max = 512
+step = 1
+enabled_when = "si_mode=surface"
+commands = ["BuilderSurfaceInset"]
+
+[[settings]]
+key = "si_surface"
+type = "enum"
+option = "Surface"
+label = "Cách dựng mặt"
+choices = ["sweep", "loft"]
+default = "sweep"
+enabled_when = "si_mode=surface"
+commands = ["BuilderSurfaceInset"]
+
+[[settings]]
+key = "si_reverse"
+type = "bool"
+option = "Direction"
+label = "Đảo hướng góc nghiêng"
+default = false
+enabled_when = "si_mode=surface"
+commands = ["BuilderSurfaceInset"]
+
+[[settings]]
+key = "ooc_start"
+type = "percent"
+option = "StartPosition"
+label = "Vị trí đầu"
+default = 0.0
+min = 0.0
+max = 99.9
+step = 0.1
+commands = ["BuilderObjectOnCrv"]
+
+[[settings]]
+key = "ooc_end"
+type = "percent"
+option = "EndPosition"
+label = "Vị trí cuối"
+default = 100.0
+min = 0.1
+max = 100.0
+step = 0.1
+commands = ["BuilderObjectOnCrv"]
+
+[[settings]]
+key = "ooc_roll"
+type = "angle"
+option = "Roll"
+label = "Góc quay"
+default = 0.0
+min = -360.0
+max = 360.0
+step = 1.0
+commands = ["BuilderObjectOnCrv"]
+
+[[settings]]
+key = "ooc_z"
+type = "length"
+option = "ZOffset"
+label = "Dịch theo pháp tuyến"
+default = 0.0
+min = -100.0
+max = 100.0
+step = 0.1
+commands = ["BuilderObjectOnCrv"]
+
+[[settings]]
+key = "ooc_start_scale"
+type = "percent"
+option = "StartScale"
+label = "Tỷ lệ đầu"
+default = 100.0
+min = 1.0
+max = 500.0
+step = 1.0
+commands = ["BuilderObjectOnCrv"]
+
+[[settings]]
+key = "ooc_mirror"
+type = "bool"
+option = "Mirror"
+label = "Đối xứng tỷ lệ và góc tại giữa"
+default = false
+commands = ["BuilderObjectOnCrv"]
+
+[[settings]]
+key = "ooc_flip"
+type = "bool"
+option = "Flip"
+label = "Lật hướng"
+default = false
+commands = ["BuilderObjectOnCrv"]
+
+[[settings]]
+key = "it_invert"
+type = "bool"
+option = "Invert"
+label = "Đảo màu"
+default = false
+commands = ["BuilderImageTrace"]
+
+[[settings]]
+key = "it_blur"
+type = "int"
+option = "Blur"
+label = "Làm mờ"
+default = 0
+min = 0
+max = 8
+step = 1
+commands = ["BuilderImageTrace"]
+
+[[settings]]
+key = "it_despeckle"
+type = "int"
+option = "Despeckle"
+label = "Số điểm tối thiểu của đường bao"
+default = 6
+min = 3
+max = 1000
+step = 1
+commands = ["BuilderImageTrace"]
+
+[[settings]]
+key = "prof_fit"
+type = "bool"
+option = "Fit"
+label = "Đổi kích thước đường được chọn"
+default = false
+commands = ["BuilderProfile"]
+
+[[settings]]
+key = "prof_origin"
+type = "bool"
+option = "Origin"
+label = "Đặt giữa đáy tại gốc mặt phẳng"
+default = false
+commands = ["BuilderProfile"]
+
+[[settings]]
+key = "lib_procedural"
+type = "bool"
+option = "Parametric"
+label = "Mẫu tham số OM9"
+default = false
+commands = ["BuilderBermarkLibrary", "BuilderStullerFindingsLibrary"]
+
+[[settings]]
+key = "ct_scale"
+type = "percent"
+option = "Scale"
+label = "Độ giãn"
+default = 100.0
+min = 1.0
+max = 500.0
+step = 1.0
+commands = ["BuilderCurveTransformTool"]
+
+[[settings]]
+key = "ct_straighten"
+type = "percent"
+option = "Straighten"
+label = "Nắn thẳng"
+default = 0.0
+min = 0.0
+max = 100.0
+step = 1.0
+commands = ["BuilderCurveTransformTool"]
+
+[[settings]]
+key = "ct_blend"
+type = "percent"
+option = "Blend"
+label = "Độ chuyển tiếp góc"
+default = 0.0
+min = 0.0
+max = 100.0
 step = 1.0
 commands = ["BuilderCurveTransformTool"]

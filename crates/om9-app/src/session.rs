@@ -4884,6 +4884,9 @@ mod blend;
 pub mod builder;
 pub mod ring_rail;
 mod ring_rail_library;
+pub(crate) mod ring_sweep;
+pub(crate) mod smart_blend;
+pub(crate) mod mirror_history;
 #[cfg(feature = "occt-brep")]
 mod ring_preview_worker;
 mod circle;
@@ -5054,6 +5057,7 @@ mod solid_pending;
 mod boolean_union_worker;
 mod solid_geometry;
 mod solid_pipe;
+pub(crate) mod pipe_history;
 mod solid_boolean;
 mod solid_cone;
 mod solid_pyramid;
@@ -5523,6 +5527,7 @@ pub struct Controller {
     ring_rail_library: om9_core::ring_rail_shape::RailShapeLibrary,
     ring_rail_library_path: Option<std::path::PathBuf>,
     ring_rail_shape: Option<om9_core::ring_rail_shape::RailShape>,
+    outside_rail_shape: Option<om9_core::ring_rail_shape::RailShape>,
     /// The last style-load problem, shown once in the panel instead of being swallowed.
     style_error: Option<String>,
     /// The style the open session last applied, for the browser's selected state.
@@ -6093,6 +6098,7 @@ impl Controller {
             ring_rail_library: Default::default(),
             ring_rail_library_path: None,
             ring_rail_shape: None,
+            outside_rail_shape: None,
             style_error: None,
             applied_style: None,
             pave_style_library: {
@@ -8348,7 +8354,25 @@ impl Controller {
             },
         );
         recipe.parameters = parameters;
-        recipe.state = EvaluationState::Pending;
+        // A new pipe already owns its exact BRep. Keep the initial result in the
+        // insert mutation, covered by its native reservation and topology proof.
+        if command != pipe_history::COMMAND {
+            recipe.state = EvaluationState::Pending;
+        }
+        let mut published = Vec::new();
+        if record && matches!(command,ring_sweep::COMMAND | smart_blend::COMMAND | om9_core::producers::JOIN_HISTORY_COMMAND) {
+            use om9_core::result::{ConversionReport, PublishedResult, ResultStatus};
+            recipe.state = EvaluationState::Clean;
+            published.push((output, PublishedResult {
+                operation: command.into(),
+                geometry_revision: entity.geometry_revision,
+                geometry_snapshot: entity.geometry.clone(),
+                source_stamps: recipe.inputs.iter().map(|input| input.source).collect(),
+                conversion: ConversionReport::identity(entity.geometry.kind()),
+                recipe: Some(recipe.id),
+                status: ResultStatus::Current,
+            }));
+        }
         recipe.policy.record = record;
         recipe.policy.update = self.history_update;
         let old_scene = self.scene.as_ref().ok_or(Error::Missing("command scene"))?;
@@ -8368,7 +8392,7 @@ impl Controller {
                 document: self.document,
                 expected_revision,
                 recipe: Box::new(recipe),
-                published: vec![],
+                published,
             });
         }
         let request = TransactionRequest::new(name, mutations);

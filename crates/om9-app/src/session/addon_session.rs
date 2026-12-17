@@ -233,7 +233,7 @@ fn layer_of(g: &Geo) -> Option<&str> {
 }
 
 /// One add-on geometry in document units.
-fn to_geometry(g: &Geo, k: f64) -> Result<(Geometry, Option<Value>, String)> {
+pub(super) fn to_geometry(g: &Geo, k: f64) -> Result<(Geometry, Option<Value>, String)> {
     let finite = |p: &s::Vec3| p.iter().all(|v| v.is_finite());
     let name = |n: &str| n.to_owned();
     Ok(match g {
@@ -1048,7 +1048,7 @@ fn sub_picks(entity: &Entity, picks: &[&om9_scene::scene::Subelement], k: f64) -
 }
 
 /// The exact definition of a curve or NURBS surface object, in world mm.
-fn exact_in_world(g: &Geometry, placement: &Transform, k: f64) -> Option<Geo> {
+pub(super) fn exact_in_world(g: &Geometry, placement: &Transform, k: f64) -> Option<Geo> {
     let p = |q: Point3| placement.point(q).ok().map(|w| mm(w, k));
     let m = placement.0;
     let v = |d: Point3| -> s::Vec3 { std::array::from_fn(|i| (0..3).map(|j| m[i][j] * d[j]).sum()) };
@@ -1394,6 +1394,15 @@ impl Controller {
         let (mesh_data, brep_data) = (session.mesh_data, session.brep_data);
         let mut out: Vec<Selected> = Vec::new();
         let mut triangles_sent = 0usize;
+        if session.code == "BuilderOutsideRingRail" && matches!(session.owner.as_str(),"om9_matrix"|"om9_tools") {
+            let explicit = self.selected_ordered().into_iter().find(|id| self.document().entities.get(id)
+                .is_some_and(|e| self.ring_rail_tier(e,k).is_some() || matches!(e.geometry,Geometry::Curve(Curve::Circle{..}))));
+            let id = match explicit {Some(id)=>Some(id), None=>self.current_ring_rail()?.or_else(||self.document_ring_rail_id(k))};
+            if let Some(id)=id && let Some(e)=self.document().entities.get(&id) {
+                return Ok(self.selected_from_curve_entity(id,e,k)?.into_iter().collect());
+            }
+            return Ok(Vec::new());
+        }
         let auto_rail = (Self::command_uses_ring_rail(&session.code)
             && !self.selection.iter().any(|id| {
                 self.document()
@@ -1684,8 +1693,11 @@ impl Controller {
                 }
             }
         }
-        if boolean_source {
+        // Builders consuming a source mesh need the original world vertices, not
+        // viewport tessellation or a BRep's display triangles.
+        if boolean_source || matches!(session.code.as_str(),"BuilderMesh"|"BuilderMeshReducer"|"BuilderSurfaceInset"|"BuilderCenterLine") {
             for (id, slot) in &index {
+                if !boolean_source && out[*slot].kind!="mesh" {continue;}
                 let sel = &mut out[*slot];
                 let entity = self.document().entities.get(id).ok_or(Error::Missing("Boolean source"))?;
                 let Some((mesh, placement, _)) = boolean_mesh_source(self.document(), entity, self.coordinator.limits().max_depth)? else { continue };
@@ -1709,6 +1721,16 @@ impl Controller {
                     sel.points.pop();
                 }
             }
+        }
+        if matches!(session.code.as_str(),"BuilderMesh"|"BuilderFourProfile"|"BuilderProfilePlacer"|"gvSmartBlend"|"BuilderBooleanBuilder") {
+            let order:std::collections::BTreeMap<_,_>=self.selected_ordered().into_iter()
+                .enumerate().map(|(i,id)|(id.to_string(),i)).collect();
+            out.sort_by_key(|s|order.get(&s.id).copied().unwrap_or(usize::MAX));
+        }
+        if matches!(session.code.as_str(),"gvSmartTargetAdd"|"gvSmartBlend"|"gvSmartMSR") {
+            let targets:std::collections::BTreeSet<_>=index.keys().filter(|id|self.document().entities.get(id)
+                .is_some_and(|s|s.extension("om9.smart_target").is_some())).map(|id|id.to_string()).collect();
+            out.retain(|s|targets.contains(&s.id));
         }
         Ok(out)
     }
@@ -1844,6 +1866,7 @@ impl Controller {
 
     pub(super) fn start_interactive_session(&mut self, code: &str, label: &str, owner: String, mesh_data: bool, brep_data: bool) -> Result<()> {
         self.cancel();
+        if code == "BuilderOutsideRingRail" {self.outside_rail_shape=None;}
         self.addon_session = Some(AddonSession {
             extract_edges: if code == super::tspline_edges::OFFSET && owner == "om9" { Some(std::sync::Arc::new(super::tspline_edges::ExtractEdges::capture(self)?)) } else { None },
             prompt_session: uuid::Uuid::new_v4(),
@@ -2030,6 +2053,21 @@ impl Controller {
             pick: session.pick.map(|p| mm(p, k)),
             settings,
         };
+        let outside = event.command == "BuilderOutsideRingRail" && matches!(session.owner.as_str(),"om9_matrix"|"om9_tools");
+        let outside_source = if outside {self.outside_source(&event.selection)} else {None};
+        if outside {
+            if let Some(id) = outside_source {
+                let entity = &self.document().entities[&id];
+                let Geometry::Curve(source)=&entity.geometry else {return Err(Error::Invalid("outside source"));};
+                let world = om9_core::top11::bake_curve(source,entity.placement)?;
+                let scale=Transform([[k,0.,0.,0.],[0.,k,0.,0.],[0.,0.,k,0.],[0.,0.,0.,1.]]);
+                let source=om9_core::top11::bake_curve(&world,scale)?;
+                event.settings.insert("_om9_outside_source".into(),serde_json::to_value(source).map_err(|_| Error::Invalid("outside source"))?);
+            }
+            if let Some(profile)=&self.outside_rail_shape {
+                event.settings.insert("_om9_outside_profile".into(),serde_json::to_value(profile).map_err(|_| Error::Invalid("outside profile"))?);
+            }
+        }
         if event.command == "ClayooCreationClayooBezel"
             && matches!(session.owner.as_str(), "om9_matrix" | "om9_setting_tools")
             && let Some(builder) = self.addon_builder.as_mut()
@@ -2149,7 +2187,7 @@ impl Controller {
             let replacing_ring = canonical_ring && self.ring_rail_replacing();
             let before_revision = self.document().revision;
             let setting_records = self.addon_session.as_ref().is_some_and(AddonSession::uses_setting_gems);
-            if !canonical_ring { self.addon_session = None; }
+            if !canonical_ring && outside_source.is_none() { self.addon_session = None; }
             self.addon_last = Some(code.clone());
             let created = if extrude_point || extrude_lines { reply.state.as_u64().unwrap_or_default() as usize } else if from_lines { 1 } else if split_curves { 0 } else if let Some(extract) = center_edges {
                 extract.publish_center(self,false)?
@@ -2166,7 +2204,13 @@ impl Controller {
                 self.commit_tspline_plane(&reply)?;
                 1
             } else {
-                self.commit_session_result(&code, &label, &reply, &seen, setting_records)?
+                if code=="gvSmartBlend" && self.history_record {
+                    self.commit_smart_blend(&event)?
+                } else if let Some(id)=outside_source {
+                    self.commit_outside_rail(id,&event,&reply)?
+                } else {
+                    self.commit_session_result(&code, &label, &reply, &seen, setting_records)?
+                }
             };
             self.addon_session = None;
             // The command's panel closes with it, however it was finished (Enter in the
@@ -2589,6 +2633,65 @@ impl Controller {
         result.map(|_| 1)
     }
 
+    fn outside_source(&self, selection: &[Selected]) -> Option<om9_core::identity::ObjectId> {
+        selection.iter().find_map(|sel| {
+            let id = om9_core::identity::ObjectId(uuid::Uuid::parse_str(&sel.id).ok()?);
+            let e = self.document().entities.get(&id)?;
+            (self.ring_rail_tier(e,self.document().page_unit.factor()).is_some()
+                || matches!(sel.exact,Some(Geo::Circle{..}))).then_some(id)
+        })
+    }
+
+    // Only host-resolved inputs may become History dependencies. A third-party
+    // reply cannot nominate an arbitrary object or change the publication type.
+    fn commit_outside_rail(&mut self, id: om9_core::identity::ObjectId, event:&Event, reply:&Reply) -> Result<usize> {
+        use om9_core::{builder::{BuilderKind,BuilderSession}, request::Value as Parameter, units::LengthMm};
+        let [Geo::Nurbs{points,..}]=reply.create.as_slice() else {return Err(Error::Invalid("Outside Ring Rail output"));};
+        if !reply.replace.is_empty() || !reply.delete.is_empty() || !reply.records.is_empty() || reply.transform.is_some() {
+            return Err(Error::Invalid("Outside Ring Rail reply"));
+        }
+        let mut session=BuilderSession::new(BuilderKind::OutsideRail,self.document(),&[id])?;
+        session.configure_outside()?;
+        session.set_field("shape",Parameter::Choice(event.text("orr_shape","smooth").into()))?;
+        session.set_field("lock",Parameter::Boolean(event.flag("orr_lock",true)))?;
+        for (name,key,default) in [("top_mm","orr_top",3.),("side_mm","orr_side",1.8),("bottom_mm","orr_bottom",1.5)] {
+            session.set_field(name,Parameter::length(LengthMm::try_new(event.number(key,default))?))?;
+        }
+        session.set_rail_shape(self.outside_rail_shape.clone(),self.coordinator.limits())?;
+        session.refresh(self.document(), &self.builder_registry()?)?;
+        let k=self.document().page_unit.factor();
+        if !matches!(session.preview().map(|v|&v.geometry),Some(Geometry::Curve(Curve::Nurbs(n))) if
+            n.poles.len()==points.len() && n.poles.iter().zip(points).all(|(a,b)|s::dist(mm(*a,k),*b)<1e-7)) {
+            return Err(Error::Invalid("Outside Ring Rail preview mismatch; update the Matrix add-on"));
+        }
+        self.builder=Some(session);
+        let result=self.builder_apply();
+        if result.is_err() {self.builder=None;}
+        result.map(|_|1)
+    }
+
+    /// Publish exactly the import that was previewed, under the normal Undo
+    /// and scene guards. A different file or document requires a new preview.
+    pub fn insert_tool_library_preview(&mut self,item:&crate::object_library::LibraryItem,
+        preview:crate::object_library::LibraryPreview)->Result<()> {
+        let code=self.addon_builder.as_ref().filter(|b|matches!(b.code.as_str(),
+            "BuilderBermarkLibrary"|"BuilderStullerFindingsLibrary")).ok_or(Error::Missing("library builder"))?.code.clone();
+        item.check_fresh()?;
+        let crate::object_library::LibraryPreview {staged,..}=preview;
+        if !staged.is_current(&self.coordinator) || staged.document_id()!=self.document {
+            return Err(Error::Stale("library preview"));
+        }
+        let mut held=self.scene_cache_usage()?;
+        held.add(staged.held_usage(),self.coordinator.limits())?;
+        self.commit_with_candidate_scene(staged.into_transaction(),held)?;
+        self.clear_selection();
+        self.addon_session=None;
+        self.addon_builder=None;
+        self.events.emit(crate::command_events::EventKind::Finished,&code,"library item added",
+            Some(crate::command_events::EventOutcome::Committed));
+        Ok(())
+    }
+
     pub(super) fn commit_session_result(
         &mut self,
         code: &str,
@@ -2620,6 +2723,10 @@ impl Controller {
                 })
                 .or(layer);
             let mut entity = Entity::new(&name, geometry, layer);
+            if matches!(code,"gvSmartTarget"|"gvSmartTargetAdd"|"gvSmartTargetOnCrvEnd") {
+                let role=if matches!(g,Geo::Point{..}) {"point"}else{"handle"};
+                entity.extensions.insert("om9.smart_target".into(),Extension::new(1,serde_json::json!({"role":role}).to_string())?);
+            }
             if entity.attributes.layer.is_some() {
                 entity.attributes.color = None;
             }

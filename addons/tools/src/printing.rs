@@ -568,20 +568,19 @@ pub fn printing(e: &Event) -> Reply {
             .into_iter()
             .map(|(name, m)| m.geo(name, None, Some("Supports")))
             .collect();
-        let mut delete_ids = Vec::new();
         let mut repaired_msg = String::new();
         if auto_repair && !ready {
             let fused = mesh_repair::merge_and_repair(&raw_meshes, 0.10, 2_000_000, 1, 100.0);
-            if !fused.triangles.is_empty() {
+            if fused.triangles.is_empty() || !fused.is_closed() {
+                return Reply::ask("3D Printing",json!({})).refuse("automatic repair could not create a closed print copy");
+            } else {
                 created.push(fused.geo("Repaired print solid", None, None));
-                delete_ids = objs.iter().map(|s| s.id.clone()).collect();
                 repaired_msg = " + repaired solid".to_owned();
             }
         }
-        let mut reply = Reply::finish(created).say(format!(
+        let reply = Reply::finish(created).say(format!(
             "3D Printing Supports: {total_supports} supports ({support_type}, {auto_count} auto, {manual_count} manual){repaired_msg}"
         ));
-        reply.delete = delete_ids;
         return reply;
     }
 

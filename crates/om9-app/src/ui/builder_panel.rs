@@ -7,6 +7,8 @@
 //! (`Size=1.5 …`); both edit the one builder state owned by the controller.
 mod styles;
 use super::MatrixApp;
+#[path="tools_catalog.rs"]
+mod tools_catalog;
 use super::chrome::PANEL_INK;
 use crate::session::{
     AddonBuilder, display_value_tr, humanize_ident, localize_choice_label,
@@ -24,6 +26,7 @@ const WARN: Color32 = Color32::from_rgb(255, 150, 120);
 
 #[derive(Default)]
 pub(crate) struct BuilderUi {
+    catalog: Option<tools_catalog::Catalog>,
     pub rail_toolbar: Option<super::ring_rail_toolbar::RailToolbar>,
     pub rail_library_open: bool,
     pub rail_name: String,
@@ -211,6 +214,7 @@ impl MatrixApp {
             .map(|b| b.code.clone())
             .or_else(|| self.controller.addon_session().map(|s| s.code.clone()));
         if code != self.builder_ui.seen {
+            self.builder_ui.catalog=None;
             if code.is_some() {
                 if let Some(id @ ("BuilderKnot" | "BuilderSignet" | "BuilderEternity")) = code.as_deref() {
                     let path = self.dock_layout_path().map(|p| p.with_file_name(format!("{id}-styles.json")));
@@ -366,6 +370,14 @@ impl MatrixApp {
             } else {
                 format!("Add-on: {}", b.addon_name)
             });
+        if matches!(b.code.as_str(),"BuilderBermarkLibrary"|"BuilderStullerFindingsLibrary") {
+            let procedural=b.value("lib_procedural")==Some(&SettingValue::Bool(true));
+            if !procedural {
+                self.tool_catalog_ui(ui,&b.code,vi);
+                return true;
+            }
+            self.builder_ui.catalog=None;
+        }
         self.builder_thumbnail(ui, &b, &tr);
         if matches!(b.code.as_str(), "BuilderRingRail" | "TopIconRingRail") { self.ring_rail_shape_ui(ui); }
         let waiting = self.controller.addon_session().is_some_and(|s| s.reply.state["awaiting_start"] == true);
@@ -559,6 +571,7 @@ impl MatrixApp {
                 .map(|s| s.reply.state.clone())
                 .unwrap_or(serde_json::Value::Null);
             outside_rail_panel_ui(ui, &b, &state, &mut changes, vi);
+            self.ring_rail_shape_ui(ui);
         } else if b.code == "BuilderCustomRail" || b.code == "BuilderCustomRailAdvanced" {
             let state = self
                 .controller

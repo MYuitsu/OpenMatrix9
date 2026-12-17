@@ -16,6 +16,8 @@ enum WorkerRequest {
 }
 
 struct Owners {
+    #[cfg(feature = "occt-brep")]
+    pipe_proofs: super::pipe_history::Proofs,
     _scene: ExternalMemoryReservation,
     _request: ExternalMemoryReservation,
     _native_guards: Vec<ExternalMemoryReservation>,
@@ -77,7 +79,7 @@ impl Controller {
     pub(super) fn source_edits_update_join_history(&self, ids: &[om9_core::identity::ObjectId]) -> bool {
         self.background_join_history && self.document().history.recipes.values().any(|recipe|
             (recipe.command == om9_core::producers::JOIN_HISTORY_COMMAND
-                || (self.history_update && matches!(recipe.command.as_str(), om9_core::gem_placement::GEM_CONTROL_HISTORY_COMMAND | om9_core::gem_pave::PAVE_PRONG_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_SETTING_HISTORY_COMMAND | om9_core::producers::GEM_CONTROL_SETTING_HISTORY_COMMAND | om9_core::producers::RAIL_PROFILE_COMMAND))) && recipe.policy.update
+                || (self.history_update && matches!(recipe.command.as_str(), om9_core::gem_placement::GEM_CONTROL_HISTORY_COMMAND | om9_core::gem_pave::PAVE_PRONG_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_SETTING_HISTORY_COMMAND | om9_core::producers::GEM_CONTROL_SETTING_HISTORY_COMMAND | om9_core::producers::RAIL_PROFILE_COMMAND | super::smart_blend::COMMAND | super::pipe_history::COMMAND | super::mirror_history::COMMAND))) && recipe.policy.update
                 && recipe.state != om9_core::history::EvaluationState::Detached
                 && recipe.inputs.iter().any(|input| ids.contains(&input.source.object)))
     }
@@ -89,7 +91,7 @@ impl Controller {
                 || (self.history_update && matches!(mutation, Mutation::History { .. } | Mutation::HistoryUpdate { .. })))
             && self.document().history.recipes.values().any(|recipe|
                 (recipe.command == om9_core::producers::JOIN_HISTORY_COMMAND
-                    || (self.history_update && matches!(recipe.command.as_str(), om9_core::gem_placement::GEM_CONTROL_HISTORY_COMMAND | om9_core::gem_pave::PAVE_PRONG_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_SETTING_HISTORY_COMMAND | om9_core::producers::GEM_CONTROL_SETTING_HISTORY_COMMAND | om9_core::producers::RAIL_PROFILE_COMMAND))) && recipe.policy.update
+                    || (self.history_update && matches!(recipe.command.as_str(), om9_core::gem_placement::GEM_CONTROL_HISTORY_COMMAND | om9_core::gem_pave::PAVE_PRONG_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_SETTING_HISTORY_COMMAND | om9_core::producers::GEM_CONTROL_SETTING_HISTORY_COMMAND | om9_core::producers::RAIL_PROFILE_COMMAND | super::smart_blend::COMMAND | super::pipe_history::COMMAND | super::mirror_history::COMMAND))) && recipe.policy.update
                     && recipe.state != om9_core::history::EvaluationState::Detached
                     && !(mutations.iter().any(|mutation| matches!(mutation, Mutation::HistoryUpdate { recipes, .. }
                         if recipes.iter().any(|updated| updated.id == recipe.id)))
@@ -110,11 +112,12 @@ impl Controller {
 
     pub(super) fn request_ring_rail_history_worker(&mut self, request: TransactionRequest) -> Result<()> {
         let revision = self.builder_revision().ok_or(Error::Missing("Ring Rail builder"))?;
+        let command = self.builder.as_ref().ok_or(Error::Missing("Ring Rail builder"))?.kind().command();
         let run = self.command_run;
         self.request_join_history_worker(WorkerRequest::RingRail(request), Vec::new(), None, None)?;
         let job = self.join_history_worker.as_mut().expect("scheduled Ring Rail");
         job.ring_rail = Some((run, revision));
-        job.completion_command = Some(CompletionCommand::Static("RingRail"));
+        job.completion_command = Some(CompletionCommand::Static(command));
         Ok(())
     }
 
@@ -155,7 +158,7 @@ impl Controller {
     pub(super) fn request_join_history_edit_worker_with_guards(&mut self, request: TransactionRequest,
         guards: Vec<ExternalMemoryReservation>, guard_storage: Option<ExternalMemoryReservation>) -> Result<()> {
         let dependent = self.history_update && self.document().history.recipes.values().any(|recipe|
-            matches!(recipe.command.as_str(), om9_core::gem_placement::GEM_CONTROL_HISTORY_COMMAND | om9_core::gem_pave::PAVE_PRONG_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_SETTING_HISTORY_COMMAND | om9_core::producers::GEM_CONTROL_SETTING_HISTORY_COMMAND | om9_core::producers::RAIL_PROFILE_COMMAND) && recipe.policy.update
+            matches!(recipe.command.as_str(), om9_core::gem_placement::GEM_CONTROL_HISTORY_COMMAND | om9_core::gem_pave::PAVE_PRONG_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_SETTING_HISTORY_COMMAND | om9_core::producers::GEM_CONTROL_SETTING_HISTORY_COMMAND | om9_core::producers::RAIL_PROFILE_COMMAND | super::smart_blend::COMMAND | super::pipe_history::COMMAND | super::mirror_history::COMMAND) && recipe.policy.update
                 && recipe.state != om9_core::history::EvaluationState::Detached);
         self.request_join_history_worker(if dependent { WorkerRequest::Dependent(request) } else { WorkerRequest::Ready(request) }, guards, guard_storage, None)
     }
@@ -167,10 +170,10 @@ impl Controller {
         let dependent = matches!(&request, WorkerRequest::RingRail(_) | WorkerRequest::Dependent(_))
             || (matches!(&request, WorkerRequest::Mirror { .. }) && self.history_update
                 && self.document().history.recipes.values().any(|recipe|
-                    matches!(recipe.command.as_str(), om9_core::gem_placement::GEM_CONTROL_HISTORY_COMMAND | om9_core::gem_pave::PAVE_PRONG_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_SETTING_HISTORY_COMMAND | om9_core::producers::GEM_CONTROL_SETTING_HISTORY_COMMAND | om9_core::producers::RAIL_PROFILE_COMMAND) && recipe.policy.update
+                    matches!(recipe.command.as_str(), om9_core::gem_placement::GEM_CONTROL_HISTORY_COMMAND | om9_core::gem_pave::PAVE_PRONG_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_SETTING_HISTORY_COMMAND | om9_core::producers::GEM_CONTROL_SETTING_HISTORY_COMMAND | om9_core::producers::RAIL_PROFILE_COMMAND | super::smart_blend::COMMAND | super::pipe_history::COMMAND | super::mirror_history::COMMAND) && recipe.policy.update
                         && recipe.state != om9_core::history::EvaluationState::Detached));
         if self.is_running() && (!ring_rail || self.join_history_worker_pending()
-            || self.builder.as_ref().is_none_or(|builder| builder.kind() != om9_core::builder::BuilderKind::RingRail)) {
+            || self.builder.as_ref().is_none_or(|builder| !matches!(builder.kind(), om9_core::builder::BuilderKind::RingRail | om9_core::builder::BuilderKind::OutsideRail))) {
             return Err(Error::Busy);
         }
         if self.join_history_worker_active.compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire).is_err() {
@@ -195,7 +198,12 @@ impl Controller {
         let cancel = Cancellation::default();
         let worker_cancel = cancel.clone();
         let (sender, receiver) = mpsc::sync_channel(1);
-        let mut owners = Owners { _scene: scene_owner, _request: request_owner,
+        #[cfg(feature = "occt-brep")]
+        let angular = self.viewport_detail.angular();
+        let mut owners = Owners {
+            #[cfg(feature = "occt-brep")]
+            pipe_proofs: Default::default(),
+            _scene: scene_owner, _request: request_owner,
             _native_guards: guards, _native_guard_storage: guard_storage };
         std::thread::Builder::new().name("om9-join-history-edit".into()).spawn(move || {
             let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| -> Result<_> {
@@ -259,9 +267,14 @@ impl Controller {
                 let physical = om9_native_owner::physical_memory().map(|sample| (sample.total_bytes, sample.available_bytes));
                 let draft = coordinator.reserve_external_memory_with_held(MemoryClass::CpuCache, 1, physical, Usage::default())?;
                 #[cfg(feature = "occt-brep")]
-                let registry = om9_kernel::associative::history_registry()?;
+                let mut registry = om9_kernel::associative::history_registry()?;
                 #[cfg(not(feature = "occt-brep"))]
-                let registry = om9_core::producers::reference_registry()?;
+                let mut registry = om9_core::producers::reference_registry()?;
+                super::ring_sweep::register(&mut registry)?;
+                super::smart_blend::register(&mut registry)?;
+                super::mirror_history::register(&mut registry)?;
+                #[cfg(feature = "occt-brep")]
+                let pipes = super::pipe_history::Replay::register(&mut registry, angular)?;
                 let (request, input, draft, mut candidates) = edit.assemble_registered_with_admission(&registry, &limits, &worker_cancel, draft, |reservation, required| {
                     if worker_cancel.is_canceled() { return Err(Error::Canceled); }
                     let extra = required.saturating_sub(reservation.bytes());
@@ -270,6 +283,8 @@ impl Controller {
                     coordinator.grow_external_memory_with_held(reservation, extra, physical, Usage::default())
                 })?;
                 if worker_cancel.is_canceled() { return Err(Error::Canceled); }
+                #[cfg(feature = "occt-brep")]
+                { owners.pipe_proofs = pipes.reserve(coordinator, Usage::default())?; }
                 let mut prepared = coordinator.prepare_with_held_usage(request, Usage::default())?;
                 Controller::stage_builder_representations(coordinator, &mut prepared, &mut candidates, Usage::default())?;
                 drop(candidates);
@@ -392,7 +407,12 @@ impl Controller {
                 }
             };
             let ReservedCandidateScene { scene, buffer_owner, reservation } = candidate;
-            if receipt.published { self.publish_owned_scene(scene, buffer_owner); self.sync_published(om9_core::changes::ChangeCause::Edit); }
+            if receipt.published {
+                        self.publish_owned_scene(scene, buffer_owner);
+                        #[cfg(feature = "occt-brep")]
+                        _owners.pipe_proofs.publish(self);
+                        self.sync_published(om9_core::changes::ChangeCause::Edit);
+                    }
             drop(reservation);
             Ok(())
         });

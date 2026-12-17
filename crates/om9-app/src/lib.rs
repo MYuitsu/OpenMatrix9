@@ -16,6 +16,29 @@ pub fn supported_replay_modules() -> std::collections::BTreeSet<om9_archive::Rep
     }, om9_archive::ReplayKey {
         solver: "om9-builder".into(), solver_version: env!("CARGO_PKG_VERSION").into(), schema_version: 1,
         command: om9_core::producers::RAIL_PROFILE_COMMAND.into(), command_version: 1,
+    }, om9_archive::ReplayKey {
+        solver: "om9-builder".into(), solver_version: env!("CARGO_PKG_VERSION").into(), schema_version: 1,
+        command: om9_core::producers::RING_RAIL_COMMAND.into(), command_version: 1,
+    }, om9_archive::ReplayKey {
+        solver: "om9-builder".into(), solver_version: env!("CARGO_PKG_VERSION").into(), schema_version: 1,
+        command: om9_core::producers::OUTSIDE_RAIL_COMMAND.into(), command_version: 1,
+    }, om9_archive::ReplayKey {
+        solver: "om9-app".into(), solver_version: env!("CARGO_PKG_VERSION").into(), schema_version: 1,
+        command: session::ring_sweep::COMMAND.into(), command_version: 1,
+    }, om9_archive::ReplayKey {
+        solver: "om9-app".into(), solver_version: env!("CARGO_PKG_VERSION").into(), schema_version: 1,
+        command: session::smart_blend::COMMAND.into(), command_version: 1,
+    }, om9_archive::ReplayKey {
+        solver: "om9-app".into(), solver_version: env!("CARGO_PKG_VERSION").into(), schema_version: 1,
+        command: om9_core::producers::JOIN_HISTORY_COMMAND.into(), command_version: 1,
+    }, om9_archive::ReplayKey {
+        solver: "om9-app".into(), solver_version: env!("CARGO_PKG_VERSION").into(), schema_version: 1,
+        command: session::mirror_history::COMMAND.into(), command_version: 1,
+    },
+    #[cfg(feature = "occt-brep")]
+    om9_archive::ReplayKey {
+        solver: "om9-app".into(), solver_version: env!("CARGO_PKG_VERSION").into(), schema_version: 1,
+        command: session::pipe_history::COMMAND.into(), command_version: 1,
     }].into_iter().collect()
 }
 mod brep_bridge;

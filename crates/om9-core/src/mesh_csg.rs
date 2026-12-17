@@ -14,6 +14,8 @@ use crate::{
 };
 mod spatial;
 mod manifold;
+mod sequential;
+pub use sequential::mesh_boolean_one_by_one;
 use spatial::{Bounds, Index};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -445,3 +445,48 @@ fn curve_prompts_have_vietnamese() {
     }
     assert!(missing.is_empty(), "no Vietnamese text: {missing:#?}");
 }
+
+
+/// Verify Tools independently of unrelated layout changes in other menus.
+/// A scoped refresh preserves all pages and manifest sections outside Tools.
+#[test]
+fn tools_package_matches_sources() {
+    let g = generate();
+    let addon = Path::new(env!("CARGO_MANIFEST_DIR")).join("addon");
+    let refresh = std::env::var_os("OM9_REFRESH_TOOLS").is_some();
+    let check = |path: &Path, expected: &str| {
+        if refresh {
+            fs::write(path, expected).unwrap();
+        }
+        assert_eq!(
+            fs::read_to_string(path).unwrap(),
+            expected,
+            "{}",
+            path.display()
+        );
+    };
+    for (p, content) in &g.pages {
+        if p.starts_with("commands/Tools") || p.ends_with("BuilderBooleanBuilder.md") {
+            check(&addon.join(p), content);
+        }
+    }
+    fn span(text: &str, marker: &str, end: &str) -> std::ops::Range<usize> {
+        let start = text.find(marker).unwrap();
+        let stop = text[start..].find(end).map_or(text.len(), |i| start + i);
+        start..stop
+    }
+    let manifest = addon.join("om9_addon.toml");
+    let mut current = fs::read_to_string(&manifest).unwrap();
+    for marker in ["(addons/tools) ----", "(addons/setting_tools/boolean) ----"] {
+        let replace = span(&current, marker, "\n# ---- ");
+        current.replace_range(replace, &g.manifest[span(&g.manifest, marker, "\n# ---- ")]);
+    }
+    check(&manifest, &current);
+    let readme = addon.join("README.md");
+    let mut index = fs::read_to_string(&readme).unwrap();
+    for (marker, end) in [("## Tools (", "\n## "), ("Tổng cộng: ", "\n")] {
+        let replace = span(&index, marker, end);
+        index.replace_range(replace, &g.readme[span(&g.readme, marker, end)]);
+    }
+    check(&readme, &index);
+}

@@ -5,7 +5,6 @@ use crate::{CUSTOM_RAIL_ADVANCED, curves, smooth};
 use om9_addon_abi::session::{
     Event, Geo, Input, Reply, Selected, Vec3, Want, add, cross, dot, norm, scale, sub, unit,
 };
-use om9_addon_geom::mesh::Mesh;
 use om9_addon_geom::path::Path;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -52,54 +51,30 @@ fn is_side_view_curve(c: &Selected) -> bool {
 
 /// Split a closed/open 3D rail into upper (`z >= 0`) and lower (`z <= 0`) contiguous runs.
 fn split_upper_lower(pts: &[Vec3]) -> Vec<Vec<Vec3>> {
-    let mut upper: Vec<Vec3> = Vec::new();
-    let mut lower: Vec<Vec3> = Vec::new();
-    let mut up_runs: Vec<Vec<Vec3>> = Vec::new();
-    let mut lo_runs: Vec<Vec<Vec3>> = Vec::new();
-    for &p in pts {
-        if p[2] >= -1e-6 {
-            if !lower.is_empty() {
-                lo_runs.push(std::mem::take(&mut lower));
-            }
-            upper.push(p);
-        } else {
-            if !upper.is_empty() {
-                up_runs.push(std::mem::take(&mut upper));
-            }
-            lower.push(p);
-        }
+    // A closed loop split at its lateral extrema shares both end points.
+    // Splitting by the sign of world Z left gaps and failed on translated rails.
+    if pts.len() < 4 {
+        return Vec::new();
     }
-    if !upper.is_empty() {
-        up_runs.push(upper);
+    let min = (0..pts.len())
+        .min_by(|&a, &b| pts[a][0].total_cmp(&pts[b][0]))
+        .unwrap();
+    let max = (0..pts.len())
+        .max_by(|&a, &b| pts[a][0].total_cmp(&pts[b][0]))
+        .unwrap();
+    if min == max {
+        return Vec::new();
     }
-    if !lower.is_empty() {
-        lo_runs.push(lower);
-    }
-    let merge = |mut runs: Vec<Vec<Vec3>>| -> Option<Vec<Vec3>> {
-        if runs.is_empty() {
-            return None;
-        }
-        if runs.len() == 2 {
-            // Closed ring split across start/end seam: stitch tail + head seamlessly.
-            let mut combined = runs.remove(1);
-            combined.extend(runs.remove(0));
-            Some(combined)
-        } else {
-            Some(runs.remove(0))
-        }
+    let run = |a: usize, b: usize| -> Vec<Vec3> {
+        (0..=(b + pts.len() - a) % pts.len())
+            .map(|i| pts[(a + i) % pts.len()])
+            .collect()
     };
-    let mut res = Vec::new();
-    if let Some(u) = merge(up_runs)
-        && u.len() >= 2
-    {
-        res.push(u);
+    let mut runs = vec![run(min, max), run(max, min)];
+    if runs[0][runs[0].len() / 2][2] < runs[1][runs[1].len() / 2][2] {
+        runs.swap(0, 1);
     }
-    if let Some(l) = merge(lo_runs)
-        && l.len() >= 2
-    {
-        res.push(l);
-    }
-    res
+    runs
 }
 
 pub fn custom_rail(e: &Event) -> Reply {
@@ -114,7 +89,7 @@ pub fn custom_rail(e: &Event) -> Reply {
     let ring_size_ref = e.flag("cr_ring_size_ref", true);
     let ring_width_ref = e.flag("cr_ring_width_ref", false);
     let ring_width = e.number("cr_ring_width", 6.0).max(0.5);
-    let split_halves = e.flag("cr_split_halves", false);
+    let split_halves = e.flag("cr_split_halves", !advanced);
     let delete_curves = e.flag("cr_delete_curves", false);
     let side_blend = (e.number("cr_side_blend", 50.0) / 100.0).clamp(0.0, 1.0);
 
@@ -267,12 +242,13 @@ pub fn custom_rail(e: &Event) -> Reply {
             };
         }
     }
-    if let Some(out_rail) = outside_rail
-        && let Ok(runs) = build_one_rail(out_rail, top)
-    {
-        raw_runs.push((out_rail, runs));
+    if let Some(out_rail) = outside_rail {
+        match build_one_rail(out_rail,top) {
+            Ok(runs)=>raw_runs.push((out_rail,runs)),
+            Err(reason)=>return Reply::ask(label,status).want(Want::Objects).refuse(reason),
+        }
     }
-
+    let expected=raw_runs.len()*(if split_halves {2}else{1})*(1+usize::from(mirror_y)+usize::from(rotate_180));
     let mut out = Vec::new();
     let mut handle_anchor: Option<Vec3> = None;
     for (src_rail, runs) in &raw_runs {
@@ -294,10 +270,11 @@ pub fn custom_rail(e: &Event) -> Reply {
     }
 
     let n = out.len();
+    if n!=expected {return Reply::ask(label,json!({})).refuse("not all requested rails could be created");}
     if matches!(e.input, Input::Enter) {
         let mut r = Reply::finish(out).say(format!("{label}: {n} rails"));
         if delete_curves {
-            r.delete = cs.iter().map(|c| c.id.clone()).collect();
+            r.delete = [inner_rail, outside_rail, top_curve, side_curve].into_iter().flatten().map(|c| c.id.clone()).collect();
         }
         return r;
     }
@@ -338,11 +315,13 @@ struct FourState {
 fn plane_curve_hit(s: &Selected, a: Vec3, n: Vec3) -> Option<Vec3> {
     let p = &s.points;
     let m = if s.closed { p.len() } else { p.len().saturating_sub(1) };
-    (0..m).find_map(|i| {
+    (0..m).filter_map(|i| {
         let (x, y) = (p[i], p[(i + 1) % p.len()]);
         let (dx, dy) = (dot(sub(x, a), n), dot(sub(y, a), n));
+        if dx.abs()<1e-10 { return Some(x); }
+        if dy.abs()<1e-10 { return Some(y); }
         ((dx > 0.0) != (dy > 0.0)).then(|| add(x, scale(sub(y, x), dx / (dx - dy))))
-    })
+    }).min_by(|x,y| norm(sub(*x,a)).total_cmp(&norm(sub(*y,a))))
 }
 
 /// Fit `shape` into the orthonormal section frame of 4 rail intersection hits, with optional
@@ -447,56 +426,6 @@ fn resample_loop(pts: &[Vec3], m: usize) -> Vec<Vec3> {
     }
 }
 
-/// Closed watertight Sweep 4 loft mesh connecting profile stations along the 4 rails.
-fn loft_closed_rings(rings: &[Vec<Vec3>]) -> Option<Mesh> {
-    if rings.len() < 2 {
-        return None;
-    }
-    let m = rings[0].len();
-    if m < 3 || rings.iter().any(|r| r.len() != m) {
-        return None;
-    }
-    let mut mesh = Mesh::default();
-    for r in rings {
-        mesh.vertices.extend_from_slice(r);
-    }
-    for k in 0..rings.len() - 1 {
-        let base0 = (k * m) as u32;
-        let base1 = ((k + 1) * m) as u32;
-        for j in 0..m {
-            let jn = (j + 1) % m;
-            let (a, b, c, d) = (base0 + j as u32, base0 + jn as u32, base1 + jn as u32, base1 + j as u32);
-            mesh.triangles.push([a, b, c]);
-            mesh.triangles.push([a, c, d]);
-        }
-    }
-    // Start and end planar fan caps
-    let c_start = scale(rings[0].iter().fold([0.0; 3], |s, &p| add(s, p)), 1.0 / m as f64);
-    let idx_s = mesh.vertices.len() as u32;
-    mesh.vertices.push(c_start);
-    for j in 0..m {
-        let jn = (j + 1) % m;
-        mesh.triangles.push([idx_s, jn as u32, j as u32]);
-    }
-    let last_base = ((rings.len() - 1) * m) as u32;
-    let c_end = scale(
-        rings.last().unwrap().iter().fold([0.0; 3], |s, &p| add(s, p)),
-        1.0 / m as f64,
-    );
-    let idx_e = mesh.vertices.len() as u32;
-    mesh.vertices.push(c_end);
-    for j in 0..m {
-        let jn = (j + 1) % m;
-        mesh.triangles.push([idx_e, last_base + j as u32, last_base + jn as u32]);
-    }
-    if mesh.volume() < 0.0 {
-        for t in &mut mesh.triangles {
-            t.swap(1, 2);
-        }
-    }
-    Some(mesh)
-}
-
 fn station_profile_at(
     rails: &[&Selected; 4],
     paths: &[Path; 4],
@@ -505,7 +434,7 @@ fn station_profile_at(
     roll_deg: f64,
     shape: &str,
 ) -> Option<(Vec<Vec3>, [Vec3; 4], Vec3, Vec3)> {
-    let f = t_frac.clamp(0.01, 0.99);
+    let f = t_frac.clamp(0.0, 1.0);
     let pts: [Vec3; 4] = [
         paths[0].at(f * paths[0].length()),
         paths[1].at(f * paths[1].length()),
@@ -527,12 +456,12 @@ fn station_profile_at(
         n = crate::profiles::rotate_axis(n, rot_axis, tilt_deg.to_radians());
     }
     let center = scale(pts.iter().fold([0.0; 3], |s, &p| add(s, p)), 0.25);
-    let hits = [
-        plane_curve_hit(rails[0], center, n).unwrap_or(pts[0]),
-        plane_curve_hit(rails[1], center, n).unwrap_or(pts[1]),
-        plane_curve_hit(rails[2], center, n).unwrap_or(pts[2]),
-        plane_curve_hit(rails[3], center, n).unwrap_or(pts[3]),
-    ];
+    let hits = if f==0. || f==1. { pts } else {[
+        plane_curve_hit(rails[0], center, n)?,
+        plane_curve_hit(rails[1], center, n)?,
+        plane_curve_hit(rails[2], center, n)?,
+        plane_curve_hit(rails[3], center, n)?,
+    ]};
     let (prof, quad) = fit_profile_in_4hits(&hits, n, shape, roll_deg)?;
     Some((prof, quad, center, n))
 }
@@ -609,7 +538,7 @@ pub fn four_profile(e: &Event) -> Reply {
         .want(Want::Point);
     }
 
-    // Path B: Live parametric station placement + Sweep 4 mesh + VCH handles.
+    // Path B: Live parametric station placement + Sweep 4 surface + VCH handles.
     let rails: [&Selected; 4] = [cs[0], cs[1], cs[2], cs[3]];
     let Some(p0) = Path::new(&rails[0].points, rails[0].closed) else {
         return Reply::ask("Four Rail Profile: invalid rail", json!({})).refuse("invalid rail");
@@ -680,27 +609,32 @@ pub fn four_profile(e: &Event) -> Reply {
         }
     }
 
-    let sweep_mesh = if create_sweep {
+    let fail = || Reply::ask("Four Rail Profile: check rail intersections", json!({}))
+        .want(Want::Objects).refuse("cannot construct every section on all four rails");
+    if profile_geos.len()!=fracs.len() { return fail(); }
+    let sweep = if create_sweep {
         let mut rings = Vec::new();
-        for k in 0..=16 {
-            let f = 0.02 + 0.96 * (k as f64 / 16.0);
-            if let Some((prof_pts, _, _, _)) =
-                station_profile_at(&rails, &paths, f, rotate_z, rotate_y, &shape)
-            {
-                rings.push(resample_loop(&prof_pts, 32));
-            }
+        let mut stations = (0..=32).map(|k| k as f64 / 32.).collect::<Vec<_>>();
+        stations.extend(fracs.iter().copied());
+        stations.sort_by(f64::total_cmp);
+        stations.dedup_by(|a,b| (*a-*b).abs()<1e-7);
+        for f in stations {
+            let Some((pts, _, _, _)) = station_profile_at(&rails,&paths,f,rotate_z,rotate_y,&shape)
+                else { return fail(); };
+            let mut row = resample_loop(&pts,48);
+            if row.len()!=48 {return fail();}
+            row.push(row[0]);
+            rings.push(row);
         }
-        loft_closed_rings(&rings)
-    } else {
-        None
-    };
+        let Some(surface) = om9_addon_geom::fit::surface_through(&rings,[3,3])
+            else {return fail();};
+        Some(surface)
+    } else { None };
 
     if matches!(e.input, Input::Enter) {
         let mut created = profile_geos;
-        let has_sweep = sweep_mesh.is_some();
-        if let Some(m) = sweep_mesh {
-            created.push(m.geo("Sweep 4 Surface", None, None));
-        }
+        let has_sweep = sweep.is_some();
+        created.extend(sweep);
         let mut r = Reply::finish(created).say(format!(
             "Four Rail Profile: {} profile(s) ({shape}){}",
             fracs.len(),
@@ -712,9 +646,7 @@ pub fn four_profile(e: &Event) -> Reply {
         return r;
     }
 
-    if let Some(m) = &sweep_mesh {
-        preview_geos.extend(m.wire());
-    }
+    preview_geos.extend(sweep);
     let rail_len = paths[0].length().max(1.0);
     let corner_top = primary_quad[2];
     let corner_side = primary_quad[1];
