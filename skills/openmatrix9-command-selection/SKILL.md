@@ -10,7 +10,7 @@ description: Chọn lệnh dựng hoặc sửa trang sức trong OpenMatrix9, nh
 ## Quyết định trước khi vẽ
 
 1. Xác định thứ người dùng sẽ sửa sau này, ví dụ cỡ lòng, bề rộng vai, số đá hay độ cong chấu. Phân biệt **chỉ Curve**, **Curve và mặt/khối**, **cần tự cập nhật**, **cho phép Mesh** và **cần bản đúc**. Không mặc định một yêu cầu bao hàm các yêu cầu còn lại.
-2. Tra [bảng chọn lệnh](references/selection.md) theo chi tiết. Ghi ngắn cho từng nhóm đầu vào cần giữ, lệnh, loại đầu ra và phép kiểm. Loại phương án vi phạm yêu cầu trước khi so tốc độ. Giữa các phương án hợp lệ, ưu tiên khả năng sửa đúng thông số, độ chính xác và ít thao tác lặp.
+2. Tra [bảng chọn lệnh](references/selection.md) theo chi tiết. Ghi ngắn cho từng nhóm đầu vào cần giữ, lệnh, loại đầu ra và phép kiểm. Loại phương án không đạt độ chính xác hoặc không cho phép sửa đúng thông số trước khi so tốc độ. Khi nhiều lệnh cùng đáp ứng yêu cầu hình học và khả năng chỉnh sửa, **ưu tiên lệnh chuyên dụng, ít thao tác, hỗ trợ xử lý hàng loạt và giữ được History khi cần**.
 3. Tìm ID và tùy chọn bằng `om9_menu`. Kiểm [bằng chứng OM9](references/runtime.md) theo bản đang chạy. Sách mô tả Matrix/Rhino, menu chỉ cho biết có lệnh. Khi người dùng cấm Mesh, tránh cả thao tác trung gian tạo đối tượng Mesh. Không thử nhánh chưa rõ đầu ra trên tài liệu đích nếu đã có cách an toàn.
 4. Chạy một chi tiết đại diện trước khi nhân hàng. So `om9_state` trước/sau theo ID, loại hình học, lớp, tọa độ và dữ liệu gắn kèm. Nếu sai, dừng nhóm đó, xác định trạng thái thật rồi chọn lại. Không tự xóa, thay tài liệu hoặc hạ điều kiện để hoàn thành nhanh.
 
