@@ -16,6 +16,23 @@ use crate::{Camera, MeshData, RenderError};
 const SORT_THRESHOLD: usize = 256;
 const VERTEX_BYTES: u64 = 24;
 
+/// Sculpt normals are unit vectors. Use their length for mask opacity only
+/// in dedicated sculpt buffers. The shader restores the direction before
+/// interpolation, preserving both the vertex stride and the document colours.
+pub fn sculpt_mask_normal(normal: [f32; 3], weight: u8) -> [f32; 3] {
+    normal.map(|n| n * (1. + f32::from(weight) / 255.))
+}
+
+/// Keep one unit of magnitude for the mask, with two units between
+/// consecutive palette slots. All corners of a polygon share one slot.
+pub fn face_set_normal(normal:[f32;3], id:u32)->[f32;3] {
+    if id==0 {return normal;}
+    let length=normal.iter().map(|x|x*x).sum::<f32>().sqrt();
+    if length<1e-6 {return normal;}
+    let slot=1+(id-1)%24;
+    normal.map(|x|x*(1.+2.*slot as f32/length))
+}
+
 /// One object in the batch.
 #[derive(Debug, Clone)]
 pub struct SceneObject {
@@ -196,6 +213,20 @@ impl SceneBatch {
                     out.world=world.xyz;
                     out.tint=vec4<f32>(tint.rgb, tint.a * object.opacity);
                     out.normal=mat3x3<f32>(cross(m1.xyz,m2.xyz),cross(m2.xyz,m0.xyz),cross(m0.xyz,m1.xyz))*normal;
+                    if tint.a < 0.0 {
+                        let magnitude = length(normal);
+                        let slot = max(0.0, floor((magnitude - 0.5) * 0.5));
+                        let protection = clamp(magnitude - 1.0 - slot*2.0, 0.0, 1.0);
+                        var base = tint.rgb;
+                        if slot > 0.0 {
+                            let hue = fract(0.07 + (slot - 1.0)*0.618034);
+                            let rgb = clamp(abs(fract(vec3<f32>(hue) + vec3<f32>(0.0,0.66667,0.33333))*6.0 - 3.0) - 1.0,vec3<f32>(0.0),vec3<f32>(1.0));
+                            base = vec3<f32>(0.09) + rgb * 0.89;
+                        }
+                        out.tint = vec4<f32>(mix(base, vec3<f32>(0.028,0.015,0.06), protection),
+                                             (-tint.a - 1.0) * object.opacity);
+                        out.normal = out.normal / max(magnitude, 1e-10);
+                    }
                     return out;
                 }
 
@@ -1019,7 +1050,13 @@ impl SceneBatch {
                 ], self.static_tint);
                 for index in &visible {
                     let object = &self.objects[*index];
-                    append(&mut instance_bytes, object.model, object.tint);
+                    let mut tint = object.tint;
+                    // Reserve the negative half of this GPU-only opacity field
+                    // to select sculpt decoding without changing instance ABI.
+                    if self.chunks[object.chunk].dedicated {
+                        tint[3] = -1. - tint[3];
+                    }
+                    append(&mut instance_bytes, object.model, tint);
                 }
                 let buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
                     label: Some("view occurrence snapshot"),

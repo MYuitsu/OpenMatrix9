@@ -2047,6 +2047,9 @@ pub struct PaveFeature {
     /// Source curves that supplied the closed region edges.
     #[serde(default)]
     pub edge_sources: Vec<ObjectId>,
+    /// Existing seed stones are external constraints, never children of this layout.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub seed_sources: Vec<ObjectId>,
     /// Surface parameters of each child, in the same order.
     pub uvs: Vec<[f64; 2]>,
 }
@@ -2061,6 +2064,7 @@ impl PaveFeature {
             quantity: None,
             attractor_source: None,
             edge_sources: Vec::new(),
+            seed_sources: Vec::new(),
             uvs: Vec::new(),
         }
     }
@@ -2088,6 +2092,10 @@ impl PaveFeature {
         }
         if self.uvs.iter().flatten().any(|value| !value.is_finite()) {
             return Err(Error::Invalid("pave feature uv"));
+        }
+        if self.seed_sources.len() > MAX_PAVE_GEMS || self.seed_sources.iter()
+            .any(|id| id.is_nil() || *id == self.surface || !seen.insert(GemId(*id))) {
+            return Err(Error::Invalid("pave seed source"));
         }
         if self.edge_sources.len() > 32 {
             return Err(Error::Budget("pave feature edge sources"));

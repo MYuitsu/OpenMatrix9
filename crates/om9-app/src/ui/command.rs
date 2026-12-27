@@ -116,6 +116,8 @@ impl MatrixApp {
                     Some(om9_core::top11::Top11Action::Move | om9_core::top11::Top11Action::Rotate | om9_core::top11::Top11Action::Mirror)))
             .filter_map(|feature| feature.command.clone())
             .chain(chrome::toolbar_palette("Sculpt").iter().filter(|_|self.can_open_sculpt()).map(|name|name.replace(' ', "")))
+            .chain(crate::sculpt_catalog::enabled().filter(|_|self.can_open_sculpt()).map(|(name,_)|name.replace(' ', "")))
+            .chain(sculpt::CREATE_COMMANDS.into_iter().filter(|_|self.can_open_sculpt()).map(|(name, _)| name.to_owned()))
             // Commands of enabled add-ons (TSClay…, Matrix names) are typed too.
             .chain(self.controller.addon_typeable_names().iter().cloned())
             // App commands with no icon.

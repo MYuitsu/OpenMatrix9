@@ -251,6 +251,32 @@ fn native_brep_baseline_ignores_separate_display_but_keeps_payload() {
 }
 
 #[test]
+fn mesh_baseline_reuses_current_digest_and_detects_edits() {
+    let (mut document, object, namespace) = fixture();
+    let entity = document.entities.get_mut(&object).unwrap();
+    entity.geometry = Geometry::Mesh(om9_core::geometry::Mesh {
+        vertices: vec![[0., 0., 0.], [1., 0., 0.], [0., 1., 0.]],
+        faces: vec![vec![0, 1, 2]],
+        normals: vec![],
+        colors: vec![],
+        corner_uvs: vec![],
+    });
+    let record = SourceRecord::bound_entity(key(), "ON_Mesh", HostRef::Object(object), entity).unwrap();
+    let observed = record.entity_baseline.unwrap();
+    assert_eq!(observed.geometry_hash_version, 1);
+    assert_eq!(observed.geometry_sha256, fingerprint(&entity.geometry).unwrap());
+    document.import_namespaces.get_mut(&namespace).unwrap().records[0] = record;
+    document.validate(&Limits::default()).unwrap();
+    let Geometry::Mesh(mesh) = &mut document.entities.get_mut(&object).unwrap().geometry else {
+        panic!()
+    };
+    mesh.vertices[1][0] = 2.;
+    assert!(document.validate(&Limits::default()).is_err());
+    document.reconcile_derived_export_bindings(&Limits::default()).unwrap();
+    assert_eq!(document.import_namespaces[&namespace].records[0].disposition, RecordDisposition::Edited);
+}
+
+#[test]
 fn unknown_entity_baseline_hash_version_is_refused() {
     let (mut document, _, namespace) = fixture();
     document.import_namespaces.get_mut(&namespace).unwrap().records[0].entity_baseline.as_mut().unwrap().geometry_hash_version = 2;

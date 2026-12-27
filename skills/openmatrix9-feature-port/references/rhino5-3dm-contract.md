@@ -1,5 +1,37 @@
 # OM9-FILE-012 — quy tắc 3DM đã được duyệt
 
+## Open và Import Rhino 5–9 · duyệt ngày 2026-12-24
+
+Quy tắc này áp dụng cho OpenMatrix9 hiện tại và thay thế cách bung block bắt buộc trong phần lịch sử bên dưới.
+
+- Open và Import hỗ trợ tệp Rhino 5–9. Ưu tiên giữ tối đa mô hình và hình học CAD có thể chỉnh sửa. Khi chỉ giữ được lưới thay thế hoặc phải thay đổi tham số, báo rõ phần chuyển đổi và dữ liệu bị mất.
+- Nếu block nhúng thiếu chi tiết, giữ phần đọc được trong một định nghĩa dùng chung. Giữ liên kết và phép biến đổi riêng của từng bản sao, kể cả sau khi lưu và mở lại. Báo rõ thành viên thiếu. Kiểm tra cấu trúc, chu trình và phép biến đổi trước khi thay đổi tài liệu.
+- Kiểm tra riêng Open và Import. Ghi số đối tượng nguồn, phần giữ được, phần thay bằng lưới và phần chưa dựng được. Phân biệt tệp do SDK tạo với tệp lưu trực tiếp từ Rhino. Quy tắc này không mở rộng phiên bản xuất.
+
+## Phục hồi dữ liệu Rhino 6–9 · duyệt ngày 2026-12-27
+
+- Khi Open hoặc Import gặp định nghĩa block nhúng có hình học nhưng thiếu đơn vị, hỏi theo ID và tên từng block. Cho phép áp dụng cùng một lựa chọn cho tất cả block còn thiếu. Không suy đoán từ đơn vị mô hình hay trang, không ghi đè đơn vị đã khai báo. Giữ lựa chọn trước đó khi hỏi tiếp. Hủy phải giữ nguyên tài liệu và lịch sử.
+- Giữ định nghĩa block nhúng hợp lệ kể cả khi chưa có bản sao nào trong mô hình. Không tự tạo bản sao tại gốc tọa độ. Giữ các bản sao dùng chung định nghĩa khi có thành viên chỉ đọc được một phần.
+- Giữ tọa độ, màu, pháp tuyến và dãy giá trị vô hướng tương ứng của đám mây điểm. Giá trị vô hướng không đổi theo đơn vị chiều dài. Khi số phần tử không khớp, giữ kênh gốc trong nguồn và báo giới hạn. Đưa TextDot vào chú thích chữ có thể chỉnh sửa tại đúng tâm, giữ kiểu màn hình và nội dung phụ trong nguồn.
+- Mặt phẳng cắt đang bật và đã gán góc nhìn tác động lên phần hiển thị của cùng lần nhập. Tôn trọng danh sách chọn, loại trừ, độ sâu và phép biến đổi. Khi chưa ánh xạ được ID camera Rhino, dùng chung các góc nhìn mô hình OM9. Không cắt hình học lưu trong tài liệu. Đây là cách hiển thị của OM9, chưa xác nhận tương đương bố cục Rhino.
+- Với SubD, giữ lồng và cạnh sắc có thể chỉnh sửa. Đối chiếu các đỉnh hiển thị sau cùng số bước chia nhỏ với openNURBS tính lại từ lồng, tách kết quả khỏi xác nhận bề mặt giới hạn. Khi kiểm PolyCurve có khoảng tham số không đều, so cả miền, nút và tọa độ theo tham số nguồn.
+- Khi thay đổi tốc độ đọc và chuyển đổi, kiểm riêng hai lệnh, lần lưu và mở lại, Undo/Redo Import, mã băm hình học, đường hiển thị và kênh lưới. Chỉ tăng song song khi ngân sách RAM cho phép. Đối chiếu 93 tệp Rhino 6–9 và sáu tệp Rhino 5 riêng. Không dùng số lượt chạy thay số tệp.
+
+## Khôi phục hình học khi Open và Import · duyệt ngày 2026-12-25
+
+- Khi thiếu tham chiếu lịch sử, giữ hình học đọc được, bỏ qua liên kết không giải quyết được và cảnh báo. Vẫn kiểm tra các tham chiếu cần thiết để dựng đối tượng và block.
+- Chỉ hiệu chỉnh hàng cuối ma trận block khi sai lệch nằm trong giới hạn làm tròn trên toàn miền của định nghĩa. Báo rõ khi hiệu chỉnh. Từ chối phép chiếu phối cảnh thật và ma trận suy biến.
+- Ưu tiên BRep có thể chỉnh sửa. Nếu chưa chuyển được BRep hợp lệ, giữ dữ liệu gốc và phần hiển thị có sẵn. Với BRep lỗi, chỉ dùng lưới lưu trong tệp khi mọi mặt đều có lưới hợp lệ. Báo số đối tượng thay thế và giới hạn chỉnh sửa.
+- Điều chỉnh giới hạn nhập theo ngân sách RAM, tôn trọng giới hạn người dùng đã đặt và kiểm tra bộ nhớ trước khi cấp phát. Khi tối ưu tốc độ, đối chiếu số đối tượng, BRep chỉnh sửa được, bản sao block và số đỉnh, mặt lưới. Không giảm chi tiết để cải thiện số đo.
+
+## Phục hồi cạnh nối và biên phẳng ngày 2026-12-25
+
+- Khi hai đầu cạnh nối không khớp, thử dựng lại trên bản sao với đỉnh dùng chung. Dùng dung sai đỉnh Rhino đã ghi, tối đa bằng dung sai tài liệu.
+- Khi OCCT không đồng bộ được tham số biên phẳng, thử đổi thang tham số đồng thời trên spline cạnh và đường cắt dẫn xuất. Giữ nguyên điểm điều khiển, trọng số và bội nút.
+- Giữ nguyên dữ liệu nguồn. Chỉ dùng BRep phục hồi khi qua các kiểm tra hình học và khả năng chỉnh sửa. Nếu không đạt, tiếp tục giữ biểu diễn dự phòng và báo rõ giới hạn.
+
+## Lịch sử triển khai ngày 2026-10-06
+
 `OM9-FILE-012` là ID nội bộ legacy, không thuộc catalog607 và không có trang FILE-012 trong v2. Đọc RCORE-10 v2 và exact Import/Export IDs OM9-FILE-004/001; không yêu cầu router tìm một trang FILE-012 không tồn tại.
 
 

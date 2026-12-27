@@ -3476,7 +3476,11 @@ pub(crate) fn cage_smooth_view(
     let p = Poly { verts: mesh.vertices.clone(), faces: mesh.faces.clone() };
     let s = v.get("sharpness").map(|j| sharp::sharp_from_json(j, &p)).unwrap_or_default();
     let levels = if mesh.faces.len() > CAGE_SMOOTH_TWO_LEVELS { 1 } else { 2 };
-    let (fine, _) = sharp::refine(&p, levels, &s);
+    let fine = if v.get("rhino_subd").and_then(|flag| flag.as_bool()) == Some(true) {
+        super::rhino_subd::refine(&p, levels, &s)
+    } else {
+        sharp::refine(&p, levels, &s).0
+    };
     // Children come in parent order: a k-sided face gives k quads, each later step 4 per quad.
     let per = |k: usize| k * 4usize.pow(levels as u32 - 1);
     if fine.faces.len() != mesh.faces.iter().map(|f| per(f.len())).sum::<usize>() {

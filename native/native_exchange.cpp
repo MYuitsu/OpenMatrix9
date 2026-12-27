@@ -7,6 +7,8 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <bit>
+#include <cstdint>
 #include <filesystem>
 #include <fstream>
 #include <functional>
@@ -43,6 +45,11 @@ constexpr size_t max_depth = 32, max_packet_nodes = 4000000, max_inventory_nodes
 // Retained merge keeps its tighter legacy bound.
 constexpr size_t max_retained_nodes = 262144;
 constexpr size_t max_nodes = max_retained_nodes;
+// The geometry-only reader has separate, hard upper bounds. Strict inventory
+// and retained archive writing continue to use the smaller legacy limits.
+constexpr size_t projection_file_limit = 128 * 1024 * 1024;
+constexpr size_t projection_output_limit = 256 * 1024 * 1024;
+constexpr size_t projection_mesh_limit = 1'000'000;
 constexpr uintmax_t max_packet_bytes = 16 * 1024 * 1024, max_archive_bytes = 64 * 1024 * 1024;
 constexpr const char* default_layer = "ffffffff-ffff-4fff-8fff-ffffffffffff";
 std::string operation_record = "arguments";
@@ -758,6 +765,52 @@ std::string kind(const ON_Geometry& g) {
   if(ON_InstanceRef::Cast(&g))return "ON_InstanceRef";
   const auto* info=g.ClassId(); return info?std::string(info->ClassName()):"UnsupportedNativeGeometry:"+std::to_string(static_cast<unsigned>(g.ObjectType()));
 }
+// Little-endian mesh channels in bounded hex chunks avoid millions of
+// individually allocated JSON values. Do not weld, decimate or triangulate.
+J packed_mesh(const ON_Mesh& mesh,double scale) {
+  const int nv=mesh.VertexCount(), nf=mesh.FaceCount();
+  require(nv>0 && nf>0 && size_t(nv)<=projection_mesh_limit
+    && size_t(nf)<=projection_mesh_limit,"projected mesh budget");
+  const bool normals=mesh.m_N.Count()!=0, colors=mesh.m_C.Count()!=0;
+  require((!normals || mesh.m_N.Count()==nv) && (!colors || mesh.m_C.Count()==nv),
+          "projected mesh channels");
+  J chunks=J::array();
+  std::array<unsigned char,8192> buf{};
+  size_t used=0;
+  auto flush=[&]() { chunks.push_back(hex_encode(buf.data(),used)); used=0; };
+  auto word=[&](uint64_t bits,unsigned bytes) {
+    for(unsigned i=0;i<bytes;++i) {
+      buf[used++]=static_cast<unsigned char>(bits>>(8*i));
+      if(used==buf.size())flush();
+    }
+  };
+  for(int i=0;i<nv;++i) {
+    const auto v=mesh.Vertex(i);
+    require(v.IsValid(),"invalid mesh vertex");
+    for(double value:{v.x,v.y,v.z}) {
+      require(std::isfinite(value*scale),"mesh vertex scale");
+      word(std::bit_cast<uint64_t>(value*scale),8);
+    }
+    if(normals) {
+      const auto& n=mesh.m_N[i];
+      require(n.IsValid(),"invalid mesh normal");
+      for(float value:{n.x,n.y,n.z})word(std::bit_cast<uint32_t>(value),4);
+    }
+    if(colors) {
+      const auto c=mesh.m_C[i];
+      word(c.Red(),1);word(c.Green(),1);word(c.Blue(),1);word(255-c.Alpha(),1);
+    }
+  }
+  for(int i=0;i<nf;++i) {
+    const auto& face=mesh.m_F[i];
+    require(face.IsValid(nv),"invalid mesh face");
+    for(int index:face.vi)word(static_cast<uint32_t>(index),4);
+  }
+  if(used)flush();
+  J data{{"vertices",nv},{"faces",nf},{"normals",normals},{"colors",colors}};
+  data["hex"]=std::move(chunks);
+  return data;
+}
 J mesh_json(const ON_Mesh& m) {
   require(m.VertexCount()>0&&static_cast<size_t>(m.VertexCount())<=max_array&&static_cast<size_t>(m.FaceCount())<=max_array,"native mesh budget");
   J v=J::array(),f=J::array(),n=J::array(),c=J::array();
@@ -767,7 +820,58 @@ J mesh_json(const ON_Mesh& m) {
   for(int i=0;i<m.m_N.Count();++i)n.push_back(vector_json(ON_3dVector(m.m_N[i]))); for(int i=0;i<m.m_C.Count();++i)c.push_back(color_json(m.m_C[i]));
   return J{{"vertices",v},{"faces",f},{"normals",n},{"colors",c}};
 }
-J brep_display_json(const ON_Brep& brep) {
+// Some archives weld the ends of a short, open boundary curve to one
+// vertex. Split only the joint between two naked edges on a copy. The
+// curve domains, trims, surfaces, faces and original archive stay intact.
+std::unique_ptr<ON_Brep> split_welded_boundary(const ON_Brep& source,double tolerance) {
+  if(!ON_IsValid(tolerance) || tolerance<=0 || !source.IsValidTopology())return {};
+  auto copy=std::make_unique<ON_Brep>(source);
+  auto& b=*copy;
+  bool changed=false;
+  for(int i=0;i<b.m_E.Count();++i) {
+    auto& edge=b.m_E[i];
+    const int vi=edge.m_vi[0];
+    if(vi!=edge.m_vi[1])continue;
+    if(!edge.EdgeCurveOf() || !edge.EdgeCurveOf()->IsValid())return {};
+    if(edge.IsClosed())continue;
+    if(edge.m_ti.Count()!=1)return {};
+    const auto box=edge.BoundingBox();
+    const auto& vertex=b.m_V[vi];
+    if(!box.IsValid() || !(box.Diagonal().Length()<=tolerance) ||
+       !(vertex.m_tolerance>0 && vertex.m_tolerance<=tolerance))return {};
+    auto& trim=b.m_T[edge.m_ti[0]];
+    const int ti=b.NextTrim(trim.m_trim_index);
+    if(ti<0 || ti>=b.m_T.Count())return {};
+    auto& next=b.m_T[ti];
+    if(trim.m_type!=ON_BrepTrim::boundary || next.m_type!=ON_BrepTrim::boundary ||
+       next.m_ei<0 || next.m_ei==i || next.m_vi[0]!=vi)return {};
+    auto& adjacent=b.m_E[next.m_ei];
+    if(adjacent.m_ti.Count()!=1 || adjacent.m_vi[0]==adjacent.m_vi[1] ||
+       !adjacent.EdgeCurveOf() || !adjacent.EdgeCurveOf()->IsValid())return {};
+    const int end=trim.m_bRev3d?0:1, start=next.m_bRev3d?1:0;
+    const auto p=edge.PointAtEnd(), q=edge.PointAtStart();
+    const auto joint=end?p:q;
+    const double gap=joint.DistanceTo(start?adjacent.PointAtEnd():adjacent.PointAtStart());
+    if(!p.IsValid() || !q.IsValid() || !(p.DistanceTo(q)>0) ||
+       !(p.DistanceTo(vertex.point)<=vertex.m_tolerance && q.DistanceTo(vertex.point)<=vertex.m_tolerance) ||
+       !(gap<=vertex.m_tolerance))return {};
+    // NewVertex may relocate m_V. Resolve both incident lists afterwards.
+    const int nv=b.NewVertex(joint,gap).m_vertex_index;
+    auto& old=b.m_V[vi].m_ei;
+    for(int ei:{i,next.m_ei}) {
+      const int index=old.Search(ei);
+      if(index<0)return {};
+      old.Remove(index);
+      b.m_V[nv].m_ei.Append(ei);
+    }
+    edge.m_vi[end]=trim.m_vi[1]=adjacent.m_vi[start]=next.m_vi[0]=nv;
+    changed=true;
+  }
+  if(!changed || !b.IsValid() || b.IsSolid())return {};
+  return copy;
+}
+
+J brep_display_json(const ON_Brep& brep,bool compact=false) {
   std::vector<const ON_Mesh*> meshes;
   bool cached=true;
   for(int i=0;i<brep.m_F.Count();++i) {
@@ -827,19 +931,35 @@ J brep_display_json(const ON_Brep& brep) {
       throw std::runtime_error("native BRep display budget");
     merged.Append(*mesh);
   }
+  if(compact && (merged.VertexCount()==0 || merged.FaceCount()==0))
+    return J{{"vertices",0},{"faces",0},{"normals",false},{"colors",false},{"hex",J::array()}};
   if(merged.VertexCount()==0||merged.FaceCount()==0)
     return J{{"vertices",J::array()},{"faces",J::array()},{"normals",J::array()},{"colors",J::array()}};
   if(merged.m_N.Count()!=merged.VertexCount())merged.m_N.Empty();
   if(merged.m_C.Count()!=merged.VertexCount())merged.m_C.Empty();
-  return mesh_json(merged);
+  return compact ? packed_mesh(merged,1.0) : mesh_json(merged);
 }
-J native_brep_json(const ON_Brep& brep) {
+J native_brep_json(const ON_Brep& brep,bool packed=false,bool compact=false) {
   require(brep.IsValid(),"native BRep validity");
   ON_Write3dmBufferArchive archive(0,max_archive_bytes,50,ON::Version());
   require(archive.WriteObject(&brep),"native BRep payload serialization");
   const size_t size=archive.SizeOfArchive();
   require(size>0 && size<=max_archive_bytes,"native BRep payload budget");
-  J display = brep_display_json(brep);
+  J display = brep_display_json(brep,compact);
+  // Large binary records should not cost one JSON node per byte. The
+  // projection-only encoding still passes the same stream and string limits.
+  if(compact || (packed && size>=65536 && size<=max_packet_bytes/2)) {
+    J chunks=J::array();
+    const auto* data=static_cast<const unsigned char*>(archive.Buffer());
+    for(size_t offset=0;offset<size;offset+=8192)
+      chunks.push_back(hex_encode(data+offset,std::min<size_t>(8192,size-offset)));
+    J result=J::object();
+    auto& record=result[compact?"CompactBrep":"PackedBrep"];
+    record["display"]=std::move(display);
+    record["hex"]=std::move(chunks);
+    record["crc"]=brep.DataCRC(0);
+    return result;
+  }
   J payload=J::array(); const auto* payload_bytes=static_cast<const unsigned char*>(archive.Buffer());
   constexpr size_t chunk_size=32768;
   for(size_t offset=0;offset<size;offset+=chunk_size) {
@@ -888,10 +1008,41 @@ J expected_brep_fingerprints(const J& p) {
   return J{{"schema_version",1},{"status","expected_brep_fingerprints"},{"objects",values}};
 }
 bool exact_curve_parameters(const ON_Curve& curve,size_t depth);
-J geometry_inventory(const ON_Geometry& g) {
+J geometry_inventory(const ON_Geometry& g, double source_scale=1.0, bool* reparameterized=nullptr,bool packed=false,bool compact=false) {
   require(g.IsValid(),"invalid native geometry");
+  // A BRep payload is binary and cannot be scaled by geometry_to_mm().
+  // Transform an owned copy before extracting both the payload and display.
+  if(source_scale!=1.0 && (ON_Brep::Cast(&g) || (ON_Surface::Cast(&g) && !ON_NurbsSurface::Cast(&g)))) {
+    std::unique_ptr<ON_Geometry> copy(ON_Geometry::Cast(g.Duplicate()));
+    require(copy && copy->Transform(ON_Xform::ScaleTransformation(ON_3dPoint::Origin,source_scale)),
+            "surface unit conversion");
+    if(packed && ON_Brep::Cast(copy.get()) && !copy->IsValid()) {
+      // The original was checked above. A scaled copy can fail SDK validity
+      // on old trims. Keep only a complete cached tessellation as fallback.
+      const auto& original=*ON_Brep::Cast(&g);
+      for(int i=0;i<original.m_F.Count();++i) {
+        const auto* mesh=original.m_F[i].Mesh(ON::any_mesh);
+        require(mesh && mesh->VertexCount()>0 && mesh->FaceCount()>0 && mesh->IsValid(),
+                "scaled BRep invalid and no complete cached display");
+      }
+      return J{{"Mesh",brep_display_json(original)}};
+    }
+    return geometry_inventory(*copy,1.0,nullptr,packed,compact);
+  }
   if(const auto* p=ON_Point::Cast(&g))return J{{"Point",point_json(p->point)}};
-  if(const auto* c=ON_Curve::Cast(&g)) { require(exact_curve_parameters(*c,0),"polycurve parent parameter correspondence"); return J{{"Curve",curve_inventory(*c)}}; }
+  if(const auto* c=ON_Curve::Cast(&g)) {
+    if(!exact_curve_parameters(*c,0)) {
+      // Unequal spans cannot use OM9's equal-span polycurve. Keep the
+      // original parameters only when the SDK certifies the NURBS map.
+      ON_NurbsCurve exact;
+      const int form=c->GetNurbForm(exact);
+      require((form==1 || (form==2 && reparameterized)) && exact.IsValid() && exact.Domain()==c->Domain(),
+              "polycurve has no parameter-preserving NURBS form");
+      if(form==2)*reparameterized=true;
+      return J{{"Curve",curve_inventory(exact)}};
+    }
+    return J{{"Curve",curve_inventory(*c)}};
+  }
   if(const auto* s=ON_NurbsSurface::Cast(&g)) {
     const int nu=s->CVCount(0),nv=s->CVCount(1); require(nu>0&&nv>0&&static_cast<size_t>(nu)<=max_array/static_cast<size_t>(nv)&&s->Dimension()==3,"native surface grid/dimension budget"); J p=J::array(),w=J::array(),knots=J::array();
     for(int u=0;u<nu;++u)for(int v=0;v<nv;++v) { ON_3dPoint pt; require(s->GetCV(u,v,pt),"native surface Euclidean pole"); p.push_back(point_json(pt)); w.push_back(s->Weight(u,v)); }
@@ -913,7 +1064,32 @@ J geometry_inventory(const ON_Geometry& g) {
   }
   if(const auto* light=ON_Light::Cast(&g)) { const auto location=light->Location(); const auto direction=light->Direction(); return J{{"Light",{{"display",point_json(location)},{"location",point_json(location)},{"direction",point_json(direction)},{"diffuse",color_json(light->Diffuse())},{"intensity",light->Intensity()},{"style",static_cast<unsigned>(light->Style())}}}}; }
   if(const auto* m=ON_Mesh::Cast(&g)) return J{{"Mesh",mesh_json(*m)}};
-  if(const auto* brep=ON_Brep::Cast(&g)) return native_brep_json(*brep);
+  if(const auto* brep=ON_Brep::Cast(&g)) return native_brep_json(*brep,packed,compact);
+  if(const auto* extrusion=ON_Extrusion::Cast(&g)) {
+    std::unique_ptr<ON_Brep> brep(extrusion->BrepForm(nullptr));
+    require(brep!=nullptr,"extrusion cannot be converted to BRep");
+    return native_brep_json(*brep,packed,compact);
+  }
+  if(const auto* surface=ON_Surface::Cast(&g); surface && !ON_ClippingPlaneSurface::Cast(&g)) {
+    ON_NurbsSurface nurbs;
+    if(surface->GetNurbForm(nurbs)==1 && nurbs.IsValid())return geometry_inventory(nurbs);
+    std::unique_ptr<ON_Brep> brep(surface->BrepForm(nullptr));
+    require(brep!=nullptr,"surface has no BRep form");
+    return native_brep_json(*brep,packed,compact);
+  }
+  if(const auto* subd=ON_SubD::Cast(&g)) {
+    // Public openNURBS has no exact SubD BrepForm. Bound the refinement
+    // before allocating and explicitly classify the result as a display mesh.
+    require(subd->FaceCount()<=max_array,"SubD face budget");
+    ON_SubD refined(*subd);
+    for(unsigned level=0;level<2;++level) {
+      if(refined.GlobalSubdivideQuadCount()>max_array/4)break;
+      require(refined.GlobalSubdivide(),"SubD refinement failed");
+    }
+    ON_Mesh mesh;
+    require(refined.GetControlNetMesh(&mesh,ON_SubDGetControlNetMeshPriority::Geometry)==&mesh,"SubD mesh unavailable");
+    return J{{"Mesh",mesh_json(mesh)}};
+  }
   if(const auto* cloud=ON_PointCloud::Cast(&g)) {
     require(cloud->m_P.Count()>0&&static_cast<size_t>(cloud->m_P.Count())<=max_array,"native cloud budget"); require(cloud->m_N.Count()==0||cloud->m_N.Count()==cloud->m_P.Count(),"native cloud normal count"); require(cloud->m_C.Count()==0||cloud->m_C.Count()==cloud->m_P.Count(),"native cloud color count");
     J p=J::array(),n=J::array(),c=J::array(); for(int i=0;i<cloud->m_P.Count();++i)p.push_back(point_json(cloud->m_P[i])); for(int i=0;i<cloud->m_N.Count();++i)n.push_back(vector_json(cloud->m_N[i])); for(int i=0;i<cloud->m_C.Count();++i)c.push_back(color_json(cloud->m_C[i]));
@@ -1019,12 +1195,15 @@ struct SourceHash {
 #endif
   SourceHash(const SourceHash&)=delete; SourceHash& operator=(const SourceHash&)=delete;
 };
-std::string source_sha256(FILE* file,uintmax_t expected_bytes) {
+std::string source_sha256(FILE* file,uintmax_t expected_bytes,unsigned char* snapshot=nullptr) {
   require(held_file_size(file)>=0&&static_cast<uintmax_t>(held_file_size(file))==expected_bytes,"source held-byte size changed");
   require(std::fseek(file,0,SEEK_SET)==0,"rewind held source for SHA256"); SourceHash hash; unsigned char buffer[8192]{}; uintmax_t bytes=0;
   for(;;) { const auto n=std::fread(buffer,1,sizeof(buffer),file); require(!std::ferror(file),"read held source SHA256");
-    require(n<=max_archive_bytes-bytes,"source SHA256 byte budget"); bytes+=n;
-    if(n)hash.update(buffer,n);
+    require(bytes<=expected_bytes && n<=expected_bytes-bytes,"source SHA256 byte budget"); bytes+=n;
+    if(n) {
+      hash.update(buffer,n);
+      if(snapshot)std::memcpy(snapshot+static_cast<size_t>(bytes-n),buffer,n);
+    }
     if(n<sizeof(buffer))break;
   }
   require(bytes==expected_bytes&&static_cast<uintmax_t>(held_file_size(file))==expected_bytes,"source held-byte size changed");
@@ -1059,6 +1238,8 @@ std::string component_type(Type t) {
     case Type::DimStyle:return "DimStyle"; case Type::RenderLight:return "RenderLight";
     case Type::HatchPattern:return "HatchPattern"; case Type::InstanceDefinition:return "InstanceDefinition";
     case Type::ModelGeometry:return "ModelGeometry"; case Type::HistoryRecord:return "HistoryRecord";
+    case Type::SectionStyle:return "SectionStyle"; case Type::Markup:return "Markup";
+    case Type::PageViewGroup:return "PageViewGroup";
     default:throw std::runtime_error("unsupported native component type");
   }
 }
@@ -1254,6 +1435,40 @@ double scale_coordinate(double value,double factor) {
   const double scaled=value*factor; if(!std::isfinite(scaled)||(value!=0&&scaled==0))throw UnitProjectionError("source unit conversion overflow/underflow"); return scaled;
 }
 void scale_point(J& p,double scale) { for(auto& value:p)value=scale_coordinate(real(value),scale); }
+// Extract native witness coordinates only. Rust validates the annotation,
+// derives its pick geometry and creates the same extension as the CAD tools.
+J annotation_witnesses(const ON_Annotation& a,double scale) {
+  const auto& plane=a.Plane();
+  ON_3dPoint anchor=plane.origin,p,q,center;
+  J points=J::array();
+  const auto point=[scale](const ON_3dPoint& v){ auto x=point_json(v);scale_point(x,scale);return x; };
+  std::string kind;
+  if(ON_Text::Cast(&a))kind="Text";
+  else if(const auto* leader=ON_Leader::Cast(&a)) {
+    const auto n=leader->PointCount();
+    require(n>=2 && n<=max_records && leader->Point3d(0,p) && leader->Point3d(1,q)
+            && leader->Point3d(static_cast<int>(n-1),anchor),"leader witnesses");
+    points={point(p),point(q)};
+    kind="Leader";
+  }
+  else if(const auto* linear=ON_DimLinear::Cast(&a)) {
+    require(linear->Get3dPoints(&p,&q,nullptr,nullptr,nullptr,&anchor),"linear witnesses");
+    points={point(p),point(q)};
+    kind=a.Type()==ON::AnnotationType::Aligned?"Aligned":"Horizontal";
+  } else if(const auto* angular=ON_DimAngular::Cast(&a)) {
+    require(angular->Get3dPoints(&center,nullptr,nullptr,&p,&q,nullptr,&anchor),"angular witnesses");
+    points={point(center),point(p),point(q)};
+    kind="Angular";
+  } else if(const auto* radial=ON_DimRadial::Cast(&a)) {
+    require(radial->Get3dPoints(&center,&p,&anchor,nullptr),"radial witnesses");
+    points={point(center),point(p)};
+    kind=a.Type()==ON::AnnotationType::Diameter?"Diameter":"Radius";
+  } else throw std::runtime_error("unsupported annotation family");
+  const auto* dim=ON_Dimension::Cast(&a);
+  const auto label=dim?ON_wString(dim->PlainUserText()):a.PlainText();
+  return J{{"kind",kind},{"points",points},{"x",vector_json(plane.xaxis)},{"y",vector_json(plane.yaxis)},
+           {"text_point",point(anchor)},{"text",bounded_native_text(label)}};
+}
 void curve_to_mm(J& curve,double scale) {
   const auto tag=curve.begin().key(); auto& c=curve.begin().value();
   if(tag=="Line") { scale_point(c["start"],scale); scale_point(c["end"],scale); }
@@ -1268,6 +1483,10 @@ void geometry_to_mm(J& geometry,double scale) {
   else if(tag=="Surface")for(auto& p:value["poles"])scale_point(p,scale);
   else if(tag=="Mesh")for(auto& p:value["vertices"])scale_point(p,scale);
   else if(tag=="Cloud")for(auto& p:value["points"])scale_point(p,scale);
+  else if(tag=="Hatch") {
+    for(auto& p:value["display"]["vertices"])scale_point(p,scale);
+    for(auto& loop:value["loops"])for(auto& p:loop)scale_point(p,scale);
+  }
 }
 bool exact_curve_parameters(const ON_Curve& curve,size_t depth=0) {
   require(depth<=max_depth,"native source curve depth budget");
@@ -1303,6 +1522,79 @@ void source_output_tree(const J& value,size_t& nodes,size_t depth=0) {
   else if(value.is_string()) { const auto& s=value.get_ref<const std::string&>(); require(s.size()<=max_packet_bytes&&s.find('\0')==std::string::npos,"source inventory string budget/NUL"); }
   else if(value.is_structured()) { require(value.size()<=max_array,"source inventory container budget"); for(const auto& item:value)source_output_tree(item,nodes,depth+1); }
 }
+struct MissingUnits { int mask; };
+
+// Enumerate the active SDK control net directly. A display mesh would split
+// sharp vertices or turn n-gons into triangles, changing editable topology.
+J subd_control_net(const ON_SubD& subd,J& tags,bool& subdivided) {
+  require(subd.VertexCount()>0 && subd.VertexCount()<=max_array && subd.FaceCount()>0
+          && subd.FaceCount()<=max_array && subd.EdgeCount()<=max_array,"SubD control net budget");
+  J vertices=J::array(),faces=J::array(),creases=J::array(),corners=J::array();
+  std::map<const ON_SubDVertex*,unsigned> ids;
+  auto vit=subd.VertexIterator();
+  for(auto v=vit.FirstVertex();v;v=vit.NextVertex()) {
+    const auto i=static_cast<unsigned>(vertices.size());
+    require(i<subd.VertexCount() && ids.emplace(v,i).second,"invalid SubD vertex");
+    vertices.push_back(point_json(v->ControlNetPoint()));
+    if(v->IsCorner())corners.push_back(i);
+  }
+  auto index=[&](const ON_SubDVertex* v) {
+    const auto it=ids.find(v); require(it!=ids.end(),"unknown SubD control vertex"); return it->second;
+  };
+  auto fit=subd.FaceIterator();
+  size_t corners_count=0;
+  for(auto f=fit.FirstFace();f;f=fit.NextFace()) {
+    const unsigned n=f->EdgeCount();
+    if(n>4) {
+      // OM9's cage mesh accepts triangles and quads. One Catmull-Clark
+      // refinement converts every n-gon to quads without a fan diagonal.
+      require(!subdivided && subd.GlobalSubdivideQuadCount()<=max_array/4,"SubD n-gon refinement budget");
+      ON_SubD refined(subd);
+      require(refined.GlobalSubdivide(),"SubD n-gon refinement failed");
+      subdivided=true;
+      return subd_control_net(refined,tags,subdivided);
+    }
+    require(n>=3 && n<=1024 && faces.size()<subd.FaceCount() && (corners_count+=n)<=4*max_array,"SubD polygon budget");
+    J face=J::array();
+    for(unsigned i=0;i<n;++i)face.push_back(index(f->Vertex(i)));
+    faces.push_back(std::move(face));
+  }
+  require(vertices.size()==subd.VertexCount() && faces.size()==subd.FaceCount(),"incomplete SubD control net");
+  auto eit=subd.EdgeIterator();
+  unsigned edges=0;
+  for(auto e=eit.FirstEdge();e;e=eit.NextEdge()) {
+    require(++edges<=subd.EdgeCount(),"SubD edge budget");
+    if(e->IsCrease())creases.push_back(J::array({index(e->Vertex(0)),index(e->Vertex(1))}));
+    else require(!e->IsSharp(),"variable edge sharpness requires display fallback");
+  }
+  require(edges==subd.EdgeCount(),"incomplete SubD edge set");
+  tags=J{{"creases",std::move(creases)},{"corners",std::move(corners)}};
+  return J{{"Mesh",{{"vertices",std::move(vertices)},{"faces",std::move(faces)},{"normals",J::array()},{"colors",J::array()}}}};
+}
+
+J clip_settings(const ON_ClippingPlane& cp,double scale) {
+  auto uuids=[](const ON_UuidList* list) {
+    ON_SimpleArray<ON_UUID> ids; if(list)list->GetUuids(ids);
+    require(static_cast<size_t>(ids.Count())<=max_records,"clip selection count");
+    J out=J::array(); for(int i=0;i<ids.Count();++i)out.push_back(id_string(ids[i]));return out;
+  };
+  J layers=J::array();
+  if(const auto* indices=cp.LayerClipParticipationList()) {
+    require(static_cast<size_t>(indices->Count())<=max_records,"clip layer count");
+    for(int i=0;i<indices->Count();++i)layers.push_back((*indices)[i]);
+  }
+  auto origin=point_json(cp.m_plane.origin); scale_point(origin,scale);
+  return J{{"source_plane",id_string(cp.m_plane_id)},{"origin_mm",origin},{"normal",vector_json(cp.m_plane.zaxis)},
+    {"enabled",cp.m_bEnabled},{"depth_mm",cp.DepthEnabled()?J(cp.Depth()*scale):J(nullptr)},
+    {"viewports",uuids(&cp.m_viewport_ids)},{"selective",cp.ParticipationListsEnabled()},
+    {"exclude",cp.ClipParticipationListsAreExclusionLists()},{"objects",uuids(cp.ObjectClipParticipationList())},
+    {"layers",std::move(layers)}};
+}
+J section_settings(const ON_SectionStyle& style) {
+  return J{{"hatch_index",style.HatchIndex()},{"hatch_scale",style.HatchScale()},
+    {"hatch_rotation",style.HatchRotation()},{"boundary_visible",style.BoundaryVisible()},
+    {"boundary_width_scale",style.BoundaryWidthScale()},{"background_fill",static_cast<unsigned>(style.BackgroundFillMode())}};
+}
 struct SourceInventory {
   J result{{"schema_version",2},{"status","source_inventoried"},{"complete_read",false},
     {"table_receipts",J::array()},{"components",J::array()},{"objects",J::array()},
@@ -1315,10 +1607,16 @@ struct SourceInventory {
   const J* resolution=nullptr; int archive_version=50; unsigned opennurbs_version=ON::Version();
   bool units_resolved=false; double scale=1;
   explicit SourceInventory(const J* requested=nullptr):resolution(requested) {}
+  bool geometry_mode=false;
+  double model_tolerance=0;
+  std::map<std::string,ON_BoundingBox> definition_bounds;
   bool projecting() const { return resolution!=nullptr; }
   void configure_units() {
     if(projecting()) {
       result["schema_version"]=3; result["status"]="source_projected"; result["decoder_policy"]="om9-source-projection-v1";
+      const bool model=result["units"]["model"]["requires_resolution"].get<bool>() && (*resolution)["model_mm_per_unit"].is_null();
+      const bool page=result["units"]["page"]["requires_resolution"].get<bool>() && (*resolution)["page_mm_per_unit"].is_null();
+      if(model||page)throw MissingUnits{(model?1:0)|(page?2:0)};
       result["unit_resolution"]=J{{"model",resolved_unit(result["units"]["model"],(*resolution)["model_mm_per_unit"],true)},
         {"page",resolved_unit(result["units"]["page"],(*resolution)["page_mm_per_unit"],true)},{"definitions",J::object()}};
       units_resolved=true; scale=real(result["unit_resolution"]["model"]["millimeters_per_unit"]);
@@ -1329,7 +1627,7 @@ struct SourceInventory {
   }
   void admit(const ON_Object& o) {
     require(++records<=max_records&&++source_record_count<=max_records,"source aggregate record budget");
-    const auto bytes=static_cast<uintmax_t>(o.SizeOf()); require(bytes<=max_archive_bytes-native_bytes,"source native decoded-size budget"); native_bytes+=bytes;
+    const auto bytes=static_cast<uintmax_t>(o.SizeOf()); require(bytes<=(geometry_mode?projection_output_limit:max_archive_bytes)-native_bytes,"source native decoded-size budget"); native_bytes+=bytes;
   }
   void identity(const std::string& type,ON_UUID id,int index) {
     require(!ON_UuidIsNil(id),"nil source component UUID"); const auto s=id_string(id);
@@ -1365,6 +1663,7 @@ struct SourceInventory {
       J lines=J::array(); for(int i=0;i<hatch->HatchLineCount();++i) { const auto* line=hatch->HatchLine(i); require(line,"hatch pattern line"); J dashes=J::array(); for(int d=0;d<line->DashCount();++d)dashes.push_back(line->Dash(d)); lines.push_back(J{{"angle_radians",line->AngleRadians()},{"base",J::array({line->Base().x,line->Base().y})},{"offset",J::array({line->Offset().x,line->Offset().y})},{"dashes",dashes}}); }
       item["settings"]=J{{"fill_type",static_cast<unsigned>(hatch->FillType())},{"lines",lines}};
     } else if(const auto* d=ON_InstanceDefinition::Cast(&c)) {
+      if(geometry_mode)definition_bounds.emplace(id_string(c.Id()),d->BoundingBox());
       const auto& members=d->InstanceGeometryIdList(); require(static_cast<size_t>(members.Count())<=max_records,"source definition member budget");
       J member_ids=J::array(); for(int i=0;i<members.Count();++i) { require(!ON_UuidIsNil(members[i]),"nil source definition member"); const auto member=id_string(members[i]); member_ids.push_back(member); item["relations"].push_back(reference("definition_member",Type::ModelGeometry,members[i]));
         require(member_owners.emplace(member,id_string(c.Id())).second,"source member shared between definitions"); }
@@ -1378,6 +1677,8 @@ struct SourceInventory {
         const auto bbox=d->BoundingBox(); definition["native_bbox"]=bbox.IsValid()?J::array({point_json(bbox.m_min),point_json(bbox.m_max)}):J(nullptr);
       }
       result["definitions"].push_back(std::move(definition));
+    } else if(const auto* section=ON_SectionStyle::Cast(&c)) {
+      item["settings"]=section_settings(*section);
     } else if(const auto* style=ON_DimStyle::Cast(&c)) {
       if(!ON_UuidIsNil(style->ParentId()))item["relations"].push_back(reference("parent_dimension_style",Type::DimStyle,style->ParentId()));
       item["settings"]=J{{"text_height",style->TextHeight()},{"length_resolution",style->LengthResolution()}};
@@ -1401,7 +1702,11 @@ struct SourceInventory {
     result["components"].push_back(item); return item;
   }
   void object(const ON_Object& object,const ON_3dmObjectAttributes& a,Type type) {
-    admit(object); require(object.IsValid(),"invalid source native object"); const auto type_name=component_type(type); identity(type_name,a.m_uuid,ON_UNSET_INT_INDEX);
+    admit(object);
+    const bool invalid_brep=!object.IsValid();
+    require(!invalid_brep || (geometry_mode && type==Type::ModelGeometry && ON_Brep::Cast(&object)),
+            "invalid source native object");
+    const auto type_name=component_type(type); identity(type_name,a.m_uuid,ON_UNSET_INT_INDEX);
     const auto* g=ON_Geometry::Cast(&object); J refs=J::array(); auto attrs=attribute_inventory(a,refs);
     J item{{"id",id_string(a.m_uuid)},{"label",bounded_native_text(a.m_name)},{"native_kind",native_kind(object)},
       {"native_class_uuid",native_class(object)},{"native_index",nullptr},{"is_definition_member",a.IsInstanceDefinitionObject()},
@@ -1412,6 +1717,19 @@ struct SourceInventory {
       {"diagnostics",J::array()}};
     if(projecting()){item["owned_periodic_userdata_only"]=owned_periodic_userdata_only(object);item["owned_short_line_userdata_only"]=owned_short_line_userdata_only(object);}
     if(projecting()) { item["native_component_type"]=static_cast<unsigned>(type); item["preservation"]=attribute_preservation(a,attrs["userdata"],archive_version,opennurbs_version); }
+    if(projecting() && archive_version>=80 && type==Type::ModelGeometry) {
+      if(const auto* style=a.CustomSectionStyle())item["section_style"]=section_settings(*style);
+      else if(archive_version>=90 && a.SectionStyleIndex()>=0) {
+        for(const auto& c:result["components"]) {
+          if(c["component_type"]=="SectionStyle" && c["native_index"]==a.SectionStyleIndex()) {
+            item["section_style"]=c.at("settings");
+            break;
+          }
+        }
+      }
+      if(item.contains("section_style"))
+        item["diagnostics"].push_back("Source section style settings retained. Section hatch rendering is inactive.");
+    }
     size_t n=0;
     if(const auto* mesh=ON_Mesh::Cast(g)) {
       n=static_cast<size_t>(mesh->VertexCount());
@@ -1430,9 +1748,30 @@ struct SourceInventory {
       require(s->CVCount(0)>0&&s->CVCount(1)>0&&static_cast<size_t>(s->CVCount(0))<=max_array/static_cast<size_t>(s->CVCount(1)),"source surface grid budget"); n=static_cast<size_t>(s->CVCount(0))*static_cast<size_t>(s->CVCount(1));
     } else if(const auto* c=ON_Curve::Cast(g))n=source_curve_points(*c);
     else if(ON_Point::Cast(g))n=1;
-    require(n<=max_array-points,"source aggregate point budget"); points+=n;
+    // A model can have many small curves. Limit each array separately,
+    // while reserving at least four inventory nodes per projected point.
+    const auto point_budget=projecting()?max_inventory_nodes/4:max_array;
+    require(n<=(geometry_mode && ON_Mesh::Cast(g)?projection_mesh_limit:max_array) && n<=point_budget-points,"source aggregate point budget"); points+=n;
     if(const auto* instance=ON_InstanceRef::Cast(g)) {
-      item["native_placement"]=matrix_json(instance->m_xform);
+      ON_Xform placement=instance->m_xform;
+      const auto bounds=definition_bounds.find(id_string(instance->m_instance_definition_uuid));
+      if(geometry_mode && bounds!=definition_bounds.end() && bounds->second.IsValid()) {
+        // The last row operates on definition coordinates before placement.
+        const auto& box=bounds->second;
+        const double epsilon=32*std::numeric_limits<double>::epsilon();
+        double error=std::abs(placement[3][3]-1.0);
+        bool changed=placement[3][3]!=1;
+        for(int j=0;j<3;++j) {
+          changed |= placement[3][j]!=0;
+          error+=std::abs(placement[3][j])*std::max({1.0,std::abs(box.m_min[j]),std::abs(box.m_max[j])});
+        }
+        if(changed && error<=epsilon) {
+          placement[3][0]=placement[3][1]=placement[3][2]=0;
+          placement[3][3]=1;
+          item["diagnostics"].push_back("Rounded instance matrix last row to affine. Original retained in source.");
+        }
+      }
+      item["native_placement"]=matrix_json(placement);
       item["relations"].push_back(reference("instance_definition",Type::InstanceDefinition,instance->m_instance_definition_uuid));
     }
     if(const auto* annotation=ON_Annotation::Cast(g))item["relations"].push_back(reference("dimension_style",Type::DimStyle,annotation->DimensionStyleId()));
@@ -1440,6 +1779,8 @@ struct SourceInventory {
     if(!item["userdata"].empty())item["unsupported_fields"].push_back("Geometry.userdata");
     if(a.m_space!=ON::model_space)item["diagnostics"].push_back("page-space entity is hosted as a model-space overlay; page layout is not modeled");
     double object_scale=scale; bool local_units_resolved=units_resolved; std::string definition;
+    if(projecting() && a.m_space==ON::page_space)
+      object_scale=real(result["unit_resolution"]["page"]["millimeters_per_unit"]);
     if(projecting()&&member_owners.contains(id_string(a.m_uuid))) {
       definition=member_owners.at(id_string(a.m_uuid)); const auto& local=result["unit_resolution"]["definitions"][definition];
       local_units_resolved=!local.is_null(); if(local_units_resolved)object_scale=real(local["millimeters_per_unit"]);
@@ -1447,11 +1788,87 @@ struct SourceInventory {
     bool opaque_geometry_only=true;
     for(const auto& unsupported:item["unsupported_fields"])if(unsupported.get<std::string>()!="Geometry.userdata")opaque_geometry_only=false;
     if(!local_units_resolved)item["diagnostics"].push_back(projecting()?"definition units require explicit resolution before canonical geometry projection":"model units require explicit resolution before canonical geometry admission");
-    else if(g && opaque_geometry_only && type==Type::ModelGeometry) {
+    else if(g && (opaque_geometry_only || (projecting() && ON_Mesh::Cast(g))
+                  || (geometry_mode && ON_PointCloud::Cast(g))) && type==Type::ModelGeometry) {
       try {
-        if(const auto* curve=ON_Curve::Cast(g))require(exact_curve_parameters(*curve),"polycurve parent parameter intervals are not uniform");
         if(projecting()&&ON_InstanceRef::Cast(g))(void)matrix(item["native_placement"]);
-        auto geometry=geometry_inventory(*g); geometry_to_mm(geometry,object_scale);
+        const auto* dot=geometry_mode?ON_TextDot::Cast(g):nullptr;
+        const bool annotation=dot || (projecting() && ON_Annotation::Cast(g));
+        const auto* detail=projecting()?ON_DetailView::Cast(g):nullptr;
+        const bool surface_payload=ON_Surface::Cast(g) && !ON_NurbsSurface::Cast(g);
+        bool reparameterized=false;
+        const auto* clip=projecting()?ON_ClippingPlaneSurface::Cast(g):nullptr;
+        const auto* subd=projecting()?ON_SubD::Cast(g):nullptr;
+        J geometry=nullptr,tags=nullptr;
+        if(invalid_brep) {
+          const auto& b=*ON_Brep::Cast(g);
+          // The binary BRep path scales its own display and payload. A
+          // fallback Mesh is scaled once by geometry_to_mm below.
+          if(definition.empty() && a.m_space==ON::model_space) {
+            if(auto repaired=split_welded_boundary(b,model_tolerance)) {
+              try {
+                auto projected=geometry_inventory(*repaired,object_scale,nullptr,true,true);
+                if(projected.contains("CompactBrep")) {
+                  geometry=std::move(projected);
+                  item["diagnostics"].push_back("Split welded boundary vertices on a copy of the open BRep. Original retained in source.");
+                }
+              } catch(const std::runtime_error&) { /* retain cached display below */ }
+            }
+          }
+          if(geometry.is_null()) {
+            require(b.m_F.Count()>0,"invalid BRep without faces");
+            for(int i=0;i<b.m_F.Count();++i) {
+              const auto* m=b.m_F[i].Mesh(ON::any_mesh);
+              require(m && m->VertexCount()>0 && m->FaceCount()>0 && m->IsValid(),
+                      "invalid BRep without complete valid cached meshes");
+            }
+            geometry=J{{"Mesh",brep_display_json(b)}};
+          }
+        } else if(geometry_mode && ON_Mesh::Cast(g)) {
+          geometry["PackedMesh"]=packed_mesh(*ON_Mesh::Cast(g),object_scale);
+        } else if(detail) {
+          ON_NurbsCurve boundary(detail->m_boundary);
+          require(boundary.ChangeDimension(3) && boundary.IsValid(),"invalid detail boundary");
+          geometry=geometry_inventory(boundary);
+        } else if(clip) {
+          ON_NurbsSurface rectangle;
+          require(clip->ON_PlaneSurface::GetNurbForm(rectangle)==1 && rectangle.IsValid(),"clipping rectangle unavailable");
+          geometry=geometry_inventory(rectangle);
+          geometry_to_mm(geometry,object_scale);
+          tags=clip_settings(clip->m_clipping_plane,object_scale);
+        } else if(subd) {
+          try {
+            bool subdivided=false;
+            geometry=subd_control_net(*subd,tags,subdivided);
+            if(subdivided)item["diagnostics"].push_back("SubD n-gons refined once to editable quads. Original cage retained in source.");
+          }
+          catch(const std::runtime_error& reason) {
+            tags=nullptr; item["diagnostics"].push_back(reason.what());
+            geometry=geometry_inventory(*g,object_scale);
+          }
+        } else if(!annotation)geometry=geometry_inventory(*g,object_scale,
+            (geometry_mode || (projecting() && archive_version>=60)) ? &reparameterized : nullptr,projecting(),geometry_mode);
+        if(dot) {
+          auto anchor=point_json(dot->CenterPoint());
+          scale_point(anchor,object_scale);
+          auto label=bounded_native_text(ON_wString(dot->PrimaryText()));
+          if(label.empty())label=bounded_native_text(ON_wString(dot->SecondaryText()));
+          item["annotation"]=J{{"kind","Text"},{"points",J::array()},{"x",{1.,0.,0.}},{"y",{0.,1.,0.}},
+                               {"text_point",std::move(anchor)},{"text",std::move(label)}};
+          item["diagnostics"].push_back("TextDot projected as editable text at its center. Screen style and secondary text remain in source.");
+        } else if(annotation)item["annotation"]=annotation_witnesses(*ON_Annotation::Cast(g),object_scale);
+        else if(!surface_payload && !geometry.contains("PackedMesh"))geometry_to_mm(geometry,object_scale);
+        if(const auto* cloud=geometry_mode?ON_PointCloud::Cast(g):nullptr; cloud && cloud->m_V.Count()) {
+          if(cloud->m_V.Count()==cloud->m_P.Count()) {
+            J values=J::array();
+            values.get_ref<J::array_t&>().reserve(static_cast<size_t>(cloud->m_V.Count()));
+            for(int i=0;i<cloud->m_V.Count();++i) {
+              const double value=cloud->m_V[i];
+              values.push_back(ON_IsValid(value)?J(value):J(nullptr));
+            }
+            item["cloud_values"]=std::move(values);
+          } else item["diagnostics"].push_back("Unmatched point cloud scalars retained in source only.");
+        }
         auto placement=item["native_placement"];
         if(projecting())if(const auto* instance=ON_InstanceRef::Cast(g)) {
           const auto target=id_string(instance->m_instance_definition_uuid);
@@ -1467,21 +1884,86 @@ struct SourceInventory {
           catch(const std::runtime_error&) { throw UnitProjectionError("source canonical instance transform overflow/underflow"); }
         }
         item["geometry"]=std::move(geometry); item["placement"]=std::move(placement); item["capability"]="geometry_projection_exact";
-        item["projection_units_basis"]=projecting()?(definition.empty()?"resolved_model_units_to_canonical_mm":"resolved_definition_units_to_canonical_mm"):"archive_model_units_to_canonical_mm";
+        if(annotation)item["capability"]="annotation_witnesses";
+        if(annotation && ON_Leader::Cast(g))
+          item["diagnostics"].push_back("Leader uses the first bend and text anchor. Other bends remain in the source.");
+        if(detail) {
+          item["capability"]="detail_boundary";
+          item["diagnostics"].push_back("Detail viewport imported as a page boundary curve. Live page layout remains in the source.");
+        }
+        if(reparameterized) {
+          item["capability"]="reparameterized_curve";
+          item["diagnostics"].push_back("NURBS curve preserves the locus but its parameterization changed. Original retained in source.");
+        }
+        if(clip) {
+          item["capability"]="clip_surface";
+          item["clip"]=std::move(tags);
+          item["diagnostics"].push_back("Clipping plane imported as an editable rectangular surface with source settings. Assigned model planes clip this import in OM9 model views.");
+        } else if(subd && !tags.is_null()) {
+          item["capability"]="subd_control_net";
+          item["subd"]=std::move(tags);
+          item["diagnostics"].push_back("SubD imported as an editable OM9 control cage. Smooth display can differ from Rhino.");
+        } else if(ON_Brep::Cast(g) && item["geometry"].contains("Mesh")) {
+          item["capability"]="display_mesh";
+          item["diagnostics"].push_back(invalid_brep ? "Invalid source BRep. Displaying complete cached mesh. Original retained in source." : "Scaled BRep failed validation. Displaying the scaled cached mesh. Original retained in source.");
+        } else if(ON_SubD::Cast(g)) {
+          item["capability"]="display_mesh";
+          item["diagnostics"].push_back("SubD shown as an approximate mesh; original SubD retained in source");
+        }
+        item["projection_units_basis"]=projecting()?(definition.empty()?(a.m_space==ON::page_space?"resolved_page_units_to_canonical_mm":"resolved_model_units_to_canonical_mm"):"resolved_definition_units_to_canonical_mm"):"archive_model_units_to_canonical_mm";
         if(!item["userdata"].empty())item["diagnostics"].push_back(item.value("owned_periodic_userdata_only",false)?"OM9 periodic outer-knot userdata is decoded; original source remains retained":item.value("owned_short_line_userdata_only",false)?"OM9 short-line userdata is decoded; original source remains retained":"native geometry userdata is retained in source and omitted from the host representation");
       } catch(const UnitProjectionError& error) { if(projecting())throw; item["diagnostics"].push_back(error.what()); }
       catch(const std::runtime_error& error) { item["diagnostics"].push_back(error.what()); }
     }
-    if(type==Type::RenderLight) { item["component_type"]=type_name; result["components"].push_back(std::move(item)); }
+    if(type==Type::RenderLight) {
+      if(projecting()) {
+        const auto* light=ON_Light::Cast(g);
+        require(light!=nullptr,"invalid render light");
+        auto location=point_json(light->Location());
+        scale_point(location,scale);
+        item["light_settings"]=J{{"style",static_cast<unsigned>(light->Style())},
+          {"location",location},{"direction",vector_json(light->Direction())},
+          {"diffuse",color_json(light->Diffuse())},{"intensity",light->Intensity()}};
+      }
+      item["component_type"]=type_name; result["components"].push_back(std::move(item));
+    }
     else result["objects"].push_back(std::move(item));
   }
-  void resolve_refs(J& refs) const {
+  void resolve_refs(J& refs) {
     for(auto& r:refs) {
       const auto type=r["component_type"].get<std::string>();
       if(!r["id"].is_null()) {
-        const auto id=r["id"].get<std::string>(); require(types.contains(id)&&types.at(id)==type,"source missing or wrong-type UUID reference"); r["scope"]="source";
+        const auto id=r["id"].get<std::string>();
+        // System hatch patterns live in the SDK, not in the archive's
+        // component table. Keep their negative index and never manufacture
+        // a source binding for an unknown UUID.
+        if(type=="HatchPattern" && r["role"]=="current_hatch_pattern" && !types.contains(id)) {
+          for(const auto* system : {&ON_HatchPattern::Solid,&ON_HatchPattern::Hatch1,
+              &ON_HatchPattern::Hatch2,&ON_HatchPattern::Hatch3,&ON_HatchPattern::HatchDash,
+              &ON_HatchPattern::Grid,&ON_HatchPattern::Grid60,&ON_HatchPattern::Plus,&ON_HatchPattern::Squares}) {
+            if(id==id_string(system->Id())) {
+              r["id"]=nullptr; r["native_index"]=system->Index(); r["scope"]="system_or_unset";
+              break;
+            }
+          }
+          if(r["id"].is_null())continue;
+        }
+        if(!types.contains(id) || types.at(id)!=type)
+          throw std::runtime_error("source missing or wrong-type UUID reference: "+text(r["role"])+" "+id);
+        r["scope"]="source";
       } else if(!r["native_index"].is_null() && r["native_index"].get<int>()>=0) {
-        const auto key=std::make_pair(type,r["native_index"].get<int>()); require(indexes.contains(key),"source missing index dependency"); r["id"]=indexes.at(key); r["scope"]="source";
+        const auto key=std::make_pair(type,r["native_index"].get<int>());
+        // Old v5 writers stored index 0 in settings even with an empty
+        // dimension style table. Never repair actual object references here.
+        if(projecting() && archive_version==50 && r["role"]=="current_dimension_style"
+           && type=="DimStyle" && key.second==0 && !indexes.contains(key)
+           && std::none_of(types.begin(),types.end(),[](const auto& v){return v.second=="DimStyle";})) {
+          r["native_index"]=nullptr; r["scope"]="system_or_unset";
+          result["diagnostics"].push_back("Missing default dimension style table. Source index 0 retained only in the original.");
+          continue;
+        }
+        if(!indexes.contains(key))throw std::runtime_error("source missing index dependency: "+text(r["role"])+" "+type+" "+std::to_string(key.second));
+        r["id"]=indexes.at(key); r["scope"]="source";
       } else r["scope"]="system_or_unset";
     }
   }
@@ -1489,6 +1971,18 @@ struct SourceInventory {
     if(projecting())for(auto entry=(*resolution)["definition_mm_per_unit"].begin();entry!=(*resolution)["definition_mm_per_unit"].end();++entry)
       require(result["unit_resolution"]["definitions"].contains(entry.key()),"resolution references missing definition UUID");
     for(auto& table:std::initializer_list<const char*>{"components","objects","layers","definitions"})for(auto& item:result[table]) {
+      if(geometry_mode && table==std::string("components")) {
+        auto& refs=item["relations"];
+        for(auto it=refs.begin();it!=refs.end();) {
+          const auto& r=*it;
+          if((r["role"]=="history_antecedent" || r["role"]=="history_descendant")
+             && r["id"].is_string() && !types.contains(r["id"].get<std::string>())) {
+            result["diagnostics"].push_back("Unresolved history reference "+text(r["id"])+
+              " retained in source only. Geometry imported without this history link.");
+            it=refs.erase(it);
+          } else ++it;
+        }
+      }
       resolve_refs(item["relations"]);
       if(item.contains("attributes"))for(const auto& r:item["relations"])if(r["role"]=="layer")item["attributes"]["layer"]=r["id"];
     }
@@ -1605,21 +2099,33 @@ J source_settings(const ON_3dmSettings& s,int version,unsigned opennurbs_version
     {"native_settings_serialization",{{"byte_length",serialized.SizeOfArchive()},{"sha1",hash_bytes(serialized.Buffer(),serialized.SizeOfArchive())}}},
     {"unrepresented_sections",J::array({"render_mesh","analysis_mesh","annotation","render_settings","grid_defaults","earth_anchor","io_settings","view_print_settings"})}};
 }
-J inventory_source(const std::filesystem::path& path,const J* resolution=nullptr,ON_ManifestMap* retained_reference_map=nullptr,FILE* retained_held_file=nullptr) {
-  const auto file_bytes=retained_held_file?static_cast<uintmax_t>(held_file_size(retained_held_file)):std::filesystem::file_size(path); require(file_bytes>0&&file_bytes<=max_archive_bytes,"source archive file-byte budget");
+J inventory_source(const std::filesystem::path& path,const J* resolution=nullptr,ON_ManifestMap* retained_reference_map=nullptr,FILE* retained_held_file=nullptr,bool geometry_mode=false) {
+  const auto file_bytes=retained_held_file?static_cast<uintmax_t>(held_file_size(retained_held_file)):std::filesystem::file_size(path); require(file_bytes>0&&file_bytes<=(geometry_mode?projection_file_limit:max_archive_bytes),"source archive file-byte budget");
   source_record_count=0; const int initial_errors=ON_GetErrorCount(),initial_warnings=ON_GetWarningCount();
-  SourceInventory out(resolution);auto owned_file=retained_held_file?std::unique_ptr<File>{}:std::make_unique<File>(path,resolution!=nullptr);
+  SourceInventory out(resolution);out.geometry_mode=geometry_mode;auto owned_file=retained_held_file?std::unique_ptr<File>{}:std::make_unique<File>(path,resolution!=nullptr);
   auto* file=retained_held_file?retained_held_file:owned_file->value;
   require(std::fseek(file,0,SEEK_SET)==0,"source archive held-file rewind");
-  const auto source_hash=resolution?source_sha256(file,file_bytes):std::string();
-  ON_BinaryFile archive(ON::archive_mode::read3dm,file);
+  // Geometry projection reads a bounded snapshot from the first hash pass.
+  // Keep it alive through the SDK reader and rehash the held file at the end.
+  // Low-memory readers can still stream from the locked file.
+  std::unique_ptr<unsigned char[]> snapshot;
+  if(geometry_mode && resolution && file_bytes>=1024*1024)
+    snapshot.reset(new(std::nothrow) unsigned char[static_cast<size_t>(file_bytes)]);
+  const auto source_hash=resolution?source_sha256(file,file_bytes,snapshot.get()):std::string();
+  std::unique_ptr<ON_BinaryArchive> reader;
+  if(snapshot)reader=std::make_unique<ON_Read3dmBufferArchive>(
+      static_cast<size_t>(file_bytes),snapshot.get(),false,0,ON::Version()); // Read3dmProperties resets the SDK version from the file.
+  else reader=std::make_unique<ON_BinaryFile>(ON::archive_mode::read3dm,file);
+  auto& archive=*reader;
   archive.SetShouldSerializeUserDataDefault(true); int version=0; ON_String comment;
   operation_record="source start section"; require(archive.Read3dmStartSection(&version,comment),"source native start section");
   require(version>=2,"source archive version requires explicit legacy policy");
-  if(resolution)require(version==50,"source archive version is not Rhino 5");
+  if(resolution)require(version==50 || version==60 || version==70 || version==80 || version==90,
+                        "unsupported 3DM archive version (expected Rhino 5-9)");
   table_receipt(out,archive,Table::start_section,"start_section",0);
   ON_3dmProperties properties; operation_record="source properties"; require(archive.Read3dmProperties(properties),"source native properties"); table_receipt(out,archive,Table::properties_table,"properties",0);
   ON_3dmSettings settings; operation_record="source settings"; require(archive.Read3dmSettings(settings),"source native settings"); table_receipt(out,archive,Table::settings_table,"settings",0);
+  out.model_tolerance=settings.m_ModelUnitsAndTolerances.m_absolute_tolerance;
   out.result["units"]=J{{"model",native_units(settings.m_ModelUnitsAndTolerances)},{"page",native_units(settings.m_PageUnitsAndTolerances)}};
   out.configure_units();
   const unsigned ov=archive.ArchiveOpenNURBSVersion(); out.result["settings"]=source_settings(settings,version,ov);
@@ -1641,6 +2147,11 @@ J inventory_source(const std::filesystem::path& path,const J* resolution=nullptr
     if(rc==0) { require(!light,"source end light table record"); break; } require(rc==1&&light,"source failed/skipped light record"); out.object(*light,attrs,Type::RenderLight); ++lights; }
   require(archive.EndRead3dmLightTable(),"source end light table"); table_receipt(out,archive,Table::light_table,"lights",lights);
   source_table<ON_HatchPattern>(out,archive,Table::hatchpattern_table,"hatch_patterns",&ON_BinaryArchive::BeginRead3dmHatchPatternTable,[](ON_BinaryArchive& a,ON_HatchPattern*& p){return a.Read3dmHatchPattern(&p);},&ON_BinaryArchive::EndRead3dmHatchPatternTable);
+  if(version>=90) {
+    source_table<ON_SectionStyle>(out,archive,Table::section_style_table,"section_styles",&ON_BinaryArchive::BeginRead3dmSectionStyleTable,[](ON_BinaryArchive& a,ON_SectionStyle*& p){return a.Read3dmSectionStyle(p);},&ON_BinaryArchive::EndRead3dmSectionStyleTable);
+    source_table<ON_Markup>(out,archive,Table::markup_table,"markups",&ON_BinaryArchive::BeginRead3dmMarkupTable,[](ON_BinaryArchive& a,ON_Markup*& p){return a.Read3dmMarkup(p);},&ON_BinaryArchive::EndRead3dmMarkupTable);
+    source_table<ON_PageViewGroup>(out,archive,Table::pageview_group_table,"page_view_groups",&ON_BinaryArchive::BeginRead3dmPageViewGroupTable,[](ON_BinaryArchive& a,ON_PageViewGroup*& p){return a.Read3dmPageViewGroup(p);},&ON_BinaryArchive::EndRead3dmPageViewGroupTable);
+  }
   source_table<ON_InstanceDefinition>(out,archive,Table::instance_definition_table,"instance_definitions",&ON_BinaryArchive::BeginRead3dmInstanceDefinitionTable,[](ON_BinaryArchive& a,ON_InstanceDefinition*& p){return a.Read3dmInstanceDefinition(&p);},&ON_BinaryArchive::EndRead3dmInstanceDefinitionTable);
   operation_record="source object table"; require(archive.BeginRead3dmObjectTable(),"source begin object table"); size_t objects=0;
   for(;;) {
@@ -1674,7 +2185,7 @@ J inventory_source(const std::filesystem::path& path,const J* resolution=nullptr
   out.result["admission_required"]=true;
   size_t nodes=0; source_output_tree(out.result,nodes);
   if(retained_reference_map)*retained_reference_map=archive.ManifestMap();
-  return out.result;
+  return std::move(out.result);
 }
 #include "retained_merge.hpp"
 }
@@ -1688,12 +2199,27 @@ int main(int argc, char** argv) {
     if(mode=="--write") { require(argc==4,"--write requires packet and unique private output"); operation_record="packet preflight"; auto p=packet(std::filesystem::path(argv[2])); Library library; Writer writer; result=writer.write(p,std::filesystem::path(argv[3])); }
     else if(mode=="--expected-brep-fingerprints") { require(argc==3,"--expected-brep-fingerprints requires held packet"); operation_record="expected BRep packet"; const auto p=packet(std::filesystem::path(argv[2])); Library library; result=expected_brep_fingerprints(p); }
     else if(mode=="--inventory-source" || mode=="--inventory-matrix-gem") { require(argc==3,"source inventory requires archive"); operation_record="source archive"; Library library; matrix_gem_payloads=(mode=="--inventory-matrix-gem"); result=inventory_source(std::filesystem::path(argv[2])); }
-    else if(mode=="--project-source") { require(argc==4,"--project-source requires held archive and resolution packet"); operation_record="source resolution preflight"; const auto resolution=source_resolution(std::filesystem::path(argv[3])); Library library; result=inventory_source(std::filesystem::path(argv[2]),&resolution); }
+    else if(mode=="--project-source" || mode=="--project-geometry") { require(argc==4,"--project-source requires held archive and resolution packet"); operation_record="source resolution preflight"; const auto resolution=source_resolution(std::filesystem::path(argv[3])); Library library; result=inventory_source(std::filesystem::path(argv[2]),&resolution,nullptr,nullptr,mode=="--project-geometry"); }
     else if(mode=="--prepare-retained-source") { require(argc==3,"--prepare-retained-source requires archive"); operation_record="retained source preparation"; Library library; result=prepare_retained_source(std::filesystem::path(argv[2])); }
     else if(mode=="--write-retained") { require(argc==4,"--write-retained requires strict request and exclusive private output"); operation_record="retained request"; Library library; result=write_retained(std::filesystem::path(argv[2]),std::filesystem::path(argv[3])); }
     else if(mode=="--inspect-retained-current") { require(argc==4,"--inspect-retained-current requires strict request and private output"); operation_record="cold retained current request"; Library library; result=inspect_retained_current(std::filesystem::path(argv[2]),std::filesystem::path(argv[3])); }
     else { require(mode=="--inspect" && argc==3,"unsupported command/options"); operation_record="inspect archive"; Library library; result=inspect(std::filesystem::path(argv[2])); }
-    operation_record="serialize owned result"; const auto bytes=result.dump(); require(bytes.size()<=16*1024*1024,"inventory stdout byte budget"); std::cout<<bytes<<'\n'; return 0;
+    operation_record="serialize owned result"; const auto bytes=result.dump();
+    require(bytes.size()<(mode=="--project-geometry"?projection_output_limit:mode=="--project-source"?max_archive_bytes:max_packet_bytes),"inventory stdout byte budget");
+#ifdef _WIN32
+    // Geometry replies contain escaped JSON and no literal line breaks.
+    // Avoid per-byte newline translation for large packed binary channels.
+    if(mode=="--project-geometry") {
+      require(_setmode(_fileno(stdout),_O_BINARY)!=-1,"binary geometry pipe");
+      require(std::fwrite(bytes.data(),1,bytes.size(),stdout)==bytes.size()
+              && std::fwrite("\r\n",1,2,stdout)==2 && std::fflush(stdout)==0,"geometry pipe write");
+      return 0;
+    }
+#endif
+    std::cout<<bytes<<'\n'; return 0;
+  } catch(const MissingUnits& units) {
+    std::cerr<<"OM9 native exchange: explicit model/page unit resolution required\n";
+    return 40+units.mask;
   } catch(const std::bad_alloc&) { std::cerr<<"OM9 native exchange ("<<operation_record<<"): allocation refused\n"; return 1; }
   catch(const std::exception& error) { std::cerr<<"OM9 native exchange ("<<operation_record<<"): "<<error.what()<<'\n'; return 1; }
   catch(...) { std::cerr<<"OM9 native exchange ("<<operation_record<<"): native exception\n"; return 2; }

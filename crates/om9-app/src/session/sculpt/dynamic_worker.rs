@@ -120,10 +120,34 @@ impl Drop for Worker {
 
 impl Active {
     pub(crate) fn sample(&mut self, sample: Sample) -> Result<bool> {
+        if let Some(region) = &mut self.region {
+            let Sample::Move(pos, finish) = sample else {
+                return Ok(false);
+            };
+            region.extend(pos);
+            if !finish {
+                return Ok(false);
+            }
+            let mut strokes = vec![&mut self.stroke];
+            strokes.extend(self.companions.iter_mut().map(|m| &mut m.stroke));
+            return Stroke::mask_region(&mut strokes, region, self.free);
+        }
         if let Some(job) = &mut self.dynamic {
             job.enqueue(sample)?;
         }
-        sample.apply(&mut self.stroke)
+        if self.free {
+            let mut strokes = vec![&mut self.stroke];
+            strokes.extend(self.companions.iter_mut().map(|m| &mut m.stroke));
+            return match sample {
+                Sample::Press(p) => Stroke::free_sample(&mut strokes, p, None),
+                Sample::Move(p, end) => Stroke::free_sample(&mut strokes, p, Some(end)),
+            };
+        }
+        let mut changed = sample.apply(&mut self.stroke)?;
+        for m in &mut self.companions {
+            changed |= sample.apply(&mut m.stroke)?;
+        }
+        Ok(changed)
     }
     pub(crate) fn sync_dynamic(&mut self) -> Result<(bool, bool)> {
         let Some(job) = &mut self.dynamic else {

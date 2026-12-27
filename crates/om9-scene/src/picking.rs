@@ -296,13 +296,14 @@ pub(crate) fn pick_candidates<'a>(
     }
     pick_candidates_resolved(scene,screen,camera,viewport,tolerance,intent,kind,nearest_only,all_edges,|_,object| {
         let entity=scene.entity_for(document,object)?;
-        Ok(PickData {curve:match &entity.geometry {Geometry::Curve(curve)=>Some(curve),_=>None},
+        Ok(PickData {hidden_faces:Vec::new(),curve:match &entity.geometry {Geometry::Curve(curve)=>Some(curve),_=>None},
             cloud:matches!(entity.geometry,Geometry::Cloud(_)),display:object.pick_brep_display(entity)?,
             mesh_vertices:match &entity.geometry {Geometry::Mesh(m)=>Some(m.vertices.len()),_=>None}})
     })
 }
 
 pub(crate) struct PickData<'a> {
+    pub hidden_faces: Vec<bool>,
     pub curve: Option<&'a Curve>,
     pub cloud: bool,
     pub display: Option<&'a om9_core::brep::BrepDisplay>,
@@ -628,6 +629,7 @@ pub(crate) fn pick_candidates_resolved<'a>(
                     // only the hit nearest the camera (never a back face of a closed cage).
                     let mut front: Option<PickHit> = None;
                     for (indices, face) in triangles {
+                        if data.hidden_faces.get(*face as usize)==Some(&true){continue;}
                         let a = world_vertex(indices[0])?;
                         let b = world_vertex(indices[1])?;
                         let c = world_vertex(indices[2])?;
@@ -655,6 +657,7 @@ pub(crate) fn pick_candidates_resolved<'a>(
                         // Screen-space fallback for a ray that threaded exactly through a shared edge.
                         let mut nearest: Option<(f64, PickHit)> = None;
                         for (indices, face) in triangles {
+                            if data.hidden_faces.get(*face as usize)==Some(&true){continue;}
                             let a = world_vertex(indices[0])?;
                             let b = world_vertex(indices[1])?;
                             let c = world_vertex(indices[2])?;

@@ -1,5 +1,19 @@
 # Bộ skill OpenMatrix9
 
+Ngày 27-12-2026, người dùng duyệt quy tắc [By sets, By UV và By material](../skills/openmatrix9-feature-port/SKILL.md). By sets giữ ranh giới nhóm cũ và tách các phần rời. By UV so sánh cả hai đầu cạnh chung với dung sai 0,000001 mỗi trục. By material dùng mã vật liệu. Face slots gán riêng cho mặt đang hiện trong Sculpt, giữ nguyên hiển thị CAD. Lưới thiếu dữ liệu được bỏ qua. Giữ nguyên Mask, nhóm ẩn và một Undo chung khi có thay đổi. [Kiểm chứng](validation/2026-12-26-sculpt-face-set-boundaries.md)
+
+Ngày 26-12-2026, người dùng duyệt quy tắc [Auto split](../skills/openmatrix9-feature-port/SKILL.md). By islands nối mặt qua cạnh chung. By angle chỉ nối qua cạnh có đúng hai mặt với góc giữa các pháp tuyến không vượt ngưỡng, mặc định 30°. Giữ nguyên Mask và nhóm ẩn. Mỗi vùng có mã riêng trên các lưới đích. Group dùng một Undo chung, không thêm Undo nếu mã không đổi. [Kiểm chứng](validation/2026-12-26-sculpt-initialize-face-sets.md).
+
+Ngày 26-12-2026, người dùng duyệt quy tắc [Tạo Face Sets](../skills/openmatrix9-feature-port/SKILL.md). From mask chọn mặt chưa ẩn có Mask trung bình trên các đỉnh đạt ngưỡng, mặc định 50%. From visible gộp mọi mặt chưa ẩn, kể cả mặt phía sau. Giữ nguyên trọng số Mask và nhóm ẩn. Group dùng một mã mới và một Undo chung. [Kiểm chứng](validation/2026-12-26-sculpt-create-face-sets.md).
+
+Ngày 26-12-2026, người dùng duyệt quy tắc [Visibility của Face Sets](../skills/openmatrix9-feature-port/SKILL.md). Visibility chỉ ẩn mặt trong Sculpt. Cọ và phép chọn bỏ qua mặt ẩn, giữ cố định cả đỉnh chung với phần ẩn. Show all khôi phục các nhóm trên lưới đích. Group áp dụng theo mã tương ứng, mỗi thay đổi tạo một Undo chung. Tệp .om9 lưu trạng thái ẩn, CAD vẫn hiển thị đầy đủ. [Kiểm chứng Visibility](validation/2026-12-26-sculpt-face-visibility.md).
+
+Ngày 26-12-2026, người dùng duyệt quy tắc [Face Set Paint](../skills/openmatrix9-feature-port/SKILL.md). Face Set Paint lưu mã theo mặt gốc ở cấp lưới cố định cao nhất. New tạo một mã chung cho mỗi nét, Extend lấy mã ở mặt bắt đầu. Màu hiển thị không đổi vật liệu. Mask borders thay Mask bằng biên giữa các mã khác nhau. Mỗi nét có thay đổi tạo một Undo chung. [Kiểm chứng Face Set Paint](validation/2026-12-26-sculpt-face-sets.md).
+
+Ngày 26-12-2026, người dùng duyệt quy tắc [Sculpt Mask](../skills/openmatrix9-feature-port/SKILL.md). Mask lưu riêng trên từng đỉnh ở cấp lưới cố định cao nhất. Ẩn lớp phủ vẫn giữ bảo vệ. Mỗi nét hay bộ lọc có thay đổi tạo một Undo chung. Xóa Mask trước khi đổi cấp hoặc cấu trúc lưới. [Kiểm chứng Mask](validation/2026-12-26-sculpt-mask.md).
+
+Ngày 24-12-2026, người dùng duyệt quy tắc [Sculpt theo nhóm và chuyển đổi](../skills/openmatrix9-feature-port/SKILL.md) của OM9. Pick another mesh chỉ đổi đích. Group chỉ sửa lưới tương thích, mỗi nét có một Undo chung. Sync mặc định theo tỷ lệ. Grid to NURBS mặc định 0,01 mm, chỉ tạo bản sao khi đạt dung sai và giữ nguyên hình học nguồn. [Kiểm chứng Sculpt](validation/2026-12-24-sculpt-library-and-grid.md).
+
 Nguồn skill được quản lý trong `skills/` của repository. Bản dùng cho Codex được cài vào `C:/Users/nguye/.codex/skills/`. Specs đích ở `OM9_Milestones/M01 - CAD Shell, Viewport/`; tài liệu gốc/private registry được giữ nguyên, đọc theo nhu cầu thay vì sao chép tất cả vào từng skill.
 
 Chỉ đạo người dùng 2026-11-16: khi kiểm tra/triển khai/sửa từng lệnh CAD,

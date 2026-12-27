@@ -411,6 +411,61 @@
   "readiness_state": "RUNTIME_VERIFIED_AUTOMATED_GATE",
   "acceptance_category": "THREEDM",
   "runtime_implementation": {
+    "rhino_import_audit_2026_12_27": {
+      "status": "partial_windows_release",
+      "scope": "186 OM9 save and reopen checks. Seven of eight render pairs matched.",
+      "evidence": "docs/validation/2026-12-27-rhino-6-9-import-audit.md"
+    },
+    "brep_display_wire_release_2026_12_26": {
+      "status": "verified_selected_windows_release",
+      "scope": "Checked source geometry and display segments across six 3DM imports, including the 96-root schedule and reusable OCCT face classifier.",
+      "evidence": "docs/validation/2026-12-26-rhino-brep-display-wires.md"
+    },
+    "priority_3dm_release_2026_12_25": {
+      "status": "verified_selected_windows_release",
+      "scope": "Compared sorted SHA-256 digests of serialized body geometry to the earlier build and checked them after Undo and Redo.",
+      "evidence": "docs/validation/2026-12-25-rhino-priority-release.md"
+    },
+    "parallel_3dm_release_2026_12_25": {
+      "status": "selected_windows_debug_validation",
+      "scope": "Repeat the interactive six-file sweep in Debug and Release. Compare per-body topology counts before and after Undo/Redo.",
+      "evidence": "docs/validation/2026-12-25-rhino-release-parallel-import.md"
+    },
+    "uv_display_clipping_2026_12_25": {
+      "status": "selected_windows_debug_validation",
+      "scope": "Verify display wires across six local archives and a plane with two holes in two orientations. Keep the original source hashes.",
+      "evidence": "docs/validation/2026-12-25-rhino5-display-wire-speed.md"
+    },
+    "open_boundary_recovery_2026_12_25": {
+      "status": "selected_windows_debug_validation",
+      "scope": "Rechecked six local archives and eight open-shell payloads. OCCT retained all 32 faces and introduced an additional edge per shell.",
+      "evidence": "docs/validation/2026-12-25-rhino5-open-brep-recovery.md"
+    },
+    "editable_recovery_2026_12_25": {
+      "status": "selected_windows_debug_validation",
+      "scope": "The recovered-solids regression isolates 56 previous refusals. Remeasurement of the six archives includes linked instances and exact mesh counts.",
+      "evidence": "docs/validation/2026-12-25-rhino5-editable-recovery.md"
+    },
+    "parallel_brep_wires_2026_12_25": {
+      "status": "selected_windows_debug_validation",
+      "scope": "The wire-order regression compares serial and parallel vertex, triangle and edge buffers plus root order across the scheduling boundary.",
+      "evidence": "docs/validation/2026-12-25-rhino5-wire-performance.md"
+    },
+    "rhino5_recovery_2026_12_25": {
+      "status": "selected_geometry_recovery",
+      "scope": "The opt-in local_rhino_check test covers six external archives. Two generated affine controls cover tolerance and rejection.",
+      "evidence": "docs/validation/2026-12-25-rhino5-import-recovery.md"
+    },
+    "rhino_import_2026_12_25": {
+      "status": "AUTOMATED_PARTIAL_MANUAL_UI_PENDING",
+      "traceability": "Exercise v5-v8 SDK examples plus generated v9 archives with populated component tables. Independent Rhino 9 files are pending.",
+      "evidence": "docs/validation/2026-12-25-rhino-compatibility.md"
+    },
+    "rhino_5_9_2026_12_24": {
+      "status": "AUTOMATED_PARTIAL_MANUAL_UI_PENDING",
+      "traceability": "Five generated archives. Independent Rhino 9 application files still needed.",
+      "evidence": "docs/validation/2026-12-24-rhino-5-9.md"
+    },
     "short_line_preserve_2026_10_31": {"status": "PARTIAL_CHECKS_PASSED", "evidence": "docs/validation/2026-10-31-top11-short-line-preserve.md", "scope": "Preserve import and retained-current output roundtrip an edited Line with exactly owned short-line metadata; foreign userdata remains retained.", "limitations": "Normal GUI uses Geometry import/export; compound-curve editing and independent editor interoperability remain open."},
     "periodic_retained_export_2026_10_31": {"status": "PARTIAL_CHECKS_PASSED", "evidence": "docs/validation/2026-10-31-top11-periodic-retained-export.md", "scope": "Shared 3DM export receipt discloses retained-data omissions; two imported periodic grip fixtures verify geometry export and .om9 retention.", "limitations": "Unrelated user data is omitted from new geometry-only 3DM; tested Preserve-mode objects remain retained-only; physical desktop acceptance remains open."},
     "periodic_grips_3dm_2026_10_31": {"status": "PARTIAL_CHECKS_PASSED", "evidence": "docs/validation/2026-10-31-top11-periodic-grips-3dm.md", "scope": "Tested periodic grip edits and nested periodic curves roundtrip expanded outer knots with disclosed OM9 user data.", "limitations": "External edits may remove metadata; broad native and retained-source coverage, short lines and physical desktop acceptance remain open."},

@@ -48,6 +48,22 @@ The executable goes in `target/release/`, logs in `build/logs/` and local prefer
 
 OpenMatrix9 runs as a standalone application. Rust manages the document, undo history and interface. OCCT handles solid modeling and openNURBS handles 3DM exchange.
 
+**[Rhino 5–9 files](docs/validation/2026-12-25-rhino-compatibility.md)** can be opened as a new unsaved project or imported into the current project in one undo step. If model or page units are missing, choose the source units in the dialog. Check the import report for mesh substitutions, inactive clipping planes and unavailable objects. Rhino 9 coverage uses SDK-generated files. 3DM export remains Rhino 5.
+
+If block definitions lack their own units, some parts can be omitted even after you select model and page units. See the [93-file Rhino 6–9 audit](docs/validation/2026-12-27-rhino-6-9-import-audit.md).
+
+Geometry import can [recover Rhino 5 models](docs/validation/2026-12-25-rhino5-import-recovery.md) with dangling history links or roundoff in block placements. An invalid BRep can be replaced by its cached meshes only if every face has a valid mesh. Such replacements lose BRep editing.
+
+OM9 can prepare display wires for independent BReps in parallel when CPU and memory allow. See [Import timings and geometry checks](docs/validation/2026-12-25-rhino5-wire-performance.md).
+
+Windows Open and Import reuse face data when clipping repeated BRep display curves. See [Release performance and wire checks](docs/validation/2026-12-26-rhino-brep-display-wires.md). Larger 3DM bodies are scheduled first and published in source order. See the [Release timings and geometry checks](docs/validation/2026-12-25-rhino-priority-release.md) and [parallel mesh decoder](docs/validation/2026-12-25-rhino-release-parallel-import.md).
+
+Open and Import clip default BRep wires in surface coordinates and retry uncertain cuts in 3D. See [six-file timings and geometry checks](docs/validation/2026-12-25-rhino5-display-wire-speed.md).
+
+OM9 can separate mistakenly welded vertices on short open boundaries while retaining the original curves and surfaces. See [eight recovered shells and six-file results](docs/validation/2026-12-25-rhino5-open-brep-recovery.md).
+
+OM9 retries selected seam endpoint and planar trim failures using fresh copies of the original geometry. See [recovery of 56 editable solids and large mesh timings](docs/validation/2026-12-25-rhino5-editable-recovery.md).
+
 | Area | Development snapshot · 14 Dec 2026 |
 | :--- | :--- |
 | [Viewport display](docs/validation/2026-12-13-grid-ghosted.md) | Press F7 for the active grid or use Display → Show Grid for all four views. Ghosted shows edges through translucent surfaces. Checked offscreen on two overlapping meshes. |
@@ -61,10 +77,11 @@ OpenMatrix9 runs as a standalone application. Rust manages the document, undo hi
 | [Runtime regression recheck](docs/validation/2026-12-13-103-recheck.md) | All 103 previous failures passed. Workspace totals in batches were 7,195 passed, 0 failed and 340 ignored. Includes Release scene scale probes and MCP timings in separate runs. |
 | [Integration tests and performance](docs/validation/2026-12-13-integration-inventory.md) | Both workspace checks compile all applicable tests. In batches 7,018 passed, 103 failed and 323 were ignored. Seven additional Release performance probes passed. |
 | [Canonical BRep library tests](docs/validation/2026-12-13-canonical-brep-library.md) | All 95 former app library failures resolved. See the separate [integration test inventory](docs/validation/2026-12-13-integration-inventory.md). |
+| [OM9 Live command search](docs/validation/2026-12-27-mcp-command-search.md) | Find commands by task in Vietnamese or English. Matrix 0.9.26 exposes 378 summaries and ranks direct shortcuts for comparable matches. |
 | [OM9 Live menu coverage](docs/validation/2026-12-13-mcp-menu.md) | Discover menu commands, aliases and options through local MCP. |
 | [Gem Cutter Library menu](docs/validation/2026-12-13-gem-cutter-menu.md) | Check interactive mesh subtraction with the standard Matrix menu enabled. |
 | [Oval pavé study](docs/validation/2026-12-13-oval-pave-fixes.md) | Cut 14 seats in a mesh band and save CPU previews with metal reflections and gem refraction. Desktop acceptance and manufacturing checks remain open. |
-| [Sculpt](docs/validation/2026-12-03-sculpt-panel-latency.md) | Mirror brush strokes across local axes and undo each stroke in one step. Continuous strokes still exceed the 33 ms display target. |
+| [Sculpt](docs/validation/2026-12-24-sculpt-library-and-grid.md) | Search and pin 32 active mesh presets, including [Mask](docs/validation/2026-12-26-sculpt-mask.md) and [Face Set Paint](docs/validation/2026-12-26-sculpt-face-sets.md). [Create groups from a mask or visible faces](docs/validation/2026-12-26-sculpt-create-face-sets.md), [split by islands or face angle](docs/validation/2026-12-26-sculpt-initialize-face-sets.md), [by existing boundaries, UV seams or material](docs/validation/2026-12-26-sculpt-face-set-boundaries.md) or [by Sharp, Crease or Bevel Weight](docs/validation/2026-12-27-sculpt-edge-marks.md), and [hide or isolate them](docs/validation/2026-12-26-sculpt-face-visibility.md) without changing CAD geometry. Use Free, Sync or Radial on preselected fixed meshes with one Undo per stroke. Convert a checked rectangular grid to a degree-one NURBS copy. [Continuous stroke latency](docs/validation/2026-12-03-sculpt-panel-latency.md) remains open. |
 | [Production](addons/tools/src/tests.rs) | [Metal Weights](crates/om9-app/tests/metal_weights.rs) estimates weight by material. Mesh Repair joins overlapping parts and 3D Printer adds supports. |
 | [File exchange](docs/validation/2026-11-13-large-trim-support.md) | A trimmed NURBS surface retained its hole through an `.om9` save and reopen, STL export and a 3DM round trip. |
 

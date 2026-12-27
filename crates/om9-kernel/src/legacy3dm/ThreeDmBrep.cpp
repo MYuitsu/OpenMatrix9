@@ -26,6 +26,7 @@
 #include <Geom2d_BSplineCurve.hxx>
 #include <TColStd_Array1OfReal.hxx>
 #include <ShapeFix_Shape.hxx>
+#include <Standard_OutOfRange.hxx>
 #include <map>
 #include <limits>
 #include <cmath>
@@ -85,7 +86,13 @@ static bool exactPlaneCurveParameters(const ON_Surface& source,const Handle(Geom
 static int classifiedSolidOrientation(const TopoDS_Shape& shape,double tolerance){
     return classifiedBrepSolidOrientation(shape,tolerance);
 }
-BrepAssembly prepareBrepAssembly(const ON_Brep& source,double tolerance){
+namespace {
+struct RetryNativeVertices {};
+struct RetryPlanarParameters {};
+}
+
+static BrepAssembly prepareAttempt(const ON_Brep& source,double tolerance,
+                                   bool nativeVerticesOnly,bool unitPlaneDomain){
     InputTree::validate(source);
     // Const SDK topology/proxy queries may populate serialized caches. Work on
     // an independent native copy so a retained archive remains authoritative.
@@ -101,7 +108,19 @@ BrepAssembly prepareBrepAssembly(const ON_Brep& source,double tolerance){
         struct SeamEdge{TopoDS_Edge edge;Handle(Geom2d_Curve) pcurve;bool reversed=false;};
         std::map<int,SeamEdge> nativeEdges;std::map<int,TopoDS_Vertex> nativeVertices;
         auto vertex=[&](int index){auto found=nativeVertices.find(index);if(found!=nativeVertices.end())return found->second;
-            if(index<0||index>=b.m_V.Count())throw ExchangeError("Missing native singular/seam vertex");auto point=b.m_V[index].point;TopoDS_Vertex result;builder.MakeVertex(result,gp_Pnt(point.x,point.y,point.z),constructionTolerance);nativeVertices[index]=result;return result;};
+            if(index<0||index>=b.m_V.Count())throw ExchangeError("Missing native singular/seam vertex");
+            const auto& original=b.m_V[index];
+            const auto point=original.point;
+            // A seam may end slightly off the source vertex. Use the recorded
+            // allowance only on retry, bounded by the document tolerance.
+            const double recorded=original.m_tolerance;
+            const double allowed=nativeVerticesOnly && std::isfinite(recorded) && recorded>constructionTolerance
+                ? std::min(recorded,tolerance) : constructionTolerance;
+            TopoDS_Vertex result;
+            builder.MakeVertex(result,gp_Pnt(point.x,point.y,point.z),allowed);
+            nativeVertices[index]=result;
+            return result;
+        };
         for(int li=0;li<f.m_li.Count();++li){const auto& loop=b.m_L[f.m_li[li]];if(loop.m_type!=ON_BrepLoop::outer&&loop.m_type!=ON_BrepLoop::inner)throw ExchangeError("Unsupported BRep loop type");BRepBuilderAPI_MakeWire wire;
             for(int ti=0;ti<loop.m_ti.Count();++ti){const auto& trim=b.m_T[loop.m_ti[ti]];
                 try {
@@ -120,8 +139,30 @@ BrepAssembly prepareBrepAssembly(const ON_Brep& source,double tolerance){
                     builder.SameRange(e,false);builder.SameParameter(e,false);try{BRepLib::SameParameter(e,constructionTolerance);}catch(const Standard_Failure& error){throw ExchangeError(std::string("Cannot synchronize paired seam pcurves: ")+error.GetMessageString());}
                     if(trim.m_bRev3d)e.Reverse();wire.Add(e);if(!wire.IsDone())throw ExchangeError("Disconnected BRep seam trim loop");continue;
                 }
-                BRepBuilderAPI_MakeEdge edge=seam?BRepBuilderAPI_MakeEdge(curve3d(sourceEdge),vertex(sourceEdge.m_vi[0]),vertex(sourceEdge.m_vi[1]),edgeDomain.Min(),edgeDomain.Max()):BRepBuilderAPI_MakeEdge(curve3d(sourceEdge),edgeDomain.Min(),edgeDomain.Max());
-                if(!edge.IsDone())throw ExchangeError("Cannot construct BRep 3D edge");auto e=edge.Edge();
+                auto xyz=curve3d(sourceEdge);
+                if(unitPlaneDomain && !seam && b.m_S[f.m_si]->IsPlanar()){
+                    // Rescale the derived clamped spline and its paired trim
+                    // together. Keep all poles, weights and knot multiplicities.
+                    auto spline=Handle(Geom_BSplineCurve)::DownCast(xyz);
+                    if(spline.IsNull() || !edgeDomain.IsIncreasing() ||
+                       spline->FirstParameter()!=edgeDomain.Min() || spline->LastParameter()!=edgeDomain.Max())
+                        throw ExchangeError("Cannot normalize trimmed edge domain");
+                    TColStd_Array1OfReal knots(1,spline->NbKnots());
+                    spline->Knots(knots);
+                    for(int k=1;k<=knots.Upper();++k)
+                        knots(k)=(knots(k)-edgeDomain.Min())/edgeDomain.Length();
+                    spline->SetKnots(knots);
+                    edgeDomain=ON_Interval(0,1);
+                }
+                BRepBuilderAPI_MakeEdge edge=(seam || nativeVerticesOnly)
+                    ? BRepBuilderAPI_MakeEdge(xyz,vertex(sourceEdge.m_vi[0]),vertex(sourceEdge.m_vi[1]),edgeDomain.Min(),edgeDomain.Max())
+                    : BRepBuilderAPI_MakeEdge(xyz,edgeDomain.Min(),edgeDomain.Max());
+                if(!edge.IsDone()){
+                    if(!nativeVerticesOnly && seam && edge.Error()==BRepBuilderAPI_DifferentsPointAndParameter)
+                        throw RetryNativeVertices{};
+                    throw ExchangeError("Cannot construct BRep 3D edge");
+                }
+                auto e=edge.Edge();
                 // Edge and trim domains can differ, including a negative edge
                 // interval from a reversed closed proxy. Put the pcurve on the
                 // edge interval before OCCT synchronizes physical parameters.
@@ -131,7 +172,14 @@ BrepAssembly prepareBrepAssembly(const ON_Brep& source,double tolerance){
                 builder.UpdateEdge(e,pcurve,surface,TopLoc_Location(),constructionTolerance);
                 builder.Range(e,surface,TopLoc_Location(),edgeDomain.Min(),edgeDomain.Max());
                 const bool exact=!seam&&exactPlaneCurveParameters(*b.m_S[f.m_si],surface,e,pcurve,constructionTolerance);
-                builder.SameRange(e,exact);builder.SameParameter(e,exact);if(!seam&&!exact)BRepLib::SameParameter(e,constructionTolerance);
+                builder.SameRange(e,exact);builder.SameParameter(e,exact);
+                if(!seam&&!exact){
+                    try { BRepLib::SameParameter(e,constructionTolerance); }
+                    catch(const Standard_OutOfRange&){
+                        if(!unitPlaneDomain && b.m_S[f.m_si]->IsPlanar())throw RetryPlanarParameters{};
+                        throw;
+                    }
+                }
                 if(seam)nativeEdges[trim.m_ei]=SeamEdge{e,pcurve,trim.m_bRev3d};
                 if(trim.m_bRev3d)e.Reverse();wire.Add(e);if(!wire.IsDone())throw ExchangeError("Disconnected BRep trim loop");
                 } catch(const Standard_Failure& error) {
@@ -148,13 +196,24 @@ BrepAssembly prepareBrepAssembly(const ON_Brep& source,double tolerance){
     if(prepared.faces.empty())throw ExchangeError("BRep contains no faces");
     prepared.revolution=nativeRevolution;return prepared;
 }
+BrepAssembly prepareBrepAssembly(const ON_Brep& source,double tolerance){
+    // Discard the whole partial assembly before a retry. Each retry can
+    // enable only one previously unused option, so at most three attempts.
+    bool vertices=false, plane=false;
+    for(;;){
+        try { return prepareAttempt(source,tolerance,vertices,plane); }
+        catch(const RetryNativeVertices&) { vertices=true; }
+        catch(const RetryPlanarParameters&) { plane=true; }
+    }
+}
 TopoDS_Shape assembleBrep(BrepAssembly& prepared){
     const auto tolerance=prepared.tolerance;
     BRepBuilderAPI_Sewing sew(tolerance);for(const auto& face:prepared.faces)sew.Add(face);
     sew.Perform();auto shape=sew.SewedShape();
     // ShapeFix is a repair pass, not an exactness requirement. Most native BReps
     // are already valid after sewing; only run the costly repair when needed.
-    if(!BRepCheck_Analyzer(shape).IsValid()){
+    const bool sewnValid=!shape.IsNull() && BRepCheck_Analyzer(shape).IsValid();
+    if(!sewnValid){
         ShapeFix_Shape fix(shape);fix.SetPrecision(std::min(tolerance,1e-7));fix.SetMaxTolerance(tolerance);fix.Perform();shape=fix.Shape();
     }
     if(prepared.solid){
@@ -162,12 +221,15 @@ TopoDS_Shape assembleBrep(BrepAssembly& prepared){
         // islands are separate material solids. SDK +2 is not presumed outward.
         shape=assembleClosedBrepShells(shape,prepared.orientation,tolerance);
     }
-    if(!BRepCheck_Analyzer(shape).IsValid())throw ExchangeError("Converted BRep has invalid topology");
+    if((!sewnValid || prepared.solid) && (shape.IsNull() || !BRepCheck_Analyzer(shape).IsValid()))
+        throw ExchangeError("Converted BRep has invalid topology");
     // Convert the assembled analytic faces and their mapped pcurves together.
     // The host and export then use the same finite NURBS representation, with
     // consistent trim extrema despite representation-dependent kernel bounds.
-    if(prepared.revolution)shape=BRepBuilderAPI_NurbsConvert(shape,true).Shape();
-    if(!BRepCheck_Analyzer(shape).IsValid())throw ExchangeError("Converted NURBS BRep has invalid topology");
+    if(prepared.revolution){
+        shape=BRepBuilderAPI_NurbsConvert(shape,true).Shape();
+        if(shape.IsNull() || !BRepCheck_Analyzer(shape).IsValid())throw ExchangeError("Converted NURBS BRep has invalid topology");
+    }
     if(prepared.orientation==2)(void)classifiedSolidOrientation(shape,tolerance);
     return shape;
 }

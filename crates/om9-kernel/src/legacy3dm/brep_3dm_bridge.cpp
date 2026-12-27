@@ -63,7 +63,8 @@ void require(bool condition, const char* text) {
 
 int snapshot_shape(const TopoDS_Shape& shape, double deflection, double angular_deflection, size_t max_points,
                    size_t max_nodes, size_t max_bytes, SnapshotSink sink, void* context) {
-  require(!shape.IsNull() && BRepCheck_Analyzer(shape).IsValid(), "invalid OCCT BRep shape");
+  // Only called on the final, validated shape returned by importBrep.
+  require(!shape.IsNull(), "invalid OCCT BRep shape");
   std::ostringstream archive;
   BRepTools::Write(shape, archive, false, false, TopTools_FormatVersion_CURRENT);
   std::string text = archive.str();
@@ -178,7 +179,9 @@ extern "C" int om9_occt_brep_from_3dm_snapshot(
     require(std::isfinite(tolerance) && tolerance > 0, "3DM BRep tolerance");
     require(std::isfinite(deflection) && deflection > 0, "3DM BRep deflection");
     require(std::isfinite(angular_deflection) && angular_deflection > 0 && angular_deflection <= std::acos(-1.0), "3DM BRep angular deflection");
-    ON_Read3dmBufferArchive archive(length, const_cast<unsigned char*>(payload), true, 50,
+    // The synchronous call borrows the immutable Rust slice. The archive
+    // and every object read from it are destroyed before we return.
+    ON_Read3dmBufferArchive archive(length, payload, false, 50,
                                     ON::Version());
     ON_Object* object = nullptr;
     require(archive.ReadObject(&object) == 1 && object, "3DM BRep payload read");
@@ -216,14 +219,15 @@ extern "C" int om9_occt_brep_from_3dm(
     require(payload && length > 0 && length <= max_bytes, "3DM BRep payload budget");
     require(sink != nullptr, "3DM BRep sink");
     require(std::isfinite(tolerance) && tolerance > 0, "3DM BRep tolerance");
-    ON_Read3dmBufferArchive archive(length, const_cast<unsigned char*>(payload), true, 50, ON::Version());
+    ON_Read3dmBufferArchive archive(length, payload, false, 50, ON::Version());
     ON_Object* object = nullptr;
     require(archive.ReadObject(&object) == 1 && object, "3DM BRep payload read");
     std::unique_ptr<ON_Object> owner(object);
     const auto* brep = ON_Brep::Cast(object);
     require(brep && brep->IsValid(), "3DM BRep payload type/validity");
     TopoDS_Shape shape = OpenMatrix9Gui::ThreeDm::importBrep(*brep, tolerance);
-    require(!shape.IsNull() && BRepCheck_Analyzer(shape).IsValid(), "converted OCCT BRep validity");
+    // importBrep validates after the last shape-changing operation.
+    require(!shape.IsNull(), "converted OCCT BRep validity");
     std::ostringstream output;
     BRepTools::Write(shape, output, false, false, TopTools_FormatVersion_CURRENT);
     const std::string text = output.str();

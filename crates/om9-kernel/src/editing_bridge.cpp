@@ -7,6 +7,7 @@
 #include "brep_snapshot.hxx"
 #include "axis_box_certificate.hxx"
 #include <cstdint>
+#include <optional>
 
 #include <Bnd_Box.hxx>
 #include <BRepAlgoAPI_Common.hxx>
@@ -26,6 +27,13 @@
 #include <BRepGProp.hxx>
 #include <GProp_GProps.hxx>
 #include <Geom_Plane.hxx>
+#include <Geom2dHatch_Hatcher.hxx>
+#include <BRepClass_FaceClassifier.hxx>
+#include <BRepTopAdaptor_FClass2d.hxx>
+#include <Geom2dHatch_Intersector.hxx>
+#include <Geom2d_Line.hxx>
+#include <HatchGen_Domain.hxx>
+#include <Precision.hxx>
 #include <GeomLib_IsPlanarSurface.hxx>
 #include <IntCurvesFace_ShapeIntersector.hxx>
 #include <Geom_BSplineCurve.hxx>
@@ -1276,6 +1284,83 @@ static void emit_face_isocurve(const TopoDS_Face& face, int along_u, double valu
   emit_edge_curves(edges,nullptr,size_t(edges.Extent()),max_points,max_nodes,max_bytes,max_degree,sink,context);
 }
 
+// Default display wires lie on the surface by construction. Intersect
+// their UV lines with the oriented trimming curves instead of performing
+// a 3D boolean per knot. Keep both pcurves at a seam and all inner wires.
+static bool load_iso_boundary(const TopoDS_Face& face, Geom2dHatch_Hatcher& hatch, size_t limit) {
+ try {
+  const TopoDS_Shape forward=face.Oriented(TopAbs_FORWARD);
+  size_t count=0;
+  for (TopExp_Explorer it(forward,TopAbs_EDGE);it.More();it.Next()) {
+   const TopoDS_Edge edge=TopoDS::Edge(it.Current());
+   if (++count>limit || (edge.Orientation()!=TopAbs_FORWARD && edge.Orientation()!=TopAbs_REVERSED))
+    return false;
+   double a,b;
+   const auto uv=BRep_Tool::CurveOnSurface(edge,TopoDS::Face(forward),a,b);
+   if (uv.IsNull() || !std::isfinite(a) || !std::isfinite(b) || !(a<b)) return false;
+   hatch.AddElement(Geom2dAdaptor_Curve(uv,a,b),edge.Orientation());
+  }
+  return count!=0;
+ } catch (const Standard_Failure&) { return false; }
+}
+
+// Reuse OCCT's UV classification data only within one trimmed face. Keep
+// periodic coordinates in the hatcher's chart. Ambiguous points and failures
+// still take the original point classifier and, if needed, the 3D Boolean.
+static bool inside_display_trim(const TopoDS_Face& face, const gp_Pnt2d& uv,
+                                const BRepTopAdaptor_FClass2d* classifier) {
+ if (classifier) {
+  try {
+   if (classifier->Perform(uv,false)==TopAbs_IN) return true;
+  } catch (const Standard_Failure&) {}
+ }
+ const auto state=BRepClass_FaceClassifier(face,uv,1.e-8).State();
+ return state==TopAbs_IN || state==TopAbs_ON;
+}
+
+// Only publish a complete, finite set of ordered intervals. Ambiguous
+// transitions or a failed edge construction use the original 3D clip.
+static bool clip_display_iso(const TopoDS_Face& face, Geom2dHatch_Hatcher& hatch, int axis, double value,
+ const Handle(Geom_Curve)& curve, double lo, double hi, size_t remaining,
+ TopTools_IndexedMapOfShape& output, const BRepTopAdaptor_FClass2d* classifier) {
+ TopTools_IndexedMapOfShape pieces;
+ try {
+  hatch.ClrHatchings();
+  const gp_Pnt2d origin=axis==0?gp_Pnt2d(value,0.):gp_Pnt2d(0.,value);
+  const gp_Dir2d direction=axis==0?gp_Dir2d(0.,1.):gp_Dir2d(1.,0.);
+  const Handle(Geom2d_Line) line=new Geom2d_Line(origin,direction);
+  const int id=hatch.Trim(Geom2dAdaptor_Curve(line));
+  if (!hatch.TrimDone(id) || hatch.TrimFailed(id)) return false;
+  hatch.ComputeDomains(id);
+  if (!hatch.IsDone(id)) return false;
+  const int count=hatch.NbDomains(id);
+  if (count<=0) return false;
+  if (size_t(count)>remaining) throw std::length_error("default isocurves: output budget");
+  double previous=lo;
+  for (int k=1;k<=count;++k) {
+   const auto& domain=hatch.Domain(id,k);
+   if (!domain.HasFirstPoint() || !domain.HasSecondPoint()) return false;
+   const double a=domain.FirstPoint().Parameter(), b=domain.SecondPoint().Parameter();
+   if (!std::isfinite(a) || !std::isfinite(b) || a<lo-Precision::PConfusion() ||
+       b>hi+Precision::PConfusion() || (k>1 && a<=previous) || b-a<=Precision::PConfusion())
+    return false;
+   // Very short intervals at a seam or sliver can have ambiguous
+   // transitions. Do not emit any fragments from a suspect cut.
+   for (double fraction : {0.15,0.5,0.85}) {
+    const double t=a+(b-a)*fraction;
+    const gp_Pnt2d uv=axis==0?gp_Pnt2d(value,t):gp_Pnt2d(t,value);
+    if (!inside_display_trim(face,uv,classifier)) return false;
+   }
+   BRepBuilderAPI_MakeEdge piece(curve,std::max(lo,a),std::min(hi,b));
+   if (!piece.IsDone() || BRep_Tool::Degenerated(piece.Edge())) return false;
+   pieces.Add(piece.Edge());
+   previous=b;
+  }
+ } catch (const Standard_Failure&) { return false; }
+ for (int i=1;i<=pieces.Extent();++i) output.Add(pieces(i));
+ return true;
+}
+
 extern "C" int om9_occt_default_face_isocurves(const char* source, size_t length,
  size_t max_points, size_t max_nodes, size_t max_bytes, int max_degree,
  int (*checkpoint)(void*),
@@ -1299,6 +1384,10 @@ extern "C" int om9_occt_default_face_isocurves(const char* source, size_t length
     throw std::invalid_argument("default isocurves: invalid face bounds");
    const Handle(Geom_Surface) surface=BRep_Tool::Surface(face);
    if (surface.IsNull()) throw std::invalid_argument("default isocurves: missing surface");
+   Geom2dHatch_Hatcher hatch(Geom2dHatch_Intersector(Precision::PConfusion(),Precision::PConfusion()),
+                             1.e-8,1.e-8);
+   const bool hasBoundary=load_iso_boundary(face,hatch,max_nodes);
+   std::optional<BRepTopAdaptor_FClass2d> classifier;
    const Handle(Geom_BSplineSurface) spline=Handle(Geom_BSplineSurface)::DownCast(surface);
    for (int axis=0;axis<2;++axis) {
     const double lo=axis==0?u0:v0, hi=axis==0?u1:v1;
@@ -1318,10 +1407,20 @@ extern "C" int om9_occt_default_face_isocurves(const char* source, size_t length
     }
     if (parameters.size()>max_nodes-requests) throw std::length_error("default isocurves: request budget");
     requests+=parameters.size();
+    // Avoid building a polygonal index for a single midpoint cut.
+    if (hasBoundary && !classifier && parameters.size() >= 4) {
+     try { classifier.emplace(face,1.e-8); }
+     catch (const Standard_Failure&) { /* Use individual point tests. */ }
+    }
     for (double value:parameters) {
      if (checkpoint(context)) throw std::runtime_error("default isocurves: canceled or refused");
      const Handle(Geom_Curve) curve=axis==0?surface->UIso(value):surface->VIso(value);
      if (curve.IsNull()) throw std::invalid_argument("default isocurves: missing curve");
+     if (hasBoundary && clip_display_iso(face,hatch,axis,value,curve,axis==0?v0:u0,axis==0?v1:u1,
+                                          max_nodes-size_t(curves.Extent()),curves,classifier ? &*classifier : nullptr)) {
+      if (checkpoint(context)) throw std::runtime_error("default isocurves: canceled or refused");
+      continue;
+     }
      BRepBuilderAPI_MakeEdge edge(curve,axis==0?v0:u0,axis==0?v1:u1);
      if (!edge.IsDone()) throw std::runtime_error("default isocurves: edge creation failed");
      BRepAlgoAPI_Common common(edge.Edge(),face);

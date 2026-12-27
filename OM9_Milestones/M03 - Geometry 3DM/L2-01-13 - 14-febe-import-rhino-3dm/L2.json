@@ -129,6 +129,61 @@
   "execution_state": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
   "readiness_state": "AUTOMATED_TARGET_VALIDATED_REVIEW_PENDING",
   "runtime_implementation": {
+    "rhino_import_audit_2026_12_27": {
+      "status": "partial_windows_release",
+      "scope": "Validated both routes for archives 60–90. Three extended checks remain open.",
+      "evidence": "docs/validation/2026-12-27-rhino-6-9-import-audit.md"
+    },
+    "brep_display_wire_release_2026_12_26": {
+      "status": "verified_selected_windows_release",
+      "scope": "Checked source geometry and display segments across six 3DM imports, including the 96-root schedule and reusable OCCT face classifier.",
+      "evidence": "docs/validation/2026-12-26-rhino-brep-display-wires.md"
+    },
+    "priority_3dm_release_2026_12_25": {
+      "status": "verified_selected_windows_release",
+      "scope": "Measured the same six archive-50 models and isolated the three priority imports.",
+      "evidence": "docs/validation/2026-12-25-rhino-priority-release.md"
+    },
+    "parallel_3dm_release_2026_12_25": {
+      "status": "selected_windows_debug_validation",
+      "scope": "Recheck six archive-50 documents with the optimized Windows build, including editable topology and linked placements.",
+      "evidence": "docs/validation/2026-12-25-rhino-release-parallel-import.md"
+    },
+    "uv_display_clipping_2026_12_25": {
+      "status": "selected_windows_debug_validation",
+      "scope": "Rechecked six local imports, linked instances, full mesh counts, Undo and Redo after optimizing wire clipping.",
+      "evidence": "docs/validation/2026-12-25-rhino5-display-wire-speed.md"
+    },
+    "open_boundary_recovery_2026_12_25": {
+      "status": "selected_windows_debug_validation",
+      "scope": "All 619 BReps in the six local fixtures imported as editable geometry, including eight open shells previously displayed as meshes.",
+      "evidence": "docs/validation/2026-12-25-rhino5-open-brep-recovery.md"
+    },
+    "editable_recovery_2026_12_25": {
+      "status": "selected_windows_debug_validation",
+      "scope": "The local Rhino 5 corpus now retains all 611 SDK-valid BReps as editable geometry. Eight invalid bodies still use cached meshes.",
+      "evidence": "docs/validation/2026-12-25-rhino5-editable-recovery.md"
+    },
+    "parallel_brep_wires_2026_12_25": {
+      "status": "selected_windows_debug_validation",
+      "scope": "Bounded parallel face-wire preparation in Rust with ordered installation and a serial budget retry.",
+      "evidence": "docs/validation/2026-12-25-rhino5-wire-performance.md"
+    },
+    "rhino5_recovery_2026_12_25": {
+      "status": "selected_geometry_recovery",
+      "scope": "Real archive-50 recovery includes large meshes, legacy history, placement rounding and invalid BRep display fallback.",
+      "evidence": "docs/validation/2026-12-25-rhino5-import-recovery.md"
+    },
+    "rhino_import_2026_12_25": {
+      "status": "AUTOMATED_PARTIAL_MANUAL_UI_PENDING",
+      "traceability": "The pinned openNURBS 9.x SDK admits the 45 measured v5-v8 examples. Rhino 9 coverage uses SDK-generated files.",
+      "evidence": "docs/validation/2026-12-25-rhino-compatibility.md"
+    },
+    "rhino_5_9_2026_12_24": {
+      "status": "AUTOMATED_PARTIAL_MANUAL_UI_PENDING",
+      "traceability": "Open and Import share the reader for versions 50 through 90. Export stays at 50.",
+      "evidence": "docs/validation/2026-12-24-rhino-5-9.md"
+    },
     "date": "2026-10-23",
     "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
     "target": "standalone Rust OM9, Windows x64",

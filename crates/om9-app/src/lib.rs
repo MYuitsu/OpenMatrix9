@@ -60,6 +60,7 @@ pub mod file_lifecycle;
 pub mod gpu_viewport;
 pub mod gpu_budget;
 pub mod headless;
+mod rhino_sections;
 pub mod icons;
 pub mod interaction_log;
 pub mod layer_command;
@@ -78,6 +79,7 @@ mod project_catalog;
 #[cfg(feature = "test-fixtures")]
 pub mod project_catalog;
 pub mod report;
+pub mod sculpt_catalog;
 pub mod session;
 pub mod solid_menu;
 pub mod startup;
@@ -130,6 +132,14 @@ fn document_limits_for_memory(total: Option<u64>, requested_bytes: Option<u64>) 
     if let Some(value) = requested_bytes {
         limits.max_bytes = limits.max_bytes.min(value.clamp(1 << 20, 64 << 30));
     }
+    // Imported meshes, editable BRep displays and their staged scene buffers
+    // coexist during publication. Keep small machines and explicit memory
+    // limits conservative. The byte and live commit checks still apply.
+    if limits.max_bytes >= 6 << 30 {
+        let capacity = (limits.max_bytes / 1024).min(32_000_000);
+        limits.max_points = capacity;
+        limits.max_nodes = capacity;
+    }
     limits
 }
 
@@ -143,6 +153,10 @@ mod interactive_limit_tests {
         let limits = document_limits_for_memory(Some(8 * 1024 * MIB), None);
         assert_eq!(limits.max_bytes, 8 * 1024 * MIB * 3 / 5);
         assert_eq!(limits.max_points, om9_core::budget::Limits::default().max_points);
+        let large = document_limits_for_memory(Some(64 << 30), None);
+        assert_eq!((large.max_points, large.max_nodes), (32_000_000, 32_000_000));
+        let limited = document_limits_for_memory(Some(64 << 30), Some(512 * MIB));
+        assert_eq!(limited.max_points, om9_core::budget::Limits::default().max_points);
         assert_eq!(document_limits_for_memory(None, None).max_bytes, 256 * MIB);
         assert_eq!(document_limits_for_memory(Some(512 * MIB), None).max_bytes, 512 * MIB * 3 / 5);
         assert_eq!(document_limits_for_memory(Some(8 * 1024 * MIB), Some(512 * MIB)).max_bytes, 512 * MIB);

@@ -589,14 +589,6 @@ impl MatrixApp {
         let mut finish_gems = false;
         let mut pick_guide = None;
         let mut cancel_pick = false;
-        if session.control_pick.is_none() && !ui.ctx().egui_wants_keyboard_input() {
-            let (z, x) = ui.input(|input| {
-                let plain = !input.modifiers.ctrl && !input.modifiers.alt && !input.modifiers.command;
-                (plain && input.key_pressed(egui::Key::Z), plain && input.key_pressed(egui::Key::X))
-            });
-            if z && let Some(guide) = &mut culet { guide.away = !guide.away; changed = true; }
-            if x && let Some(guide) = &mut north { guide.away = !guide.away; changed = true; }
-        }
         egui::ScrollArea::vertical()
             .id_salt("gem-control-body")
             .max_height((ui.available_height() - 42.).max(140.))

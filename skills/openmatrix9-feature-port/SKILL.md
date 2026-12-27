@@ -26,6 +26,20 @@ Khi implement/port/sửa command, bắt buộc làm đồng bộ binding icon đ
 
 **Sculpt trong OM9.** Nút **−/+** chuyển cấp lưới thật. **Dyntopo** chia hoặc gộp tam giác cục bộ trong vùng cọ trên một bản sao mesh. Mỗi nét hoàn tất tạo đúng một bước Undo, kể cả các phần phản chiếu bằng Mirror. Người dùng duyệt ngày 03/12/2026.
 
+**Sculpt theo nhóm và chuyển đổi trong OM9.** Pick another mesh chỉ đổi đích. Group chỉ sửa lưới tương thích, mỗi nét có một Undo chung. Sync mặc định theo tỷ lệ. Grid to NURBS mặc định 0,01 mm, chỉ tạo bản sao khi đạt dung sai và giữ nguyên hình học nguồn. Người dùng duyệt ngày 24/12/2026.
+
+**Sculpt Mask trong OM9.** Mask lưu riêng trên từng đỉnh ở cấp lưới cố định cao nhất. Ẩn lớp phủ vẫn giữ bảo vệ. Mỗi nét hay bộ lọc có thay đổi tạo một Undo chung. Xóa Mask trước khi đổi cấp hoặc cấu trúc lưới. Người dùng duyệt ngày 26/12/2026.
+
+**Face Set Paint trong OM9.** Face Set Paint lưu mã theo mặt gốc ở cấp lưới cố định cao nhất. New tạo một mã chung cho mỗi nét, Extend lấy mã ở mặt bắt đầu. Màu hiển thị không đổi vật liệu. Mask borders thay Mask bằng biên giữa các mã khác nhau. Mỗi nét có thay đổi tạo một Undo chung. Người dùng duyệt ngày 26/12/2026.
+
+**Visibility của Face Sets trong OM9.** Visibility chỉ ẩn mặt trong Sculpt. Cọ và phép chọn bỏ qua mặt ẩn, giữ cố định cả đỉnh chung với phần ẩn. Show all khôi phục các nhóm trên lưới đích. Group áp dụng theo mã tương ứng, mỗi thay đổi tạo một Undo chung. Tệp .om9 lưu trạng thái ẩn, CAD vẫn hiển thị đầy đủ. Người dùng duyệt ngày 26/12/2026.
+
+**Tạo Face Sets trong OM9.** From mask chọn mặt chưa ẩn có Mask trung bình trên các đỉnh đạt ngưỡng, mặc định 50%. From visible gộp mọi mặt chưa ẩn, kể cả mặt phía sau. Giữ nguyên trọng số Mask và nhóm ẩn. Group dùng một mã mới và một Undo chung. Người dùng duyệt ngày 26/12/2026.
+
+**Auto split trong OM9.** By islands nối mặt qua cạnh chung. By angle chỉ nối qua cạnh có đúng hai mặt với góc giữa các pháp tuyến không vượt ngưỡng, mặc định 30°. Giữ nguyên Mask và nhóm ẩn. Mỗi vùng có mã riêng trên các lưới đích. Group dùng một Undo chung, không thêm Undo nếu mã không đổi. Người dùng duyệt ngày 26/12/2026.
+
+**By sets, By UV và By material trong OM9.** By sets giữ ranh giới nhóm cũ và tách các phần rời. By UV so sánh cả hai đầu cạnh chung với dung sai 0,000001 mỗi trục. By material dùng mã vật liệu. Face slots gán riêng cho mặt đang hiện trong Sculpt, giữ nguyên hiển thị CAD. Lưới thiếu dữ liệu được bỏ qua. Giữ nguyên Mask, nhóm ẩn và một Undo chung khi có thay đổi. Người dùng duyệt ngày 27/12/2026.
+
 ## Nghiệp vụ đã duyệt cần đọc theo feature
 
 **Sculpt trong OM9.** Nút **−/+** chuyển cấp lưới thật. **Dyntopo** chia hoặc gộp tam giác cục bộ trong vùng cọ trên một bản sao mesh. Mỗi nét hoàn tất tạo đúng một bước Undo, kể cả các phần phản chiếu bằng Mirror. Người dùng duyệt ngày 03/12/2026.

@@ -66,7 +66,7 @@ fn render_frames(project: &Path, width: u32, height: u32) -> Result<Vec<(&'stati
     }
     let controller = open_render_project(project, crate::document_limits())?;
     let scene = controller.scene().ok_or(Error::Missing("render scene"))?;
-    let (meshes, lines, points) = layers(scene)?;
+    let (meshes, lines, points) = layers(scene, Some(&controller))?;
     let mut renderer = Renderer::new().ok_or(Error::Unsupported("headless GPU adapter"))?;
     let mut frames = Vec::new();
     for (title, camera, cplane) in controller.view_cameras() {
@@ -127,11 +127,14 @@ pub fn parse_size(text: &str) -> Result<(u32, u32)> {
     Ok((width, height))
 }
 
-fn layers(scene: &Scene) -> Result<(Vec<LayerMesh>, Vec<LayerLine>, Vec<LayerPoint>)> {
+fn layers(scene: &Scene, controller: Option<&Controller>) -> Result<(Vec<LayerMesh>, Vec<LayerLine>, Vec<LayerPoint>)> {
     let mut meshes = Vec::new();
     let mut lines = Vec::new();
     let mut points = Vec::new();
-    for object in &scene.objects {
+    let sections = crate::rhino_sections::Sections::new(scene)?;
+    let mut objects: Vec<_> = scene.objects.iter().collect();
+    objects.sort_by_key(|o| sections.order(o.root));
+    for object in objects {
         if !object.visible {
             continue;
         }
@@ -142,7 +145,20 @@ fn layers(scene: &Scene) -> Result<(Vec<LayerMesh>, Vec<LayerLine>, Vec<LayerPoi
             1.,
         ];
         let transform = object.display_transform()?;
-        match object.buffers.as_ref() {
+        let buffers = match controller {
+            Some(c) => sections.display(c, object)?,
+            None => object.buffers.clone(),
+        };
+        match buffers.as_ref() {
+            RenderBuffers::Mesh { vertices, triangles, edges } if triangles.is_empty() => {
+                for &[a,b] in edges {
+                    lines.push(LayerLine {
+                        start: transform.point(vertices[a as usize])?,
+                        end: transform.point(vertices[b as usize])?,
+                        colour: tint,
+                    });
+                }
+            }
             RenderBuffers::Mesh {
                 vertices,
                 triangles,
@@ -247,7 +263,7 @@ pub(crate) fn render_jobbag_thumbnail(archive: &[u8], limits: Limits,
 fn render_jobbag_thumbnail_scene(scene: &Scene, camera: &om9_scene::camera::Camera,
     cancel: &om9_core::transaction::Cancellation) -> Result<Vec<u8>> {
     let check = || if cancel.is_canceled() { Err(Error::Canceled) } else { Ok(()) };
-    let (meshes, lines, points) = layers(scene)?;
+    let (meshes, lines, points) = layers(scene, None)?;
     check()?;
     let mut renderer = Renderer::new().ok_or(Error::Unsupported("thumbnail GPU adapter"))?;
     check()?;

@@ -102,6 +102,7 @@ fn main() {
             .include(&legacy)
             .define("ON_CMAKE_BUILD", None);
         println!("cargo:rerun-if-changed={}", legacy.display());
+        println!("cargo:rerun-if-changed={}", opennurbs_include.join("opennurbs_version.h").display());
         println!("cargo:rerun-if-env-changed=OM9_OPENNURBS_INCLUDE");
         println!("cargo:rerun-if-env-changed=OM9_OPENNURBS_LIB");
         println!("cargo:rerun-if-env-changed=OM9_OPENNURBS_ZLIB");

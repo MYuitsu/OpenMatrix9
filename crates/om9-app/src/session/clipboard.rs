@@ -146,6 +146,11 @@ fn validate_pave_dependencies(document: &Document) -> Result<()> {
                     return Err(Error::Invalid("clipboard Pavé gem"));
                 }
             }
+            for id in &feature.seed_sources {
+                if !document.entities.get(id).is_some_and(|e| e.extensions.contains_key(GEM_EXTENSION_SLOT)) {
+                    return Err(Error::Missing("clipboard Pavé seed"));
+                }
+            }
             for id in feature.attractor_source.iter().chain(&feature.edge_sources) {
                 if !matches!(document.entities.get(id).map(|entity| &entity.geometry), Some(Geometry::Curve(_))) {
                     return Err(Error::Missing("clipboard Pavé curve"));
@@ -250,6 +255,7 @@ pub(crate) fn jobbag_selection_closure(document: &Document, roots: &[ObjectId], 
                 pave_dependencies.extend(feature.gems.into_iter().map(|gem| gem.object()));
                 pave_dependencies.extend(feature.attractor_source);
                 pave_dependencies.extend(feature.edge_sources);
+                pave_dependencies.extend(feature.seed_sources);
             }
             if let Some(extension) = entity.extensions.get(om9_core::model::GEM_PAVE_FRAME_SLOT) {
                 pave_dependencies.push(om9_core::gem_pave::PaveGemFrame::from_extension(extension)?.surface);
@@ -1045,6 +1051,9 @@ impl Controller {
                 }
                 if let Some(id) = &mut feature.attractor_source {
                     *id = *object_ids.get(id).ok_or(Error::Missing("clipboard Pavé attractor"))?;
+                }
+                for id in &mut feature.seed_sources {
+                    *id = *object_ids.get(id).ok_or(Error::Missing("clipboard Pavé seed"))?;
                 }
                 for id in &mut feature.edge_sources {
                     *id = *object_ids.get(id).ok_or(Error::Missing("clipboard Pavé edge"))?;

@@ -415,6 +415,8 @@ pub(crate) enum GemBuilderPick {
     FollowGem,
     FlowGem,
     FlowBase,
+    FlowLine,
+    FlowPlane,
     FlowTarget,
     GuideGem,
     ProfileRail,
@@ -512,11 +514,13 @@ impl GemBuilderPick {
             Self::SurfaceGuide => "Pick a guide curve on the surface",
             Self::Gem => "Pick a gemstone to use as the pattern",
             Self::PatternObject => "Pick an object to use as the curve pattern",
-            Self::ListGem => "Pick a gemstone to add to the list",
+            Self::ListGem => "Pick gems in order, then press Enter",
             Self::ReferenceGem => "Pick a gemstone for the spacing guides",
             Self::FollowGem => "Pick gems for Gem Follow; Enter to finish selection",
             Self::FlowGem => "Pick gems for Gem Flow; Enter to finish selection",
             Self::FlowBase => "Pick the base curve or surface for Gem Flow",
+            Self::FlowLine => "Pick two points for the base line. Shift constrains the direction.",
+            Self::FlowPlane => "Pick opposite corners of the base plane.",
             Self::FlowTarget => "Pick the target curve or surface for Gem Flow",
             Self::GuideGem => "Pick a gemstone for the profile",
             Self::ProfileRail => "Pick a rail curve for the profile",
@@ -537,7 +541,7 @@ impl GemBuilderPick {
             Self::CuletSurface => matches!(entity.geometry, Geometry::Surface(_)),
             Self::SplopSurface => matches!(entity.geometry, Geometry::Surface(_))
                 || (cfg!(feature = "occt-brep") && matches!(entity.geometry, Geometry::Brep(_))),
-            Self::SplopCenter => false,
+            Self::SplopCenter | Self::FlowLine | Self::FlowPlane => false,
             Self::FlowBase | Self::FlowTarget => matches!(entity.geometry, Geometry::Curve(_) | Geometry::Surface(_)),
             Self::FlowGem => gem_record(entity).is_some(),
             Self::GuideGem | Self::ReferenceGem => matches!(entity.geometry, Geometry::Instance(_)) || super::gem::entity_record(document, entity).is_some(),
@@ -545,6 +549,12 @@ impl GemBuilderPick {
             Self::PatternObject => !matches!(entity.geometry, Geometry::Point(_)),
         }
     }
+}
+
+pub(crate) fn flow_base_dimensions(plane: om9_scene::camera::CPlane, point: Point3, ortho: bool) -> (f64, f64) {
+    let project = |axis: Point3| (0..3).map(|i| (point[i] - plane.origin[i]) * axis[i]).sum::<f64>();
+    let (x, y) = (project(plane.x), project(plane.y));
+    if !ortho { (x, y) } else if x.abs() >= y.abs() { (x, 0.) } else { (0., y) }
 }
 
 fn count_surface_guide_orientation(
@@ -649,8 +659,10 @@ pub struct GemPlacementSession {
     flow_free_sources: Vec<(SourceStamp, GemSpec, Transform)>,
     flow_free_stations: Vec<GemStation>,
     pub(crate) flow_prongs: Vec<(ObjectId, SourceStamp, Transform)>,
-    pub(crate) flow_base_curve: Option<(ObjectId, Curve)>,
-    pub(crate) flow_base_surface: Option<(ObjectId, NurbsSurface)>,
+    // A base drawn within Flow is construction geometry, with no source object to resolve.
+    pub(crate) flow_base_curve: Option<(Option<ObjectId>, Curve)>,
+    pub(crate) flow_base_surface: Option<(Option<ObjectId>, NurbsSurface)>,
+    pub(crate) flow_start: Option<om9_scene::camera::CPlane>,
     splop_sources: Vec<SplopTarget>,
     refresh_source_stamps: Vec<(ObjectId, Option<SourceStamp>)>,
     pub(crate) follow_axis: om9_core::gem_placement::GemNorthAxis,
@@ -736,6 +748,7 @@ pub struct GemPlacementSession {
     pub diameters: Vec<f64>,
     /// Ordered stone specifications selected for Gem List on Curve.
     pub list_specs: Vec<GemSpec>,
+    pub(crate) list_pending: Vec<SourceStamp>,
     /// Start position as a percentage of the source curve's arc length.
     pub list_position: f64,
     pub list_reverse: bool,
@@ -957,6 +970,27 @@ pub(super) fn guide_gem_source(controller: &Controller, entity: &Entity) -> Resu
         return Err(Error::Invalid("instance and member gem specifications disagree"));
     }
     Ok(Some((record, placement)))
+}
+
+/// The list retains physical dimensions, independent of the source instance's pose.
+fn list_gem_spec(controller: &Controller, entity: &Entity) -> Result<GemSpec> {
+    let (record, placement) = guide_gem_source(controller, entity)?.ok_or(Error::Missing("gem list item"))?;
+    let [x, y, z] = super::gem_edits::report_orthogonal_scales(placement)?;
+    let mut spec = record.spec;
+    spec.length_mm *= x;
+    spec.width_mm *= y;
+    spec.corner_mm *= x.min(y);
+    if let Some(profile) = &mut spec.profile {
+        for point in profile {
+            point[0] *= x;
+            point[1] *= y;
+        }
+    }
+    spec.girdle_mm *= z;
+    spec.crown_height_mm *= z;
+    spec.pavilion_depth_mm *= z;
+    spec.validate()?;
+    Ok(spec)
 }
 
 /// Sample the reference's transformed circular guide and offset it in its world
@@ -1899,7 +1933,7 @@ impl GemPlacementSession {
                     guide_sources.push((controller.document().stamp(*id)?, record.spec.clone(), placement));
                 }
                 if tool == GemPlacementTool::ListOnCurve {
-                    selected_specs.push(record.spec.clone());
+                    selected_specs.push(list_gem_spec(controller, entity)?);
                 }
                 if selected_gem.is_none() {
                     selected_gem = Some(record.clone());
@@ -1966,6 +2000,7 @@ impl GemPlacementSession {
             flow_free_sources,
             flow_free_stations: Vec::new(),
             flow_prongs: Vec::new(),
+            flow_start: None,
             flow_base_curve: None,
             flow_base_surface: None,
             splop_sources,
@@ -2041,6 +2076,7 @@ impl GemPlacementSession {
             allowance_mm: 0.0,
             diameters: Vec::new(),
             list_specs: selected_specs,
+            list_pending: Vec::new(),
             list_position: 50.0,
             list_reverse: false,
             profile_size: guide_sources.first().map_or([1.0, 1.0], |(_, spec, _)| [spec.length_mm, spec.width_mm]),
@@ -3374,8 +3410,8 @@ impl GemPlacementSession {
                 ids.extend(self.gems.iter().map(|gem| gem.id));
                 ids.extend(self.target.as_ref().map(|(id, _)| *id));
                 ids.extend(self.target_surface.as_ref().map(|(id, _)| *id));
-                ids.extend(self.flow_base_curve.as_ref().map(|(id, _)| *id));
-                ids.extend(self.flow_base_surface.as_ref().map(|(id, _)| *id));
+                ids.extend(self.flow_base_curve.as_ref().and_then(|(id, _)| *id));
+                ids.extend(self.flow_base_surface.as_ref().and_then(|(id, _)| *id));
                 ids.extend(self.surface.as_ref().map(|(id, _)| *id));
                 ids.extend(self.surface_brep_face.map(|(id, _, _)| id));
             }
@@ -3555,6 +3591,8 @@ impl GemPlacementSession {
     }
 
     pub(crate) fn follow_source_count(&self) -> usize { self.follow_sources.len() }
+    pub(crate) fn flow_needs_base(&self) -> bool { !self.flow_free_sources.is_empty() }
+
     pub(crate) fn flow_source_count(&self) -> usize { self.gems.len() + self.flow_free_sources.len() }
     pub(crate) fn splop_source_count(&self) -> usize { self.splop_sources.len() }
     pub(crate) fn splop_reference_guides<'a>(&'a self, document: &'a om9_core::model::Document)
@@ -3771,7 +3809,8 @@ impl GemPlacementSession {
                     }
                     (None, None, Some((base_id, base)), Some((target_id, target))) => {
                         let uv = om9_core::curve_surface_ops::closest_point_on_surface(base, origin, limits)?.parameters;
-                        if let Some(trim) = om9_core::rhino_semantics::trimmed_surface_of(&document.entities[base_id], limits)?
+                        if let Some(base_id) = base_id
+                            && let Some(trim) = om9_core::rhino_semantics::trimmed_surface_of(&document.entities[base_id], limits)?
                             && om9_core::rhino_semantics::classify_trim_uv(&trim, uv)? != Some(true) { return Err(Error::Invalid("gem flow source outside trim")); }
                         let frame = om9_core::deform::rigid_flow(base, target, placement, limits)?;
                         let point = frame.point([0.; 3])?;
@@ -4631,13 +4670,28 @@ impl Controller {
         let old_len = specs.len();
         for id in self.selected_ordered() {
             if let Some(entity) = self.document().entities.get(&id)
-                && let Some(record) = super::gem::entity_record(self.document(), entity)
+                && super::gem::entity_record(self.document(), entity).is_some()
             {
-                specs.push(record.spec);
+                specs.push(list_gem_spec(self, entity)?);
             }
         }
-        if specs.len() == old_len { return Err(Error::Missing("select gems to add")); }
+        if specs.len() == old_len {
+            return self.request_gem_builder_pick(GemBuilderPick::ListGem);
+        }
         self.gem_list_set_specs(specs)
+    }
+
+    fn finish_gem_list_selection(&mut self) -> Result<()> {
+        let session = self.gem_placement.as_ref().ok_or(Error::Missing("gem list session"))?;
+        if session.list_pending.is_empty() { return Err(Error::Missing("select gems to add")); }
+        let mut specs = session.list_specs.clone();
+        for stamp in &session.list_pending {
+            let source = self.document().resolve(stamp)?;
+            specs.push(list_gem_spec(self, source)?);
+        }
+        self.gem_list_set_specs(specs)?;
+        self.cancel_gem_builder_pick();
+        Ok(())
     }
 
     pub(crate) fn gem_builder_pick(&self) -> Option<GemBuilderPick> {
@@ -4673,6 +4727,7 @@ impl Controller {
             (GemPlacementTool::Profile | GemPlacementTool::Guides, GemBuilderPick::GuideGem) => true,
             (GemPlacementTool::Profile, GemBuilderPick::ProfileRail) => !session.guide_curves.is_empty(),
             (GemPlacementTool::Follow, GemBuilderPick::FollowGem) => true,
+            (GemPlacementTool::Flow, GemBuilderPick::FlowLine | GemBuilderPick::FlowPlane) => !session.flow_free_sources.is_empty(),
             (GemPlacementTool::Flow, GemBuilderPick::FlowGem | GemBuilderPick::FlowBase | GemBuilderPick::FlowTarget) => true,
             (GemPlacementTool::Splop, GemBuilderPick::SplopGem | GemBuilderPick::SplopSurface) => true,
             (GemPlacementTool::Splop, GemBuilderPick::SplopCenter) => session.splop_sources.len() == 1,
@@ -4686,6 +4741,8 @@ impl Controller {
         if !compatible {
             return Err(Error::Invalid("gem builder pick at this step"));
         }
+        session.list_pending.clear();
+        session.flow_start = None;
         session.builder_pick = Some(pick);
         session.surface_hover = None;
         Ok(())
@@ -4693,6 +4750,8 @@ impl Controller {
 
     pub(crate) fn cancel_gem_builder_pick(&mut self) {
         if let Some(session) = self.gem_placement.as_mut() {
+            session.list_pending.clear();
+            session.flow_start = None;
             session.builder_pick = None;
         }
     }
@@ -4778,8 +4837,13 @@ impl Controller {
             }
             GemBuilderPick::PatternObject => set_object_pattern(&mut session, self, vec![id])?,
             GemBuilderPick::ListGem => {
-                let record = super::gem::entity_record(document, entity).ok_or(Error::Missing("gem list item"))?;
-                session.list_specs.push(record.spec);
+                if let Some(index) = session.list_pending.iter().position(|stamp| stamp.object == id) {
+                    session.list_pending.remove(index);
+                } else {
+                    session.list_pending.push(document.stamp(id)?);
+                }
+                self.gem_placement = Some(session);
+                return Ok(());
             }
             GemBuilderPick::GuideGem => {
                 let (record, placement) = guide_gem_source(self, entity)?.ok_or(Error::Missing("gem profile source"))?;
@@ -4826,8 +4890,8 @@ impl Controller {
                 }
             }
             GemBuilderPick::FlowBase => match &entity.geometry {
-                Geometry::Curve(curve) => { session.flow_base_curve = Some((id, bake_curve(curve, entity.placement, limits)?)); session.flow_base_surface = None; }
-                Geometry::Surface(surface) => { session.flow_base_surface = Some((id, bake_surface(surface, entity.placement, limits)?)); session.flow_base_curve = None; }
+                Geometry::Curve(curve) => { session.flow_base_curve = Some((Some(id), bake_curve(curve, entity.placement, limits)?)); session.flow_base_surface = None; }
+                Geometry::Surface(surface) => { session.flow_base_surface = Some((Some(id), bake_surface(surface, entity.placement, limits)?)); session.flow_base_curve = None; }
                 _ => unreachable!(),
             },
             GemBuilderPick::FlowTarget => {
@@ -4860,11 +4924,48 @@ impl Controller {
                 session.splop_sources.push(SplopTarget { stamp: document.stamp(id)?, record, link });
             }
             GemBuilderPick::SplopCenter => return Err(Error::Invalid("pick a sphere center point")),
-            GemBuilderPick::ProfileRail => unreachable!(),
+            GemBuilderPick::ProfileRail | GemBuilderPick::FlowLine | GemBuilderPick::FlowPlane => unreachable!(),
         }
         session.builder_pick = if matches!(pick, GemBuilderPick::FollowGem | GemBuilderPick::FlowGem) { Some(pick) }
             else if pick == GemBuilderPick::FlowBase && session.target.is_none() && session.target_surface.is_none() { Some(GemBuilderPick::FlowTarget) }
             else { None };
+        session.update_source_stamp(self)?;
+        session.recompute(self)?;
+        self.gem_placement = Some(session);
+        Ok(())
+    }
+
+    pub(crate) fn gem_flow_base_point(&mut self, point: Point3, plane: om9_scene::camera::CPlane, shift: bool) -> Result<()> {
+        let mut session = self.gem_placement.clone().ok_or(Error::Missing("gem flow session"))?;
+        session.check_source(self)?;
+        let Some(pick @ (GemBuilderPick::FlowLine | GemBuilderPick::FlowPlane)) = session.builder_pick else {
+            return Err(Error::Invalid("Gem Flow base pick"));
+        };
+        let Some(start) = session.flow_start else {
+            session.flow_start = Some(plane.with_origin(point)?);
+            self.gem_placement = Some(session);
+            return Ok(());
+        };
+        let (dx, dy) = flow_base_dimensions(start, point, pick == GemBuilderPick::FlowLine && (shift || self.ortho()));
+        let tolerance = self.document().effective_tolerance()?.absolute_mm;
+        if pick == GemBuilderPick::FlowLine {
+            if dx.hypot(dy) <= tolerance { return Err(Error::Invalid("base line length")); }
+            let end = start.point([dx, dy, 0.])?;
+            session.flow_base_curve = Some((None, Curve::Line { start: start.origin, end, domain: [0., 1.] }));
+            session.flow_base_surface = None;
+            session.target_surface = None;
+        } else {
+            if dx.abs().min(dy.abs()) <= tolerance { return Err(Error::Invalid("base plane dimensions")); }
+            let origin = start.point([dx.min(0.), dy.min(0.), 0.])?;
+            let base = om9_core::surface_kernel::plane(origin, start.x, start.y, dx.abs(), dy.abs(), self.coordinator.limits())?;
+            session.flow_base_surface = Some((None, base));
+            session.flow_base_curve = None;
+            session.target = None;
+        }
+        session.flow_start = None;
+        session.flow_plane = false;
+        session.flow_line = false;
+        session.builder_pick = (session.target.is_none() && session.target_surface.is_none()).then_some(GemBuilderPick::FlowTarget);
         session.update_source_stamp(self)?;
         session.recompute(self)?;
         self.gem_placement = Some(session);
@@ -5170,6 +5271,23 @@ impl Controller {
         self.gem_placement.as_ref()?;
         let trimmed = text.trim();
         let lower = trimmed.to_ascii_lowercase();
+        if self.gem_placement.as_ref()?.tool == GemPlacementTool::Flow && matches!(lower.as_str(), "line" | "plane") {
+            let pick = if lower == "line" { GemBuilderPick::FlowLine } else { GemBuilderPick::FlowPlane };
+            return Some(self.request_gem_builder_pick(pick));
+        }
+        if self.gem_placement.as_ref()?.tool == GemPlacementTool::ListOnCurve {
+            if self.gem_builder_pick() == Some(GemBuilderPick::ListGem) {
+                if matches!(lower.as_str(), "back" | "esc" | "escape") {
+                    self.cancel_gem_builder_pick();
+                    return Some(Ok(()));
+                }
+                if matches!(lower.as_str(), "" | "enter" | "done") {
+                    return Some(self.finish_gem_list_selection());
+                }
+            } else if lower == "addgemsfromselection" {
+                return Some(self.gem_list_add_selected());
+            }
+        }
         if lower == "z" && self.gem_placement.as_ref().is_some_and(|s| s.tool == GemPlacementTool::Follow) {
             return Some((|| {
                 use om9_core::gem_placement::GemNorthAxis::*;
@@ -7321,8 +7439,8 @@ fn apply_edits(session: &GemPlacementSession, controller: &mut Controller) -> Re
                 copy.extensions.insert(om9_core::model::SETTINGS_HEAD_SEAT_SLOT.to_owned(), payload.extension()?);
             }
             let pair = match (&session.flow_base_curve, &session.target, &session.flow_base_surface, &session.target_surface) {
-                (Some((base, _)), Some((target, _)), None, None) => Some((*base, *target)),
-                (None, None, Some((base, _)), Some((target, _))) => Some((*base, *target)),
+                (Some((Some(base), _)), Some((target, _)), None, None) => Some((*base, *target)),
+                (None, None, Some((Some(base), _)), Some((target, _))) => Some((*base, *target)),
                 _ => None,
             };
             let history = if controller.history_record && let Some((base, target)) = pair

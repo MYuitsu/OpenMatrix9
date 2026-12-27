@@ -276,8 +276,8 @@ fn choose_custom(
                 } else {
                     w!("Save OpenMatrix9 document")
                 },
-                w!("OpenMatrix9 document"),
-                w!("*.om9"),
+                if mode == Mode::Open { w!("OpenMatrix9 and Rhino documents") } else { w!("OpenMatrix9 document") },
+                if mode == Mode::Open { w!("*.om9;*.3dm") } else { w!("*.om9") },
                 w!("om9"),
                 "Untitled.om9",
             ),

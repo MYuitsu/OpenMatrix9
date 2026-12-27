@@ -218,6 +218,72 @@ impl MatrixApp {
     }
 
     /// The live preview: stone wireframes plus azure/prong polylines.
+    pub(super) fn pave_pointer_uv(&self, ui: &egui::Ui, view: &om9_scene::workspace::ViewState,
+        viewport: Viewport, pos: egui::Pos2) -> om9_core::Result<[f64; 2]> {
+        let screen = [pos.x.into(), pos.y.into()];
+        let ray = view.camera.visible_ray(screen, viewport)?;
+        #[cfg(feature = "occt-brep")]
+        let witness = { let _ = ui; ray.origin };
+        #[cfg(not(feature = "occt-brep"))]
+        let witness = {
+            use om9_scene::scene::{PickIntent, PickKind};
+            use om9_core::Error;
+            let surface = self.controller.gem_pave_session().and_then(|s| s.surface).ok_or(Error::Missing("pavé surface"))?;
+            let scene = self.controller.scene().ok_or(Error::Missing("viewport scene"))?;
+            let hits = scene.pick_kind_all(screen, &view.camera, viewport, super::pick_tolerance(ui),
+                PickIntent::Select, PickKind::Face)?;
+            let hit = hits.iter().find(|hit| hit.path.is_empty() && hit.root == surface)
+                .ok_or(Error::Missing("click on the selected pavé surface"))?;
+            hit.revalidate_in_scene(self.controller.coordinator(), Some(scene), &view.camera, viewport)?;
+            hit.world_point
+        };
+        self.controller.pave_surface_hit(ray, witness).map(|(_, uv)| uv)
+    }
+
+    fn pave_start_guide(&self, ui: &egui::Ui, view: &om9_scene::workspace::ViewState, viewport: Viewport, rect: egui::Rect) {
+        let Some(session) = self.controller.gem_pave_session() else { return };
+        let (Some(surface), PaveKind::Stone(params)) = (&session.surface_geometry, &session.kind) else { return };
+        let limits = self.controller.coordinator().limits();
+        let hover = ui.input(|i| i.pointer.hover_pos()).filter(|pos| rect.contains(*pos))
+            .and_then(|pos| self.pave_pointer_uv(ui, view, viewport, pos).ok());
+        let Some(origin) = session.direction_origin.or(hover) else { return };
+        let Ok(d) = om9_core::surface_kernel::derivatives(surface, origin[0], origin[1], limits) else { return };
+        let norm = |v: [f64; 3]| v.iter().map(|c| c * c).sum::<f64>().sqrt();
+        let (du, dv) = (norm(d.du), norm(d.dv));
+        if du.min(dv) <= 1e-9 { return; }
+        let mut centres = vec![origin];
+        if session.direction_origin.is_some() && let Some(cursor) = hover
+            && let Ok(angle) = crate::session::gem_pave::pave_direction_angle(origin, cursor)
+        {
+            let (sin, cos) = angle.to_radians().sin_cos();
+            let square = params.pattern == PavePattern::Square;
+            let row = if square { 1. } else { 0.866_025_4 };
+            let stagger = if square { 0. } else { 0.5 };
+            for [i, j] in [[1., 0.], [-1., 0.], [stagger, 1.], [stagger, -1.], [-0.5, 1.], [-0.5, -1.]]
+                .into_iter().take(if square { 4 } else { 6 })
+            {
+                let (x, y) = (i * params.spacing_mm / du, j * row * params.spacing_mm / dv);
+                centres.push([origin[0] + x * cos - y * sin, origin[1] + x * sin + y * cos]);
+            }
+        }
+        let painter = ui.painter_at(rect);
+        for (index, uv) in centres.into_iter().enumerate() {
+            if !session.pave_guide_inside(uv) { continue; }
+            let Ok(frame) = om9_core::gem_pave::pave_surface_frame(surface, uv, false, limits) else { continue };
+            let radius = params.base_size_mm * 0.5;
+            let ring: Vec<_> = (0..32).filter_map(|step| {
+                let (sin, cos) = (std::f64::consts::TAU * step as f64 / 32.).sin_cos();
+                let point = frame.point([radius * cos, radius * sin, 0.]).ok()?;
+                let p = view.camera.project(point, viewport).ok()??;
+                Some(egui::pos2(p.screen[0] as f32, p.screen[1] as f32))
+            }).collect();
+            if ring.len() == 32 {
+                let color = if index == 0 { egui::Color32::YELLOW } else { egui::Color32::LIGHT_BLUE };
+                painter.add(egui::Shape::closed_line(ring, egui::Stroke::new(1.6, color)));
+            }
+        }
+    }
+
     pub(super) fn gem_pave_preview_ui(
         &self,
         ui: &mut egui::Ui,
@@ -226,6 +292,22 @@ impl MatrixApp {
         rect: egui::Rect,
     ) {
         let painter = ui.painter().with_clip_rect(rect);
+        if self.controller.gem_pave_needs_surface() { return; }
+        if let Some((_, inputs)) = self.controller.gem_pave_session().and_then(|s| s.start_inputs.as_ref()) {
+            if !inputs.is_empty() && let Some(scene) = self.controller.scene() {
+                let selected = inputs.iter().map(|s| s.object).collect::<std::collections::HashSet<_>>();
+                let project = |p| view.camera.project(p, viewport).ok().flatten()
+                    .map(|p| egui::pos2(p.screen[0] as f32, p.screen[1] as f32));
+                for object in scene.objects.iter().filter(|object| selected.contains(&object.root)) {
+                    super::gem::draw_pattern_occurrence(&painter, scene, object, object.transform, &project, super::theme::TITLE);
+                }
+            }
+            return;
+        }
+        if self.controller.gem_pave_needs_start_point() {
+            self.pave_start_guide(ui, view, viewport, rect);
+            return;
+        }
         let color = egui::Color32::from_rgb(255, 196, 92);
         if let Ok(projector) = view.camera.projector(viewport) {
             // Equal stones share one mesh. Extract its visible facet edges once per
@@ -358,6 +440,9 @@ impl MatrixApp {
         let mut spring_undo_last = false;
         let mut pick_surface = false;
         let mut pick_start_point = false;
+        let mut start_mode_pick = None;
+        let mut finish_inputs = false;
+        let mut back = false;
         let mut pick_bottom = false;
         let mut pick_gems = false;
         let mut finish_gems = false;
@@ -385,6 +470,15 @@ impl MatrixApp {
                         if response.on_hover_text("Pick a surface").clicked() { pick_surface = true; }
                         ui.label(if session.surface_pick { "Pick a surface in the viewport" } else if session.tool == PaveTool::Azure { "Top surface" } else { "Surface" });
                         if ui.button("Pick…").clicked() { pick_surface = true; }
+                    });
+                }
+                if session.start_inputs.is_some() || session.start_point_pick {
+                    ui.label(session.prompt());
+                    ui.horizontal(|ui| {
+                        if let Some((_, inputs)) = &session.start_inputs {
+                            finish_inputs = ui.add_enabled(!inputs.is_empty(), super::theme::primary_button("Done")).clicked();
+                        }
+                        back = ui.button("Back").clicked();
                     });
                 }
                 if session.tool == PaveTool::Azure {
@@ -439,7 +533,7 @@ impl MatrixApp {
                                         &mut pick_start_point,
                                     );
                                 } else {
-                                    dirty |= stone_ui(ui, params, session.tool, &mut session.quantity);
+                                    dirty |= stone_ui(ui, params, session.tool, &mut session.quantity, &mut start_mode_pick);
                                     if session.surface_geometry.is_some() {
                                         ui.horizontal(|ui| {
                                             if ui
@@ -448,10 +542,11 @@ impl MatrixApp {
                                             {
                                                 pick_start_point = true;
                                             }
-                                            ui.small(format!(
-                                                "UV ({:.2}, {:.2})",
-                                                params.start_uv[0], params.start_uv[1]
-                                            ));
+                                            if session.direction_origin.is_some() {
+                                                ui.small("Move to rotate, click to set");
+                                            } else {
+                                                ui.small(format!("UV ({:.2}, {:.2})", params.start_uv[0], params.start_uv[1]));
+                                            }
                                         });
                                     }
                                 }
@@ -527,13 +622,18 @@ impl MatrixApp {
                         };
                     }
                     PaveKind::Sphere(params) => {
-                        dirty |= slider(
-                            ui,
-                            &mut params.radius_mm,
-                            1.0..=100.0,
-                            "Sphere radius",
-                            " mm",
-                        );
+                        ui.horizontal(|ui| {
+                            pick_surface = ui.selectable_label(session.surface_pick, "Select Srf").clicked();
+                            if session.surface_pick {
+                                ui.label("Pick a sphere");
+                                back = ui.button("Back").clicked();
+                            } else if session.surface.is_some() {
+                                ui.label(format!("R {:.3} mm", params.radius_mm));
+                            }
+                        });
+                        if session.surface.is_none() {
+                            dirty |= slider(ui, &mut params.radius_mm, 1.0..=100.0, "Sphere radius", " mm");
+                        }
                         let mut explicit = params.count.is_some();
                         if ui.checkbox(&mut explicit, "Use explicit count").changed() {
                             params.count = if explicit {
@@ -661,7 +761,8 @@ impl MatrixApp {
                 ui.separator();
                 ui.add(egui::Label::new(session.summary()).wrap());
                 ui.horizontal(|ui| {
-                    apply = ui.add_enabled((session.preview_count() > 0 || !session.spring_removed.is_empty()) && !session.surface_pick && !session.bottom_pick && !session.gem_pick,
+                    apply = ui.add_enabled((session.preview_count() > 0 || !session.spring_removed.is_empty()) && !session.surface_pick && !session.bottom_pick && !session.gem_pick
+                        && !session.start_point_pick && session.start_inputs.is_none(),
                         super::theme::primary_button("Apply")).clicked();
                     if ui.button("Cancel").clicked() {
                         cancel = true;
@@ -693,6 +794,21 @@ impl MatrixApp {
                 self.status.error(&error.to_string());
             }
             return;
+        }
+        if back {
+            self.controller.cancel_pave_start();
+            return;
+        }
+        if finish_inputs {
+            if let Err(error) = self.controller.pave_finish_inputs() { self.status.error(&error.to_string()); }
+            return;
+        }
+        if let Some(mode) = start_mode_pick {
+            if mode != PaveStart::BaseDirection {
+                if let Err(error) = self.controller.pave_request_inputs(mode) { self.status.error(&error.to_string()); }
+                return;
+            }
+            pick_start_point = true;
         }
         if pick_start_point {
             if let Err(error) = self.controller.gem_pave_request_start_point() {
@@ -1022,6 +1138,7 @@ fn stone_ui(
     params: &mut om9_core::gem_pave::PaveParams,
     tool: PaveTool,
     quantity: &mut Option<usize>,
+    start_mode_pick: &mut Option<PaveStart>,
 ) -> bool {
     let mut dirty = false;
     if tool == PaveTool::Manual {
@@ -1082,6 +1199,7 @@ fn stone_ui(
                     PaveStart::SeedGems => "Seed Gems",
                 };
                 if ui.selectable_value(&mut start, candidate, label).clicked() {
+                    *start_mode_pick = Some(candidate);
                     dirty = true;
                 }
             }

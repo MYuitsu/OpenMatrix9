@@ -34,11 +34,58 @@ void add(ONX_Model& model, const ON_Geometry& geometry, const wchar_t* name, con
   attributes.m_layer_index = 0;
   require(!model.AddModelGeometryComponent(&geometry, &attributes, false).IsEmpty(), "native owned model copy");
 }
-void write_fixture(const std::filesystem::path& path) {
+void write_partial_block(const std::filesystem::path& path) {
+  ONX_Model model;
+  model.m_settings.m_ModelUnitsAndTolerances.m_unit_system = ON::LengthUnitSystem::Millimeters;
+  model.AddDefaultLayer(L"Stones", ON_Color::Black);
+  ON_SimpleArray<ON_UUID> members;
+  auto member = [&](const ON_Geometry& geometry) {
+    ON_3dmObjectAttributes a;
+    a.m_uuid = ON_CreateId();
+    a.m_layer_index = 0;
+    a.SetMode(ON::idef_object);
+    members.Append(a.m_uuid);
+    require(!model.AddModelGeometryComponent(&geometry,&a,false).IsEmpty(),"add block member");
+  };
+  member(ON_Point(ON_3dPoint(0,0,0)));
+  member(ON_TextDot(ON_3dPoint(1,0,0),L"Unsupported detail",L""));
+  ON_InstanceDefinition block;
+  block.SetId(ON_CreateId());
+  block.SetName(L"Stone assembly");
+  block.SetUnitSystem(ON::LengthUnitSystem::Millimeters);
+  block.SetBoundingBox(ON_BoundingBox(ON_3dPoint(0,0,0),ON_3dPoint(1,0,0)));
+  block.SetInstanceGeometryIdList(members);
+  require(!model.AddModelComponent(block,false).IsEmpty(),"add block definition");
+  for(int i=0;i<20;++i) {
+    ON_InstanceRef instance;
+    instance.m_instance_definition_uuid=block.Id();
+    instance.m_xform=ON_Xform::TranslationTransformation(ON_3dVector(2*i,0,0));
+    ON_3dmObjectAttributes a;
+    a.m_uuid=ON_CreateId();
+    a.m_layer_index=0;
+    require(!model.AddModelGeometryComponent(&instance,&a,false).IsEmpty(),"add block instance");
+  }
+  require(model.Write(path.c_str(),90,nullptr),"write partial block");
+}
+void write_fixture(const std::filesystem::path& path, int version, bool tables=false) {
   ONX_Model model;
   model.m_settings.m_ModelUnitsAndTolerances.m_unit_system = ON::LengthUnitSystem::Millimeters;
   model.m_properties.m_Application.m_application_name = L"OpenMatrix9 standalone authored dependency probe";
   model.AddDefaultLayer(L"Authored", ON_Color::Black);
+  if(tables) {
+    auto component=[&](ON_ModelComponent& c,const wchar_t* name) {
+      c.SetId(ON_CreateId()); c.SetName(name); c.SetIndex(0);
+      require(!model.AddModelComponent(c,false).IsEmpty(),"add Rhino 9 component");
+    };
+    ON_SectionStyle section;
+    section.SetHatchScale(2.5); section.SetBoundaryVisible(true);
+    component(section,L"Section A");
+    ON_Markup markup;
+    markup.SetComments(L"Review section A");
+    component(markup,L"Review A");
+    ON_PageViewGroup group;
+    component(group,L"Sheets A");
+  }
   const ON_Point p(ON_3dPoint(1,2,3));
   add(model,p,L"Point","10000000-0000-4000-8000-000000000001");
   const ON_LineCurve line(ON_3dPoint(0,0,0),ON_3dPoint(12,6,0));
@@ -57,7 +104,7 @@ void write_fixture(const std::filesystem::path& path) {
   add(model,cloud,L"Cloud","10000000-0000-4000-8000-000000000005");
   ON_wString diagnostics;
   ON_TextLog log(diagnostics);
-  require(model.Write(path.c_str(),5,&log),"native version-5 fixture writer");
+  require(model.Write(path.c_str(),version,&log),"native fixture writer");
 }
 std::string inventory(const std::filesystem::path& path) {
   // Fixture-only process probe. A file-byte limit alone does not certify the
@@ -95,11 +142,17 @@ std::string inventory(const std::filesystem::path& path) {
 }
 int wmain(int argc,wchar_t** argv) {
   try {
-    require(argc==3,"usage: om9-opennurbs-probe --write-fixture|--inspect path");
+    require(argc==3 || argc==4,"usage: om9-opennurbs-probe --write-fixture|--inspect path [5-9]");
     Library library;
     const std::filesystem::path path(argv[2]);const std::wstring mode(argv[1]);
-    if (mode==L"--write-fixture") write_fixture(path);
-    else require(mode==L"--inspect","unsupported probe command");
+    if(mode==L"--write-partial-block" && argc==3) { write_partial_block(path); return 0; }
+    if (mode==L"--write-tables" && argc==3) { write_fixture(path,90,true); return 0; }
+    if (mode==L"--write-fixture") {
+      const std::wstring v=argc==4?argv[3]:L"5";
+      require(v.size()==1 && v[0]>=L'5' && v[0]<=L'9',"expected version 5-9");
+      write_fixture(path,10*(v[0]-L'0'));
+    }
+    else require(argc==3 && mode==L"--inspect","unsupported probe command");
     // Produce owned output before publishing any success bytes.
     const std::string report=inventory(path);std::cout << report << '\n';return 0;
   } catch(const std::exception& error) {std::cerr << "OM9 openNURBS probe: " << error.what() << '\n';return 1;}

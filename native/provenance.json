@@ -67,9 +67,9 @@
     {
       "name": "authored_openNURBS_current_geometry_exchange",
       "mode": "reuse_native_adapter",
-      "source_path": "standalone/native/native_exchange.cpp",
+      "source_path": "native/native_exchange.cpp",
       "upstream_url": "https://github.com/mcneel/opennurbs",
-      "upstream_commit": "eb92af3ba1806b0a34a99aba0d3bda83e3d46083",
+      "upstream_commit": "3f83e25d9f65bae2bf2a476ad73d7161796f2e6c",
       "license_notice": "Resources/licenses/openNURBS.txt",
       "dependency_closure": [
         "opennurbsStatic",
@@ -86,9 +86,13 @@
       "owner": "Safe Rust owns durable current model, complete native identities/index contexts/table order/unit frames/field policies, bounded borrowed requests, immutable source/request/output handles, independent cold span/current represented-geometry checks and final atomic publication. Native operation process owns original SDK classes/attachments, strict same-held-FILE readers and selected SDK serialization/native-only conservative leaf hulls; it invents no host identity or output intent.",
       "thread": "native operation is single-threaded, isolated from immutable Rust document snapshots",
       "errors": "bounded operation/record diagnostics, caught C++ exceptions, native failure has no success payload; structural input and output admission",
-      "scope": "Selected version50 retained-current library export, original-wire preparation and native-to-Rust import. Raw unselected tables/unchanged records and bounded opaque surrounding chunks are retained by admitted codec policy; current edits/delete/new and dirty cache refresh have matching frozen native/Rust cold receipts. Explicit losses precede atomic publication; no app capability or general remap permission is enabled.",
-      "runtime_status": "validated_selected_retained_current_cold_publication_and_source_import_not_app_capability",
+      "scope": "Selected archive 50 retained-current library export and original-wire preparation. Open and Import project archives 50 through 90 through the isolated SDK adapter. Geometry mode reads SubD control nets, clipping planes, section styles and annotation witnesses. It can also normalize bounded placement roundoff, diagnose missing history links, read reparameterized polycurves and split short open boundary edges at incorrectly welded vertices on validated BRep copies before falling back to complete cached face meshes. Raw unselected tables and unchanged records remain subject to codec policy. No general remap permission is enabled.",
+      "runtime_status": "windows_selected_open_import_partial_compatibility_and_archive_50_export",
       "fixture_receipts": [
+        "docs/validation/2026-12-25-rhino5-open-brep-recovery.md",
+        "docs/validation/2026-12-25-rhino5-import-recovery.md",
+        "docs/validation/2026-12-25-rhino-compatibility.md",
+        "docs/validation/2026-12-24-rhino-5-9.md",
         "docs/validation/2026-10-13-standalone-native-conversion.json",
         "docs/validation/2026-10-13-standalone-exchange.json",
         "docs/validation/2026-10-13-standalone-native-source-inventory.json",
@@ -107,12 +111,12 @@
         "Selected SDK dependencies are not certified memory-safe by a Rust process owner."
       ],
       "source_paths": [
-        "standalone/native/native_exchange.cpp",
-        "standalone/native/retained_merge.hpp"
+        "native/native_exchange.cpp",
+        "native/retained_merge.hpp"
       ],
       "source_sha256": {
-        "standalone/native/native_exchange.cpp": "c527dbb0f1644f0f8ab4fabea990ca2415f51b5bee7fdb36a3741e35a961c59b",
-        "standalone/native/retained_merge.hpp": "0cb564af07eee577ad89b9b409287b24f1593472811c492607638acdfa803d00"
+        "native/native_exchange.cpp": "1cd039368ef674639b8945e4a7b7ef69d8049019502dc88933dcdcfabfeceff1",
+        "native/retained_merge.hpp": "9449a09000dfc593c56f7d0e1cd16a8f2a8b8e2a9ce62577fb8a6d70e76d206a"
       },
       "native_exception_reason": "Original openNURBS class readers, raw class/table serializers and actual native BRep/surface leaf access require the pinned SDK APIs. Portable policy/model/maps/frames/admission/current represented geometry/atomic export are safe Rust."
     },

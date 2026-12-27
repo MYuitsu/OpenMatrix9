@@ -8,22 +8,33 @@ use om9_core::{
 };
 use om9_scene::{
     camera::{Camera, Viewport},
-    scene::{PickIntent, PickKind, SceneBuffers, SceneObject},
-    sculpt::{Brush, Prepared, Stroke},
+    scene::{SceneBuffers, SceneObject},
+    sculpt::{Brush, GroupMapping, MeshFrame, Prepared, Stroke},
 };
 
 mod density;
 mod dynamic_worker;
+mod grid;
+mod group;
+mod mask;
+mod face_sets;
+mod face_set_audit;
+mod visibility;
 pub(crate) use density::DensityAction;
 pub(super) use density::Working;
 pub(crate) use dynamic_worker::Sample;
+pub(crate) use grid::GridCheck;
+use group::{Companion, GroupPreview};
 pub(crate) struct Active {
+    pub region: Option<om9_scene::sculpt::MaskRegion>,
     pub stroke: Stroke,
     pub source: SourceStamp,
     pub label: &'static str,
     epoch: u64,
     preview_bytes: u64,
     dynamic: Option<dynamic_worker::Worker>,
+    companions: Vec<Companion>,
+    free: bool,
     _memory: Arc<ExternalMemoryReservation>,
 }
 pub(crate) enum Target {
@@ -31,11 +42,13 @@ pub(crate) enum Target {
     Cad(SourceStamp),
 }
 pub(super) struct Preview {
+    paint_sets: bool,
     source: SourceStamp,
     buffers: SceneBuffers,
     id: uuid::Uuid,
     topology_revision: u64,
     patch: Vec<(u32, [f32; 6])>,
+    group: GroupPreview,
 }
 
 impl Controller {
@@ -75,6 +88,24 @@ impl Controller {
             ))
     }
 
+    /// Only replace the current working level after a valid, explicit pick.
+    /// Selecting a mesh must not run a brush or start a Dyntopo worker.
+    pub(crate) fn pick_sculpt_mesh(
+        &mut self,
+        camera: &Camera,
+        viewport: Viewport,
+        pos: [f64; 2],
+    ) -> Result<()> {
+        let source = self
+            .scene()
+            .ok_or(Error::Missing("sculpt scene"))?
+            .pick_sculpt_face(pos, camera, viewport)?
+            .ok_or(Error::Missing("surface under brush"))?
+            .source;
+        self.sculpt_object(&source)?;
+        self.prepare_sculpt(source, None)
+    }
+
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn sculpt_start(
         &mut self,
@@ -86,6 +117,7 @@ impl Controller {
         radius: f64,
         strength: f64,
         mirror_axes: [bool; 3],
+        group: Option<(GroupMapping, &[ObjectId])>,
     ) -> Result<Target> {
         if self.is_running() {
             return Err(Error::Busy);
@@ -94,23 +126,30 @@ impl Controller {
         let source = if let Some(w) = self
             .sculpt_work
             .as_ref()
-            .filter(|w| self.sculpt_object(&w.source).is_ok())
+            .filter(|w| group.is_none() && self.sculpt_object(&w.source).is_ok())
         {
             w.source
         } else {
             let hit = scene
-                .pick_kind(
-                    pos,
-                    camera,
-                    viewport,
-                    1.,
-                    PickIntent::Reference { snap_locked: true },
-                    PickKind::Face,
-                )?
+                .pick_sculpt_face(pos, camera, viewport)?
                 .ok_or(Error::Missing("surface under brush"))?;
             hit.source
         };
         self.sculpt_object(&source)?;
+        if let Some((_, ids)) = group {
+            if !ids.contains(&source.object) {
+                return Err(Error::Invalid("Start on a mesh in the locked group"));
+            }
+            if self
+                .sculpt_work
+                .as_ref()
+                .is_some_and(|w| w.index != w.levels.lower.len())
+            {
+                return Err(Error::Invalid(
+                    "Return to the highest level before group sculpting",
+                ));
+            }
+        }
         let entity = self.document().resolve(&source)?;
         match &entity.geometry {
             Geometry::Mesh(_) => {}
@@ -121,7 +160,15 @@ impl Controller {
         };
         self.prepare_sculpt(source, None)?;
         let w = self.sculpt_work.as_ref().unwrap();
-        let bytes = w.vertices as u64 * 320 + w.triangles as u64 * 24;
+        if (brush.paints_mask() || brush == Brush::FaceSetPaint)
+            && (w.index != w.levels.lower.len()
+                || self
+                    .sculpt_density_info()
+                    .is_none_or(|info| info.4 || info.6))
+        {
+            return Err(Error::Invalid("Mask and Face Sets require the highest fixed mesh level"));
+        }
+        let bytes = w.vertices as u64 * 320 + w.triangles as u64 * if brush==Brush::FaceSetPaint { 480 } else {24};
         let memory = Arc::new(self.sculpt_memory(if w.dynamic_edge.is_some() {
             bytes.saturating_mul(3)
         } else {
@@ -137,6 +184,23 @@ impl Controller {
             pos,
         )?
         .with_mirror_axes(mirror_axes)?;
+        let stroke = stroke.with_mask(w.mask.clone())?;
+        let companions = if let Some((mode, ids)) = group {
+            self.group_strokes(
+                source,
+                ids,
+                mode,
+                camera,
+                viewport,
+                brush,
+                radius,
+                strength,
+                pos,
+                mirror_axes,
+            )?
+        } else {
+            Vec::new()
+        };
         let dynamic = if let Some(size) = w.dynamic_edge {
             // The published scene already retains this immutable document.
             // Clone the mesh's face buffers on the worker, after the first preview can paint.
@@ -160,6 +224,7 @@ impl Controller {
             None
         };
         Ok(Target::Mesh(Active {
+            region: None,
             stroke,
             source,
             label,
@@ -167,6 +232,8 @@ impl Controller {
             preview_bytes: 512 + w.vertices as u64 * 24 + w.triangles as u64 * 16,
             _memory: memory,
             dynamic,
+            companions,
+            free: matches!(group, Some((GroupMapping::Free, _))),
         }))
     }
 
@@ -177,7 +244,14 @@ impl Controller {
             && preview.source == active.source
             && preview.topology_revision == revision
         {
-            preview.patch = active.stroke.display_patch();
+            preview.patch = mask::display_patch(&active.stroke, self.sculpt_hide_mask);
+            for m in &active.companions {
+                let member = preview
+                    .group
+                    .get_mut(&m.source.object)
+                    .ok_or(Error::Stale("group preview"))?;
+                member.patch = mask::display_patch(&m.stroke, self.sculpt_hide_mask);
+            }
             self.preview_revision = self.preview_revision.wrapping_add(1);
             return Ok(());
         }
@@ -189,11 +263,17 @@ impl Controller {
                 .and_then(|w| w.display.as_ref())
         {
             self.sculpt_preview = Some(Preview {
+                paint_sets: active.stroke.paints_sets(),
                 source: active.source,
                 buffers: base.buffers.clone(),
-                id: base.id,
+                id: if active.companions.is_empty() && !active.stroke.paints_sets() {
+                    base.id
+                } else {
+                    uuid::Uuid::new_v4()
+                },
                 topology_revision: 0,
-                patch: active.stroke.display_patch(),
+                patch: mask::display_patch(&active.stroke, self.sculpt_hide_mask),
+                group: active.group_preview(self.sculpt_hide_mask),
             });
             self.preview_revision = self.preview_revision.wrapping_add(1);
             return Ok(());
@@ -211,7 +291,9 @@ impl Controller {
                 .and_then(|w| w.display.as_ref())
                 .map_or_else(uuid::Uuid::new_v4, |p| p.id),
             topology_revision: revision,
+            paint_sets: false,
             patch: Vec::new(),
+            group: active.group_preview(self.sculpt_hide_mask),
         });
         self.preview_revision = self.preview_revision.wrapping_add(1);
         Ok(())
@@ -221,6 +303,9 @@ impl Controller {
             return Err(Error::Stale("sculpt stroke"));
         }
         self.sculpt_object(&active.source)?;
+        for m in &active.companions {
+            self.sculpt_object(&m.source)?;
+        }
         Ok(())
     }
     pub(crate) fn sculpt_buffers(&self) -> Option<(&SceneBuffers, &[SourceStamp], uuid::Uuid)> {
@@ -236,7 +321,8 @@ impl Controller {
         snapshot: Option<uuid::Uuid>,
     ) -> Option<(ObjectId, &[(u32, [f32; 6])])> {
         let p = self.sculpt_preview.as_ref()?;
-        (Some(p.id) == snapshot && !p.patch.is_empty()).then_some((p.source.object, &p.patch))
+        (Some(p.id) == snapshot && (!p.patch.is_empty() || !p.group.is_empty()))
+            .then_some((p.source.object, &p.patch))
     }
     pub(crate) fn sculpt_replacement(
         &self,
@@ -316,6 +402,13 @@ impl Controller {
     fn sculpt_finish(&mut self, active: Active, worker_mesh: Option<Mesh>) -> Result<bool> {
         self.clear_sculpt_preview();
         self.check_sculpt_active(&active)?;
+        if active.stroke.paints_sets() { return self.finish_sets(active); }
+        if active.stroke.paints_mask() {
+            return self.finish_mask(active);
+        }
+        if !active.companions.is_empty() {
+            return self.finish_group(active);
+        }
         let Geometry::Mesh(mesh) = &self.document().resolve(&active.source)?.geometry else {
             return Err(Error::Stale("sculpt mesh"));
         };
@@ -378,6 +471,16 @@ impl Controller {
             Geometry::Brep(_) | Geometry::NativeBrep(_) | Geometry::Surface(_)
         ) {
             return Err(Error::Invalid("CAD surface"));
+        }
+        // Preserve a regular parameter grid on open NURBS surfaces. Subdividing
+        // the display triangles independently would lose the two grid directions.
+        if let Geometry::Surface(surface) = &entity.geometry
+            && !surface.periodic.contains(&true)
+        {
+            let _memory = self.sculpt_memory(129 * 129 * 512)?;
+            if let Some(mesh) = grid::sample_surface(surface, self.coordinator.limits())? {
+                return self.insert_sculpt_copy(source, mesh);
+            }
         }
         let RenderBuffers::Mesh {
             vertices,
@@ -447,6 +550,11 @@ impl Controller {
             colors: vec![],
             corner_uvs: vec![],
         };
+        self.insert_sculpt_copy(source, mesh)
+    }
+
+    fn insert_sculpt_copy(&mut self, source: SourceStamp, mesh: Mesh) -> Result<()> {
+        let entity = self.document().resolve(&source)?;
         let mut copy = Entity::new(
             format!("{} · Sculpt", entity.label),
             Geometry::Mesh(mesh),

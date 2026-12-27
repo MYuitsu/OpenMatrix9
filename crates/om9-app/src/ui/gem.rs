@@ -373,10 +373,11 @@ impl MatrixApp {
         }
         if let Some(pick) = self.controller.gem_builder_pick() {
             return Some((|| {
-                if pick == GemBuilderPick::SplopCenter {
+                if matches!(pick, GemBuilderPick::SplopCenter | GemBuilderPick::FlowLine | GemBuilderPick::FlowPlane) {
+                    let plane = self.controller.gem_placement_session().and_then(|s| s.flow_start).unwrap_or(view.cplane);
                     let scene = self.controller.scene().ok_or(Error::Missing("viewport scene"))?;
                     let candidates = om9_scene::osnap::candidates_in_plane(scene, &view.camera, viewport,
-                        screen, self.snap_state.settings, None, view.cplane)?;
+                        screen, self.snap_state.settings, None, plane)?;
                     let candidate = om9_scene::osnap::choose(&candidates);
                     if candidate.is_none() && self.snap_state.settings.one_shot.is_some() {
                         return Err(Error::Missing("requested object snap"));
@@ -384,10 +385,14 @@ impl MatrixApp {
                     self.validate_snap_anchor(&candidate)?;
                     let point = match candidate {
                         Some(candidate) => candidate.world,
-                        None => view.camera.ray(screen, viewport)?.intersect_plane(view.cplane)?
+                        None => view.camera.ray(screen, viewport)?.intersect_plane(plane)?
                             .ok_or(Error::Missing("point on construction plane"))?,
                     };
-                    self.controller.gem_splop_reference_center(point)?;
+                    if pick == GemBuilderPick::SplopCenter {
+                        self.controller.gem_splop_reference_center(point)?;
+                    } else {
+                        self.controller.gem_flow_base_point(point, plane, ui.input(|i| i.modifiers.shift))?;
+                    }
                     self.snap_state.accept();
                     return Ok(());
                 }
@@ -535,22 +540,34 @@ impl MatrixApp {
                 let document = self.controller.document();
                 let hit = hits.iter().find(|hit| hit.path.is_empty()
                     && document.entities.get(&hit.root).is_some_and(|entity|
-                        matches!(entity.geometry, om9_core::geometry::Geometry::Surface(_))))
+                        matches!(entity.geometry, om9_core::geometry::Geometry::Surface(_))
+                        || (self.controller.gem_pave_session().is_some_and(|s| s.tool == crate::session::gem_pave::PaveTool::Sphere)
+                            && matches!(entity.geometry, om9_core::geometry::Geometry::Brep(_)))))
                     .ok_or(Error::Missing("select a pave surface"))?;
                 hit.revalidate_in_scene(self.controller.coordinator(), Some(scene), &view.camera, viewport)?;
                 self.controller.gem_pave_pick_surface(hit.root)
             })());
         }
-        if self.controller.gem_pave_needs_start_point() {
+        if let Some((mode, _)) = self.controller.gem_pave_session().and_then(|s| s.start_inputs.as_ref()) {
+            let seeds = *mode == om9_core::gem_pave::PaveStart::SeedGems;
             return Some((|| {
-                let ray = view.camera.visible_ray(screen, viewport)?;
-                let point = if let Some(point) = ray.intersect_plane(view.cplane)? {
-                    point
+                use om9_scene::scene::{PickIntent, PickKind};
+                let scene = self.controller.scene().ok_or(Error::Missing("viewport scene"))?;
+                let hits = scene.pick_kind_all(screen, &view.camera, viewport,
+                    super::pick_tolerance(ui), PickIntent::Select, PickKind::Object)?;
+                let hit = hits.iter().find(|hit| hit.path.is_empty() && if seeds {
+                    self.controller.gem_pave_can_pick_gem(hit.root)
                 } else {
-                    return Err(Error::Missing("click a point on the pave surface"));
-                };
-                self.controller.gem_pave_pick_start_point(point)
+                    self.controller.document().entities.get(&hit.root)
+                        .is_some_and(|e| matches!(e.geometry, Geometry::Curve(_)))
+                }).ok_or(Error::Missing(if seeds { "select a seed gem" } else { "select a curve" }))?;
+                hit.revalidate_in_scene(self.controller.coordinator(), Some(scene), &view.camera, viewport)?;
+                self.controller.pave_pick_input(hit.root)
             })());
+        }
+        if self.controller.gem_pave_needs_start_point() {
+            return Some(self.pave_pointer_uv(ui, view, viewport, pos)
+                .and_then(|uv| self.controller.gem_pave_pick_uv(uv)));
         }
         if self.controller.gem_springs_needs_gems() {
             return Some((|| {
@@ -717,6 +734,26 @@ impl MatrixApp {
             && (!session.conflicts.is_empty() || !session.flow_preview_is_current(&self.controller)) { return; }
         if session.tool == GemPlacementTool::Follow
             && (!session.conflicts.is_empty() || !session.curve_preview_is_current(&self.controller)) { return; }
+        if let Some(start) = session.flow_start {
+            if let Some(a) = project(start.origin) { painter.circle_filled(a, 4., color); }
+            if let Some(pos) = ui.input(|i| i.pointer.hover_pos()).filter(|p| rect.contains(*p))
+                && let Ok(ray) = view.camera.ray([pos.x.into(), pos.y.into()], viewport)
+                && let Ok(Some(point)) = ray.intersect_plane(start)
+            {
+                let line = session.builder_pick == Some(GemBuilderPick::FlowLine);
+                let ortho = line && (self.controller.ortho() || ui.input(|i| i.modifiers.shift));
+                let (x, y) = crate::session::gem_placement::flow_base_dimensions(start, point, ortho);
+                let points = if line { vec![[0., 0.], [x, y]] } else {
+                    vec![[0., 0.], [x, 0.], [x, y], [0., y], [0., 0.]]
+                };
+                for pair in points.windows(2) {
+                    let screen = |[u, v]: [f64; 2]| start.point([u, v, 0.]).ok().and_then(project);
+                    if let (Some(a), Some(b)) = (screen(pair[0]), screen(pair[1])) {
+                        painter.line_segment([a, b], egui::Stroke::new(1.5, color));
+                    }
+                }
+            }
+        }
         for (_, source, placement) in &session.flow_prongs {
             let Ok(entity) = self.controller.document().resolve(source) else { continue };
             if let Geometry::Mesh(mesh) = &entity.geometry {
@@ -1507,21 +1544,13 @@ impl MatrixApp {
         if session.builder_pick.is_some() || (session.tool == GemPlacementTool::CountOnCurve && session.count.is_none()) { return; }
         let (Some(plan), Some((_, curve))) = (session.plans.first(), session.curves.first()) else { return; };
         let Some(first) = plan.stations.first() else { return; };
-        if session.tool == GemPlacementTool::OnCurveAdvanced {
-            if let Some(option) = advanced_handles::draw(ui, view_id, &view.camera, viewport, rect, session, plan) {
-                let result = self.controller.submit(&option);
-                self.feedback(result);
-                ui.ctx().request_repaint();
-            }
-            return;
-        }
         let limits = self.controller.coordinator().limits();
         let project = |point| view.camera.project(point, viewport).ok().flatten()
             .map(|p| egui::pos2(p.screen[0] as f32, p.screen[1] as f32));
         let mut option = None;
         let multi = session.tool == GemPlacementTool::OnCurveMulti;
-        let basic = session.tool == GemPlacementTool::OnCurve;
-        if !matches!(session.tool, GemPlacementTool::OnCurve | GemPlacementTool::OnCurveAdvanced | GemPlacementTool::OnCurveMulti) && let Some(handle) = point_at(curve, first.fraction, limits).ok().and_then(project).filter(|p| rect.contains(*p)) {
+        if matches!(session.tool, GemPlacementTool::CountOnCurve | GemPlacementTool::ListOnCurve)
+            && let Some(handle) = point_at(curve, first.fraction, limits).ok().and_then(project).filter(|p| rect.contains(*p)) {
             let id = ui.id().with(("gem-count-position", view_id as u8));
             let response = ui.interact(egui::Rect::from_center_size(handle, egui::Vec2::splat(16.0)), id, egui::Sense::drag());
             let painter = ui.painter().with_clip_rect(rect);
@@ -1535,32 +1564,31 @@ impl MatrixApp {
                 }
             }
         }
+        if matches!(session.tool, GemPlacementTool::OnCurveAdvanced | GemPlacementTool::CountOnCurve | GemPlacementTool::ListOnCurve) {
+            let handles = advanced_handles::draw(ui, view_id, &view.camera, viewport, rect, session, plan);
+            if let Some(option) = option.or(handles) {
+                let result = self.controller.submit(&option);
+                self.feedback(result);
+                ui.ctx().request_repaint();
+            }
+            return;
+        }
         let m = first.transform.0;
         let x = [m[0][0], m[1][0], m[2][0]];
         let y = [m[0][1], m[1][1], m[2][1]];
-        let z = [m[0][2], m[1][2], m[2][2]];
-        let (sr, cr) = first.spin_deg.to_radians().sin_cos();
-        let (st, ct) = session.count_tilt_deg.to_radians().sin_cos();
-        let base_y: [f64; 3] = std::array::from_fn(|i| ct * (sr * x[i] + cr * y[i]) - st * z[i]);
-        let base_z: [f64; 3] = std::array::from_fn(|i| st * (sr * x[i] + cr * y[i]) + ct * z[i]);
+        let base_z = [m[0][2], m[1][2], m[2][2]];
         let radius = first.spec.length_mm * 0.5;
-        if matches!(session.tool, GemPlacementTool::CountOnCurve | GemPlacementTool::OnCurve | GemPlacementTool::OnCurveAdvanced | GemPlacementTool::OnCurveMulti)
-            && let Some(value) = count_linear_handle(ui, view_id, "Size", first.point, x, radius, session.spec.length_mm,
-                2.0, egui::Color32::from_rgb(80, 165, 255), &project, rect) { option = Some(value); }
-        if !multi && !basic && let Some(value) = count_linear_handle(ui, view_id, "YOffset", first.point, base_y, radius * 0.55,
-            session.count_start_y, 1.0, egui::Color32::YELLOW, &project, rect) { option = Some(value); }
+        if let Some(value) = count_linear_handle(ui, view_id, "Size", first.point, x, radius, session.spec.length_mm,
+            2.0, egui::Color32::from_rgb(80, 165, 255), &project, rect) { option = Some(value); }
         if let Some(value) = count_linear_handle(ui, view_id, "ZOffset", first.point, base_z, radius * 0.55,
             session.params.z_offset_mm, 1.0, egui::Color32::from_rgb(255, 100, 100), &project, rect) { option = Some(value); }
         if let Some(value) = count_angular_handle(ui, view_id, "Roll", first.point, x, y, radius * 1.6,
             session.params.rotation_deg, 0.65, &project, rect) { option = Some(value); }
-        let tilted_y: [f64; 3] = std::array::from_fn(|i| sr * x[i] + cr * y[i]);
-        if !multi && !basic && let Some(value) = count_angular_handle(ui, view_id, "Tilt", first.point, tilted_y, z, radius * 1.9,
-            session.count_tilt_deg, -0.65, &project, rect) { option = Some(value); }
         if let Some(second) = plan.stations.get(1) {
             let middle = std::array::from_fn(|i| (first.point[i] + second.point[i]) * 0.5);
             let direction = if session.list_reverse { first.tangent.map(|v| -v) } else { first.tangent };
             if let Some(value) = count_linear_handle(ui, view_id, "Spacing", middle, direction, 0.0,
-                if matches!(session.tool, GemPlacementTool::OnCurve | GemPlacementTool::OnCurveAdvanced | GemPlacementTool::OnCurveMulti) { session.curve_row.gap } else { session.gap_mm }, 1.0, egui::Color32::from_rgb(200, 140, 255), &project, rect) { option = Some(value); }
+                session.curve_row.gap, 1.0, egui::Color32::from_rgb(200, 140, 255), &project, rect) { option = Some(value); }
         }
         if multi && let Some(other) = session.plans.get(1).and_then(|row| row.stations.first()) {
             let separation: [f64; 3] = std::array::from_fn(|axis| other.point[axis] - first.point[axis]);
@@ -1574,33 +1602,14 @@ impl MatrixApp {
                     session.multi_row_spacing, 1.0, egui::Color32::from_rgb(255, 195, 80), &project, rect) { option = Some(value); }
             }
         }
-        let end_station = if matches!(session.tool, GemPlacementTool::OnCurve | GemPlacementTool::OnCurveAdvanced | GemPlacementTool::OnCurveMulti) && session.curve_row.mirror {
+        let end_station = if session.curve_row.mirror {
             plan.stations.get((plan.stations.len().saturating_sub(1)) / 2)
         } else { plan.stations.last() };
         if let Some(end) = &session.end_spec && let Some(last) = end_station && last.index > 0 {
             let m = last.transform.0;
             let axis = [m[0][0], m[1][0], m[2][0]];
-            let requested = if session.tool == GemPlacementTool::ListOnCurve { session.list_specs.len() } else { session.count.unwrap_or(plan.stations.len()) };
-            let fraction = if matches!(session.tool, GemPlacementTool::OnCurve | GemPlacementTool::OnCurveAdvanced | GemPlacementTool::OnCurveMulti) && session.curve_row.mirror { 1.0 } else { last.index as f64 / requested.saturating_sub(1).max(1) as f64 };
             if let Some(value) = count_linear_handle(ui, view_id, "EndSize", last.point, axis, last.spec.length_mm * 0.5,
-                end.length_mm, 2.0 / fraction, egui::Color32::from_rgb(80, 165, 255), &project, rect) { option = Some(value); }
-        }
-        if let Some(last) = end_station && last.index > 0 {
-            let m = last.transform.0;
-            let x = [m[0][0], m[1][0], m[2][0]];
-            let y = [m[0][1], m[1][1], m[2][1]];
-            let z = [m[0][2], m[1][2], m[2][2]];
-            let (sr, cr) = last.spin_deg.to_radians().sin_cos();
-            let end_y: [f64; 3] = std::array::from_fn(|i| ct * (sr * x[i] + cr * y[i]) - st * z[i]);
-            let end_z: [f64; 3] = std::array::from_fn(|i| st * (sr * x[i] + cr * y[i]) + ct * z[i]);
-            let requested = if session.tool == GemPlacementTool::ListOnCurve { session.list_specs.len() } else { session.count.unwrap_or(plan.stations.len()) };
-            let fraction = if session.tool == GemPlacementTool::OnCurveAdvanced && session.curve_row.mirror { 1.0 } else { last.index as f64 / requested.saturating_sub(1).max(1) as f64 };
-            if let Some(value) = session.count_end_y
-                && let Some(value) = count_linear_handle(ui, view_id, "EndYOffset", last.point, end_y, last.spec.length_mm * 0.275,
-                    value, 1.0 / fraction, egui::Color32::YELLOW, &project, rect) { option = Some(value); }
-            if let Some(value) = session.count_end_z
-                && let Some(value) = count_linear_handle(ui, view_id, "EndZOffset", last.point, end_z, last.spec.length_mm * 0.275,
-                    value, 1.0 / fraction, egui::Color32::from_rgb(255, 100, 100), &project, rect) { option = Some(value); }
+                end.length_mm, 2.0, egui::Color32::from_rgb(80, 165, 255), &project, rect) { option = Some(value); }
         }
         if let Some(option) = option {
             let result = self.controller.submit(&option);
@@ -1664,15 +1673,33 @@ impl MatrixApp {
                         }
                     }
                     ui.horizontal(|ui| {
-                        let surface = session.flow_base_surface.as_ref().map(|(id, _)| *id);
-                        let curve = session.flow_base_curve.as_ref().map(|(id, _)| *id);
-                        let art = if surface.is_some() { Illustration::Surface } else { Illustration::Curve };
+                        let art = if session.flow_base_surface.is_some() { Illustration::Surface } else { Illustration::Curve };
                         if placement_art::tile(ui, art, "Base", 76., session.builder_pick == Some(GemBuilderPick::FlowBase))
                             .on_hover_text(GemBuilderPick::FlowBase.prompt()).clicked() {
                             action = Some(GemBuilderAction::Pick(GemBuilderPick::FlowBase));
                         }
-                        ui.label(object_label(document, surface.or(curve)));
+                        ui.vertical(|ui| {
+                            ui.label(match (&session.flow_base_curve, &session.flow_base_surface) {
+                                (Some((None, _)), _) => "Base line",
+                                (_, Some((None, _))) => "Base plane",
+                                (Some((id, _)), _) | (_, Some((id, _))) => object_label(document, *id),
+                                _ => "Choose base",
+                            });
+                            if session.flow_needs_base() {
+                                ui.horizontal(|ui| {
+                                    for (label, pick) in [("Line", GemBuilderPick::FlowLine), ("Plane", GemBuilderPick::FlowPlane)] {
+                                        if ui.selectable_label(session.builder_pick == Some(pick), label).on_hover_text(pick.prompt()).clicked() {
+                                            action = Some(GemBuilderAction::Pick(pick));
+                                        }
+                                    }
+                                });
+                            }
+                        });
                     });
+                    if let Some(pick @ (GemBuilderPick::FlowLine | GemBuilderPick::FlowPlane)) = session.builder_pick {
+                        ui.label(pick.prompt());
+                        if ui.button("Back").clicked() { action = Some(GemBuilderAction::CancelPick); }
+                    }
                     ui.horizontal(|ui| {
                         let surface = session.target_surface.as_ref().map(|(id, _)| *id);
                         let curve = session.target.as_ref().map(|(id, _)| *id);
@@ -1751,8 +1778,8 @@ impl MatrixApp {
                             });
                             ui.horizontal_wrapped(|ui| {
                                 builder_flag(ui, "Local", "Local", session.flow_local, &mut action);
-                                builder_flag(ui, "Line", "Line", session.flow_line, &mut action);
-                                builder_flag(ui, "Plane", "Plane", session.flow_plane, &mut action);
+                                builder_flag(ui, "Use chord", "Line", session.flow_line, &mut action);
+                                builder_flag(ui, "Project to XY", "Plane", session.flow_plane, &mut action);
                             });
                             for conflict in &session.conflicts {
                                 ui.colored_label(super::theme::INK, conflict);
@@ -1778,7 +1805,7 @@ impl MatrixApp {
                         } else if session.tool == GemPlacementTool::OnSurface {
                             surface_builder_ui(ui, document, session, session.surface_reference_guides(&self.controller).count(), &mut action);
                         } else if session.tool == GemPlacementTool::ListOnCurve {
-                            gem_list_builder_ui(ui, document, session, &mut action);
+                            ui.push_id(self.controller.command_run_id(), |ui| gem_list_builder_ui(ui, document, session, &mut action));
                         } else if session.tool == GemPlacementTool::CountOnCurve {
                             gem_count_builder_ui(ui, document, session, &mut action);
                         } else if session.tool == GemPlacementTool::Profile {
@@ -2009,7 +2036,7 @@ impl MatrixApp {
         Ok(())
     }
 
-    fn refresh_command_prompt(&mut self) {
+    pub(super) fn refresh_command_prompt(&mut self) {
         self.transcript.set_prompt(&self.live_command_prompt());
     }
 
@@ -2672,59 +2699,22 @@ fn gem_profile_builder_ui(ui: &mut egui::Ui, session: &GemPlacementSession, acti
 
 fn gem_list_builder_ui(ui: &mut egui::Ui, document: &Document, session: &GemPlacementSession, action: &mut Option<GemBuilderAction>) {
     use om9_core::gem_placement::GemCurveAnchor;
-    ui.horizontal(|ui| {
-        if ui.add_enabled(session.preview_count() > 0 && session.builder_pick.is_none(), egui::Button::new("Copy")).clicked() {
-            *action = Some(GemBuilderAction::Option("Copy".to_owned()));
-        }
-        if ui.add_enabled(session.builder_pick.is_none(), egui::Button::new("Reset")).clicked() {
-            *action = Some(GemBuilderAction::Option("Reset".to_owned()));
-        }
-    });
-    builder_number(ui, "Position", "Position", session.list_position, 0.0..=100.0, " %", action);
-    ui.horizontal_wrapped(|ui| {
-        ui.label("Placement");
-        for (label, anchor) in [("Girdle", GemCurveAnchor::Girdle), ("Table", GemCurveAnchor::Table), ("Culet", GemCurveAnchor::Culet)] {
-            if ui.selectable_label(session.count_anchor == anchor, label).clicked() { builder_option(action, "Placement", label); }
-        }
-    });
-    ui.horizontal_wrapped(|ui| {
-        ui.label("Culet");
-        let guide = session.curve_row.guide.and_then(|id| document.entities.get(&id));
-        if ui.selectable_label(!session.count_toward_origin && !session.count_toward_y_axis && guide.is_none(), "Down").clicked() { builder_option(action, "CuletDir", "Down"); }
-        if ui.selectable_label(session.count_toward_origin && guide.is_none(), "F4").clicked() { builder_option(action, "CuletDir", "F4"); }
-        if ui.selectable_label(session.count_toward_y_axis && guide.is_none(), "Y Axis").clicked() { builder_option(action, "CuletDir", "YAxis"); }
-        for (label, pick, selected) in [
-            ("Point…", GemBuilderPick::CuletPoint, guide.is_some_and(|e| matches!(e.geometry, Geometry::Point(_)))),
-            ("Curve…", GemBuilderPick::CuletCurve, guide.is_some_and(|e| matches!(e.geometry, Geometry::Curve(_)))),
-            ("Surface…", GemBuilderPick::CuletSurface, guide.is_some_and(|e| matches!(e.geometry, Geometry::Surface(_)))),
-        ] { if ui.selectable_label(selected, label).clicked() { *action = Some(GemBuilderAction::Pick(pick)); } }
-        builder_flag(ui, "Flip", "Flip", session.count_flip, action);
-        ui.add_enabled_ui(guide.is_some_and(|e| matches!(e.geometry, Geometry::Surface(_))), |ui| {
-            builder_flag(ui, "Pull", "Pull", session.count_surface_pull, action);
+    if session.builder_pick == Some(GemBuilderPick::ListGem) {
+        ui.horizontal(|ui| {
+            ui.label(format!("{} selected", session.list_pending.len()));
+            if ui.add_enabled(!session.list_pending.is_empty(), super::theme::primary_button("Done selecting")).clicked() {
+                *action = Some(GemBuilderAction::Option("Enter".to_owned()));
+            }
         });
-    });
-    builder_flag(ui, "Taper Y Offset", "TaperYOffset", session.count_end_y.is_some(), action);
-    builder_flag(ui, "Taper Z Offset", "TaperZOffset", session.count_end_z.is_some(), action);
-    let mut fields = vec![
-        field(Illustration::Gap, "Spacing", "Spacing", session.gap_mm, 0.0..=100.0, " mm"),
-        field(Illustration::Offset, "Y Offset", "YOffset", session.count_start_y, -10.0..=10.0, " mm"),
-        field(Illustration::Offset, "Z Offset", "ZOffset", session.params.z_offset_mm, -10.0..=10.0, " mm"),
-        field(Illustration::Tilt, "Tilt", "Tilt", session.count_tilt_deg, -180.0..=180.0, "°"),
-        field(Illustration::Roll, "Roll", "Roll", session.params.rotation_deg, -180.0..=180.0, "°"),
-    ];
-    if let Some(value) = session.count_end_y { fields.push(field(Illustration::Offset, "End Y", "EndYOffset", value, -10.0..=10.0, " mm")); }
-    if let Some(value) = session.count_end_z { fields.push(field(Illustration::Offset, "End Z", "EndZOffset", value, -10.0..=10.0, " mm")); }
-    builder_field_selector(ui, &fields, 3, action);
-    ui.horizontal(|ui| {
-        ui.label("Direction");
-        if ui.selectable_label(session.list_reverse, "Start").clicked() {
-            builder_option(action, "Direction", "Start");
+        for (index, stamp) in session.list_pending.iter().enumerate() {
+            ui.label(format!("{}. {}", index + 1, object_label(document, Some(stamp.object))));
         }
-        if ui.selectable_label(!session.list_reverse, "End").clicked() {
-            builder_option(action, "Direction", "End");
-        }
-    });
-    ui.collapsing("Add gems", |ui| {
+        return;
+    }
+    if ui.button("Add Gems from Selection").clicked() {
+        *action = Some(GemBuilderAction::AddSelected);
+    }
+    ui.collapsing("Add Gems", |ui| {
         let id = ui.id().with("gem-list-picker");
         let mut picker = ui.data_mut(|data| data.get_temp::<(GemCut, GemShape, usize, bool)>(id))
             .unwrap_or((GemCut::Diamond, GemShape::Round, 1, false));
@@ -2793,38 +2783,98 @@ fn gem_list_builder_ui(ui: &mut egui::Ui, document: &Document, session: &GemPlac
         }
         ui.data_mut(|data| data.insert_temp(id, picker));
     });
-    if ui.button("Add selected gems").clicked() {
-        *action = Some(GemBuilderAction::AddSelected);
-    }
-    if ui.button("Pick gem…").clicked() {
-        *action = Some(GemBuilderAction::Pick(GemBuilderPick::ListGem));
-    }
-    for (index, spec) in session.list_specs.iter().enumerate() {
-        ui.horizontal(|ui| {
-            let (rect, _) = ui.allocate_exact_size(egui::vec2(38.0, 38.0), egui::Sense::hover());
-            let scale = 30.0 / spec.length_mm.max(spec.width_mm) as f32;
-            paint_loader_outline(ui.painter(), &loader_outline(spec), rect.center(), scale, false);
-            ui.vertical(|ui| {
-                ui.label(format!("{} {}", spec.cut.label(), spec.shape.label()));
-                ui.label(format!("{:.2} × {:.2} × {:.2} mm", spec.length_mm, spec.width_mm, spec.depth_mm()));
-            });
-            if ui.add_enabled(index > 0, egui::Button::new("↑")).clicked() {
-                let mut specs = session.list_specs.clone();
-                specs.swap(index, index - 1);
-                *action = Some(GemBuilderAction::List(specs));
-            }
-            if ui.add_enabled(index + 1 < session.list_specs.len(), egui::Button::new("↓")).clicked() {
-                let mut specs = session.list_specs.clone();
-                specs.swap(index, index + 1);
-                *action = Some(GemBuilderAction::List(specs));
-            }
-            if ui.button("×").clicked() {
-                let mut specs = session.list_specs.clone();
-                specs.remove(index);
-                *action = Some(GemBuilderAction::List(specs));
-            }
+    gem_list_rows(ui, &session.list_specs, action);
+    ui.horizontal(|ui| {
+        if ui.add_enabled(session.preview_count() > 0 && session.builder_pick.is_none(), egui::Button::new("Copy")).clicked() {
+            *action = Some(GemBuilderAction::Option("Copy".to_owned()));
+        }
+        if ui.add_enabled(session.builder_pick.is_none(), egui::Button::new("Reset")).clicked() {
+            *action = Some(GemBuilderAction::Option("Reset".to_owned()));
+        }
+    });
+    builder_number(ui, "Position", "Position", session.list_position, 0.0..=100.0, " %", action);
+    ui.horizontal_wrapped(|ui| {
+        ui.label("Placement");
+        for (label, anchor) in [("Girdle", GemCurveAnchor::Girdle), ("Table", GemCurveAnchor::Table), ("Culet", GemCurveAnchor::Culet)] {
+            if ui.selectable_label(session.count_anchor == anchor, label).clicked() { builder_option(action, "Placement", label); }
+        }
+    });
+    ui.horizontal_wrapped(|ui| {
+        ui.label("Culet");
+        let guide = session.curve_row.guide.and_then(|id| document.entities.get(&id));
+        if ui.selectable_label(!session.count_toward_origin && !session.count_toward_y_axis && guide.is_none(), "Down").clicked() { builder_option(action, "CuletDir", "Down"); }
+        if ui.selectable_label(session.count_toward_origin && guide.is_none(), "F4").clicked() { builder_option(action, "CuletDir", "F4"); }
+        if ui.selectable_label(session.count_toward_y_axis && guide.is_none(), "Y Axis").clicked() { builder_option(action, "CuletDir", "YAxis"); }
+        for (label, pick, selected) in [
+            ("Point…", GemBuilderPick::CuletPoint, guide.is_some_and(|e| matches!(e.geometry, Geometry::Point(_)))),
+            ("Curve…", GemBuilderPick::CuletCurve, guide.is_some_and(|e| matches!(e.geometry, Geometry::Curve(_)))),
+            ("Surface…", GemBuilderPick::CuletSurface, guide.is_some_and(|e| matches!(e.geometry, Geometry::Surface(_)))),
+        ] { if ui.selectable_label(selected, label).clicked() { *action = Some(GemBuilderAction::Pick(pick)); } }
+        builder_flag(ui, "Flip", "Flip", session.count_flip, action);
+        ui.add_enabled_ui(guide.is_some_and(|e| matches!(e.geometry, Geometry::Surface(_))), |ui| {
+            builder_flag(ui, "Pull", "Pull", session.count_surface_pull, action);
         });
-    }
+    });
+    builder_flag(ui, "Taper Y Offset", "TaperYOffset", session.count_end_y.is_some(), action);
+    builder_flag(ui, "Taper Z Offset", "TaperZOffset", session.count_end_z.is_some(), action);
+    let mut fields = vec![
+        field(Illustration::Gap, "Spacing", "Spacing", session.gap_mm, 0.0..=100.0, " mm"),
+        field(Illustration::Offset, "Y Offset", "YOffset", session.count_start_y, -10.0..=10.0, " mm"),
+        field(Illustration::Offset, "Z Offset", "ZOffset", session.params.z_offset_mm, -10.0..=10.0, " mm"),
+        field(Illustration::Tilt, "Tilt", "Tilt", session.count_tilt_deg, -180.0..=180.0, "°"),
+        field(Illustration::Roll, "Roll", "Roll", session.params.rotation_deg, -180.0..=180.0, "°"),
+    ];
+    if let Some(value) = session.count_end_y { fields.push(field(Illustration::Offset, "End Y", "EndYOffset", value, -10.0..=10.0, " mm")); }
+    if let Some(value) = session.count_end_z { fields.push(field(Illustration::Offset, "End Z", "EndZOffset", value, -10.0..=10.0, " mm")); }
+    builder_field_selector(ui, &fields, 3, action);
+    ui.horizontal(|ui| {
+        ui.label("Direction");
+        if ui.selectable_label(session.list_reverse, "Start").clicked() {
+            builder_option(action, "Direction", "Start");
+        }
+        if ui.selectable_label(!session.list_reverse, "End").clicked() {
+            builder_option(action, "Direction", "End");
+        }
+    });
+
+}
+
+fn gem_list_rows(ui: &mut egui::Ui, specs: &[GemSpec], action: &mut Option<GemBuilderAction>) {
+    let id = ui.id().with("gem-list-row");
+    let mut selected = ui.data(|data| data.get_temp::<usize>(id)).filter(|&i| i < specs.len());
+    egui::ScrollArea::vertical().id_salt("gem-list-rows").max_height(140.).show(ui, |ui| {
+        for (index, spec) in specs.iter().enumerate() {
+            let (rect, row) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 40.), egui::Sense::click());
+            if row.clicked() { selected = Some(index); }
+            let active = selected == Some(index);
+            let painter = ui.painter_at(rect);
+            if active || row.hovered() {
+                painter.rect_filled(rect, 2., if active { ui.visuals().selection.bg_fill } else { ui.visuals().widgets.hovered.bg_fill });
+            }
+            let scale = 30. / spec.length_mm.max(spec.width_mm) as f32;
+            paint_loader_outline(&painter, &loader_outline(spec), rect.left_center() + egui::vec2(19., 0.), scale, active);
+            let label = format!("{} {}\n{:.2} × {:.2} × {:.2} mm", spec.cut.label(), spec.shape.label(),
+                spec.length_mm, spec.width_mm, spec.depth_mm());
+            painter.text(rect.left_center() + egui::vec2(40., 0.), egui::Align2::LEFT_CENTER, label,
+                egui::TextStyle::Body.resolve(ui.style()), super::theme::INK);
+        }
+    });
+    ui.horizontal(|ui| {
+        for (label, hint, delta) in [("↑", "Move up", -1), ("↓", "Move down", 1), ("×", "Remove", 0)] {
+            let target = selected.and_then(|i| i.checked_add_signed(delta)).filter(|&i| i < specs.len());
+            if ui.add_enabled(target.is_some(), egui::Button::new(label)).on_hover_text(hint).clicked()
+                && let (Some(from), Some(to)) = (selected, target)
+            {
+                let mut reordered = specs.to_vec();
+                if delta == 0 { reordered.remove(from); } else { reordered.swap(from, to); }
+                selected = reordered.len().checked_sub(1).map(|last| to.min(last));
+                *action = Some(GemBuilderAction::List(reordered));
+            }
+        }
+    });
+    ui.data_mut(|data| {
+        if let Some(i) = selected { data.insert_temp(id, i); } else { data.remove::<usize>(id); }
+    });
 }
 
 fn object_label(document: &Document, id: Option<ObjectId>) -> &str {

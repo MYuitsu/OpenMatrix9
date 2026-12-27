@@ -1,4 +1,726 @@
 {
+  "rhino_import_audit_2026_12_27": {
+    "batch": "rhino6-9-import-audit-20261227",
+    "status": "partial",
+    "fixture_count": 93,
+    "reused_sdk_examples": 26,
+    "generated_controls_and_rewrites": 67,
+    "completed_routes": 186,
+    "unchanged_sources": 93,
+    "files_without_reported_omissions": 77,
+    "source_geometry_records": 909,
+    "unavailable_records": 44,
+    "editable_breps": 68,
+    "extended_checks_passed": 54,
+    "extended_checks_failed": 3,
+    "evidence": "docs/validation/2026-12-27-rhino-6-9-import-audit.md",
+    "next_action": "Request missing block definition units on both routes, then recheck all 15 records per unitless control, placements and cancellation."
+  },
+  "rhino_brep_wire_release_20261226": {
+    "batch": "rhino5-local-jewelry-20261225",
+    "status": "retested",
+    "fixture_count": 6,
+    "passed_fixtures": 6,
+    "successful_undo_redo": 6,
+    "unchanged_sources": 6,
+    "editable_breps": 619,
+    "matching_wire_digests": 6,
+    "display_occurrences": 791,
+    "display_segments": 9977395,
+    "paired_timings": {
+      "before": [
+        2.75836,
+        28.33648,
+        10.63442,
+        7.51714,
+        21.03214,
+        32.72841
+      ],
+      "after": [
+        2.20744,
+        14.94323,
+        9.89221,
+        6.06424,
+        19.23489,
+        27.76146
+      ],
+      "initial_before": [
+        2.96124,
+        21.8283,
+        11.67303,
+        7.07547,
+        21.5588,
+        35.34935
+      ],
+      "initial_after": [
+        2.12748,
+        13.91719,
+        9.89297,
+        5.20269,
+        15.74303,
+        21.72803
+      ],
+      "counts": [
+        1125,
+        1116,
+        9,
+        181,
+        1122,
+        619,
+        6850,
+        16399,
+        10125
+      ],
+      "wire": {
+        "before": 8.934299999999999,
+        "after": 2.5581,
+        "saved": 71.36765051542929,
+        "old_groups": 16.346899999999998,
+        "new_groups": 9.1432
+      },
+      "total_before": 103.00695,
+      "total_after": 80.10347,
+      "percent": 22.234888034254,
+      "groups": 9,
+      "retries": 0
+    },
+    "rechecks": [
+      {
+        "batch": "rhino5-recovered-solids",
+        "fixture_count": 56,
+        "passed_fixtures": 56
+      },
+      {
+        "batch": "rhino5-recovered-open-shells",
+        "fixture_count": 8,
+        "passed_fixtures": 8
+      },
+      {
+        "batch": "rhino5-packed-mesh-channels",
+        "fixture_count": 4,
+        "passed_fixtures": 4
+      }
+    ],
+    "prepared_pending_batches": 1,
+    "pending_batch_ids": [
+      "modeling-public-rhino5-generated-exchange"
+    ],
+    "pending_batch_fixture_count": 4,
+    "pending_batch_object_count": 7,
+    "unclosed_packages": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "remaining_total_test_batches": null,
+    "next_action": "Profile conversion and serialization for B, then run the prepared public Rhino 5 exchange fixtures.",
+    "evidence": "docs/validation/2026-12-26-rhino-brep-display-wires.md"
+  },
+  "rhino_priority_release_20261225": {
+    "batch": "rhino5-local-jewelry-20261225",
+    "status": "retested",
+    "fixture_count": 6,
+    "passed_fixtures": 6,
+    "successful_undo_redo": 6,
+    "unchanged_sources": 6,
+    "matching_document_brep_digests": 6,
+    "aggregate": {
+      "source": 1125,
+      "roots": 1116,
+      "members": 9,
+      "placements": 181,
+      "editable": 619,
+      "opaque": 0,
+      "mesh": 0,
+      "unavailable": 0,
+      "hidden": 0
+    },
+    "topology": {
+      "faces": 6850,
+      "edges": 16399,
+      "vertices": 10125
+    },
+    "release": {
+      "old": [
+        3.26761,
+        36.63811,
+        13.87931,
+        10.33986,
+        28.8519,
+        39.62067
+      ],
+      "new": [
+        2.0264,
+        23.72139,
+        9.55608,
+        5.82898,
+        16.99451,
+        25.43073
+      ],
+      "oldsum": 132.5975,
+      "newsum": 83.5581,
+      "saved": 36.98
+    },
+    "priority": {
+      "cases": [
+        "B",
+        "E",
+        "F"
+      ],
+      "first": {
+        "old": [
+          28.41429,
+          26.13357,
+          34.10646
+        ],
+        "new": [
+          19.27115,
+          16.44246,
+          21.66335
+        ],
+        "oldsum": 88.6543,
+        "newsum": 57.377,
+        "saved": 35.28
+      },
+      "repeat_before": [
+        24.846802,
+        23.3922141,
+        29.650013
+      ],
+      "repeat_after": [
+        19.1251485,
+        15.8717823,
+        21.6490194
+      ]
+    },
+    "debug_conversion_groups": 16,
+    "debug_group_retries": 0,
+    "rechecks": [
+      {
+        "batch": "rhino5-recovered-solids",
+        "fixture_count": 56,
+        "passed_fixtures": 56
+      },
+      {
+        "batch": "rhino5-recovered-open-shells",
+        "fixture_count": 8,
+        "passed_fixtures": 8
+      },
+      {
+        "batch": "rhino-sdk-corpus",
+        "fixture_count": 45,
+        "passed_fixtures": 45,
+        "source_objects": 320,
+        "opaque_breps": 9
+      },
+      {
+        "batch": "rhino5-packed-mesh-channels",
+        "fixture_count": 4,
+        "passed_fixtures": 4
+      }
+    ],
+    "prepared_pending_batches": 1,
+    "pending_batch_ids": [
+      "modeling-public-rhino5-generated-exchange"
+    ],
+    "pending_batch_fixture_count": 4,
+    "pending_batch_object_count": 7,
+    "unclosed_packages": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "remaining_total_test_batches": null,
+    "next_action": "Measure the slowest remaining display wire on case B and run the prepared Rhino 5 exchange fixtures.",
+    "evidence": "docs/validation/2026-12-25-rhino-priority-release.md"
+  },
+  "rhino_parallel_release_20261225": {
+    "batch": "rhino5-local-jewelry-20261225",
+    "status": "retested",
+    "fixture_count": 6,
+    "passed_fixtures": 6,
+    "successful_undo_redo": 6,
+    "unchanged_sources": 6,
+    "aggregate": {
+      "source": 1125,
+      "roots": 1116,
+      "members": 9,
+      "placements": 181,
+      "editable": 619,
+      "opaque": 0,
+      "mesh": 0,
+      "unavailable": 0,
+      "hidden": 0
+    },
+    "windows_release_import_seconds": [
+      3.3,
+      36.6,
+      13.9,
+      10.3,
+      28.9,
+      39.6
+    ],
+    "windows_debug_import_seconds": [
+      3.6,
+      43,
+      17.5,
+      11.9,
+      46.9,
+      88.6
+    ],
+    "topology": {
+      "faces": 6850,
+      "edges": 16399,
+      "vertices": 10125
+    },
+    "debug_conversion_groups": 154,
+    "debug_group_retries": 0,
+    "rechecks": [
+      {
+        "batch": "rhino5-recovered-solids",
+        "fixture_count": 56,
+        "passed_fixtures": 56
+      },
+      {
+        "batch": "rhino5-recovered-open-shells",
+        "fixture_count": 8,
+        "passed_fixtures": 8
+      },
+      {
+        "batch": "rhino-sdk-corpus",
+        "fixture_count": 45,
+        "passed_fixtures": 45,
+        "source_objects": 320
+      }
+    ],
+    "mesh_regression": {
+      "batch": "rhino5-packed-mesh-channels",
+      "source_documents_reused": 2,
+      "fixture_count": 4,
+      "passed_fixtures": 4,
+      "reason": "Validate exact ordered SDK channels and triangle/quad indices of the four original meshes, beyond matching counts."
+    },
+    "prepared_pending_batches": 1,
+    "pending_batch_ids": [
+      "modeling-public-rhino5-generated-exchange"
+    ],
+    "pending_batch_fixture_count": 4,
+    "pending_batch_object_count": 7,
+    "unclosed_packages": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "remaining_total_test_batches": null,
+    "next_action": "Profile the largest archive in Release by processing stage and recheck the four prepared Rhino 5 exchange fixtures.",
+    "evidence": "docs/validation/2026-12-25-rhino-release-parallel-import.md"
+  },
+  "rhino_uv_display_clipping_20261225": {
+    "batch": "rhino5-local-jewelry-20261225",
+    "status": "retested",
+    "fixture_count": 6,
+    "passed_fixtures": 6,
+    "successful_undo_redo": 6,
+    "unchanged_sources": 6,
+    "aggregate": {
+      "source": 1125,
+      "roots": 1116,
+      "members": 9,
+      "placements": 181,
+      "editable": 619,
+      "opaque": 0,
+      "mesh": 0,
+      "unavailable": 0,
+      "hidden": 0
+    },
+    "windows_debug_import_seconds": [
+      3.5,
+      46.1,
+      30.3,
+      16.2,
+      82.4,
+      119.6
+    ],
+    "prior_import_sum_seconds": 694.3,
+    "rechecks": {
+      "checked_sweep_sum_seconds": 323.7,
+      "open_case": "E",
+      "open_editable_roots": 130,
+      "case_e_individual_before_seconds": 164.9,
+      "case_e_individual_after_seconds": 61.7
+    },
+    "new_regression": {
+      "batch": "rhino5-default-uv-wires",
+      "source_documents_reused": 6,
+      "fixture_count": 619,
+      "passed_fixtures": 619,
+      "initial_probe": {
+        "fixture_count": 611,
+        "samples": 121071,
+        "outside_points": 2
+      },
+      "requests": 39120,
+      "fast_path": 38457,
+      "fallback": 663,
+      "samples": 205780,
+      "outside_points": 0,
+      "reason": "Validate default display intervals against trimmed faces independently of editable body counts."
+    },
+    "sdk_recheck": {
+      "batch": "rhino-sdk-corpus",
+      "fixture_count": 45,
+      "passed_fixtures": 45,
+      "source_objects": 320
+    },
+    "prepared_pending_batches": 1,
+    "pending_batch_ids": [
+      "modeling-public-rhino5-generated-exchange"
+    ],
+    "pending_batch_fixture_count": 4,
+    "pending_batch_object_count": 7,
+    "unclosed_packages": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "remaining_total_test_batches": null,
+    "next_action": "Measure Release imports without concurrent jobs and profile remaining large-mesh validation. Continue the four prepared Rhino 5 exchange fixtures.",
+    "evidence": "docs/validation/2026-12-25-rhino5-display-wire-speed.md"
+  },
+  "rhino_open_shell_recovery_20261225": {
+    "batch": "rhino5-local-jewelry-20261225",
+    "status": "retested",
+    "fixture_count": 6,
+    "passed_fixtures": 6,
+    "successful_undo_redo": 6,
+    "unchanged_sources": 6,
+    "aggregate": {
+      "source": 1125,
+      "roots": 1116,
+      "members": 9,
+      "placements": 181,
+      "editable": 619,
+      "opaque": 0,
+      "mesh": 0,
+      "unavailable": 0,
+      "hidden": 0
+    },
+    "windows_debug_import_seconds": [
+      13.1,
+      103.5,
+      43.8,
+      63.5,
+      254,
+      216.4
+    ],
+    "rechecks": {
+      "open_case": "E",
+      "open_editable_roots": 130,
+      "case_e_isolated_import_seconds": 164.9
+    },
+    "new_regression": {
+      "batch": "rhino5-recovered-open-shells",
+      "fixture_count": 8,
+      "passed_fixtures": 8,
+      "source_documents_reused": 1,
+      "source_faces": 32,
+      "converted_faces": 32,
+      "sampled_edge_points": 1360,
+      "reason": "Verify open shell edits, geometry preservation and native roundtrip of previously invalid welded boundaries independently of the solid checks."
+    },
+    "sdk_recheck": {
+      "batch": "rhino-sdk-corpus",
+      "fixture_count": 45,
+      "passed_fixtures": 45,
+      "source_objects": 320,
+      "editable": 129,
+      "opaque": 9,
+      "mesh_substitutes": 2,
+      "unavailable": 0
+    },
+    "prepared_pending_batches": 1,
+    "pending_batch_ids": [
+      "modeling-public-rhino5-generated-exchange"
+    ],
+    "pending_batch_fixture_count": 4,
+    "pending_batch_object_count": 7,
+    "unclosed_packages": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "remaining_total_test_batches": null,
+    "next_action": "Profile clipping and model validation in an isolated Release build. Check independent Rhino 9 archives and the four prepared exchange fixtures.",
+    "evidence": "docs/validation/2026-12-25-rhino5-open-brep-recovery.md"
+  },
+  "rhino_editable_recovery_20261225": {
+    "batch": "rhino5-local-jewelry-20261225",
+    "status": "retested",
+    "fixture_count": 6,
+    "passed_fixtures": 6,
+    "successful_undo_redo": 6,
+    "unchanged_sources": 6,
+    "aggregate": {
+      "source": 1125,
+      "roots": 1116,
+      "members": 9,
+      "placements": 181,
+      "editable": 611,
+      "opaque": 0,
+      "mesh": 8,
+      "unavailable": 0,
+      "hidden": 0
+    },
+    "windows_debug_import_seconds": [
+      15.4,
+      107.4,
+      43.6,
+      62.6,
+      233.4,
+      228.7
+    ],
+    "new_regression": {
+      "batch": "rhino5-recovered-solids",
+      "fixture_count": 56,
+      "passed_fixtures": 56,
+      "source_documents_reused": 2,
+      "seam_endpoint": 50,
+      "planar_interpolation": 6,
+      "initial_face_zero_single_shell_edits": 38,
+      "disconnected_shell_refusals": 18,
+      "sampled_edge_points": 13294,
+      "reason": "Verify editability and native roundtrip independently of scene counts on bodies that were previously opaque."
+    },
+    "sdk_recheck": {
+      "batch": "rhino-sdk-corpus",
+      "fixture_count": 45,
+      "passed_fixtures": 45,
+      "source_objects": 320
+    },
+    "prepared_pending_batches": 1,
+    "pending_batch_ids": [
+      "modeling-public-rhino5-generated-exchange"
+    ],
+    "pending_batch_fixture_count": 4,
+    "pending_batch_object_count": 7,
+    "unclosed_packages": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "remaining_total_test_batches": null,
+    "next_action": "Evaluate the eight invalid source bodies separately and check independent Rhino 9 archives. Profile Release timing without concurrent jobs.",
+    "evidence": "docs/validation/2026-12-25-rhino5-editable-recovery.md"
+  },
+  "rhino_parallel_wires_20261225": {
+    "batch": "rhino5-local-jewelry-20261225",
+    "status": "retested",
+    "fixture_count": 6,
+    "passed_fixtures": 6,
+    "successful_undo_redo": 6,
+    "unchanged_sources": 6,
+    "aggregate": {
+      "source": 1125,
+      "roots": 1116,
+      "members": 9,
+      "placements": 181,
+      "editable": 555,
+      "opaque": 56,
+      "mesh": 8,
+      "unavailable": 0,
+      "hidden": 0
+    },
+    "windows_debug_import_seconds": [
+      16.3,
+      80.7,
+      37.7,
+      70.5,
+      257.4,
+      411
+    ],
+    "sum_seconds": {
+      "previous": 1509.7,
+      "groups": 1128.6,
+      "queue": 873.6
+    },
+    "new_regression": {
+      "batch": "brep-wire-order",
+      "fixture_count": 1,
+      "passed_fixtures": 1,
+      "bodies": 82,
+      "reason": "Validate identical buffers and ordered root bindings across a full scheduling window and a partial window."
+    },
+    "sdk_recheck": {
+      "batch": "rhino-sdk-corpus",
+      "fixture_count": 45,
+      "passed_fixtures": 45,
+      "source_objects": 320
+    },
+    "prepared_pending_batches": 1,
+    "pending_batch_ids": [
+      "modeling-public-rhino5-generated-exchange"
+    ],
+    "pending_batch_fixture_count": 4,
+    "pending_batch_object_count": 7,
+    "unclosed_packages": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "remaining_total_test_batches": null,
+    "next_action": "Profile remaining mesh validation and scene buffer transfers on large files. Measure a Release build and independent Rhino 9 documents.",
+    "evidence": "docs/validation/2026-12-25-rhino5-wire-performance.md"
+  },
+  "local_rhino5_recovery_20261225": {
+    "batch": "rhino5-local-jewelry-20261225",
+    "status": "retested",
+    "fixture_count": 6,
+    "passed_fixtures": 6,
+    "successful_undo_redo": 6,
+    "unchanged_sources": 6,
+    "aggregate": {
+      "source": 1125,
+      "roots": 1116,
+      "members": 9,
+      "placements": 181,
+      "editable": 555,
+      "opaque": 56,
+      "mesh": 8,
+      "unavailable": 0,
+      "hidden": 0
+    },
+    "windows_debug_import_seconds": [
+      17.6,
+      147.4,
+      43.4,
+      85.2,
+      685.4,
+      530.6
+    ],
+    "affine_regression": {
+      "batch": "rhino-affine-roundoff",
+      "fixture_count": 2,
+      "passed_fixtures": 2,
+      "reason": "Separate near-affine roundoff from a genuine projective matrix. Confirm all 20 linked placements survive only the former."
+    },
+    "sdk_recheck": {
+      "batch": "rhino-sdk-corpus",
+      "fixture_count": 45,
+      "passed_fixtures": 45,
+      "source_objects": 320
+    },
+    "prepared_pending_batches": 1,
+    "pending_batch_ids": [
+      "modeling-public-rhino5-generated-exchange"
+    ],
+    "pending_batch_fixture_count": 4,
+    "pending_batch_object_count": 7,
+    "unclosed_packages": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "remaining_total_test_batches": null,
+    "next_action": "Measure face-wire generation separately from conversion on dense models and test independent Rhino 9 archives.",
+    "evidence": "docs/validation/2026-12-25-rhino5-import-recovery.md"
+  },
+  "local_rhino5_import_20261225": {
+    "batch": "rhino5-local-jewelry-20261225",
+    "status": "completed_with_refusals",
+    "fixture_count": 6,
+    "source_objects": 1125,
+    "sdk_read_files": 6,
+    "passed_fixtures": 1,
+    "failed_fixtures": 5,
+    "successful_undo_redo": 1,
+    "unchanged_on_failure": 5,
+    "reason": "Local production files extend the SDK examples with large meshes, legacy history, near-affine block placement and invalid BReps.",
+    "prepared_pending_batches": 1,
+    "pending_batch_ids": ["modeling-public-rhino5-generated-exchange"],
+    "pending_batch_fixture_count": 4,
+    "pending_batch_object_count": 7,
+    "unclosed_packages": [2, 3, 4, 5, 6, 7, 8],
+    "remaining_total_test_batches": null,
+    "next_action": "Isolate instance matrix roundoff and unresolved history using synthetic archives, then retest the private samples locally.",
+    "evidence": "docs/validation/2026-12-25-rhino5-local-import.md"
+  },
+  "rhino_open_import_20261225": {
+    "batch": "rhino-sdk-corpus",
+    "status": "partial_compatibility_verified_windows",
+    "fixture_count": 45,
+    "passed_fixtures": 45,
+    "scope": "Remeasured the same 19 v5, 11 v6, 12 v7 and 3 v8 examples. Native projection, Import and Undo on all files. Open on all v6-v8 files plus selected v5 regressions.",
+    "import_undo": {"passed_files":45,"source_objects":320,"roots":320,"mesh_substitutes":2,"unavailable":0,"editable_breps":127,"opaque_breps":11,"editable_subd_cages":15,"inactive_clip_surfaces":3},
+    "additional_batches": [
+      {"batch":"rhino-units","fixture_count":4,"passed_fixtures":4,"reused_from":"rhino-sdk-corpus","model_only":3,"model_and_page":1},
+      {"batch":"rhino-versions","fixture_count":5,"passed_fixtures":5},
+      {"batch":"rhino9-populated-tables","fixture_count":1,"passed_fixtures":1,"reason":"Exercise actual SectionStyle, Markup and PageViewGroup records in an SDK-generated archive 90."},
+      {"batch":"rhino-partial-block","fixture_count":1,"passed_fixtures":1,"instances":20},
+      {"batch":"rhino-truncated","fixture_count":1,"expected_refusals":1}
+    ],
+    "prepared_pending_batches": 1,
+    "pending_batch_ids": ["modeling-public-rhino5-generated-exchange"],
+    "pending_batch_fixture_count": 4,
+    "pending_batch_object_count": 7,
+    "unclosed_packages": [2, 3, 4, 5, 6, 7, 8],
+    "remaining_total_test_batches": null,
+    "next_action": "Measure independently authored Rhino 9 files and compare nested blocks and populated tables. The separate historical Rhino 5 exchange script was absent at its recorded path.",
+    "evidence": "docs/validation/2026-12-25-rhino-compatibility.md"
+  },
+  "rhino_open_import_20261224": {
+    "batch": "rhino-sdk-corpus",
+    "status": "partial_compatibility_verified_windows",
+    "fixture_count": 45,
+    "passed_fixtures": 38,
+    "scope": "Native projection. 12/19 v5, 11/11 v6, 12/12 v7, 3/3 v8. The 26 v6-v8 application examples reuse the native fixtures.",
+    "open_import_undo": {"passed_files":26,"source_objects":122,"roots":119,"mesh_substitutes":15,"unavailable":3},
+    "additional_batches": [
+      {"batch":"rhino-versions","fixture_count":5,"passed_fixtures":5},
+      {"batch":"rhino-partial-block","fixture_count":1,"passed_fixtures":1,"instances":20},
+      {"batch":"rhino-truncated","fixture_count":1,"expected_refusals":1},
+      {"batch":"jewelry-scene","fixture_count":1,"passed_fixtures":1,"objects":120}
+    ],
+    "prepared_pending_batches": 1,
+    "pending_batch_ids": ["modeling-public-rhino5-generated-exchange"],
+    "pending_batch_fixture_count": 4,
+    "pending_batch_object_count": 7,
+    "unclosed_packages": [2, 3, 4, 5, 6, 7, 8],
+    "remaining_total_test_batches": null,
+    "next_action": "Measure independently authored Rhino 9 files when available and continue the prepared public Rhino 5 exchange batch.",
+    "evidence": "docs/validation/2026-12-24-rhino-5-9.md"
+  },
   "rhino5_f6_mesh_outline_20261122": {
     "batch": "rhino5-f6-mesh-outline",
     "status": "native_world_contours_and_expected_refusal_verified",

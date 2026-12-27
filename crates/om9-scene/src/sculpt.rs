@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! A mesh stroke is evaluated in world units using the displayed camera.
 use crate::{
-    camera::{CPlane, CPlanePreset, Camera, Projection, Ray, Viewport, add, cross, dot, mul, sub, unit},
+    camera::{
+        CPlane, CPlanePreset, Camera, Projection, Ray, Viewport, add, cross, dot, mul, sub, unit,
+    },
     picking::triangle,
     scene::RenderBuffers,
     workspace::ViewState,
@@ -16,25 +18,85 @@ use std::{
     sync::{Arc, OnceLock},
 };
 mod bounds;
+mod group;
 use bounds::BoundsTree;
+pub use group::{GroupMapping, MeshFrame};
+mod region;
+mod face_sets;
+pub use face_sets::FaceMode;
+pub use region::{MaskRegion,MaskShape};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Brush {
+    Mask,
+    MaskSmooth,
+    FaceSetPaint,
     Draw,
+    DrawSharp,
+    Clay,
+    ClayStrips,
+    ClayThumb,
+    Layer,
+    Blob,
     Crease,
+    CreaseSharp,
     Flatten,
+    Plateau,
+    Fill,
+    Scrape,
+    ScrapeMultiplane,
+    Trim,
     Inflate,
     Pinch,
     Smooth,
     Twist,
     Drag,
+    Grab2D,
+    GrabSilhouette,
+    ElasticGrab,
+    ElasticSnakeHook,
+    SnakeHook,
+    Pull,
+    Thumb,
+    Nudge,
+    RelaxSlide,
+    RelaxPinch,
+}
+
+impl Brush {
+    pub fn paints_mask(self) -> bool {
+        matches!(self, Self::Mask | Self::MaskSmooth)
+    }
+    fn anchored(self) -> bool {
+        matches!(
+            self,
+            Self::Drag | Self::Thumb | Self::Grab2D | Self::GrabSilhouette | Self::ElasticGrab
+        )
+    }
+}
+
+// Regularized Kelvinlet (Poisson ratio 0.4), normalized so the force at
+// the center translates the vertex by exactly the input displacement.
+fn elastic_translation(offset: Point3, delta: Point3, radius: f64) -> Point3 {
+    let b = 1. / (4. * (1. - 0.4));
+    let eps2 = (0.32 * radius).powi(2);
+    let r2 = dot(offset, offset) + eps2;
+    let scalar = (eps2 / r2).sqrt() / (1.5 - b);
+    mul(
+        add(
+            mul(delta, 1. - b + eps2 / (2. * r2)),
+            mul(offset, b * dot(offset, delta) / r2),
+        ),
+        scalar,
+    )
 }
 
 #[derive(Clone)]
 struct Grab {
     start: [f64; 2],
     center: Point3,
-    points: Vec<(usize, Point3, f64, usize)>,
+    radius: f64,
+    points: Vec<(usize, Point3, f64, usize, Point3)>,
 }
 
 // Each local reflection is its own inverse, including after affine placement.
@@ -138,6 +200,8 @@ impl<T> std::ops::Index<usize> for VertexFans<T> {
 }
 
 pub struct Prepared {
+    hidden_faces: Arc<Vec<bool>>,
+    pinned: Arc<Vec<bool>>,
     world: Vec<Point3>,
     triangles: Arc<Vec<([u32; 3], u32)>>,
     corners: Arc<VertexFans<[u32; 2]>>,
@@ -148,6 +212,28 @@ pub struct Prepared {
 }
 impl Prepared {
     pub fn new(mesh: &Mesh, triangles: &[([u32; 3], u32)], placement: Transform) -> Result<Self> {
+        Self::visible(mesh, triangles, placement, Vec::new())
+    }
+    /// Source face and vertex IDs stay stable even when the visible surface
+    /// contains holes. Keep shared boundary vertices fixed during deformation.
+    pub fn visible(mesh:&Mesh, triangles:&[([u32;3],u32)], placement:Transform, hidden:Vec<bool>)->Result<Self>{
+        let mut pinned=Vec::new();
+        let filtered;
+        let triangles=if hidden.is_empty(){triangles}else{
+            if hidden.len()!=mesh.faces.len() || triangles.iter().any(|(_,i)|*i as usize>=hidden.len()){
+                return Err(Error::Invalid("Sculpt face visibility"));
+            }
+            pinned.resize(mesh.vertices.len(),false);
+            for (face,&hide) in mesh.faces.iter().zip(&hidden){
+                if hide {
+                    for &v in face{
+                        *pinned.get_mut(v as usize).ok_or(Error::Invalid("hidden vertex"))?=true;
+                    }
+                }
+            }
+            filtered=triangles.iter().copied().filter(|(_,i)|!hidden[*i as usize]).collect::<Vec<_>>();
+            filtered.as_slice()
+        };
         let world = mesh
             .vertices
             .iter()
@@ -155,7 +241,7 @@ impl Prepared {
             .collect::<Result<Vec<_>>>()?;
         // Smooth along actual polygon edges, including on symmetric quads.
         let corners = VertexFans::collect(
-            mesh.faces.iter().flat_map(|face| {
+            mesh.faces.iter().enumerate().filter(|(i,_)|!hidden.get(*i).copied().unwrap_or(false)).flat_map(|(_,face)| {
                 let n = face.len();
                 face.iter()
                     .enumerate()
@@ -172,6 +258,8 @@ impl Prepared {
         )?);
         let bounds = BoundsTree::new(&world, triangles, triangle_fans.clone());
         Ok(Self {
+            hidden_faces:Arc::new(hidden),
+            pinned:Arc::new(pinned),
             triangle_fans,
             world,
             triangles: Arc::new(triangles.to_vec()),
@@ -181,6 +269,11 @@ impl Prepared {
             lookup: OnceLock::new(),
         })
     }
+    pub fn face_at(&self,camera:&Camera, viewport:Viewport, pos:[f64;2])->Result<Option<u32>>{
+        let ray=camera.ray(pos,viewport)?;
+        Ok(self.bounds.surface(ray,&self.world,&self.triangles).map(|(t,_)|self.triangles[t].1))
+    }
+    pub fn visible_triangles(&self)->usize { self.triangles.len() }
     pub fn preview(&self) -> RenderBuffers {
         RenderBuffers::Mesh {
             vertices: self.world.clone(),
@@ -239,6 +332,9 @@ fn hover_hits(
     Ok(marks)
 }
 pub struct Stroke {
+    sets: Option<Arc<Vec<u32>>>,
+    paint: Option<face_sets::Paint>,
+    mask: Option<Arc<Vec<u8>>>,
     pub camera: Camera,
     pub viewport: Viewport,
     brush: Brush,
@@ -259,6 +355,10 @@ pub struct Stroke {
     display_dirty: std::collections::BTreeSet<u32>,
     topology_revision: u64,
     last: [f64; 2],
+    // Kept across local remeshing. The previous dab is distinct from the
+    // spacing accumulator, which may already point at the next sample.
+    previous_dab: [f64; 2],
+    plane: Option<(Point3, Point3)>,
     grab: Option<Grab>,
 }
 
@@ -293,7 +393,11 @@ pub fn focus_world_view(view: &mut ViewState, preset: CPlanePreset) -> Result<()
         .checked_add(1)
         .ok_or(Error::Overflow("camera revision"))?;
     next.validate()?;
-    plane.revision = view.cplane.revision.checked_add(1).ok_or(Error::Overflow("CPlane revision"))?;
+    plane.revision = view
+        .cplane
+        .revision
+        .checked_add(1)
+        .ok_or(Error::Overflow("CPlane revision"))?;
     view.camera = next;
     view.cplane = plane;
     Ok(())
@@ -330,6 +434,8 @@ impl Stroke {
     /// while the owned Dyntopo evaluator processes subsequent input samples.
     pub fn fixed_topology_preview(&self) -> Self {
         Self {
+            mask: self.mask.clone(),
+            sets: self.sets.clone(), paint: None,
             camera: self.camera.clone(),
             viewport: self.viewport,
             brush: self.brush,
@@ -350,6 +456,8 @@ impl Stroke {
             display_dirty: self.display_dirty.clone(),
             topology_revision: self.topology_revision,
             last: self.last,
+            previous_dab: self.previous_dab,
+            plane: self.plane,
             grab: self.grab.clone(),
         }
     }
@@ -381,6 +489,8 @@ impl Stroke {
     ) -> Result<Self> {
         let world = prepared.world.clone();
         Ok(Self {
+            mask: None,
+            sets: None, paint: None,
             camera,
             viewport,
             brush,
@@ -401,8 +511,27 @@ impl Stroke {
             prepared,
             dynamic: None,
             last: start,
+            previous_dab: start,
+            plane: None,
             grab: None,
         })
+    }
+
+    pub fn with_mask(mut self, mask: Option<Arc<Vec<u8>>>) -> Result<Self> {
+        if mask.as_ref().is_some_and(|m| m.len() != self.world.len()) {
+            return Err(Error::Invalid("mask vertex count"));
+        }
+        if self.dynamic.is_some() && (mask.is_some() || self.brush.paints_mask()) {
+            return Err(Error::Unsupported("mask requires fixed topology"));
+        }
+        self.mask = mask;
+        Ok(self)
+    }
+    pub fn mask(&self) -> Option<&Arc<Vec<u8>>> {
+        self.mask.as_ref()
+    }
+    pub fn paints_mask(&self) -> bool {
+        self.brush.paints_mask()
     }
 
     pub fn with_mirror_axes(mut self, axes: [bool; 3]) -> Result<Self> {
@@ -471,6 +600,7 @@ impl Stroke {
         radius: f64,
         facing: Point3,
         frame: MirrorFrame,
+        screen: [f64; 2],
     ) -> Vec<(usize, f64, Point3, Point3)> {
         self.generation = self.generation.wrapping_add(1);
         if self.generation == 0 {
@@ -486,7 +616,16 @@ impl Stroke {
             self.visited[i] = self.generation;
             let p = frame.point(self.world[i]);
             let offset = sub(p, hit);
-            let d = dot(offset, offset) / (radius * radius);
+            let d = if self.brush == Brush::Grab2D {
+                // Projected falloff, still constrained to the connected front skin.
+                let Ok(Some(p)) = self.camera.project(p, self.viewport) else {
+                    continue;
+                };
+                ((p.screen[0] - screen[0]).powi(2) + (p.screen[1] - screen[1]).powi(2))
+                    / self.radius_px.powi(2)
+            } else {
+                dot(offset, offset) / (radius * radius)
+            };
             if d >= 1. {
                 continue;
             }
@@ -521,6 +660,9 @@ impl Stroke {
         target: f64,
         limits: om9_core::budget::Limits,
     ) -> Result<()> {
+        if self.mask.is_some() || self.brush.paints_mask() || self.paints_sets() || self.sets.is_some() {
+            return Err(Error::Unsupported("mask requires fixed topology"));
+        }
         if !target.is_finite() || target <= 0. {
             return Err(Error::Invalid("dynamic edge length"));
         }
@@ -664,6 +806,8 @@ impl Stroke {
         )?
         .with_mirror_axes(dynamic.axes)?;
         next.topology_revision = self.topology_revision.wrapping_add(1);
+        next.previous_dab = self.previous_dab;
+        next.plane = self.plane;
         next.dynamic = Some(dynamic);
         *self = next;
         Ok(true)
@@ -673,6 +817,8 @@ impl Stroke {
     }
     pub fn into_prepared(self) -> Prepared {
         Prepared {
+            hidden_faces:self.prepared.hidden_faces.clone(),
+            pinned:self.prepared.pinned.clone(),
             world: self.world,
             triangles: self.triangles,
             corners: self.corners,
@@ -689,6 +835,7 @@ impl Stroke {
         let topology_changed = self.adapt(screen)?;
         let ray = self.camera.ray(screen, self.viewport)?;
         let view = unit(sub(self.camera.target, self.camera.eye))?;
+        let previous = std::mem::replace(&mut self.previous_dab, screen);
         let mut motions = HashMap::<usize, Motion>::new();
         if let Some(grab) = &self.grab {
             let delta = if screen == grab.start {
@@ -696,8 +843,20 @@ impl Stroke {
             } else {
                 sub(plane_point(ray, grab.center, view), grab.center)
             };
-            for &(i, p, w, f) in &grab.points {
-                let offset = mul(self.frames[f].vector(delta), self.strength * w);
+            for &(i, p, w, f, normal) in &grab.points {
+                let displacement = match self.brush {
+                    Brush::Thumb => sub(delta, mul(normal, dot(delta, normal))),
+                    Brush::GrabSilhouette => {
+                        mul(delta, (1. - dot(normal, view).powi(2)).max(0.).sqrt())
+                    }
+                    Brush::ElasticGrab => elastic_translation(
+                        sub(self.frames[f].point(p), grab.center),
+                        delta,
+                        grab.radius,
+                    ),
+                    _ => delta,
+                };
+                let offset = mul(self.frames[f].vector(displacement), self.strength * w);
                 motions.entry(i).or_default().include(p, offset, w);
             }
             return Ok(self.apply_motions(motions, true));
@@ -710,6 +869,16 @@ impl Stroke {
             .ray([screen[0] + self.radius_px, screen[1]], self.viewport)?;
         let span = sub(plane_point(edge, hit, view), hit);
         let radius = dot(span, span).sqrt();
+        if self.paints_sets() { return self.face_dab(seed,hit,radius,ray); }
+        let movement = if screen != previous {
+            sub(
+                hit,
+                plane_point(self.camera.ray(previous, self.viewport)?, hit, view),
+            )
+        } else {
+            [0.; 3]
+        };
+        let mut mask_points = HashMap::<usize, f64>::new();
         let mut anchors = Vec::new();
         let mut primary_anchors = 0;
         let mut primary_changes: Vec<(usize, Point3, f64)> = Vec::new();
@@ -732,9 +901,9 @@ impl Stroke {
                     }
                 }
                 for a in 0..primary_anchors {
-                    let (i, _, w, _) = anchors[a];
+                    let (i, _, w, _, normal) = anchors[a];
                     if let Some(j) = pairs.partner(f, i) {
-                        anchors.push((j, self.world[j], w, f));
+                        anchors.push((j, self.world[j], w, f, normal));
                     }
                 }
                 let reflected = Ray {
@@ -754,24 +923,53 @@ impl Stroke {
                 .0
                 .map(|i| frame.point(self.world[i as usize]));
             let facing = unit(cross(sub(b, a), sub(c, a)))?;
-            let points = self.neighborhood(seed, hit, radius, facing, frame);
+            let points = self.neighborhood(seed, hit, radius, facing, frame, screen);
             if points.is_empty() {
                 continue;
             }
-            if self.brush == Brush::Drag {
+            if self.brush.paints_mask() {
+                // Use the strongest sample at seams. A reflected dab must not
+                // compound opacity or erase twice on a symmetry plane.
+                for (i, w, _, _) in points {
+                    let mut include = |j| {
+                        let old = mask_points.entry(j).or_default();
+                        *old = old.max(w);
+                    };
+                    include(i);
+                    if f == 0
+                        && let Some(pairs) = &self.symmetry
+                    {
+                        for pass in 1..self.frames.len() {
+                            if let Some(j) = pairs.partner(pass, i) {
+                                include(j);
+                            }
+                        }
+                    }
+                }
+                continue;
+            }
+            if self.brush.anchored() {
                 anchors.extend(
                     points
                         .into_iter()
                         .filter(|(i, _, _, _)| {
                             f == 0 || self.symmetry.as_ref().unwrap().partner(f, *i).is_none()
                         })
-                        .map(|(i, w, _, _)| (i, self.world[i], w, f)),
+                        .map(|(i, w, n, _)| (i, self.world[i], w, f, n)),
                 );
                 if f == 0 {
                     primary_anchors = anchors.len();
                 }
             } else {
-                self.brush_motion(f, points, hit, radius, ray.direction, &mut motions)?;
+                self.brush_motion(
+                    f,
+                    points,
+                    hit,
+                    radius,
+                    ray.direction,
+                    movement,
+                    &mut motions,
+                )?;
                 if f == 0 && self.frames.len() > 1 {
                     primary_changes.extend(
                         motions
@@ -781,23 +979,29 @@ impl Stroke {
                 }
             }
         }
+        if self.brush.paints_mask() {
+            return Ok(self.apply_mask(mask_points));
+        }
         if !anchors.is_empty() {
             self.grab = Some(Grab {
                 start: screen,
                 center: hit,
+                radius,
                 points: anchors,
             });
         }
         Ok(self.apply_motions(motions, false) || topology_changed)
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn brush_motion(
-        &self,
+        &mut self,
         frame_index: usize,
         points: Vec<(usize, f64, Point3, Point3)>,
         hit: Point3,
         radius: f64,
         direction: Point3,
+        movement: Point3,
         motions: &mut HashMap<usize, Motion>,
     ) -> Result<()> {
         let frame = self.frames[frame_index];
@@ -814,6 +1018,9 @@ impl Stroke {
         // Face the viewer even on an imported mesh with reversed winding.
         let orientation = if dot(axis, direction) > 0. { -1. } else { 1. };
         axis = mul(axis, orientation);
+        let (origin, fixed_axis) = *self.plane.get_or_insert((centroid, axis));
+        let along = sub(movement, mul(axis, dot(movement, axis)));
+        let heading = unit(along).ok();
         for (i, w, n, mean) in points {
             if frame_index > 0
                 && self
@@ -831,19 +1038,115 @@ impl Stroke {
             let gain = self.strength * w;
             let delta = match self.brush {
                 Brush::Draw => mul(axis, radius * 0.26 * gain),
+                Brush::DrawSharp => mul(axis, radius * 0.26 * gain * w.powi(3)),
+                Brush::Layer => {
+                    // One reference per stroke. Repeated passes fill the
+                    // remaining height instead of stacking another layer.
+                    let original = frame.point(self.prepared.world[i]);
+                    let height = dot(sub(p, original), fixed_axis) * self.strength.signum();
+                    let remaining = (0.25 * radius * self.strength.abs() - height).max(0.);
+                    mul(fixed_axis, remaining * self.strength.signum() * w)
+                }
+                Brush::Clay | Brush::ClayStrips | Brush::ClayThumb => {
+                    // Deposit only on the near side of the offset plane. This
+                    // levels peaks without inverting an already raised ridge.
+                    let sign = self.strength.signum();
+                    let depth = (dot(sub(centroid, p), axis) * sign + 0.18 * radius)
+                        .clamp(0., 0.35 * radius);
+                    match self.brush {
+                        Brush::ClayStrips => {
+                            let footprint = if let Some(dir) = heading {
+                                let u = dot(tangent, dir) / (0.38 * radius);
+                                let v = dot(tangent, cross(axis, dir)) / (0.85 * radius);
+                                (1. - u.abs().max(v.abs()).powi(4)).max(0.)
+                            } else {
+                                w
+                            };
+                            mul(axis, depth * self.strength * footprint)
+                        }
+                        Brush::ClayThumb => add(mul(axis, -depth * gain), mul(along, gain * 0.55)),
+                        _ => add(
+                            mul(axis, depth * gain),
+                            mul(sub(mean, p), gain.abs() * 0.12),
+                        ),
+                    }
+                }
+                Brush::Blob => add(mul(tangent, 0.32 * gain), mul(axis, radius * 0.30 * gain)),
                 Brush::Inflate => mul(n, orientation * radius * 0.32 * gain),
+                Brush::CreaseSharp => add(
+                    mul(tangent, -0.75 * gain * w),
+                    mul(axis, -radius * 0.45 * gain * w.powi(4)),
+                ),
                 Brush::Crease => add(
                     mul(tangent, -0.38 * gain),
                     mul(axis, -radius * 0.27 * gain * w),
                 ),
                 Brush::Flatten => mul(axis, dot(sub(centroid, p), axis) * gain),
+                Brush::Plateau => mul(fixed_axis, dot(sub(origin, p), fixed_axis) * gain),
+                Brush::Fill => mul(axis, dot(sub(centroid, p), axis).max(0.) * gain),
+                Brush::Scrape | Brush::Trim => {
+                    let normal = if self.brush == Brush::Trim {
+                        fixed_axis
+                    } else {
+                        axis
+                    };
+                    let center = if self.brush == Brush::Trim {
+                        hit
+                    } else {
+                        centroid
+                    };
+                    let height = dot(sub(center, p), normal);
+                    let step = if gain < 0. {
+                        height.max(0.)
+                    } else {
+                        height.min(0.)
+                    };
+                    mul(normal, step * gain.abs())
+                }
+                Brush::Nudge => mul(sub(movement, mul(n, dot(n, movement))), gain),
+                Brush::ScrapeMultiplane => {
+                    let Some(dir) = heading else { continue };
+                    let side = cross(axis, dir);
+                    let side_sign = dot(tangent, side).signum();
+                    // A pair of planes tilted 30 degrees from the fitted plane.
+                    let plane = add(mul(axis, 3f64.sqrt() * 0.5), mul(side, side_sign * 0.5));
+                    let gap = dot(sub(centroid, p), plane);
+                    let depth = if gain < 0. { gap.max(0.) } else { gap.min(0.) };
+                    mul(plane, depth * gain.abs())
+                }
+                Brush::Pull => mul(movement, gain * w),
+                Brush::SnakeHook => {
+                    let lift = dot(movement, movement).sqrt() * 0.18;
+                    let swing = cross(cross(axis, along), radial);
+                    mul(
+                        add(add(movement, mul(axis, lift)), mul(swing, 0.45 / radius)),
+                        gain,
+                    )
+                }
+                Brush::ElasticSnakeHook => mul(elastic_translation(radial, movement, radius), gain),
+                Brush::RelaxSlide | Brush::RelaxPinch => {
+                    let drive = if self.brush == Brush::RelaxSlide {
+                        movement
+                    } else {
+                        mul(tangent, -0.32)
+                    };
+                    let shift = add(mul(drive, gain), mul(sub(mean, p), gain.abs() * 0.4));
+                    mul(sub(shift, mul(n, dot(shift, n))), 0.65)
+                }
                 Brush::Pinch => mul(tangent, -0.52 * gain),
                 Brush::Smooth => mul(sub(mean, p), gain),
                 Brush::Twist => {
                     let (sin, cos) = (0.68 * gain).sin_cos();
                     add(mul(tangent, cos - 1.), mul(cross(axis, tangent), sin))
                 }
-                Brush::Drag => unreachable!(),
+                Brush::Mask
+                | Brush::FaceSetPaint
+                | Brush::MaskSmooth
+                | Brush::Drag
+                | Brush::Thumb
+                | Brush::Grab2D
+                | Brush::GrabSilhouette
+                | Brush::ElasticGrab => unreachable!(),
             };
             if dot(delta, delta) > (radius * 1e-12).powi(2) {
                 motions
@@ -855,12 +1158,58 @@ impl Stroke {
         Ok(())
     }
 
+    fn apply_mask(&mut self, points: HashMap<usize, f64>) -> bool {
+        if points.is_empty() {
+            return false;
+        }
+        let values = self
+            .mask
+            .get_or_insert_with(|| Arc::new(vec![0; self.world.len()]));
+        let values = Arc::make_mut(values);
+        let mut edits = Vec::with_capacity(points.len());
+        for (i, w) in points {
+            if self.prepared.pinned.get(i)==Some(&true){continue;}
+            let v = f64::from(values[i]);
+            let delta = if self.brush == Brush::MaskSmooth {
+                let mut ids = Vec::new();
+                for &[a, b] in &self.corners[i] {
+                    ids.extend([a, b]);
+                }
+                ids.sort_unstable();
+                ids.dedup();
+                let sum = ids
+                    .iter()
+                    .map(|&j| f64::from(values[j as usize]))
+                    .sum::<f64>();
+                (sum - v * ids.len() as f64) / (ids.len() + 1) as f64 * self.strength.abs()
+            } else {
+                self.strength * 255.
+            };
+            let next = (v + w * delta).round().clamp(0., 255.) as u8;
+            if next != values[i] {
+                edits.push((i, next));
+            }
+        }
+        for &(i, next) in &edits {
+            values[i] = next;
+            self.display_dirty.insert(i as u32);
+        }
+        !edits.is_empty()
+    }
+
     fn apply_motions(&mut self, motions: HashMap<usize, Motion>, anchored: bool) -> bool {
         let mut changed = false;
         for (i, m) in motions {
             // Blend coincident copies against the same pre-dab vertex. A seam
             // receives one stroke's strength and opposing components cancel.
-            let next = add(m.base, mul(m.weighted, 1. / m.weight));
+            // Apply protection after symmetry so each destination uses its own
+            // mask, including paired vertices and anchored deformations.
+            let protection = self.mask.as_ref().map_or(0, |m| m[i]);
+            if protection == 255 || self.prepared.pinned.get(i)==Some(&true) {
+                continue;
+            }
+            let gain = f64::from(255 - protection) / 255.;
+            let next = add(m.base, mul(m.weighted, gain / m.weight));
             if self.world[i] != next {
                 changed = true;
                 for &face in &self.prepared.triangle_fans[i] {
@@ -875,21 +1224,29 @@ impl Stroke {
     }
 
     pub fn advance(&mut self, pos: [f64; 2], release: bool) -> Result<bool> {
+        let mut changed = false;
+        for screen in self.sample_positions(pos, release) {
+            changed |= self.dab(screen)?;
+        }
+        Ok(changed)
+    }
+
+    fn sample_positions(&mut self, pos: [f64; 2], release: bool) -> Vec<[f64; 2]> {
         let start = self.last;
         let dx = pos[0] - start[0];
         let dy = pos[1] - start[1];
         let length = dx.hypot(dy);
         if length < 0.01 {
-            return Ok(false);
+            return vec![];
         }
-        if self.brush == Brush::Drag {
+        if self.brush.anchored() {
             self.last = pos;
-            return self.dab(pos);
+            return vec![pos];
         }
         let spacing = (self.radius_px * 0.38).max(2.);
         let steps = (length / spacing).floor() as usize;
         if steps == 0 && !release {
-            return Ok(false);
+            return vec![];
         }
         let covered = if release {
             length
@@ -897,13 +1254,13 @@ impl Stroke {
             steps as f64 * spacing
         };
         let samples = steps.clamp(1, 24);
-        let mut changed = false;
+        let mut positions = Vec::with_capacity(samples);
         for i in 1..=samples {
             let t = covered / length * i as f64 / samples as f64;
             self.last = [start[0] + dx * t, start[1] + dy * t];
-            changed |= self.dab(self.last)?;
+            positions.push(self.last);
         }
-        Ok(changed)
+        positions
     }
 
     pub fn hover_marks(&self, pos: [f64; 2]) -> Result<Vec<[f64; 2]>> {
@@ -946,6 +1303,9 @@ impl Stroke {
     }
 
     pub fn edited(&self, original: &Mesh) -> Result<Option<Mesh>> {
+        if self.brush.paints_mask() || self.paints_sets() {
+            return Ok(None);
+        }
         if let Some(d) = &self.dynamic {
             let changed = self.edited_vertices(&d.mesh)?;
             return Ok(changed.or_else(|| d.changed.then(|| d.mesh.clone())));

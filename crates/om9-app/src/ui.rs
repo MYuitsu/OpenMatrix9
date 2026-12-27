@@ -426,6 +426,7 @@ enum MemoryRecoveryTarget {
 pub struct MatrixApp {
     pub controller: Controller,
     sculpt: Option<sculpt::Studio>,
+    sculpt_shelf: sculpt::BrushShelf,
     live_mcp: Option<crate::mcp::live::LiveHost>,
     #[cfg(any(windows, target_os = "macos"))]
     clipboard_shortcut_hook: Option<om9_native_owner::clipboard::ShortcutHook>,
@@ -531,6 +532,8 @@ pub struct MatrixApp {
     file_error: String,
     /// Pending Rhino 3DM picker: `Some(true)` export, `Some(false)` import.
     three_dm_request: Option<bool>,
+    rhino_open_source: Option<(PathBuf, om9_exchange::UnitResolution)>,
+    rhino_units: Option<files::RhinoUnits>,
     /// File ▸ Export Selected is waiting for the native `.stl` save dialog.
     stl_request: bool,
     stl_profile_draft: Option<f64>,
@@ -899,6 +902,8 @@ pub struct UiAudit {
     started: std::time::Instant,
     viewport_menu: bool,
     sculpt_workspace: bool,
+    sculpt_ready: bool,
+    sculpt_waits: usize,
     selection: bool,
     occurrences: bool,
     selection_points: Option<[[f64; 2]; 2]>,
@@ -952,6 +957,8 @@ impl UiAudit {
             started: std::time::Instant::now(),
             viewport_menu: std::env::var("OM9_UI_AUDIT_VIEWPORT_MENU").is_ok_and(|s| s == "1"),
             sculpt_workspace: std::env::var("OM9_UI_AUDIT_SCULPT").is_ok_and(|s| s == "1"),
+            sculpt_ready: false,
+            sculpt_waits: 0,
             selection: std::env::var("OM9_UI_AUDIT_SELECTION").is_ok_and(|s| s == "1")
                 || std::env::var("OM9_UI_AUDIT_OCCURRENCES").is_ok_and(|s| s == "1"),
             occurrences: std::env::var("OM9_UI_AUDIT_OCCURRENCES").is_ok_and(|s| s == "1"),
@@ -1091,6 +1098,9 @@ impl MatrixApp {
             }
         }
         if let Some(path) = &config.layout_path {
+            if let Err(error) = app.sculpt_shelf.load(path.with_file_name("sculpt.json")) {
+                app.transcript.append_history(&format!("Sculpt settings: {error}"));
+            }
             if let Err(error) = app.load_undo_settings(&path.with_file_name("undo.json")) {
                 app.transcript.append_history(&format!("Undo settings: {error}"));
             }
@@ -1128,6 +1138,7 @@ impl MatrixApp {
         let mut app = Self {
             live_mcp: None,
             sculpt: None,
+            sculpt_shelf: Default::default(),
             object_info_cache: Default::default(),
             object_info_async: Default::default(),
             gpu_viewports: std::collections::BTreeMap::new(),
@@ -1285,6 +1296,8 @@ impl MatrixApp {
             file_prompt_token: None,
             file_error: String::with_capacity(512),
             three_dm_request: None,
+            rhino_open_source: None,
+            rhino_units: None,
             stl_request: false,
             stl_profile_draft: None,
             stl_angle_draft: 0.3,
@@ -2890,6 +2903,15 @@ impl MatrixApp {
             return;
         }
         let command = draft.trim().trim_start_matches('_');
+        if !self.controller.is_running() && self.controller.file_operation().is_none()
+            && (command.eq_ignore_ascii_case("Import") || command.eq_ignore_ascii_case("Import3DM"))
+        {
+            self.transcript.append_history(&prompt_echo(&self.controller.prompt(), &draft));
+            self.transcript.record_command(&draft);
+            self.transcript.set_draft("");
+            self.three_dm_request = Some(false);
+            return;
+        }
         let surface_command = if command.eq_ignore_ascii_case("OnSurface") {
             Some((SurfaceConstraintKind::Surface, false))
         } else if command.eq_ignore_ascii_case("OnPolysurface") {
@@ -4336,7 +4358,7 @@ impl MatrixApp {
                 }
                 self.status.info("Cancelling Open…");
             } else if let Some(result) = self.controller.poll_file_open_worker() {
-                let _ = self.file_feedback(ui.ctx(), result);
+                self.rhino_open_feedback(ui.ctx(), result);
                 ui.ctx().request_repaint();
             }
             if self.controller.file_open_worker_pending() {
@@ -4811,6 +4833,31 @@ impl MatrixApp {
             }
         }
         if !self.viewport_menu_owns_frame && !self.focus_cmd && !ui.ctx().egui_wants_keyboard_input()
+            && !egui::Popup::is_any_open(ui.ctx())
+            && let Some(session) = self.controller.gem_edits_session()
+            && session.tool == crate::session::gem_edits::GemEditsTool::Control
+            && session.control_pick.is_none()
+        {
+            let (mut culet, mut north) = (session.control_culet, session.control_north);
+            let mut changed = false;
+            for (key, letter, guide) in [(Key::Z, "z", &mut culet), (Key::X, "x", &mut north)] {
+                if let Some(guide) = guide
+                    && ui.input_mut(|input| input.consume_key(Modifiers::NONE, key))
+                {
+                    ui.input_mut(|input| input.events.retain(|event| {
+                        !matches!(event, egui::Event::Text(text) if text.eq_ignore_ascii_case(letter))
+                    }));
+                    guide.away = !guide.away;
+                    changed = true;
+                }
+            }
+            if changed {
+                let result = self.controller.gem_control_set_guides(culet, north, session.control_axis);
+                self.feedback(result);
+                self.release_command_editor_focus(ui.ctx());
+            }
+        }
+        if !self.viewport_menu_owns_frame && !self.focus_cmd && !ui.ctx().egui_wants_keyboard_input()
             && self.controller.gem_placement_session().is_some_and(|session|
                 session.tool == crate::session::gem_placement::GemPlacementTool::Follow)
             && ui.input_mut(|input| input.consume_key(Modifiers::NONE, Key::Z)) {
@@ -5115,7 +5162,7 @@ impl MatrixApp {
         let viewport_popup_open =
             self.view_menu_capture.is_some() && egui::Popup::is_any_open(&ctx);
         let layer_dialog_open = self.controller.layer_dialog().is_some();
-        let file_open = self.controller.file_operation().is_some();
+        let file_open = self.controller.file_operation().is_some() || self.rhino_units.is_some();
         let options_open = self.undo_settings_draft.is_some();
         self.viewport_menu_owns_frame = viewport_popup_open
             || layer_dialog_open
@@ -5255,6 +5302,21 @@ impl MatrixApp {
             } else if self.f6_open && !self.f6_pinned {
                 self.f6_open = false;
                 self.focus_cmd = true;
+            } else if self.controller.gem_pave_needs_start_point()
+                || self.controller.gem_pave_session().is_some_and(|s| s.start_inputs.is_some()
+                    || (s.surface_pick && s.tool == crate::session::gem_pave::PaveTool::Sphere))
+            {
+                self.controller.cancel_pave_start();
+                self.refresh_command_prompt();
+                self.release_command_editor_focus(&ctx);
+            } else if matches!(self.controller.gem_builder_pick(), Some(
+                crate::session::gem_placement::GemBuilderPick::ListGem |
+                crate::session::gem_placement::GemBuilderPick::FlowLine |
+                crate::session::gem_placement::GemBuilderPick::FlowPlane
+            )) {
+                self.controller.cancel_gem_builder_pick();
+                self.refresh_command_prompt();
+                self.release_command_editor_focus(&ctx);
             } else {
                 self.controller.cancel();
                 self.hover = None;
@@ -6024,6 +6086,9 @@ impl MatrixApp {
                 port.is_some_and(|p|p.displays_content(scene,self.controller.selection_state().revision,
                     self.controller.preview_revision(),view.cplane.revision,self.controller.display_hidden_sources(),view.mode)));
             let displayed=port.and_then(|p|p.displayed_camera()).unwrap_or(&view.camera).clone();
+            if let Some(audit)=self.audit.as_mut() && audit.sculpt_workspace {
+                audit.sculpt_ready=current;
+            }
             self.sculpt_pointer(ui,&displayed,viewport,rect,current);
         }
         let gpu_drew = if let Some(state) = self.gpu_state.as_ref() {
@@ -10299,6 +10364,20 @@ impl MatrixApp {
                 receipt["scope"] = serde_json::json!("Sculpt workspace");
                 receipt["sculpt"] = serde_json::json!({
                     "brush": self.sculpt.as_ref().map(|studio| studio.brush),
+                    "visible_triangles": self.controller.sculpt_density_info().map(|d|d.3),
+                    "face_sets": self.controller.sculpt_set_rows(),
+                    "mask_overlay": self.controller.sculpt_mask_visible(),
+                    "hidden_faces": self.controller.sculpt_set_rows().iter().filter(|row|row.2).map(|row|row.1).sum::<usize>(),
+                    "painted_faces": self.controller.document().entities.values().filter_map(|e| {
+                        let om9_core::geometry::Geometry::Mesh(mesh)=&e.geometry else{return None;};
+                        let ext=e.extension(om9_core::sculpt_face_sets::SLOT)?;
+                        Some(om9_core::sculpt_face_sets::decode(mesh,ext).ok()?.iter().filter(|&&v|v!=0).count())
+                    }).sum::<usize>(),
+                    "masked_vertices": self.controller.document().entities.values().filter_map(|e| {
+                        let om9_core::geometry::Geometry::Mesh(mesh)=&e.geometry else{return None;};
+                        let ext=e.extension(om9_core::sculpt_mask::SLOT)?;
+                        Some(om9_core::sculpt_mask::decode(mesh,ext).ok()?.iter().filter(|&&v|v>0).count())
+                    }).sum::<usize>(),
                     "matrix_sidebar_visible": self.sidebar_rect.is_some(),
                     "gpu_views": self.gpu_drawn_views.iter().map(|id| id.title()).collect::<Vec<_>>(),
                 });
@@ -10852,13 +10931,131 @@ impl eframe::App for MatrixApp {
                 modifiers: Modifiers::NONE,
             };
             if audit.sculpt_workspace {
+                let sets = std::env::var("OM9_UI_AUDIT_SCULPT_FACE_SETS").is_ok_and(|v|v=="1");
+                let create_set=std::env::var("OM9_UI_AUDIT_CREATE_SET").ok();
+                use om9_core::sculpt_face_sets::edges::Kind;
+                let edge_kind = match create_set.as_deref() {
+                    Some("sharp") => Some((Kind::Sharp, 100)),
+                    Some("crease") => Some((Kind::Crease, 50)),
+                    Some("bevel") => Some((Kind::Bevel, 75)),
+                    _ => None,
+                };
+                let mask = sets || std::env::var("OM9_UI_AUDIT_SCULPT_MASK").is_ok_and(|v| v == "1");
+                if mask {
+                    // Match the isolated Sculpt fixture replay. A background
+                    // audit window does not own the desktop pointer or focus.
+                    raw.focused = true;
+                    if let Some(view) = raw.viewports.get_mut(&raw.viewport_id) {
+                        view.focused = Some(true);
+                    }
+                    raw.events.retain(|e| matches!(e, egui::Event::Screenshot { .. }));
+                    if matches!(step,16|17|42) && !audit.sculpt_ready && audit.sculpt_waits<180 {
+                        audit.sculpt_waits+=1;
+                        audit.step=step;
+                        ctx.request_repaint();
+                        return;
+                    }
+                }
                 match step {
                     0 => raw.events.push(egui::Event::Text("Sphere".into())),
                     2 => raw.events.push(egui::Event::Text("0,0,0".into())),
                     4 => raw.events.push(egui::Event::Text("6".into())),
-                    6 => raw.events.push(egui::Event::Text("Sculpt".into())),
+                    6 => raw.events.push(egui::Event::Text(if sets { "SculptFaceSetPaint" } else if mask { "SculptMask" } else { "Sculpt" }.into())),
                     1 | 3 | 5 | 7 => raw.events.push(key(Key::Enter)),
-                    12 => {
+                    9 if mask => {
+                        if let Some(&id) = self.controller.document().entities.keys().next()
+                            && let Ok(source) = self.controller.document().stamp(id)
+                            && self.controller.sculpt_mesh_copy(source).is_ok() {
+                            audit.checks.push("Sculpt mesh copy ready".into());
+                        }
+                    }
+                    16..=29 if mask => {
+                        if let Some(rect) = self.view_rects.get(&ViewId::Perspective) {
+                            let t = step as f32 - 17.;
+                            let pos = rect.center() + egui::vec2((t - 5.5) * 13., (t * 0.53).sin() * 31.);
+                            raw.events.push(egui::Event::PointerMoved(pos));
+                            if matches!(step, 17 | 29) {
+                                raw.events.push(egui::Event::PointerButton {
+                                    pos, button: egui::PointerButton::Primary,
+                                    pressed: step == 17, modifiers: Modifiers::NONE,
+                                });
+                            }
+                        }
+                    }
+                    32 if sets && edge_kind.is_some() => {
+                        if let Some((kind,weight)) = edge_kind {
+                            match self.controller.edit_edge_marks(kind,Some(weight),None) {
+                                Ok(n) if n > 0 => audit.checks.push(format!("{kind:?} marked {n} borders at {weight}%")),
+                                other => audit.checks.push(format!("FAILED edge marks {other:?}")),
+                            }
+                        }
+                    }
+                    33 if sets => {
+                        use om9_core::sculpt_face_sets::Visibility;
+                        let action=match std::env::var("OM9_UI_AUDIT_FACE_VISIBILITY").as_deref(){
+                            Ok("isolate"|"restore")=>Some(Visibility::Isolate(1)),
+                            Ok("hide")=>Some(Visibility::Hide(1)),
+                            _=>None
+                        };
+                        if let Some(action)=action {
+                            let result=self.controller.change_face_visibility(action,None);
+                            audit.checks.push(format!("Face Set visibility {action:?} {result:?}"));
+                        }
+                    }
+                    35 if sets && edge_kind.is_some() => {
+                        // Remove the source boundary so only the saved edge channel can restore it.
+                        match self.controller.create_face_set(om9_core::sculpt_face_sets::CreateFrom::Visible,None) {
+                            Ok(_) => audit.checks.push("Merged visible faces before edge split".into()),
+                            Err(e) => audit.checks.push(format!("FAILED merge before edge split {e}")),
+                        }
+                    }
+                    35 if sets && matches!(create_set.as_deref(), Some("uv" | "material")) => {
+                        match self.controller.audit_face_set_input(create_set.as_deref() == Some("uv")) {
+                            Ok(()) => audit.checks.push("Face Set input ready".into()),
+                            Err(e) => audit.checks.push(format!("FAILED Face Set input {e}")),
+                        }
+                    }
+                    37 if sets && std::env::var("OM9_UI_AUDIT_FACE_VISIBILITY").as_deref()==Ok("restore") => {
+                        let result=self.controller.change_face_visibility(om9_core::sculpt_face_sets::Visibility::ShowAll,None);
+                        audit.checks.push(format!("Show all {result:?}"));
+                    }
+                    37 => {
+                        use sculpt::SetAction;
+                        if let Some(studio) = self.sculpt.as_mut() {
+                            let action = match create_set.as_deref() {
+                                Some("mask") => Some(SetAction::Mask),
+                                Some("visible") => Some(SetAction::Visible),
+                                Some("islands") => Some(SetAction::Islands),
+                                Some("boundaries") => Some(SetAction::Existing),
+                                Some("uv") => Some(SetAction::Uv),
+                                Some("material") => Some(SetAction::Material),
+                                Some("sharp" | "crease" | "bevel") => edge_kind.map(|(kind,_)|SetAction::Edge(kind)),
+                                Some("angle") => {
+                                    studio.split_angle = 9;
+                                    Some(SetAction::Angle)
+                                }
+                                _ => None,
+                            };
+                            if let Some(action) = action {
+                                studio.create_set(&mut self.controller, action);
+                            }
+                        }
+                    }
+                    n if n == (if mask { 42 } else { 12 }) => {
+                        if let Some(mode)=create_set {
+                            let expected = match mode.as_str() { "mask" => 1, "angle" | "uv" | "material" => 3, _ => 2 };
+                            if edge_kind.is_some() && self.controller.sculpt_set_rows().len() < 2 {
+                                audit.checks.push("FAILED edge split did not restore the boundary".into());
+                            }
+                            if !self.controller.sculpt_set_rows().iter().any(|&(id,n,h)|id==expected && n>0 && !h){
+                                audit.checks.push(format!("FAILED create set from {mode}"));
+                            }
+                        }
+                        if sets && !self.controller.sculpt_has_sets() {
+                            audit.checks.push("FAILED Face Set replay".into());
+                        } else if mask && !sets && !self.controller.sculpt_has_mask() {
+                            audit.checks.push("FAILED mask replay did not protect any vertices".into());
+                        }
                         ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(Default::default()));
                         audit.awaiting_screenshot = true;
                     }

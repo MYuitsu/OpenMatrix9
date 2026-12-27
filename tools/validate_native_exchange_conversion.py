@@ -297,7 +297,7 @@ def main():
             return hashlib.sha256(file.read_bytes()).hexdigest()
         dependency = ROOT / "build/standalone-deps/opennurbs"
         commit = subprocess.check_output(["rtk", "git", "-C", str(dependency), "rev-parse", "HEAD"], text=True).strip()
-        assert commit == "eb92af3ba1806b0a34a99aba0d3bda83e3d46083", commit
+        assert commit == "3f83e25d9f65bae2bf2a476ad73d7161796f2e6c", commit
         assert subprocess.run(["rtk", "git", "-C", str(dependency), "diff", "--quiet", "HEAD"], capture_output=True).returncode == 0
         json_dependency = ROOT / "build/standalone-deps/nlohmann-json-3.11.3"
         assert digest(json_dependency / "json.hpp") == "9bea4c8066ef4a1c206b2be5a36302f8926f7fdc6087af5d20b417d0cf103ea6"

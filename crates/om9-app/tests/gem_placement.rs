@@ -3164,6 +3164,102 @@ fn list_builder_remembers_parameters_without_remembering_the_curve() {
 }
 
 #[test]
+fn list_picks_multiple_gems_in_viewport_order_then_reorders_and_removes() {
+    use eframe::egui;
+    use om9_app::ui::MatrixApp;
+    use om9_scene::{camera::Viewport, workspace::ViewId};
+
+    let path = line("path", [-8., 0., 0.], [8., 0., 0.]);
+    let mut doc = Document::with_template_tolerance("list picks");
+    let rail = path.id;
+    doc.entities.insert(rail, path);
+    for (x, diameter) in [(-5., 1.), (0., 2.), (5., 3.)] {
+        let spec = GemSpec::round(diameter, diameter * 0.62).unwrap();
+        let mut gem = Entity::new("stone", Geometry::Mesh(build_mesh(&spec).unwrap().mesh), None);
+        gem.placement = Transform::translation([x, 4., 0.]);
+        if x == 0. {
+            for axis in 0..3 { gem.placement.0[axis][axis] = 1.25; }
+        }
+        gem.extensions.insert(GEM_EXTENSION_SLOT.into(), GemRecord::new(spec).with_id(GemId(gem.id)).as_extension().unwrap());
+        doc.entities.insert(gem.id, gem);
+    }
+    let mut app = MatrixApp::new(doc).unwrap();
+    app.controller.select_objects(&[rail]).unwrap();
+    app.controller.dispatch(LIST_ON_CURVE, InvocationOrigin::Menu).unwrap();
+    let ctx = egui::Context::default();
+    let frame = |app: &mut MatrixApp, events| {
+        let mut out = ctx.run_ui(egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1440., 960.))),
+            focused: true, events, ..Default::default()
+        }, |ui| app.show(ui));
+        out.textures_delta.clear();
+        out.shapes
+    };
+    let click = |app: &mut MatrixApp, pos| {
+        frame(app, vec![egui::Event::PointerMoved(pos)]);
+        for pressed in [true, false] {
+            frame(app, vec![egui::Event::PointerButton { pos, pressed, button: egui::PointerButton::Primary,
+                modifiers: egui::Modifiers::NONE }]);
+        }
+    };
+    let label = |app: &mut MatrixApp, prefix: &str| {
+        let pos = frame(app, vec![]).iter().rev().find_map(|item| match &item.shape {
+            egui::Shape::Text(t) if t.galley.job.text.starts_with(prefix) &&
+                item.clip_rect.contains(t.visual_bounding_rect().center()) => Some(t.visual_bounding_rect().center()),
+            _ => None,
+        }).unwrap_or_else(|| panic!("missing {prefix}"));
+        click(app, pos);
+    };
+    let wheel = |app: &mut MatrixApp, dy| {
+        frame(app, vec![egui::Event::PointerMoved(egui::pos2(95., 876.)), egui::Event::MouseWheel {
+            unit: egui::MouseWheelUnit::Point, delta: egui::vec2(0., dy),
+            modifiers: egui::Modifiers::NONE, phase: egui::TouchPhase::Move,
+        }]);
+        for _ in 0..12 { frame(app, vec![]); }
+    };
+    let key = |app: &mut MatrixApp, key| {
+        for pressed in [true, false] {
+            frame(app, vec![egui::Event::Key { key, physical_key: None, pressed,
+                repeat: false, modifiers: egui::Modifiers::NONE }]);
+        }
+    };
+    let sizes = |app: &MatrixApp| app.controller.gem_placement_session().unwrap()
+        .preview_stations().map(|station| station.spec.length_mm).collect::<Vec<_>>();
+    for _ in 0..5 { frame(&mut app, vec![]); }
+    let view = ViewId::LookingDown;
+    let rect = app.view_rects[&view];
+    let viewport = Viewport { origin: [rect.min.x as f64, rect.min.y as f64], size: [rect.width() as f64, rect.height() as f64] };
+    let camera = app.controller.workspace.views[&view].camera.clone();
+    let stone = |x| {
+        let p = camera.project([x, 4., 0.], viewport).unwrap().unwrap().screen;
+        egui::pos2(p[0] as f32, p[1] as f32)
+    };
+    label(&mut app, "Add Gems from Selection");
+    for x in [5., 0., 0., -5., 0.] { click(&mut app, stone(x)); }
+    assert!(sizes(&app).is_empty());
+    key(&mut app, egui::Key::Enter);
+    assert_eq!(sizes(&app), [3., 1., 2.5]);
+    wheel(&mut app, -115.);
+    label(&mut app, "Diamond Cut Round\n1.00");
+    wheel(&mut app, -48.);
+    label(&mut app, "↑");
+    assert_eq!(sizes(&app), [1., 3., 2.5]);
+    label(&mut app, "↓");
+    assert_eq!(sizes(&app), [3., 1., 2.5]);
+    label(&mut app, "×");
+    assert_eq!(sizes(&app), [3., 2.5]);
+    wheel(&mut app, 250.);
+    label(&mut app, "Add Gems from Selection");
+    click(&mut app, stone(-5.));
+    key(&mut app, egui::Key::Escape);
+    assert_eq!(sizes(&app), [3., 2.5]);
+    key(&mut app, egui::Key::Enter);
+    assert_eq!(app.controller.document().entities.len(), 6);
+    app.controller.undo().unwrap();
+    assert_eq!(app.controller.document().entities.len(), 4);
+}
+
+#[test]
 fn list_builder_new_selection_replaces_remembered_stones() {
     let path = line("path", [0.0, 0.0, 0.0], [100.0, 0.0, 0.0]);
     let path_id = path.id;

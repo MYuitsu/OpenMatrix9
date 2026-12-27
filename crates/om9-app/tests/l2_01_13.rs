@@ -86,6 +86,62 @@ fn fixture(temp: &Temp, mode: &str) -> PathBuf {
     path
 }
 
+#[test]
+#[ignore = "requires the source fixture author and admitted exchange reader"]
+fn rhino_missing_definition_units_are_atomic_and_independent() {
+    use om9_core::Error;
+    let temp = Temp::new();
+    let path = fixture(&temp, "clean-unitless");
+    let mut app = Controller::new(Document::with_template_tolerance("Units"), om9_app::document_limits()).unwrap();
+    let before = app.coordinator().snapshot();
+    let mut units = UnitResolution {
+        model_mm_per_unit: Some(1.),
+        page_mm_per_unit: Some(1.),
+        ..Default::default()
+    };
+    let Err(Error::MissingBlockUnits(mut items)) = app.import_3dm_with_units(&path, units.clone())
+        else { panic!("expected definition unit prompt") };
+    assert_eq!(before, app.coordinator().snapshot());
+    assert_eq!(items.len(), 3);
+    let (id, _) = items.pop().unwrap();
+    units.definition_mm_per_unit.insert(id, 1.);
+    let Err(Error::MissingBlockUnits(rest)) = app.import_3dm_with_units(&path, units.clone())
+        else { panic!("remaining block units") };
+    assert_eq!(rest, items);
+    assert_eq!(before, app.coordinator().snapshot());
+    units.definition_mm_per_unit.extend(rest.into_iter().map(|(id, _)| (id, 1.)));
+    let summary = app.import_3dm_with_units(&path, units).unwrap();
+    assert!(summary.last().unwrap().contains(" 0 unavailable objects"));
+    assert_eq!(app.document().definitions.len(), 3);
+    app.undo().unwrap();
+    assert!(app.document().entities.is_empty() && app.document().definitions.is_empty());
+    app.redo().unwrap();
+    assert_eq!(app.document().definitions.len(), 3);
+}
+
+#[test]
+#[ignore = "requires the source fixture author and admitted exchange reader"]
+fn rhino_cloud_scalars_and_unplaced_master_roundtrip() {
+    let temp = Temp::new();
+    let source = fixture(&temp, "inch");
+    let check = |doc: &Document| {
+        let cloud = labeled(doc, "Retained cloud scalar channel");
+        let Geometry::Cloud(points) = &cloud.geometry else { panic!("point cloud") };
+        assert_eq!(points.points.len(), 2);
+        let ext = cloud.extension("om9.rhino.cloud_values").unwrap();
+        let payload: serde_json::Value = serde_json::from_str(&ext.payload).unwrap();
+        assert_eq!(payload["values"], serde_json::json!([1.5,2.5]));
+        let master = doc.definitions.values().find(|d| d.label == "Orphan different-unit master").unwrap();
+        assert_eq!(master.members.len(), 1);
+        assert!(!doc.entities.values().any(|e| matches!(e.geometry, Geometry::Instance(id) if id == master.id)));
+    };
+    let opened = Controller::from_file(&source, om9_app::document_limits()).unwrap();
+    check(opened.document());
+    let output = temp.join("mixed.om9");
+    opened.save_archive_for_batch(&output).unwrap();
+    check(Controller::from_file(&output, om9_app::document_limits()).unwrap().document());
+}
+
 fn sha256(path: &Path) -> [u8; 32] {
     Sha256::digest(std::fs::read(path).unwrap()).into()
 }
@@ -877,11 +933,11 @@ fn m03_01_13_010() {
     click(&mut app, &context, file);
     let output = frame(&mut app, &context, vec![]);
     assert!(
-        !text_positions(&output, "Import 3DM…").is_empty(),
+        !text_positions(&output, "Import...").is_empty(),
         "Import 3DM menu entry missing"
     );
     assert!(
-        !text_positions(&output, "Export 3DM…").is_empty(),
+        !text_positions(&output, "Export 3DM...").is_empty(),
         "Export 3DM menu entry missing"
     );
 }
@@ -1265,6 +1321,19 @@ fn mirrored_nested_block_survives_real_3dm_export_import() {
     for (p,expected) in [(start,[-7.,2.,0.]),(end,[-9.,2.,0.])] {let actual=world.point(p).unwrap();assert!(actual.iter().zip(expected).all(|(a,b)|(a-b).abs()<1e-9),"{actual:?} {expected:?}");}
 }
 
+#[cfg(feature = "test-fixtures")]
+fn retained_controller(doc: Document, limits: Limits, source: &TransactionCoordinator,
+    retained: &Entity) -> Controller {
+    let Geometry::NativeBrep(body) = &retained.geometry else { panic!("expected native box") };
+    let mesh = source.representation_store().lock().unwrap().get_native(body).unwrap().display().clone();
+    let display = om9_core::geometry::NativeBrepRepresentation::from_source_mesh(body, mesh, &limits).unwrap();
+    let displays = om9_core::legacy_v4::LegacyDisplays {
+        native: vec![(body.clone(), display)], ..Default::default()
+    };
+    Controller::test_with_legacy_displays(doc, limits, displays).unwrap()
+}
+
+#[cfg(feature = "test-fixtures")]
 #[test]
 #[ignore = "requires an admitted native reader/writer and authored fixture builder"]
 fn mirrored_retained_brep_survives_real_3dm_export_import() {
@@ -1282,7 +1351,7 @@ fn mirrored_retained_brep_survives_real_3dm_export_import() {
     let retained=document_of(&first,doc_id).entities.values().find(|e|matches!(e.geometry,Geometry::NativeBrep(_))).expect("native box");
     let mut isolated=Entity::new("authored box",retained.geometry.clone(),None);isolated.placement=retained.placement;let target=isolated.id;
     let mut doc=Document::with_template_tolerance("source brep");doc.entities.insert(target,isolated);
-    let mut controller=Controller::new(doc,limits).unwrap();controller.select_objects(&[target]).unwrap();let original=controller.document().entities[&target].geometry.clone();
+    let mut controller=retained_controller(doc,limits,&first,retained);controller.select_objects(&[target]).unwrap();let original=controller.document().entities[&target].geometry.clone();
     host.export(controller.coordinator(),controller.document().id,&unchanged,&Cancellation::default()).expect("identity retained export");std::fs::remove_file(unchanged).unwrap();
     controller.top11_invoke(Top11Action::Mirror).unwrap();controller.submit("Copy=No").unwrap();controller.submit("YAxis").unwrap();assert_eq!(controller.document().entities[&target].geometry,original);
     let receipt=host.export(controller.coordinator(),controller.document().id,&output,&Cancellation::default()).unwrap();
@@ -1294,13 +1363,15 @@ fn mirrored_retained_brep_survives_real_3dm_export_import() {
     assert!((min+1.).abs()<1e-6 && max.abs()<1e-6,"{min} {max}");
     let good=std::fs::read(&output).unwrap();let mut bad=controller.document().clone();
     let Geometry::NativeBrep(ref mut altered)=bad.entities.get_mut(&target).unwrap().geometry else {unreachable!()};altered.crc^=1;
-    let invalid=Controller::new(bad,limits).unwrap();assert!(host.export(invalid.coordinator(),invalid.document().id,&output,&Cancellation::default()).is_err());
+    let bad_id = bad.id;
+    let invalid = TransactionCoordinator::new(World::new(vec![bad], &limits).unwrap(), limits).unwrap();
+    assert!(host.export(&invalid,bad_id,&output,&Cancellation::default()).is_err());
     assert_eq!(std::fs::read(&output).unwrap(),good,"failed validation must not replace existing 3DM");
     let mut many=controller.document().clone();let mut another=Entity::new("translated native",original.clone(),None);another.placement=Transform::translation([4.,0.,0.]);many.entities.insert(another.id,another);
     let mut member=Entity::new("native member",original,None);member.placement=Transform::translation([2.,0.,0.]);
     let definition=Definition::new("native definition",vec![member]);let definition_id=definition.id;many.definitions.insert(definition_id,definition);
     let mut instance=Entity::new("native instance",Geometry::Instance(definition_id),None);instance.placement=Transform::translation([0.,4.,0.]);many.entities.insert(instance.id,instance);
-    let many=Controller::new(many,limits).unwrap();let receipt=host.export(many.coordinator(),many.document().id,&multi,&Cancellation::default()).unwrap();
+    let many=retained_controller(many,limits,&first,retained);let receipt=host.export(many.coordinator(),many.document().id,&multi,&Cancellation::default()).unwrap();
     assert_eq!(receipt.root_objects,3);assert_eq!(receipt.definition_members,1);assert!(receipt.brep_fingerprints.is_some());
     let (mut third,third_id)=fresh_coordinator("reimport multiple");host.import_with_options(&mut third,third_id,&multi,&options,&Cancellation::default()).unwrap();
     let imported=document_of(&third,third_id);assert_eq!(imported.entities.len(),3);assert_eq!(imported.definitions.len(),1);
@@ -1311,6 +1382,7 @@ fn mirrored_retained_brep_survives_real_3dm_export_import() {
 
 #[test]
 #[ignore = "requires an admitted native reader/writer and authored fixture builder"]
+#[cfg(feature = "test-fixtures")]
 fn explode_retained_3dm_brep_exports_exact_faces() {
     use om9_core::top11::Top11Action;
     let temp = Temp::new(); let host = host(); let limits = Limits::default();
@@ -1321,7 +1393,7 @@ fn explode_retained_3dm_brep_exports_exact_faces() {
     let retained = document_of(&first, doc_id).entities.values().find(|e| matches!(e.geometry, Geometry::NativeBrep(_))).unwrap();
     let mut entity = Entity::new("retained box", retained.geometry.clone(), None); entity.placement = retained.placement;
     let id = entity.id; let mut doc = Document::with_template_tolerance("explode 3dm"); doc.entities.insert(id, entity);
-    let mut c = Controller::new(doc, limits).unwrap(); c.select_objects(&[id]).unwrap(); let before = c.document().clone();
+    let mut c = retained_controller(doc, limits, &first, retained); c.select_objects(&[id]).unwrap(); let before = c.document().clone();
     c.top11_invoke(Top11Action::Explode).unwrap();
     assert_eq!(c.document().entities.len(), 6);
     let original = c.document().clone();
@@ -1913,7 +1985,7 @@ fn top11_ringrail_toolbar_and_command_export_real_3dm_geometry() {
 
 #[test]
 #[ignore = "requires an admitted native reader/writer and authored fixture oracle"]
-fn nonuniform_native_polycurve_parent_mapping_is_not_silently_projected() {
+fn nonuniform_native_polycurve_preserves_parent_knots_and_sdk_samples() {
     let path=std::env::temp_dir().join(format!("om9-unequal-parent-{}.3dm",uuid::Uuid::new_v4()));
     let packet=path.with_extension("json");
     struct Cleanup(Vec<PathBuf>);impl Drop for Cleanup{fn drop(&mut self){for path in &self.0 {let _=std::fs::remove_file(path);}}}let _cleanup=Cleanup(vec![path.clone(),packet.clone()]);
@@ -1924,14 +1996,29 @@ fn nonuniform_native_polycurve_parent_mapping_is_not_silently_projected() {
     assert_eq!(witness["segments"][0]["parent"][1].as_f64(),Some(1.));assert_eq!(witness["segments"][1]["parent"][1].as_f64(),Some(3.));
     let inspected=Command::new(native()).arg("--inspect").arg(&path).output().unwrap();
     assert!(inspected.status.success());let report:serde_json::Value=serde_json::from_slice(&inspected.stdout).unwrap();
-    assert!(report["objects"][0]["geometry"].is_null());
-    assert!(report["objects"][0]["diagnostics"].as_array().unwrap().iter().any(|v|v.as_str()==Some("polycurve parent parameter correspondence")));
+    let check = |report: &serde_json::Value| {
+        let n = &report["objects"][0]["geometry"]["Curve"]["Nurbs"];
+        assert_eq!(n["degree"], 1);
+        assert_eq!(n["domain"], serde_json::json!([0.,3.]));
+        assert_eq!(n["knots"], serde_json::json!([0.,0.,1.,3.,3.]));
+    };
+    check(&report);
     std::fs::write(&packet,br#"{"schema_version":1,"model_mm_per_unit":null,"page_mm_per_unit":null,"definition_mm_per_unit":{}}"#).unwrap();
     let projected=Command::new(native()).arg("--project-source").arg(&path).arg(&packet).output().unwrap();
     assert!(projected.status.success(),"{}",String::from_utf8_lossy(&projected.stderr));
     let report:serde_json::Value=serde_json::from_slice(&projected.stdout).unwrap();
-    assert_eq!(report["objects"][0]["capability"],"retained_only");assert!(report["objects"][0]["geometry"].is_null());
-    assert!(report["objects"][0]["diagnostics"].as_array().unwrap().iter().any(|v|v.as_str()==Some("polycurve parent parameter intervals are not uniform")));
+    assert_eq!(report["objects"][0]["capability"],"geometry_projection_exact");
+    check(&report);
+    let (imported,id,_) = import_fixture(&host(),&path);
+    let Geometry::Curve(curve) = &document_of(&imported,id).entities.values().next().unwrap().geometry else {panic!("curve")};
+    let samples = witness["samples"].as_array().unwrap();
+    assert_eq!(samples.len(),9);
+    for (i,sample) in samples.iter().enumerate() {
+        let point = om9_core::curve_ops::point_at(curve,i as f64/8.,&Limits::default()).unwrap();
+        for (actual,expected) in point.iter().zip(sample.as_array().unwrap()) {
+            assert!((actual-expected.as_f64().unwrap()).abs()<1e-10);
+        }
+    }
 }
 
 #[test]

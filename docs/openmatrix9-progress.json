@@ -1,4 +1,277 @@
 {
+  "mcp_search_2026_12_27": {
+    "command_selection_skill_2026_12_27": {
+      "status": "documentation_validated",
+      "scope": "User approved prioritizing specialized commands, fewer steps, batch operations and History when needed among commands meeting geometry and editability requirements.",
+      "evidence": "skills/openmatrix9-command-selection/SKILL.md, step 2. Source and installed copies passed quick_validate.py, matched byte for byte and had both local reference files."
+    },
+    "stage": "build-validation",
+    "feature_ids": ["OM9-L2-01-02", "OM9-L3-01-02-001"],
+    "procedure_va": null,
+    "status": "validated",
+    "scope": "Standalone Windows Release and Matrix 0.9.26, local MCP command discovery only. The existing Python adapter indexes menu metadata. Rust owns dispatch and geometry.",
+    "outputs": ["tools/om9_live_menu.py", "tools/om9_live_help.json", "tools/test_om9_live_menu.py"],
+    "evidence": "docs/validation/2026-12-27-mcp-command-search.md",
+    "tests": "14 Python tests passed, 378 exact IDs, 140 task phrases, 366 accepted routes and 12 expected preconditions. Eight tools advertised via installed stdio entry point. Median catalog lookup 3.3624 to 0.4171 ms. Rust mcp_stdio with test-fixtures and pinned Debug workers passed 13 with one existing desktop inspection ignored. Public source audit passed.",
+    "uncertainties": "Requires matching enabled profile for execution. Search cannot certify selection, output type, History or command time. No live model edited.",
+    "next_document": "OM9_Milestones/M01 - CAD Shell, Viewport/L2-01-02 - Be Command Dispatch Undo Redo/L3-001 - Command IDs And Alias Registry/l3.json",
+    "next_action": "Check Gem on Curve Multi against one-row and advanced variants on a disposable live document and verify actual output types."
+  },
+  "rhino_import_audit_2026_12_27": {
+    "stage": "build-validation",
+    "feature_ids": [
+      "OM9-L2-03-15",
+      "OM9-L2-01-13"
+    ],
+    "procedure_va": null,
+    "status": "partial_windows_release",
+    "result": "All 93 archives completed Open and Import with matching counts. 77 reported no omissions. 16 generated controls had 44 unavailable records, including 24 linked to unresolved block units. The 37 archive 90 inputs were SDK generated. Three extended checks failed.",
+    "evidence": "docs/validation/2026-12-27-rhino-6-9-import-audit.md",
+    "next_document": "OM9-L2-01-13 / L3-003 and L3-010",
+    "next_action": "Request missing block definition units on both routes, then recheck all 15 records per unitless control, placements and cancellation."
+  },
+  "rhino_brep_wire_release_2026_12_26": {
+    "stage": "build-validation",
+    "feature_ids": [
+      "OM9-L2-03-15",
+      "OM9-L2-01-13"
+    ],
+    "procedure_va": null,
+    "status": "verified_selected_windows_release",
+    "result": "All six local files passed with 619 editable bodies. The 791 BRep occurrences preserved 9,977,395 display segments. The paired sweep reduced summed Windows Release import time from 103.01 s to 80.10 s. Case B's slowest isocurve and buffer task took 2.56 s instead of 8.93 s.",
+    "evidence": [
+      "docs/validation/2026-12-26-rhino-brep-display-wires.md",
+      "crates/om9-kernel/src/editing_bridge.cpp",
+      "crates/om9-exchange/src/imported.rs",
+      "crates/om9-app/tests/local_rhino_check.rs",
+      "crates/om9-app/tests/isocurve.rs"
+    ],
+    "uncertainties": [
+      "Two timed sweeps under variable CPU and memory load",
+      "New Release codegen split",
+      "No desktop GPU timing",
+      "64 bodies tested for face editing"
+    ],
+    "next_document": "OM9_Milestones/M03 - Geometry 3DM/L2-01-13 - 14-febe-import-rhino-3dm/L3-006 - 3dm NURBS Surface And Trimmed B-Rep/l3.json",
+    "next_action": "Profile conversion and serialization for B, then run the prepared public Rhino 5 exchange fixtures."
+  },
+  "rhino_priority_release_2026_12_25": {
+    "stage": "build-validation",
+    "feature_ids": [
+      "OM9-L2-03-15",
+      "OM9-L2-01-13"
+    ],
+    "procedure_va": null,
+    "status": "verified_selected_windows_release",
+    "result": "The six interactive imports retained all 619 editable BReps. Serialized geometry digests matched the earlier build, including after Undo and Redo. Summed Windows Release command times across the six concurrent cases fell from 132.60 s to 83.56 s. For the three priority files the sum of the two-run mean times fell from 83.27 s to 57.01 s (31.5% reduction).",
+    "evidence": [
+      "docs/validation/2026-12-25-rhino-priority-release.md",
+      "crates/om9-app/src/brep_bridge.rs",
+      "crates/om9-app/tests/local_rhino_check.rs",
+      "crates/om9-kernel/tests/brep_3dm.rs"
+    ],
+    "uncertainties": [
+      "Limited timing repeats and variable load",
+      "Only the recovered 64 BReps received face editing checks",
+      "Full openNURBS coverage and desktop parity"
+    ],
+    "next_document": "OM9_Milestones/M03 - Geometry 3DM/L2-01-13 - 14-febe-import-rhino-3dm/L3-006 - 3dm NURBS Surface And Trimmed B-Rep/l3.json",
+    "next_action": "Measure the slowest remaining display wire on case B and run the prepared Rhino 5 exchange fixtures."
+  },
+  "rhino_parallel_release_2026_12_25": {
+    "stage": "build-validation",
+    "feature_ids": [
+      "OM9-L2-03-15",
+      "OM9-L2-01-13"
+    ],
+    "procedure_va": null,
+    "status": "verified_selected_windows_release",
+    "result": "Release and Debug passed interactive Import, Undo and Redo on six local archives with all 619 BReps editable, all 181 linked placements and 1125 objects accounted for. Summed import durations were 298.1 seconds in prior Debug, 211.4 seconds in updated Debug and 132.6 seconds in Release.",
+    "evidence": [
+      "docs/validation/2026-12-25-rhino-release-parallel-import.md",
+      "crates/om9-app/tests/local_rhino_check.rs",
+      "crates/om9-kernel/tests/brep_3dm.rs",
+      "crates/om9-exchange/src/import_dto.rs"
+    ],
+    "uncertainties": [
+      "Independent desktop parity",
+      "Throughput under memory pressure",
+      "Timings vary with machine load and profile."
+    ],
+    "next_document": "OM9_Milestones/M03 - Geometry 3DM/L2-01-13 - 14-febe-import-rhino-3dm/L3-006 - 3dm NURBS Surface And Trimmed B-Rep/l3.json",
+    "next_action": "Profile the largest archive in Release by processing stage and recheck the four prepared Rhino 5 exchange fixtures."
+  },
+  "rhino_uv_display_clipping_2026_12_25": {
+    "stage": "build-validation",
+    "feature_ids": [
+      "OM9-L2-03-15",
+      "OM9-L2-01-13"
+    ],
+    "procedure_va": null,
+    "status": "verified_selected_display_performance",
+    "result": "All six local archives passed Import and Undo/Redo with 619 editable BReps, 181 linked placements and zero mesh substitutes or unavailable objects. Summed Windows Debug Import durations decreased from 694.3 to 298.1 seconds (57.1% less time).",
+    "evidence": [
+      "docs/validation/2026-12-25-rhino5-display-wire-speed.md",
+      "crates/om9-app/tests/isocurve.rs",
+      "crates/om9-app/tests/local_rhino_check.rs",
+      "crates/om9-kernel/src/editing_bridge.cpp"
+    ],
+    "uncertainties": [
+      "Release timings",
+      "Intermediate samples do not prove continuous coverage",
+      "Default display intervals can differ from 3D boolean endpoints."
+    ],
+    "next_document": "OM9_Milestones/M03 - Geometry 3DM/L2-01-13 - 14-febe-import-rhino-3dm/L3-006 - 3dm NURBS Surface And Trimmed B-Rep/l3.json",
+    "next_action": "Measure Release imports without concurrent jobs and profile remaining large-mesh validation. Continue the four prepared Rhino 5 exchange fixtures."
+  },
+  "rhino_open_shell_recovery_2026_12_25": {
+    "stage": "build-validation",
+    "feature_ids": [
+      "OM9-L2-03-15",
+      "OM9-L2-01-13"
+    ],
+    "procedure_va": null,
+    "status": "verified_selected_open_shell_recovery",
+    "result": "Six local archive-50 files passed Import, Undo and Redo with 619 editable BReps, 0 opaque, 0 mesh substitutes and all 1125 objects accounted for. The largest mesh kept 650672 vertices and 661242 faces. Its file went from 228.7 to 216.4 seconds on Windows Debug. Summed per-file times went from 691.1 to 694.3 seconds under varying load. No aggregate speedup established.",
+    "evidence": [
+      "docs/validation/2026-12-25-rhino5-open-brep-recovery.md",
+      "crates/om9-kernel/tests/brep_3dm.rs",
+      "crates/om9-app/tests/local_rhino_check.rs",
+      "native/provenance.json"
+    ],
+    "uncertainties": [
+      "Independent Rhino desktop comparison",
+      "Release timings",
+      "Other invalid BRep families",
+      "Edge count and numbering after OCCT conversion"
+    ],
+    "next_document": "OM9_Milestones/M03 - Geometry 3DM/L2-01-13 - 14-febe-import-rhino-3dm/L3-006 - 3dm NURBS Surface And Trimmed B-Rep/l3.json",
+    "next_action": "Profile clipping and model validation in an isolated Release build. Check independent Rhino 9 archives and the four prepared exchange fixtures."
+  },
+  "rhino_editable_recovery_2026_12_25": {
+    "stage": "build-validation",
+    "feature_ids": [
+      "OM9-L2-03-15",
+      "OM9-L2-01-13"
+    ],
+    "procedure_va": null,
+    "status": "verified_selected_editable_recovery",
+    "result": "Six archive-50 files passed Import, Undo and Redo with 611 editable BReps, 0 opaque, 8 complete mesh substitutes and all 1125 objects accounted for. The largest mesh kept 650672 vertices and 661242 faces. Its file went from 411.0 to 228.7 seconds on Windows Debug. Summed per-file time went from 873.6 to 691.1 seconds.",
+    "evidence": [
+      "docs/validation/2026-12-25-rhino5-editable-recovery.md",
+      "crates/om9-kernel/tests/brep_3dm.rs",
+      "crates/om9-app/tests/local_rhino_check.rs",
+      "crates/om9-core/tests/hatch_memory.rs"
+    ],
+    "uncertainties": [
+      "Independent desktop comparison",
+      "Release timing",
+      "Eight invalid BReps",
+      "Removing a face can leave disconnected shells."
+    ],
+    "next_document": "OM9_Milestones/M03 - Geometry 3DM/L2-01-13 - 14-febe-import-rhino-3dm/L3-006 - 3dm NURBS Surface And Trimmed B-Rep/l3.json",
+    "next_action": "Evaluate the eight invalid source bodies separately and check independent Rhino 9 archives. Profile Release timing without concurrent jobs."
+  },
+  "rhino_parallel_wires_2026_12_25": {
+    "stage": "build-validation",
+    "feature_ids": [
+      "OM9-L2-03-15",
+      "OM9-L2-01-13"
+    ],
+    "procedure_va": null,
+    "status": "verified_selected_windows_debug_import",
+    "result": "All six archive-50 imports passed Undo and Redo. Summed per-file Import time fell from 1509.7 to 873.6 seconds on Windows Debug. Counts stayed at 1125 source objects, 1116 roots, 9 definition members, 181 placements, 555 editable BReps, 56 displayable native BReps and 8 replacement meshes.",
+    "evidence": [
+      "docs/validation/2026-12-25-rhino5-wire-performance.md",
+      "crates/om9-app/tests/isocurve.rs",
+      "crates/om9-app/tests/local_rhino_check.rs"
+    ],
+    "uncertainties": [
+      "Concurrent benchmark load",
+      "Release performance",
+      "Exact visual equivalence on external models",
+      "56 native bodies and 8 mesh substitutes remain outside editable BRep conversion"
+    ],
+    "next_document": "OM9_Milestones/M03 - Geometry 3DM/L2-01-13 - 14-febe-import-rhino-3dm/L3-006 - 3dm NURBS Surface And Trimmed B-Rep/l3.json",
+    "next_action": "Profile remaining mesh validation and scene buffer transfers on large files. Measure a Release build and independent Rhino 9 documents."
+  },
+  "local_rhino5_recovery_2026_12_25": {
+    "stage": "build-validation",
+    "feature_ids": [
+      "OM9-L2-03-15",
+      "OM9-L2-01-13"
+    ],
+    "procedure_va": null,
+    "status": "selected_local_import_verified",
+    "result": "The six archive-50 files previously at 1/6 now pass 6/6 on Windows Debug Controller Import including Undo and Redo. 1125 source objects match 1116 roots plus 9 definition members, with 181 linked instances. 555 editable BReps, 56 retained native BReps with display, 8 cached mesh substitutes. No reported unavailable objects. All six input hashes are unchanged.",
+    "evidence": [
+      "docs/validation/2026-12-25-rhino5-import-recovery.md",
+      "crates/om9-app/tests/local_rhino_check.rs"
+    ],
+    "uncertainties": [
+      "Desktop interaction and visual equivalence with Rhino",
+      "Editing unsupported native BReps and mesh substitutions",
+      "Release timing and independent Rhino 9 files"
+    ],
+    "next_document": "OM9_Milestones/M03 - Geometry 3DM/L2-01-13 - 14-febe-import-rhino-3dm/L3-006 - 3dm NURBS Surface And Trimmed B-Rep/l3.json",
+    "next_action": "Measure face-wire generation separately from conversion on dense models and test independent Rhino 9 archives."
+  },
+  "local_rhino5_import_2026_12_25": {
+    "stage": "build-validation",
+    "feature_ids": ["OM9-L2-03-15", "OM9-L2-01-13"],
+    "procedure_va": null,
+    "status": "partial_real_file_import_five_refusals",
+    "result": "Six local archive-50 samples, 1125 model geometry records. SDK opened 6/6, Windows debug Controller Import passed 1/6. The success had 74 editable BReps, 29 placements, 102 roots, one shared definition and working Undo/Redo. Five refusals preserved document and history.",
+    "evidence": ["docs/validation/2026-12-25-rhino5-local-import.md"],
+    "uncertainties": ["Mesh and byte ceilings", "Unresolved history references", "Near-affine transforms", "Invalid BRep edges", "Desktop and release behavior"],
+    "next_document": "OM9_Milestones/M03 - Geometry 3DM/L2-01-13 - 14-febe-import-rhino-3dm/L3-007 - 3dm Mesh And Instance Blocks/l3.json",
+    "next_action": "Reproduce small instance matrix roundoff with synthetic geometry and measure placement error. Isolate history references and large meshes separately."
+  },
+  "rhino_open_import_2026_12_25": {
+    "stage": "build-validation",
+    "feature_ids": ["OM9-L2-03-15", "OM9-L2-01-13"],
+    "procedure_va": null,
+    "status": "partial_compatibility_verified_windows",
+    "result": "Native projection and Import with Undo passed 45/45 SDK files, 320 source objects and 320 roots. The 26 v6-v8 files also passed Open. Four v5 files required explicit units. Two scaled v5 BReps use cached meshes. Fifteen SubDs use editable cages. Three clipping planes preserve editable surfaces and settings with clipping inactive.",
+    "scope": "Archives 50 through 90. One generated v9 populated-table regression checks source records after .om9 reopen. Export remains at 50.",
+    "evidence": ["docs/validation/2026-12-25-rhino-compatibility.md", "crates/om9-app/tests/rhino_versions.rs", "docs/validation/opennurbs-test-roadmap.json"],
+    "uncertainties": ["Independent Rhino 9 documents and external blocks", "Native SubD evaluation, active clipping, cut hatching and live layouts", "Desktop picker interaction, release build and non-Windows runtime"],
+    "next_document": "OM9_Milestones/M03 - Geometry 3DM/L2-01-13 - 14-febe-import-rhino-3dm/L3-012 - 3dm Golden Roundtrip Fixtures/l3.json",
+    "next_action": "Compare independently authored Rhino 9 files with nested blocks, selective clipping and populated tables. Check transforms, units, appearance and retained identities after .om9 reopen."
+  },
+  "rhino_open_import_2026_12_24": {
+    "stage": "build-validation",
+    "feature_ids": ["OM9-L2-03-15", "OM9-L2-01-13"],
+    "procedure_va": null,
+    "status": "partial_compatibility_verified_windows",
+    "result": "Open, Import and Undo passed 26/26 v6-v8 SDK examples. Of 122 source objects, 119 produced roots, including 15 mesh substitutes. Three clipping planes remain unavailable. Five generated archive versions passed save/reopen, import and history checks.",
+    "scope": "Open and Import for 3DM 50 through 90, archive 50 export unchanged. Partial block instances share admitted members.",
+    "evidence": ["docs/validation/2026-12-24-rhino-5-9.md", "crates/om9-app/tests/rhino_versions.rs"],
+    "uncertainties": ["Independent Rhino 9 application files", "Clipping planes and native SubD editing", "Interactive desktop picker and non-Windows builds"],
+    "next_document": "OM9_Milestones/M03 - Geometry 3DM/L2-01-13 - 14-febe-import-rhino-3dm/L3-012 - 3dm Golden Roundtrip Fixtures/l3.json",
+    "next_action": "Compare independent Rhino 9 files with populated new tables and nested blocks against OM9 object counts, transforms and diagnostics."
+  },
+  "cross_platform_release_2026_12_19": {
+    "stage": "build-validation",
+    "feature_ids": [
+      "OM9-M00-L2-07",
+      "OM9-M00-L3-07-02",
+      "OM9-M00-L3-07-03"
+    ],
+    "procedure_va": null,
+    "status": "validated",
+    "scope": "preview-v0.3.6-202610211407-cross-platform.13 at 413e93b3627be367bb47818abc56f45921c2cfe1",
+    "published_at": "2026-12-19T01:38:30Z",
+    "outputs": [
+      "https://github.com/MYuitsu/OpenMatrix9/releases/tag/preview-v0.3.6-202610211407-cross-platform.13",
+      "https://github.com/MYuitsu/OpenMatrix9/releases/download/preview-v0.3.6-202610211407-cross-platform.13/SHA256SUMS.txt"
+    ],
+    "evidence": "docs/validation/2026-12-19-cross-platform-13.md",
+    "tests": "GitHub Actions run 22 passed all six jobs. Four public packages downloaded and verified against asset sizes, GitHub digests and the shared SHA-256 manifest.",
+    "uncertainties": "Five menu checks needed additional input. Interactive desktop checks on physical hardware remain separate.",
+    "next_document": "docs/validation/2026-12-19-cross-platform-13.md#scope",
+    "next_action": "Verify Linux startup on a physical hardware GPU and open a model in the released desktop app."
+  },
   "builder_tsclay_2026_12_17": {
     "stage": "integration-and-validation",
     "status": "partial",
@@ -447,6 +720,96 @@
     "release_smoke": "Built both native BRep workers and the default-feature release application in target/release with two jobs. On Windows, tools/run-om9.cmd created and reopened a four-object document with the same document SHA-256.",
     "next_document": "tools/ci/README.md",
     "next_action": "Exercise the release scripts on their native Linux and macOS runners during the next release."
+  },
+  "sculpt_edge_marks_2026_12_27": {
+    "status": "verified_fixed_mesh_sharp_crease_bevel",
+    "owner": "OM9-L3-09-14-003",
+    "scope": "Mark visible Face Set borders and split using explicit Sharp flags, crease or bevel weights. Whole percentages, default weight 100, default inclusive cutoff 50. Clear one channel across the target. Keep hidden groups and mask on split, reserve skipped mesh labels and share one Undo per change.",
+    "evidence": "docs/validation/2026-12-27-sculpt-edge-marks.md",
+    "verification": "73 passing Rust tests across nine targets. Panel and CMD, hidden faces, missing channels, group Undo, malformed data, 800-edge .om9 round trip. Three native RTX 3060 Vulkan replays marked 24 edges, merged all faces and recovered 580/32 regions. All 24 restored boundary pairs matched the independent edge records in each run.",
+    "uncertainties": "Highest fixed triangle/quad level. No direct Blender edge-data import, individual edge painting, topology transfer or measured large mesh latency. 32 of 85 presets enabled.",
+    "next_document": "crates/om9-app/src/session/sculpt/face_sets.rs",
+    "next_action": "Grow and shrink the active Face Set by adjacency rings. Cover open borders, protected hidden neighbors, tie handling, multi-object Undo and archive."
+  },
+  "sculpt_face_set_boundaries_2026_12_26": {
+    "skill_consent": "Approved 2026-12-27 and recorded in source and installed openmatrix9-feature-port. Existing boundaries, UV endpoint tolerance 1e-6, material IDs and Sculpt-only face slots, skip missing input, preserve mask and hidden groups, one shared Undo.",
+    "status": "verified_fixed_mesh_boundaries_uv_and_material",
+    "owner": "OM9-L3-09-14-003",
+    "scope": "Rebuild connected Face Sets using existing labels, UV continuity at both endpoints (absolute 1e-6 per coordinate) or document material IDs. Sculpt face slots override material identity for visible faces only. Group skips missing input and reserves skipped labels.",
+    "evidence": "docs/validation/2026-12-26-sculpt-face-set-boundaries.md",
+    "verification": "68 Rust tests across nine targets. Panel and CMD, no-input handling, visibility, shared group history, material references and 2,200-face archive. Native RTX 3060 Vulkan replays on 612 triangles. Independent edge traversal confirmed every visible UV and material assignment.",
+    "uncertainties": "Highest fixed triangle/quad level. Face slots classify Sculpt regions only. No new external importer, per-face CAD rendering, Dyntopo transfer or large mesh latency measurements. Legacy Mesh UV JSON payload remains subject to the existing 16 KiB default limit. 32 of 85 presets enabled.",
+    "next_document": "crates/om9-core/src/sculpt_face_sets/regions.rs",
+    "next_action": "Add explicit edge metadata and initialization by sharp edges, crease and bevel weights. Verify source edge mapping, missing channels, threshold boundaries, archive and group Undo."
+  },
+  "sculpt_initialize_face_sets_2026_12_26": {
+    "skill_consent": "Approved 2026-12-26 and recorded in source and installed openmatrix9-feature-port. Islands by shared edge, angle across two incident faces up to 30 degrees by default, preserve masks and hidden groups, distinct IDs and one Undo only on change.",
+    "status": "verified_fixed_mesh_islands_and_face_angle",
+    "owner": "OM9-L3-09-14-003",
+    "scope": "Initialize visible polygons by shared edges or by oriented world-space face angle (0 to 180 degrees, inclusive, default 30). Preserve hidden labels and mask. Group uses distinct IDs and one Undo, with no entry for an identical result.",
+    "evidence": "docs/validation/2026-12-26-sculpt-initialize-face-sets.md",
+    "verification": "46 passing Rust tests across seven targets, including panel and CMD, history, archive, non-manifold boundaries and affine scale. Native RTX 3060 Vulkan replays kept 32 triangles hidden and assigned 580 visible triangles to one island or 18 regions at 9 degrees.",
+    "uncertainties": "Highest-level fixed triangle and quad meshes. No measured large mesh latency or Dyntopo label transfer. 32 of 85 presets enabled.",
+    "next_document": "crates/om9-core/src/sculpt_face_sets/regions.rs",
+    "next_action": "Add initialization by existing face set boundaries and corner UV seams. Cover reversed seam endpoints, missing UV data, hidden labels and group Undo."
+  },
+  "sculpt_create_face_sets_2026_12_26": {
+    "skill_consent": "Approved 2026-12-26 and recorded in source and installed openmatrix9-feature-port. Mask threshold defaults to 50%, Visible includes back faces, preserve hidden groups and mask, one new ID and Undo for the group.",
+    "status": "verified_fixed_mesh_face_set_creation",
+    "owner": "OM9-L3-09-14-003",
+    "scope": "Create one fresh Face Set from unhidden polygons with mean vertex mask at or above the chosen threshold (default 50%) or from all unhidden polygons. Panel and CMD share the operation. Preserve Mask weights, hidden groups and geometry. Use one ID and one Undo across changed group members.",
+    "evidence": "docs/validation/2026-12-26-sculpt-create-face-sets.md",
+    "verification": "42 Rust tests across seven targets, including pointer and CMD input, original polygon threshold, mixed targets, empty selection, history and archive round trip. RTX 3060 Vulkan replay created 12 faces from Mask and regrouped 580 visible faces with the remaining faces hidden.",
+    "uncertainties": "Highest-level fixed triangle and quad meshes only. Large mesh timings and transfer across topology changes remain open. 32 of 85 presets enabled.",
+    "next_document": "crates/om9-core/src/sculpt_face_sets.rs",
+    "next_action": "Initialize Face Sets by connected components and edge angle. Cover hidden faces, non-manifold edges and grouped Undo."
+  },
+  "sculpt_face_visibility_2026_12_26": {
+    "skill_consent": "Approved 2026-12-26 and recorded in source and installed openmatrix9-feature-port. Sculpt-only visibility, protected shared vertices, Show all, matching IDs, one group Undo and .om9 persistence.",
+    "status": "verified_fixed_mesh_visibility",
+    "owner": "OM9-L3-09-14-003",
+    "scope": "Hide picked, Isolate, Show all, individual visibility, Solo and recovery across editable meshes. Visibility is stored by Face Set ID in .om9 and applied only in Sculpt. Shared boundary vertices stay pinned. Group targets matching IDs with one Undo.",
+    "evidence": "docs/validation/2026-12-26-sculpt-face-visibility.md",
+    "verification": "40 tests passed across seven Rust integration targets. Two overlapping sheets, shared-edge protection, group history, old records and archive round trip. Three GPU replays on RTX 3060 Vulkan showed 580, 32 and 612 triangles respectively.",
+    "uncertainties": "Fixed highest-level meshes only. No Dyntopo visibility transfer or large mesh performance acceptance. The preset count stays at 32 of 85.",
+    "next_document": "crates/om9-app/src/session/sculpt/face_sets.rs",
+    "next_action": "Create Face Sets from masked or visible faces. Test boundary inclusion, hidden faces, grouped Undo and archive round trip."
+  },
+  "sculpt_face_sets_2026_12_26": {
+    "skill_consent": "Approved 2026-12-26 and recorded in source and installed openmatrix9-feature-port. Source polygon IDs, shared New ID, Extend from first hit, independent colours, Mask borders and one Undo per changed stroke.",
+    "status": "partial_fixed_topology_face_sets",
+    "owner": "OM9-L3-09-14-003",
+    "scope": "32 enabled Mesh presets. Face Set Paint assigns persistent polygon IDs with New, Extend, Smooth edge and Erase. Independent visible colours, internal boundary masks, mirrored brush, group history and .om9 persistence.",
+    "evidence": "docs/validation/2026-12-26-sculpt-face-sets.md",
+    "verification": "37 tests across seven integration targets. A desktop Vulkan replay on RTX 3060 labelled 32 source faces in one stroke on the 612-triangle CAD sphere copy.",
+    "uncertainties": "53 inactive presets. Face labels require the highest fixed mesh level. The palette repeats after 24 colours. No topology transfer, set isolation or large mesh latency acceptance yet.",
+    "next_document": "crates/om9-app/src/session/sculpt/face_sets.rs",
+    "next_action": "Implement visibility and isolation by Face Set, matching viewport occlusion, picking and brush reach. Verify that Show All, Esc and Undo preserve the original mesh.",
+    "ui_receipt": "build/standalone-validation/ui-artifacts/sculpt-face-sets-ui-20261226/ui-receipt.json"
+  },
+  "sculpt_mask_2026_12_26": {
+    "skill_consent": "Approved 2026-12-26 and recorded in source and installed openmatrix9-feature-port. Per-vertex protection survives hiding the overlay, one Undo per changed stroke or filter, clear before topology or level changes.",
+    "status": "partial_fixed_topology_mask",
+    "owner": "OM9-L3-09-14-003",
+    "scope": "31 enabled Mesh presets. SculptMask protects vertices after mirror blending, with freehand paint, erase, smooth, projected box, lasso, line or polyline selection, optional through selection, filters, independent overlay, group history and .om9 persistence.",
+    "evidence": "docs/validation/2026-12-26-sculpt-mask.md",
+    "verification": "34 focused Rust tests passed across 7 integration targets, including independent GPU pixel tests and a two-skin depth check.",
+    "ui_receipt": "build/standalone-validation/ui-artifacts/sculpt-mask-polyline-20261226/ui-receipt.json",
+    "ui_result": "RTX 3060 Vulkan, Perspective, 15 vertices masked on the 612-triangle sphere, Undo depth 3 after one stroke.",
+    "uncertainties": "54 inactive presets. Mask currently requires the highest fixed mesh level. Topology transfer, large mesh timings, tablet pressure, arbitrary NURBS fitting, full import coverage, Curves and Grease Pencil remain open.",
+    "next_document": "crates/om9-app/src/sculpt_catalog.rs",
+    "next_action": "Add Face Set Paint using stable per-polygon IDs with separate overlay and boundary masking, verifying cancellation, Undo and archive round trip."
+  },
+  "sculpt_library_and_grid_2026_12_24": {
+    "skill_consent": "Approved 2026-12-24 and recorded in source and installed openmatrix9-feature-port. Pick only, compatible group members, one group Undo, proportional Sync and checked 0.01 mm Grid to NURBS copy preserving the source.",
+    "status": "partial_mesh_brushes_group_and_grid_conversion",
+    "owner": "OM9-L3-09-14-003",
+    "scope": "Art and CMD share 30 working mesh brush evaluators. Pinned and Library, English and Vietnamese search, explicit pick without dab, fixed mesh groups in Free, Sync or Radial, one history transaction per stroke. Single open rectangular grid to degree (1,1) NURBS with a model-space bound, default 0.01 mm.",
+    "verification": "Windows debug build, 18 sculpt_workspace, 3 viewport_layout, 3 sculpt_grid and 2 sculpt_group tests passed. GPU workspace capture on RTX 3060 Vulkan. Select a CAD surface, copy, sculpt, invalidate old check, reconstruct, save, reopen and undo to the source.",
+    "evidence": "docs/validation/2026-12-24-sculpt-library-and-grid.md",
+    "uncertainties": "55 presets inactive including Curves and Grease Pencil. Full parity, unrestricted group topology, arbitrary mesh patch fitting, original CAD sampling deviation, import matrix, hardware tablet and latency acceptance remain open.",
+    "next_document": "crates/om9-app/src/sculpt_catalog.rs",
+    "next_action": "Implement and verify persistent mesh mask data, brush exclusion, overlay, undo and archive round trip before enabling Mask. Keep grid conversion distinct from freeform NURBS fitting."
   },
   "sculpt_panel_and_latency_2026_12_03": {
     "stage": "ui-viewports",

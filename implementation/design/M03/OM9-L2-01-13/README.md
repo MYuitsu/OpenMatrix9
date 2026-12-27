@@ -4,7 +4,7 @@
 - **Owner:** `OM9-L2-01-13` — twelve L3 owners, 66 L4 records
 - **Delivery date:** 2026-10-22; R5-A/best-effort update 2026-10-23
 - **Status:** `AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING` for all twelve L3s; M03-UI human review remains open
-- **Supported source:** Rhino 5 (archive version 50), canonical millimetres
+- **Supported source** includes archives 50, 60, 70, 80 and 90 in Open and Import, in canonical millimetres. Resolve missing model and page units independently before admission. Preserve supported SubD cages and clipping metadata, with viewport clipping inactive. Export stays at 50. See [coverage and limitations](../../../../docs/validation/2026-12-25-rhino-compatibility.md).
 - **Crates:** `om9-app` host/UI, `om9-exchange` admission/transaction, `om9-kernel` OCCT B-Rep; native bridge `native/native_exchange.cpp` over pinned openNURBS
 
 ## What was delivered

@@ -1,5 +1,11 @@
 {
   "runtime_implementation": {
+    "mcp_search_2026_12_27": {
+      "status": "partial",
+      "scope": "OM9-L3-01-02-001, Matrix 0.9.26 local MCP discovery. Ranked Vietnamese and English queries with 378 summaries. Dispatch IDs and aliases unchanged.",
+      "evidence": "docs/validation/2026-12-27-mcp-command-search.md",
+      "limits": "14 adapter tests passed. 366 accepted dispatches and 12 expected preconditions do not certify geometry for every command."
+    },
     "mcp_menu_2026_12_13": {
       "status": "partial",
       "target": "standalone OM9 and local MCP",
