@@ -1,5 +1,10 @@
 {
   "mcp_search_2026_12_27": {
+    "command_selection_skill_2026_12_27": {
+      "status": "documentation_validated",
+      "scope": "User approved prioritizing specialized commands, fewer steps, batch operations and History when needed among commands meeting geometry and editability requirements.",
+      "evidence": "skills/openmatrix9-command-selection/SKILL.md, step 2. Source and installed copies passed quick_validate.py, matched byte for byte and had both local reference files."
+    },
     "stage": "build-validation",
     "feature_ids": ["OM9-L2-01-02", "OM9-L3-01-02-001"],
     "procedure_va": null,
