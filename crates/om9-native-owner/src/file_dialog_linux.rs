@@ -34,7 +34,7 @@ pub fn choose(
             } else {
                 "Open OM9 document"
             },
-            "OM9 documents | *.om9",
+            if save { "OM9 documents | *.om9" } else { "OpenMatrix9 and Rhino | *.om9 *.OM9 *.3dm *.3DM" },
             "om9",
             "Untitled",
         ),

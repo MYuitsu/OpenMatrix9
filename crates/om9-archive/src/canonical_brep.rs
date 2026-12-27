@@ -5,6 +5,8 @@ use om9_core::{Error, Result, brep::{CanonicalBrepRecord, CanonicalBrepRef}, bud
 use sha2::{Digest, Sha256};
 
 const PACKET_MAGIC: &[u8; 8] = b"OM9BRP\x01\0";
+/// Format discriminator only. Callers must decode and validate the envelope.
+pub fn is_packet(input: &[u8]) -> bool { input.starts_with(PACKET_MAGIC) }
 const PACKET_HEADER: usize = 88;
 pub use crate::atomic_file::PreparedArchive;
 

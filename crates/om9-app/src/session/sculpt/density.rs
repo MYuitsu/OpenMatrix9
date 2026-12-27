@@ -9,6 +9,9 @@ use om9_core::{
 use std::sync::mpsc;
 
 pub(in crate::session) struct Working {
+    pub(super) sets: Option<Arc<Vec<u32>>>,
+    pub(super) set_rows: Vec<(u32,usize,bool)>,
+    pub(super) mask: Option<Arc<Vec<u8>>>,
     pub(super) source: SourceStamp,
     pub(super) levels: Arc<Levels>,
     pub(super) index: usize,
@@ -28,7 +31,6 @@ pub(crate) enum DensityAction {
     Cancel,
     Dynamic(f64),
     Pause,
-    Release,
 }
 struct Output {
     levels: Levels,
@@ -54,7 +56,7 @@ fn dynamic_settings(edge_mm: f64) -> Result<Extension> {
         serde_json::json!({"dynamic":true,"edge_mm":edge_mm}).to_string(),
     )
 }
-fn with_uv(entity: &Entity, mesh: &Mesh, limits: &Limits) -> Result<Mesh> {
+pub(super) fn with_uv(entity: &Entity, mesh: &Mesh, limits: &Limits) -> Result<Mesh> {
     let mut m = mesh.clone();
     if m.corner_uvs.is_empty()
         && let Some(uv) = mesh_uv_of(entity, limits)?
@@ -90,8 +92,11 @@ impl Controller {
         {
             return Some(w.source.object);
         }
-        if let Some(&id) = self.selected().iter().find(|&&id| matches(id)) {
-            return Some(id);
+        let mut selected = self.selected().iter().copied().filter(|&id| matches(id));
+        if let Some(id) = selected.next() {
+            // A mixed preselection can contain several meshes. Lock the one
+            // actually hit by the first stroke, independent of UUID order.
+            return selected.next().is_none().then_some(id);
         }
         let mut iter = scene
             .objects
@@ -142,14 +147,33 @@ impl Controller {
             Arc::new(Levels::decode(ext, self.coordinator.limits())?)
         };
         let index = level.unwrap_or(layers.lower.len()).min(layers.lower.len());
+        let mask = self.read_mask(source, high)?;
+        let mut set_rows=Vec::new();
+        let mut hidden=Vec::new();
+        let sets=if let Some(ext)=entity.extension(om9_core::sculpt_face_sets::SLOT){
+            let state=om9_core::sculpt_face_sets::decode_visibility(high,ext)?;
+            let mut counts=std::collections::BTreeMap::new();
+            for &id in &state.ids{ *counts.entry(id).or_insert(0usize)+=1; }
+            set_rows=counts.into_iter().map(|(id,n)|(id,n,state.hidden.contains(&id))).collect();
+            hidden=state.hidden_faces();
+            Some(Arc::new(state.ids))
+        }else{None};
+        if sets.is_some() && (index!=layers.lower.len() || entity.extension(levels::DYNAMIC_SLOT).is_some()) {
+            return Err(Error::Invalid("Clear Face Sets before changing mesh levels"));
+        }
+        if mask.is_some() && (index!=layers.lower.len() || entity.extension(levels::DYNAMIC_SLOT).is_some()) {
+            return Err(Error::Invalid("Clear the mask before changing mesh levels"));
+        }
         let m = layers.mesh(high, index)?;
         let tris = levels::triangles(m)?;
-        let prepared = Arc::new(Prepared::new(m, &tris, obj.transform)?);
+        let prepared = Arc::new(Prepared::visible(m, &tris, obj.transform, hidden)?);
         let display = Some(Preview {
+            paint_sets: false,
             source,
             buffers: SceneBuffers::transient(prepared.preview(), owner.clone()),
             id: uuid::Uuid::new_v4(),
             topology_revision: 0,
+            group: GroupPreview::default(),
             patch: vec![],
         });
         let dynamic_edge = entity.extension(levels::DYNAMIC_SLOT).and_then(|e| {
@@ -165,11 +189,14 @@ impl Controller {
                 .unwrap_or(Some(stored))
         });
         self.sculpt_work = Some(Working {
+            sets,
+            set_rows,
+            mask,
             source,
             levels: layers.clone(),
             index,
             vertices: m.vertices.len(),
-            triangles: tris.len(),
+            triangles: prepared.visible_triangles(),
             dynamic_edge,
             prepared,
             display,
@@ -197,10 +224,12 @@ impl Controller {
             edges: vec![],
         };
         Ok(Preview {
+            paint_sets: false,
             source,
             buffers: SceneBuffers::transient(data, owner.clone()),
             id: uuid::Uuid::new_v4(),
             topology_revision: 0,
+            group: GroupPreview::default(),
             patch: Vec::new(),
         })
     }
@@ -323,10 +352,12 @@ impl Controller {
         }
         w.prepared = Arc::new(prepared);
         w.display = Some(Preview {
+            paint_sets: false,
             source: stamp,
             buffers: SceneBuffers::transient(w.prepared.preview(), w._owner.clone()),
             id: uuid::Uuid::new_v4(),
             topology_revision: 0,
+            group: GroupPreview::default(),
             patch: vec![],
         });
         w.levels = Arc::new(levels);
@@ -337,10 +368,6 @@ impl Controller {
         Ok(())
     }
     pub(crate) fn sculpt_density(&mut self, action: DensityAction) -> Result<()> {
-        if matches!(action, DensityAction::Release) {
-            self.end_sculpt_work();
-            return Ok(());
-        }
         let w = self
             .sculpt_work
             .as_ref()
@@ -350,6 +377,16 @@ impl Controller {
             self.sculpt_work.as_mut().unwrap().pending = None;
             self.preview_revision = self.preview_revision.wrapping_add(1);
             return Ok(());
+        }
+        if self.sculpt_has_edge_marks() {
+            return Err(Error::Invalid("Clear edge marks before changing mesh levels or topology"));
+        }
+        if self.sculpt_has_face_materials() {
+            return Err(Error::Invalid("Reset face slots before changing mesh levels or topology"));
+        }
+        if w.sets.is_some() { return Err(Error::Invalid("Clear Face Sets before changing mesh levels or topology")); }
+        if w.mask.is_some() {
+            return Err(Error::Invalid("Clear the mask before changing mesh levels or topology"));
         }
         if matches!(action, DensityAction::Apply) {
             let out = self

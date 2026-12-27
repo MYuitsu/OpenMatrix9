@@ -125,10 +125,24 @@ class Om9TopologyStream final : public std::streambuf {
  protected:
   std::streamsize xsputn(const char* data, std::streamsize size) override {
    if (size < 0 || size_t(size) > remaining_) throw std::length_error("topology descriptor budget");
-   if (size && sink_(context_, 1, 0, 0, 0, 0, data, size_t(size)))
-    throw std::runtime_error("topology descriptor refused");
+   // OCCT emits many tiny numeric tokens. Charge every byte before buffering
+   // and flush at each descriptor boundary so hashes remain per subshape.
    remaining_ -= size_t(size);
+   for (size_t left = size_t(size); left;) {
+    const size_t n = std::min(left, sizeof(bytes_) - used_);
+    std::memcpy(bytes_ + used_, data, n);
+    used_ += n;
+    left -= n;
+    data += n;
+    if (used_ == sizeof(bytes_)) sync();
+   }
    return size;
+  }
+  int sync() override {
+   if (used_ && sink_(context_, 1, 0, 0, 0, 0, bytes_, used_))
+    throw std::runtime_error("topology descriptor refused");
+   used_ = 0;
+   return 0;
   }
   int_type overflow(int_type value) override {
    if (traits_type::eq_int_type(value, traits_type::eof())) return traits_type::not_eof(value);
@@ -139,6 +153,8 @@ class Om9TopologyStream final : public std::streambuf {
   Om9TopologySink sink_;
   void* context_;
   size_t& remaining_;
+  char bytes_[8192];
+  size_t used_ = 0;
 };
 }
 
@@ -163,6 +179,7 @@ extern "C" int om9_occt_visit_snapshot_topology(const void* handle, size_t max_n
     std::ostream stream(&buffer);
     stream.exceptions(std::ios::badbit | std::ios::failbit);
     BRepTools::Write(element, stream, false, false, TopTools_FormatVersion_CURRENT);
+    stream.flush();
     if (sink(context, 2, kind, uint32_t(index - 1), 0, int(element.Orientation()), nullptr, 0))
      throw std::runtime_error("topology descriptor refused");
    }

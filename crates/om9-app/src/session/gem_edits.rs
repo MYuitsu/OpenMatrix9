@@ -2396,7 +2396,7 @@ pub(super) fn report_gem_sources(controller: &Controller, root: &Entity) -> Resu
     Ok(output)
 }
 
-fn report_orthogonal_scales(transform: Transform) -> Result<[f64; 3]> {
+pub(super) fn report_orthogonal_scales(transform: Transform) -> Result<[f64; 3]> {
     let col = |i: usize| [transform.0[0][i], transform.0[1][i], transform.0[2][i]];
     let dot = |a: [f64; 3], b: [f64; 3]| (0..3).map(|i| a[i] * b[i]).sum::<f64>();
     let scales = [dot(col(0), col(0)).sqrt(), dot(col(1), col(1)).sqrt(), dot(col(2), col(2)).sqrt()];

@@ -401,6 +401,36 @@
   "readiness_state": "RUNTIME_VERIFIED_AUTOMATED_GATE",
   "acceptance_category": "THREEDM",
   "runtime_implementation": {
+    "rhino_import_audit_2026_12_27": {
+      "status": "partial_windows_release",
+      "scope": "16 generated controls reported a total of 44 unavailable records.",
+      "evidence": "docs/validation/2026-12-27-rhino-6-9-import-audit.md"
+    },
+    "open_boundary_recovery_2026_12_25": {
+      "status": "selected_windows_debug_validation",
+      "scope": "Use the existing cached mesh path when the bounded model-space boundary repair cannot produce valid open geometry.",
+      "evidence": "docs/validation/2026-12-25-rhino5-open-brep-recovery.md"
+    },
+    "editable_recovery_2026_12_25": {
+      "status": "selected_windows_debug_validation",
+      "scope": "Only eight invalid bodies require cached display meshes. Preserve fallback on unrecoverable conversion.",
+      "evidence": "docs/validation/2026-12-25-rhino5-editable-recovery.md"
+    },
+    "rhino5_recovery_2026_12_25": {
+      "status": "selected_geometry_recovery",
+      "scope": "Unresolved history links are diagnosed without discarding geometric entities. Required geometry references remain checked.",
+      "evidence": "docs/validation/2026-12-25-rhino5-import-recovery.md"
+    },
+    "rhino_import_2026_12_25": {
+      "status": "AUTOMATED_PARTIAL_MANUAL_UI_PENDING",
+      "traceability": "Report mesh substitutions and inactive clipping explicitly. Retained native records do not guarantee editing.",
+      "evidence": "docs/validation/2026-12-25-rhino-compatibility.md"
+    },
+    "rhino_5_9_2026_12_24": {
+      "status": "AUTOMATED_PARTIAL_MANUAL_UI_PENDING",
+      "traceability": "Unsupported members reported individually. No fabricated replacement geometry.",
+      "evidence": "docs/validation/2026-12-24-rhino-5-9.md"
+    },
     "date": "2026-10-23",
     "status": "AUTOMATED_TARGET_VALIDATED",
     "target": "standalone Rust OM9, Windows x64",

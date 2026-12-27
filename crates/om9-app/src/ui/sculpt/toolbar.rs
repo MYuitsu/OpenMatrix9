@@ -22,11 +22,13 @@ fn parameter(
     let caption = ui.label(egui::RichText::new(label).color(theme::MUTED)).id;
     ui.scope(|ui| {
         ui.spacing_mut().slider_width = track;
-        let response = ui.add(
-            egui::Slider::new(value, range.clone())
-                .show_value(false)
-                .trailing_fill(true),
-        ).labelled_by(caption);
+        let response = ui
+            .add(
+                egui::Slider::new(value, range.clone())
+                    .show_value(false)
+                    .trailing_fill(true),
+            )
+            .labelled_by(caption);
         #[cfg(feature = "test-fixtures")]
         ui.ctx().data_mut(|data| {
             data.insert_temp(egui::Id::new(("sculpt-film-slider", label)), response.rect)
@@ -40,13 +42,38 @@ fn parameter(
             .speed(1.)
             .max_decimals(0)
             .suffix(suffix),
-    ).labelled_by(caption);
+    )
+    .labelled_by(caption);
 }
 
 impl Studio {
     fn mode_buttons(&mut self, ui: &mut egui::Ui) {
-        for (label, subtract) in [("ZAdd", false), ("ZSub", true)] {
-            if choice(ui, label, self.subtract == subtract, 52.).clicked() {
+        if self.brush == "Sculpt Face Set Paint" {
+            if ui
+                .add_enabled(self.active.is_none(), egui::Button::new("Back to brush"))
+                .on_hover_text(self.last_shaping_brush)
+                .clicked()
+            {
+                self.select_preset(self.last_shaping_brush);
+            }
+            return;
+        }
+        let mask = self.brush == "Sculpt Mask";
+        let labels = if mask {
+            ["Paint", "Erase"]
+        } else {
+            ["ZAdd", "ZSub"]
+        };
+        for (label, subtract) in [(labels[0], false), (labels[1], true)] {
+            if choice(
+                ui,
+                label,
+                self.subtract == subtract && !(mask && self.mask_smooth),
+                52.,
+            )
+            .clicked()
+            {
+                self.mask_smooth = false;
                 self.subtract = subtract;
             }
         }
@@ -80,7 +107,11 @@ impl Studio {
         ui.separator();
         parameter(
             ui,
-            "Z Intensity",
+            if self.brush == "Sculpt Face Set Paint" {
+                "Strength"
+            } else {
+                "Z Intensity"
+            },
             &mut self.intensity,
             1.0..=100.0,
             "%",
@@ -182,7 +213,12 @@ impl Studio {
             ui.strong("Dyntopo");
         } else {
             ui.label(format!("Sculpt level {level}/{max}"));
-            let idle = self.active.is_none() && !busy && !finishing;
+            let idle = self.active.is_none()
+                && !busy
+                && !finishing
+                && !self.group.enabled
+                && !controller.sculpt_has_mask()
+                && !controller.sculpt_has_sets();
             for (label, enabled, help, change) in [
                 (
                     "−",

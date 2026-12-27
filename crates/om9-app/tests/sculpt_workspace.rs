@@ -199,13 +199,21 @@ fn check_compass_clicks() {
     doc.entities.insert(id, mesh);
     let mut w = Window::with_document(doc);
     let canvas = w.enter_sculpt();
-    let camera = &mut w.app.controller.workspace.views.get_mut(&ViewId::Perspective)
-        .unwrap().camera;
+    let camera = &mut w
+        .app
+        .controller
+        .workspace
+        .views
+        .get_mut(&ViewId::Perspective)
+        .unwrap()
+        .camera;
     camera.target = pivot;
     camera.eye = [pivot[0], pivot[1] - 45., pivot[2]];
     camera.up = [0., 0., 1.];
     // Zoom in so the ellipsoid covers the controls, including the lower left corner.
-    let projection = Projection::Orthographic { vertical_span_mm: 8. };
+    let projection = Projection::Orthographic {
+        vertical_span_mm: 8.,
+    };
     camera.projection = projection;
     camera.revision += 1;
     let out = w.frame(vec![]);
@@ -213,7 +221,9 @@ fn check_compass_clicks() {
     w.stroke(x, x + egui::vec2(45., -18.));
     assert_eq!(w.app.controller.coordinator().undo_len(), 0);
     assert_eq!(
-        w.app.controller.workspace.views[&ViewId::Perspective].camera.eye,
+        w.app.controller.workspace.views[&ViewId::Perspective]
+            .camera
+            .eye,
         [4., -38., -2.]
     );
 
@@ -243,8 +253,14 @@ fn check_compass_clicks() {
         // Prove an off-center world-space corner has the same pixel position at
         // two depths, and the grid lines actually project horizontally and vertically.
         let pixel = |x: f64, y: f64, z: f64| {
-            camera.project(std::array::from_fn(|i| pivot[i] + x*right[i] + y*up[i] + z*direction[i]), viewport)
-                .unwrap().unwrap().screen
+            camera
+                .project(
+                    std::array::from_fn(|i| pivot[i] + x * right[i] + y * up[i] + z * direction[i]),
+                    viewport,
+                )
+                .unwrap()
+                .unwrap()
+                .screen
         };
         let [x, y] = pixel(1., 1., 0.);
         assert_eq!(pixel(1., 1., 2.), [x, y]);
@@ -276,15 +292,26 @@ fn snapped_sculpt_gpu_frames_match_the_three_standard_world_cameras() {
         ([7., 2., 4.], [1., 0., 0., 1.]),
         ([-5., -6., 3.], [0., 1., 0., 1.]),
         ([2., 4., -7.], [0., 0., 1., 1.]),
-    ].map(|(point, colour)| LayerPoint { point, colour, size: 1. });
+    ]
+    .map(|(point, colour)| LayerPoint {
+        point,
+        colour,
+        size: 1.,
+    });
     let mut render = |camera: &Camera| {
-        gpu.render_layers(&[], &[], &markers, scene_camera(camera), 128, 128).unwrap()
+        gpu.render_layers(&[], &[], &markers, scene_camera(camera), 128, 128)
+            .unwrap()
     };
     let mut workspace = Workspace::new();
     let view = workspace.views.get_mut(&ViewId::Perspective).unwrap();
     // Match the framing of OM9's three standard ortho views at the origin.
-    view.camera = Camera::perspective([60., -80., 0.], [0.; 3], [0., 0., 1.],
-        2. * (41_f64 / 200.).atan()).unwrap();
+    view.camera = Camera::perspective(
+        [60., -80., 0.],
+        [0.; 3],
+        [0., 0., 1.],
+        2. * (41_f64 / 200.).atan(),
+    )
+    .unwrap();
     let mut previous_pixels = None;
     for (preset, standard) in [
         (CPlanePreset::Right, ViewId::SideView),
@@ -295,7 +322,10 @@ fn snapped_sculpt_gpu_frames_match_the_three_standard_world_cameras() {
         let actual = render(&view.camera);
         let reference = render(&Workspace::default_camera(standard));
         assert!(actual.painted_pixels() > 0);
-        assert!(actual.pixels == reference.pixels, "{preset:?} differs from the CAD view");
+        assert!(
+            actual.pixels == reference.pixels,
+            "{preset:?} differs from the CAD view"
+        );
         assert!(previous_pixels.as_ref() != Some(&actual.pixels));
         previous_pixels = Some(actual.pixels);
     }
@@ -311,19 +341,29 @@ fn sculpt_top_snap_converts_perspective_at_target_scale_and_allows_orbit() {
             let canvas = w.enter_sculpt();
             let out = w.frame(vec![]);
             assert!(canvas.contains(label(&out, "World axes")));
-            let before = w.app.controller.workspace.views[&ViewId::Perspective].camera.clone();
+            let before = w.app.controller.workspace.views[&ViewId::Perspective]
+                .camera
+                .clone();
             w.click(label_in(&out, "Z", canvas));
             let after = &w.app.controller.workspace.views[&ViewId::Perspective].camera;
             assert_eq!(after.target, before.target);
             assert_eq!(after.up, [0., 1., 0.]);
             assert_eq!(after.eye[..2], before.target[..2]);
-            let distance = (0..3).map(|i| (before.eye[i] - before.target[i]).powi(2))
-                .sum::<f64>().sqrt();
+            let distance = (0..3)
+                .map(|i| (before.eye[i] - before.target[i]).powi(2))
+                .sum::<f64>()
+                .sqrt();
             assert!((after.eye[2] - before.target[2] - distance).abs() < 1e-8);
             use om9_scene::camera::Projection;
-            let Projection::Perspective { vertical_fov_rad } = before.projection else { panic!("initial perspective") };
-            let Projection::Orthographic { vertical_span_mm } = after.projection else { panic!("expected top view") };
-            assert!((vertical_span_mm - 2. * distance * (vertical_fov_rad / 2.).tan()).abs() < 1e-8);
+            let Projection::Perspective { vertical_fov_rad } = before.projection else {
+                panic!("initial perspective")
+            };
+            let Projection::Orthographic { vertical_span_mm } = after.projection else {
+                panic!("expected top view")
+            };
+            assert!(
+                (vertical_span_mm - 2. * distance * (vertical_fov_rad / 2.).tan()).abs() < 1e-8
+            );
             let snapped = after.clone();
             let start = canvas.center();
             let end = start + egui::vec2(40., 25.);
@@ -337,7 +377,9 @@ fn sculpt_top_snap_converts_perspective_at_target_scale_and_allows_orbit() {
             w.key(Key::Escape);
             assert_eq!(w.app.controller.workspace, previous);
         })
-        .unwrap().join().unwrap();
+        .unwrap()
+        .join()
+        .unwrap();
 }
 
 #[test]
@@ -911,7 +953,7 @@ fn check_cmd_sculpt() {
 }
 
 #[test]
-fn eight_brushes_edit_front_surface_with_one_undo_per_stroke() {
+fn enabled_brushes_edit_front_surface_with_one_undo_per_stroke() {
     std::thread::Builder::new()
         .stack_size(16 << 20)
         .spawn(|| {
@@ -960,11 +1002,24 @@ fn eight_brushes_edit_front_surface_with_one_undo_per_stroke() {
                 _ => panic!(),
             };
             let mut results = vec![];
-            for brush in [
-                "Brush", "Crease", "Flatten", "Inflate", "Pinch", "Smooth", "Twist", "Drag",
-            ] {
-                let pos = label(&w.frame(vec![]), brush);
-                w.click(pos);
+            for (name, _) in om9_app::sculpt_catalog::enabled()
+                .filter(|(_, b)| !b.paints_mask() && *b != om9_scene::sculpt::Brush::FaceSetPaint)
+            {
+                let brush = name.strip_prefix("Sculpt ").unwrap();
+                if [
+                    "Brush", "Crease", "Flatten", "Inflate", "Pinch", "Smooth", "Twist", "Drag",
+                ]
+                .contains(&brush)
+                {
+                    let pos = label(&w.frame(vec![]), brush);
+                    w.click(pos);
+                } else {
+                    w.app.focus_command_editor();
+                    w.frame(vec![]);
+                    w.frame(vec![Event::Text(name.replace(' ', ""))]);
+                    w.key(Key::Enter);
+                    assert!(label(&w.frame(vec![]), name).x > canvas.right());
+                }
                 w.stroke(start, end);
                 let edited = mesh(&w);
                 assert_eq!(w.app.controller.coordinator().undo_len(), 1, "{brush}");
@@ -999,6 +1054,12 @@ fn eight_brushes_edit_front_surface_with_one_undo_per_stroke() {
                 assert_eq!(reopened.entities[&id].geometry, Geometry::Mesh(edited));
                 w.app.controller.undo().unwrap();
             }
+            let pick = label(&w.frame(vec![]), "Pick another mesh");
+            w.click(pick);
+            w.click(start);
+            assert_eq!(mesh(&w), original);
+            assert_eq!(w.app.controller.coordinator().undo_len(), 0);
+            assert!(label(&w.frame(vec![]), "Pick another mesh").x > canvas.right());
             let draw = label(&w.frame(vec![]), "Brush");
             w.click(draw);
             let zsub = label(&w.frame(vec![]), "ZSub");
@@ -1078,6 +1139,1470 @@ fn cad_sphere_offers_a_separate_sculpt_mesh_and_restores_original_on_undo() {
                 original.geometry
             );
             assert!(!w.app.controller.document().entities[&id].attributes.hidden);
+        })
+        .unwrap()
+        .join()
+        .unwrap();
+}
+
+#[test]
+fn open_surface_mesh_and_checked_grid_nurbs_keep_sources_and_undo() {
+    std::thread::Builder::new()
+        .stack_size(16 << 20)
+        .spawn(check_grid_round_trip)
+        .unwrap()
+        .join()
+        .unwrap();
+}
+
+fn check_grid_round_trip() {
+    use om9_core::{
+        geometry::{Geometry, NurbsSurface},
+        model::Entity,
+    };
+    let mut doc = Document::new("Grid conversion");
+    let knots = vec![0., 0., 1., 1.];
+    let source = Entity::new(
+        "Sheet",
+        Geometry::Surface(NurbsSurface {
+            degree: [1, 1],
+            size: [2, 2],
+            poles: vec![[-5., -5., 0.], [-5., 5., 0.], [5., -5., 0.], [5., 5., 0.]],
+            weights: vec![1.; 4],
+            knots: [knots.clone(), knots],
+            domain: [[0., 1.]; 2],
+            periodic: [false; 2],
+            reversed: false,
+        }),
+        None,
+    );
+    doc.entities.insert(source.id, source.clone());
+    let mut w = Window::with_document(doc);
+    let click = |w: &mut Window, name: &str| {
+        for _ in 0..12 {
+            w.frame(vec![]);
+        }
+        let pos = label(&w.frame(vec![]), name);
+        w.click(pos);
+    };
+    let canvas = w.enter_sculpt();
+    w.click(canvas.center());
+    click(&mut w, "Create mesh copy");
+    let mesh_id = *w
+        .app
+        .controller
+        .document()
+        .entities
+        .keys()
+        .find(|&&id| id != source.id)
+        .unwrap();
+    let mesh = w.app.controller.document().entities[&mesh_id]
+        .geometry
+        .clone();
+    assert!(matches!(&mesh,Geometry::Mesh(m) if m.faces.len()==1024 && m.faces[0].len()==4));
+    click(&mut w, "Grid to NURBS");
+    click(&mut w, "Check grid");
+    assert_eq!(w.app.controller.coordinator().undo_len(), 1);
+    click(&mut w, "Cancel check");
+    click(&mut w, "Check grid");
+    w.click(canvas.center());
+    let sculpted = w.app.controller.document().entities[&mesh_id]
+        .geometry
+        .clone();
+    assert_ne!(sculpted, mesh);
+    // The previous check must expire when a stroke changes the source stamp.
+    click(&mut w, "Check grid");
+    click(&mut w, "0.05");
+    click(&mut w, "Create NURBS copy");
+    let doc = w.app.controller.document();
+    assert_eq!(doc.entities.len(), 3);
+    assert!(doc.entities[&mesh_id].attributes.hidden);
+    assert_eq!(doc.entities[&mesh_id].geometry, sculpted);
+    assert_eq!(doc.entities[&source.id].geometry, source.geometry);
+    let created = doc
+        .entities
+        .values()
+        .find(|e| !e.attributes.hidden)
+        .unwrap();
+    let Geometry::Mesh(m) = &sculpted else {
+        panic!()
+    };
+    assert!(
+        matches!(&created.geometry,Geometry::Surface(s) if s.size==[33,33] && s.poles==m.vertices)
+    );
+    let limits = om9_core::budget::Limits::default();
+    let saved = om9_archive::Archive::encode(doc, &limits).unwrap();
+    assert_eq!(
+        om9_archive::Archive::decode(&saved, &limits)
+            .unwrap()
+            .entities[&created.id]
+            .geometry,
+        created.geometry
+    );
+    w.app.controller.undo().unwrap();
+    assert!(
+        !w.app.controller.document().entities[&mesh_id]
+            .attributes
+            .hidden
+    );
+    w.app.controller.undo().unwrap();
+    assert_eq!(
+        w.app.controller.document().entities[&mesh_id].geometry,
+        mesh
+    );
+    w.app.controller.undo().unwrap();
+    assert_eq!(w.app.controller.document().entities.len(), 1);
+    assert!(
+        !w.app.controller.document().entities[&source.id]
+            .attributes
+            .hidden
+    );
+}
+
+#[test]
+fn grid_above_tolerance_requires_explicit_change() {
+    std::thread::Builder::new()
+        .stack_size(16 << 20)
+        .spawn(|| {
+            use om9_core::{
+                geometry::{Geometry, Mesh},
+                model::Entity,
+            };
+            let mut doc = Document::new("Saddle");
+            let e = Entity::new(
+                "Saddle",
+                Geometry::Mesh(Mesh {
+                    vertices: vec![[0., 0., 0.], [3., 0., 0.], [3., 3., 0.08], [0., 3., 0.]],
+                    faces: vec![vec![0, 1, 2, 3]],
+                    colors: vec![],
+                    normals: vec![],
+                    corner_uvs: vec![],
+                }),
+                None,
+            );
+            doc.entities.insert(e.id, e);
+            let mut w = Window::with_document(doc);
+            w.enter_sculpt();
+            let click = |w: &mut Window, name: &str| {
+                for _ in 0..12 {
+                    w.frame(vec![]);
+                }
+                let pos = label(&w.frame(vec![]), name);
+                w.click(pos);
+            };
+            click(&mut w, "Grid to NURBS");
+            click(&mut w, "Check grid");
+            label(&w.frame(vec![]), "Exceeds tolerance");
+            assert_eq!(w.app.controller.coordinator().undo_len(), 0);
+            click(&mut w, "0.05");
+            click(&mut w, "Create NURBS copy");
+            assert_eq!(w.app.controller.document().entities.len(), 2);
+            assert_eq!(w.app.controller.coordinator().undo_len(), 1);
+        })
+        .unwrap()
+        .join()
+        .unwrap();
+}
+
+#[test]
+fn locked_group_free_sync_radial_and_atomic_history() {
+    std::thread::Builder::new()
+        .stack_size(16 << 20)
+        .spawn(|| {
+            use om9_core::{
+                geometry::{Geometry, Mesh, Transform},
+                model::Entity,
+            };
+            let mut doc = Document::new("Sculpt group");
+            let mut ids = vec![];
+            for (x, scale) in [(-6., 1.), (6., 2.), (0., 1.)] {
+                let mut vertices = vec![];
+                let mut faces = vec![];
+                for y in 0..=32u32 {
+                    for x in 0..=32u32 {
+                        vertices.push([
+                            (x as f64 - 16.) * scale * 0.2,
+                            (y as f64 - 16.) * scale * 0.2,
+                            0.,
+                        ]);
+                        if x < 32 && y < 32 {
+                            let i = y * 33 + x;
+                            faces.push(vec![i, i + 1, i + 34, i + 33]);
+                        }
+                    }
+                }
+                let mesh = Mesh {
+                    vertices,
+                    faces,
+                    normals: vec![],
+                    colors: vec![],
+                    corner_uvs: vec![],
+                };
+                let mut e = Entity::new("Petal", Geometry::Mesh(mesh), None);
+                e.placement = Transform::translation([x, if x == 0. { 10. } else { 0. }, 0.]);
+                ids.push(e.id);
+                doc.entities.insert(e.id, e);
+            }
+            let marker = Entity::new("Marker", Geometry::Point([0., 4., 0.]), None);
+            ids.push(marker.id);
+            doc.entities.insert(marker.id, marker);
+            let original = doc.clone();
+            let mut w = Window::with_document(doc);
+            w.app.select_objects(&[ids[0], ids[1], ids[3]]).unwrap();
+            let camera = &mut w
+                .app
+                .controller
+                .workspace
+                .views
+                .get_mut(&ViewId::Perspective)
+                .unwrap()
+                .camera;
+            camera.target = [-6., 0., 0.];
+            camera.eye = [-6., 0., 36.];
+            camera.up = [0., 1., 0.];
+            camera.revision += 1;
+            let canvas = w.enter_sculpt();
+            let start = canvas.center();
+            let end = start + egui::vec2(25., 4.);
+            let choose = |w: &mut Window, name: &str| {
+                let p = label(&w.frame(vec![]), name);
+                w.click(p);
+            };
+            choose(&mut w, "Group (2)");
+            for mode in ["Free", "Sync", "Same mm", "Radial"] {
+                choose(&mut w, mode);
+                w.button(start, PointerButton::Primary, true);
+                w.frame(vec![Event::PointerMoved(end)]);
+                w.key(Key::Escape);
+                w.button(end, PointerButton::Primary, false);
+                assert_eq!(w.app.controller.coordinator().undo_len(), 0);
+                w.stroke(start, end);
+                let edited = w.app.controller.document().clone();
+                assert_eq!(w.app.controller.coordinator().undo_len(), 1, "{mode}");
+                for (i, id) in ids.iter().enumerate() {
+                    assert_eq!(
+                        edited.entities[id].placement,
+                        original.entities[id].placement
+                    );
+                    assert_eq!(
+                        edited.entities[id].geometry != original.entities[id].geometry,
+                        i == 0 || (i == 1 && mode != "Free"),
+                        "{mode} member {i}"
+                    );
+                }
+                let height = |i: usize| {
+                    let Geometry::Mesh(m) = &edited.entities[&ids[i]].geometry else {
+                        panic!()
+                    };
+                    m.vertices[16 * 33 + 16][2]
+                };
+                if mode != "Free" {
+                    let ratio = if mode == "Sync" { 2. } else { 1. };
+                    assert!(height(0) > 0.);
+                    // Repeated dabs hit different interpolated normals on a 0.2 vs
+                    // 0.4 mm grid. Compare heights within 1 micron. The separate
+                    // camera test checks exact mm path length independent of mesh sampling.
+                    let tolerance = if mode == "Sync" { 1e-6 } else { 0.001 };
+                    assert!(
+                        (height(1) - height(0) * ratio).abs() < tolerance,
+                        "{mode} {} {}",
+                        height(0),
+                        height(1)
+                    );
+                }
+                let limits = om9_core::budget::Limits::default();
+                let saved = om9_archive::Archive::encode(&edited, &limits).unwrap();
+                let reopened = om9_archive::Archive::decode(&saved, &limits).unwrap();
+                w.app.controller.undo().unwrap();
+                for id in &ids {
+                    assert_eq!(
+                        w.app.controller.document().entities[id].geometry,
+                        original.entities[id].geometry
+                    );
+                    assert_eq!(reopened.entities[id].geometry, edited.entities[id].geometry);
+                }
+                w.app.controller.redo().unwrap();
+                for id in &ids {
+                    assert_eq!(
+                        w.app.controller.document().entities[id].geometry,
+                        edited.entities[id].geometry
+                    );
+                }
+                w.app.controller.undo().unwrap();
+                w.frame(vec![]);
+            }
+            choose(&mut w, "Sync");
+            choose(&mut w, "Paint face sets");
+            w.stroke(start, end);
+            let sets = om9_core::sculpt_face_sets::SLOT;
+            assert_eq!(w.app.controller.coordinator().undo_len(), 1);
+            for (i, id) in ids.iter().enumerate() {
+                let e = &w.app.controller.document().entities[id];
+                assert_eq!(e.extension(sets).is_some(), i < 2);
+                assert_eq!(e.geometry, original.entities[id].geometry);
+            }
+            choose(&mut w, "Isolate");
+            w.click(start);
+            assert_eq!(w.app.controller.coordinator().undo_len(), 2);
+            for id in &ids[..2] {
+                let e = &w.app.controller.document().entities[id];
+                let Geometry::Mesh(mesh) = &e.geometry else {
+                    panic!()
+                };
+                let state =
+                    om9_core::sculpt_face_sets::decode_visibility(mesh, e.extension(sets).unwrap())
+                        .unwrap();
+                assert!(state.hidden.contains(&0));
+            }
+            w.app.controller.undo().unwrap();
+            w.app.controller.undo().unwrap();
+            assert!(ids.iter().all(|id| {
+                w.app.controller.document().entities[id]
+                    .extension(sets)
+                    .is_none()
+            }));
+            w.frame(vec![]);
+            choose(&mut w, "Paint mask");
+            w.stroke(start, end);
+            let masked = |w: &Window, i: usize| {
+                w.app.controller.document().entities[&ids[i]]
+                    .extension(om9_core::sculpt_mask::SLOT)
+                    .is_some()
+            };
+            assert_eq!(w.app.controller.coordinator().undo_len(), 1);
+            for i in 0..ids.len() {
+                assert_eq!(masked(&w, i), i < 2);
+                assert_eq!(
+                    w.app.controller.document().entities[&ids[i]].geometry,
+                    original.entities[&ids[i]].geometry
+                );
+            }
+            choose(&mut w, "Clear mask");
+            assert!(!masked(&w, 0) && !masked(&w, 1));
+            w.app.controller.undo().unwrap();
+            assert!(masked(&w, 0) && masked(&w, 1));
+            w.app.controller.undo().unwrap();
+            assert!(!masked(&w, 0) && !masked(&w, 1));
+            choose(&mut w, "Brush");
+            choose(&mut w, "Single");
+            choose(&mut w, "Pick another mesh");
+            w.key(Key::Escape);
+            assert!(label(&w.frame(vec![]), "Pick another mesh").x > canvas.right());
+        })
+        .unwrap()
+        .join()
+        .unwrap();
+}
+
+#[test]
+fn mask_paint_protect_erase_filters_and_archive() {
+    std::thread::Builder::new()
+        .stack_size(16 << 20)
+        .spawn(check_mask)
+        .unwrap()
+        .join()
+        .unwrap();
+}
+
+fn check_mask() {
+    use om9_core::{
+        geometry::{Geometry, Mesh},
+        model::Entity,
+        sculpt_mask::{self, SLOT},
+    };
+    let mut mesh = Mesh {
+        vertices: vec![],
+        faces: vec![],
+        colors: vec![],
+        normals: vec![],
+        corner_uvs: vec![],
+    };
+    let n = 65u32;
+    for j in 0..n {
+        for i in 0..n {
+            mesh.vertices
+                .push([(i as f64 - 32.) * 0.12, (j as f64 - 32.) * 0.12, 0.]);
+            mesh.colors.push([52, 137, 200, 255]);
+            if i + 1 < n && j + 1 < n {
+                let a = j * n + i;
+                mesh.faces.push(vec![a, a + 1, a + n + 1, a + n]);
+            }
+        }
+    }
+    let mid = (32 * n + 32) as usize;
+    let mut doc = Document::new("Mask");
+    let e = Entity::new("Sheet", Geometry::Mesh(mesh.clone()), None);
+    let id = e.id;
+    doc.entities.insert(id, e);
+    let setup = |doc| {
+        let mut w = Window::with_document(doc);
+        let camera = &mut w
+            .app
+            .controller
+            .workspace
+            .views
+            .get_mut(&ViewId::Perspective)
+            .unwrap()
+            .camera;
+        camera.target = [0.; 3];
+        camera.eye = [0., 0., 36.];
+        camera.up = [0., 1., 0.];
+        camera.revision += 1;
+        let point = w.enter_sculpt().center();
+        (w, point)
+    };
+    let click = |w: &mut Window, name: &str| {
+        w.frame(vec![]);
+        let p = label(&w.frame(vec![]), name);
+        w.click(p);
+    };
+    let weights = |w: &Window| {
+        let e = &w.app.controller.document().entities[&id];
+        e.extension(SLOT)
+            .map(|ext| sculpt_mask::decode(&mesh, ext).unwrap())
+            .unwrap_or_else(|| vec![0; mesh.vertices.len()])
+    };
+    let (mut w, p) = setup(doc);
+    // Measure unmasked displacement on identical geometry.
+    w.click(p);
+    let height = |w: &Window| {
+        let Geometry::Mesh(m) = &w.app.controller.document().entities[&id].geometry else {
+            panic!()
+        };
+        m.vertices[mid][2]
+    };
+    let baseline = height(&w);
+    assert!(baseline > 0.);
+    w.app.controller.undo().unwrap();
+    click(&mut w, "Paint mask");
+    w.button(p, PointerButton::Primary, true);
+    w.frame(vec![Event::PointerMoved(p + egui::vec2(8., 0.))]);
+    w.key(Key::Escape);
+    w.button(p, PointerButton::Primary, false);
+    assert_eq!(weights(&w)[mid], 0);
+    assert_eq!(w.app.controller.coordinator().undo_len(), 0);
+    click(&mut w, "Box");
+    w.stroke(p - egui::vec2(15., 15.), p + egui::vec2(15., 15.));
+    let region = weights(&w);
+    assert_eq!(region[mid], 255);
+    assert_eq!(region[0], 0);
+    assert!(region.iter().all(|v| *v == 0 || *v == 255));
+    w.app.controller.undo().unwrap();
+    click(&mut w, "Polyline");
+    let corners =
+        [(-15., -15.), (15., -15.), (15., 15.), (-15., 15.)].map(|(x, y)| p + egui::vec2(x, y));
+    w.click(corners[0]);
+    w.click(corners[1]);
+    w.key(Key::Enter);
+    assert_eq!(w.app.controller.coordinator().undo_len(), 0);
+    w.click(corners[2]);
+    w.key(Key::Escape);
+    assert_eq!(weights(&w)[mid], 0);
+    for by_key in [true, false] {
+        for corner in corners {
+            w.click(corner);
+        }
+        w.click(p);
+        w.key(Key::Backspace);
+        assert_eq!(w.app.controller.coordinator().undo_len(), 0);
+        if by_key {
+            w.key(Key::Enter);
+        } else {
+            w.click(corners[0]);
+        }
+        assert_eq!(weights(&w), region);
+        assert_eq!(w.app.controller.coordinator().undo_len(), 1);
+        w.app.controller.undo().unwrap();
+    }
+    click(&mut w, "Freehand");
+    w.click(p);
+    let first = weights(&w);
+    assert!((127..=128).contains(&first[mid]));
+    assert_eq!(first[0], 0);
+    assert_eq!(
+        w.app.controller.document().entities[&id].geometry,
+        Geometry::Mesh(mesh.clone())
+    );
+    click(&mut w, "Back to Brush");
+    w.click(p);
+    let ratio = height(&w) / baseline;
+    assert!((ratio - f64::from(255 - first[mid]) / 255.).abs() < 1e-8);
+    w.app.controller.undo().unwrap();
+    click(&mut w, "Paint mask");
+    click(&mut w, "Erase");
+    w.click(p);
+    assert!(weights(&w)[mid] <= 1);
+    w.app.controller.undo().unwrap();
+    assert_eq!(weights(&w), first);
+    click(&mut w, "Paint");
+    w.click(p);
+    w.click(p);
+    let protected = weights(&w);
+    assert_eq!(protected[mid], 255);
+    click(&mut w, "Smooth with brush");
+    w.click(p);
+    let smooth = weights(&w);
+    assert_ne!(smooth, protected);
+    w.app.controller.undo().unwrap();
+    assert_eq!(weights(&w), protected);
+    let limits = om9_core::budget::Limits::default();
+    let data = om9_archive::Archive::encode(w.app.controller.document(), &limits).unwrap();
+    let doc = om9_archive::Archive::decode(&data, &limits).unwrap();
+    let (mut w, p) = setup(doc);
+    assert_eq!(weights(&w), protected);
+    click(&mut w, "Show mask");
+    w.click(p);
+    assert_eq!(height(&w), 0.);
+    let Geometry::Mesh(after) = &w.app.controller.document().entities[&id].geometry else {
+        panic!()
+    };
+    assert_ne!(after.vertices, mesh.vertices);
+    assert_eq!(after.colors, mesh.colors);
+    assert_eq!(weights(&w), protected);
+    w.app.controller.undo().unwrap();
+    click(&mut w, "Invert mask");
+    let inverse = weights(&w);
+    assert!(inverse.iter().zip(&protected).all(|(a, b)| *a == 255 - *b));
+    click(&mut w, "Invert mask");
+    assert_eq!(weights(&w), protected);
+    click(&mut w, "Fill mask");
+    assert!(weights(&w).iter().all(|v| *v == 255));
+    let count = w.app.controller.coordinator().undo_len();
+    w.click(p);
+    assert_eq!(w.app.controller.coordinator().undo_len(), count);
+    assert_eq!(
+        w.app.controller.document().entities[&id].geometry,
+        Geometry::Mesh(mesh.clone())
+    );
+    click(&mut w, "Clear mask");
+    assert!(
+        w.app.controller.document().entities[&id]
+            .extension(SLOT)
+            .is_none()
+    );
+    w.app.controller.undo().unwrap();
+    assert_eq!(weights(&w)[0], 255);
+    w.app.controller.redo().unwrap();
+    assert_eq!(weights(&w)[mid], 0);
+    w.frame(vec![]);
+    w.click(p);
+    assert_eq!(height(&w), baseline);
+}
+
+#[test]
+fn face_sets_cancel_extend_boundary_archive_and_undo() {
+    std::thread::Builder::new()
+        .stack_size(16 << 20)
+        .spawn(|| {
+            use om9_core::{
+                geometry::{Geometry, Mesh},
+                model::Entity,
+                sculpt_face_sets as sets, sculpt_mask,
+            };
+            let mut mesh = Mesh {
+                vertices: vec![],
+                faces: vec![],
+                colors: vec![],
+                normals: vec![],
+                corner_uvs: vec![],
+            };
+            for y in 0..33 {
+                for x in 0..33 {
+                    mesh.vertices
+                        .push([(x as f64 - 16.) * 0.25, (y as f64 - 16.) * 0.25, 0.]);
+                    mesh.colors.push([52, 137, 200, 255]);
+                    let a = y * 33 + x;
+                    if x < 32 && y < 32 {
+                        mesh.faces.push(vec![a, a + 1, a + 34, a + 33]);
+                    }
+                }
+            }
+            let mut doc = Document::new("Face Sets");
+            let e = Entity::new("Sheet", Geometry::Mesh(mesh.clone()), None);
+            let id = e.id;
+            doc.entities.insert(id, e);
+            let mut w = Window::with_document(doc);
+            let camera = &mut w
+                .app
+                .controller
+                .workspace
+                .views
+                .get_mut(&ViewId::Perspective)
+                .unwrap()
+                .camera;
+            camera.target = [0.; 3];
+            camera.eye = [0., 0., 36.];
+            camera.up = [0., 1., 0.];
+            camera.revision += 1;
+            w.app.focus_command_editor();
+            w.frame(vec![]);
+            w.frame(vec![Event::Text("SculptFaceSetPaint".into())]);
+            w.key(Key::Enter);
+            w.frame(vec![]);
+            let p = w.app.view_rects[&ViewId::Perspective].center();
+            let click = |w: &mut Window, text: &str| {
+                w.frame(vec![]);
+                let pos = label(&w.frame(vec![]), text);
+                w.click(pos);
+            };
+            let labels = |d: &Document| {
+                d.entities[&id]
+                    .extension(sets::SLOT)
+                    .map(|ext| sets::decode(&mesh, ext).unwrap())
+                    .unwrap_or_else(|| vec![0; mesh.faces.len()])
+            };
+            w.button(p, PointerButton::Primary, true);
+            w.key(Key::Escape);
+            w.button(p, PointerButton::Primary, false);
+            assert_eq!(w.app.controller.coordinator().undo_len(), 0);
+            assert!(labels(w.app.controller.document()).iter().all(|&i| i == 0));
+            w.click(p);
+            let first = labels(w.app.controller.document());
+            assert!(first.contains(&1) && first.contains(&0));
+            assert_eq!(w.app.controller.coordinator().undo_len(), 1);
+            click(&mut w, "Extend");
+            let dest = p + egui::vec2(51., 0.);
+            w.stroke(p, dest);
+            let second = labels(w.app.controller.document());
+            assert!(second.iter().all(|&i| i <= 1));
+            assert!(second.iter().sum::<u32>() > first.iter().sum());
+            w.app.controller.undo().unwrap();
+            assert_eq!(labels(w.app.controller.document()), first);
+            w.app.controller.redo().unwrap();
+            assert_eq!(labels(w.app.controller.document()), second);
+            click(&mut w, "New");
+            click(&mut w, "Box");
+            w.stroke(p - egui::vec2(22., 22.), p + egui::vec2(22., 22.));
+            let third = labels(w.app.controller.document());
+            assert!(third.contains(&1) && third.contains(&2));
+            click(&mut w, "Show face sets");
+            assert_eq!(labels(w.app.controller.document()), third);
+            click(&mut w, "Mask borders");
+            let doc = w.app.controller.document();
+            let weights = sculpt_mask::decode(
+                &mesh,
+                doc.entities[&id].extension(sculpt_mask::SLOT).unwrap(),
+            )
+            .unwrap();
+            assert!(weights.contains(&255));
+            assert_eq!(weights, sets::boundary_mask(&mesh, &third).unwrap());
+            let limits = om9_core::budget::Limits::default();
+            let restored = om9_archive::Archive::decode(
+                &om9_archive::Archive::encode(doc, &limits).unwrap(),
+                &limits,
+            )
+            .unwrap();
+            assert_eq!(labels(&restored), third);
+            assert_eq!(
+                restored.entities[&id].geometry,
+                Geometry::Mesh(mesh.clone())
+            );
+            click(&mut w, "Clear sets");
+            assert!(
+                w.app.controller.document().entities[&id]
+                    .extension(sets::SLOT)
+                    .is_none()
+            );
+            w.app.controller.undo().unwrap();
+            assert_eq!(labels(w.app.controller.document()), third);
+            assert_eq!(
+                w.app.controller.document().entities[&id].geometry,
+                Geometry::Mesh(mesh.clone())
+            );
+            click(&mut w, "Back to brush");
+            w.click(p);
+            let doc = w.app.controller.document();
+            assert_eq!(labels(doc), third);
+            let Geometry::Mesh(sculpted) = &doc.entities[&id].geometry else {
+                panic!()
+            };
+            assert_ne!(sculpted.vertices, mesh.vertices);
+            assert_eq!(sculpted.faces, mesh.faces);
+            assert_eq!(sculpted.colors, mesh.colors);
+            for (i, &weight) in weights.iter().enumerate() {
+                if weight == 255 {
+                    assert_eq!(sculpted.vertices[i], mesh.vertices[i]);
+                }
+            }
+        })
+        .unwrap()
+        .join()
+        .unwrap();
+}
+
+#[test]
+fn face_visibility_picks_through_hidden_skin_and_preserves_cad() {
+    std::thread::Builder::new()
+        .stack_size(16 << 20)
+        .spawn(|| {
+            use om9_core::{
+                geometry::{Geometry, Mesh},
+                model::Entity,
+                sculpt_face_sets as sets,
+            };
+            use om9_scene::{
+                camera::Viewport,
+                scene::{PickIntent, PickKind, Subelement},
+            };
+            let mut mesh = Mesh {
+                vertices: vec![],
+                faces: vec![],
+                normals: vec![],
+                colors: vec![],
+                corner_uvs: vec![],
+            };
+            for z in [1., 0.] {
+                let base = mesh.vertices.len() as u32;
+                mesh.vertices
+                    .extend([[-3., -3., z], [3., -3., z], [3., 3., z], [-3., 3., z]]);
+                mesh.faces.push(vec![base, base + 1, base + 2, base + 3]);
+            }
+            let mut doc = Document::new("Visibility");
+            let mut e = Entity::new("Two sheets", Geometry::Mesh(mesh.clone()), None);
+            let id = e.id;
+            e.extensions
+                .insert(sets::SLOT.into(), sets::encode(&mesh, &[1, 2]).unwrap());
+            doc.entities.insert(id, e);
+            let mut w = Window::with_document(doc);
+            let cam = &mut w
+                .app
+                .controller
+                .workspace
+                .views
+                .get_mut(&ViewId::Perspective)
+                .unwrap()
+                .camera;
+            cam.eye = [0., 0., 32.];
+            cam.target = [0.; 3];
+            cam.up = [0., 1., 0.];
+            cam.revision += 1;
+            let rect = w.enter_sculpt();
+            let p = rect.center() + egui::vec2(3., 5.);
+            let vp = Viewport {
+                origin: [rect.left() as f64, rect.top() as f64],
+                size: [rect.width() as f64, rect.height() as f64],
+            };
+            let camera = w.app.controller.workspace.views[&ViewId::Perspective]
+                .camera
+                .clone();
+            let hit = |w: &Window, sculpt: bool| {
+                let scene = w.app.controller.scene().unwrap();
+                let screen = [p.x as f64, p.y as f64];
+                if sculpt {
+                    scene.pick_sculpt_face(screen, &camera, vp).unwrap()
+                } else {
+                    scene
+                        .pick_kind(
+                            screen,
+                            &camera,
+                            vp,
+                            1.,
+                            PickIntent::Reference { snap_locked: true },
+                            PickKind::Face,
+                        )
+                        .unwrap()
+                }
+                .map(|h| match h.subset {
+                    Subelement::MeshFace(i) => i,
+                    _ => panic!(),
+                })
+            };
+            let hidden = |doc: &Document| {
+                let e = &doc.entities[&id];
+                assert_eq!(e.geometry, Geometry::Mesh(mesh.clone()));
+                let state =
+                    sets::decode_visibility(&mesh, e.extension(sets::SLOT).unwrap()).unwrap();
+                assert_eq!(state.ids, [1, 2]);
+                state.hidden.into_iter().collect::<Vec<_>>()
+            };
+            let click = |w: &mut Window, name: &str| {
+                w.frame(vec![]);
+                let point = label(&w.frame(vec![]), name);
+                w.click(point);
+            };
+            assert_eq!(hit(&w, true), Some(0));
+            click(&mut w, "Hide picked");
+            w.key(Key::Escape);
+            assert_eq!(w.app.controller.coordinator().undo_len(), 0);
+            click(&mut w, "Hide picked");
+            w.click(p);
+            assert_eq!(hidden(w.app.controller.document()), [1]);
+            assert_eq!(hit(&w, true), Some(1));
+            assert_eq!(hit(&w, false), Some(0));
+            click(&mut w, "Show face sets");
+            assert_eq!(hit(&w, true), Some(1));
+            click(&mut w, "Set 2");
+            assert_eq!(hit(&w, true), None);
+            assert_eq!(hidden(w.app.controller.document()), [1, 2]);
+            w.click(p);
+            assert_eq!(w.app.controller.coordinator().undo_len(), 2);
+            click(&mut w, "Set 1");
+            assert_eq!(hidden(w.app.controller.document()), [2]);
+            click(&mut w, "Show all");
+            assert!(hidden(w.app.controller.document()).is_empty());
+            click(&mut w, "Show all");
+            assert_eq!(w.app.controller.coordinator().undo_len(), 4);
+            click(&mut w, "Isolate");
+            w.click(p);
+            assert_eq!(hidden(w.app.controller.document()), [2]);
+            let limits = om9_core::budget::Limits::default();
+            let saved = om9_archive::Archive::encode(w.app.controller.document(), &limits).unwrap();
+            assert_eq!(
+                hidden(&om9_archive::Archive::decode(&saved, &limits).unwrap()),
+                [2]
+            );
+            w.app.controller.undo().unwrap();
+            assert!(hidden(w.app.controller.document()).is_empty());
+            w.app.controller.redo().unwrap();
+            assert_eq!(hidden(w.app.controller.document()), [2]);
+            click(&mut w, "Show all");
+            assert!(hidden(w.app.controller.document()).is_empty());
+            click(&mut w, "Set 1");
+            click(&mut w, "Solo");
+            assert_eq!(hidden(w.app.controller.document()), [2]);
+            click(&mut w, "Set 1");
+            assert_eq!(hit(&w, true), None);
+            click(&mut w, "Geometry");
+            click(&mut w, "Reveal all face sets");
+            assert!(hidden(w.app.controller.document()).is_empty());
+            assert_eq!(hit(&w, true), Some(0));
+        })
+        .unwrap()
+        .join()
+        .unwrap();
+}
+
+#[test]
+fn create_face_sets_from_mask_and_visible_via_buttons_and_cmd() {
+    std::thread::Builder::new()
+        .stack_size(16 << 20)
+        .spawn(|| {
+            use om9_core::{
+                geometry::{Geometry, Mesh, Transform},
+                model::Entity,
+                sculpt_face_sets as sets, sculpt_mask,
+            };
+            let mut mesh = Mesh {
+                vertices: vec![],
+                faces: vec![],
+                normals: vec![],
+                colors: vec![],
+                corner_uvs: vec![],
+            };
+            for x in [-2., 0., 2.] {
+                let v = mesh.vertices.len() as u32;
+                mesh.vertices.extend([
+                    [x, 0., 0.],
+                    [x + 1., 0., 0.],
+                    [x + 1., 1., 0.],
+                    [x, 1., 0.],
+                ]);
+                mesh.faces.push(vec![v, v + 1, v + 2, v + 3]);
+                mesh.colors.extend([[42, 126, 53, 255]; 4]);
+            }
+            let weights = [255, 255, 0, 0, 127, 127, 127, 127, 255, 255, 255, 255];
+            let mut sheet = Entity::new("Sheet", Geometry::Mesh(mesh.clone()), None);
+            let id = sheet.id;
+            sheet.extensions.insert(
+                sets::SLOT.into(),
+                sets::encode_visibility(&mesh, &[2, 4, 9], &[9].into_iter().collect()).unwrap(),
+            );
+            sheet.extensions.insert(
+                sculpt_mask::SLOT.into(),
+                sculpt_mask::encode(&mesh, &weights).unwrap(),
+            );
+            let mut doc = Document::new("Create sets");
+            doc.entities.insert(id, sheet);
+            let check = |d: &Document, expected: [u32; 3]| {
+                let e = &d.entities[&id];
+                assert_eq!(e.geometry, Geometry::Mesh(mesh.clone()));
+                let labels =
+                    sets::decode_visibility(&mesh, e.extension(sets::SLOT).unwrap()).unwrap();
+                assert_eq!(labels.ids, expected);
+                assert_eq!(labels.hidden, [9].into_iter().collect());
+                assert_eq!(
+                    sculpt_mask::decode(&mesh, e.extension(sculpt_mask::SLOT).unwrap()).unwrap(),
+                    weights
+                );
+            };
+            let click = |w: &mut Window, name: &str| {
+                w.frame(vec![]);
+                let point = label(&w.frame(vec![]), name);
+                w.click(point);
+            };
+            let cmd = |w: &mut Window, name: &str| {
+                w.app.focus_command_editor();
+                w.frame(vec![]);
+                w.frame(vec![Event::Text(name.into())]);
+                w.key(Key::Enter);
+                w.frame(vec![]);
+            };
+            let mut w = Window::with_document(doc.clone());
+            cmd(&mut w, "SculptMask");
+            click(&mut w, "From mask");
+            check(w.app.controller.document(), [10, 4, 9]);
+            assert_eq!(w.app.controller.coordinator().undo_len(), 1);
+            click(&mut w, "From visible");
+            check(w.app.controller.document(), [11, 11, 9]);
+            let limits = om9_core::budget::Limits::default();
+            let bytes = om9_archive::Archive::encode(w.app.controller.document(), &limits).unwrap();
+            check(
+                &om9_archive::Archive::decode(&bytes, &limits).unwrap(),
+                [11, 11, 9],
+            );
+            w.app.controller.undo().unwrap();
+            check(w.app.controller.document(), [10, 4, 9]);
+            w.app.controller.undo().unwrap();
+            check(w.app.controller.document(), [2, 4, 9]);
+            w.app.controller.redo().unwrap();
+            check(w.app.controller.document(), [10, 4, 9]);
+            let mut w = Window::with_document(doc.clone());
+            cmd(&mut w, "SculptFaceSetFromMask");
+            check(w.app.controller.document(), [10, 4, 9]);
+            cmd(&mut w, "SculptFaceSetFromVisible");
+            check(w.app.controller.document(), [11, 11, 9]);
+            click(&mut w, "Set 11");
+            let count = w.app.controller.coordinator().undo_len();
+            click(&mut w, "From visible");
+            click(&mut w, "From mask");
+            assert_eq!(w.app.controller.coordinator().undo_len(), count);
+            // An unmasked companion still reserves its existing ID. Filter out
+            // the point and use exactly one history entry per group operation.
+            let mut other = Entity::new("Companion", Geometry::Mesh(mesh.clone()), None);
+            let other_id = other.id;
+            other.placement = Transform::translation([0., 3., 0.]);
+            other.extensions.insert(
+                sets::SLOT.into(),
+                sets::encode(&mesh, &[20, 21, 22]).unwrap(),
+            );
+            doc.entities.insert(other_id, other);
+            let marker = Entity::new("Marker", Geometry::Point([4., 4., 0.]), None);
+            let marker_id = marker.id;
+            doc.entities.insert(marker_id, marker);
+            let mut w = Window::with_document(doc.clone());
+            w.app.select_objects(&[id, other_id, marker_id]).unwrap();
+            cmd(&mut w, "SculptFaceSetPaint");
+            click(&mut w, "Group (2)");
+            click(&mut w, "From mask");
+            check(w.app.controller.document(), [23, 4, 9]);
+            assert_eq!(w.app.controller.coordinator().undo_len(), 1);
+            assert_eq!(
+                w.app.controller.document().entities[&other_id].extensions,
+                doc.entities[&other_id].extensions
+            );
+            click(&mut w, "From visible");
+            let current = w.app.controller.document();
+            check(current, [24, 24, 9]);
+            assert_eq!(
+                sets::decode(
+                    &mesh,
+                    current.entities[&other_id].extension(sets::SLOT).unwrap()
+                )
+                .unwrap(),
+                [24; 3]
+            );
+            assert_eq!(
+                current.entities[&marker_id].extensions,
+                doc.entities[&marker_id].extensions
+            );
+            assert_eq!(w.app.controller.coordinator().undo_len(), 2);
+            w.app.controller.undo().unwrap();
+            check(w.app.controller.document(), [23, 4, 9]);
+            assert_eq!(
+                w.app.controller.document().entities[&other_id].extensions,
+                doc.entities[&other_id].extensions
+            );
+            doc.entities
+                .get_mut(&id)
+                .unwrap()
+                .extensions
+                .remove(sculpt_mask::SLOT);
+            doc.entities.remove(&other_id);
+            let mut w = Window::with_document(doc);
+            cmd(&mut w, "SculptFaceSetFromMask");
+            assert_eq!(w.app.controller.coordinator().undo_len(), 0);
+            cmd(&mut w, "SculptFaceSetFromVisible");
+            assert_eq!(w.app.controller.coordinator().undo_len(), 1);
+        })
+        .unwrap()
+        .join()
+        .unwrap();
+}
+
+#[test]
+fn blender_catalog_keeps_domains_and_commands_separate() {
+    use om9_app::sculpt_catalog::{PRESETS, command, enabled, normalize};
+    assert_eq!(PRESETS.len(), 85);
+    assert_eq!(PRESETS.iter().filter(|p| p.group == "Curves").count(), 12);
+    assert_eq!(
+        PRESETS
+            .iter()
+            .filter(|p| p.group == "Grease Pencil")
+            .count(),
+        9
+    );
+    let mut ids = std::collections::BTreeSet::new();
+    for p in PRESETS {
+        assert!(ids.insert((p.group, p.name)));
+        if let Some(action) = p.action {
+            assert_eq!(command(&format!("Sculpt{}", p.name)), Some(action));
+            assert_eq!(command(&action.0.replace(' ', "")), Some(action));
+        }
+    }
+    assert_eq!(enabled().count(), 32);
+    assert_eq!(command("SculptDrawFaceSets"), command("SculptFaceSetPaint"));
+    assert_eq!(command("SculptDraw"), command("_Sculpt Brush"));
+    assert_eq!(command("SculptGrab"), command("Sculpt Drag"));
+    assert_eq!(command("SculptComb"), None);
+    assert_eq!(command("SculptUnknown"), None);
+    assert_eq!(normalize("Xoắn"), normalize("xoan"));
+    assert!(
+        PRESETS
+            .iter()
+            .any(|p| p.name == "Twist" && p.matches("xoan"))
+    );
+}
+
+#[test]
+fn library_search_pin_and_restore_across_startup() {
+    std::thread::Builder::new()
+        .stack_size(16 << 20)
+        .spawn(|| {
+            let dir = std::env::temp_dir().join(format!("om9-brush-test-{}", uuid::Uuid::new_v4()));
+            let config = om9_app::startup::AppConfig {
+                layout_path: Some(dir.join("layout.json")),
+                ..Default::default()
+            };
+            let start = || {
+                let mut w = Window {
+                    app: MatrixApp::start(&config).unwrap(),
+                    ctx: Default::default(),
+                };
+                for _ in 0..3 {
+                    w.frame(vec![]);
+                }
+                w.enter_sculpt();
+                w
+            };
+            let mut w = start();
+            let library = label(&w.frame(vec![]), "Library");
+            w.click(library);
+            w.frame(vec![]);
+            let clay = label(&w.frame(vec![]), "Clay Strips");
+            w.click(clay);
+            let pin = label(&w.frame(vec![]), "Pin brush");
+            w.click(pin);
+            w.frame(vec![]);
+            drop(w);
+            let mut w = start();
+            let out = w.frame(vec![]);
+            label(&out, "Draw Sharp");
+            w.click(label(&out, "Pinned"));
+            w.frame(vec![]);
+            let out = w.frame(vec![]);
+            let clay = label(&out, "Clay Strips");
+            w.click(clay);
+            label(&w.frame(vec![]), "Sculpt Clay Strips");
+            let prompt = label(&w.frame(vec![]), "Find a brush");
+            w.click(prompt);
+            w.frame(vec![Event::Text("xoan".into())]);
+            let twist = label(&w.frame(vec![]), "Twist");
+            w.click(twist);
+            label(&w.frame(vec![]), "Sculpt Twist");
+            let unpin = label(&w.frame(vec![]), "Unpin brush");
+            w.click(unpin);
+            let saved: serde_json::Value =
+                serde_json::from_slice(&std::fs::read(dir.join("sculpt.json")).unwrap()).unwrap();
+            assert_eq!(saved["library"], false);
+            assert!(
+                saved["pins"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .all(|s| s != "Sculpt Twist")
+            );
+            assert_eq!(w.app.controller.coordinator().undo_len(), 0);
+            drop(w);
+            std::fs::remove_dir_all(dir).unwrap();
+        })
+        .unwrap()
+        .join()
+        .unwrap();
+}
+
+#[test]
+fn auto_split_face_sets_matches_commands_preserves_mask_and_groups_undo() {
+    std::thread::Builder::new()
+        .stack_size(16 << 20)
+        .spawn(|| {
+            use om9_core::{
+                geometry::{Geometry, Mesh, Transform},
+                model::Entity,
+                sculpt_face_sets as sets, sculpt_mask,
+            };
+            let mesh = Mesh {
+                vertices: vec![
+                    [0., 0., 0.], [1., 0., 0.], [1., 1., 0.], [0., 1., 0.],
+                    [1., 1., 1.], [0., 1., 1.], [2., 0., 0.], [3., 0., 0.],
+                    [2., 1., 0.], [1., 2., 1.],
+                ],
+                faces: vec![vec![0, 1, 2, 3], vec![3, 2, 4, 5], vec![6, 7, 8], vec![5, 4, 9]],
+                colors: vec![[22, 81, 206, 255]; 10],
+                normals: vec![],
+                corner_uvs: vec![],
+            };
+            let mut e = Entity::new("Folds", Geometry::Mesh(mesh.clone()), None);
+            let id = e.id;
+            let mask = sculpt_mask::encode(&mesh, &[255; 10]).unwrap();
+            e.extensions.insert(sculpt_mask::SLOT.into(), mask.clone());
+            e.extensions.insert(
+                sets::SLOT.into(),
+                sets::encode_visibility(&mesh, &[5, 6, 7, 2], &[2].into_iter().collect()).unwrap(),
+            );
+            let mut doc = Document::new("Initialize sets");
+            doc.entities.insert(id, e);
+            let read = |d: &Document| {
+                let e = &d.entities[&id];
+                assert_eq!(e.geometry, Geometry::Mesh(mesh.clone()));
+                assert_eq!(e.extension(sculpt_mask::SLOT), Some(&mask));
+                let s = sets::decode_visibility(&mesh, e.extension(sets::SLOT).unwrap()).unwrap();
+                assert_eq!(s.hidden, [2].into_iter().collect());
+                s.ids
+            };
+            let click = |w: &mut Window, name: &str| {
+                w.frame(vec![]);
+                let point = label(&w.frame(vec![]), name);
+                w.click(point);
+            };
+            let cmd = |w: &mut Window, name: &str| {
+                w.app.focus_command_editor();
+                w.frame(vec![]);
+                w.frame(vec![Event::Text(name.into())]);
+                w.key(Key::Enter);
+                w.frame(vec![]);
+            };
+            let mut w = Window::with_document(doc.clone());
+            cmd(&mut w, "SculptFaceSetPaint");
+            click(&mut w, "Auto split");
+            click(&mut w, "By islands");
+            assert_eq!(read(w.app.controller.document()), [1, 1, 3, 2]);
+            click(&mut w, "By angle");
+            assert_eq!(read(w.app.controller.document()), [1, 3, 4, 2]);
+            click(&mut w, "By angle");
+            assert_eq!(w.app.controller.coordinator().undo_len(), 2);
+            let limits = om9_core::budget::Limits::default();
+            let bytes = om9_archive::Archive::encode(w.app.controller.document(), &limits).unwrap();
+            assert_eq!(read(&om9_archive::Archive::decode(&bytes, &limits).unwrap()), [1, 3, 4, 2]);
+            w.app.controller.undo().unwrap();
+            assert_eq!(read(w.app.controller.document()), [1, 1, 3, 2]);
+            w.app.controller.redo().unwrap();
+            assert_eq!(read(w.app.controller.document()), [1, 3, 4, 2]);
+            let mut w = Window::with_document(doc.clone());
+            cmd(&mut w, "SculptFaceSetsByIslands");
+            assert_eq!(read(w.app.controller.document()), [1, 1, 3, 2]);
+            cmd(&mut w, "SculptFaceSetsByAngle");
+            assert_eq!(read(w.app.controller.document()), [1, 3, 4, 2]);
+            let mut other = Entity::new("Second", Geometry::Mesh(mesh.clone()), None);
+            let second = other.id;
+            other.placement = Transform::translation([4., 0., 0.]);
+            doc.entities.insert(second, other);
+            let mut w = Window::with_document(doc);
+            w.app.select_objects(&[id, second]).unwrap();
+            cmd(&mut w, "SculptFaceSetPaint");
+            click(&mut w, "Group (2)");
+            click(&mut w, "Auto split");
+            click(&mut w, "By islands");
+            let d = w.app.controller.document();
+            let a = read(d);
+            let b = sets::decode(&mesh, d.entities[&second].extension(sets::SLOT).unwrap()).unwrap();
+            assert_eq!(a[0], a[1]);
+            assert_ne!(a[0], a[2]);
+            assert_eq!(a[3], 2);
+            assert_eq!(b[0], b[1]);
+            assert_eq!(b[1], b[3]);
+            assert_ne!(b[0], b[2]);
+            assert!(b.iter().all(|v| !a.contains(v)));
+            assert_eq!(w.app.controller.coordinator().undo_len(), 1);
+            w.app.controller.undo().unwrap();
+            assert_eq!(read(w.app.controller.document()), [5, 6, 7, 2]);
+            assert!(w.app.controller.document().entities[&second].extension(sets::SLOT).is_none());
+        })
+        .unwrap()
+        .join()
+        .unwrap();
+}
+
+#[test]
+fn boundaries_uv_and_material_split_through_ui_cmd_and_group() {
+    std::thread::Builder::new()
+        .stack_size(16 << 20)
+        .spawn(|| {
+            use om9_core::{
+                exchange::RenderMaterial,
+                geometry::{Geometry, Mesh, Transform},
+                identity::MaterialId,
+                model::Entity,
+                rhino_semantics::{MeshUv, set_mesh_uv},
+                sculpt_face_sets::{self as sets, materials},
+                sculpt_mask,
+            };
+            let limits = om9_core::budget::Limits::default();
+            let mut doc = Document::new("Face boundaries");
+            let gold = MaterialId::new();
+            let silver = MaterialId::new();
+            for (id, name) in [(gold, "Gold A"), (silver, "Silver B")] {
+                doc.exchange.materials.insert(id, RenderMaterial {
+                    id, name: name.into(), diffuse: [120, 120, 120, 255],
+                });
+            }
+            let mesh = Mesh {
+                vertices: (0..10).map(|i| [(i % 5) as f64, (i / 5) as f64, 0.]).collect(),
+                faces: (0..4).map(|i| vec![i, i+1, i+6, i+5]).collect(),
+                normals: vec![], colors: vec![[77,55,19,255];10], corner_uvs: vec![],
+            };
+            let mut uv = MeshUv {
+                corners: mesh.faces.iter().flatten().map(|&i| [(i%5) as f64,(i/5) as f64]).collect(),
+                uvs: vec![], material: String::new(), pbr: Default::default(),
+            };
+            uv.corners[4][0] += 1.;
+            let mut e = Entity::new("Strip", Geometry::Mesh(mesh.clone()), None);
+            let id = e.id;
+            e.attributes.material_source = 1;
+            e.attributes.material = Some(gold);
+            set_mesh_uv(&mut e, &uv, &limits).unwrap();
+            let mask = sculpt_mask::encode(&mesh, &[255;10]).unwrap();
+            let slots = [Some(gold), Some(silver), None, None];
+            e.extensions.insert(materials::SLOT.into(), materials::encode(&mesh,&slots).unwrap());
+            e.extensions.insert(sculpt_mask::SLOT.into(), mask.clone());
+            e.extensions.insert(sets::SLOT.into(), sets::encode_visibility(&mesh, &[8,8,7,9], &[9].into_iter().collect()).unwrap());
+            doc.entities.insert(id, e);
+            let read = |d: &Document| {
+                let e = &d.entities[&id];
+                assert_eq!(e.geometry, Geometry::Mesh(mesh.clone()));
+                assert_eq!(e.attributes.material, Some(gold));
+                assert_eq!(e.extension(sculpt_mask::SLOT), Some(&mask));
+                let state = sets::decode_visibility(&mesh, e.extension(sets::SLOT).unwrap()).unwrap();
+                assert_eq!(state.hidden, [9].into_iter().collect());
+                state.ids
+            };
+            let click = |w: &mut Window, name: &str| {
+                w.frame(vec![]);
+                let point = label(&w.frame(vec![]), name);
+                w.click(point);
+            };
+            let cmd = |w: &mut Window, name: &str| {
+                w.app.focus_command_editor();
+                w.frame(vec![]);
+                w.frame(vec![Event::Text(name.into())]);
+                w.key(Key::Enter);
+                w.frame(vec![]);
+            };
+            let mut w = Window::with_document(doc.clone());
+            cmd(&mut w, "SculptFaceSetPaint");
+            click(&mut w, "Auto split");
+            for (button, command, expected) in [
+                ("By sets", "SculptFaceSetsByBoundaries", [1,1,2,9]),
+                ("By UV", "SculptFaceSetsByUV", [1,2,2,9]),
+                ("By material", "SculptFaceSetsByMaterial", [1,2,3,9]),
+            ] {
+                click(&mut w, button);
+                assert_eq!(read(w.app.controller.document()), expected);
+                assert_eq!(w.app.controller.coordinator().undo_len(), 1);
+                w.app.controller.undo().unwrap();
+                assert_eq!(read(w.app.controller.document()), [8,8,7,9]);
+                let mut via = Window::with_document(doc.clone());
+                cmd(&mut via, command);
+                assert_eq!(read(via.app.controller.document()), expected);
+                let bytes = om9_archive::Archive::encode(via.app.controller.document(), &limits).unwrap();
+                let saved = om9_archive::Archive::decode(&bytes, &limits).unwrap();
+                assert_eq!(read(&saved), expected);
+                assert_eq!(materials::decode(&mesh, saved.entities[&id].extension(materials::SLOT).unwrap()).unwrap(), slots);
+            }
+            click(&mut w, "Face slots");
+            click(&mut w, "Silver B");
+            let current = &w.app.controller.document().entities[&id];
+            assert_eq!(materials::decode(&mesh, current.extension(materials::SLOT).unwrap()).unwrap(), [Some(silver), Some(silver), Some(silver), None]);
+            click(&mut w, "By material");
+            assert_eq!(read(w.app.controller.document()), [1,1,1,9]);
+            click(&mut w, "Face slots");
+            click(&mut w, "Use mesh on all");
+            assert!(w.app.controller.document().entities[&id].extension(materials::SLOT).is_none());
+            w.app.controller.undo().unwrap();
+            assert!(w.app.controller.document().entities[&id].extension(materials::SLOT).is_some());
+            let mut plain = Entity::new("No maps", Geometry::Mesh(mesh.clone()), None);
+            plain.placement = Transform::translation([0., 4., 0.]);
+            let other = plain.id;
+            let mut missing = Document::new("Missing maps");
+            missing.entities.insert(other, plain.clone());
+            let mut empty = Window::with_document(missing);
+            for command in ["SculptFaceSetsByBoundaries", "SculptFaceSetsByUV", "SculptFaceSetsByMaterial"] {
+                cmd(&mut empty, command);
+                assert_eq!(empty.app.controller.coordinator().undo_len(), 0);
+            }
+            plain.extensions.insert(sets::SLOT.into(),sets::encode(&mesh,&[1,1,1,1]).unwrap());
+            doc.entities.insert(other, plain);
+            let mut group = Window::with_document(doc.clone());
+            group.app.select_objects(&[id, other]).unwrap();
+            cmd(&mut group, "SculptFaceSetPaint");
+            click(&mut group, "Group (2)");
+            click(&mut group, "Auto split");
+            click(&mut group, "By UV");
+            assert_eq!(read(group.app.controller.document()), [2,3,3,9]);
+            assert_eq!(group.app.controller.document().entities[&other], doc.entities[&other]);
+            assert_eq!(group.app.controller.coordinator().undo_len(), 1);
+            group.app.controller.undo().unwrap();
+            assert_eq!(read(group.app.controller.document()), [8,8,7,9]);
+        })
+        .unwrap()
+        .join()
+        .unwrap();
+}
+
+#[test]
+fn edge_marks_restore_erased_borders_through_panel_cmd_and_group_undo() {
+    std::thread::Builder::new()
+        .stack_size(16 << 20)
+        .spawn(|| {
+            use om9_core::{
+                geometry::{Geometry, Mesh, Transform},
+                model::Entity,
+                sculpt_face_sets::{
+                    self as sets,
+                    edges::{self, Kind, Marks},
+                },
+                sculpt_mask,
+            };
+            let mesh = Mesh {
+                vertices: (0..10)
+                    .map(|i| [(i % 5) as f64, (i / 5) as f64, 0.])
+                    .collect(),
+                faces: (0..4).map(|i| vec![i, i + 1, i + 6, i + 5]).collect(),
+                normals: vec![],
+                colors: vec![[55, 88, 111, 255]; 10],
+                corner_uvs: vec![],
+            };
+            let mut e = Entity::new("Panels", Geometry::Mesh(mesh.clone()), None);
+            let id = e.id;
+            let mask = sculpt_mask::encode(&mesh, &[127; 10]).unwrap();
+            e.extensions.insert(sculpt_mask::SLOT.into(), mask.clone());
+            e.extensions.insert(
+                sets::SLOT.into(),
+                sets::encode_visibility(&mesh, &[8, 8, 7, 9], &[9].into_iter().collect()).unwrap(),
+            );
+            let mut doc = Document::new("Edge marks");
+            doc.entities.insert(id, e);
+            let read = |d: &Document| {
+                let e = &d.entities[&id];
+                assert_eq!(e.geometry, Geometry::Mesh(mesh.clone()));
+                assert_eq!(e.extension(sculpt_mask::SLOT), Some(&mask));
+                let state =
+                    sets::decode_visibility(&mesh, e.extension(sets::SLOT).unwrap()).unwrap();
+                assert_eq!(state.hidden, [9].into_iter().collect());
+                state.ids
+            };
+            let click = |w: &mut Window, name: &str| {
+                w.frame(vec![]);
+                let output = w.frame(vec![]);
+                let right = w.app.view_rects[&ViewId::Perspective].right();
+                let p = label_in(
+                    &output,
+                    name,
+                    egui::Rect::from_min_max(egui::pos2(right, 0.), egui::pos2(1280., 720.)),
+                );
+                w.click(p);
+            };
+            let cmd = |w: &mut Window, name: &str| {
+                w.app.focus_command_editor();
+                w.frame(vec![]);
+                w.frame(vec![Event::Text(name.into())]);
+                w.key(Key::Enter);
+                w.frame(vec![]);
+            };
+            for (kind, name) in [
+                (Kind::Sharp, "Sharp"),
+                (Kind::Crease, "Crease"),
+                (Kind::Bevel, "Bevel"),
+            ] {
+                let command = format!("SculptFaceSetsBy{name}");
+                let mut w = Window::with_document(doc.clone());
+                cmd(&mut w, "SculptFaceSetPaint");
+                click(&mut w, "Auto split");
+                click(&mut w, "Edges");
+                click(&mut w, name);
+                click(&mut w, &format!("Split by {name}"));
+                assert_eq!(w.app.controller.coordinator().undo_len(), 0);
+                click(&mut w, "Mark borders");
+                click(&mut w, "Mark borders");
+                assert_eq!(w.app.controller.coordinator().undo_len(), 1);
+                assert_eq!(read(w.app.controller.document()), [8, 8, 7, 9]);
+                let ext = w.app.controller.document().entities[&id]
+                    .extension(edges::SLOT)
+                    .unwrap()
+                    .clone();
+                let marks = Marks::decode(&mesh, &ext).unwrap();
+                assert_eq!(marks.weight([7, 2], kind), 100);
+                assert_eq!(marks.weight([3, 8], kind), 0);
+                cmd(&mut w, "SculptFaceSetFromVisible");
+                assert_eq!(read(w.app.controller.document()), [10, 10, 10, 9]);
+                click(&mut w, "Auto split");
+                click(&mut w, "Edges");
+                click(&mut w, &format!("Split by {name}"));
+                assert_eq!(read(w.app.controller.document()), [1, 1, 2, 9]);
+                assert_eq!(w.app.controller.coordinator().undo_len(), 3);
+                w.app.controller.undo().unwrap();
+                assert_eq!(read(w.app.controller.document()), [10, 10, 10, 9]);
+                let limits = om9_core::budget::Limits::default();
+                let bytes =
+                    om9_archive::Archive::encode(w.app.controller.document(), &limits).unwrap();
+                let reopened = om9_archive::Archive::decode(&bytes, &limits).unwrap();
+                assert_eq!(reopened.entities[&id].extension(edges::SLOT), Some(&ext));
+                let mut w = Window::with_document(reopened);
+                cmd(&mut w, &command);
+                cmd(&mut w, &command);
+                assert_eq!(read(w.app.controller.document()), [1, 1, 2, 9]);
+                assert_eq!(w.app.controller.coordinator().undo_len(), 1);
+                click(&mut w, "Clear marks");
+                assert!(
+                    w.app.controller.document().entities[&id]
+                        .extension(edges::SLOT)
+                        .is_none()
+                );
+                w.app.controller.undo().unwrap();
+                assert_eq!(
+                    w.app.controller.document().entities[&id].extension(edges::SLOT),
+                    Some(&ext)
+                );
+            }
+            let mut second = Entity::new("No channel", Geometry::Mesh(mesh.clone()), None);
+            second.placement = Transform::translation([0., 4., 0.]);
+            second.extensions.insert(
+                sets::SLOT.into(),
+                sets::encode(&mesh, &[1, 1, 1, 1]).unwrap(),
+            );
+            let other = second.id;
+            doc.entities.insert(other, second);
+            let mut group = Window::with_document(doc.clone());
+            group.app.select_objects(&[id, other]).unwrap();
+            cmd(&mut group, "SculptFaceSetPaint");
+            click(&mut group, "Group (2)");
+            click(&mut group, "Auto split");
+            click(&mut group, "Edges");
+            click(&mut group, "Mark borders");
+            cmd(&mut group, "SculptFaceSetsBySharp");
+            assert_eq!(read(group.app.controller.document()), [2, 2, 3, 9]);
+            assert_eq!(
+                group.app.controller.document().entities[&other],
+                doc.entities[&other]
+            );
+            assert_eq!(group.app.controller.coordinator().undo_len(), 2);
+            group.app.controller.undo().unwrap();
+            assert_eq!(read(group.app.controller.document()), [8, 8, 7, 9]);
+            group.app.controller.undo().unwrap();
+            assert!(
+                group.app.controller.document().entities[&id]
+                    .extension(edges::SLOT)
+                    .is_none()
+            );
         })
         .unwrap()
         .join()

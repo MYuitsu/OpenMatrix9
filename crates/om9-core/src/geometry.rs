@@ -557,15 +557,21 @@ impl Mesh {
         let available_bytes = l.max_bytes.saturating_sub(usage.bytes);
         let mut face_capacity = 0u64;
         for face in &self.faces {
-            if !(3..=4).contains(&face.len())
-                || face.iter().any(|i| *i as usize >= self.vertices.len())
-            {
+            // The 3DM admission path walks very large triangle/quad meshes
+            // repeatedly. Avoid a separate slice search for each corner.
+            let (largest, duplicate) = match face.as_slice() {
+                &[a, b, c] => (a.max(b).max(c), a == b || a == c || b == c),
+                &[a, b, c, d] => (
+                    a.max(b).max(c).max(d),
+                    a == b || a == c || a == d || b == c || b == d || c == d,
+                ),
+                _ => return Err(Error::Invalid("mesh face indices")),
+            };
+            if largest as usize >= self.vertices.len() {
                 return Err(Error::Invalid("mesh face indices"));
             }
-            for (i, v) in face.iter().enumerate() {
-                if face[..i].contains(v) {
-                    return Err(Error::Invalid("repeated mesh face vertex"));
-                }
+            if duplicate {
+                return Err(Error::Invalid("repeated mesh face vertex"));
             }
             let capacity = u64::try_from(face.capacity()).map_err(|_| Error::Overflow("mesh face capacity"))?;
             face_capacity = face_capacity.checked_add(capacity).ok_or(Error::Overflow("mesh face capacity"))?;

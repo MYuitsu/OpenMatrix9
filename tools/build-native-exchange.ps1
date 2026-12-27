@@ -63,7 +63,7 @@ $fingerprint = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
 Set-Content -LiteralPath (Join-Path $OutDir "om9-exchange-native.sha256") -Value $fingerprint -Encoding ascii
 @{ executable = "om9-exchange-native.exe"; sha256 = $fingerprint;
    memory_profile = [bool]$ProfileMemory;
-   opennurbs_pin = "eb92af3ba1806b0a34a99aba0d3bda83e3d46083";
+   opennurbs_pin = "3f83e25d9f65bae2bf2a476ad73d7161796f2e6c";
    nlohmann_json_sha256 = $actualHeader } |
     ConvertTo-Json | Set-Content -LiteralPath (Join-Path $OutDir "om9-exchange-native.manifest.json") -Encoding utf8
 Write-Output "built $exe"

@@ -24,6 +24,22 @@
 
 **Mốc trước khi sửa · 2026-12-12.** [Kiểm tra MCP và các bước tái hiện](2026-12-12-oval-pave-mcp.md). Gem on Curve → Prong Builder, Gem Loader → Rotate → Head Builder và SubD Pipe tạo được mẫu 56 đối tượng. Gem Cutter và Gem Cutter Library nhận đá khác nhau tùy add-on. MeshBooleanDifference chưa khoét được 14 ổ, kể cả khi thử riêng từng dao. Đã kiểm mở lại, STL và bốn viewport. Chưa nghiệm thu gia công hoặc tương tác desktop.
 
+**Edge marks · 2026-12-27.** Đối chiếu Auto split → Edges và CMD `SculptFaceSetsBySharp`, `SculptFaceSetsByCrease`, `SculptFaceSetsByBevel`. Đánh dấu biên, gộp nhóm rồi chia lại. Kiểm trọng số sát ngưỡng, mặt ẩn, giao dịch Group, Undo và .om9. [Hướng dẫn và bằng chứng](2026-12-27-sculpt-edge-marks.md)
+
+**Face Set boundaries · 2026-12-26.** Đối chiếu By sets, By UV, By material với CMD `SculptFaceSetsByBoundaries`, `SculptFaceSetsByUV` và `SculptFaceSetsByMaterial`. Kiểm hai đầu cạnh chung, vật liệu trùng màu, gán riêng cho mặt hiện, nhóm thiếu dữ liệu, Undo và lưu mở. [Hướng dẫn và bằng chứng](2026-12-26-sculpt-face-set-boundaries.md)
+
+**Initialize Face Sets · 2026-12-26.** Đối chiếu Auto split → By islands và By angle với CMD `SculptFaceSetsByIslands` và `SculptFaceSetsByAngle`. Kiểm tra góc sát ngưỡng, cạnh chung, mặt ẩn, Group, Undo khi chạy lại, lưu và mở .om9. [Hướng dẫn và bằng chứng](2026-12-26-sculpt-initialize-face-sets.md)
+
+**Create Face Set · 2026-12-26.** Đối chiếu From mask và From visible với CMD `SculptFaceSetFromMask` và `SculptFaceSetFromVisible`. Kiểm ngưỡng ở mặt tứ giác, mặt ẩn, giữ trọng số Mask, lưới không có Mask, chọn nhóm hỗn hợp, Undo, Redo và lưu mở. [Hướng dẫn và bằng chứng](2026-12-26-sculpt-create-face-sets.md)
+
+**Face Set visibility · 2026-12-26.** Vào Sculpt bằng CMD hoặc Art. Kiểm Hide picked và Isolate trên hai lớp chồng nhau, bật tắt từng mã, Solo, Show all, bỏ bằng Esc và Undo nhóm. Cọ, Mirror và chọn xuyên phải giữ các mặt ẩn. Đối chiếu phép chọn Sculpt với CAD, lưu mở và ảnh GPU. [Phạm vi kiểm chứng](2026-12-26-sculpt-face-visibility.md)
+
+**Face Set Paint · 2026-12-26.** So sánh CMD `SculptFaceSetPaint` với Paint face sets. Kiểm mã mặt gốc, hai tam giác chung một mặt tứ giác, tô đồng bộ, Esc, Undo cả nhóm, lưu mở và lớp màu GPU. Thử Mask borders rồi trở về cọ tạo hình để kiểm đường biên được giữ. [Cách dùng và kiểm chứng](2026-12-26-sculpt-face-sets.md)
+
+**Sculpt Mask · 2026-12-26.** CMD `SculptMask` và Paint mask chọn cùng công cụ. Kiểm vùng che khi kéo cọ, Esc, chọn xuyên hai lớp, Mirror, hệ số bảo vệ, màu đỉnh, lưu mở, Undo cả nhóm và tắt lớp phủ. Với Polyline, thử Backspace, khép bằng Enter hoặc nhấp điểm đầu và đối chiếu tập đỉnh với Box có cùng bốn góc. [Hành vi và kiểm chứng](2026-12-26-sculpt-mask.md)
+
+**Sculpt · 2026-12-24.** Mở Art → Sculpt hoặc CMD. Thử cọ qua Pinned, Library và `SculptClayStrips`. Kiểm tách chọn lưới khỏi vẽ, hủy trước khi nhả, Undo và Redo cả nhóm, sai lệch lưới ở 0,01 và 0,05 mm, mở lại tệp với mặt mới. [Phạm vi kiểm thử và giới hạn](2026-12-24-sculpt-library-and-grid.md)
+
 **La bàn Sculpt · 2026-12-03.** Bấm X, Y hoặc Z để chọn mặt thế giới Right, Front hoặc Top. Trên mesh xoay 35°, kiểm tra phép chiếu song song, hướng các đường lưới và lịch sử Undo khi kéo từ nhãn ra bề mặt. [Kiểm thử điều hướng](2026-12-03-sculpt-panel-latency.md#bấm-trục-để-đổi-góc-nhìn)
 
 **Bảng Sculpt · 2026-12-03.** Đối chiếu vị trí Undo, Redo và viewport khi chuyển giữa Multires và Dyntopo. Clip tám cọ dùng cầu 9 mm. Clip từ bản Release trong target bật Mirror X trên ellipsoid đã xoay 35°, giữ nguyên camera và đối chiếu la bàn góc dưới với hai vệt của một nét Brush. [Bảng công cụ, clip và số đo](2026-12-03-sculpt-panel-latency.md)
@@ -49,6 +65,7 @@ tái dùng, **không** thay thế trạng thái nghiệm thu cả lệnh.
 
 | Lệnh / ID runtime | Đã triển khai, cần tái dùng | Còn phải bổ sung hoặc kiểm chứng | Trạng thái theo hợp đồng mới | Evidence |
 |---|---|---|---|---|
+| Open / Import 3DM · OM9-L2-01-13 | Hỏi đơn vị còn thiếu, Open tạo dự án mới, Import hỗ trợ Undo, block thiếu chi tiết giữ liên kết, SubD có lồng điều khiển. Cảnh báo khi bỏ liên kết lịch sử bị thiếu, hiệu chỉnh sai số block hoặc thay BRep lỗi bằng lưới | Đơn vị riêng của block, tệp lưu trực tiếp từ Rhino 9, cắt trực tiếp trong khung nhìn và thao tác hộp thoại trên desktop | Đã kiểm tra tự động trên Windows, còn giới hạn | [93 tệp Rhino 6–9](2026-12-27-rhino-6-9-import-audit.md) · [Đối chiếu nguồn và đường hiển thị trên 619 BRep](2026-12-26-rhino-brep-display-wires.md) · [Rhino 5–9](2026-12-25-rhino-compatibility.md) · [Khôi phục hình học](2026-12-25-rhino5-import-recovery.md) |
 | `BuilderEternity` | Khi thiếu rail, chọn cỡ trong + Ring Rail rồi Start. RingWidth và Width dùng chung một giá trị. Danh sách đá, đổi cỡ, kéo tay nắm, nhập số và Styles. Preview, Apply, Undo qua hai đường gọi. | Bộ chọn đá gọn trong bảng. Chưa tái hiện toàn bộ Gem Loader. Chưa duyệt desktop. | MOT_PHAN | [Đối chiếu B2 342–343](2026-12-12-builder-manual.md) Prong Builder nhận bảy viên của Eternity và tạo 16 chấu. [MCP 13/12](2026-12-13-oval-pave-fixes.md) |
 | `BuilderSignet` | Start, Cross-Section hoặc 2 Shape. Ẩn thông số không dùng. Rê lên profile thử hình, rời mục khôi phục, bấm để giữ. Có Styles. Preview, Apply, Undo qua hai đường gọi. | Chưa có trình sửa thư viện profile như Matrix. Chưa duyệt desktop. | MOT_PHAN | [Đối chiếu B2 343–346](2026-12-12-builder-manual.md) |
 | `ClayooCreationSignetRing` | OK, Seal và Shoulder. Nhận Corner 0.0001 và Top Thickness 0.36. Hai chiều góc có ảnh hưởng riêng. Preview, Apply, Undo qua hai đường gọi. | Xấp xỉ bằng mesh. Chưa đối chiếu mặt chia nhỏ với Clayoo. Chưa duyệt desktop. | MOT_PHAN | [Đối chiếu A9 18–20](2026-12-12-builder-manual.md) |

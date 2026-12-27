@@ -27,10 +27,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Pinned OCCT TKG3d accuracy patch build failed'
 
 & (Join-Path $PSScriptRoot 'build-native-exchange.ps1') -OutDir (Join-Path $Root 'native-exchange')
 if ($LASTEXITCODE -ne 0) { throw 'Native 3DM adapter build failed' }
-$known = Join-Path $source 'build/native-brep/out/opennurbs/Release/opennurbsStatic.lib'
-$openLibrary = if (Test-Path $known) { Get-Item $known } else {
-    Get-ChildItem (Join-Path $source 'build/ci/opennurbs-msvc') -Recurse -Filter opennurbsStatic.lib | Select-Object -First 1
-}
+$openLibrary = Get-Item (Join-Path $source 'build/ci/opennurbs-msvc/opennurbs/Release/opennurbsStatic.lib')
 if (-not $openLibrary) { throw 'MSVC openNURBS library missing' }
 $openZlib = Get-ChildItem $openLibrary.Directory.Parent.FullName -Recurse -Filter zlib.lib | Select-Object -First 1
 if (-not $openZlib) {

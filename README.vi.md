@@ -48,6 +48,22 @@ Tệp thực thi nằm trong `target/release/`, nhật ký trong `build/logs/` v
 
 OpenMatrix9 chạy độc lập. Rust quản lý tài liệu, lịch sử hoàn tác và giao diện. OCCT xử lý hình khối, còn openNURBS đảm nhiệm việc đọc và ghi tệp 3DM.
 
+Với [tệp Rhino 5–9](docs/validation/2026-12-25-rhino-compatibility.md), **Open** tạo dự án mới chưa lưu, còn **Import** thêm vào dự án hiện tại và cho phép hoàn tác một lần. Nếu tệp thiếu đơn vị mô hình hoặc trang, OM9 yêu cầu chọn đơn vị gốc. Báo cáo nhập tệp ghi rõ lưới thay thế, mặt phẳng cắt chưa hoạt động và đối tượng chưa dựng được. Rhino 9 mới được thử bằng tệp do SDK tạo. OM9 vẫn xuất 3DM theo định dạng Rhino 5.
+
+Nếu định nghĩa block thiếu đơn vị riêng, một số chi tiết có thể bị bỏ qua dù bạn đã chọn đơn vị cho mô hình và trang. Xem [kết quả thử 93 tệp Rhino 6–9](docs/validation/2026-12-27-rhino-6-9-import-audit.md).
+
+Khi đọc hình học, OM9 có thể [khôi phục mô hình Rhino 5](docs/validation/2026-12-25-rhino5-import-recovery.md) dù thiếu liên kết lịch sử hoặc có sai số làm tròn ở vị trí block. Với BRep lỗi, OM9 chỉ dùng lưới thay thế khi mọi mặt đều có lưới hợp lệ trong tệp. Lưới này không có khả năng chỉnh sửa như BRep.
+
+OM9 có thể dựng song song các đường hiển thị trên những BRep độc lập khi đủ RAM và CPU. Xem [số đo tốc độ nhập và kiểm tra hình học](docs/validation/2026-12-25-rhino5-wire-performance.md).
+
+Trên Windows, Open và Import dùng lại dữ liệu biên khi dựng nhiều đường trên cùng mặt BRep. Xem [tốc độ Release và kiểm tra đường hiển thị](docs/validation/2026-12-26-rhino-brep-display-wires.md). BRep lớn được ưu tiên chuyển đổi và đưa vào tài liệu theo thứ tự gốc. Xem [thời gian nhập trên Release và kiểm tra hình học](docs/validation/2026-12-25-rhino-priority-release.md) và [cách đọc song song dữ liệu lưới](docs/validation/2026-12-25-rhino-release-parallel-import.md).
+
+Open và Import cắt đường hiển thị BRep theo biên trên mặt và tính lại trong không gian 3D nếu kết quả chưa chắc chắn. Xem [thời gian nhập sáu tệp và kiểm tra hình học](docs/validation/2026-12-25-rhino5-display-wire-speed.md).
+
+OM9 có thể tách đỉnh bị gộp nhầm trên cạnh biên ngắn và giữ nguyên đường cong, mặt gốc. Xem [kết quả phục hồi tám vỏ hở và kiểm tra sáu tệp](docs/validation/2026-12-25-rhino5-open-brep-recovery.md).
+
+Khi gặp lỗi ghép cạnh tại đường nối hoặc lỗi nội suy đường cắt trên mặt phẳng, OM9 thử dựng lại BRep từ dữ liệu gốc. Xem [kiểm tra 56 khối và hiệu năng lưới lớn](docs/validation/2026-12-25-rhino5-editable-recovery.md).
+
 | Hạng mục | Tiến độ đến 13/12/2026 |
 | :--- | :--- |
 | [Hiển thị viewport](docs/validation/2026-12-13-grid-ghosted.md) | F7 bật/tắt lưới ở ô hiện hành. Display → Show Grid áp dụng cho cả bốn ô. Ghosted cho thấy cạnh phía sau mặt bán trong suốt. Đã kiểm bằng ảnh GPU ngoài màn hình với hai khối mesh chồng nhau. |

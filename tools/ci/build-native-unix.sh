@@ -37,7 +37,7 @@ printf '%s  %s\n' "$patch_digest" "$accuracy_patch" | shasum -a 256 -c -
 git -C "$occt" apply --ignore-space-change "$accuracy_patch"
 
 # Build both the pinned openNURBS library and the standalone native exchange tool.
-pin=eb92af3ba1806b0a34a99aba0d3bda83e3d46083
+pin=3f83e25d9f65bae2bf2a476ad73d7161796f2e6c
 git init -q "$open"
 git -C "$open" fetch --depth 1 https://github.com/mcneel/opennurbs.git "$pin"
 git -C "$open" checkout -q --detach FETCH_HEAD

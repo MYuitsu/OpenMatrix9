@@ -38,6 +38,9 @@ struct PresentationScene {
     objects: Vec<PresentationObject>,
 }
 struct PresentationObject {
+    hidden_faces: Vec<bool>,
+    sets: Option<std::sync::Arc<Vec<u32>>>,
+    mask: Option<std::sync::Arc<Vec<u8>>>,
     sculpt_surface: bool,
     /// A T-Spline cage shown smooth: its surface is shaded smooth across cage faces.
     smooth_cage: bool,
@@ -106,7 +109,7 @@ fn presentation_snapshot(
     }
     let temporary = temporary_mesh(controller);
     let key = (scene.document.id, std::sync::Arc::as_ptr(&scene.document) as usize, scene.epoch, hidden,
-        scene.publication_id(), temporary.map(|p|p.2), controller.gem_springs_visibility_id());
+        scene.publication_id(), temporary.map(|p|p.2), controller.sculpt_view_id().or_else(||controller.gem_springs_visibility_id()));
     let mut cached = cache.lock().unwrap_or_else(|e| e.into_inner());
     if cached.as_ref().is_some_and(|(_, weak, _)| weak.strong_count() == 0) {
         // Retire the actual expired allocation before admitting its successor.
@@ -121,7 +124,20 @@ fn presentation_snapshot(
     // The live scene and its snapshots share one lease for render buffers.
     // Snapshot metadata is independent and has its own lease.
     let buffers = controller.share_scene_buffer_owner(scene)?;
-    let overhead = presentation_snapshot_overhead();
+    let mut overhead = presentation_snapshot_overhead();
+    // Face colour seams use three private display vertices per triangle.
+    // Reserve the additional CPU staging arrays before expanding the mesh.
+    if controller.sculpt_view_id().is_some() {
+        for object in &scene.objects {
+            if object.root != object.leaf || !object.editable { continue; }
+            let Some(entity) = scene.document.entities.get(&object.root) else { continue; };
+            if entity.extension(om9_core::sculpt_face_sets::SLOT).is_none()
+                && !controller.previewing_face_sets(object.source) { continue; }
+            if let om9_core::geometry::Geometry::Mesh(mesh) = &entity.geometry {
+                overhead=overhead.saturating_add((mesh.faces.len() as u64).saturating_mul(192));
+            }
+        }
+    }
     let visible = |object: &&om9_scene::scene::SceneObject| !hidden.is_some_and(|ids| ids.contains(&object.root))
         && !controller.gem_springs_hides_root(object.root)
         && !temporary.is_some_and(|(_,stamps,_)| stamps.iter().any(|s|s.object==object.root));
@@ -145,8 +161,29 @@ fn presentation_snapshot(
     reservation.shrink_to(actual.max(1))?;
     // Repeated occurrences of the same leaf share extension metadata.
     let mut last_profile = None;
+    let sections = crate::rhino_sections::Sections::new(scene)?;
+    let group = controller.sculpt_group_preview(key.5);
+    let show_masks = controller.sculpt_buffers().is_some() && controller.sculpt_mask_visible();
     for object in scene.objects.iter().filter(visible) {
         let leaf = scene.entity_for(&scene.document, object)?;
+        let mask = if show_masks && object.root == object.leaf && object.editable
+            && let om9_core::geometry::Geometry::Mesh(mesh) = &leaf.geometry
+            && let Some(ext) = leaf.extension(om9_core::sculpt_mask::SLOT)
+        {
+            Some(std::sync::Arc::new(om9_core::sculpt_mask::decode(mesh, ext)?))
+        } else { None };
+        let sets=if object.root==object.leaf && object.editable { controller.display_sets(object.source)? } else { None };
+        if let Some(member) = group.and_then(|g| g.get(&object.root)) {
+            objects.push(PresentationObject {
+                hidden_faces:Vec::new(), sets, mask,
+                sculpt_surface: true, smooth_cage: false, cage: false, source: object.source,
+                leaf_generation: 0, leaf_geometry_revision: 0, root: object.root, leaf: object.leaf,
+                transform: om9_core::geometry::Transform::identity(), color: object.color,
+                gem_wire_color: None, round_topology_edges: None, procedural_cut: None,
+                visible: true, buffers: member.buffers.clone(),
+            });
+            continue;
+        }
         let root = &scene.document.entities[&object.root];
         let profile = match last_profile {
             Some((id, profile)) if id == object.leaf => profile,
@@ -167,16 +204,19 @@ fn presentation_snapshot(
                 .and_then(|x| serde_json::from_str::<serde_json::Value>(&x.payload).ok())
                 .is_some_and(|v| v["smooth"] == true);
         let cage = om9_core::model::is_tspline_box_cage(leaf);
-        objects.push(PresentationObject { sculpt_surface: false, smooth_cage, cage, source: object.source, leaf_generation: object.leaf_generation,
+        let hidden_faces=if controller.sculpt_view_id().is_some() && object.root==object.leaf && object.editable {
+            controller.hidden_sculpt_faces(object.source)?
+        }else{Vec::new()};
+        objects.push(PresentationObject { sculpt_surface: mask.is_some() || sets.is_some() || !hidden_faces.is_empty(), hidden_faces, sets, mask, smooth_cage, cage, source: object.source, leaf_generation: object.leaf_generation,
             leaf_geometry_revision: object.leaf_geometry_revision, root: object.root, leaf: object.leaf, transform: object.transform,
             color: object.color, gem_wire_color, round_topology_edges,
             procedural_cut: match profile { Some(crate::session::gem::GemWireStyle::Procedural(cut)) => Some(cut), _ => None },
-            visible: object.visible, buffers: object.buffers.clone() });
+            visible: object.visible, buffers: sections.display(controller, object)? });
     }
     if let Some((buffers, stamps, _)) = temporary {
         let root = stamps[0].object;
         let color = controller.sculpt_buffers().and_then(|_| scene.objects.iter().find(|o|o.root==root)).map_or([40, 200, 150, 255],|o|o.color);
-        objects.push(PresentationObject { sculpt_surface: controller.sculpt_buffers().is_some(), smooth_cage: false, cage: false, source: stamps[0], leaf_generation: 0, leaf_geometry_revision: 0,
+        objects.push(PresentationObject { hidden_faces:Vec::new(), sets: controller.display_sets(stamps[0])?, mask: controller.sculpt_display_mask(stamps[0]), sculpt_surface: controller.sculpt_buffers().is_some(), smooth_cage: false, cage: false, source: stamps[0], leaf_generation: 0, leaf_geometry_revision: 0,
             root, leaf: root, transform: om9_core::geometry::Transform::identity(),
             color, gem_wire_color: None, round_topology_edges: None, procedural_cut: None, visible: true, buffers: buffers.clone() });
     }
@@ -2046,7 +2086,20 @@ impl GpuViewport {
                         .entry(key)
                         .or_insert_with(|| {
                             std::sync::Arc::new(if object.sculpt_surface {
-                                sculpt_display_mesh(vertices, triangles)
+                                let filtered;
+                                let triangles=if object.hidden_faces.is_empty() {triangles.as_slice()} else {
+                                    filtered=triangles.iter().copied().filter(|(_,face)|object.hidden_faces.get(*face as usize)!=Some(&true)).collect::<Vec<_>>();
+                                    filtered.as_slice()
+                                };
+                                let mut surface = sculpt_display_mesh(vertices, triangles);
+                                if let Some(mask) = &object.mask && mask.len() == surface.normals.len() {
+                                    for (n, &weight) in surface.normals.iter_mut().zip(mask.iter()) {
+                                        *n = om9_render::scene::sculpt_mask_normal(*n, weight);
+                                    }
+                                }
+                                if let Some(ids)=&object.sets {
+                                    sculpt_face_display(&surface,triangles,ids)
+                                } else {surface}
                             } else if object.smooth_cage {
                                 // Normals blend across cage faces; creases still break above 45°.
                                 let one: Vec<_> = triangles.iter().map(|(t, _)| (*t, 0)).collect();
@@ -2290,7 +2343,7 @@ impl GpuViewport {
         pool.clients.retain(|_,frame| frame.saturating_add(1) >= self.request.frame_id);
         if let Some(cohort) = &pool.cohort {
             let same_options = cohort.selection == selection && cohort.preview == preview && cohort.hidden == hidden
-                && cohort.snapshot.key.6 == controller.gem_springs_visibility_id();
+                && cohort.snapshot.key.6 == controller.sculpt_view_id().or_else(||controller.gem_springs_visibility_id());
             let same_scene = cohort.snapshot.scene.document == scene.document.id
                 && cohort.snapshot.scene.publication == scene.publication_id();
             let still_presenting = !pool.clients.keys().all(|id|cohort.published.contains(id));
@@ -2768,7 +2821,7 @@ impl GpuViewport {
             let Some(scene) = scene else { return self.paint_published(ui,rect); };
             let requested_snapshot_key = (scene.document.id,std::sync::Arc::as_ptr(&scene.document) as usize,
                 scene.epoch,hidden_sources,scene.publication_id(),temporary_mesh(controller).map(|p|p.2),
-                controller.gem_springs_visibility_id());
+                controller.sculpt_view_id().or_else(||controller.gem_springs_visibility_id()));
             if self.snapshot_retry.is_some_and(|(key,deadline)|key==requested_snapshot_key && std::time::Instant::now()<deadline) {
                 ui.ctx().request_repaint_after(std::time::Duration::from_millis(33));
                 return self.paint_published(ui,rect);
@@ -2974,7 +3027,18 @@ impl GpuViewport {
                     && gpu.sculpt_patch != Some((id,preview_revision))
                     && let Some((root, patch)) = controller.sculpt_patch(Some(id))
                     && let Some(&(_, index)) = gpu.mesh_objects.iter().find(|(object,_)| *object==root) {
-                    gpu.batch.update_sculpt_surface(index, patch);
+                    if !patch.is_empty() {
+                        gpu.batch.update_sculpt_surface(index, patch);
+                    }
+                    if let Some(group) = controller.sculpt_group_preview(Some(id)) {
+                        let members = gpu.mesh_objects.clone();
+                        for &(object, index) in members.iter() {
+                            if let Some(member) = group.get(&object)
+                                && !member.patch.is_empty() {
+                                gpu.batch.update_sculpt_surface(index, &member.patch);
+                            }
+                        }
+                    }
                     gpu.sculpt_patch = Some((id, preview_revision));
                 }
                 let delta = Some(scene)
@@ -3355,6 +3419,25 @@ type LocalDisplayMesh = std::sync::Arc<om9_render::MeshData>;
 /// Local display positions and indices for one source mesh, optionally decimated once by `OM9_VIEWPORT_LOD`.
 /// A sculpt surface keeps source vertex indices so a one-ring patch can update
 /// both position and shading in the existing GPU allocation.
+// Share smooth normals across real edges, but split the GPU corners so
+// a Face Set colour never bleeds into a neighbouring polygon. Patch indices
+// follow Stroke::display_corners, with no change to the editable mesh.
+fn sculpt_face_display(surface:&MeshData, triangles:&[([u32;3],u32)], ids:&[u32])->MeshData {
+    let count=triangles.len()*3;
+    let mut positions=Vec::with_capacity(count);
+    let mut normals=Vec::with_capacity(count);
+    for &(tri,face) in triangles {
+        let id=ids.get(face as usize).copied().unwrap_or_default();
+        for v in tri {
+            positions.push(surface.positions[v as usize]);
+            normals.push(om9_render::scene::face_set_normal(surface.normals[v as usize],id));
+        }
+    }
+    let mut out=MeshData::new(positions,(0..count as u32).collect());
+    out.normals=normals;
+    out
+}
+
 fn sculpt_display_mesh(vertices: &[[f64;3]], triangles: &[([u32;3],u32)]) -> MeshData {
     use om9_core::sculpt_levels::{add, cross, dot, sub};
     let mut normals = vec![[0.;3];vertices.len()];

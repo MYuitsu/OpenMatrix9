@@ -4,9 +4,19 @@ use crate::session::sculpt::{Active, DensityAction, Target};
 use om9_core::gumball::Axis;
 use om9_core::identity::SourceStamp;
 use om9_scene::camera::{CPlanePreset, Projection};
-use om9_scene::sculpt::Brush;
+use om9_scene::sculpt::{MaskShape, MaskRegion, FaceMode};
+mod face_sets;
+mod create_set;
+pub(super) use create_set::{CREATE_COMMANDS, SetAction};
+mod visibility;
+use visibility::PickSet;
+mod shelf;
+pub(super) use shelf::BrushShelf;
 use om9_scene::workspace::{DisplayMode, Workspace};
 mod toolbar;
+mod group;
+mod mask;
+mod grid;
 
 fn compass_id(ui: &egui::Ui, axis: Axis) -> egui::Id {
     ui.id().with(("sculpt-compass", axis))
@@ -143,6 +153,17 @@ pub(super) struct Studio {
     diameter: f32,
     intensity: f32,
     subtract: bool,
+    set_pick: Option<PickSet>,
+    face_mode: FaceMode,
+    mask_cutoff: u8,
+    auto_split: bool,
+    edge_panel: create_set::EdgePanel,
+    pub(super) split_angle: u16,
+    last_shaping_brush: &'static str,
+    mask_smooth: bool,
+    mask_shape: MaskShape,
+    mask_through: bool,
+    before_mask: (&'static str, bool),
     pub(super) mirror_axes: [bool; 3],
     pub(super) active: Option<Active>,
     cad: Option<SourceStamp>,
@@ -151,17 +172,12 @@ pub(super) struct Studio {
     edge_mm: f64,
     coarse_target: usize,
     pick_target: bool,
+    group: group::GroupControls,
+    grid: grid::GridControls,
 }
 
 pub(super) fn brush_command(name: &str) -> Option<&'static str> {
-    let name = name.trim().trim_start_matches('_');
-    if !name.get(..6)?.eq_ignore_ascii_case("Sculpt") {
-        return None;
-    }
-    chrome::toolbar_palette("Sculpt")[1..]
-        .iter()
-        .copied()
-        .find(|label| label["Sculpt ".len()..].eq_ignore_ascii_case(name[6..].trim()))
+    crate::sculpt_catalog::command(name).map(|(name, _)| name)
 }
 
 pub(super) fn is_command(name: &str) -> bool {
@@ -169,6 +185,7 @@ pub(super) fn is_command(name: &str) -> bool {
     ["Sculpt", "EmbossSculpt", "ClayooSculpt"]
         .iter()
         .any(|alias| name.eq_ignore_ascii_case(alias))
+        || create_set::command(name).is_some()
         || brush_command(name).is_some()
 }
 
@@ -180,6 +197,12 @@ impl Studio {
         };
     }
     pub(super) fn paint_cursor(&self, painter: &egui::Painter, response: &egui::Response) {
+        if matches!(self.brush,"Sculpt Mask"|"Sculpt Face Set Paint") && self.mask_shape != MaskShape::Brush {
+            if let Some(region) = self.active.as_ref().and_then(|a| a.region.as_ref()) {
+                mask::outline(painter, region);
+            }
+            return;
+        }
         if response.hovered()
             && let Some(pos) = response.hover_pos()
         {
@@ -209,11 +232,16 @@ impl MatrixApp {
 
     pub(super) fn open_sculpt(&mut self, command: &str) {
         let preset = brush_command(command);
+        let create = create_set::command(command);
         if let Some(studio) = self.sculpt.as_mut() {
+            if let Some(action) = create {
+                studio.create_set(&mut self.controller, action);
+                return;
+            }
             if studio.active.is_none()
                 && let Some(brush) = preset
             {
-                studio.brush = brush;
+                studio.select_preset(brush);
             }
             return;
         }
@@ -241,12 +269,25 @@ impl MatrixApp {
             view.camera.revision = view.camera.revision.wrapping_add(1);
         }
         view.mode = DisplayMode::Shaded;
+        self.sculpt_shelf.reset_search();
+        self.controller.set_sculpt_view(true);
         self.sculpt = Some(Studio {
+            set_pick: None,
             previous,
             brush: preset.unwrap_or("Sculpt Brush"),
             diameter: 64.,
             intensity: 50.,
             subtract: false,
+            face_mode: FaceMode::New,
+            mask_cutoff: 50,
+            auto_split: false,
+            edge_panel: Default::default(),
+            split_angle: 30,
+            last_shaping_brush: "Sculpt Brush",
+            mask_smooth: false,
+            mask_shape: MaskShape::Brush,
+            mask_through: false,
+            before_mask: ("Sculpt Brush", false),
             mirror_axes: [false; 3],
             active: None,
             cad: None,
@@ -255,7 +296,13 @@ impl MatrixApp {
             edge_mm: 0.35,
             coarse_target: 2000,
             pick_target: false,
+            group: group::GroupControls::new(&self.controller),
+            grid: grid::GridControls::default(),
         });
+        if let Some(action) = create && let Some(studio) = self.sculpt.as_mut() {
+            studio.select_preset("Sculpt Face Set Paint");
+            studio.create_set(&mut self.controller, action);
+        }
         self.reset_sculpt_navigation();
         if let Some(ctx) = self.current_ui_context.clone() {
             self.release_command_editor_focus(&ctx);
@@ -275,6 +322,7 @@ impl MatrixApp {
 
     pub(super) fn close_sculpt(&mut self) {
         if let Some(studio) = self.sculpt.take() {
+            self.controller.set_sculpt_view(false);
             self.controller.end_sculpt_work();
             if studio.previous.layout_owner() == self.controller.workspace.layout_owner() {
                 self.controller.workspace = studio.previous;
@@ -321,9 +369,21 @@ impl MatrixApp {
             });
         }
         let studio = self.sculpt.as_mut().expect("active Sculpt workspace");
+        if exit && studio.set_pick.take().is_some() {
+            studio.hint="Visibility selection cancelled.".into();
+            exit=false;
+        }
+        if exit && studio.pick_target {
+            studio.pick_target = false;
+            studio.hint = "Selection cancelled.".into();
+            exit = false;
+        }
         if exit && (studio.active.take().is_some() || self.controller.cancel_sculpt_finish()) {
             self.controller.clear_sculpt_preview();
             studio.hint = "Stroke cancelled.".into();
+            exit = false;
+        }
+        if exit && self.sculpt_shelf.escape(&ctx) {
             exit = false;
         }
         if self.controller.sculpt_finishing() {
@@ -348,59 +408,13 @@ impl MatrixApp {
         let mut copy = None;
         let (close, mut density) = studio.toolbar(ui, &self.controller, finishing);
         exit |= close;
-        egui::Panel::left("sculpt-brushes")
-            .exact_size(108.)
-            .frame(shelf)
-            .show(ui, |ui| {
-                ui.strong("Brushes");
-                ui.separator();
-                egui::ScrollArea::vertical().show(ui, |ui| {
-                    for &brush in &chrome::toolbar_palette("Sculpt")[1..] {
-                        let (rect, response) = ui.allocate_exact_size(
-                            Vec2::new(ui.available_width(), 32.),
-                            Sense::click(),
-                        );
-                        let selected = brush == studio.brush;
-                        if selected || response.hovered() {
-                            ui.painter().rect_filled(
-                                rect,
-                                3,
-                                if selected {
-                                    theme::SELECTED
-                                } else {
-                                    theme::HOVER
-                                },
-                            );
-                        }
-                        let icon =
-                            Rect::from_min_size(rect.min + Vec2::splat(3.), Vec2::splat(26.));
-                        self.icons.paint_with_opacity(ui, icon, brush, 255);
-                        let label = brush.trim_start_matches("Sculpt ");
-                        #[cfg(feature = "test-fixtures")]
-                        ui.ctx().data_mut(|data| {
-                            data.insert_temp(egui::Id::new(("sculpt-film", label)), rect.center())
-                        });
-                        ui.painter().text(
-                            rect.left_center() + Vec2::new(32., 0.),
-                            egui::Align2::LEFT_CENTER,
-                            label,
-                            egui::FontId::proportional(13.),
-                            theme::INK,
-                        );
-                        response.widget_info(|| {
-                            egui::WidgetInfo::selected(
-                                egui::WidgetType::SelectableLabel,
-                                true,
-                                selected,
-                                label,
-                            )
-                        });
-                        if response.clicked() {
-                            studio.brush = brush;
-                        }
-                    }
-                });
-            });
+        self.sculpt_shelf.show(
+            ui,
+            studio,
+            &mut self.icons,
+            shelf,
+            finishing || history_busy,
+        );
         egui::Panel::right("sculpt-tools")
             .exact_size(220.)
             .frame(egui::Frame::new().fill(theme::BODY).inner_margin(10))
@@ -440,7 +454,33 @@ impl MatrixApp {
                 egui::ScrollArea::vertical().id_salt("sculpt-settings")
                     .auto_shrink([false, false])
                     .show(ui, |ui| {
-                    if let Some((_, level, max, tris, dynamic, edge, busy, ready)) = self.controller.sculpt_density_info() {
+                    let idle = studio.active.is_none() && !finishing && !history_busy
+                        && !self.controller.sculpt_density_info().is_some_and(|s|s.6);
+                    ui.add_enabled_ui(idle, |ui| {
+                        if studio.group.show(ui) {
+                            studio.set_pick=None;
+                            studio.pick_target = false;
+                            studio.cad = None;
+                            studio.hint = if studio.group.enabled {
+                                "Start on any mesh in the group. One Undo restores the group."
+                            } else { "Drag on the active mesh." }.into();
+                        }
+                    });
+                    ui.add_enabled_ui(idle && !studio.pick_target, |ui| {
+                        if studio.brush=="Sculpt Mask" {
+                            studio.mask_controls(ui,&mut self.controller);
+                            if studio.brush=="Sculpt Mask" {
+                                studio.face_controls(ui,&mut self.controller);
+                            }
+                        } else {
+                            studio.face_controls(ui,&mut self.controller);
+                            studio.mask_controls(ui,&mut self.controller);
+                        }
+                    });
+                    if !studio.group.enabled {
+                    if let Some((name, level, max, tris, dynamic, edge, busy, ready)) = self.controller.sculpt_density_info() {
+                        ui.add(egui::Label::new(egui::RichText::new(name).strong()).truncate())
+                            .on_hover_text("Locked mesh");
                         ui.add_enabled_ui(studio.active.is_none() && !finishing, |ui| {
                             if busy {
                                 if ready {
@@ -451,6 +491,14 @@ impl MatrixApp {
                                     ui.label("Preparing mesh…");
                                 }
                                 if shelf_button(ui, "Cancel").clicked() { density = Some(DensityAction::Cancel); }
+                            } else if self.controller.sculpt_has_edge_marks() {
+                                ui.small("Clear marks in Auto split → Edges before changing density.");
+                            } else if self.controller.sculpt_has_face_materials() {
+                                ui.small("Auto split → Face slots → Use mesh on all before changing density.");
+                            } else if self.controller.sculpt_has_sets() {
+                                ui.small("Clear Face Sets to change mesh density.");
+                            } else if self.controller.sculpt_has_mask() {
+                                ui.small("Clear the mask to change mesh density.");
                             } else if dynamic {
                                 let mut enabled = edge.is_some();
                                 if let Some(size) = edge { studio.edge_mm = size; }
@@ -478,21 +526,49 @@ impl MatrixApp {
                                 }
                                 if shelf_button(ui, "Create Dyntopo copy").clicked() { density = Some(DensityAction::Dynamic(studio.edge_mm)); }
                             }
-                            if !busy && shelf_button(ui, "Pick another mesh").clicked() {
-                                studio.pick_target = true;
-                                density = Some(DensityAction::Release);
+                            if !busy && shelf_button(ui, if studio.pick_target { "Cancel pick" } else { "Pick another mesh" }).clicked() {
+                                studio.set_pick=None;
+                                studio.pick_target = !studio.pick_target;
+                                studio.hint = if studio.pick_target {
+                                    "Click a mesh to lock it. Esc keeps the previous mesh."
+                                } else { "Selection cancelled." }.into();
                             }
                         });
+                        if !dynamic && level == max && !busy {
+                            ui.add_enabled_ui(idle && !studio.pick_target, |ui| {
+                                match studio.grid.show(ui, &mut self.controller) {
+                                    Ok(true) => {
+                                        studio.hint = "NURBS copy created. Source mesh hidden. Undo restores it.".into();
+                                        ctx.request_repaint();
+                                    }
+                                    Err(e) => studio.hint = e.to_string(),
+                                    _ => {}
+                                }
+                            });
+                        }
                     } else { ui.label("Pick a mesh in the viewport."); }
                     if let Some(source) = studio.cad && shelf_button(ui, "Create mesh copy")
                         .on_hover_text("Hide the CAD original and sculpt a polygon copy. Undo restores the original.").clicked() {
                         copy = Some(source);
+                    }
                     }
                     ui.add_space(4.);
                     ui.separator();
                     ui.collapsing("Geometry", |ui| {
                         ui.label(format!("Objects: {}", self.controller.document().entities.len()));
                         ui.label(format!("Selected: {}", self.controller.selected().len()));
+                        if ui.add_enabled(idle,egui::Button::new("Reveal all face sets"))
+                            .on_hover_text("Show every group on all editable meshes, even if the entire mesh is hidden in Sculpt.")
+                            .clicked() {
+                            studio.set_pick=None;
+                            studio.hint=match self.controller.reveal_sculpt_sets(){
+                                Ok(true)=>"All editable meshes revealed.".into(),
+                                Ok(false)=>"No hidden groups.".into(),
+                                Err(e)=>e.to_string(),
+                            };
+                            ctx.request_repaint();
+                        }
+                        ui.small("To sculpt a group, select two or more meshes before entering Sculpt.");
                     });
                     ui.collapsing("Navigation", |ui| {
                         ui.label("Orbit · right drag");
@@ -601,7 +677,8 @@ impl MatrixApp {
                         // Brush input reads raw events. Give the visible compass buttons their
                         // original press, even when a move arrives in the same frame.
                         if [Axis::X, Axis::Y, Axis::Z].iter().any(|&axis| {
-                            ui.ctx().read_response(compass_id(ui, axis))
+                            ui.ctx()
+                                .read_response(compass_id(ui, axis))
                                 .is_some_and(|r| r.interact_rect.contains(pos))
                         }) {
                             continue;
@@ -614,18 +691,38 @@ impl MatrixApp {
                             studio.hint = "Viewport updating. Try the stroke again.".into();
                             continue;
                         }
-                        let brush = match studio.brush {
-                            "Sculpt Brush" => Brush::Draw,
-                            "Sculpt Crease" => Brush::Crease,
-                            "Sculpt Flatten" => Brush::Flatten,
-                            "Sculpt Inflate" => Brush::Inflate,
-                            "Sculpt Pinch" => Brush::Pinch,
-                            "Sculpt Smooth" => Brush::Smooth,
-                            "Sculpt Twist" => Brush::Twist,
-                            "Sculpt Drag" => Brush::Drag,
-                            _ => return Err(Error::Invalid("sculpt brush")),
-                        };
                         let pos = [pos.x as f64, pos.y as f64];
+                        if studio.polyline().is_some() {
+                            studio.polyline_click(controller, Some(pos))?;
+                            ui.ctx().request_repaint();
+                            continue;
+                        }
+                        if let Some(pick)=studio.set_pick.take() {
+                            studio.hint=match controller.pick_face_visibility(camera,viewport,pos,pick==PickSet::Isolate,studio.group.settings().map(|(_,ids)|ids))?{
+                                true=>"Visibility updated. Show all restores every group.".into(),
+                                false=>"Visibility unchanged.".into(),
+                            };
+                            ui.ctx().request_repaint();
+                            continue;
+                        }
+                        if studio.pick_target {
+                            controller.pick_sculpt_mesh(camera, viewport, pos)?;
+                            studio.pick_target = false;
+                            studio.hint = "Mesh locked. Drag to sculpt.".into();
+                            ui.ctx().request_repaint();
+                            continue;
+                        }
+                        let (_, brush) = crate::sculpt_catalog::enabled()
+                            .find(|(name, _)| *name == studio.brush)
+                            .ok_or(Error::Invalid("sculpt brush"))?;
+                        let brush = if brush.paints_mask()
+                            && studio.mask_smooth
+                            && studio.mask_shape == MaskShape::Brush
+                        {
+                            om9_scene::sculpt::Brush::MaskSmooth
+                        } else {
+                            brush
+                        };
                         let strength =
                             studio.intensity as f64 / 100. * if studio.subtract { -1. } else { 1. };
                         match controller.sculpt_start(
@@ -637,12 +734,26 @@ impl MatrixApp {
                             studio.diameter as f64 / 2.,
                             strength,
                             studio.mirror_axes,
+                            studio.group.settings(),
                         )? {
                             Target::Mesh(mut a) => {
                                 studio.pick_target = false;
+                                if a.stroke.paints_sets() {controller.show_face_sets(true);}
+                                controller.prepare_face_stroke(&mut a, studio.face_mode)?;
+                                if (brush.paints_mask() || a.stroke.paints_sets()) && studio.mask_shape != MaskShape::Brush {
+                                    a.region = Some(MaskRegion::new(
+                                        studio.mask_shape,
+                                        studio.mask_through,
+                                        pos,
+                                    ));
+                                }
                                 refresh = a.sample(Sample::Press(pos))?;
                                 studio.active = Some(a);
-                                studio.hint = "Sculpting… Esc cancels.".into();
+                                studio.hint = if studio.polyline().is_some() {
+                                    "Click corners. Enter closes. Esc cancels.".into()
+                                } else {
+                                    "Sculpting… Esc cancels.".into()
+                                };
                             }
                             Target::Cad(source) => {
                                 studio.cad = Some(source);
@@ -650,10 +761,31 @@ impl MatrixApp {
                             }
                         }
                     }
+                    egui::Event::Key { key, pressed: true, .. }
+                        if studio.polyline().is_some() && !ui.ctx().egui_wants_keyboard_input() => {
+                        match key {
+                            Key::Enter => studio.polyline_click(controller, None)?,
+                            Key::Backspace => {
+                                if let Some(region) = studio.polyline() && region.path.len() > 1 {
+                                    region.path.pop();
+                                    studio.hint = format!("{} points · Enter closes · Esc cancels", region.path.len());
+                                }
+                            }
+                            _ => {}
+                        }
+                        ui.ctx().request_repaint();
+                    }
                     egui::Event::PointerMoved(pos) if rect.contains(pos) => {
+                        if studio.polyline().is_some() {
+                            ui.ctx().request_repaint();
+                            continue;
+                        }
                         if let Some(a) = studio.active.as_mut() {
                             refresh |=
                                 a.sample(Sample::Move([pos.x as f64, pos.y as f64], false))?;
+                            if a.region.is_some() {
+                                ui.ctx().request_repaint();
+                            }
                         }
                     }
                     egui::Event::PointerButton {
@@ -662,12 +794,29 @@ impl MatrixApp {
                         pressed: false,
                         ..
                     } => {
+                        if studio.polyline().is_some() {
+                            continue;
+                        }
                         if let Some(mut a) = studio.active.take() {
+                            if a.region.is_some() && !rect.contains(pos) {
+                                studio.hint =
+                                    "Mask selection cancelled outside the viewport.".into();
+                                controller.clear_sculpt_preview();
+                                continue;
+                            }
                             if rect.contains(pos) {
                                 a.sample(Sample::Move([pos.x as f64, pos.y as f64], true))?;
                             }
+                            let mask = a.stroke.paints_mask();
+                            let sets = a.stroke.paints_sets();
                             studio.hint = match controller.release_sculpt(a)? {
                                 None => "Finishing Dyntopo stroke… Esc cancels.".into(),
+                                Some(true) if sets => "Face Sets updated.".into(),
+                                Some(false) if sets => "No faces changed. Check mode, selection and mask.".into(),
+                                Some(true) if mask => {
+                                    "Mask updated. Switch to a shaping brush to sculpt.".into()
+                                }
+                                Some(false) if mask => "Mask unchanged.".into(),
                                 Some(true) => "Stroke applied.".into(),
                                 Some(false) => {
                                     "No vertices moved. Try a larger brush or a denser mesh.".into()

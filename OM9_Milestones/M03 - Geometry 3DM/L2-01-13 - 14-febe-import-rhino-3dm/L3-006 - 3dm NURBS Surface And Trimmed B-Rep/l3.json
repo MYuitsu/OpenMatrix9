@@ -432,6 +432,61 @@
   "readiness_state": "RUNTIME_VERIFIED_AUTOMATED_GATE",
   "acceptance_category": "THREEDM",
   "runtime_implementation": {
+    "rhino_import_audit_2026_12_27": {
+      "status": "partial_windows_release",
+      "scope": "68 editable BReps. Retained-body Mirror and Explode setup failed.",
+      "evidence": "docs/validation/2026-12-27-rhino-6-9-import-audit.md"
+    },
+    "brep_display_wire_release_2026_12_26": {
+      "status": "verified_selected_windows_release",
+      "scope": "Checked source geometry and display segments across six 3DM imports, including the 96-root schedule and reusable OCCT face classifier.",
+      "evidence": "docs/validation/2026-12-26-rhino-brep-display-wires.md"
+    },
+    "priority_3dm_release_2026_12_25": {
+      "status": "verified_selected_windows_release",
+      "scope": "Claim larger payloads first across up to six workers. Publish 48-root windows in source order with aggregate admission and a smaller retry.",
+      "evidence": "docs/validation/2026-12-25-rhino-priority-release.md"
+    },
+    "parallel_3dm_release_2026_12_25": {
+      "status": "selected_windows_debug_validation",
+      "scope": "Each independent conversion owns its snapshot. Apply results and cache entries in source order, with a serial retry on speculative failure.",
+      "evidence": "docs/validation/2026-12-25-rhino-release-parallel-import.md"
+    },
+    "uv_display_clipping_2026_12_25": {
+      "status": "selected_windows_debug_validation",
+      "scope": "Clip default display isocurves in UV. Retain the existing 3D common operation for ambiguous domains or failed checks.",
+      "evidence": "docs/validation/2026-12-25-rhino5-display-wire-speed.md"
+    },
+    "open_boundary_recovery_2026_12_25": {
+      "status": "selected_windows_debug_validation",
+      "scope": "Require short singly trimmed boundary curves, bounded endpoint and joint gaps, valid SDK topology and valid open output. Eight shells passed face extraction, connected removal and native roundtrip.",
+      "evidence": "docs/validation/2026-12-25-rhino5-open-brep-recovery.md"
+    },
+    "editable_recovery_2026_12_25": {
+      "status": "selected_windows_debug_validation",
+      "scope": "Rebind source vertices on seam endpoint parameter mismatch. Normalize derived planar spline domains on OCCT synchronization range failure. Revalidate converted topology.",
+      "evidence": "docs/validation/2026-12-25-rhino5-editable-recovery.md"
+    },
+    "parallel_brep_wires_2026_12_25": {
+      "status": "selected_windows_debug_validation",
+      "scope": "The existing OCCT face-clipping operation reads independent BRep source text per job. Conversion tolerances and editable topology stay unchanged.",
+      "evidence": "docs/validation/2026-12-25-rhino5-wire-performance.md"
+    },
+    "rhino5_recovery_2026_12_25": {
+      "status": "selected_geometry_recovery",
+      "scope": "Eight invalid BReps in one archive-50 fixture had complete valid cached face meshes. These are mesh substitutes.",
+      "evidence": "docs/validation/2026-12-25-rhino5-import-recovery.md"
+    },
+    "rhino_import_2026_12_25": {
+      "status": "AUTOMATED_PARTIAL_MANUAL_UI_PENDING",
+      "traceability": "Restore admitted editable BReps from the conversion snapshot. Use available display meshes for invalid scaled BReps.",
+      "evidence": "docs/validation/2026-12-25-rhino-compatibility.md"
+    },
+    "rhino_5_9_2026_12_24": {
+      "status": "AUTOMATED_PARTIAL_MANUAL_UI_PENDING",
+      "traceability": "Native source and editable BRep paths exercised by the SDK logo examples.",
+      "evidence": "docs/validation/2026-12-24-rhino-5-9.md"
+    },
     "retained_definition_source_baselines_2026_11_14": {
       "status": "SCOPED_AUTHORED_DEFINITION_CHECKS_PASSED",
       "scope": "New definition baselines directly owning B-rep members exclude separate display while preserving member order and source metadata; authored shared-block overlay and snapshot tests pass.",

@@ -8,6 +8,80 @@ use om9_core::{
 };
 use sha2::{Digest, Sha256};
 
+#[test]
+fn sparse_sculpt_edge_channels_roundtrip_above_text_limits() {
+    use om9_core::sculpt_face_sets::edges::{self, Kind, Marks};
+    let mut marks = Marks::default();
+    let mut mesh = Mesh {
+        vertices: vec![],
+        faces: vec![],
+        normals: vec![],
+        colors: vec![],
+        corner_uvs: vec![],
+    };
+    for i in 0..800 {
+        let x = i as f64 * 2.;
+        mesh.vertices.extend([[x, 0., 0.], [x + 1., 0., 0.], [x, 1., 0.]]);
+        mesh.faces.push(vec![3 * i, 3 * i + 1, 3 * i + 2]);
+        marks.set([3 * i, 3 * i + 1], Kind::Sharp, 100).unwrap();
+        marks.set([3 * i + 1, 3 * i], Kind::Crease, 50).unwrap();
+        marks.set([3 * i, 3 * i + 1], Kind::Bevel, 75).unwrap();
+    }
+    let limits = Limits::default();
+    let ext = marks.encode(&mesh).unwrap();
+    assert!(ext.payload.len() > limits.max_name_bytes);
+    let mut e = Entity::new("Marked mesh", Geometry::Mesh(mesh.clone()), None);
+    let id = e.id;
+    e.extensions.insert(edges::SLOT.into(), ext);
+    let mut doc = Document::new("Edge channels");
+    doc.entities.insert(id, e);
+    let bytes = Archive::encode(&doc, &limits).unwrap();
+    let saved = Archive::decode(&bytes, &limits).unwrap();
+    assert_eq!(Marks::decode(&mesh, saved.entities[&id].extension(edges::SLOT).unwrap()).unwrap(), marks);
+    doc.entities.get_mut(&id).unwrap().geometry = Geometry::Point([0.; 3]);
+    assert!(Archive::encode(&doc, &limits).is_err());
+}
+
+#[test]
+fn face_material_channel_is_budgeted_as_mesh_data_and_checks_references() {
+    use om9_core::{
+        exchange::RenderMaterial,
+        geometry::{Geometry, Mesh},
+        identity::MaterialId,
+        model::Entity,
+        sculpt_face_sets::materials,
+    };
+    let limits = om9_core::budget::Limits::default();
+    let mut doc = Document::new("Face material admission");
+    let id = MaterialId::new();
+    let mut mesh = Mesh {
+        vertices: Vec::new(),
+        faces: Vec::new(),
+        colors: Vec::new(),
+        normals: Vec::new(),
+        corner_uvs: Vec::new(),
+    };
+    for i in 0..2200 {
+        let x = i as f64 * 2.;
+        mesh.vertices.extend([[x, 0., 0.], [x + 1., 0., 0.], [x, 1., 0.]]);
+        mesh.faces.push(vec![3 * i, 3 * i + 1, 3 * i + 2]);
+    }
+    let ext = materials::encode(&mesh, &vec![Some(id); mesh.faces.len()]).unwrap();
+    assert!(ext.payload.len() > limits.max_name_bytes);
+    let mut entity = Entity::new("Panels", Geometry::Mesh(mesh), None);
+    let key = entity.id;
+    entity.extensions.insert(materials::SLOT.into(), ext.clone());
+    doc.entities.insert(key, entity);
+    assert!(om9_archive::Archive::encode(&doc, &limits).is_err());
+    doc.exchange.materials.insert(id, RenderMaterial {
+        id, name: "Panel".into(), diffuse: [160, 160, 160, 255],
+    });
+    let bytes = om9_archive::Archive::encode(&doc, &limits).unwrap();
+    let saved = om9_archive::Archive::decode(&bytes, &limits).unwrap();
+    assert_eq!(saved.entities[&key].extension(materials::SLOT), Some(&ext));
+}
+
+
 fn fixture() -> Document {
     let mut d = Document::new("mixed document");
     for (label, g) in [

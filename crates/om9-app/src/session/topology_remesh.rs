@@ -24,6 +24,7 @@ pub(super) struct HistoryRebuilds {
     cache_guard: Option<super::topology_cache::HistoryProofCacheGuard>,
 }
 struct HistoryWire {
+    topology_bytes: u64,
     stamp: om9_core::identity::SourceStamp,
     candidate: om9_core::brep::Brep,
     buffers: om9_scene::scene::PreparedBrepBuffers,
@@ -225,6 +226,139 @@ impl HistoryRebuilds {
     }
 }
 
+// Clip independent BRep display curves concurrently, then install them in
+// scene order. Each OCCT call reads its own shape from immutable source text.
+// Shared definition occurrences stay on the serial path: installing a single
+// occurrence can update the buffers for all its siblings.
+const MAX_WIRE_LANES: usize = 6;
+const WIRE_STACK: usize = 4 << 20;
+
+fn wire_lanes(cpus: usize, budget: u64, free: u64) -> usize {
+    if budget < 6 << 30 || free < 2 << 30 { return 1; }
+    (cpus.saturating_mul(3) / 5).clamp(1, MAX_WIRE_LANES)
+}
+
+// Bound speculative outputs. A window spanning many roots lets the costly
+// bodies start together instead of serializing behind successive barriers.
+const WIRE_WINDOW: usize = 288;
+
+struct RootWires {
+    lanes: usize,
+    ready: Vec<HistoryWire>,
+    _slots: Option<ExternalMemoryReservation>,
+}
+
+impl RootWires {
+    fn new(coordinator: &om9_core::transaction::TransactionCoordinator) -> Self {
+        let cpus = std::thread::available_parallelism().map_or(1, usize::from);
+        let free = om9_native_owner::physical_memory().map_or(0, |s| s.available_bytes);
+        Self { lanes: wire_lanes(cpus, coordinator.limits().max_bytes, free),
+            ready: Vec::new(), _slots: None }
+    }
+
+    fn prepare(&mut self, coordinator: &om9_core::transaction::TransactionCoordinator,
+        scene: &om9_scene::scene::Scene, index: usize, held: om9_core::budget::Usage,
+        cancel: &AtomicBool) -> Result<HistoryWire> {
+        use om9_core::{budget::Usage, geometry::Geometry};
+        use std::sync::Mutex;
+        let object = &scene.objects[index];
+        let Geometry::Brep(source) = &scene.entity_for(&scene.document, object)?.geometry else {
+            return Err(Error::Stale("wire source"));
+        };
+        let serial = || prepare_history_wire(coordinator, object.source, source, held, cancel);
+        if self.lanes == 1 || !object.path.is_empty() { return serial(); }
+        if let Some(slot) = self.ready.iter().position(|wire| wire.stamp == object.source) {
+            return Ok(self.ready.swap_remove(slot));
+        }
+        self.ready = Vec::new();
+        self._slots = None;
+        let mut jobs = [(object.source, source); WIRE_WINDOW];
+        let mut count = 1;
+        for next in &scene.objects[index + 1..] {
+            if cancel.load(Ordering::Acquire) { return Err(Error::Canceled); }
+            if !next.path.is_empty() { continue; }
+            let Geometry::Brep(other) = &scene.entity_for(&scene.document, next)?.geometry else { continue; };
+            if scene.brep_occurrence_has_interior_wires(next)? { continue; }
+            jobs[count] = (next.source, other);
+            count += 1;
+            if count == WIRE_WINDOW { break; }
+        }
+        if count == 1 { return serial(); }
+        let jobs = &mut jobs[..count];
+        // Trim-heavy bodies can have few faces and still dominate clipping.
+        jobs.sort_unstable_by_key(|(_, body)| std::cmp::Reverse(body.source().len()));
+        let lanes = self.lanes.min(count);
+
+        let batch = (|| {
+            let physical = || om9_native_owner::physical_memory().map(|s| (s.total_bytes, s.available_bytes));
+            let _stacks = coordinator.reserve_external_memory_with_held(MemoryClass::CpuCache,
+                ((lanes - 1) * WIRE_STACK) as u64, physical(), held)?;
+            let bytes = Usage::array::<HistoryWire>(count)?.bytes;
+            let mut slots = coordinator.reserve_external_memory_with_held(MemoryClass::CpuCache,
+                bytes, physical(), held)?;
+            let mut ready = Vec::<HistoryWire>::new();
+            ready.try_reserve_exact(count).map_err(|_| Error::Budget("wire result slots"))?;
+            let actual = Usage::array::<HistoryWire>(ready.capacity())?.bytes;
+            if actual > bytes {
+                coordinator.grow_external_memory_with_held(&mut slots, actual - bytes, physical(), held)?;
+            }
+            slots.set_allocated_bytes(actual)?;
+            let queue = Mutex::new(jobs.iter());
+            let results = Mutex::new(ready);
+            let stopped = AtomicBool::new(false);
+            let run = || -> Result<()> {
+                loop {
+                    if cancel.load(Ordering::Acquire) { return Err(Error::Canceled); }
+                    if stopped.load(Ordering::Acquire) { return Ok(()); }
+                    let job = queue.lock().unwrap_or_else(|e| e.into_inner()).next();
+                    let Some(&(stamp, brep)) = job else { return Ok(()); };
+                    let wire = prepare_history_wire(coordinator, stamp, brep, held, cancel)
+                        .inspect_err(|_| stopped.store(true, Ordering::Release))?;
+                    results.lock().unwrap_or_else(|e| e.into_inner()).push(wire);
+                }
+            };
+            std::thread::scope(|scope| -> Result<()> {
+                let mut workers = [const { None }; MAX_WIRE_LANES - 1];
+                for worker in &mut workers[..lanes - 1] {
+                    *worker = Some(std::thread::Builder::new().stack_size(WIRE_STACK)
+                        .spawn_scoped(scope, &run).map_err(|_| Error::Budget("wire worker startup"))?);
+                }
+                let mut status = run();
+                for worker in workers.into_iter().flatten() {
+                    let result = worker.join().unwrap_or(Err(Error::Invalid("wire worker panic")));
+                    if status.is_ok() || (matches!(status, Err(Error::Budget(_))) && result.is_err()) {
+                        status = result;
+                    }
+                }
+                status
+            })?;
+            self.ready = results.into_inner().unwrap_or_else(|e| e.into_inner());
+            self._slots = Some(slots);
+            let slot = self.ready.iter().position(|wire| wire.stamp == object.source)
+                .ok_or(Error::Stale("missing prepared root wire"))?;
+            Ok(self.ready.swap_remove(slot))
+        })();
+        match batch {
+            Err(Error::Budget(_)) if !cancel.load(Ordering::Acquire) => {
+                // All speculative reservations have dropped. A transient
+                // parallel peak must not reject a file that fits serially.
+                self.lanes = 1;
+                serial()
+            }
+            result => result,
+        }
+    }
+}
+
+#[test]
+fn wire_concurrency_is_bounded_by_cpu_and_memory() {
+    assert_eq!(wire_lanes(24, 2 << 30, 8 << 30), 1);
+    assert_eq!(wire_lanes(24, 8 << 30, 1 << 30), 1);
+    assert_eq!(wire_lanes(1, 8 << 30, 4 << 30), 1);
+    assert_eq!(wire_lanes(8, 8 << 30, 4 << 30), 4);
+    assert_eq!(wire_lanes(64, 8 << 30, 4 << 30), MAX_WIRE_LANES);
+}
+
 fn prepare_history_wire(coordinator: &om9_core::transaction::TransactionCoordinator,
     stamp: om9_core::identity::SourceStamp, source: &om9_core::brep::CanonicalBrep,
     held: om9_core::budget::Usage, cancel: &AtomicBool) -> Result<HistoryWire> {
@@ -237,17 +371,35 @@ fn prepare_history_wire(coordinator: &om9_core::transaction::TransactionCoordina
         om9_core::brep::BrepRepresentationProfile::Certified { linear, angular, .. } => [linear, angular],
         om9_core::brep::BrepRepresentationProfile::Unspecified { .. } => [0; 2],
     };
-    let mut reservation = coordinator.reserve_external_memory_with_held(MemoryClass::CpuCache, 1, physical(), held)?;
+    // Start with the same small window as the first growth below. Avoid
+    // a full retained-document admission for a one-byte placeholder.
+    let reserve = |bytes| coordinator.reserve_external_memory_with_held(
+        MemoryClass::CpuCache, bytes, physical(), held);
+    let mut reservation = match reserve(64 * 1024) {
+        Err(Error::Budget(_)) => reserve(1)?,
+        result => result?,
+    };
     let baseline = source.storage_usage(&limits)?.bytes.checked_add(representation.display_allocation_bytes()?)
         .ok_or(Error::Overflow("history wire validation"))?;
+    // Each extension checks the whole retained document. Amortize small
+    // extensions while sampling wires, especially alongside large meshes.
+    // The slack stays charged until shrink_to, and is never required to fit.
+    let ensure = |reservation: &mut ExternalMemoryReservation, needed: u64| -> Result<()> {
+        let current = reservation.bytes();
+        if needed <= current { return Ok(()); }
+        let exact = needed - current;
+        let growth = exact.max(current.clamp(64 * 1024, 1024 * 1024));
+        match coordinator.grow_external_memory_with_held(reservation, growth, physical(), held) {
+            Err(Error::Budget(_)) if growth > exact =>
+                coordinator.grow_external_memory_with_held(reservation, exact, physical(), held),
+            result => result,
+        }
+    };
     let candidate = representation.materialize_admitted(source, &limits, &mut |live, pending| {
         if cancel.load(Ordering::Acquire) { return Err(Error::Canceled); }
         let extra_live = live.checked_sub(baseline).ok_or(Error::Invalid("history wire validation accounting"))?;
         let needed = extra_live.checked_add(pending).ok_or(Error::Overflow("history wire validation"))?.max(1);
-        if needed > reservation.bytes() {
-            let extra = needed - reservation.bytes();
-            coordinator.grow_external_memory_with_held(&mut reservation, extra, physical(), held)?;
-        }
+        ensure(&mut reservation, needed)?;
         reservation.set_allocated_bytes(extra_live)?;
         reservation.recheck_pending()
     })?;
@@ -257,17 +409,24 @@ fn prepare_history_wire(coordinator: &om9_core::transaction::TransactionCoordina
     let (buffers, actual) = prepare_source_buffers(source.source(), &candidate, &limits, |live, pending| {
         if cancel.load(Ordering::Acquire) { return Err(Error::Canceled); }
         let needed = live.checked_add(pending).ok_or(Error::Overflow("history wire reservation"))?.max(1);
-        if needed > reservation.bytes() {
-            let extra = needed - reservation.bytes();
-            coordinator.grow_external_memory_with_held(&mut reservation, extra, physical(), held)?;
-        }
+        ensure(&mut reservation, needed)?;
         reservation.set_allocated_bytes(live)?;
         reservation.recheck_pending()
     })?;
     om9_kernel::editing::profile("scene wire: isocurves + buffers", started);
     reservation.set_allocated_bytes(actual.bytes)?;
-    reservation.shrink_to(actual.bytes.max(1))?;
-    Ok(HistoryWire { stamp, candidate, buffers, reservation, profile })
+    // Keep the owner charges pending in the already admitted window.
+    // Each lease will only take ownership when its scene is installed.
+    let owner = (std::mem::size_of::<HistoryWireOwner>() + 2 * std::mem::size_of::<usize>()) as u64;
+    let topology = if candidate.topology_owner_covers_allocation(&coordinator.external_memory_account())? {
+        0
+    } else { candidate.topology_allocation_bytes()? };
+    let topology_bytes = topology.checked_add(owner).ok_or(Error::Overflow("wire topology owner"))?;
+    let total = actual.bytes.max(1).checked_add(owner).and_then(|n| n.checked_add(topology_bytes))
+        .ok_or(Error::Overflow("wire owners"))?;
+    ensure(&mut reservation, total)?;
+    reservation.shrink_to(total)?;
+    Ok(HistoryWire { stamp, candidate, buffers, reservation, topology_bytes, profile })
 }
 
 pub(super) fn apply_prepared_edit_wire(coordinator: &om9_core::transaction::TransactionCoordinator,
@@ -306,13 +465,12 @@ pub(super) fn prepare_open_scene_wires(initial: &mut super::PreparedInitialScene
     use om9_core::{budget::Usage, geometry::Geometry};
     let coordinator = &initial.coordinator;
     let physical = || om9_native_owner::physical_memory().map(|s| (s.total_bytes, s.available_bytes));
+    let mut wires = RootWires::new(coordinator);
     for index in 0..initial.scene.objects.len() {
         if cancel.load(Ordering::Acquire) { return Err(Error::Canceled); }
         let object = &initial.scene.objects[index];
-        let Geometry::Brep(source) = &initial.scene.entity_for(&initial.scene.document, object)?.geometry else { continue; };
+        let Geometry::Brep(_) = &initial.scene.entity_for(&initial.scene.document, object)?.geometry else { continue; };
         if initial.scene.brep_occurrence_has_interior_wires(object)? { continue; }
-        let source = source.clone();
-        let stamp = object.source;
         let path_bytes = Usage::array::<om9_core::identity::ObjectId>(object.path.len())?.bytes.max(1);
         let mut path_owner = coordinator.reserve_external_memory_with_held(MemoryClass::CpuCache, path_bytes, physical(), held)?;
         let mut path = Vec::new();
@@ -323,17 +481,10 @@ pub(super) fn prepare_open_scene_wires(initial: &mut super::PreparedInitialScene
         }
         path.extend_from_slice(&object.path);
         path_owner.set_allocated_bytes(actual_path)?;
-        let mut wire = prepare_history_wire(coordinator, stamp, &source, held, cancel)?;
-        let owner_bytes = (std::mem::size_of::<HistoryWireOwner>() + 2 * std::mem::size_of::<usize>()) as u64;
-        let topology_charge = if wire.candidate.topology_owner_covers_allocation(&coordinator.external_memory_account())? {
-            0
-        } else { wire.candidate.topology_allocation_bytes()? };
-        let topology_bytes = topology_charge.checked_add(owner_bytes)
-            .ok_or(Error::Overflow("Open wire topology owner"))?;
-        let overhead = topology_bytes.checked_add(owner_bytes).ok_or(Error::Overflow("Open wire owner"))?;
-        coordinator.grow_external_memory_with_held(&mut wire.reservation, overhead, physical(), held)?;
+        let mut wire = wires.prepare(coordinator, &initial.scene, index, held, cancel)?;
+        wire.reservation.recheck_pending()?;
         wire.reservation.set_allocated_bytes(wire.reservation.bytes())?;
-        let topology_reservation = wire.reservation.split_off(topology_bytes)?;
+        let topology_reservation = wire.reservation.split_off(wire.topology_bytes)?;
         let candidate = wire.candidate;
         let display_lease: Arc<dyn std::any::Any + Send + Sync> = Arc::new(HistoryWireOwner { _reservation: topology_reservation });
         let buffer_lease: Arc<dyn Send + Sync> = Arc::new(HistoryWireOwner { _reservation: wire.reservation });
@@ -375,13 +526,19 @@ fn prepare_missing_scene_wires_cancellable(coordinator: &om9_core::transaction::
     cancel: &AtomicBool) -> Result<super::ReservedCandidateScene> {
     use om9_core::{budget::Usage, geometry::Geometry};
     let physical = || om9_native_owner::physical_memory().map(|s| (s.total_bytes, s.available_bytes));
+    let mut wires = RootWires::new(coordinator);
+    let mut replaced = false;
     for index in 0..built.scene.objects.len() {
         if cancel.load(Ordering::Acquire) { return Err(Error::Canceled); }
         let object = &built.scene.objects[index];
-        let Geometry::Brep(source) = &built.scene.entity_for(&built.scene.document, object)?.geometry else { continue; };
+        let Geometry::Brep(_) = &built.scene.entity_for(&built.scene.document, object)?.geometry else { continue; };
         if built.scene.brep_occurrence_has_interior_wires(object)? { continue; }
-        let source = source.clone();
-        let stamp = object.source;
+        replaced = true;
+        if object.path.is_empty() {
+            let wire = wires.prepare(coordinator, &built.scene, index, held, cancel)?;
+            built = apply_history_wire(coordinator, built, wire, &[], held, cancel)?;
+            continue;
+        }
         let bytes = Usage::array::<om9_core::identity::ObjectId>(object.path.len())?.bytes.max(1);
         let mut path_owner = coordinator.reserve_external_memory_with_held(MemoryClass::CpuCache, bytes, physical(), held)?;
         let mut path = Vec::new();
@@ -392,8 +549,15 @@ fn prepare_missing_scene_wires_cancellable(coordinator: &om9_core::transaction::
         }
         path.extend_from_slice(&object.path);
         path_owner.set_allocated_bytes(actual)?;
-        let wire = prepare_history_wire(coordinator, stamp, &source, held, cancel)?;
+        let wire = wires.prepare(coordinator, &built.scene, index, held, cancel)?;
         built = apply_history_wire(coordinator, built, wire, &path, held, cancel)?;
+    }
+    if replaced {
+        // Intermediate snapshots never serve picking queries. Their metadata
+        // and pending arena remain charged to built.reservation throughout.
+        // Register a cache peer only for the scene that can be published.
+        if cancel.load(Ordering::Acquire) { return Err(Error::Canceled); }
+        built.scene.transfer_memory_allowance(&mut built.reservation, coordinator, held)?;
     }
     Ok(built)
 }
@@ -406,16 +570,9 @@ fn apply_history_wire(coordinator: &om9_core::transaction::TransactionCoordinato
     let estimate = built.scene.render_snapshot_metadata_estimate()?.bytes
         .checked_add(built.scene.picking_arena_bytes()?).ok_or(Error::Overflow("history wire scene metadata"))?;
     let mut metadata = coordinator.reserve_external_memory_with_held(MemoryClass::CpuCache, estimate.max(1), physical(), held)?;
-    let owner_bytes = (std::mem::size_of::<HistoryWireOwner>() + 2 * std::mem::size_of::<usize>()) as u64;
-    let topology_charge = if wire.candidate.topology_owner_covers_allocation(&coordinator.external_memory_account())? {
-        0
-    } else { wire.candidate.topology_allocation_bytes()? };
-    let topology_bytes = topology_charge.checked_add(owner_bytes)
-        .ok_or(Error::Overflow("history wire topology owner"))?;
-    let overhead = topology_bytes.checked_add(owner_bytes).ok_or(Error::Overflow("history wire owner"))?;
-    coordinator.grow_external_memory_with_held(&mut wire.reservation, overhead, physical(), held)?;
+    wire.reservation.recheck_pending()?;
     wire.reservation.set_allocated_bytes(wire.reservation.bytes())?;
-    let topology_reservation = wire.reservation.split_off(topology_bytes)?;
+    let topology_reservation = wire.reservation.split_off(wire.topology_bytes)?;
     let candidate = wire.candidate;
     let display_lease: Arc<dyn std::any::Any + Send + Sync> = Arc::new(HistoryWireOwner { _reservation: topology_reservation });
     let buffer_lease: Arc<dyn Send + Sync> = Arc::new(HistoryWireOwner { _reservation: wire.reservation });
@@ -423,7 +580,7 @@ fn apply_history_wire(coordinator: &om9_core::transaction::TransactionCoordinato
     let scene = built.scene.try_replace_brep_occurrence_display(&wire.stamp, path, &candidate,
         wire.buffers, profile, display_lease, buffer_lease)?;
     if scene.managed_memory_allowance()? > metadata.bytes() { return Err(Error::Budget("history wire scene metadata")); }
-    scene.transfer_memory_allowance(&mut metadata, coordinator, held)?;
+    metadata.set_allocated_bytes(scene.metadata_storage_usage()?.bytes)?;
     let old_scene = std::mem::replace(&mut built.scene, scene);
     let old_reservation = std::mem::replace(&mut built.reservation, metadata);
     drop(old_scene);
@@ -456,7 +613,20 @@ pub(super) fn prepare_source_buffers(source: &str, candidate: &om9_core::brep::B
         let result = admit(live, pending);
         if let Err(error) = &result { *refusal.borrow_mut() = Some(error.clone()); }
         result
-    }).map_err(|error| refusal.into_inner().unwrap_or_else(|| Error::Io(format!("source face wires: {error}"))))?;
+    });
+    let curves = match (curves, refusal.into_inner()) {
+        (_, Some(error)) => return Err(error),
+        (Ok(curves), None) => curves,
+        // A singular isoparameter can collapse to a point. Keep the
+        // attested source, face triangles and topological boundary edges.
+        (Err(om9_kernel::editing::EditingError::Kernel(reason)), None)
+            if reason == "default isocurves: edge creation failed"
+                || reason == "default isocurves: no clipped curves" =>
+        {
+            return om9_scene::scene::Scene::prepare_brep_buffers(candidate, limits, admit);
+        }
+        (Err(error), None) => return Err(Error::Io(format!("source face wires: {error}"))),
+    };
     // A body with thousands of faces and knots (a long woven knot strand) would draw an
     // isocurve at every knot and fill the document's point budget with wires: past a share of
     // the budget every k-th isocurve is drawn (the faces and edges are unchanged).

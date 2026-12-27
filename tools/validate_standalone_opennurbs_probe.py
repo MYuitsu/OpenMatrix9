@@ -62,7 +62,7 @@ def main():
         assert not any(any(x in n.lower() for x in forbidden) for n in imports)
         source=ROOT/"build/standalone-deps/opennurbs"
         commit=subprocess.check_output(["git","-C",str(source),"rev-parse","HEAD"],text=True).strip()
-        assert commit=="eb92af3ba1806b0a34a99aba0d3bda83e3d46083"
+        assert commit=="3f83e25d9f65bae2bf2a476ad73d7161796f2e6c"
         assert subprocess.run(["git","-C",str(source),"diff","--quiet","HEAD"],capture_output=True).returncode==0
         raw_license=subprocess.check_output(["git","-C",str(source),"show","HEAD:LICENSE"])
         import hashlib

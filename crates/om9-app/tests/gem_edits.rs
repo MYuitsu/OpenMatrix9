@@ -351,6 +351,52 @@ fn gem_control_can_clear_guides_without_changing_the_document() {
 }
 
 #[test]
+fn gem_control_viewport_z_x_toggle_only_their_guides_and_respect_command_focus() {
+    use eframe::egui;
+    use om9_app::{session::gem_edits::{CONTROL, GemControlGuide}, ui::MatrixApp};
+    use om9_core::gem_placement::{GemControlDirection, GemNorthAxis};
+
+    let gem = gem_entity(round(2.), "controlled gem");
+    let culet = Entity::new("culet", Geometry::Point([5., 0., 0.]), None);
+    let north = Entity::new("north", Geometry::Point([0., 5., 0.]), None);
+    let (id, c, n) = (gem.id, culet.id, north.id);
+    let mut doc = Document::with_template_tolerance("control keys");
+    for entity in [gem, culet, north] { doc.entities.insert(entity.id, entity); }
+    let mut app = MatrixApp::new(doc).unwrap();
+    app.controller.select_objects(&[id]).unwrap();
+    app.controller.dispatch(CONTROL, InvocationOrigin::Menu).unwrap();
+    let guide = |object| Some(GemControlGuide { object, mode: GemControlDirection::Toward, away: false });
+    app.controller.gem_control_set_guides(guide(c), guide(n), GemNorthAxis::YPositive).unwrap();
+    let ctx = egui::Context::default();
+    let frame = |app: &mut MatrixApp, events| {
+        let mut out = ctx.run_ui(egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1280., 850.))),
+            focused: true, events, ..Default::default()
+        }, |ui| app.show(ui));
+        out.textures_delta.clear();
+    };
+    for _ in 0..5 { frame(&mut app, vec![]); }
+    let press = |app: &mut MatrixApp, key, text: &str| {
+        let event = |pressed| egui::Event::Key { key, physical_key: Some(key), pressed,
+            repeat: false, modifiers: egui::Modifiers::NONE };
+        frame(app, vec![event(true), egui::Event::Text(text.into())]);
+        frame(app, vec![event(false)]);
+    };
+    for (key, text, x, y) in [(egui::Key::Z, "z", 1., 1.), (egui::Key::X, "x", 1., -1.),
+        (egui::Key::Z, "z", -1., -1.), (egui::Key::X, "x", -1., 1.)] {
+        press(&mut app, key, text);
+        let m = app.controller.gem_edits_session().unwrap().control_frames[0].1.0;
+        assert!((m[0][2] - x).abs() < 1e-8 && (m[1][1] - y).abs() < 1e-8, "{text}: {m:?}");
+        assert_eq!(app.transcript.draft(), "");
+    }
+    app.focus_command_editor();
+    frame(&mut app, vec![]);
+    press(&mut app, egui::Key::Z, "z");
+    assert_eq!(app.transcript.draft(), "z");
+    assert!(!app.controller.gem_edits_session().unwrap().control_culet.unwrap().away);
+}
+
+#[test]
 fn gem_control_stages_point_and_curve_directions_and_undoes_together() {
     use om9_app::session::gem_edits::{CONTROL, GemControlGuide};
     use om9_core::gem_placement::{GemControlDirection, GemNorthAxis};

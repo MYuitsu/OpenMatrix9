@@ -163,6 +163,52 @@ fn default_brep_face_wires_use_source_and_clip_holes() {
 }
 
 #[test]
+fn default_wires_preserve_all_intervals_on_mirrored_trimmed_faces() {
+    use om9_core::{
+        evaluation::{evaluate_curve, Parameter},
+        geometry::Transform,
+        rhino_semantics::TrimmedSurface,
+    };
+    let limits = Limits::default();
+    for (origin, u) in [([0.; 3], [1., 0., 0.]), ([10., 0., 0.], [-1., 0., 0.])] {
+        let plane = om9_core::surface_kernel::plane(
+            origin, u, [0., 1., 0.], 10., 10., &limits,
+        ).unwrap();
+        // Both holes intersect the horizontal midline. The vertical line
+        // passes between them. The sloping sides give non-vertex hits.
+        let trim = TrimmedSurface {
+            underlying: plane,
+            outer: vec![[0.1, 0.1], [0.9, 0.1], [0.9, 0.9], [0.1, 0.9]],
+            inners: vec![
+                vec![[0.2, 0.4], [0.3, 0.4], [0.4, 0.6], [0.2, 0.6]],
+                vec![[0.6, 0.4], [0.8, 0.4], [0.8, 0.6], [0.7, 0.6]],
+            ],
+            reversed: false,
+        };
+        let source = om9_kernel::measurement::trimmed_surface_to_face_source_admitted(
+            &trim, &limits, |_, _| Ok(()),
+        ).unwrap();
+        let wires = om9_kernel::editing::default_face_isocurves_from_source_admitted(
+            &source, &limits, |_, _| Ok(()),
+        ).unwrap();
+        let mut endpoints = Vec::new();
+        for curve in wires {
+            for fraction in [0., 1.] {
+                let p = evaluate_curve(&curve, Parameter::Fraction(fraction), 0,
+                    Transform::identity(), &limits).unwrap()[0];
+                endpoints.push(p);
+            }
+        }
+        assert_eq!(endpoints.len(), 8);
+        for [x, y] in [[1., 5.], [2., 5.], [3.5, 5.], [6.5, 5.], [8., 5.], [9., 5.],
+                       [5., 1.], [5., 9.]] {
+            assert!(endpoints.iter().any(|p| (p[0] - x).abs() < 1e-7
+                && (p[1] - y).abs() < 1e-7 && p[2].abs() < 1e-7), "{endpoints:?}");
+        }
+    }
+}
+
+#[test]
 fn default_brep_wires_use_interior_surface_knots() {
     use om9_core::{evaluation::{evaluate_curve,Parameter},geometry::{NurbsSurface,Transform},rhino_semantics::TrimmedSurface};
     let limits=Limits::default();
@@ -182,6 +228,56 @@ fn default_brep_wires_use_interior_surface_knots() {
         horizontal |= (a[1]-5.).abs()<1e-7 && (b[1]-5.).abs()<1e-7;
     }
     assert!(vertical && horizontal,"default wires must use the interior knot and midpoint");
+}
+
+#[test]
+fn repeated_knot_cuts_keep_hole_intervals_on_both_axes() {
+    use om9_core::{
+        evaluation::{evaluate_curve, Parameter},
+        geometry::{NurbsSurface, Transform},
+        rhino_semantics::TrimmedSurface,
+    };
+    let limits = Limits::default();
+    // Four internal U knots trigger reuse of the face classifier. The
+    // V midpoint then crosses the same hole in the other direction.
+    let trim = TrimmedSurface {
+        underlying: NurbsSurface {
+            degree: [1, 1], size: [6, 2],
+            poles: (0..6).flat_map(|i| {
+                let x = 2. * f64::from(i);
+                [[x, 0., 0.], [x, 10., 0.]]
+            }).collect(),
+            weights: vec![1.; 12],
+            knots: [vec![0., 0., 0.2, 0.4, 0.6, 0.8, 1., 1.], vec![0., 0., 1., 1.]],
+            domain: [[0., 1.], [0., 1.]], periodic: [false; 2], reversed: false,
+        },
+        outer: vec![[0.1, 0.1], [0.9, 0.1], [0.9, 0.9], [0.1, 0.9]],
+        inners: vec![vec![[0.3, 0.3], [0.7, 0.3], [0.7, 0.7], [0.3, 0.7]]],
+        reversed: false,
+    };
+    let source = om9_kernel::measurement::trimmed_surface_to_face_source_admitted(
+        &trim, &limits, |_, _| Ok(()),
+    ).unwrap();
+    let wires = om9_kernel::editing::default_face_isocurves_from_source_admitted(
+        &source, &limits, |_, _| Ok(()),
+    ).unwrap();
+    let mut expected = vec![
+        [2., 1., 2., 9.], [8., 1., 8., 9.],
+        [4., 1., 4., 3.], [4., 7., 4., 9.], [6., 1., 6., 3.], [6., 7., 6., 9.],
+        [1., 5., 3., 5.], [7., 5., 9., 5.],
+    ];
+    for wire in wires {
+        let [a, b] = [0., 1.].map(|t| evaluate_curve(&wire, Parameter::Fraction(t),
+            0, Transform::identity(), &limits).unwrap()[0]);
+        let close = |p: [f64; 3], x: f64, y: f64| {
+            (p[0] - x).abs() < 1e-7 && (p[1] - y).abs() < 1e-7 && p[2].abs() < 1e-7
+        };
+        let index = expected.iter().position(|&[x, y, u, v]|
+            (close(a, x, y) && close(b, u, v)) || (close(b, x, y) && close(a, u, v))
+        ).unwrap_or_else(|| panic!("unexpected segment {a:?} to {b:?}"));
+        expected.swap_remove(index);
+    }
+    assert!(expected.is_empty(), "missing segments {expected:?}");
 }
 
 #[test]
@@ -1870,6 +1966,31 @@ fn isocurve_retry_refuses_source_moved_after_failure() {
     assert!(error.to_string().contains("ExtractIsocurve source"),"{error}");
     assert_eq!(c.coordinator().snapshot(),before); assert!(!c.isocurve_option_tokens().is_empty());
     c.submit("Cancel").unwrap();
+}
+
+#[test]
+fn independent_brep_wire_batches_match_serial_buffers_and_root_order() {
+    let serial = Limits { max_bytes: 512 << 20, ..Limits::default() };
+    let parallel = Limits { max_bytes: 8 << 30, ..serial };
+    let mut doc = Document::with_template_tolerance("Wire batches");
+    // Cross a full scheduling window, with a partial final window.
+    for i in 0..82 {
+        let body = om9_kernel::brep::box_brep([2.0 + i as f64, 3.0, 5.0], 0.1, &serial).unwrap();
+        let entity = Entity::new("solid", paired::body(body), None);
+        doc.entities.insert(entity.id, entity);
+    }
+    let bytes = paired::legacy(&doc).unwrap();
+    let a = paired::open(bytes.clone(), serial).unwrap();
+    let b = paired::open(bytes, parallel).unwrap();
+    let before = a.scene().unwrap();
+    let after = b.scene().unwrap();
+    assert_eq!((before.objects.len(), after.objects.len()), (82, 82));
+    for (left, right) in before.objects.iter().zip(&after.objects) {
+        assert_eq!(left.root, right.root);
+        assert!(before.brep_occurrence_has_interior_wires(left).unwrap());
+        assert!(after.brep_occurrence_has_interior_wires(right).unwrap());
+        assert_eq!(left.buffers.as_ref(), right.buffers.as_ref());
+    }
 }
 
 #[path = "common/paired.rs"]

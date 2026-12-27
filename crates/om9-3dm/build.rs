@@ -15,6 +15,8 @@ fn main() {
     let lib = env::var("OM9_OPENNURBS_LIB")
         .map(PathBuf::from)
         .unwrap_or_else(|_| root.join("build/native-brep/out/opennurbs/Release"));
+    println!("cargo::rerun-if-changed={}", include.join("opennurbs_version.h").display());
+    println!("cargo::rerun-if-changed={}", lib.join("opennurbsStatic.lib").display());
     if !lib.join("opennurbsStatic.lib").exists() {
         panic!(
             "opennurbsStatic.lib not found at {}; build build/native-brep first or set OM9_OPENNURBS_LIB",

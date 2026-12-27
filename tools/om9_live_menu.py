@@ -13,7 +13,8 @@ import unicodedata
 from uuid import UUID
 
 ROOT = Path(__file__).resolve().parents[1]
-PROFILE = Path(os.environ.get('OM9_LIVE_PROFILE', ROOT / 'build/logs/gem-fix-1213/matrix-profile-en'))
+MATRIX = Path('extensions/user/om9_matrix')
+PROFILE = Path(os.environ.get('OM9_LIVE_PROFILE', ROOT / 'build/logs/pr11-runtime/live'))
 DEMO = ROOT / 'build/DDLR-651/ChatGPT'
 server = Path(os.environ.get('OM9_LIVE_EXECUTABLE', ROOT / 'target/release/om9.exe'))
 if not server.is_file():
@@ -29,19 +30,37 @@ TOOLS = {'om9_state', 'om9_dispatch', 'om9_select', 'om9_point', 'om9_command',
 FILE_INPUT = {'SurfaceHeightfieldfromImage', 'BuilderImageTrace', 'OthersSaveStyle', 'OthersLoadStyle'}
 MENU_TOOL = {
     'name': 'om9_menu',
-    'description': 'List OM9 menu groups, filter by menu or search labels, IDs and aliases. Use feature for exact command help, steps and settings. Catalog availability does not validate your current selection.',
+    'description': ('Find OM9 commands by task in Vietnamese or English. Try query with limit=3. '
+                    'Exact names come first, then direct tools for the task. Check summary, first_step, '
+                    'shortcut and tip against your inputs. Use feature for steps and settings. No args lists groups. '
+                    'Read-only catalog, does not inspect the current selection.'),
     'annotations': {'readOnlyHint': True, 'openWorldHint': False},
     'inputSchema': {'type': 'object', 'additionalProperties': False, 'properties': {
-        'menu': {'type': 'string'}, 'query': {'type': 'string'}, 'feature': {'type': 'string'},
+        'menu': {'type': 'string', 'description': 'Restrict results to one group, e.g. Gems or Curve.'},
+        'query': {'type': 'string', 'description': 'Short task, name, alias or ID, e.g. rải đá nhiều hàng, gem on curve, Mirror.'},
+        'feature': {'type': 'string', 'description': 'Exact feature ID for full help instead of search.'},
         'offset': {'type': 'integer', 'minimum': 0},
-        'limit': {'type': 'integer', 'minimum': 1, 'maximum': 100},
+        'limit': {'type': 'integer', 'minimum': 1, 'maximum': 100,
+                  'description': 'Defaults to 5 search results or 40 items when browsing a menu.'},
     }},
 }
 
 
+def folded(value):
+    return unicodedata.normalize('NFKD', value.casefold().replace('đ', 'd'))
+
+
 def normal(value):
-    value = unicodedata.normalize('NFKD', value.casefold().replace('đ', 'd'))
-    return ''.join(c for c in value if c.isalnum())
+    return ''.join(c for c in folded(value) if c.isalnum())
+
+
+def words(value):
+    plain = ''.join(c for c in folded(value) if not unicodedata.combining(c))
+    # Accept unaccented input, but keep "nhẫn" distinct from "nhân" when given.
+    return frozenset(re.findall(r'[^\W_]+', plain + ' ' + unicodedata.normalize('NFC', value.casefold())))
+
+
+MATCH_ORDER = ('exact', 'task', 'keywords', 'name', 'summary')
 
 
 def menu_key(value):
@@ -53,12 +72,22 @@ def menu_key(value):
 class Catalog:
     def __init__(self, profile=PROFILE):
         layout = json.loads((ROOT / 'Resources/menu/layout.json').read_text(encoding='utf8'))
-        path = profile / 'extensions/user/om9_matrix/om9_addon.toml'
+        package = profile / MATRIX
+        if profile == PROFILE and 'OM9_LIVE_PROFILE' not in os.environ and not package.exists():
+            # A clean checkout can still search the shipped catalog without a local DLL.
+            package = ROOT / 'addons/matrix/addon'
+        path = package / 'om9_addon.toml'
         with path.open('rb') as f:
             manifest = tomllib.load(f)
         if manifest.get('id') != 'om9_matrix':
             raise ValueError('Expected the standard OM9 Matrix manifest')
         self.version = manifest['version']
+        vi = package / 'lang/vi.toml'
+        locale = tomllib.loads(vi.read_text(encoding='utf8')) if vi.is_file() else {}
+        labels = locale.get('commands', {})
+        self.menu_names = {normal(label): menu_key(name)
+                           for name, label in locale.get('menus', {}).items()}
+        help_rows = json.loads(Path(__file__).with_name('om9_live_help.json').read_text(encoding='utf8'))
         routes = json.loads(Path(__file__).with_name('om9_live_routes.json').read_text())
         groups = defaultdict(list)
         for group in [dict(name='Quick', commands=layout['quick']), *layout['menus']]:
@@ -66,6 +95,7 @@ class Catalog:
             for code in group['commands']:
                 groups[code].append(name)
         self.entries = {}
+        self.index = {}
         self.aliases = defaultdict(set)
         self.settings = defaultdict(list)
         self.commands = {row['id']: row for row in manifest['commands']}
@@ -105,11 +135,24 @@ class Catalog:
             label = row.get('label') or re.sub(r'(?<=[a-z])(?=[A-Z])', ' ', code)
             route = routes.get(code, renamed.get(code, code))
             aliases = row.get('aliases', [])
-            self.entries[code] = dict(feature=code, label=label, menus=menus, aliases=aliases,
-                                      route=route)
-            for name in [code, label, route, *aliases]:
-                if normal(name):
-                    self.aliases[normal(name)].add(code)
+            help_row = help_rows.get(code, {})
+            summary = row.get('summary') or help_row.get('summary') or labels.get(code, label)
+            entry = dict(feature=code, label=label, menus=menus, aliases=aliases,
+                         route=route, summary=summary)
+            if row.get('steps'):
+                entry['first_step'] = row['steps'][0]
+            for field in ('shortcut', 'tip'):
+                if field in help_row:
+                    entry[field] = help_row[field]
+            self.entries[code] = entry
+            # Search phrases and translated labels must never become dispatch aliases.
+            names = {normal(v) for v in [code, label, route, *aliases]} - {''}
+            for name in names:
+                self.aliases[name].add(code)
+            phrases = [labels.get(code, ''), *help_row.get('terms', [])]
+            title = words(' '.join([label, *aliases, *phrases]))
+            self.index[code] = (set(map(menu_key, menus)), names,
+                                {normal(v) for v in phrases} - {''}, title, title | words(summary))
         for opt in manifest.get('settings', []):
             for code in opt.get('commands', []):
                 if opt.get('option'):
@@ -128,10 +171,45 @@ class Catalog:
             raise ValueError('Unavailable command. Use om9_menu to find an enabled menu ID.')
         return self.entries[next(iter(matches))]
 
+    def ranked(self, group, text):
+        query = normal(text)
+        # Ignore a leading drawing verb, retaining qualifiers such as Multi or History.
+        task = re.sub(r'^(?:(?:vẽ|ve|tạo|tao|dựng|dung)(?: (?:một|mot))?|(?:draw|create|make)(?: an?)?)\s+',
+                      '', text, flags=re.IGNORECASE)
+        key, tokens = normal(task), words(task)
+        if text and not key:
+            return
+        hits = []
+        for code, entry in self.entries.items():
+            groups, names, phrases, title, purpose = self.index[code]
+            if group and group not in groups:
+                continue
+            if not query:
+                yield entry
+                continue
+            if query in names:
+                match = 'exact'
+            elif key in names or ((query in phrases or key in phrases) and tokens <= title):
+                match = 'task'
+            elif tokens <= title:
+                match = 'keywords'
+            elif any(query in name for name in names):
+                match = 'name'
+            elif tokens <= purpose:
+                match = 'summary'
+            else:
+                continue
+            # Prefer a direct shortcut over setup-heavy alternatives only for
+            # comparable matches. Stable sort preserves menu order on ties.
+            score = (MATCH_ORDER.index(match), 'quick' not in groups, 'shortcut' not in entry)
+            hits.append((score, entry, match))
+        for _, entry, match in sorted(hits, key=lambda hit: hit[0]):
+            yield dict(entry, match=match)
+
     def search(self, args):
         if not isinstance(args, dict) or set(args) - set(MENU_TOOL['inputSchema']['properties']):
             raise ValueError('Invalid menu filters')
-        start, count = args.get('offset', 0), args.get('limit', 40)
+        start, count = args.get('offset', 0), args.get('limit', 5 if args.get('query') else 40)
         if type(start) != int or start < 0 or type(count) != int or not 1 <= count <= 100:
             raise ValueError('Invalid pagination')
         if not all(isinstance(args.get(k,''), str) for k in ('menu','feature','query')):
@@ -142,16 +220,18 @@ class Catalog:
             row = self.commands.get(code, {})
             return {**entry, **{k: row[k] for k in ('summary','steps','options') if k in row},
                     'settings': self.settings.get(row.get('id', code), [])}
-        group, query = menu_key(args.get('menu','')), normal(args.get('query',''))
-        rows = list(self.entries.values())
+        group, query = menu_key(args.get('menu','')), args.get('query','').strip()
+        group = self.menu_names.get(group, group)
         if not group and not query:
-            return dict(version=self.version, unique=len(rows),
-                        menus=dict(Counter(m for e in rows for m in e['menus'])),
+            return dict(version=self.version, unique=len(self.entries),
+                        menus=dict(Counter(m for e in self.entries.values() for m in e['menus'])),
                         excluded=len(self.excluded))
-        hits = [e for e in rows if (not group or group in map(menu_key,e['menus']))
-                and (not query or any(query in normal(v) for v in
-                [e['label'], e['feature'], e['route'], *e['aliases']]))]
-        return dict(total=len(hits), offset=start, commands=hits[start:start+count])
+        hits = list(self.ranked(group, query))
+        result = dict(total=len(hits), offset=start, commands=hits[start:start+count])
+        ambiguous = self.aliases.get(normal(query), set())
+        if len(ambiguous) > 1:
+            result['ambiguous'] = sorted(ambiguous)
+        return result
 
 
 def text_result(req, value, error=False):
@@ -309,13 +389,15 @@ def handle(child, catalog, req, note=None):
             schema['additionalProperties']=False
             if name=='om9_dispatch':
                 schema['properties']['origin']['enum']=['menu']
-                tool['description']='Run a menu command by feature ID or unambiguous name. Discover IDs with om9_menu. Check result.ok and the next prompt.'
+                tool['description']='Run the exact feature returned by om9_menu with origin menu. Never dispatch a task description. Check result.ok and the next prompt.'
             if name=='om9_command':
                 schema['required']=['text']
                 tool['description']='Answer the active OM9 prompt. Empty text means Enter. Cancel aborts. Layer=N selects a layer. Delete removes the selection and requires user permission.'
         result['result']['tools']=[MENU_TOOL,*tools]
     if method=='initialize':
-        result['result']['instructions']=('Read om9_state first. Discover menus with om9_menu. '
+        result['result']['instructions']=('Read om9_state first. Search om9_menu by task with limit=3. '
+            'Prefer a direct command or array when inputs and required output match. '
+            'Resolve ambiguity by feature ID. Check the returned prompt before each answer. '
             'Use om9_dispatch with origin menu. Ask before deleting geometry. No file or export tools.')
     return result
 

@@ -210,7 +210,7 @@ def package(root, source=SOURCE, environ=None, local_style_dir=None):
                   cargo_lock_sha256=paths["cargo_lock_sha256"], release_metadata_sha256=sha(source / "release.json"),
                   executable_sha256=files["om9.exe"], files=files,
                   occt_version=pin["version"], occt_accuracy_patch_sha256=pin["accuracy_patch"]["sha256"],
-                  opennurbs_pin="eb92af3ba1806b0a34a99aba0d3bda83e3d46083",
+                  opennurbs_pin="3f83e25d9f65bae2bf2a476ad73d7161796f2e6c",
                   local_style_files=local_style_count,
                   build_url=(f"https://github.com/{environ['GITHUB_REPOSITORY']}/actions/runs/{environ['GITHUB_RUN_ID']}"
                              if environ.get("GITHUB_ACTIONS") == "true" else None))

@@ -744,6 +744,19 @@ impl BrepRestoreHost {
             }
         }
         for input in cached {
+            // Fresh Rhino imports already hold one validated envelope per
+            // source. Keep the original binding check and final worker pass.
+            if om9_archive::canonical_brep::is_packet(input) {
+                if cancel.is_canceled() { return Err(Error::Canceled); }
+                let receipt = coordinator.reserve_external_memory_with_held(MemoryClass::CpuCache, 1, physical(), held)?;
+                let packet = om9_archive::canonical_brep::decode_packet_growing(input, &limits,
+                    &coordinator.external_memory_account(), receipt,
+                    |owner, extra| grow_batched(coordinator, owner, extra, held), || cancel.is_canceled())?;
+                if wanted.remove(&packet.record().record().binding_fingerprint()) {
+                    packets.push(packet);
+                }
+                continue;
+            }
             let mut cached_owner = coordinator.reserve_external_memory_with_held(MemoryClass::CpuCache, 1, physical(), held)?;
             let mut admit_cached = |peak: u64| {
                 if cancel.is_canceled() { return Err(Error::Canceled); }

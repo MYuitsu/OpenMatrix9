@@ -404,6 +404,21 @@
   "readiness_state": "RUNTIME_VERIFIED_MANUAL_UI_PENDING",
   "acceptance_category": "THREEDM",
   "runtime_implementation": {
+    "rhino_import_audit_2026_12_27": {
+      "status": "partial_windows_release",
+      "scope": "Missing block unit selection is unresolved. Desktop interaction pending.",
+      "evidence": "docs/validation/2026-12-27-rhino-6-9-import-audit.md"
+    },
+    "rhino_import_2026_12_25": {
+      "status": "AUTOMATED_PARTIAL_MANUAL_UI_PENDING",
+      "traceability": "Prompt for each missing space without preselection. Physical picker interaction remains unverified.",
+      "evidence": "docs/validation/2026-12-25-rhino-compatibility.md"
+    },
+    "rhino_5_9_2026_12_24": {
+      "status": "AUTOMATED_PARTIAL_MANUAL_UI_PENDING",
+      "traceability": "Open and Import picker routing tested without interactive desktop input.",
+      "evidence": "docs/validation/2026-12-24-rhino-5-9.md"
+    },
     "date": "2026-10-23",
     "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
     "target": "standalone Rust OM9, Windows x64",

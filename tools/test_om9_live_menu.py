@@ -15,6 +15,84 @@ import om9_live_menu as m
 from om9_mcp_client import Client
 
 
+class TestDiscovery(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.catalog = m.Catalog()
+
+    def first(self, query, **filters):
+        result = self.catalog.search(dict(query=query, limit=1, **filters))
+        self.assertTrue(result['commands'], query)
+        return result['commands'][0]
+
+    def test_help_and_exact_ids(self):
+        for code in self.catalog.entries:
+            row = self.first(code)
+            self.assertEqual((row['feature'], row['match']), (code, 'exact'))
+            self.assertTrue(row['summary'].strip(), code)
+            detail = self.catalog.search(dict(feature=code))
+            self.assertEqual(row['summary'], detail['summary'])
+            if detail.get('steps'):
+                self.assertEqual(row['first_step'], detail['steps'][0])
+        self.assertIn('YAxis', self.first('Mirror')['shortcut'])
+        self.assertEqual(self.first('OM9-SOLID-016')['feature'], 'SolidCylinder')
+        self.assertEqual(self.first('gvSweep2History')['feature'], 'Sweep2History')
+
+    def test_task_examples(self):
+        rows = json.loads(Path(m.__file__).with_name('om9_live_help.json').read_text(encoding='utf8'))
+        for feature, info in rows.items():
+            for term in info.get('terms', []):
+                with self.subTest(term=term):
+                    self.assertEqual(self.first(term)['feature'], feature)
+
+    def test_specificity(self):
+        for query, code in [
+            ('ve duong thang', 'CurveLineSingleLine'),
+            ('draw a circle', 'CurveCircleCenterRadius'),
+            ('vẽ một hình tròn', 'CurveCircleCenterRadius'),
+            ('nhẫn', 'TopIconRingRail'),
+            ('nhân bản', 'TopIconDuplicate'),
+            ('tạo nhẫn trơn', 'ClayooCreationRing'),
+            ('đo khoảng cách giữa hai điểm', 'AnalyzeDistance'),
+            ('rai da theo duong cong', 'BuilderGemOnCrv'),
+            ('rải đá theo đường cong nâng cao', 'BuilderGemOnCrvAdvanced'),
+            ('rai da nhieu hang', 'BuilderGemOnCrvMulti'),
+            ('đối xứng bốn góc', 'BuilderQuadFlip'),
+            ('Sweep2', 'SurfaceSweepSweep2Rails'),
+            ('sweep 2 history', 'Sweep2History'),
+            ('ống theo đường cong', 'SolidPipe'),
+        ]:
+            self.assertEqual(self.first(query)['feature'], code, query)
+        self.assertEqual(self.first('Pipe', menu='SubD')['feature'], 'ClayooCreationPipe')
+        self.assertEqual(self.first('rải đá', menu='Đá')['feature'], 'BuilderGemOnCrv')
+        self.assertEqual(self.first('Offset', menu='duong cong')['feature'], 'CurveOffsetCurve')
+        for text in ('rải đá không mesh', 'FileSave', '...', 'unknown query'):
+            self.assertEqual(self.catalog.search(dict(query=text))['total'], 0)
+
+    def test_shortcuts_filters_and_paging(self):
+        hits = self.catalog.search(dict(query='Ring Rail', limit=1))
+        self.assertEqual(hits['commands'][0]['feature'], 'TopIconRingRail')
+        self.assertEqual(hits['ambiguous'], ['BuilderRingRail', 'TopIconRingRail'])
+        self.assertEqual(self.first('Ring Rail', menu='Tools')['feature'], 'BuilderRingRail')
+        all_hits = self.catalog.search(dict(query='đá', limit=100))
+        self.assertEqual(self.catalog.search(dict(query='đá'))['commands'], all_hits['commands'][:5])
+        self.assertEqual(self.catalog.search(dict(query='đá', offset=3, limit=4))['commands'],
+                         all_hits['commands'][3:7])
+        self.assertEqual(self.catalog.search(dict(menu='Quick'))['commands'][0]['feature'],
+                         'TopIconDuplicate')
+
+    def test_search_is_local_and_never_extends_dispatch(self):
+        with patch.object(m, 'rpc') as rpc:
+            req = dict(id=3, method='tools/call', params=dict(
+                name='om9_menu', arguments=dict(query='rải đá nhiều hàng')))
+            reply = m.handle(None, self.catalog, req)['result']
+            self.assertFalse(reply['isError'])
+            for text in ('rải đá nhiều hàng', 'Ring Rail', 'Offset', 'FileSave'):
+                with self.assertRaises(ValueError):
+                    m.forward(self.catalog, 'om9_dispatch', dict(feature=text, origin='menu'))
+            rpc.assert_not_called()
+
+
 class TestLiveAnswer(unittest.TestCase):
     def test_one_call_and_no_replay_on_error(self):
         req = dict(id=8, method='tools/call', params=dict(name='om9_command', arguments={'text':'1.25'}))
@@ -100,10 +178,12 @@ class TestMenu(unittest.TestCase):
         self.assertEqual(self.state()['objects_total'],0)
 
     def test_circle_mirror(self):
-        s=self.step('Circle',[4,0,0],'1')
+        circle=self.call('menu',query='ve duong tron',limit=1)['commands'][0]
+        s=self.step(circle['feature'],[4,0,0],'1')
         self.assertEqual(s['objects_total'],1)
         self.call('select',ids=[s['objects'][0]['id']])
-        s=self.step('Mirror','Copy=Yes','YAxis')
+        mirror=self.call('menu',query='đối xứng giữ bản gốc',limit=1)['commands'][0]
+        s=self.step(mirror['feature'],'Copy=Yes','YAxis')
         self.assertEqual(s['objects_total'],2,s['command'])
         self.assertEqual(sorted(o['geometry']['value']['Curve']['Circle']['center'][0]
                                 for o in s['objects']),[-4.,4.])

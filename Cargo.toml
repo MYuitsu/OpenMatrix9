@@ -23,6 +23,20 @@ uuid = { version = "=1.23.3", features = ["v4", "serde"] }
 debug = 0
 incremental = false
 
+# Large 3DM meshes exercise the geometry validators and streaming fingerprints
+# repeatedly during Import, Undo and Redo. Keep assertions and overflow checks.
+[profile.dev.package.om9-core]
+opt-level = 1
+
+[profile.dev.package.om9-exchange]
+opt-level = 1
+
+[profile.dev.package.sha2]
+opt-level = 2
+
+[profile.dev.package.zmij]
+opt-level = 2
+
 [profile.test]
 debug = 0
 incremental = false

@@ -3538,6 +3538,26 @@ impl Scene {
         .next())
     }
 
+    /// CAD picking keeps the full surface. In Sculpt skip hidden polygons
+    /// before depth ordering, including the screen-space edge fallback.
+    pub fn pick_sculpt_face(&self,screen:[f64;2],camera:&Camera,viewport:Viewport)->Result<Option<PickHit>> {
+        use om9_core::sculpt_face_sets as sets;
+        let hits=crate::picking::pick_candidates_resolved(self,screen,camera,viewport,1.,
+            PickIntent::Reference {snap_locked:true}, PickKind::Face,true,false,|_,object|{
+                let e=self.entity_for(&self.document,object)?;
+                let mut hidden_faces=Vec::new();
+                if object.editable && object.root==object.leaf
+                    && let Geometry::Mesh(mesh)=&e.geometry
+                    && let Some(ext)=e.extension(sets::SLOT){
+                    hidden_faces=sets::decode_visibility(mesh,ext)?.hidden_faces();
+                }
+                Ok(crate::picking::PickData{
+                    hidden_faces,curve:None,cloud:false,display:object.pick_brep_display(e)?,mesh_vertices:None
+                })
+            })?;
+        Ok(hits.into_iter().next())
+    }
+
     /// Nearest matching subobject for each distinct root object under the pointer.
     pub fn pick_kind_all(
         &self, screen: [f64; 2], camera: &Camera, viewport: Viewport,
@@ -3708,7 +3728,7 @@ impl HoverPickSnapshot {
             PickKind::Object,true,false,|index,object| {
                 let source=self.sources.get(index).ok_or(Error::Stale("hover pick source"))?;
                 let display=if source.brep_display {Some(object.brep_pick_display.as_ref().ok_or(Error::Stale("hover BRep pin"))?.display())} else {None};
-                Ok(crate::picking::PickData {curve:source.curve.as_ref(),cloud:source.cloud,display,mesh_vertices:None})
+                Ok(crate::picking::PickData {hidden_faces:Vec::new(),curve:source.curve.as_ref(),cloud:source.cloud,display,mesh_vertices:None})
             })?;
         Ok(hits.into_iter().next())
     }

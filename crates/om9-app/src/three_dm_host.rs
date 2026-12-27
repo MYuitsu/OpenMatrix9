@@ -27,6 +27,8 @@ pub const NATIVE_SHA256_ENV: &str = "OM9_EXCHANGE_NATIVE_SHA256";
 /// A configured native 3DM reader/writer and its process limits.
 pub struct ThreeDmHost {
     exchange: NativeExchange,
+    #[cfg(feature = "occt-brep")]
+    import_cache: Option<std::sync::Mutex<Option<std::sync::Arc<crate::session::BrepArchiveCache>>>>,
     program: PathBuf,
     fingerprint: [u8; 32],
 }
@@ -55,6 +57,8 @@ impl ThreeDmHost {
         let exchange = NativeExchange::new(program, ProcessLimits::default())?;
         Ok(Self {
             exchange,
+            #[cfg(feature = "occt-brep")]
+            import_cache: None,
             program: path.to_path_buf(),
             fingerprint,
         })
@@ -111,6 +115,36 @@ impl ThreeDmHost {
     /// override calls [`Self::from_application_layout`] directly.
     pub fn configured() -> Result<Self> {
         Self::from_application_layout().or_else(|_| Self::from_environment())
+    }
+
+    /// Reserve the larger native process and both capture buffers through the
+    /// coordinator before execution. Small documents keep the library limits.
+    pub(crate) fn for_import(limits: &om9_core::budget::Limits) -> Result<Self> {
+        let mut host = Self::configured()?;
+        #[cfg(feature = "occt-brep")]
+        { host.import_cache = Some(Default::default()); }
+        if limits.max_bytes >= 2 * 1024 * 1024 * 1024 {
+            let program = NativeProgram::admit(&host.program, host.fingerprint)
+                .map_err(|error| Error::Io(format!("native exchange admission: {error:?}")))?;
+            host.exchange = NativeExchange::new(program, ProcessLimits {
+                stdout_bytes: if limits.max_bytes >= 6 << 30 { 256 << 20 } else { 64 << 20 },
+                native_committed_bytes: if limits.max_bytes >= 6 << 30 { 1024 << 20 } else { 512 << 20 },
+                deadline: std::time::Duration::from_secs(90),
+                ..Default::default()
+            })?;
+        }
+        Ok(host)
+    }
+
+    #[cfg(feature = "occt-brep")]
+    pub(crate) fn seed_import_cache(&self, previous: Option<std::sync::Arc<crate::session::BrepArchiveCache>>) {
+        if let Some(cache) = &self.import_cache {
+            *cache.lock().unwrap_or_else(|e| e.into_inner()) = previous;
+        }
+    }
+    #[cfg(feature = "occt-brep")]
+    pub(crate) fn take_import_cache(&self) -> Option<std::sync::Arc<crate::session::BrepArchiveCache>> {
+        self.import_cache.as_ref()?.lock().unwrap_or_else(|e| e.into_inner()).take()
     }
 
     pub fn program(&self) -> &Path {
@@ -201,13 +235,19 @@ impl ThreeDmHost {
         #[cfg(feature = "occt-brep")]
         let prepared = {
             let bridge = crate::brep_bridge::OcctBrepBridge;
+            let tracked = self.import_cache.as_ref().map(|cache|
+                crate::brep_bridge::DocumentImportBridge { coordinator, cache, cancel });
+            let bridge: &dyn om9_exchange::BrepBridge = match &tracked {
+                Some(tracked) => tracked,
+                None => &bridge,
+            };
             self.exchange.prepare_import_with_brep(
                 coordinator,
                 capture,
                 source,
                 &staging,
                 options,
-                Some(&bridge),
+                Some(bridge),
                 cancel,
             )?
         };

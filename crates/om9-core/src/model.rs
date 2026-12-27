@@ -262,7 +262,13 @@ pub fn extension_slot_known(slot: &str) -> bool {
             | IMPORTED_BEZEL_STYLE_SLOT
             | IMPORTED_PRONG_STYLE_SLOT
             | TSPLINE_BOX_CAGE_SLOT
+            | "om9.rhino.clipping_plane"
+            | "om9.rhino.section_style"
+            | "om9.rhino.cloud_values"
             | crate::sculpt_levels::SLOT
+            | crate::sculpt_mask::SLOT | crate::sculpt_face_sets::SLOT
+            | crate::sculpt_face_sets::materials::SLOT
+            | crate::sculpt_face_sets::edges::SLOT
             | crate::sculpt_levels::DYNAMIC_SLOT
             | TSPLINE_FROM_LINES_SLOT
             | CAGE_EXTENSION_SLOT
@@ -350,7 +356,7 @@ impl Extension {
             self.storage_usage(&Limits { max_name_bytes: gem_splop_morph_payload_limit(l), ..*l })
         } else if slot == TRIM_SURFACE_EXTENSION_SLOT {
             self.storage_usage(&Limits { max_name_bytes: trim_surface_payload_limit(l), ..*l })
-        } else if slot == TSPLINE_FROM_LINES_SLOT || slot == crate::sculpt_levels::SLOT {
+        } else if matches!(slot, TSPLINE_FROM_LINES_SLOT | crate::sculpt_levels::SLOT | crate::sculpt_mask::SLOT | crate::sculpt_face_sets::SLOT | crate::sculpt_face_sets::materials::SLOT | crate::sculpt_face_sets::edges::SLOT) {
             self.storage_usage(&Limits { max_name_bytes: usize::try_from(l.max_bytes).unwrap_or(usize::MAX), ..*l })
         } else { self.storage_usage(l) }
     }
@@ -962,6 +968,29 @@ impl Document {
                     Geometry::Surface(_) => return Err(Error::Invalid("trimmed surface underlying mismatch")),
                     _ => return Err(Error::Invalid("trimmed surface requires surface geometry")),
                 }
+            } else if slot == crate::sculpt_face_sets::SLOT {
+                let Geometry::Mesh(mesh) = &e.geometry else {
+                    return Err(Error::Invalid("face sets need a mesh"));
+                };
+                crate::sculpt_face_sets::decode(mesh, extension)?;
+            } else if slot == crate::sculpt_face_sets::edges::SLOT {
+                let Geometry::Mesh(mesh) = &e.geometry else {
+                    return Err(Error::Invalid("edge marks need a mesh"));
+                };
+                crate::sculpt_face_sets::edges::Marks::decode(mesh, extension)?;
+            } else if slot == crate::sculpt_face_sets::materials::SLOT {
+                let Geometry::Mesh(mesh) = &e.geometry else {
+                    return Err(Error::Invalid("face materials need a mesh"));
+                };
+                let slots = crate::sculpt_face_sets::materials::decode(mesh, extension)?;
+                if slots.iter().flatten().any(|id| !self.exchange.materials.contains_key(id)) {
+                    return Err(Error::Missing("face material"));
+                }
+            } else if slot == crate::sculpt_mask::SLOT {
+                let Geometry::Mesh(mesh) = &e.geometry else {
+                    return Err(Error::Invalid("sculpt mask needs a mesh"));
+                };
+                crate::sculpt_mask::decode(mesh, extension)?;
             } else if slot == GEM_PAVE_FRAME_SLOT {
                 crate::gem_pave::PaveGemFrame::from_extension(extension)?;
             } else if slot == GEM_PAVE_PRONG_SLOT {

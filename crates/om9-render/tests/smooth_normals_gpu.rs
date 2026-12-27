@@ -63,9 +63,29 @@ fn live_batch_interpolates_normals_and_retains_the_same_silhouette() {
         far: 100.,
     };
     let mut results = Vec::new();
-    for (label, mesh) in [("flat", sphere), ("smooth", smooth)] {
+    let mut masked = smooth.clone();
+    for (n, p) in masked.normals.iter_mut().zip(&masked.positions) {
+        if p[0] < 0. {
+            *n = om9_render::scene::sculpt_mask_normal(*n, 255);
+        }
+    }
+    let mut groups = masked.clone();
+    for n in &mut groups.normals {
+        *n = om9_render::scene::face_set_normal(*n, 1);
+    }
+    for (label, mesh) in [
+        ("flat", sphere),
+        ("smooth", smooth),
+        ("mask", masked.clone()),
+        ("ordinary", masked),
+        ("groups", groups),
+    ] {
         let mut batch = SceneBatch::new(device.clone(), queue.clone());
-        batch.add_mesh(&mesh, model, [0.8, 0.8, 0.8, 1.]);
+        if matches!(label, "mask" | "groups") {
+            batch.add_sculpt_mesh(&mesh, model, [0.8, 0.8, 0.8, 1.]);
+        } else {
+            batch.add_mesh(&mesh, model, [0.8, 0.8, 0.8, 1.]);
+        }
         batch
             .render_into(
                 &colour.create_view(&Default::default()),
@@ -122,6 +142,28 @@ fn live_batch_interpolates_normals_and_retains_the_same_silhouette() {
         results.push(pixels);
     }
     let painted = |bytes: &Vec<u8>| bytes.chunks_exact(4).map(|p| p[0] > 30).collect::<Vec<_>>();
+    let pixel = |frame: usize, x: usize| results[frame][(128 * 256 + x) * 4];
+    assert!(pixel(1, 80) > 40 && pixel(2, 80) < 15);
+    assert_eq!(pixel(1, 176), pixel(2, 176));
+    assert_eq!(
+        pixel(2, 80),
+        pixel(4, 80),
+        "a full mask covers the group tint"
+    );
+    let right = (128 * 256 + 176) * 4;
+    assert!(
+        results[4][right] > results[4][right + 2] + 20,
+        "first group is warm"
+    );
+    assert_eq!(results[4][right + 3], results[1][right + 3]);
+    assert_eq!(
+        pixel(1, 80),
+        pixel(3, 80),
+        "ordinary meshes must ignore normal length"
+    );
+    for (base, masked) in results[1].chunks_exact(4).zip(results[2].chunks_exact(4)) {
+        assert_eq!(base[3], masked[3]);
+    }
     assert_eq!(
         painted(&results[0]),
         painted(&results[1]),

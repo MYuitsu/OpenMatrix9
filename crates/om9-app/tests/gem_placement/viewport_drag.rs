@@ -560,3 +560,245 @@ fn advanced_girdle_cubes_and_rotation_handles_drag_the_mirrored_row() {
     app.controller.undo().unwrap();
     assert_eq!(app.controller.document().entities.len(), 1);
 }
+
+fn gesture_frame(app: &mut MatrixApp, ctx: &egui::Context, mut events: Vec<egui::Event>, shift: bool) -> egui::FullOutput {
+    events.insert(0, egui::Event::ModifiersChanged(egui::Modifiers { shift, ..Default::default() }));
+    let mut out = ctx.run_ui(egui::RawInput {
+        screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1440., 960.))),
+        focused: true, events, ..Default::default()
+    }, |ui| app.show(ui));
+    out.textures_delta.clear();
+    out
+}
+
+fn top_point(app: &MatrixApp, point: [f64; 3]) -> egui::Pos2 {
+    let view = om9_scene::workspace::ViewId::LookingDown;
+    let r = app.view_rects[&view];
+    let viewport = Viewport { origin: [r.min.x.into(), r.min.y.into()], size: [r.width().into(), r.height().into()] };
+    let p = app.controller.workspace.views[&view].camera.project(point, viewport).unwrap().unwrap().screen;
+    egui::pos2(p[0] as f32, p[1] as f32)
+}
+
+fn click_top(app: &mut MatrixApp, ctx: &egui::Context, point: [f64; 3], shift: bool) {
+    let pos = top_point(app, point);
+    gesture_frame(app, ctx, vec![egui::Event::PointerMoved(pos)], shift);
+    for pressed in [true, false] {
+        gesture_frame(app, ctx, vec![egui::Event::PointerButton { pos, button: egui::PointerButton::Primary,
+            pressed, modifiers: egui::Modifiers { shift, ..Default::default() } }], shift);
+    }
+}
+
+#[test]
+fn flow_draws_base_line_with_shift_or_plane_from_opposite_corners() {
+    use super::*;
+    for surface in [false, true] {
+        let spec = GemSpec::round(1., 0.62).unwrap();
+        let mut gem = Entity::new("free", Geometry::Mesh(build_mesh(&spec).unwrap().mesh), None);
+        let id = gem.id;
+        gem.placement = Transform::translation([0., 1., 0.]);
+        gem.extensions.insert(GEM_EXTENSION_SLOT.into(), GemRecord::new(spec).with_id(GemId(id)).as_extension().unwrap());
+        let target = if surface {
+            let plane = om9_core::surface_kernel::plane([-5., -5., 4.], [1., 0., 0.], [0., 1., 0.], 10., 10., &Limits::default()).unwrap();
+            Entity::new("target", Geometry::Surface(plane), None)
+        } else { line("rail", [-5., 5., 0.], [5., 5., 0.]) };
+        let target_id = target.id;
+        let mut doc = Document::with_template_tolerance("flow construction");
+        for e in [gem, target] { doc.entities.insert(e.id, e); }
+        let mut app = MatrixApp::new(doc).unwrap();
+        app.controller.select_objects(&[id]).unwrap();
+        // The target plane's corners sit directly above the intended construction points.
+        app.set_object_snaps_enabled(false);
+        app.controller.dispatch(FLOW, InvocationOrigin::Menu).unwrap();
+        app.controller.submit(if surface { "Plane" } else { "Line" }).unwrap();
+        let ctx = egui::Context::default();
+        for _ in 0..5 { gesture_frame(&mut app, &ctx, vec![], false); }
+        let (a, b, expected) = if surface { ([5., 5., 0.], [-5., -5., 0.], [0., 1., 4.]) }
+            else { ([-5., 0., 0.], [5., 2., 0.], [0., 6., 0.]) };
+        click_top(&mut app, &ctx, a, false);
+        click_top(&mut app, &ctx, b, !surface);
+        app.controller.gem_placement_pick_target(target_id).unwrap();
+        assert_eq!(app.controller.gem_placement_session().unwrap().preview_count(), 1);
+        app.controller.submit("").unwrap();
+        let doc = app.controller.document();
+        assert_eq!(doc.entities.len(), 2);
+        let point = doc.entities[&id].placement.point([0.; 3]).unwrap();
+        assert!(distance(point, expected) < 0.002, "plane={surface} point={point:?}");
+        app.controller.undo().unwrap();
+        assert_eq!(app.controller.document().entities[&id].placement, Transform::translation([0., 1., 0.]));
+    }
+}
+
+#[test]
+fn auto_pave_base_direction_uses_two_picks_on_an_inclined_surface() {
+    use super::*;
+    use om9_app::session::gem_pave::{PaveKind, PaveTool};
+    let limits = Limits::default();
+    let host = om9_core::surface_kernel::plane([-6., -4., 2.], [1., 0., 0.], [0., 0.8, 0.6], 12., 12., &limits).unwrap();
+    let entity = Entity::new("inclined", Geometry::Surface(host), None);
+    let id = entity.id;
+    let mut doc = Document::with_template_tolerance("base direction");
+    doc.entities.insert(id, entity);
+    let mut app = MatrixApp::new(doc).unwrap();
+    app.controller.select_objects(&[id]).unwrap();
+    app.controller.dispatch(PaveTool::Auto.command(), InvocationOrigin::Menu).unwrap();
+    let ctx = egui::Context::default();
+    for _ in 0..5 { gesture_frame(&mut app, &ctx, vec![], false); }
+    app.controller.gem_pave_request_start_point().unwrap();
+    click_top(&mut app, &ctx, [-1.2, 0.8, 5.6], false);
+    assert!(app.controller.gem_pave_needs_start_point());
+    assert!(app.controller.gem_pave_apply().is_err());
+    let toward = [1.8, 3.2, 7.4];
+    let pos = top_point(&app, toward);
+    let out = gesture_frame(&mut app, &ctx, vec![egui::Event::PointerMoved(pos)], false);
+    let guides = out.shapes.iter().filter(|shape| matches!(&shape.shape, egui::Shape::Path(path)
+        if path.closed && path.points.len() == 32)).count();
+    assert!(guides >= 7, "expected centre and six adjacent circles, found {guides}");
+    click_top(&mut app, &ctx, toward, false);
+    assert!(!app.controller.gem_pave_needs_start_point());
+    let session = app.controller.gem_pave_session().unwrap();
+    let PaveKind::Stone(params) = &session.kind else { panic!("stone parameters"); };
+    assert!((params.start_uv[0] - 0.4).abs() < 0.001 && (params.start_uv[1] - 0.5).abs() < 0.001, "{:?}", params.start_uv);
+    assert!((params.angle_deg - 45.).abs() < 0.1, "{}", params.angle_deg);
+    assert!(session.preview_count() > 1);
+    assert_eq!(app.controller.document().entities.len(), 1);
+}
+
+#[test]
+fn count_and_list_keep_three_stones_across_a_corner_when_dragging_position_and_spacing() {
+    use super::*;
+    use om9_scene::workspace::ViewId;
+    for command in [COUNT_ON_CURVE, LIST_ON_CURVE] {
+        let rail = Entity::new("corner", Geometry::Curve(Curve::Nurbs(om9_core::geometry::NurbsCurve {
+            degree: 1, poles: vec![[-10., 0., 0.], [0., 0., 0.], [0., 10., 0.]],
+            weights: vec![1.; 3], knots: vec![0., 0., 0.5, 1., 1.],
+            domain: [0., 1.], periodic: false, reversed: false, seam: None,
+        })), None);
+        let id = rail.id;
+        let mut doc = Document::with_template_tolerance("corner");
+        doc.entities.insert(id, rail);
+        let mut app = MatrixApp::new(doc).unwrap();
+        app.controller.select_objects(&[id]).unwrap();
+        app.controller.dispatch(command, InvocationOrigin::Menu).unwrap();
+        if command == COUNT_ON_CURVE {
+            app.controller.submit("Count=3").unwrap();
+        } else {
+            app.controller.submit("Sizes=2,1.5,2").unwrap();
+        }
+        for option in ["Position=25", "CuletDir=Down", "Spacing=0.2"] { app.controller.submit(option).unwrap(); }
+        let ctx = egui::Context::default();
+        for _ in 0..4 { gesture_frame(&mut app, &ctx, vec![], false); }
+        let drag = |app: &mut MatrixApp, from, to| {
+            let button = |pos, pressed| egui::Event::PointerButton { pos, pressed,
+                button: egui::PointerButton::Primary, modifiers: egui::Modifiers::NONE };
+            gesture_frame(app, &ctx, vec![egui::Event::PointerMoved(from), button(from, true)], false);
+            gesture_frame(app, &ctx, vec![egui::Event::PointerMoved(to)], false);
+            gesture_frame(app, &ctx, vec![button(to, false)], false);
+            gesture_frame(app, &ctx, vec![], false);
+        };
+        let view = ViewId::LookingDown as u8;
+        let start = ctx.data(|d| d.get_temp::<egui::Rect>(egui::Id::new(("gem-count-position-rect", view)))).unwrap().center();
+        let target = top_point(&app, [-3., 0., 0.]);
+        drag(&mut app, start, target);
+        let spacing = ctx.data(|d| d.get_temp::<egui::Rect>(egui::Id::new(("gem-count-linear-rect", view, "Spacing")))).unwrap().center();
+        let delta = top_point(&app, [0.34, 0., 0.]) - top_point(&app, [0.; 3]);
+        drag(&mut app, spacing, spacing + delta);
+        let session = app.controller.gem_placement_session().unwrap();
+        assert!((session.gap_mm - 0.5).abs() < 1e-6, "{command}: {}", session.gap_mm);
+        let row = &session.plans[0].stations;
+        assert_eq!(row.len(), 3);
+        assert!((row[0].point[0] + 3.).abs() < 0.02 && row[2].point[1] > 0.);
+        app.controller.submit("").unwrap();
+        assert_eq!(gem_ids(&app.controller).len(), 3);
+        app.controller.undo().unwrap();
+        assert_eq!(app.controller.document().entities.len(), 1);
+    }
+}
+
+#[test]
+fn auto_pave_picks_curve_boundary_and_external_seed_in_viewport() {
+    use super::*;
+    use om9_app::session::gem_pave::{PaveKind, PaveTool};
+    use om9_core::gem_pave::{PaveStart, closed_polygon};
+    let host = om9_core::surface_kernel::plane([-6., -6., 0.], [1., 0., 0.], [0., 1., 0.], 12., 12., &Limits::default()).unwrap();
+    let surface = Entity::new("plane", Geometry::Surface(host), None);
+    let guide = line("guide", [-4., 3., 0.], [4., 3., 0.]);
+    let edge = Entity::new("boundary", Geometry::Curve(closed_polygon(&[
+        [-5., -5., 0.], [5., -5., 0.], [5., 5., 0.], [-5., 5., 0.]
+    ]).unwrap()), None);
+    let spec = GemSpec::round(1., 0.62).unwrap();
+    let mut gem = Entity::new("seed", Geometry::Mesh(build_mesh(&spec).unwrap().mesh), None);
+    gem.extensions.insert(GEM_EXTENSION_SLOT.into(), GemRecord::new(spec).with_id(GemId(gem.id)).as_extension().unwrap());
+    let (host_id, guide_id, edge_id, seed_id) = (surface.id, guide.id, edge.id, gem.id);
+    let mut doc = Document::with_template_tolerance("auto pave inputs");
+    for e in [surface, guide, edge, gem] { doc.entities.insert(e.id, e); }
+    let mut app = MatrixApp::new(doc).unwrap();
+    app.controller.select_objects(&[host_id]).unwrap();
+    app.controller.dispatch(PaveTool::Auto.command(), InvocationOrigin::Menu).unwrap();
+    let ctx = egui::Context::default();
+    for _ in 0..5 { gesture_frame(&mut app, &ctx, vec![], false); }
+    for (option, point) in [("AttractorCurve", [0., 3., 0.]), ("EdgeCurves", [5., 0., 0.]), ("SeedGems", [0.; 3])] {
+        app.controller.submit(option).unwrap();
+        assert!(app.controller.gem_pave_apply().is_err());
+        click_top(&mut app, &ctx, point, false);
+        app.controller.submit("").unwrap_or_else(|err| panic!("{option}: {err:?}"));
+    }
+    let session = app.controller.gem_pave_session().unwrap();
+    assert_eq!(session.attractor_source, Some(guide_id));
+    assert_eq!(session.edge_sources, [edge_id]);
+    assert_eq!(session.gems, [seed_id]);
+    let PaveKind::Stone(params) = &session.kind else { panic!("stone parameters"); };
+    assert_eq!(params.start, PaveStart::SeedGems);
+    assert!(session.preview_count() > 0);
+    for s in &session.layout.as_ref().unwrap().stations {
+        assert!(s.point[0].abs() < 5. && s.point[1].abs() < 5.);
+        assert!(s.point[0].hypot(s.point[1]) >= 0.5 + s.spec.length_mm * 0.5);
+    }
+    app.controller.submit("").unwrap();
+    app.controller.select_objects(&[host_id]).unwrap();
+    app.controller.dispatch(PaveTool::Auto.command(), InvocationOrigin::Menu).unwrap();
+    assert_eq!(app.controller.gem_pave_session().unwrap().gems, [seed_id]);
+    app.controller.submit("Cancel").unwrap();
+    app.controller.undo().unwrap();
+    assert_eq!(app.controller.document().entities.len(), 4);
+}
+
+#[cfg(feature = "occt-brep")]
+#[test]
+fn pave_sphere_select_srf_uses_the_clicked_sphere_center_and_radius() {
+    use super::*;
+    use om9_app::session::gem_pave::PaveTool;
+    let center = [3., -1., 2.];
+    let mut app = MatrixApp::new(Document::with_template_tolerance("select srf")).unwrap();
+    app.controller.solid_sphere_points(center, 4.).unwrap();
+    let host = *app.controller.document().entities.keys().next().unwrap();
+    app.controller.dispatch(PaveTool::Sphere.command(), InvocationOrigin::Menu).unwrap();
+    app.controller.submit("Count=8").unwrap();
+    let ctx = egui::Context::default();
+    for _ in 0..5 { gesture_frame(&mut app, &ctx, vec![], false); }
+    let out = gesture_frame(&mut app, &ctx, vec![], false);
+    let pos = out.shapes.iter().find_map(|s| match &s.shape {
+        egui::Shape::Text(t) if t.galley.job.text == "Select Srf" => Some(t.visual_bounding_rect().center()),
+        _ => None,
+    }).expect("Select Srf button");
+    gesture_frame(&mut app, &ctx, vec![egui::Event::PointerMoved(pos)], false);
+    for pressed in [true, false] {
+        gesture_frame(&mut app, &ctx, vec![egui::Event::PointerButton { pos, button: egui::PointerButton::Primary,
+            pressed, modifiers: egui::Modifiers::NONE }], false);
+    }
+    assert!(app.controller.gem_pave_needs_surface());
+    click_top(&mut app, &ctx, [4., -2., 2.], false);
+    let session = app.controller.gem_pave_session().unwrap();
+    assert_eq!(session.surface, Some(host));
+    let check = |placement: Transform| {
+        let point = placement.point([0.; 3]).unwrap();
+        let radius = (0..3).map(|i| (point[i] - center[i]).powi(2)).sum::<f64>().sqrt();
+        assert!((radius - 4.).abs() < 1e-6, "{point:?}");
+    };
+    assert_eq!(session.preview_count(), 8);
+    for gem in session.sphere.as_ref().unwrap() { check(gem.placement); }
+    app.controller.submit("").unwrap();
+    assert_eq!(app.controller.document().entities.len(), 9);
+    for e in app.controller.document().entities.values().filter(|e| e.id != host) { check(e.placement); }
+    app.controller.undo().unwrap();
+    assert_eq!(app.controller.document().entities.len(), 1);
+}

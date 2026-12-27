@@ -23,6 +23,134 @@ impl om9_exchange::BrepBridge for OcctBrepBridge {
     fn import_admitted(&self, payload: &[u8], tolerance_mm: f64, deflection_mm: f64,
         limits: &om9_core::budget::Limits, admit: &mut dyn FnMut(u64, u64) -> om9_core::Result<()>)
         -> om9_core::Result<om9_core::brep::Brep> {
+        Ok(import_snapshot(payload,tolerance_mm,deflection_mm,limits,admit)?.into_parts().0)
+    }
+}
+
+#[cfg(feature = "occt-brep")]
+pub(crate) struct DocumentImportBridge<'a> {
+    pub coordinator: &'a om9_core::transaction::TransactionCoordinator,
+    pub cache: &'a std::sync::Mutex<Option<std::sync::Arc<crate::session::BrepArchiveCache>>>,
+    pub cancel: &'a om9_core::transaction::Cancellation,
+}
+#[cfg(feature = "occt-brep")]
+impl om9_exchange::BrepBridge for DocumentImportBridge<'_> {
+    fn import_group_admitted(
+        &self, payloads: &[&[u8]], tolerance: f64, deflection: f64,
+        limits: &om9_core::budget::Limits, output: &mut [Option<om9_core::brep::Brep>],
+        reserve: &mut (dyn FnMut(u64) -> om9_core::Result<()> + Send),
+    ) -> om9_core::Result<bool> {
+        use om9_core::Error;
+        use std::sync::Mutex;
+        use om9_exchange::BREP_IMPORT_WINDOW as WIDTH;
+        use std::sync::atomic::{AtomicBool, Ordering};
+        // More concurrent OCCT snapshots increased conversion time on the
+        // dense jewelry fixtures even with spare cores and physical memory.
+        const MAX_LANES: usize = 6;
+        let free = om9_native_owner::physical_memory().map_or(0, |s| s.available_bytes);
+        let cpus = std::thread::available_parallelism().map_or(1, usize::from);
+        let lanes = cpus.min(MAX_LANES).min(payloads.len());
+        if lanes < 2 || payloads.len() > WIDTH || payloads.len() != output.len()
+            || free < 2 << 30
+        {
+            return Ok(false);
+        }
+        let cancel = self.cancel;
+        let started = std::time::Instant::now();
+        // Start large archives first. Keep results and memory charges indexed
+        // by input position, including completed snapshots awaiting publication.
+        let mut order: [usize; WIDTH] = std::array::from_fn(|i| i);
+        let order = &mut order[..payloads.len()];
+        order.sort_unstable_by_key(|&i| std::cmp::Reverse(payloads[i].len()));
+        let queue = Mutex::new(order.iter());
+        let account = Mutex::new(([0u64; WIDTH], 0u64, reserve));
+        let snapshots = Mutex::new([const { None }; WIDTH]);
+        let stopped = AtomicBool::new(false);
+        let run = || -> om9_core::Result<()> {
+            while !stopped.load(Ordering::Acquire) {
+                if cancel.is_canceled() { return Err(Error::Canceled); }
+                let Some(&i) = queue.lock().unwrap_or_else(|e| e.into_inner()).next() else { break };
+                let mut admit = |live: u64, pending: u64| {
+                    if cancel.is_canceled() { return Err(Error::Canceled); }
+                    let mut guard = account.lock().unwrap_or_else(|e| e.into_inner());
+                    let (usage, total, reserve) = &mut *guard;
+                    let bytes = live.checked_add(pending).ok_or(Error::Overflow("3DM BRep lane"))?;
+                    let next = total.checked_sub(usage[i]).and_then(|v| v.checked_add(bytes))
+                        .ok_or(Error::Overflow("3DM BRep group"))?;
+                    reserve(next)?;
+                    usage[i] = bytes;
+                    *total = next;
+                    Ok(())
+                };
+                let snapshot = import_snapshot(payloads[i], tolerance, deflection, limits, &mut admit)?;
+                admit(snapshot.brep().storage_usage(limits)?.bytes, snapshot.manifest_bytes()?)?;
+                snapshots.lock().unwrap_or_else(|e| e.into_inner())[i] = Some(snapshot);
+            }
+            Ok(())
+        };
+        let task = || run().inspect_err(|_| stopped.store(true, Ordering::Release));
+        let attempt = std::thread::scope(|scope| -> om9_core::Result<()> {
+            let mut workers = [const { None }; MAX_LANES];
+            let mut status = Ok(());
+            for slot in &mut workers[..lanes] {
+                match std::thread::Builder::new().stack_size(4 << 20).spawn_scoped(scope, &task) {
+                    Ok(handle) => *slot = Some(handle),
+                    Err(_) => {
+                        stopped.store(true, Ordering::Release);
+                        status = Err(Error::Budget("3DM BRep worker"));
+                        break;
+                    }
+                }
+            }
+            for worker in workers.into_iter().flatten() {
+                status = status.and(worker.join().unwrap_or(Err(Error::Invalid("3DM BRep worker panic"))));
+            }
+            status
+        });
+        if cancel.is_canceled() { return Err(Error::Canceled); }
+        // Leave the serial bridge responsible for failed conversions, including
+        // opaque fallback and retry on a smaller memory footprint.
+        if attempt.is_err() {
+            om9_kernel::editing::profile("3DM BRep group: serial retry", started);
+            return Ok(false);
+        }
+        let mut cache = self.cache.lock().unwrap_or_else(|e| e.into_inner());
+        let mut staged = cache.clone();
+        let snapshots = snapshots.into_inner().unwrap_or_else(|e| e.into_inner());
+        for (slot, snapshot) in output.iter_mut().zip(snapshots) {
+            let snapshot = snapshot.ok_or(Error::Invalid("missing 3DM BRep snapshot"))?;
+            staged = match crate::session::BrepArchiveCache::from_import(
+                self.coordinator, &snapshot, staged, cancel,
+            ) {
+                Ok(entry) => Some(entry),
+                Err(Error::Budget(_)) => return Ok(false),
+                Err(error) => return Err(error),
+            };
+            *slot = Some(snapshot.into_parts().0);
+        }
+        *cache = staged;
+        om9_kernel::editing::profile("3DM BRep group: converted and cached", started);
+        Ok(true)
+    }
+    fn import(&self, _: &[u8], _: f64, _: f64, _: &om9_core::budget::Limits)
+        -> om9_core::Result<om9_core::brep::Brep> {
+        Err(om9_core::Error::Unsupported("3DM import requires memory admission"))
+    }
+    fn import_admitted(&self, payload: &[u8], tolerance_mm: f64, deflection_mm: f64,
+        limits: &om9_core::budget::Limits, admit: &mut dyn FnMut(u64, u64) -> om9_core::Result<()>)
+        -> om9_core::Result<om9_core::brep::Brep> {
+        let snapshot = import_snapshot(payload,tolerance_mm,deflection_mm,limits,admit)?;
+        let mut cache = self.cache.lock().unwrap_or_else(|e| e.into_inner());
+        let next = crate::session::BrepArchiveCache::from_import(self.coordinator, &snapshot, cache.clone(), self.cancel)?;
+        *cache = Some(next);
+        Ok(snapshot.into_parts().0)
+    }
+}
+
+#[cfg(feature = "occt-brep")]
+fn import_snapshot(payload: &[u8], tolerance_mm: f64, deflection_mm: f64,
+    limits: &om9_core::budget::Limits, admit: &mut dyn FnMut(u64, u64) -> om9_core::Result<()>)
+    -> om9_core::Result<om9_kernel::brep::CapturedTopologySnapshot> {
         use om9_core::Error;
         let mut refusal = None;
         let source = {
@@ -44,8 +172,7 @@ impl om9_exchange::BrepBridge for OcctBrepBridge {
             };
             om9_kernel::brep::capture_source_topology(&source, deflection_mm, 0.3, &remaining, &mut guarded)
         }.map_err(|error| refusal.take().unwrap_or_else(|| Error::Io(format!("3DM editable BRep: {error}"))))?;
-        Ok(snapshot.into_parts().0)
-    }
+        Ok(snapshot)
 }
 
 #[cfg(feature = "occt-brep")]

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Viewport controls for Gem on Curve Advanced, manual pp. 182–186.
-use super::{Camera, GemPlacementSession, Viewport, egui};
+//! Viewport controls for Gem on Curve Advanced, Count and List, manual pp. 182–194.
+use super::{Camera, GemPlacementTool, GemPlacementSession, Viewport, egui};
 use om9_core::{gem::girdle_outline, gem_placement::{CurvePlacement, GemStation}, geometry::Point3, settings::cross};
 use om9_scene::{camera::{CPlane, Projection}, workspace::ViewId};
 
@@ -58,7 +58,9 @@ impl Handles<'_> {
     fn value(&mut self, key: &'static str, value: f64, angular: bool) {
         let shift = self.ui.input(|i| i.modifiers.shift);
         let step = match (angular, shift) { (true, true) => 5., (false, true) => 0.2, _ => 0.1 };
-        let snapped = (value / step).trunc() * step;
+        // Screen coordinates arrive as f32. A drag to a tick can land a few microns below it.
+        let ticks = value / step;
+        let snapped = if (ticks - ticks.round()).abs() < 1e-4 { ticks.round() } else { ticks.trunc() } * step;
         let snapped = if matches!(key, "Size" | "EndSize") { snapped.max(0.1) }
             else if key == "Spacing" { snapped.max(0.) } else { snapped };
         self.option = Some(format!("{key}={snapped:.3}"));
@@ -154,26 +156,37 @@ impl Handles<'_> {
         });
         let center = station.point;
         let east_edge = offset(center, east, right);
-        if let Some(spec) = if end { session.end_spec.as_ref() } else { Some(&session.spec) } {
-            self.linear(if end { "EndSize" } else { "Size" }, east_edge, east, north, spec.length_mm, 2.,
-                egui::Color32::from_rgb(80, 165, 255));
-        }
+        // The last visible station can precede the requested end on a short rail.
+        let requested = match session.tool {
+            GemPlacementTool::CountOnCurve => session.count.unwrap_or(count),
+            GemPlacementTool::ListOnCurve => session.list_specs.len(),
+            _ => count,
+        };
+        let gain = if end && requested > count { (requested - 1) as f64 / (count - 1) as f64 } else { 1. };
         if let Some(value) = if end { session.count_end_y } else { Some(session.count_start_y) } {
             self.linear(if end { "EndYOffset" } else { "YOffset" }, offset(center, north, top),
-                north, up, value, 1., egui::Color32::YELLOW);
+                north, up, value, gain, egui::Color32::YELLOW);
         }
         if let Some(value) = if end { session.count_end_z } else { Some(session.params.z_offset_mm) } {
             self.linear(if end { "EndZOffset" } else { "ZOffset" }, offset(center, north, bottom),
-                up, south, value, 1., egui::Color32::from_rgb(255, 100, 100));
+                up, south, value, gain, egui::Color32::from_rgb(255, 100, 100));
         }
         if !end {
             if count > 1 {
-                self.linear("Spacing", offset(east_edge, east, session.curve_row.gap), east, south,
-                    session.curve_row.gap, 1., egui::Color32::from_rgb(200, 140, 255));
+                let gap = if session.tool == GemPlacementTool::OnCurveAdvanced { session.curve_row.gap } else { session.gap_mm };
+                self.linear("Spacing", offset(east_edge, east, gap), east, south,
+                    gap, 1., egui::Color32::from_rgb(200, 140, 255));
             }
             self.angle("Tilt", center, up, east, station.spec.crown_height_mm + station.spec.girdle_mm * 0.5,
                 session.count_tilt_deg);
             self.angle("Roll", center, north, up, top, session.params.rotation_deg);
+        }
+        // The broad Roll hit area can cover the diameter arrow when zoomed out.
+        if session.tool != GemPlacementTool::ListOnCurve
+            && let Some(spec) = if end { session.end_spec.as_ref() } else { Some(&session.spec) }
+        {
+            self.linear(if end { "EndSize" } else { "Size" }, east_edge, east, north, spec.length_mm, 2. * gain,
+                egui::Color32::from_rgb(80, 165, 255));
         }
     }
 }
@@ -184,7 +197,7 @@ pub(super) fn draw(ui: &mut egui::Ui, view: ViewId, camera: &Camera, viewport: V
     let count = plan.stations.len();
     handles.station(plan.stations.first()?, false, count, session);
     if count > 1 {
-        let index = if session.curve_row.mirror { (count - 1) / 2 } else { count - 1 };
+        let index = if session.tool == GemPlacementTool::OnCurveAdvanced && session.curve_row.mirror { (count - 1) / 2 } else { count - 1 };
         handles.station(&plan.stations[index], true, count, session);
     }
     handles.option

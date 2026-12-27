@@ -13,7 +13,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 CMAKE = Path("C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe")
-PIN = "eb92af3ba1806b0a34a99aba0d3bda83e3d46083"
+PIN = "3f83e25d9f65bae2bf2a476ad73d7161796f2e6c"
 
 
 def uid(n):
@@ -70,13 +70,13 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreadedDLL")
 add_executable(om9-source-fixture "{ROOT.as_posix()}/native/source_inventory_fixture.cpp")
 target_include_directories(om9-source-fixture PRIVATE "{ROOT.as_posix()}/build/standalone-deps/opennurbs")
 target_compile_definitions(om9-source-fixture PRIVATE ON_CMAKE_BUILD NOMINMAX)
-target_compile_options(om9-source-fixture PRIVATE /W4 /WX /utf-8 /EHsc)
+target_compile_options(om9-source-fixture PRIVATE /UWIN32 /W4 /WX /utf-8 /EHsc)
 target_link_libraries(om9-source-fixture PRIVATE "{(native_root / 'Release/opennurbsStatic.lib').as_posix()}" Shlwapi Usp10 "{(native_root / 'zlib/Release/zlib.lib').as_posix()}")
 target_link_options(om9-source-fixture PRIVATE /SUBSYSTEM:WINDOWS /ENTRY:wmainCRTStartup)
 '''
     (project / "CMakeLists.txt").write_text(code, encoding="utf-8")
     out = ROOT / "build/native-source-fixture"
-    for args in [["-S", str(project), "-B", str(out), "-G", "Visual Studio 17 2022", "-A", "x64"],
+    for args in [["--fresh", "-S", str(project), "-B", str(out), "-G", "Visual Studio 17 2022", "-A", "x64"],
                  ["--build", str(out), "--config", "Release", "--target", "om9-source-fixture", "--parallel", "2"]]:
         subprocess.run(["rtk", "proxy", str(CMAKE), *args], check=True)
 

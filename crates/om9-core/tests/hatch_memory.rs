@@ -2,6 +2,34 @@
 use om9_core::{budget::Limits, geometry::{Geometry, Hatch, Mesh}};
 
 #[test]
+fn mesh_checks_every_triangle_and_quad_corner_before_admission() {
+    let limits = Limits::default();
+    let mut mesh = Mesh {
+        vertices: vec![[0.,0.,0.], [1.,0.,0.], [1.,1.,0.], [0.,1.,0.]],
+        faces: vec![Vec::new()], normals: vec![], colors: vec![], corner_uvs: vec![],
+    };
+    for count in 2..=5 {
+        for mut value in 0..5usize.pow(count) {
+            let face = &mut mesh.faces[0];
+            face.clear();
+            for _ in 0..count {
+                face.push((value % 5) as u32);
+                value /= 5;
+            }
+            let expected = match face.len() {
+                3 | 4 if face.iter().all(|&i| i < 4) => {
+                    if face.iter().enumerate().any(|(i,v)| face[..i].contains(v)) {
+                        Some(om9_core::Error::Invalid("repeated mesh face vertex"))
+                    } else { None }
+                }
+                _ => Some(om9_core::Error::Invalid("mesh face indices")),
+            };
+            assert_eq!(mesh.validate(&limits).err(), expected, "{:?}", mesh.faces);
+        }
+    }
+}
+
+#[test]
 fn hatch_accounts_actual_display_mesh_capacity() {
     let limits = Limits::default();
     let mut vertices = Vec::with_capacity(4096);

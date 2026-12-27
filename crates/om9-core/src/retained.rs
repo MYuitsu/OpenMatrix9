@@ -321,6 +321,12 @@ fn canonical_geometry_fingerprint(geometry: &crate::geometry::Geometry) -> Resul
 fn entity_fingerprint(entity: &Entity, version: u8) -> Result<[u8; 32]> {
     if version == 0 { return fingerprint(entity); }
     if version != 1 { return Err(Error::Unsupported("entity baseline hash version")); }
+    entity_fingerprint_v1(entity, canonical_geometry_fingerprint(&entity.geometry)?)
+}
+
+// Reuse the digest computed from this same immutable borrow. Never use the
+// baseline from a file as proof of the current geometry.
+fn entity_fingerprint_v1(entity: &Entity, geometry: [u8; 32]) -> Result<[u8; 32]> {
     #[derive(Serialize)]
     struct SourceEntity<'a> {
         id: ObjectId, label: &'a str, generation: u64, geometry_revision: u64, attributes_revision: u64,
@@ -330,7 +336,7 @@ fn entity_fingerprint(entity: &Entity, version: u8) -> Result<[u8; 32]> {
     }
     fingerprint(&SourceEntity { id: entity.id, label: &entity.label, generation: entity.generation,
         geometry_revision: entity.geometry_revision, attributes_revision: entity.attributes_revision,
-        geometry: canonical_geometry_fingerprint(&entity.geometry)?, placement: &entity.placement,
+        geometry, placement: &entity.placement,
         attributes: &entity.attributes, extensions: &entity.extensions })
 }
 
@@ -358,7 +364,8 @@ fn definition_fingerprint(definition: &Definition, version: u8) -> Result<[u8; 3
 
 impl EntityBaseline {
     pub fn capture(entity: &Entity) -> Result<Self> {
-        let version = u8::from(matches!(entity.geometry, crate::geometry::Geometry::Brep(_) | crate::geometry::Geometry::NativeBrep(_)));
+        let version = u8::from(matches!(entity.geometry, crate::geometry::Geometry::Brep(_)
+            | crate::geometry::Geometry::NativeBrep(_) | crate::geometry::Geometry::Mesh(_)));
         Self::capture_for_version(entity, version)
     }
     /// Preserve legacy interpretation when comparing against a stored baseline.
@@ -423,7 +430,12 @@ impl SourceRecord {
             return Err(Error::Invalid("entity baseline native/host association"));
         }
         let baseline = EntityBaseline::capture(entity)?;
-        let mut record = Self::bound(key, family, host, entity_fingerprint(entity, baseline.geometry_hash_version)?);
+        let hash = if baseline.geometry_hash_version == 1 {
+            entity_fingerprint_v1(entity, baseline.geometry_sha256)?
+        } else {
+            entity_fingerprint(entity, baseline.geometry_hash_version)?
+        };
+        let mut record = Self::bound(key, family, host, hash);
         record.entity_baseline = Some(baseline);
         Ok(record)
     }
@@ -987,7 +999,18 @@ impl Document {
                     if !hosts.insert(host.identity()) {
                         return Err(Error::Invalid("host bound by multiple native records"));
                     }
-                    let current = lookup.hash(host, record.entity_baseline.map_or(0, |baseline| baseline.geometry_hash_version), record.definition_hash_version)?;
+                    let unchanged = if record.disposition == RecordDisposition::Unchanged {
+                        record.entity_baseline.map(|baseline| {
+                            let entity = lookup.entity(host).ok_or(Error::Missing("entity baseline host"))?;
+                            let observed = EntityBaseline::capture_for_version(entity, baseline.geometry_hash_version)?;
+                            Ok::<_, Error>((entity, observed, baseline))
+                        }).transpose()?
+                    } else { None };
+                    let current = match unchanged {
+                        Some((entity, observed, _)) if observed.geometry_hash_version == 1 =>
+                            Some(entity_fingerprint_v1(entity, observed.geometry_sha256)?),
+                        _ => lookup.hash(host, record.entity_baseline.map_or(0, |baseline| baseline.geometry_hash_version), record.definition_hash_version)?,
+                    };
                     match record.disposition {
                         RecordDisposition::Unchanged
                             if current.is_some() && current == record.baseline_sha256 => {}
@@ -996,15 +1019,8 @@ impl Document {
                             if current.is_none() && !lookup.any_live(host) => {}
                         _ => return Err(Error::Invalid("retained binding disposition/baseline")),
                     }
-                    if record.disposition == RecordDisposition::Unchanged
-                        && let Some(baseline) = record.entity_baseline
-                    {
-                        let entity = lookup
-                            .entity(host)
-                            .ok_or(Error::Missing("entity baseline host"))?;
-                        if baseline != EntityBaseline::capture_for_version(entity, baseline.geometry_hash_version)? {
-                            return Err(Error::Invalid("unchanged entity field baseline"));
-                        }
+                    if unchanged.is_some_and(|(_, observed, baseline)| observed != baseline) {
+                        return Err(Error::Invalid("unchanged entity field baseline"));
                     }
                 }
             }

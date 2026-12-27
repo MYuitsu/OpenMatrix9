@@ -53,9 +53,22 @@ impl BrepMode {
         matches!(self, Self::EditableStrict)
     }
 }
+/// Limit retained snapshots independently of the number of conversion workers.
+// Look ahead far enough to start expensive bodies from both ends of a
+// typical jewelry assembly together. The worker and byte limits still apply.
+pub const BREP_IMPORT_WINDOW: usize = 96;
+
 /// Complete conversion operation for a projected 3DM BRep. The exchange layer
 /// owns the transaction and budget; the implementation owns only OCCT.
 pub trait BrepBridge {
+    /// Optional bounded conversion of independent roots. Publish all results
+    /// in input order or leave the batch to the per-object policy. The peak
+    /// callback covers all live and pending conversion bytes in this group.
+    fn import_group_admitted(&self, _payloads: &[&[u8]], _tolerance_mm: f64, _deflection_mm: f64,
+        _limits: &Limits, _output: &mut [Option<Brep>],
+        _reserve: &mut (dyn FnMut(u64) -> Result<()> + Send)) -> Result<bool> {
+        Ok(false)
+    }
     fn import(
         &self,
         payload: &[u8],
@@ -111,7 +124,7 @@ impl Default for ImportOptions {
 }
 impl ImportOptions {
     fn validate(&self, l: &Limits) -> Result<Usage> {
-        if self.max_file_bytes == 0 || self.max_file_bytes > 64 * 1024 * 1024 {
+        if self.max_file_bytes == 0 || self.max_file_bytes > if self.mode == ImportMode::Geometry { 128 << 20 } else { 64 << 20 } {
             return Err(Error::Invalid("source file byte limit"));
         }
         for f in self
@@ -135,6 +148,13 @@ impl ImportOptions {
 }
 #[derive(Debug)]
 pub struct ImportReceipt {
+    pub archive_version: u32,
+    /// Native object records, counting definition members once per definition.
+    pub source_objects: usize,
+    pub display_meshes: usize,
+    pub subd_cages: usize,
+    pub clipping_surfaces: usize,
+    pub unavailable_objects: usize,
     pub source: SourceId,
     pub resource: ResourceId,
     pub namespace: ImportNamespaceId,
@@ -677,14 +697,19 @@ impl NativeExchange {
             .program
             .run(
                 &[
-                    "--project-source".into(),
+                    if options.mode == ImportMode::Geometry { "--project-geometry" } else { "--project-source" }.into(),
                     snapshot.source().into_os_string(),
                     snapshot.resolution().into_os_string(),
                 ],
                 &self.limits,
                 cancel,
             )
-            .map_err(native)?;
+            .map_err(|failure| match failure.kind {
+                om9_native_owner::FailureKind::NativeExit(41) => Error::Missing("3DM model units"),
+                om9_native_owner::FailureKind::NativeExit(42) => Error::Missing("3DM page units"),
+                om9_native_owner::FailureKind::NativeExit(43) => Error::Missing("3DM model and page units"),
+                _ => native(failure),
+            })?;
         if !output.stats.exited || output.stats.active_processes != 0 {
             return Err(Error::Invalid("native source owner not reaped"));
         }
@@ -1008,12 +1033,15 @@ fn eligible_object(o: &dto::Object, mode: ImportMode, layers: &BTreeMap<Uuid, La
     o.admission_required
         && (o.preservation.admission_required || page_space)
         && o.native_component_type == 12
-        && o.capability == "geometry_projection_exact"
+        && (o.capability == "geometry_projection_exact"
+            || (mode == ImportMode::Geometry
+                && (matches!(o.capability.as_str(), "display_mesh" | "reparameterized_curve" | "subd_control_net" | "clip_surface" | "detail_boundary")
+                    || o.annotation_extension.is_some())))
         && o.geometry.is_some()
         && (o.attributes.space == 1 || page_space)
-        && o.attributes
-            .layer
-            .is_some_and(|id| layers.contains_key(&id))
+        && (o.attributes.layer.is_some_and(|id| layers.contains_key(&id))
+            || (mode == ImportMode::Geometry && o.attributes.layer.is_none()
+                && o.attributes.native_layer_index < 0))
         && (page_space
             || mode == ImportMode::Geometry
             || ((o.userdata.is_empty() && o.unsupported_fields.is_empty() || owned_periodic || owned_short_line)
@@ -1185,6 +1213,73 @@ fn entity(
         })
         .transpose()?;
     let mut e = Entity::new(object.label, geometry, layer);
+    if let Some(values) = object.cloud_values {
+        let Geometry::Cloud(cloud) = &e.geometry else {
+            return Err(Error::Invalid("3DM point cloud scalar channel"));
+        };
+        if values.len() != cloud.points.len() {
+            return Err(Error::Invalid("3DM point cloud scalar count"));
+        }
+        #[derive(serde::Serialize)]
+        struct Scalars { values: Vec<Option<f64>> }
+        let text = serde_json::to_string(&Scalars { values })
+            .map_err(|_| Error::Invalid("3DM point cloud scalars"))?;
+        let ext = om9_core::model::Extension::new(1, text)?;
+        ext.validate(limits)?;
+        e.extensions.insert("om9.rhino.cloud_values".into(), ext);
+    }
+    if let Some(style) = object.section_style {
+        let text = serde_json::to_string(&style).map_err(|_| Error::Invalid("3DM section style"))?;
+        let ext = om9_core::model::Extension::new(1,text)?;
+        ext.validate(limits)?;
+        e.extensions.insert("om9.rhino.section_style".into(),ext);
+    }
+    if let Some(tags) = object.subd {
+        let Geometry::Mesh(mesh) = &e.geometry else { return Err(Error::Invalid("SubD cage mesh")); };
+        let n = mesh.vertices.len();
+        if mesh.faces.is_empty() || tags.corners.iter().any(|&i| i as usize >= n)
+            || tags.creases.iter().any(|&[a,b]| a == b || a as usize >= n || b as usize >= n)
+        {
+            return Err(Error::Invalid("SubD control cage tags"));
+        }
+        #[derive(serde::Serialize)]
+        struct Sharpness {
+            edges: Vec<(u32, u32, &'static str)>,
+            verts: Vec<(u32, &'static str)>,
+        }
+        #[derive(serde::Serialize)]
+        struct Cage {
+            representation: &'static str,
+            smooth: bool,
+            rhino_subd: bool,
+            sharpness: Sharpness,
+        }
+        let payload = Cage {
+            representation: "polygon_cage",
+            smooth: true,
+            rhino_subd: true,
+            sharpness: Sharpness {
+                edges: tags.creases.into_iter().map(|[a,b]| (a,b,"inf")).collect(),
+                verts: tags.corners.into_iter().map(|v| (v,"inf")).collect(),
+            },
+        };
+        let text = serde_json::to_string(&payload).map_err(|_| Error::Invalid("SubD crease data"))?;
+        let ext = om9_core::model::Extension::new(1,text)?;
+        ext.validate(limits)?;
+        e.extensions.insert(om9_core::model::TSPLINE_BOX_CAGE_SLOT.into(),ext);
+    }
+    if let Some(clip) = object.clip {
+        if clip.depth_mm.is_some_and(|d| d<0.) || (clip.normal.iter().map(|n| n*n).sum::<f64>()-1.).abs()>1e-8 {
+            return Err(Error::Invalid("3DM clipping plane"));
+        }
+        let text = serde_json::to_string(&clip).map_err(|_| Error::Invalid("3DM clip settings"))?;
+        let ext = om9_core::model::Extension::new(1,text)?;
+        ext.validate(limits)?;
+        e.extensions.insert("om9.rhino.clipping_plane".into(),ext);
+    }
+    if let Some(extension) = object.annotation_extension {
+        e.extensions.insert(om9_core::annotation::SLOT.into(), extension);
+    }
     e.placement = object
         .placement
         .ok_or(Error::Missing("native projected placement"))?;
@@ -1222,7 +1317,7 @@ fn convert(
     mut held: Usage,
     l: &Limits,
     cancel: &Cancellation,
-    reserve_conversion: &mut impl FnMut(u64) -> Result<()>,
+    reserve_conversion: &mut (impl FnMut(u64) -> Result<()> + Send),
 ) -> Result<(ImportBundle, ImportReceipt, Vec<(om9_core::brep::CanonicalBrep, om9_core::brep::BrepRepresentation)>,
     Vec<(om9_core::geometry::NativeBrepSource, om9_core::geometry::NativeBrepRepresentation)>)> {
     let count = d
@@ -1230,11 +1325,44 @@ fn convert(
         .len()
         .checked_add(d.objects.len())
         .ok_or(Error::Overflow("source record count"))?;
+    for object in &mut d.objects {
+        let Some(a) = object.annotation.take() else { continue };
+        if object.capability != "annotation_witnesses" || object.geometry.is_some()
+            || object.placement.is_none() || a.points.len() > 3
+        {
+            return Err(Error::Invalid("native annotation witnesses"));
+        }
+        let record = om9_core::annotation::Annotation {
+            kind: a.kind, points: a.points, x: a.x, y: a.y, text_point: a.text_point,
+            text: (!a.text.is_empty()).then_some(a.text), rotation_degrees: 0.,
+            style: Default::default(),
+        };
+        match record.geometry(l) {
+            Ok(geometry) => {
+                let extension = record.extension(l)?;
+                held.add(geometry.validate(l)?, l)?;
+                held.add(Usage { bytes: extension.payload.capacity() as u64, ..Usage::default() }, l)?;
+                object.annotation_extension = Some(extension);
+                object.geometry = Some(dto::ProjectedGeometry { geometry, native_display: None });
+                object.diagnostics.push("Annotation uses OM9 layout and style. Original formatting retained in source.".into());
+            }
+            Err(error @ (Error::Budget(_) | Error::Overflow(_) | Error::Canceled)) => return Err(error),
+            Err(error) => {
+                object.capability = "retained_only".into();
+                object.placement = None;
+                object.projection_units_basis = None;
+                object.diagnostics.push(format!("Annotation unavailable: {error}"));
+            }
+        }
+    }
     let annotation_count = d
         .objects
         .iter()
         .filter(|object| {
-            object.native_kind.contains("Annotation")
+            object.annotation_extension.is_some()
+                || object.native_kind == "ON_Leader"
+                || object.native_kind.contains("Annotation")
+                || object.native_kind.starts_with("ON_Dim")
                 || object.native_kind.contains("Dimension")
                 || object.native_kind.contains("Text")
         })
@@ -1244,12 +1372,7 @@ fn convert(
         .iter()
         .filter(|object| object.native_kind.contains("Hatch"))
         .count();
-    let light_count = d
-        .components
-        .iter()
-        .filter(|record| record.native_kind.contains("Light"))
-        .count()
-        + d.objects
+    let light_count = d.objects
             .iter()
             .filter(|record| record.native_kind.contains("Light"))
             .count();
@@ -1365,6 +1488,16 @@ fn convert(
             return Err(Error::Invalid("duplicate native definition unit context"));
         }
     }
+    if options.mode == ImportMode::Geometry {
+        let missing: Vec<_> = d.definitions.iter()
+            .filter(|def| !def.linked && !def.members.is_empty()
+                && source_units.definitions[&def.id].millimeters_per_unit.is_none())
+            .map(|def| (def.id, def.label.clone()))
+            .collect();
+        if !missing.is_empty() {
+            return Err(Error::MissingBlockUnits(missing));
+        }
+    }
     let brep_tolerance_mm =
         (source_units.model.absolute_tolerance * source_units.model.millimeters_per_unit).max(1e-7);
     let brep_deflection_mm = 0.02_f64.max(brep_tolerance_mm * 2.);
@@ -1408,7 +1541,7 @@ fn convert(
     }
     for o in &d.objects {
         check(cancel)?;
-        if o.native_component_type != 12 || o.component_type.is_some() {
+        if o.native_component_type != 12 || o.component_type.is_some() || o.light_settings.is_some() {
             return Err(Error::Invalid("native geometry component type"));
         }
         catalog.insert(
@@ -1700,12 +1833,27 @@ fn convert(
             return Err(Error::Invalid("native object layer correspondence"));
         }
         let target = catalog.one(&o.relations, "instance_definition", 11)?;
+        if (o.capability == "subd_control_net") != o.subd.is_some()
+            || (o.capability == "clip_surface") != o.clip.is_some()
+        {
+            return Err(Error::Invalid("3DM projection metadata mismatch"));
+        }
         if let Some(geometry) = &o.geometry {
-            if o.capability != "geometry_projection_exact"
+            if (o.capability != "geometry_projection_exact"
+                && o.annotation_extension.is_none()
+                && !(o.subd.is_some() && matches!(geometry.geometry, Geometry::Mesh(_)))
+                && !(o.clip.is_some() && matches!(geometry.geometry, Geometry::Surface(_)))
+                && !(o.capability == "detail_boundary" && o.attributes.space == 2
+                    && matches!(geometry.geometry, Geometry::Curve(_)))
+                && !(o.capability == "reparameterized_curve"
+                    && matches!(geometry.geometry, Geometry::Curve(Curve::Nurbs(_))))
+                && !(o.capability == "display_mesh" && matches!(geometry.geometry, Geometry::Mesh(_))))
                 || o.placement.is_none()
                 || o.projection_units_basis.as_deref()
                     != Some(if o.is_definition_member {
                         "resolved_definition_units_to_canonical_mm"
+                    } else if o.attributes.space == 2 {
+                        "resolved_page_units_to_canonical_mm"
                     } else {
                         "resolved_model_units_to_canonical_mm"
                     })
@@ -1760,34 +1908,58 @@ fn convert(
         {
             continue;
         }
-        let ok = def.members.iter().all(|m| {
+        let eligible = |m: &Uuid| {
             let o = &d.objects[object_indices[m]];
             eligible_object(o, options.mode, &layer_ids)
                 && match o.geometry.as_ref().map(|geometry| &geometry.geometry) {
                     Some(Geometry::Instance(i)) => admitted.contains(&i.0),
                     _ => true,
                 }
-        });
-        if ok {
+        };
+        // Geometry imports can share one partial definition. Preserve mode
+        // still requires a complete definition and exact member bindings.
+        if match options.mode {
+            ImportMode::Geometry => def.members.iter().any(eligible),
+            ImportMode::Preserve => def.members.iter().all(eligible),
+        } {
             admitted.insert(*id);
         }
     }
-    let mut used = BTreeSet::new();
-    for o in &d.objects {
-        if !o.is_definition_member
-            && eligible_object(o, options.mode, &layer_ids)
-            && let Some(Geometry::Instance(i)) = o.geometry.as_ref().map(|geometry| &geometry.geometry)
-            && admitted.contains(&i.0)
-        {
-            used.insert(i.0);
+    // Geometry mode keeps reusable embedded definitions even when the file
+    // has no placement for them. Never manufacture a model-space instance.
+    let used = if options.mode == ImportMode::Geometry {
+        admitted
+    } else {
+        let mut used = BTreeSet::new();
+        for o in &d.objects {
+            if !o.is_definition_member
+                && eligible_object(o, options.mode, &layer_ids)
+                && let Some(Geometry::Instance(i)) = o.geometry.as_ref().map(|geometry| &geometry.geometry)
+                && admitted.contains(&i.0)
+            {
+                used.insert(i.0);
+            }
         }
-    }
-    for id in ordered_defs.iter().rev() {
-        if used.contains(id) {
-            used.extend(&definition_graph[id]);
+        for id in ordered_defs.iter().rev() {
+            if used.contains(id) {
+                for member in &definitions[id].members {
+                    let child = &d.objects[object_indices[member]];
+                    if eligible_object(child, options.mode, &layer_ids)
+                        && let Some(Geometry::Instance(target)) = child.geometry.as_ref().map(|g| &g.geometry)
+                        && admitted.contains(&target.0)
+                    {
+                        used.insert(target.0);
+                    }
+                }
+            }
         }
-    }
+        used
+    };
     let def_ids: BTreeMap<_, _> = used.iter().map(|id| (*id, DefinitionId::new())).collect();
+    let source_objects = d.objects.len();
+    let mut display_meshes = 0;
+    let mut subd_cages = 0;
+    let mut clipping_surfaces = 0;
     let mut objects: Vec<Option<dto::Object>> = d.objects.into_iter().map(Some).collect();
     let mut host_defs = Vec::new();
     host_defs
@@ -1804,6 +1976,15 @@ fn convert(
             let o = objects[object_indices[member]]
                 .take()
                 .ok_or(Error::Invalid("duplicate bound native member"))?;
+            if !eligible_object(&o, options.mode, &layer_ids)
+                || matches!(o.geometry.as_ref().map(|g| &g.geometry), Some(Geometry::Instance(i)) if !def_ids.contains_key(&i.0))
+            {
+                diagnostics.push(format!("Block {id}: missing member {} ({}), original retained in source", o.id, o.native_kind));
+                continue;
+            }
+            display_meshes += usize::from(o.capability == "display_mesh");
+            subd_cages += usize::from(o.subd.is_some());
+            clipping_surfaces += usize::from(o.clip.is_some());
             let key = catalog.key(o.native_component_type, o.id)?;
             if options.mode == ImportMode::Geometry {
                 loss(
@@ -2140,14 +2321,82 @@ fn convert(
             revision: 1,
         });
     }
+    // Only independent, eligible roots can be prepared speculatively.
+    // Definitions and strict imports keep their ordered failure behavior.
+    if let Some(bridge) = bridge.filter(|_| options.brep == BrepMode::EditableBestEffort
+        && l.max_bytes >= 6 << 30)
+    {
+        const WIDTH: usize = BREP_IMPORT_WINDOW;
+        let lanes = std::thread::available_parallelism().map_or(1, |n| n.get().min(WIDTH));
+        let mut cursor = 0;
+        let mut window = WIDTH;
+        while lanes > 1 && cursor < objects.len() {
+            check(cancel)?;
+            let start = cursor;
+            let mut indices = [0; WIDTH];
+            let mut inputs = [&[][..]; WIDTH];
+            let mut count = 0;
+            while cursor < objects.len() && count < window {
+                let index = cursor;
+                cursor += 1;
+                let Some(o) = objects[index].as_ref() else { continue };
+                let Some(Geometry::NativeBrep(native)) = o.geometry.as_ref().map(|g| &g.geometry)
+                    else { continue };
+                if o.is_definition_member || !eligible_object(o, options.mode, &layer_ids) { continue; }
+                indices[count] = index;
+                inputs[count] = native.payload();
+                count += 1;
+            }
+            if count < 2 { break; }
+            let base = held.bytes.checked_add(retained_breps)
+                .ok_or(Error::Overflow("3DM BRep group"))?;
+            let mut output = [const { None }; WIDTH];
+            let prepared = bridge.import_group_admitted(
+                &inputs[..count], brep_tolerance_mm, brep_deflection_mm, l, &mut output[..count],
+                &mut |peak| {
+                    check(cancel)?;
+                    reserve_conversion(base.checked_add(peak).ok_or(Error::Overflow("3DM BRep group"))?)
+                },
+            )?;
+            if !prepared {
+                // A smaller window may still fit. Leave the original roots
+                // untouched for the normal serial policy if that also fails.
+                if count <= 4 { break; }
+                cursor = start;
+                window = 4;
+                continue;
+            }
+            for (index, result) in indices.into_iter().zip(output).take(count) {
+                let body = result.ok_or(Error::Invalid("missing 3DM BRep group result"))?;
+                retained_breps = retained_breps.checked_add(body.storage_usage(l)?.bytes)
+                    .ok_or(Error::Overflow("3DM BRep group storage"))?;
+                let (source, display) = body.into_canonical_and_representation();
+                let object = objects[index].as_mut().ok_or(Error::Missing("3DM BRep root"))?;
+                object.geometry = Some(dto::ProjectedGeometry {
+                    geometry: Geometry::Brep(source.clone()), native_display: None,
+                });
+                representations.push((source, display));
+                brep_counters.editable += 1;
+                brep_counters.displayable += 1;
+            }
+            reserve_conversion(held.bytes.checked_add(retained_breps)
+                .ok_or(Error::Overflow("3DM BRep group retained"))?)?;
+        }
+    }
     for o in objects.into_iter().flatten() {
         check(cancel)?;
         if o.is_definition_member
             || !eligible_object(&o, options.mode, &layer_ids)
             || matches!(o.geometry.as_ref().map(|geometry| &geometry.geometry),Some(Geometry::Instance(i)) if !def_ids.contains_key(&i.0))
         {
+            if !o.is_definition_member {
+                diagnostics.push(format!("Unavailable {} ({}), original retained in source", o.id, o.native_kind));
+            }
             continue;
         }
+        display_meshes += usize::from(o.capability == "display_mesh");
+        subd_cages += usize::from(o.subd.is_some());
+        clipping_surfaces += usize::from(o.clip.is_some());
         let native_group_indices = o.attributes.groups.clone();
         if options.mode == ImportMode::Geometry {
             loss(
@@ -2230,7 +2479,16 @@ fn convert(
         }),
         records: catalog.records,
     };
+    let unavailable_objects = source_objects
+        .checked_sub(entities.len() + host_defs.iter().map(|d| d.members.len()).sum::<usize>())
+        .ok_or(Error::Invalid("3DM object count"))?;
     let receipt = ImportReceipt {
+        archive_version: d.archive.version,
+        source_objects,
+        display_meshes,
+        subd_cages,
+        clipping_surfaces,
+        unavailable_objects,
         source: source.id,
         resource: resource.id,
         namespace: namespace.id,

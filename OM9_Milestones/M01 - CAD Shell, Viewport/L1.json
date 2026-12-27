@@ -894,6 +894,12 @@
     }
   ],
   "runtime_implementation": {
+    "mcp_search_2026_12_27": {
+      "status": "partial",
+      "scope": "OM9-L3-01-02-001, Matrix 0.9.26 local MCP discovery. Ranked Vietnamese and English queries with 378 summaries. Dispatch IDs and aliases unchanged.",
+      "evidence": "docs/validation/2026-12-27-mcp-command-search.md",
+      "limits": "14 adapter tests passed. 366 accepted dispatches and 12 expected preconditions do not certify geometry for every command."
+    },
     "boolean_two_ui_worker_2026_11_14": "MatrixApp Boolean Two Objects prepares five preview modes on admitted source workers, preserving prior preview on stale or budget refusal; scoped headless tests pass. Document/Undo and C1-C5 remain open. Evidence: docs/validation/2026-11-14-boolean-two-ui-worker.md",
     "boolean_split_ui_worker_2026_11_14": "MatrixApp Boolean Split menu/CMD uses admitted multi-set source workers and guarded transaction publication; scoped headless tests cover overlapping sets, placement, DeleteInput, stale/cancel, quota and Undo/Redo. C1-C5 remain open. Evidence: docs/validation/2026-11-14-boolean-split-ui-worker.md",
     "split_captured_source_2026_11_14": "Source-only split and admitted piece extraction pass scoped detached worker and kernel fixtures; product multi-set Split and C1-C5 remain open. Evidence: docs/validation/2026-11-14-split-captured-source.md",

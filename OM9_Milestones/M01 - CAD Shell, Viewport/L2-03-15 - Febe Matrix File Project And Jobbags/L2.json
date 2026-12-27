@@ -131,6 +131,61 @@
     ]
   },
   "runtime_implementation": {
+    "rhino_import_audit_2026_12_27": {
+      "status": "partial_windows_release",
+      "scope": "Validated both routes for archives 60–90. Three extended checks remain open.",
+      "evidence": "docs/validation/2026-12-27-rhino-6-9-import-audit.md"
+    },
+    "brep_display_wire_release_2026_12_26": {
+      "status": "verified_selected_windows_release",
+      "scope": "Checked source geometry and display segments across six 3DM imports, including the 96-root schedule and reusable OCCT face classifier.",
+      "evidence": "docs/validation/2026-12-26-rhino-brep-display-wires.md"
+    },
+    "priority_3dm_release_2026_12_25": {
+      "status": "verified_selected_windows_release",
+      "scope": "Windows Release built with the bounded BRep queue and checked on six interactive imports.",
+      "evidence": "docs/validation/2026-12-25-rhino-priority-release.md"
+    },
+    "parallel_3dm_release_2026_12_25": {
+      "status": "selected_windows_debug_validation",
+      "scope": "The Windows Release build exercises the interactive 3DM import using the same editable BRep policy and validation as Debug.",
+      "evidence": "docs/validation/2026-12-25-rhino-release-parallel-import.md"
+    },
+    "uv_display_clipping_2026_12_25": {
+      "status": "selected_windows_debug_validation",
+      "scope": "Open and Import use OCCT UV clipping for default BRep display wires with a 3D fallback.",
+      "evidence": "docs/validation/2026-12-25-rhino5-display-wire-speed.md"
+    },
+    "open_boundary_recovery_2026_12_25": {
+      "status": "selected_windows_debug_validation",
+      "scope": "Open and Import use the same projected geometry repair for selected invalid model-space BReps.",
+      "evidence": "docs/validation/2026-12-25-rhino5-open-brep-recovery.md"
+    },
+    "editable_recovery_2026_12_25": {
+      "status": "selected_windows_debug_validation",
+      "scope": "Recheck shared 3DM conversion in Open and Import. Per-file timings measure Import only.",
+      "evidence": "docs/validation/2026-12-25-rhino5-editable-recovery.md"
+    },
+    "parallel_brep_wires_2026_12_25": {
+      "status": "selected_windows_debug_validation",
+      "scope": "Open and Import use memory-bounded preparation of independent BRep display wires. Publication remains ordered.",
+      "evidence": "docs/validation/2026-12-25-rhino5-wire-performance.md"
+    },
+    "rhino5_recovery_2026_12_25": {
+      "status": "selected_geometry_recovery",
+      "scope": "Open and Import share the checked geometry reader. Source units and replacement versus merge behavior are unchanged.",
+      "evidence": "docs/validation/2026-12-25-rhino5-import-recovery.md"
+    },
+    "rhino_import_2026_12_25": {
+      "status": "AUTOMATED_PARTIAL_MANUAL_UI_PENDING",
+      "traceability": "Open and Import ask for missing units independently and preserve the source file.",
+      "evidence": "docs/validation/2026-12-25-rhino-compatibility.md"
+    },
+    "rhino_5_9_2026_12_24": {
+      "status": "AUTOMATED_PARTIAL_MANUAL_UI_PENDING",
+      "traceability": "Open and Import share the reader for versions 50 through 90. Export stays at 50.",
+      "evidence": "docs/validation/2026-12-24-rhino-5-9.md"
+    },
     "native_brep_catalog_followup_2026_11_18": {
       "status": "HEADLESS_PARTIAL_VALIDATED",
       "scope": "Canonical and native BRep Job Bag, mixed archive and five named Box cases have scoped headless evidence; a native Box catalog was reloaded and inserted in a separate test process using synthetic sidebar events. The release executable opened and rendered a native Box v7 offscreen. Physical desktop, DPI, broader geometry and the synthetic om9_ui BRep replay remain unverified.",

@@ -58,7 +58,7 @@ pub use current_overlay::{
     ChangedFields, CurrentOverlay, HostValue, NamespaceOverlay, RecordAction, RecordOverlay,
 };
 pub use imported::{
-    BrepBridge, BrepExport, BrepMode, ImportMode, ImportOptions, ImportReceipt,
+    BREP_IMPORT_WINDOW, BrepBridge, BrepExport, BrepMode, ImportMode, ImportOptions, ImportReceipt,
     PreparedNativeImport, UnitResolution,
 };
 pub use staged::{ExportReceipt, NativeExchange, ValidatedExport};
