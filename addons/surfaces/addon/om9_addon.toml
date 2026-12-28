@@ -62,7 +62,7 @@ handler = "om9_addon_session"
 interactive = true
 aliases = ["Plane"]
 summary = "Mặt phẳng chữ nhật theo hai góc trên CPlane."
-steps = ["Bấm góc thứ nhất.", "Bấm góc đối diện."]
+steps = ["Nhấp trái biểu tượng để chọn góc hoặc nhấp phải để chọn tâm.", "Chọn điểm đầu, sau đó chọn góc đối diện hoặc nhập chiều dài rồi chiều rộng. Giữ Shift để vẽ hình vuông."]
 
 [[commands]]
 id = "OthersSurfaceRebuild"
@@ -175,7 +175,7 @@ interactive = true
 builder = true
 aliases = ["Revolve"]
 summary = "Xoay profile quanh trục (mặt tròn xoay chính xác)."
-steps = ["Chọn profile.", "Bấm hai điểm trục."]
+steps = ["Chọn đường biên dạng và xác nhận.", "Chọn đầu trục, nhấn Enter để dùng hướng Z của CPlane hoặc chọn điểm cuối.", "Đặt StartAngle nếu cần, chọn hoặc nhập góc xoay rồi xác nhận."]
 options = ["Angle, Start trong bảng BUILDERS."]
 
 [[commands]]
@@ -207,7 +207,7 @@ interactive = true
 builder = true
 aliases = ["SweepMultiRail"]
 summary = "Quét qua ba ray trở lên: tiết diện đi qua mọi ray."
-steps = ["Chọn các ray theo thứ tự quanh tiết diện.", "Enter."]
+steps = ["Khởi động lệnh rồi chọn từ hai đến bốn ray theo thứ tự và nhấn Enter.", "Chọn ít nhất hai tiết diện, nhấn Enter để quét. Nếu đã chọn sẵn từ ba đường trước khi mở lệnh, OM9 dùng các đường đó làm ray."]
 options = ["Closed: tiết diện kín."]
 
 [[commands]]
@@ -218,7 +218,7 @@ interactive = true
 builder = true
 aliases = ["TweenSrf"]
 summary = "Các mặt trung gian giữa hai mặt như Rhino 5 TweenSurfaces: góc khớp, điểm điều khiển nối nhau (chính xác)."
-steps = ["Chọn hai mặt.", "Chỉnh số mặt.", "Enter."]
+steps = ["Chọn mặt đầu và mặt cuối.", "Đặt NumberOfSurfaces, MatchMethod và SampleNumber nếu cần rồi nhấn Enter."]
 
 [[commands]]
 id = "SurfaceFilletSurfaces"
@@ -315,7 +315,7 @@ builder = true
 mesh_data = true
 aliases = ["Drape"]
 summary = "Phủ một tấm mặt lên các vật nhìn từ CPlane."
-steps = ["Chọn vật.", "Bấm hai góc vùng phủ."]
+steps = ["Chọn trước đối tượng cần phủ hoặc để trống để dùng các vật thể hiện và có thể chọn.", "Kéo khung bằng chuột trái hoặc nhấp hai góc đối diện."]
 
 [[commands]]
 id = "SurfaceHeightfieldfromImage"
@@ -325,7 +325,7 @@ interactive = true
 builder = true
 aliases = ["Heightfield"]
 summary = "Mặt nổi theo độ sáng ảnh (PNG, BMP, PGM)."
-steps = ["Chọn tệp ảnh, kích thước.", "Bấm góc dưới trái."]
+steps = ["Chọn tệp ảnh trong BUILDERS.", "Chọn góc đầu rồi chọn góc đối diện, giữ Shift để giữ tỉ lệ ảnh. Có thể nhập chiều dài."]
 
 [[commands]]
 id = "SurfaceSurfaceEditToolsSplitatIsocurve"
@@ -334,7 +334,7 @@ handler = "om9_addon_session"
 interactive = true
 aliases = ["SplitSrf"]
 summary = "Cắt mặt theo đường đẳng tham số như Rhino 5 Split (Isocurve): các mảnh chính xác."
-steps = ["Chọn mặt.", "Bấm vị trí đường đẳng tham số (đường đi theo chuột)."]
+steps = ["Chọn một mặt và xác nhận.", "Chọn Direction hoặc Toggle, nhấp từng vị trí cắt. Dùng Undo để bỏ lần chọn cuối.", "Nhấn Enter để cắt."]
 options = ["Direction: U / V / Both."]
 
 [[commands]]
@@ -385,7 +385,7 @@ handler = "om9_addon_session"
 interactive = true
 aliases = ["SoftEditSrf"]
 summary = "Kéo một điểm trên mặt như Rhino 5 SoftEditSrf: các điểm điều khiển quanh đó dời mềm, điểm bấm tới đúng chỗ."
-steps = ["Chọn mặt.", "Bấm điểm gốc trên mặt.", "Bấm điểm đích (mặt đi theo chuột)."]
+steps = ["Chọn mặt rồi chọn điểm gốc và điểm đích.", "Chỉnh DirConstraint, UDistance, VDistance, FixEdges hoặc Copy. Nhấn Enter để áp dụng."]
 options = ["UDistance / VDistance: vùng ảnh hưởng dọc mặt (mm).", "FixEdges: giữ nguyên các cạnh.", "Copy: tạo bản sao, giữ mặt gốc."]
 
 [[commands]]
@@ -395,7 +395,7 @@ handler = "om9_addon_session"
 interactive = true
 aliases = ["CutPlane"]
 summary = "Như CutPlane Rhino 5: mặt phẳng đứng qua đường bấm, đủ lớn để cắt qua mọi vật đã chọn."
-steps = ["Chọn vật.", "Bấm hai điểm đường cắt."]
+steps = ["Chọn các vật cần cắt và xác nhận.", "Chọn hai điểm cho mỗi đường cắt hoặc dùng 3Point.", "Nhấn Enter khi đã đặt hết các mặt phẳng."]
 
 [[commands]]
 id = "SurfaceSurfaceEditToolsAdjustClosedSurfaceSeam"

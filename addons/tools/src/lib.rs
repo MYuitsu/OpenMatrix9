@@ -23,6 +23,10 @@ use serde_json::json;
 use std::f64::consts::{PI, TAU};
 
 mod mapping;
+mod object_layout;
+mod cylinder_supports;
+mod blend_supports;
+mod tapered_supports;
 pub mod mesh_repair;
 pub mod printing;
 pub mod profiles;
@@ -457,7 +461,7 @@ pub fn outline_boolean(outlines: &[Vec<Vec3>], normal: Vec3, op: Op) -> Vec<(Vec
 }
 
 fn profile_merge(e: &Event) -> Reply {
-    built(
+    let mut r = built(
         e,
         "Profile Merge",
         "select two overlapping closed profiles, Enter",
@@ -487,13 +491,17 @@ fn profile_merge(e: &Event) -> Reply {
             }
             Ok((out, "merged outline".into()))
         },
-    )
+    );
+    if matches!(e.input,Input::Selection) && e.pick.is_some() && r.preview.len()==1 {
+        return Reply::finish(std::mem::take(&mut r.preview)).say("Profile Merge: merged outline");
+    }
+    r
 }
 
 fn end_cap(e: &Event) -> Reply {
     let amount = e.number("pec_amount", 1.5);
     let flip = e.flag("pec_flip", false);
-    built(
+    let mut reply = built(
         e,
         "Profile End Cap",
         "select the closed end profile, Enter",
@@ -546,7 +554,19 @@ fn end_cap(e: &Event) -> Reply {
                 format!("cap {} mm", fmt(amount)),
             ))
         },
-    )
+    );
+    if !reply.done && !reply.preview.is_empty()
+        && let Some(c) = curves(e).into_iter().find(|c| c.closed)
+        && let Some((center, n)) = shapes::loop_plane(&c.points)
+    {
+        let axis = if flip { scale(n, -1.) } else { n };
+        reply.state["builder_handles"] = json!([{
+            "id":"profile-end-cap-amount", "key":"pec_amount", "label":"Amount",
+            "pos":add(center, scale(axis, amount)), "axis":axis, "value":amount,
+            "min":0.05, "max":20., "scale":1., "color":[255,255,255], "kind":"arrow"
+        }]);
+    }
+    reply
 }
 
 // ---- smart targets ---------------------------------------------------------------------------
@@ -601,7 +621,9 @@ fn target_of(s: &Selected) -> Option<(Vec3, Vec3)> {
 
 fn smart_target_add(e: &Event) -> Reply {
     let handle = e.number("st_handle", 2.0);
-    let flow = Flow::new("Smart Target Add").point("Direction of the new handle");
+    let flow = Flow::new("Smart Target Add")
+        .select_prompt("Smart Target Add: pick a blend point or handle")
+        .point("Direction of the new handle");
     let at = || {
         e.selection
             .iter()
@@ -609,8 +631,14 @@ fn smart_target_add(e: &Event) -> Reply {
             .map(|s| scale(add(s.bbox[0], s.bbox[1]), 0.5))
             .or_else(|| curves(e).first().and_then(|s| target_of(s)).map(|t| t.0))
     };
+    // A single target completes selection. Keep the direction click separate.
+    let picked;
+    let input = if matches!(e.input, Input::Selection) && e.selection.len() == 1 && at().is_some() {
+        picked = Event { input: Input::Enter, ..e.clone() };
+        &picked
+    } else { e };
     flow.step(
-        e,
+        input,
         &|_, h| Show {
             geo: match (at(), h) {
                 (Some(p), Some(q)) if dist(p, q) > 1e-9 => vec![target_line(p, sub(q, p), handle)],
@@ -631,52 +659,92 @@ fn smart_target_add(e: &Event) -> Reply {
 }
 
 fn smart_target_end(e: &Event) -> Reply {
+    // The selecting click already identifies the desired end. Do not ask for
+    // a redundant point when the host has supplied its exact selection hit.
+    if matches!(e.input, Input::Selection) && curves(e).len() == 1
+        && let Some(point) = e.pick
+    {
+        return smart_target_end_at(e, point).unwrap_or_else(|why| {
+            Reply::ask("Smart Target on Curve End: select an open curve near its end", json!({}))
+                .want(Want::Objects).refuse(why)
+        });
+    }
+    let flow = Flow::new("Smart Target on Curve End")
+        .select_prompt("Smart Target on Curve End: pick an open curve near its end")
+        .point("Pick near the curve end");
+    flow.step(e, &|_, _| Show::default(), &|c| smart_target_end_at(e, c.p(0).unwrap()))
+}
+
+fn smart_target_end_at(e: &Event, q: Vec3) -> Result<Reply, String> {
     let handle = e.number("st_handle", 2.0);
-    let flow = Flow::new("Smart Target on Curve End").point("Pick near the curve end");
-    flow.step(e, &|_, _| Show::default(), &|c| {
-        let q = c.p(0).unwrap();
-        let s = curves(e).into_iter().next().ok_or("select a curve")?;
-        let p = &s.points;
-        let (end, prev) = if dist(q, p[0]) <= dist(q, *p.last().unwrap()) {
-            (p[0], p[1])
-        } else {
-            (*p.last().unwrap(), p[p.len() - 2])
-        };
-        if s.closed {
-            return Err("select an open curve".into());
-        }
-        let at_end = dist(end, p[0]) > 1e-9;
-        let dir = s
-            .exact
-            .as_ref()
-            .and_then(|g| nurbs::end_tangent(g, at_end))
-            .map(|d| if at_end { d } else { scale(d, -1.) })
-            .unwrap_or_else(|| unit(sub(end, prev)));
-        // The handle's back half lies on the curve, the front half continues it.
-        Ok(Reply::finish(vec![
-            Geo::Point { point: end },
-            target_line(end, dir, handle),
-        ])
-        .say("Smart Target on Curve End: target at the end"))
-    })
+    let s = curves(e).into_iter().next().ok_or("select a curve")?;
+    let p = &s.points;
+    let (end, prev) = if dist(q, p[0]) <= dist(q, *p.last().unwrap()) {
+        (p[0], p[1])
+    } else {
+        (*p.last().unwrap(), p[p.len() - 2])
+    };
+    if s.closed {
+        return Err("select an open curve".into());
+    }
+    let at_end = dist(end, p[0]) > 1e-9;
+    let dir = s
+        .exact
+        .as_ref()
+        .and_then(|g| nurbs::end_tangent(g, at_end))
+        .map(|d| if at_end { d } else { scale(d, -1.) })
+        .unwrap_or_else(|| unit(sub(end, prev)));
+    // The handle's back half lies on the curve, the front half continues it.
+    Ok(Reply::finish(vec![
+        Geo::Point { point: end },
+        target_line(end, dir, handle),
+    ])
+    .say("Smart Target on Curve End: target at the end"))
 }
 
 fn smart_blend(e: &Event) -> Reply {
     let bulge = e.number("sb_bulge", 1.0);
-    built(e, "Smart Blend", "select two smart targets, Enter", || {
-        let ts: Vec<(Vec3, Vec3)> = curves(e).iter().filter_map(|s| target_of(s)).collect();
-        if ts.len() != 2 {
-            return Err("select two smart targets".into());
+    let handles = curves(e);
+    // Bind the picked half to the handle identity. Settings changes and
+    // deselection must never transfer a previous click to another handle.
+    let mut sides = json!({});
+    let mut clicked = false;
+    for handle in &handles {
+        let id = handle.id.as_str();
+        if let Some(side) = e.state["sides"][id].as_bool() {
+            sides[id] = json!(side);
+        } else if matches!(e.input, Input::Selection) && handles.len() <= 2
+            && handles.last().is_some_and(|last| last.id == id)
+            && let (Some(hit),Some((center,axis))) = (e.pick,target_of(handle))
+        {
+            let along = dot(sub(hit,center),axis);
+            if along.abs() > 1e-9 {
+                sides[id] = json!(along > 0.);
+                clicked = true;
+            }
         }
-        let ((p0, d0), (p1, d1)) = (ts[0], ts[1]);
-        if dist(p0, p1) < 1e-9 {
-            return Err("select targets at different blend points".into());
-        }
-        Ok((
-            vec![nurbs::smart_blend(p0, d0, p1, d1, bulge)],
-            "blend between the targets".into(),
-        ))
-    })
+    }
+    let ask = |message: &str| {
+        let reply = Reply::ask(format!("Smart Blend: {message}"),json!({"sides":sides})).want(Want::Objects);
+        if matches!(e.input, Input::Enter) { reply.refuse(message) } else { reply }
+    };
+    let [first,last] = handles.as_slice() else {
+        return ask(if handles.len()==1 { "pick the second handle near its end" }
+            else { "pick two handles near their ends" });
+    };
+    let (Some((p,d)),Some((q,t))) = (target_of(first),target_of(last)) else {
+        return ask("select two valid handles");
+    };
+    if dist(p,q) < 1e-9 { return ask("select targets at different blend points"); }
+    let ends = [sides[first.id.as_str()].as_bool(),sides[last.id.as_str()].as_bool()];
+    let geo = nurbs::smart_blend_with_ends(p,d,q,t,bulge,ends);
+    if matches!(e.input, Input::Enter) || (clicked && ends.iter().all(Option::is_some)) {
+        let mut reply = Reply::finish(vec![geo]).say("Smart Blend: blend between the targets");
+        reply.state = json!({"blend_ends":ends});
+        return reply;
+    }
+    Reply::ask("Smart Blend: adjust Bulge, Enter to create",json!({"sides":sides,"can_accept":true}))
+        .want(Want::Objects).preview(vec![geo])
 }
 
 fn smart_msr(e: &Event) -> Reply {
@@ -1427,13 +1495,24 @@ fn object_on_curve(e: &Event) -> Reply {
     let spacing = e.number("ooc_spacing", 2.0);
     let scale_end = e.number("ooc_end_scale", 100.0) / 100.0;
     let twist = e.number("ooc_rotation", 0.0).to_radians();
-    let cs: Vec<&Selected> = curves(e);
-    let objs: Vec<&Selected> = e.selection.iter().filter(|s| s.kind != "curve").collect();
     let label = "Object on Curve";
+    let direction = e.text("ooc_direction", "cplane");
+    let (inputs, target) = if direction == "object" {
+        let Some((last, rest)) = e.selection.split_last().filter(|(_, rest)| rest.len() >= 2) else {
+            let r = Reply::ask("Object on Curve: select guide, source, then a target point, curve or surface", json!({}))
+                .want(Want::Objects);
+            return if matches!(e.input, Input::Enter) { r.refuse("missing orientation target") } else { r };
+        };
+        (rest, Some(last))
+    } else {
+        (e.selection.as_slice(), None)
+    };
+    let cs: Vec<_> = inputs.iter().filter(|s| s.kind == "curve").collect();
+    let objs: Vec<_> = inputs.iter().filter(|s| s.kind != "curve").collect();
     let Some(c) = cs.first().filter(|_| !objs.is_empty()) else {
         let r = Reply::ask(
             format!(
-                "{label}: select the curve and the objects (modelled at the CPlane origin), Enter"
+                "{label}: select one guide curve and the source objects, Enter"
             ),
             json!({}),
         )
@@ -1454,57 +1533,80 @@ fn object_on_curve(e: &Event) -> Reply {
     let first = e.number("ooc_start_scale", 100.) / 100.;
     let mirror = e.flag("ooc_mirror", false);
     let len = path.length() * (end - start);
-    let copies = if mode == "spacing" {
-        (len / spacing).ceil() as usize
-    } else {
-        count
-    };
+    let wrap = c.closed && start == 0. && end == 1.;
     if cs.len() != 1
         || !(0.0..1.).contains(&start)
         || end > 1.
         || end <= start
-        || spacing <= 0.
-        || copies.saturating_mul(objs.len()) > 10000
+        || !len.is_finite()
     {
         return Reply::ask(label, json!({}))
             .want(Want::Objects)
             .refuse("check range, spacing and number of copies");
     }
-    let wrap = c.closed && start == 0. && end == 1.;
-    let stations: Vec<f64> = if mode == "spacing" {
-        let n = if wrap {
-            copies.max(1)
-        } else {
-            (len / spacing).floor() as usize + 1
-        };
-        (0..n).map(|k| k as f64 * spacing).collect()
-    } else if wrap {
-        (0..count).map(|k| len * k as f64 / count as f64).collect()
-    } else {
-        (0..count)
-            .map(|k| {
-                if count == 1 {
-                    len / 2.0
-                } else {
-                    len * k as f64 / (count - 1) as f64
-                }
-            })
-            .collect()
+    let layout = object_layout::Layout {
+        len, wrap, first, last: scale_end, mirror, limit: 10_000 / objs.len(),
     };
-    let from = Frame::new(e.plane.origin, e.plane.normal(), e.plane.x);
-    let mats: Vec<[f64; 16]> = stations
-        .iter()
-        .enumerate()
-        .map(|(k, &s)| {
-            let t = if stations.len() > 1 {
-                k as f64 / (stations.len() - 1) as f64
-            } else {
-                0.0
-            };
-            let t = if mirror { 1. - (2. * t - 1.).abs() } else { t };
-            let mut f = path
-                .frame(s + start * path.length(), Some(e.plane.normal()))
-                .rotated(roll + twist * t);
+    let stations = match layout.stations(&mode, count, spacing, e.flag("ooc_taper_spacing", false), &objs) {
+        Ok(v) => v,
+        Err(why) => return Reply::ask(label, json!({})).want(Want::Objects).refuse(why),
+    };
+    let mut from = if direction == "cplane" {
+        Frame::new(e.plane.origin, e.plane.normal(), e.plane.x)
+    } else {
+        Frame::WORLD
+    };
+    // A group shares a single source frame. Only one gem can supply its table.
+    let gem = (objs.len() == 1).then(|| objs[0].gem.as_ref()).flatten();
+    let tops = e.flag("ooc_gem_tops", false);
+    if let Some(gem) = gem {
+        let anchor = if tops { "table" } else { "center" };
+        if let Ok(point) = serde_json::from_value::<Vec3>(gem[anchor].clone()) {
+            from.origin = point;
+        } else if tops {
+            return Reply::ask(label, json!({})).want(Want::Objects).refuse("Gem Tops requires a known table");
+        }
+    } else if tops {
+        return Reply::ask(label, json!({})).want(Want::Objects).refuse("Gem Tops requires one OM9 gem");
+    }
+    let start_s = start * path.length();
+    // The culet points along local -Z. Keep +Z toward the table and project
+    // the tangent onto its plane, even when the guide is tilted.
+    let target_path = target.filter(|s| s.kind == "curve").and_then(|s| Path::new(&s.points, s.closed));
+    let frame_at = |s: f64| -> Option<Frame> {
+        let p = path.at(s);
+        let axis = match direction {
+            "f4" => p,
+            "down" => Frame::WORLD.z,
+            "object" => {
+                let obj = target?;
+                let q = match obj.kind.as_str() {
+                    "point" => obj.bbox[0],
+                    "curve" => {
+                        let curve = target_path.as_ref()?;
+                        curve.at(curve.closest(p))
+                    }
+                    "surface" => {
+                        let surface = nurbs::Srf::of(obj.exact.as_ref()?)?;
+                        let (u,v) = surface.closest_st(p);
+                        surface.at_st(u,v)
+                    }
+                    _ => return None,
+                };
+                sub(p, q)
+            }
+            _ => return Some(path.frame(s, Some(e.plane.normal()))),
+        };
+        (norm(axis) > 1e-9).then(|| Frame::new(p, axis, path.tangent(s)))
+    };
+    let Some(frames) = stations.iter().map(|s| frame_at(start_s + s)).collect::<Option<Vec<_>>>() else {
+        let msg = if direction == "f4" { "F4 has no direction at world origin. Change the interval or use Down." }
+            else { "Select a separate point, curve or NURBS surface last. Target must not coincide with a copy." };
+        return Reply::ask(label, json!({})).want(Want::Objects).refuse(msg);
+    };
+    let mats: Vec<[f64; 16]> = frames.iter().enumerate().map(|(k, frame)| {
+            let t = layout.fraction(k, stations.len());
+            let mut f = frame.rotated(roll + twist * t);
             f.origin = add(f.origin, scale(f.z, offset));
             if e.flag("ooc_flip", false) {
                 f.z = scale(f.z, -1.);
@@ -1535,7 +1637,43 @@ fn object_on_curve(e: &Event) -> Reply {
         json!({}),
     )
     .want(Want::Objects);
-    r.state = json!({"pattern_groups":[objs.iter().map(|s|&s.id).collect::<Vec<_>>(),[],[]]});
+    let mut handles = Vec::new();
+    let mut handle = |key: &str, name: &str, pos: Vec3, axis: Vec3, value: f64, min: f64, max: f64,
+                      factor: f64, color: [u8; 3], kind: &str| {
+        handles.push(json!({"id":key,"key":key,"label":name,"pos":pos,"axis":axis,
+            "value":value,"min":min,"max":max,"scale":factor,"color":color,"kind":kind}));
+    };
+    let percent = 100. / path.length();
+    for (s, key, name, value, low, high) in [
+        (start_s, "ooc_start", "StartPosition", start, 0., (end * 100. - 0.1).max(0.)),
+        (end * path.length(), "ooc_end", "EndPosition", end, (start * 100. + 0.1).min(100.), 100.),
+    ] {
+        // Full closed guides share a seam. Separate the two grab points.
+        let p = if wrap { add(path.at(s), scale(path.tangent(s), if value == 0. { 0.9 } else { -0.9 })) }
+            else { path.at(s) };
+        handle(key, name, p, path.tangent(s), 100. * value, low, high, percent, [255,118,192], "dot");
+    }
+    for (key, name, i, value) in [
+        ("ooc_start_scale", "StartScale", 0, first),
+        ("ooc_end_scale", "EndScale", if mirror { n / 2 } else { n - 1 }, scale_end),
+    ] {
+        if i == 0 && key == "ooc_end_scale" { continue; }
+        let f = frames[i].rotated(roll + twist * layout.fraction(i, n));
+        let base = add(f.origin, scale(f.z, offset));
+        handle(key, name, add(base, scale(f.y, 3. + value)), f.y, value * 100.,
+            1., 500., 100., [70,158,255], "dot");
+    }
+    let f = frames[n / 2].rotated(roll);
+    let base = add(f.origin, scale(f.z, offset));
+    handle("ooc_z", "ZOffset", add(base, scale(f.z, 2.)), f.z, offset, -100., 100., 1., [255,76,76], "cube");
+    handle("ooc_roll", "Roll", add(base, scale(f.y, 2.)), scale(f.x,-1.), roll.to_degrees(),
+        -360., 360., 0.5_f64.to_degrees(), [255,255,255], "disc");
+    if matches!(mode.as_str(), "spacing" | "fixed") {
+        handle("ooc_spacing", "Spacing", sub(base, scale(f.y, 2.)), path.tangent(start_s + stations[n/2]),
+            spacing, 0.05, 100., 1., [183,114,252], "dot");
+    }
+    r.state = json!({"pattern_groups":[objs.iter().map(|s|&s.id).collect::<Vec<_>>(),[],[]],
+        "builder_handles":handles});
     r.preview_transforms = mats;
     r
 }
@@ -1615,27 +1753,41 @@ fn curve_transform(e: &Event) -> Reply {
         if cs.is_empty() || cs.len() != e.selection.len() || cs.iter().any(|c| c.closed) {
             return Err("select open curves only".into());
         }
-        let stretch = e.number("ct_scale", 100.) / 100.;
+        // Book 2 p.170 uses signed changes. Old direct SDK callers supplied
+        // an absolute percentage, so their neutral 100 still means no change.
+        let stretch = if e.settings.contains_key("ct_scale_delta") {
+            1. + e.number("ct_scale_delta", 0.) / 100.
+        } else {
+            e.number("ct_scale", 100.) / 100.
+        };
         let straighten = e.number("ct_straighten", 0.) / 100.;
         let blend = e.number("ct_blend", 0.) / 100.;
+        let mirror = e.flag("ct_mirror",false);
+        let reflect = e.text("ct_mirror_mode","reflect")=="reflect";
         let mut items = Vec::new();
         for c in cs {
             let path = Path::new(&c.points, false).ok_or("invalid curve")?;
             let mut samples: Vec<_> = (0..=96).map(|i| i as f64 / 96.).collect();
-            samples.extend([hold, bend]);
+            // In mirror mode both percentages run from the midpoint to each
+            // end. Preserve the shared midpoint and evaluate each half once.
+            if mirror {
+                for f in [hold,bend] { samples.extend([0.5-f/2.,0.5+f/2.]); }
+            } else { samples.extend([hold,bend]); }
             samples.sort_by(f64::total_cmp);
             samples.dedup_by(|a, b| (*a - *b).abs() < 1e-7);
             let pts: Vec<_> = samples.iter().map(|f| path.at(f * path.length())).collect();
-            let transformed = transform_wire(
-                &pts,
-                hold,
-                bend,
-                angle,
-                e.plane.normal(),
-                stretch,
-                straighten,
-                blend,
-            );
+            let deform = |part: &[Vec3], a| transform_wire(part,hold,bend,a,e.plane.normal(),stretch,straighten,blend);
+            let mut transformed = if mirror {
+                if hold > bend { return Err("Mirror needs Hold at or before Bend on each half".into()); }
+                let middle = samples.partition_point(|v| *v < 0.5-1e-7);
+                let left: Vec<_> = pts[..=middle].iter().rev().copied().collect();
+                let mut out = deform(&left,if reflect {-angle} else {angle});
+                out.reverse();
+                out.pop();
+                out.extend(deform(&pts[middle..],angle));
+                out
+            } else { deform(&pts,angle) };
+            transformed.dedup_by(|a,b| dist(*a,*b) < 1e-9);
             let geo = smooth(&transformed, false).ok_or("invalid transformed curve")?;
             items.push((c.id.clone(), geo));
         }

@@ -186,7 +186,10 @@ fn points_curve(e: &Event) -> Reply {
     match &e.input {
         Input::Hover { point } => reply(&st, Some(*point)),
         Input::Point { point } => {
-            if st.points.len() >= 3 && dist(*point, st.points[0]) <= AUTO_CLOSE {
+            if st.points.len() >= 3
+                && !e.flag("_curve_alt", false)
+                && dist(*point, st.points[0]) <= AUTO_CLOSE
+            {
                 return finish(&st, true);
             }
             st.points.push(*point);
@@ -223,6 +226,40 @@ fn points_curve(e: &Event) -> Reply {
 // ---- Point ---------------------------------------------------------------------------------
 
 pub fn point(e: &Event) -> Reply {
+    if e.state.is_array() || matches!(&e.input, Input::Option { name, .. } if name == "Multiple") {
+        let mut points: Vec<Vec3> = load(&e.state);
+        match &e.input {
+            Input::Point { point } => points.push(*point),
+            Input::Undo => {
+                points.pop();
+            }
+            Input::Enter => {
+                return Reply::finish(
+                    points
+                        .into_iter()
+                        .map(|point| Geo::Point { point })
+                        .collect(),
+                );
+            }
+            _ => {}
+        }
+        let options = if points.is_empty() {
+            vec![]
+        } else {
+            vec![OptionToken::action("Undo")]
+        };
+        return Reply::ask(
+            "Location of point object. Press Enter when done",
+            save(&points),
+        )
+        .with_options(options)
+        .preview(
+            points
+                .into_iter()
+                .map(|point| Geo::Point { point })
+                .collect(),
+        );
+    }
     match &e.input {
         Input::Point { point } => Reply::finish(vec![Geo::Point { point: *point }]).say(format!(
             "Point {}, {}, {}",
@@ -231,7 +268,8 @@ pub fn point(e: &Event) -> Reply {
             fmt(point[2])
         )),
         Input::Enter => Reply::finish(vec![]),
-        _ => Reply::ask("Location of point object", Value::Null),
+        _ => Reply::ask("Location of point object", Value::Null)
+            .with_options(vec![OptionToken::action("Multiple")]),
     }
 }
 

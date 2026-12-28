@@ -45,6 +45,26 @@ impl MatrixApp {
         if handles.is_empty() {
             return;
         }
+        let session_id = session.prompt_token().0;
+        let capture_id = egui::Id::new(("addon_handle_press", session_id, view.id as u8));
+        type Press = (egui::Id, f64, egui::Pos2, egui::Vec2);
+        let (press, release, down, focused, pointer_pos) = ui.input(|i| {
+            let mut press = None;
+            let mut release = None;
+            for event in &i.events {
+                if let egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, .. } = event {
+                    if *pressed { press = Some(*pos); release = None; }
+                    else { release = Some(*pos); }
+                }
+            }
+            (press, release, i.pointer.primary_down(), i.focused, i.pointer.interact_pos())
+        });
+        let shift = super::selection_modifiers(ui).0;
+        let enabled = focused && ui.is_enabled() && !egui::Popup::is_any_open(ui.ctx());
+        if press.is_some() || !enabled || (!down && release.is_none()) {
+            ui.data_mut(|data| data.remove::<Press>(capture_id));
+        }
+        let mut capture = ui.data(|data| data.get_temp::<Press>(capture_id));
         let units = self.controller.document().page_unit.factor();
         let project = |p: Vec3| {
             view.camera
@@ -72,14 +92,20 @@ impl MatrixApp {
             }
 
             let widget = egui::Id::new(("addon_builder_handle", view.id as u8, &h.id));
+            let hit_rect = egui::Rect::from_center_size(pos, egui::Vec2::splat(14.0));
             let response = ui.interact(
-                egui::Rect::from_center_size(pos, egui::Vec2::splat(14.0)),
+                hit_rect,
                 widget,
                 egui::Sense::click_and_drag(),
             );
             let color = egui::Color32::from_rgb(h.color[0], h.color[1], h.color[2]);
 
             match h.kind.as_str() {
+                "cube" => {
+                    let square = egui::Rect::from_center_size(pos, egui::Vec2::splat(10.));
+                    painter.rect_filled(square, 1., color);
+                    painter.rect_stroke(square, 1., egui::Stroke::new(1., egui::Color32::BLACK), egui::StrokeKind::Inside);
+                }
                 "dot" => {
                     painter.circle_filled(pos, 5.5, color);
                     painter.circle_stroke(pos, 5.5, egui::Stroke::new(1.2, egui::Color32::BLACK));
@@ -98,14 +124,32 @@ impl MatrixApp {
                 }
             }
 
-            if response.dragged() && axis_len_sq > 1e-5 {
-                if let Some(dx) = axis_2d {
-                    let delta = ui.input(|i| i.pointer.delta());
-                    let delta_world = f64::from(delta.dot(dx) / axis_len_sq);
-                    let next = (h.value + delta_world * h.scale).clamp(h.min, h.max);
-                    if (next - h.value).abs() > 1e-9 {
-                        edits.push((h.key.clone(), next));
-                    }
+            // egui hit-tests at the last position in the frame. A fast move
+            // batched with button-down can already be outside the widget.
+            // Keep normal widget arbitration when still inside its bounds.
+            if enabled && capture.is_none()
+                && let Some(start) = press
+                && hit_rect.contains(start) && rect.contains(start)
+                && ui.ctx().layer_id_at(start) == Some(ui.layer_id())
+                && (response.is_pointer_button_down_on() || release.is_some()
+                    || pointer_pos.is_some_and(|p| !hit_rect.contains(p)))
+                && let Some(axis) = axis_2d.filter(|v| v.length_sq() > 1e-5)
+            {
+                capture = Some((widget, h.value, start, axis));
+            }
+            if let Some((owner, value, origin, axis)) = capture
+                && owner == widget
+                && let Some(pointer) = release.or(pointer_pos)
+                && (response.dragged() || response.drag_stopped() || origin.distance(pointer) > 3.)
+            {
+                let delta_world = f64::from((pointer - origin).dot(axis) / axis.length_sq());
+                let mut next = value + delta_world * h.scale;
+                if h.key == "pec_amount" && shift {
+                    next = (next * 10.).round() / 10.;
+                }
+                let next = next.clamp(h.min, h.max);
+                if (next - h.value).abs() > 1e-9 {
+                    edits.push((h.key.clone(), next));
                 }
             }
 
@@ -156,6 +200,12 @@ impl MatrixApp {
             response.on_hover_text(shown_label);
         }
 
+        if let Some(captured) = capture {
+            ui.data_mut(|data| {
+                if down { data.insert_temp(capture_id, captured); }
+                else { data.remove::<Press>(capture_id); }
+            });
+        }
         if edits.is_empty() {
             return;
         }

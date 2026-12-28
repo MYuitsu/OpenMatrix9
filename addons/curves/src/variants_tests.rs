@@ -1186,3 +1186,45 @@ fn helix_expected_points_are_checked_before_the_shape_is_made() {
     let last = run(SPIRAL, vec![pt(0.0, 0.0), pt(30.0, 0.0), set("Turns", "600"), text("1"), text("50")]).pop().unwrap();
     assert!(last.error.unwrap_or_default().starts_with("Too many points for this curve"));
 }
+
+#[test]
+fn curve_modifiers_apply_to_the_current_pick_only() {
+    let first = run(RECTANGLE, vec![pt(20., 20.)]);
+    let mut e = ev(RECTANGLE, pt(30., 26.), &first.last().unwrap().state, &[]);
+    e.settings.insert("_curve_shift".into(), Value::Bool(true));
+    let square = Curves::step(&e).unwrap();
+    assert!(poly_pts(&square.create[0]).contains(&[30., 30., 0.]));
+    e.settings.clear();
+    let regular = Curves::step(&e).unwrap();
+    assert!(poly_pts(&regular.create[0]).contains(&[30., 26., 0.]));
+
+    for code in [POLYLINE, INTERP, CONTROL] {
+        let picks = run(
+            code,
+            vec![pt(0., 0.), pt(10., 0.), pt(10., 10.), pt(0., 10.)],
+        );
+        let mut e = ev(code, pt(0.02, 0.), &picks.last().unwrap().state, &[]);
+        e.settings.insert("_curve_alt".into(), Value::Bool(true));
+        let open = Curves::step(&e).unwrap();
+        assert!(!open.done && open.error.is_none(), "{code}");
+        e.settings.clear();
+        let closed = Curves::step(&e).unwrap();
+        assert!(closed.done && closed.create.len() == 1, "{code}");
+    }
+}
+
+#[test]
+fn curve_multiple_points_undo_then_finish_in_one_batch() {
+    let r = run(
+        POINT,
+        vec![
+            opt("Multiple"),
+            pt(1., 2.),
+            pt(3., 4.),
+            pt(5., 6.),
+            Input::Undo,
+            Input::Enter,
+        ],
+    );
+    assert_eq!(ok(&r).create.len(), 2);
+}

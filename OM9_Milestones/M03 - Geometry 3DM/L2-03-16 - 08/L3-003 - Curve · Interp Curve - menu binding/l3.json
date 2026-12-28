@@ -715,6 +715,7 @@
   "readiness_state": "RUNTIME_VERIFIED_MANUAL_UI_PENDING",
   "acceptance_category": "UI_COMMAND",
   "runtime_implementation": {
+    "tools_advanced_input_2026_12_28": {"status": "partial", "scope": "InterpCrv provider prompts include StartTangent and accept typed Cancel.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
     "date": "2026-10-26",
     "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
     "target": "standalone Rust OM9, Windows x64",

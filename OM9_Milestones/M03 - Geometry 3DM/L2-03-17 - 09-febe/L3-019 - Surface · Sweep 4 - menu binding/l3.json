@@ -525,6 +525,8 @@
   "readiness_state": "RUNTIME_VERIFIED_MANUAL_UI_PENDING",
   "acceptance_category": "UI_COMMAND",
   "runtime_implementation": {
+    "tools_branches_2026_12_29": {"status": "partial", "scope": "Sweep 4 on the selected span of four folded open NURBS. Reversed section winding, four sewn faces, replay and undo.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_mirror_four_2026_12_28": {"status": "partial", "scope": "Sweep 4 resolves profile-only selection and orders sections by rail station. See audit for geometry limits.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
     "date": "2026-10-23",
     "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
     "target": "standalone Rust OM9, Windows x64",

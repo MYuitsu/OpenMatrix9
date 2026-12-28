@@ -404,6 +404,11 @@
   "readiness_state": "RUNTIME_VERIFIED_MANUAL_UI_PENDING",
   "acceptance_category": "THREEDM",
   "runtime_implementation": {
+    "rhino_import_recovery_2026_12_27": {
+      "status": "verified_selected_windows_release",
+      "scope": "Identical counts on both routes. Six clipping surfaces and no unavailable records.",
+      "evidence": "docs/validation/2026-12-27-rhino-import-recovery.md"
+    },
     "rhino_import_audit_2026_12_27": {
       "status": "partial_windows_release",
       "scope": "Open and Import summary counts agreed on each input.",

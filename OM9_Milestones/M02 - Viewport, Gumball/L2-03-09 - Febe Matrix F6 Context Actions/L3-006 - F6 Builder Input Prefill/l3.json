@@ -194,6 +194,9 @@
     "tolerance_policy": "Use document absolute tolerance of M01; do not guess at source pin; pixel threshold calibrated for DPR."
   },
   "runtime_implementation": {
+    "tools_mirror_four_2026_12_28": {"status": "partial", "scope": "F6 MSR reopens linked profiles from either side, legacy standalone records stay independent.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_boolean_f6_2026_12_28": {"status": "partial", "scope": "F6 Boolean for selected mesh cutters opens a target prompt without the builder panel.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_advanced_input_2026_12_28": {"status": "partial", "scope": "F6 MSR on a recorded profile restores the selected station and its source rails.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
     "factory_review_2026_11_22": {
       "status": "PARTIAL_RUNTIME",
       "plan": "docs/plans/2026-11-22-f6-matrix9.md",

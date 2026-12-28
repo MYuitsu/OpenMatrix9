@@ -6,7 +6,7 @@ Mặt chuyển tiếp liên tục độ cong với bán kính thay đổi dọc 
 - **Vị trí:** menu Surface, ô số 8
 - **Icon:** `Resources/icons/surface-minimal/SurfaceVariableFilletBlendChamferVariableBlendSurfaces.svg`
 - **Gọi bằng dòng lệnh:** `SurfaceVariableFilletBlendChamferVariableBlendSurfaces`, `VariableBlendSrf`
-- **Cách chạy:** từng bước trên dòng lệnh; Enter để tạo, Esc để huỷ
+- **Cách chạy:** nhấn Enter hoặc nhấp phải trong vùng vẽ để gửi giá trị hay xác nhận bước hiện tại. Esc để huỷ. [Chuột và phím tắt](../../surface-input.md)
 
 ## Cách dùng
 

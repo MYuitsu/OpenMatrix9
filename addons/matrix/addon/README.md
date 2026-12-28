@@ -32,6 +32,8 @@ Tổng cộng: 353 lệnh.
 
 ## Curve (59 lệnh)
 
+[Chuột và phím tắt trong Curve](curve-input.md)
+
 | Mã lệnh | Lệnh | Vị trí menu |
 |---|---|---|
 | `CurvePolylinePolyline` | [Polyline](commands/Curve/CurvePolylinePolyline.md) | Curve #1 |
@@ -276,6 +278,8 @@ Tổng cộng: 353 lệnh.
 | `TSClayHub` | [TSClay Hub](commands/SubD/TSClayHub.md) | — |
 
 ## Surface (40 lệnh)
+
+[Chuột và phím tắt trong Surface](surface-input.md)
 
 | Mã lệnh | Lệnh | Vị trí menu |
 |---|---|---|

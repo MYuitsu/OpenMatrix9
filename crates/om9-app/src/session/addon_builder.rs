@@ -54,6 +54,7 @@ pub struct AddonBuilder {
     pub(super) preview_started: bool,
     pub(crate) raised_update: Option<&'static str>,
     pub(crate) rail_diameter: Option<f64>,
+    pub(crate) editing_profile: bool,
     pub(crate) circle_driven: bool,
     pub(super) profile_preview: Option<(String, String)>,
     preview_key: Option<(u64, u64, u64)>,
@@ -122,6 +123,7 @@ impl AddonBuilder {
         self.adjust_clayoo_size(key, value);
         let size_key = match (self.code.as_str(), key) {
             ("BuilderRingRail", "rr_size_system") => "rr_ring_size",
+            ("BuilderResize", "rs_size_system") => "rs_ring_size",
             ("TopIconRingRail", "t11_size_system") => "t11_ring_size",
             ("BuilderEternity", "et_size_system") => "et_ring_size",
             ("BuilderSignet", "sg_size_system") => "sg_ring_size",
@@ -134,8 +136,28 @@ impl AddonBuilder {
         if self.values.get(key) == Some(value) { return Ok(()); }
         let (Some(SettingValue::Str(previous)), Some(SettingValue::Float(size)), SettingValue::Str(next)) =
             (self.values.get(key), self.values.get(size_key), value) else { return Err(Error::Invalid("ring size settings")); };
-        let diameter = om9_core::ring_size::rail_diameter_mm(previous, *size)?;
+        // The selected rail drives Resize even if a saved manual value belongs
+        // to an older unit system. Never reinterpret that stale value as mm.
+        let diameter = match (key, self.rail_diameter) {
+            ("rs_size_system", Some(mm)) => mm,
+            _ => om9_core::ring_size::rail_diameter_mm(previous, *size)?,
+        };
         let size = om9_core::ring_size::rail_size_for_diameter(next, diameter)?;
+        if key == "rs_size_system" {
+            // Convert the whole batch before changing any value. A bad entry must
+            // leave the original system, source size and target list together.
+            let Some(SettingValue::Str(raw)) = self.values.get("rs_sizes") else {
+                return Err(Error::Missing("ring target sizes"));
+            };
+            let mut targets = Vec::new();
+            for token in raw.split([',', ';', ' ']).filter(|s| !s.trim().is_empty()) {
+                let old = token.trim().parse().map_err(|_| Error::Invalid("ring target size"))?;
+                let mm = om9_core::ring_size::rail_diameter_mm(previous, old)?;
+                let new = om9_core::ring_size::rail_size_for_diameter(next, mm)?;
+                targets.push(((new * 1e6).round() / 1e6).to_string());
+            }
+            self.values.insert("rs_sizes".into(), SettingValue::Str(targets.join(", ")));
+        }
         self.values.insert(size_key.into(), SettingValue::Float(size));
         Ok(())
     }
@@ -232,6 +254,57 @@ impl AddonBuilder {
     /// Settings of another tool of the same command (`enabled_when = "hub_tool=…"`): left out
     /// of the panel and the command line while that tool is not picked.
     pub fn hidden(&self, spec: &SettingSpec) -> bool {
+        if self.code == "BuilderResize" && self.rail_diameter.is_some()
+            && matches!(spec.key.as_str(), "rs_ring_size" | "rs_manual_source") {
+            return true;
+        }
+        if self.code == "BuilderProfilePlacer" {
+            if self.editing_profile && matches!(spec.key.as_str(), "pp_mode" | "pp_added_stations" | "pp_mirror"
+                | "pp_count" | "pp_side_width" | "pp_side_height" | "pp_bottom_width" | "pp_bottom_height") {
+                return true;
+            }
+            if self.rail_diameter.is_some() && matches!(spec.key.as_str(), "pp_size_system" | "pp_ring_size") {
+                return true;
+            }
+            if spec.key == "pp_mirror_rotate" {
+                return !matches!(self.value("pp_mode"), Some(SettingValue::Str(v)) if v == "free_place")
+                    || self.value("pp_mirror") != Some(&SettingValue::Bool(true));
+            }
+        }
+        if self.code == "BuilderOutsideRingRail" && self.rail_diameter.is_some()
+            && matches!(spec.key.as_str(), "orr_size_system" | "orr_ring_size") {
+            return true;
+        }
+        if self.code == "Builder3dPrinting" {
+            let blend = matches!(self.value("pr_support_type"), Some(SettingValue::Str(value)) if value == "blend");
+            if matches!(spec.key.as_str(), "pr_chain" | "pr_arm_length" | "pr_blend_tension" | "pr_blend_continuity") {
+                return !blend || (spec.key == "pr_blend_tension" &&
+                    matches!(self.value("pr_blend_continuity"), Some(SettingValue::Str(value)) if value == "position"));
+            }
+            if blend {
+                return !matches!(spec.key.as_str(), "pr_support_type" | "pr_start_diameter" | "pr_end_diameter"
+                    | "pr_mirror_x" | "pr_mirror_y");
+            }
+            if matches!(self.value("pr_support_type"), Some(SettingValue::Str(value)) if value == "tapered_line") {
+                let project = self.value("pr_auto_project") != Some(&SettingValue::Bool(false));
+                return match spec.key.as_str() {
+                    "pr_support_type" | "pr_start_diameter" | "pr_end_diameter"
+                    | "pr_auto_project" | "pr_mirror_x" | "pr_mirror_y" => false,
+                    "pr_shared_start" => project,
+                    "pr_base_z" => !project,
+                    _ => true,
+                };
+            }
+            if matches!(spec.key.as_str(), "pr_start_diameter" | "pr_end_diameter"
+                | "pr_auto_project" | "pr_shared_start" | "pr_base_z") { return true; }
+            let manual_cylinder = matches!(self.value("pr_support_type"), Some(SettingValue::Str(value)) if value == "cylinder")
+                && self.value("pr_auto_supports") == Some(&SettingValue::Bool(false));
+            if manual_cylinder {
+                return !matches!(spec.key.as_str(), "pr_support_type" | "pr_auto_supports" | "pr_diameter"
+                    | "pr_cylinder_height" | "pr_define_dimensions" | "pr_mirror_x" | "pr_mirror_y");
+            }
+            if matches!(spec.key.as_str(), "pr_cylinder_height" | "pr_define_dimensions") { return true; }
+        }
         spec.enabled_when.as_ref().is_some_and(|(k, _)| k == "hub_tool") && !self.active(spec)
     }
     /// `Size=1.5`, `Layout=Dàn đều` … in declaration order.
@@ -254,6 +327,7 @@ impl AddonBuilder {
         self.specs
             .iter()
             .filter(|spec| self.on_page(spec))
+            .filter(|spec| !self.hidden(spec))
             .map(|s| {
                 let v = self.values.get(&s.key).unwrap_or(&s.default);
                 let opt = if self.mirrored_angle(s) {
@@ -456,6 +530,14 @@ pub fn localize_command_title(tr: &Tr, code: &str, label: &str) -> String {
 
 /// Setting field label localized strictly to the active UI language (`Lang::Vi` or `Lang::En`).
 pub fn localize_field_label(tr: &Tr, spec: &SettingSpec) -> String {
+    // "Xoay" has no diacritic. Keep both axis labels and units explicit.
+    if tr.lang() == Lang::En {
+        match spec.key.as_str() {
+            "frp_rotate_y" => return "Rotate Y (°)".into(),
+            "frp_rotate_z" => return "Rotate Z (°)".into(),
+            _ => {}
+        }
+    }
     if spec.key == "language" {
         return if tr.lang() == Lang::Vi {
             "Ngôn ngữ"
@@ -693,6 +775,7 @@ impl Controller {
             raised_update: None,
             circle_driven: false,
             rail_diameter: None,
+            editing_profile: false,
             profile_preview: None,
             preview_key: None,
             preview: BuilderPreview::default(),
@@ -878,23 +961,39 @@ impl Controller {
 
     /// Back to the values the add-on ships with.
     pub fn reset_builder_defaults(&mut self) {
+        if self.addon_builder.as_ref().is_some_and(|b| b.code == "BuilderBooleanBuilder") {
+            self.cancel_boolean_builder_worker();
+            self.clear_selection();
+            if let Some(s) = self.addon_session.as_mut() {
+                s.reset_boolean_inputs();
+            }
+        }
         if let Some(b) = self.addon_builder.as_mut() {
             b.award_source = None;
             b.raised_update = None;
             b.award_step = 0;
             b.profile_preview = None;
             b.clay_length_entered = [false; 2];
+            let edit_mirror = b.editing_profile.then(|| b.value("pp_mirror").cloned()).flatten();
             b.values = b
                 .specs
                 .iter()
                 .map(|s| (s.key.clone(), s.default.clone()))
                 .collect();
+            if let Some(mirror) = edit_mirror {
+                b.values.insert("pp_mode".into(), SettingValue::Str("free_place".into()));
+                b.values.insert("pp_mirror".into(), mirror);
+            }
             if let Some(scale) = b.clay_bezel_scale {
                 for key in AddonBuilder::CLAY_LENGTHS {
                     if let Some(SettingValue::Float(v)) = b.values.get_mut(key) { *v *= scale; }
                 }
             }
             b.revision += 1;
+        }
+        if self.addon_builder.as_ref().is_some_and(|b| b.code == "BuilderBooleanBuilder")
+            && let Err(error) = self.session_step(om9_addon_abi::session::Input::Start) {
+            self.addon_messages.push(error.to_string());
         }
     }
 
@@ -907,7 +1006,12 @@ impl Controller {
         if let (Some(b), Some(s)) = (self.addon_builder.as_mut(), self.addon_session.as_ref())
             && b.interactive
         {
-            b.rail_diameter = s.reply.state["ring_diameter"].as_f64();
+            b.editing_profile = s.profile_edit.is_some();
+            b.rail_diameter = if b.code == "BuilderResize" {
+                s.reply.state["rs_detected_diameter"].as_f64()
+            } else {
+                s.reply.state["ring_diameter"].as_f64()
+            };
             b.circle_driven = s.reply.state["circle_driven"].as_bool().unwrap_or(false);
             let explicit_ready = s.reply.state.get("can_accept").and_then(serde_json::Value::as_bool);
             let raw_count = s.reply.preview.len() + s.reply.preview_transforms.len();
@@ -995,16 +1099,16 @@ impl Controller {
 
     /// Enter / Accept: create the result with the builder's values, remember them, close.
     pub fn accept_addon_builder(&mut self) -> Result<()> {
+        if self.boolean_builder_worker_preview() && self.addon_builder.as_ref().is_some_and(|b| b.code == "BuilderBooleanBuilder") {
+            return self.promote_boolean_builder_preview();
+        }
         let b = self
             .addon_builder
             .clone()
             .ok_or(Error::Missing("builder"))?;
         if b.interactive {
             self.session_step(om9_addon_abi::session::Input::Enter)?;
-            if self.addon_session.is_none() {
-                self.store_builder_values(&b);
-                self.addon_builder = None;
-            }
+            // session_step stores ordinary defaults and leaves MSR edits local.
             return Ok(());
         }
         let created = self.run_addon_with(&b.code, &b.values, &b.label)?;

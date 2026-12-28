@@ -4,7 +4,22 @@
   "milestone": "M04",
   "parent_l2_id": "OM9-L2-04-02",
   "title": "Profile Edit Merge And Endcap",
-  "runtime_implementation": {"tools_2026_12_14": {"status": "partial", "scope": "Profile planar input, merge guard and rational end cap.", "evidence": "docs/validation/2026-12-14-tools-manual.md"}},
+  "runtime_implementation": {
+    "tools_four_2026_12_29": {"status": "partial", "scope": "Profile End Cap reads Shift at pointer release for the 0.10 mm increment.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_advanced_input_2026_12_28": {"status": "partial", "scope": "Profile MSR, both Custom Rail commands, two-click Four Rail sections, Profile Merge second pick and Resizer US / VNM batch conversion. See per-command Windows evidence.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_2026_12_14": {
+      "status": "partial",
+      "scope": "Profile planar input, merge guard and rational end cap.",
+      "evidence": "docs/validation/2026-12-14-tools-manual.md"
+    },
+    "tools_input_2026_12_27": {
+      "status": "PARTIAL_MANUAL_UI_PENDING",
+      "scope": "Tools inline accelerators and value drafts, guarded secondary-click navigation, End Cap typed amount/white VCH/Shift 0.10 mm, Curve End selecting hit, and native Join History postselection",
+      "evidence": "docs/validation/tools-matrix8-9-input-audit.md",
+      "limitations": "Desktop/DPI and advanced per-command modes remain pending. Broad addon_session run: 40 passed, 43 failed with physical-RAM admission errors, 10 ignored; not a green suite.",
+      "human_approval": null
+    }
+  },
   "parameter_contract": {
     "schema": "om9.parameter_contract.v1",
     "status": "DOMAIN_ONLY",

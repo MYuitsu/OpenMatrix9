@@ -380,6 +380,11 @@ fn iso(rows: &[Vec<H>], q: usize, knots: &[f64], t: f64) -> Vec<H> {
 /// Rhino 5 Sweep1. `sections` in the order picked (curves; a point section is a constant
 /// curve, allowed first or last). Returns the surface or why not.
 pub fn sweep1(rail: &Nc, sections: &[Nc], o: &Options) -> Result<Swept, String> {
+    sweep1_with_seams(rail, sections, o, false)
+}
+
+/// Preserve explicitly placed profile seams during the local-frame fit.
+pub fn sweep1_with_seams(rail: &Nc, sections: &[Nc], o: &Options, manual: bool) -> Result<Swept, String> {
     if sections.is_empty() {
         return Err("select the cross section curves".into());
     }
@@ -462,7 +467,7 @@ pub fn sweep1(rail: &Nc, sections: &[Nc], o: &Options) -> Result<Swept, String> 
     if any_closed && !all_closed {
         return Err("the cross sections must be all closed or all open".into());
     }
-    exact::align_sections(&mut locals, all_closed && any_closed);
+    if !manual { exact::align_sections(&mut locals, all_closed && any_closed); }
     exact::make_compatible(&mut locals);
     // A point section takes its neighbour's weights (still the same point), so the shape
     // shrinks to it without bending: a circle to a point is a cone.
@@ -761,11 +766,33 @@ fn touch(rail: &Nc, s: &Nc) -> (f64, f64) {
     best
 }
 
+/// Exact profile interval between successive rails, in rail order.
+pub fn profile_span(c: &Nc, a: &Nc, b: &Nc) -> Option<Nc> {
+    let contact = |r: &Nc| {
+        let mut u = touch(c,r).0;
+        for _ in 0..6 { u = c.closest(r.eval(r.closest(c.eval(u)))); }
+        u
+    };
+    let (x,y) = (contact(a),contact(b));
+    if (x-y).abs()<1e-8 {return None;}
+    if c.closed(1e-6) {
+        let end = (y-x).rem_euclid(1.);
+        return exact::clamp_to(&c.with_seam(x),0.,end);
+    }
+    let part = exact::clamp_to(c,x.min(y),x.max(y))?;
+    Some(if x>y { part.reversed() } else { part })
+}
+
 /// Rhino 5 Sweep2: sections (picked order) between two rails. The sections stretch from rail
 /// to rail (scaled by the distance between the rails; height too unless `maintain_height`),
 /// so the surface's two edges run on the rails.
 pub fn sweep2(rail_a: &Nc, rail_b: &Nc, sections: &[Nc], o: &Options2) -> Result<Swept, String> {
-    sweep2_impl(rail_a, rail_b, sections, o, None)
+    sweep2_with_seams(rail_a, rail_b, sections, o, false)
+}
+
+/// Preserve explicitly placed profile seams, including when rebuilding rails.
+pub fn sweep2_with_seams(rail_a: &Nc, rail_b: &Nc, sections: &[Nc], o: &Options2, manual: bool) -> Result<Swept, String> {
+    sweep2_impl(rail_a, rail_b, sections, o, None, manual)
 }
 
 /// A linked outside rail is parameterized in quarters, starting at 12 o'clock.
@@ -786,11 +813,11 @@ pub fn sweep2_ring(inner: &Nc, outer: &Nc, sections: &[Nc]) -> Result<Swept, Str
         options.rail_structure = false;
         options.tol = 0.00001;
     }
-    sweep2_impl(inner, outer, sections, &options, circle)
+    sweep2_impl(inner, outer, sections, &options, circle, false)
 }
 
 fn sweep2_impl(rail_a: &Nc, rail_b: &Nc, sections: &[Nc], o: &Options2,
-    ring: Option<(Vec3, Vec3, f64)>) -> Result<Swept, String> {
+    ring: Option<(Vec3, Vec3, f64)>, manual: bool) -> Result<Swept, String> {
     if sections.is_empty() {
         return Err("select the cross section curves".into());
     }
@@ -889,7 +916,7 @@ fn sweep2_impl(rail_a: &Nc, rail_b: &Nc, sections: &[Nc], o: &Options2,
         let na = fit(&sa).ok_or("the first rail cannot be rebuilt")?;
         let nb = fit(&sb).ok_or("the second rail cannot be rebuilt")?;
         let o2 = Options2 { rebuild_rails: None, slashes: Vec::new(), ..o.clone() };
-        return sweep2(&na, &nb, sections, &o2);
+        return sweep2_with_seams(&na, &nb, sections, &o2, manual);
     }
     for (k, p) in placed_on.iter().enumerate() {
         if is_point(&secs[p.2]) && k != 0 && k + 1 != placed_on.len() {
@@ -969,7 +996,7 @@ fn sweep2_impl(rail_a: &Nc, rail_b: &Nc, sections: &[Nc], o: &Options2,
     if any_closed && !curve_closed.iter().zip(&locals).all(|(c, l)| *c || is_point(l)) {
         return Err("the cross sections must be all closed or all open".into());
     }
-    if any_closed {
+    if any_closed && !manual {
         exact::align_sections(&mut locals, true);
     }
     exact::make_compatible(&mut locals);

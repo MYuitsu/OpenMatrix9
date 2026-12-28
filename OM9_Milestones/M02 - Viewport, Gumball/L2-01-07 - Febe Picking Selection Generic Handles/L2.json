@@ -86,6 +86,7 @@
     }
   ],
   "runtime_implementation": {
+    "tools_modifiers_2026_12_29": {"status": "partial", "scope": "Use release-event modifiers. Ctrl crossing removes picks during object collection. Shift preserves pick order.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
     "live_subselection_memory_2026_11_05": {
       "status": "PARTIAL_CHECKS_PASSED",
       "scope": "R1a subselection: live CPU ownership of slots and nested paths, allocated-only transfer between same-account/class guards, phased old/new slots and input-path materialization, removal/drop without stale capture double charge",

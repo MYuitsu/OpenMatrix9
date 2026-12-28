@@ -143,7 +143,7 @@ handler = "om9_addon_session"
 interactive = true
 aliases = ["Polyline"]
 summary = "Vẽ đường gấp khúc gồm đoạn thẳng và cung tròn nối tiếp nhau."
-steps = ["Bấm điểm đầu.", "Bấm các điểm tiếp theo (gõ x,y hoặc @dx,dy; gõ số = chiều dài đoạn).", "Mode=Arc: đoạn tiếp theo là cung tiếp tuyến với đoạn trước; Direction chọn hướng đầu cung, Center chọn tâm cung.", "Enter hoặc chuột phải để kết thúc; bấm lại điểm đầu để đóng."]
+steps = ["Bấm điểm đầu.", "Bấm các điểm tiếp theo hoặc nhập `x,y` hay `@dx,dy`. Gõ một số để đặt chiều dài đoạn.", "Chọn `Mode=Arc` để vẽ cung tiếp tuyến với đoạn trước. Dùng `Direction` để chọn hướng đầu cung hoặc `Center` để chọn tâm.", "Bấm lại điểm đầu để khép kín. Giữ Alt khi bấm gần điểm đầu để giữ đường mở. Nhấn Enter hoặc nhấp phải trong vùng vẽ để kết thúc."]
 options = ["PersistentClose: luôn khép kín khi vẽ.", "Close: khép kín và kết thúc (từ điểm thứ 3).", "Mode=Line/Arc: vẽ đoạn thẳng hay cung tròn.", "Helpers: hiện đường gợi ý tiếp tuyến và trục X/Y.", "Length: khoá chiều dài đoạn tiếp theo.", "Undo: bỏ điểm vừa bấm."]
 
 [[commands]]
@@ -154,7 +154,7 @@ interactive = true
 mesh_data = true
 aliases = ["Line"]
 summary = "Vẽ một đoạn thẳng, kèm 9 kiểu dựng như Matrix: hai phía, vuông góc mặt, theo góc, thẳng đứng, 4 điểm, phân giác, vuông góc / tiếp tuyến đường cong, nối dài."
-steps = ["Bấm điểm đầu (hoặc chọn một kiểu dựng trên dòng lệnh).", "Bấm điểm cuối, hoặc gõ chiều dài rồi bấm hướng."]
+steps = ["Bấm điểm đầu. Nếu muốn vẽ về hai phía, bật `BothSides` trước khi bấm để đặt trung điểm.", "Bấm điểm cuối hoặc nhập chiều dài rồi bấm chọn hướng."]
 options = ["BothSides: điểm đầu là trung điểm.", "Normal: chọn mặt / khối / lưới, bấm điểm trên mặt; đường theo pháp tuyến (IgnoreTrims).", "Angled: đường gốc 2 điểm, gõ góc xoay, bấm điểm cuối.", "Vertical: đường vuông góc mặt phẳng làm việc.", "FourPoint: 2 điểm cho hướng, 2 điểm cho đầu và cuối.", "Bisector: đỉnh góc, cạnh đầu, cạnh cuối, rồi điểm cuối.", "Perpendicular: vuông góc từ đường cong; Point: từ một điểm tới đường cong; 2Curves: vuông góc chung hai đường cong.", "Tangent: tiếp tuyến tại điểm trên đường cong; Point: từ một điểm tiếp xúc đường cong; 2Curves: tiếp tuyến chung hai đường cong.", "Extension: nối dài đầu gần nhất của đường cong đã chọn."]
 
 [[commands]]
@@ -164,7 +164,7 @@ handler = "om9_addon_session"
 interactive = true
 aliases = ["InterpCrv"]
 summary = "Vẽ đường cong trơn đi qua các điểm bấm."
-steps = ["Bấm các điểm (bấm lại điểm đầu để khép kín trơn).", "Enter để kết thúc."]
+steps = ["Bấm lần lượt các điểm mà đường cong phải đi qua. Giữ Alt gần điểm đầu để tạm ngừng tự khép.", "Sau ít nhất ba điểm, nhập `C` rồi Enter để khép trơn hoặc `S` rồi Enter để khép góc.", "Để giữ đường mở, nhấn Enter hoặc nhấp phải trong vùng vẽ."]
 options = ["Degree: bậc đường cong (1–11).", "Knots: kiểu nút Uniform (đều), Chord (theo khoảng cách), SqrtChord (căn khoảng cách).", "PersistentClose: luôn khép kín khi vẽ.", "StartTangent: bấm điểm đầu rồi hướng tiếp tuyến đầu.", "Close: khép kín trơn; Sharp: khép kín có góc gãy (từ điểm thứ 3).", "EndTangent: bấm điểm cuối rồi hướng tiếp tuyến cuối.", "Undo: bỏ điểm vừa bấm."]
 
 [[commands]]
@@ -174,7 +174,7 @@ handler = "om9_addon_session"
 interactive = true
 aliases = ["Curve"]
 summary = "Vẽ đường cong theo điểm điều khiển (Rhino Curve)."
-steps = ["Start of curve.", "Next point (Enter để xong; Close để khép)."]
+steps = ["Bấm lần lượt các điểm điều khiển. Giữ Alt khi bấm gần điểm đầu để giữ đường mở.", "Nhấn Enter để kết thúc đường mở. Để khép kín, bấm lại điểm đầu hoặc chọn `Close`. Để vẽ tiếp từ một đầu đường có sẵn, dùng `ContinueCurve`."]
 options = ["Degree=3.", "PersistentClose=No.", "Close: khép trơn; Sharp=Yes khép gãy."]
 
 [[commands]]
@@ -184,7 +184,7 @@ handler = "om9_addon_session"
 interactive = true
 aliases = ["Rectangle"]
 summary = "Vẽ hình chữ nhật: hai góc, từ tâm, 3 điểm hoặc đứng; có thể bo góc cung tròn hoặc conic."
-steps = ["Bấm góc thứ nhất.", "Bấm góc đối diện, hoặc gõ chiều dài rồi chiều rộng (Enter = hình vuông)."]
+steps = ["Bấm góc đầu hoặc nhập `20,20` rồi xác nhận.", "Bấm góc đối diện hoặc nhập chiều dài rồi chiều rộng. Xác nhận từng số bằng Enter hoặc nhấp phải. Ví dụ, nhập `10` rồi `6` để tạo hình 10 × 6.", "Muốn vẽ hình vuông, giữ Shift khi bấm góc đối diện hoặc nhấn Enter khi ô chiều rộng trống.", "Với `Rounded`, bấm điểm trên góc bo hoặc nhập bán kính sau khi đặt kích thước."]
 options = ["3Point: hai đầu một cạnh rồi chiều rộng.", "Vertical: đứng vuông góc mặt phẳng làm việc.", "Center: từ tâm.", "Rounded: bo góc; gõ bán kính hoặc bấm điểm mà góc bo đi qua; Corner=Arc/Conic, Rho cho góc conic."]
 
 [[commands]]
@@ -263,7 +263,8 @@ label = "Point"
 handler = "om9_addon_session"
 interactive = true
 summary = "Đặt một điểm."
-steps = ["Bấm vị trí điểm."]
+steps = ["Nhấp trái trên biểu tượng để đặt một điểm. Nhấp phải trên biểu tượng để đặt nhiều điểm liên tiếp.", "Trong chế độ `Multiple`, chọn `Undo` để bỏ điểm cuối. Nhấn Enter hoặc nhấp phải trong vùng vẽ để tạo nhóm điểm."]
+options = ["Multiple đặt liên tiếp nhiều điểm.", "Undo bỏ điểm vừa đặt."]
 
 # ---- Curve (addons/curve_tools) ----
 
@@ -284,7 +285,7 @@ handler = "om9_addon_session"
 interactive = true
 aliases = ["FitCrv", "Refit"]
 summary = "Làm lại đường cong với ít điểm điều khiển nhất mà vẫn nằm trong dung sai (Rhino FitCrv)."
-steps = ["Select curves to fit, Enter.", "Chỉnh DeleteInput, Degree, FittingTolerance; Enter."]
+steps = ["Chọn đường cần làm khớp lại rồi xác nhận.", "Gõ dung sai hoặc chọn `FittingTolerance` và nhập giá trị. Xác nhận theo lời nhắc."]
 options = ["DeleteInput=Yes.", "Degree=3.", "FittingTolerance=0.001."]
 
 [[commands]]
@@ -292,29 +293,32 @@ id = "CurveBlendCurvesBlendCurves"
 label = "Quick Curve Blend"
 handler = "om9_addon_session"
 interactive = true
+brep_data = true
 aliases = ["Blend", "QuickBlend"]
 summary = "Nối nhanh hai đầu đường cong bằng đường chuyển tiếp (Rhino Blend): bấm gần đầu cần nối của mỗi đường."
-steps = ["Select first curve near end: bấm đường thứ nhất gần đầu cần nối.", "Select second curve near end: bấm đường thứ hai; đường nối tạo ngay."]
-options = ["Continuity1, Continuity2=Position/Tangency/Curvature cho từng đầu (mặc định Curvature), như Blend của Rhino 5."]
+steps = ["Nếu cần đặt hướng, bật `AtAngle` trước khi chọn đủ hai đường.", "Bấm gần hai đầu đường cần nối. Với `AtAngle`, bấm điểm trên đường đầu và một điểm chỉ hướng. Giữ Shift để chọn hướng tiếp tuyến hoặc vuông góc."]
+options = ["Continuity1, Continuity2=Position/Tangency/Curvature cho từng đầu (mặc định Curvature), như Blend của Rhino 5.", "AtAngle đặt hướng tại điểm trên đường đầu. Dùng Ctrl+Shift và nhấp cạnh BRep để chọn cạnh."]
 
 [[commands]]
 id = "CurveBlendCurvesBlendCrv"
 label = "Adjustable Curve Blend"
 handler = "om9_addon_session"
 interactive = true
+brep_data = true
 aliases = ["BlendCrv", "AdjustableBlend"]
 summary = "Nối chuyển tiếp chỉnh được (Rhino BlendCrv): chọn hai đầu, chỉnh độ liên tục và độ phình rồi Enter."
-steps = ["Select first curve to blend - select near end.", "Select second curve to blend - select near end.", "Chỉnh Continuity1/2, Flip1/2, Bulge1/2, Join; xem trước; Enter."]
-options = ["Continuity1/Continuity2=Position/Tangency/Curvature/G3/G4 (mặc định Curvature).", "Flip1/Flip2: đảo hướng ở đầu đó.", "Bulge1/Bulge2: độ phình (thay cho kéo điểm điều khiển).", "Join: nối đường nối với hai đường cong."]
+steps = ["Chọn gần hai đầu đường cần nối.", "Kéo tay nắm, giữ Shift để chỉnh hai phía cùng lúc hoặc Alt để đổi hướng tiếp tuyến. Nhấn Enter hoặc nhấp phải để tạo đường nối."]
+options = ["Continuity1/Continuity2=Position/Tangency/Curvature/G3/G4 (mặc định Curvature).", "Flip1/Flip2: đảo hướng ở đầu đó.", "Bulge1/Bulge2: độ phình, cũng có thể kéo tay nắm.", "Join: nối đường nối với hai đường cong.", "Ctrl+Shift và nhấp để chọn cạnh BRep. Khi nối có cạnh, Join tạo đường mới và giữ nguyên khối."]
 
 [[commands]]
 id = "CurveBlendCurvesArcBlend"
 label = "Arc Blend"
 handler = "om9_addon_session"
 interactive = true
+brep_data = true
 aliases = ["ArcBlend"]
 summary = "Nối hai đầu đường cong bằng hai cung tròn tiếp xúc (Rhino ArcBlend)."
-steps = ["Select first curve near end.", "Select second curve near end.", "Chỉnh tuỳ chọn, Enter."]
+steps = ["Bấm gần đầu cần nối trên đường thứ nhất rồi trên đường thứ hai.", "Kéo điểm nối hai cung hoặc nhập `0` để giảm chênh lệch bán kính. Có thể chỉnh `RadiusDifference`, `AlternateSolution` hoặc `Join` trước khi xác nhận."]
 options = ["AlternateSolution: lấy lời giải dài hơn.", "RadiusDifference: chênh lệch bán kính hai cung (dạng chữ S).", "Join: nối với hai đường cong."]
 
 [[commands]]
@@ -322,18 +326,22 @@ id = "CurveCurveFrom2Views"
 label = "Curve from 2 Views"
 handler = "om9_addon_session"
 interactive = true
+brep_data = true
 aliases = ["Crv2View"]
 summary = "Dựng đường cong 3D từ hai đường ở hai góc nhìn (Rhino Crv2View)."
-steps = ["Select first curve.", "Select second curve."]
+steps = ["Bật `Direction` trước khi chọn đủ hai đường nếu muốn tự đặt hướng.", "Chọn hai đường hình chiếu. Khi bật `Direction`, bấm hai điểm khác nhau để xác định hướng."]
+options = ["Direction dùng hai điểm để đặt hướng."]
 
 [[commands]]
 id = "BuilderCrv2ViewHistory"
 label = "Curve from 2 Views Builder"
 handler = "om9_addon_session"
 interactive = true
+brep_data = true
 aliases = ["Crv2ViewBuilder", "gvCrv2ViewHistory"]
 summary = "Như Crv2View (bản Builder của Matrix)."
-steps = ["Select first curve.", "Select second curve."]
+steps = ["Chọn lần lượt hai đường hình chiếu.", "Chọn `Full=True` để lấy cả hai nhánh nếu có hoặc `Full=False` để lấy một nhánh. Xác nhận để tạo đường."]
+options = ["Full=True lấy cả hai nhánh nếu có."]
 
 [[commands]]
 id = "CurveCurveFromObjectsPullback"
@@ -395,8 +403,8 @@ interactive = true
 mesh_data = true
 aliases = ["OffsetCrvOnSrf"]
 summary = "Offset đường cong đi trên mặt (Rhino OffsetCrvOnSrf)."
-steps = ["Select curve on surface to offset.", "Select base surface.", "Side to offset: bấm phía cần offset."]
-options = ["Distance=1.", "ThroughPoint: offset qua điểm bấm."]
+steps = ["Chọn đường trên mặt rồi chọn mặt đỡ.", "Bấm phía cần offset. Với `ThroughPoint`, bấm các vị trí muốn đi qua rồi xác nhận. Dùng `Flip` để đảo phía."]
+options = ["Distance=1.", "ThroughPoint: offset qua điểm bấm.", "Number=1 đặt số đường mỗi lần bấm.", "Flip đảo phía lấy đường."]
 
 [[commands]]
 id = "CurveOffsetOffsetCrvNormalToSurface"
@@ -406,7 +414,8 @@ interactive = true
 mesh_data = true
 aliases = ["OffsetNormal", "OffsetNormalToSrf"]
 summary = "Dời đường cong trên mặt theo pháp tuyến của mặt (Rhino OffsetNormal)."
-steps = ["Select curve on surface.", "Select surface.", "Offset distance <1>: gõ khoảng hoặc bấm."]
+steps = ["Chọn đường trên mặt rồi chọn mặt đỡ.", "Nhập khoảng cách hoặc bấm để đo. Dùng `SetBasePoint` để đặt điểm gốc và `Flip` để đảo phía.", "Bấm vị trí tiếp theo và nhập khoảng cách mới nếu muốn thay đổi dọc theo đường. Nhấn Enter hoặc nhấp phải để tạo."]
+options = ["SetBasePoint đặt điểm gốc để đo.", "Flip đảo hướng offset.", "Undo bỏ bước cuối."]
 
 [[commands]]
 id = "CurveCurveFromObjectsExtractIsocurve"
@@ -427,7 +436,7 @@ interactive = true
 mesh_data = true
 aliases = ["AngleIsocurve"]
 summary = "Lấy đường cắt mặt theo góc so với trục x của CPlane qua điểm bấm."
-steps = ["Chọn mặt, Enter.", "Gõ góc.", "Bấm điểm."]
+steps = ["Chọn mặt rồi xác nhận.", "Nhập góc theo độ. Khi chờ vị trí, nhấn A để giảm góc hoặc D để tăng góc, mỗi lần 1°.", "Bấm vị trí cần trích đường."]
 
 [[commands]]
 id = "CurveFilletCurves"
@@ -523,7 +532,8 @@ handler = "om9_addon_session"
 interactive = true
 aliases = ["CrvSeam"]
 summary = "Dời điểm nối (seam) của đường cong kín (Rhino CrvSeam)."
-steps = ["Select closed curves for seam adjustment, Enter.", "New seam point."]
+steps = ["Chọn các đường kín rồi nhấn Enter.", "Kéo từng dấu nối đến vị trí mới. Dùng `Flip` để đảo chiều đường đang chỉnh, `Natural` để trở về ban đầu hoặc `Automatic` để căn các dấu nối. Xác nhận để áp dụng."]
+options = ["Flip đảo hướng đường đang chỉnh.", "Natural đưa dấu nối về vị trí ban đầu.", "Automatic căn dấu nối của nhóm theo đường đang chỉnh."]
 
 [[commands]]
 id = "CurveFreeFormContinueInterpCurve"
@@ -550,8 +560,8 @@ handler = "om9_addon_session"
 interactive = true
 aliases = ["Divide"]
 summary = "Chia đường cong thành các đoạn bằng nhau theo số đoạn hoặc theo chiều dài (Rhino Divide): đặt điểm hoặc tách đường."
-steps = ["Select curves to divide, Enter.", "Number of segments <10>: gõ số đoạn, hoặc bấm Length rồi gõ chiều dài mỗi đoạn."]
-options = ["Length: chia theo chiều dài (từ đầu đường cong).", "Split=No: tách đường cong thành các đoạn thay vì đặt điểm.", "MarkEnds=Yes: đặt điểm ở hai đầu."]
+steps = ["Chọn đường cần chia rồi nhấn Enter.", "Nhập số đoạn hoặc chọn `Length`. Trong chế độ này, bấm trên từng đường để đổi đầu đo hoặc chọn `Flip` rồi nhập chiều dài mỗi đoạn."]
+options = ["Length: chia theo chiều dài (từ đầu đường cong).", "Split=No: tách đường cong thành các đoạn thay vì đặt điểm.", "MarkEnds=Yes: đặt điểm ở hai đầu.", "Flip đảo đầu đo khi chia theo chiều dài."]
 
 [[commands]]
 id = "CurveCurveEditToolsCurveBoolean"
@@ -590,10 +600,11 @@ id = "CurveCurveFromObjectsDuplicateEdge"
 label = "Duplicate Edge"
 handler = "om9_addon_session"
 interactive = true
+brep_data = true
 mesh_data = true
 aliases = ["DupEdge"]
 summary = "Sao chép cạnh của mặt/khối/lưới thành đường cong (Rhino DupEdge)."
-steps = ["Select edges to duplicate, Enter."]
+steps = ["Bấm các cạnh cần sao chép trên khối BRep. Nhấn Enter hoặc nhấp phải để tạo các đường đã chọn. Với lưới, lệnh trích các cạnh đặc trưng của toàn lưới."]
 
 [[commands]]
 id = "CurveCurveFromObjectsDuplicateBorder"
@@ -621,8 +632,8 @@ handler = "om9_addon_session"
 interactive = true
 mesh_data = true
 aliases = ["Sketch"]
-summary = "Phác thảo đường cong bằng các điểm bấm (Rhino Sketch); OnSurface/OnMesh để vẽ lên mặt hoặc lưới."
-steps = ["Start of sketch: bấm điểm đầu.", "Di chuột để vẽ, bấm lần nữa để kết thúc."]
+summary = "Phác thảo đường cong theo chuyển động chuột. Dùng OnSurface hoặc OnMesh để vẽ lên mặt hoặc lưới."
+steps = ["Nhấn giữ chuột trái, rê chuột để vẽ, thả để kết thúc.", "Cũng có thể nhấp trái một lần, di chuột, rồi nhấp lần nữa hoặc xác nhận để kết thúc."]
 options = ["Closed=No: khép kín nét vẽ.", "Planar=No: giữ nét vẽ phẳng.", "OnSurface=No.", "OnMesh=No."]
 
 [[commands]]
@@ -633,7 +644,7 @@ interactive = true
 mesh_data = true
 aliases = ["SketchOnSrf"]
 summary = "Phác thảo trên mặt (Matrix: _Sketch _OnSurface=Yes)."
-steps = ["Select surface to sketch on.", "Start of sketch, Next point of sketch, Enter."]
+steps = ["Chọn mặt cần vẽ.", "Giữ chuột trái, rê trên mặt và thả để kết thúc nét."]
 
 [[commands]]
 id = "CurveFreeFormSketchonPolygonMesh"
@@ -643,7 +654,7 @@ interactive = true
 mesh_data = true
 aliases = ["SketchOnMesh"]
 summary = "Phác thảo trên lưới (Matrix: _Sketch _OnMesh=Yes)."
-steps = ["Select mesh to sketch on.", "Start of sketch, Next point of sketch, Enter."]
+steps = ["Chọn lưới cần vẽ.", "Giữ chuột trái, rê trên lưới và thả để kết thúc nét."]
 
 [[commands]]
 id = "BuilderPolylineOnSurface"
@@ -722,7 +733,7 @@ handler = "om9_addon_session"
 interactive = true
 aliases = ["SoftEditCrv"]
 summary = "Sửa mềm đường cong: kéo một điểm, các điểm điều khiển lân cận đi theo với độ suy giảm (Rhino SoftEditCrv)."
-steps = ["Select curve to edit.", "Point on curve to edit.", "Point to move to."]
+steps = ["Chọn đường và bấm điểm cần sửa.", "Chọn `Distance` rồi gõ khoảng tác động hoặc bấm điểm thứ hai trên đường để đo.", "Bấm vị trí đích, xem trước rồi xác nhận."]
 options = ["Distance=1: khoảng ảnh hưởng dọc đường cong.", "Copy=No: tạo bản sao.", "FixEnds=No: giữ hai đầu."]
 
 # ---- Surface (addons/surfaces) ----
@@ -776,7 +787,7 @@ handler = "om9_addon_session"
 interactive = true
 aliases = ["Plane"]
 summary = "Mặt phẳng chữ nhật theo hai góc trên CPlane."
-steps = ["Bấm góc thứ nhất.", "Bấm góc đối diện."]
+steps = ["Nhấp trái biểu tượng để chọn góc hoặc nhấp phải để chọn tâm.", "Chọn điểm đầu, sau đó chọn góc đối diện hoặc nhập chiều dài rồi chiều rộng. Giữ Shift để vẽ hình vuông."]
 
 [[commands]]
 id = "OthersSurfaceRebuild"
@@ -889,7 +900,7 @@ interactive = true
 builder = true
 aliases = ["Revolve"]
 summary = "Xoay profile quanh trục (mặt tròn xoay chính xác)."
-steps = ["Chọn profile.", "Bấm hai điểm trục."]
+steps = ["Chọn đường biên dạng và xác nhận.", "Chọn đầu trục, nhấn Enter để dùng hướng Z của CPlane hoặc chọn điểm cuối.", "Đặt StartAngle nếu cần, chọn hoặc nhập góc xoay rồi xác nhận."]
 options = ["Angle, Start trong bảng BUILDERS."]
 
 [[commands]]
@@ -921,7 +932,7 @@ interactive = true
 builder = true
 aliases = ["SweepMultiRail"]
 summary = "Quét qua ba ray trở lên: tiết diện đi qua mọi ray."
-steps = ["Chọn các ray theo thứ tự quanh tiết diện.", "Enter."]
+steps = ["Khởi động lệnh rồi chọn từ hai đến bốn ray theo thứ tự và nhấn Enter.", "Chọn ít nhất hai tiết diện, nhấn Enter để quét. Nếu đã chọn sẵn từ ba đường trước khi mở lệnh, OM9 dùng các đường đó làm ray."]
 options = ["Closed: tiết diện kín."]
 
 [[commands]]
@@ -932,7 +943,7 @@ interactive = true
 builder = true
 aliases = ["TweenSrf"]
 summary = "Các mặt trung gian giữa hai mặt như Rhino 5 TweenSurfaces: góc khớp, điểm điều khiển nối nhau (chính xác)."
-steps = ["Chọn hai mặt.", "Chỉnh số mặt.", "Enter."]
+steps = ["Chọn mặt đầu và mặt cuối.", "Đặt NumberOfSurfaces, MatchMethod và SampleNumber nếu cần rồi nhấn Enter."]
 
 [[commands]]
 id = "SurfaceFilletSurfaces"
@@ -1029,7 +1040,7 @@ builder = true
 mesh_data = true
 aliases = ["Drape"]
 summary = "Phủ một tấm mặt lên các vật nhìn từ CPlane."
-steps = ["Chọn vật.", "Bấm hai góc vùng phủ."]
+steps = ["Chọn trước đối tượng cần phủ hoặc để trống để dùng các vật thể hiện và có thể chọn.", "Kéo khung bằng chuột trái hoặc nhấp hai góc đối diện."]
 
 [[commands]]
 id = "SurfaceHeightfieldfromImage"
@@ -1039,7 +1050,7 @@ interactive = true
 builder = true
 aliases = ["Heightfield"]
 summary = "Mặt nổi theo độ sáng ảnh (PNG, BMP, PGM)."
-steps = ["Chọn tệp ảnh, kích thước.", "Bấm góc dưới trái."]
+steps = ["Chọn tệp ảnh trong BUILDERS.", "Chọn góc đầu rồi chọn góc đối diện, giữ Shift để giữ tỉ lệ ảnh. Có thể nhập chiều dài."]
 
 [[commands]]
 id = "SurfaceSurfaceEditToolsSplitatIsocurve"
@@ -1048,7 +1059,7 @@ handler = "om9_addon_session"
 interactive = true
 aliases = ["SplitSrf"]
 summary = "Cắt mặt theo đường đẳng tham số như Rhino 5 Split (Isocurve): các mảnh chính xác."
-steps = ["Chọn mặt.", "Bấm vị trí đường đẳng tham số (đường đi theo chuột)."]
+steps = ["Chọn một mặt và xác nhận.", "Chọn Direction hoặc Toggle, nhấp từng vị trí cắt. Dùng Undo để bỏ lần chọn cuối.", "Nhấn Enter để cắt."]
 options = ["Direction: U / V / Both."]
 
 [[commands]]
@@ -1099,7 +1110,7 @@ handler = "om9_addon_session"
 interactive = true
 aliases = ["SoftEditSrf"]
 summary = "Kéo một điểm trên mặt như Rhino 5 SoftEditSrf: các điểm điều khiển quanh đó dời mềm, điểm bấm tới đúng chỗ."
-steps = ["Chọn mặt.", "Bấm điểm gốc trên mặt.", "Bấm điểm đích (mặt đi theo chuột)."]
+steps = ["Chọn mặt rồi chọn điểm gốc và điểm đích.", "Chỉnh DirConstraint, UDistance, VDistance, FixEdges hoặc Copy. Nhấn Enter để áp dụng."]
 options = ["UDistance / VDistance: vùng ảnh hưởng dọc mặt (mm).", "FixEdges: giữ nguyên các cạnh.", "Copy: tạo bản sao, giữ mặt gốc."]
 
 [[commands]]
@@ -1109,7 +1120,7 @@ handler = "om9_addon_session"
 interactive = true
 aliases = ["CutPlane"]
 summary = "Như CutPlane Rhino 5: mặt phẳng đứng qua đường bấm, đủ lớn để cắt qua mọi vật đã chọn."
-steps = ["Chọn vật.", "Bấm hai điểm đường cắt."]
+steps = ["Chọn các vật cần cắt và xác nhận.", "Chọn hai điểm cho mỗi đường cắt hoặc dùng 3Point.", "Nhấn Enter khi đã đặt hết các mặt phẳng."]
 
 [[commands]]
 id = "SurfaceSurfaceEditToolsAdjustClosedSurfaceSeam"
@@ -7015,7 +7026,7 @@ builder = true
 mesh_data = true
 aliases = ["RingResizer", "Resize"]
 summary = "Tạo các cỡ nhẫn khác từ nhẫn đã làm (giữ độ dày bản)."
-steps = ["Chọn thân kim loại và Ring Rail gốc, bỏ đá.", "Nhập các cỡ mới. Bật ManualSize khi muốn nhập cỡ gốc bằng tay.", "Enter."]
+steps = ["Chọn thân kim loại và Ring Rail gốc, bỏ đá. Khi thiếu rail, bật ManualSize để nhập cỡ gốc.", "Nhấp một cỡ hoặc giữ Ctrl và nhấp để thêm hay bỏ từng cỡ. VNM dùng đường kính trong theo mm. Đổi hệ sẽ quy đổi cả danh sách, làm tròn về cỡ 1/4 gần nhất khi chuyển sang US.", "Kéo tay nắm để chỉnh góc bảo vệ. Nhấn Resize hoặc Enter."]
 
 [[commands]]
 id = "BuilderSurfacePullback"
@@ -7077,7 +7088,7 @@ interactive = true
 builder = true
 aliases = ["SmartTargetOnCrvEnd"]
 summary = "Đặt smart target ở đầu đường cong, theo tiếp tuyến."
-steps = ["Chọn đường cong.", "Bấm gần đầu cần đặt."]
+steps = ["Bấm lên đường cong gần đầu cần đặt. Nếu đã chọn đường trước, bấm gần đầu mong muốn."]
 
 [[commands]]
 id = "gvSmartBlend"
@@ -7087,7 +7098,7 @@ interactive = true
 builder = true
 aliases = ["SmartBlend"]
 summary = "Nối hai smart target bằng đường cong mượt."
-steps = ["Chọn hai smart target.", "Enter."]
+steps = ["Bấm gần đầu tay nắm thứ nhất rồi đầu tay nắm thứ hai.", "Nếu chọn trước hai tay nắm, chỉnh Bulge rồi Enter."]
 
 [[commands]]
 id = "gvSmartMSR"
@@ -7106,7 +7117,7 @@ interactive = true
 builder = true
 aliases = ["JoinHistory"]
 summary = "Giữ đường cha và tạo đường con liên kết qua History."
-steps = ["Chọn đường cong.", "Enter."]
+steps = ["Gọi lệnh rồi chọn các đường cong cần nối.", "Enter hoặc nhấp phải để nối. Khi chưa đủ đường hợp lệ, lệnh tiếp tục chờ để chọn bổ sung. Esc hủy."]
 
 [[commands]]
 id = "BuilderImageTrace"
@@ -7147,7 +7158,7 @@ handler = "om9_addon_session"
 interactive = true
 builder = true
 mesh_data = true
-aliases = ["3dPrinting", "RingSupportSprue", "gvRPSupportSprue"]
+aliases = ["3dPrinting", "RingSupportSprue", "gvRPSupportSprue", "gvRPSupportCylinder", "gvRPSupportLine", "gvRPSupport"]
 summary = "Phân tích vùng treo, tự động cắm chân đỡ (BelSupport / Matrix RP) và đặt đế in 3D."
 steps = ["Chọn vật cần in.", "Chỉnh kiểu chân đỡ, góc treo, mật độ.", "Bấm lên mẫu để thêm trụ tay (tuỳ chọn), Enter."]
 
@@ -7168,7 +7179,7 @@ handler = "om9_addon_session"
 interactive = true
 aliases = ["ProfileMerge"]
 summary = "Gộp hai profile kín chồng nhau thành một."
-steps = ["Chọn hai profile.", "Enter."]
+steps = ["Bấm hai profile kín chồng nhau trên cùng mặt phẳng. Nếu chọn trước, nhấn Enter."]
 
 [[commands]]
 id = "BuilderProfileEndCap"
@@ -7178,7 +7189,7 @@ interactive = true
 builder = true
 aliases = ["ProfileEndCap"]
 summary = "Tạo nắp bo tròn ở đầu profile."
-steps = ["Chọn profile kín.", "Chỉnh độ nhô.", "Enter."]
+steps = ["Chọn profile kín.", "Nhập độ nhô trực tiếp hoặc kéo tay nắm trắng. Giữ Shift khi kéo để đổi theo bước 0,10 mm.", "Enter."]
 options = ["Flip: đảo chiều."]
 
 [[commands]]
@@ -7199,8 +7210,8 @@ handler = "om9_addon_session"
 interactive = true
 builder = true
 aliases = ["ObjectOnCrv"]
-summary = "Rải bản sao vật (dựng ở gốc CPlane) dọc đường cong, co dần, xoay dần."
-steps = ["Chọn đường cong và vật.", "Chỉnh số lượng / khoảng cách.", "Enter."]
+summary = "Rải bản sao của vật hoặc đá dọc đường cong, giữ vật và đường nguồn."
+steps = ["Chọn đường và vật. Với đường đã chọn, dùng F6 rồi Object on Curve Sel và chọn vật.", "CPlane dùng gốc mặt phẳng dựng. F4 và Down dùng vật dựng tại gốc thế giới, trục âm Z hướng về tâm hoặc thẳng xuống. Với Direction=Object, chọn thêm điểm, đường hoặc mặt NURBS làm đích cuối cùng. Flip đảo hướng.", "Kéo tay nắm hồng để chỉnh đoạn, đỏ để dịch theo pháp tuyến, trắng để xoay, xanh lam để chỉnh tỉ lệ đầu và cuối. Kéo tay nắm tím để chỉnh bước.", "Spacing chia đều với bước tối thiểu. Fixed giữ đúng bước. Gem Size dùng bề rộng X của một vật. TaperSpacing thay đổi bước theo tỉ lệ vật.", "Với một đá OM9 tại gốc, bật GemTops để đặt mặt bàn trên đường thay cho đai đá. Enter tạo bản sao, Esc hủy."]
 
 [[commands]]
 id = "BuilderSurfaceInset"
@@ -7211,7 +7222,7 @@ builder = true
 mesh_data = true
 aliases = ["SurfaceInset", "gvInset"]
 summary = "Dựng thành lõm NURBS từ đường kín trên mặt."
-steps = ["Chọn vật và đường cong kín trên mặt.", "Chỉnh góc, chiều dài thành và hướng.", "Enter."]
+steps = ["Chọn mặt, chỉnh góc và chiều dài thành.", "Nếu bật Direction, bấm hai điểm chỉ hướng nghiêng.", "Chọn đường kín trên mặt và nhấn Enter."]
 
 [[commands]]
 id = "BuilderMeshReducer"
@@ -7529,6 +7540,15 @@ label = "Đối xứng profile"
 default = false
 commands = ["BuilderProfilePlacer"]
 enabled_when = "pp_mode=free_place"
+
+[[settings]]
+key = "pp_mirror_rotate"
+type = "bool"
+option = "MirrorRotate"
+label = "Đảo góc và dịch X khi đối xứng"
+default = true
+commands = ["BuilderProfilePlacer"]
+enabled_when = "pp_mirror=true"
 
 [[settings]]
 key = "pp_added_stations"
@@ -8093,9 +8113,98 @@ key = "pr_support_type"
 type = "enum"
 option = "SupportType"
 label = "Kiểu chân đỡ"
-choices = ["tapered", "cylinder", "tree", "ring_sprue"]
-choice_labels = ["Côn BelSupport", "Trụ thẳng", "Nhánh cây (Tree)", "Sprue gốc (MT9)"]
+choices = ["tapered", "cylinder", "tree", "ring_sprue", "tapered_line", "blend"]
+choice_labels = ["Côn BelSupport", "Trụ thẳng", "Nhánh cây (Tree)", "Sprue gốc (MT9)", "Chân côn hai điểm", "Chân nối cong"]
 default = "tapered"
+commands = ["Builder3dPrinting"]
+
+[[settings]]
+key = "pr_chain"
+type = "bool"
+option = "ChainSupports"
+label = "Nối tiếp từ điểm cuối"
+default = true
+commands = ["Builder3dPrinting"]
+
+[[settings]]
+key = "pr_arm_length"
+type = "length"
+option = "ArmLength"
+label = "Chiều dài đoạn thẳng"
+default = 0.75
+min = 0.25
+max = 3.0
+step = 0.05
+commands = ["Builder3dPrinting"]
+
+[[settings]]
+key = "pr_blend_tension"
+type = "float"
+option = "BlendTension"
+label = "Độ căng đoạn nối"
+default = 1.0
+min = 0.1
+max = 3.0
+step = 0.1
+commands = ["Builder3dPrinting"]
+
+[[settings]]
+key = "pr_blend_continuity"
+type = "enum"
+option = "BlendContinuity"
+label = "Độ liên tục đoạn nối"
+choices = ["continuity", "position", "tangency"]
+choice_labels = ["Liên tục G1", "Vị trí G0", "Tiếp tuyến G2"]
+default = "continuity"
+commands = ["Builder3dPrinting"]
+
+[[settings]]
+key = "pr_start_diameter"
+type = "length"
+option = "StartDiameter"
+label = "Đường kính đầu chạm"
+default = 0.55
+min = 0.05
+max = 10.0
+step = 0.05
+commands = ["Builder3dPrinting"]
+
+[[settings]]
+key = "pr_end_diameter"
+type = "length"
+option = "EndDiameter"
+label = "Đường kính chân"
+default = 1.2
+min = 0.05
+max = 10.0
+step = 0.05
+commands = ["Builder3dPrinting"]
+
+[[settings]]
+key = "pr_auto_project"
+type = "bool"
+option = "AutoProject"
+label = "Chiếu điểm cuối xuống đế"
+default = true
+commands = ["Builder3dPrinting"]
+
+[[settings]]
+key = "pr_base_z"
+type = "length"
+option = "BaseZ"
+label = "Cao độ khi chưa chọn đế (mm)"
+default = 0.0
+min = -1000.0
+max = 1000.0
+step = 0.1
+commands = ["Builder3dPrinting"]
+
+[[settings]]
+key = "pr_shared_start"
+type = "bool"
+option = "SharedStartPoint"
+label = "Dùng chung điểm đầu"
+default = false
 commands = ["Builder3dPrinting"]
 
 [[settings]]
@@ -8172,6 +8281,25 @@ default = 4.0
 min = 0.5
 max = 30.0
 step = 0.25
+commands = ["Builder3dPrinting"]
+
+[[settings]]
+key = "pr_cylinder_height"
+type = "length"
+option = "Height"
+label = "Chiều cao trụ"
+default = 4.0
+min = -30.0
+max = 30.0
+step = 0.1
+commands = ["Builder3dPrinting"]
+
+[[settings]]
+key = "pr_define_dimensions"
+type = "bool"
+option = "DefineDimensions"
+label = "Đặt đường kính và chiều cao"
+default = false
 commands = ["Builder3dPrinting"]
 
 [[settings]]
@@ -8293,8 +8421,8 @@ key = "ooc_mode"
 type = "enum"
 option = "Mode"
 label = "Theo"
-choices = ["count", "spacing"]
-choice_labels = ["Số lượng", "Khoảng cách"]
+choices = ["count", "spacing", "fixed", "gem_size"]
+choice_labels = ["Số lượng", "Khoảng cách tối thiểu", "Bước cố định", "Kích thước đá"]
 default = "count"
 commands = ["BuilderObjectOnCrv"]
 
@@ -8302,6 +8430,7 @@ commands = ["BuilderObjectOnCrv"]
 key = "ooc_count"
 type = "int"
 option = "Count"
+enabled_when = "ooc_mode=count"
 label = "Số bản sao"
 default = 10
 min = 1
@@ -8312,6 +8441,7 @@ commands = ["BuilderObjectOnCrv"]
 key = "ooc_spacing"
 type = "length"
 option = "Spacing"
+enabled_when = "ooc_mode=spacing|fixed"
 label = "Khoảng cách"
 default = 2.0
 min = 0.05
@@ -8388,7 +8518,7 @@ type = "percent"
 option = "Hold"
 label = "Điểm giữ"
 default = 40.0
-min = 0.0
+min = 1.0
 max = 100.0
 step = 1.0
 commands = ["BuilderCurveTransformTool"]
@@ -8399,7 +8529,7 @@ type = "percent"
 option = "Bend"
 label = "Điểm uốn"
 default = 50.0
-min = 0.0
+min = 1.0
 max = 100.0
 step = 1.0
 commands = ["BuilderCurveTransformTool"]
@@ -8410,8 +8540,8 @@ type = "angle"
 option = "Angle"
 label = "Góc uốn"
 default = 30.0
-min = -360.0
-max = 360.0
+min = -180.0
+max = 180.0
 step = 1.0
 commands = ["BuilderCurveTransformTool"]
 
@@ -8526,10 +8656,28 @@ commands = ["BuilderSurfaceInset"]
 key = "si_reverse"
 type = "bool"
 option = "Direction"
-label = "Đảo hướng góc nghiêng"
+label = "Chọn hướng nghiêng bằng hai điểm"
 default = false
 enabled_when = "si_mode=surface"
 commands = ["BuilderSurfaceInset"]
+
+[[settings]]
+key = "ooc_direction"
+type = "enum"
+option = "Direction"
+label = "Hướng vật"
+choices = ["cplane", "f4", "down", "object"]
+choice_labels = ["CPlane", "F4", "Down", "Object"]
+default = "cplane"
+commands = ["BuilderObjectOnCrv"]
+
+[[settings]]
+key = "ooc_gem_tops"
+type = "bool"
+option = "GemTops"
+label = "Đặt mặt bàn đá trên đường"
+default = false
+commands = ["BuilderObjectOnCrv"]
 
 [[settings]]
 key = "ooc_start"
@@ -8591,6 +8739,15 @@ key = "ooc_mirror"
 type = "bool"
 option = "Mirror"
 label = "Đối xứng tỷ lệ và góc tại giữa"
+default = false
+commands = ["BuilderObjectOnCrv"]
+
+[[settings]]
+key = "ooc_taper_spacing"
+type = "bool"
+option = "TaperSpacing"
+enabled_when = "ooc_mode=spacing|fixed"
+label = "Thay đổi bước theo kích thước"
 default = false
 commands = ["BuilderObjectOnCrv"]
 
@@ -8657,14 +8814,32 @@ default = false
 commands = ["BuilderBermarkLibrary", "BuilderStullerFindingsLibrary"]
 
 [[settings]]
-key = "ct_scale"
+key = "ct_scale_delta"
 type = "percent"
 option = "Scale"
 label = "Độ giãn"
-default = 100.0
-min = 1.0
-max = 500.0
+default = 0.0
+min = -100.0
+max = 100.0
 step = 1.0
+commands = ["BuilderCurveTransformTool"]
+
+[[settings]]
+key = "ct_mirror"
+type = "bool"
+option = "Mirror"
+label = "Uốn cả hai đầu"
+default = false
+commands = ["BuilderCurveTransformTool"]
+
+[[settings]]
+key = "ct_mirror_mode"
+type = "enum"
+option = "MirrorMode"
+label = "Kiểu đối xứng"
+choices = ["reflect", "rotate"]
+default = "reflect"
+enabled_when = "ct_mirror=true"
 commands = ["BuilderCurveTransformTool"]
 
 [[settings]]

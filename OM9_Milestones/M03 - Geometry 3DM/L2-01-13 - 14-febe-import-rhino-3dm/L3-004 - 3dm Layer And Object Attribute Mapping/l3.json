@@ -401,6 +401,11 @@
   "readiness_state": "RUNTIME_VERIFIED_AUTOMATED_GATE",
   "acceptance_category": "THREEDM",
   "runtime_implementation": {
+    "rhino_import_recovery_2026_12_27": {
+      "status": "verified_selected_windows_release",
+      "scope": "OM9 reopen retained counts. Per-camera layer visibility still needs desktop comparison.",
+      "evidence": "docs/validation/2026-12-27-rhino-import-recovery.md"
+    },
     "rhino_import_audit_2026_12_27": {
       "status": "partial_windows_release",
       "scope": "Layer counts survived OM9 reopen. Full attribute fidelity remains open.",

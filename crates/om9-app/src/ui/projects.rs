@@ -5,6 +5,17 @@ use crate::project_manager::{BagFilter, DirectoryEntry, DirectoryKind, MASTER_NA
 
 pub(super) struct DirectoryEditor { kind: DirectoryKind, id: Option<u64>, name: String }
 
+pub(super) struct ProjectCatalogRetry {
+    path: PathBuf,
+    generation: u64,
+    revision: u64,
+    after: std::time::Instant,
+}
+
+fn transient_catalog_memory_error(error: &om9_core::Error) -> bool {
+    matches!(error, om9_core::Error::Budget("available physical RAM" | "available system commit" | "external memory headroom"))
+}
+
 fn directory_choice(ui: &mut egui::Ui, label: &str, kind: DirectoryKind, entries: &[DirectoryEntry], id: &mut Option<u64>, name: &mut String) {
     ui.horizontal(|ui| {
         ui.label(label);
@@ -1673,7 +1684,56 @@ impl MatrixApp {
             let _ = sender.send((result, reservation));
         }).map_err(|error| om9_core::Error::Io(format!("project catalog load worker: {error}")))?;
         self.project_catalog_load_worker = Some(worker);
+        self.project_catalog_retry = None;
         Ok(())
+    }
+
+    fn defer_project_catalog_load(&mut self, error: &om9_core::Error, path: PathBuf, generation: u64, revision: u64) -> bool {
+        if !transient_catalog_memory_error(error) { return false; }
+        self.project_catalog_retry = Some(ProjectCatalogRetry {
+            path, generation, revision, after: std::time::Instant::now() + std::time::Duration::from_secs(5),
+        });
+        true
+    }
+
+    fn start_initial_project_catalog_load(&mut self, path: PathBuf) {
+        self.project_catalog_retry = None;
+        if let Err(error) = self.start_project_catalog_load(path.clone(), true) {
+            self.project_catalog_ready = false;
+            self.project_catalog_error = Some(error.to_string());
+            if self.defer_project_catalog_load(&error, path, self.project_manager_generation, self.project_manager.change_revision()) {
+                self.transcript.append_history(&format!("Project catalog is waiting for memory: {error}"));
+                self.status.info("Projects will load when memory is available. Existing data was retained.");
+            } else {
+                self.transcript.append_history(&format!("Project catalog was not opened: {error}"));
+                self.status.info("Project catalog could not be opened; existing data was retained.");
+            }
+        }
+    }
+
+    fn retry_deferred_project_catalog(&mut self, context: &egui::Context) {
+        let Some(mut retry) = self.project_catalog_retry.take() else { return; };
+        if self.project_catalog_ready || self.project_catalog_path.as_ref() != Some(&retry.path)
+            || self.project_manager_generation != retry.generation || self.project_manager.change_revision() != retry.revision {
+            return;
+        }
+        let now = std::time::Instant::now();
+        if retry.after > now || self.project_draft.is_some() || self.project_confirmation.is_some() || self.project_root_worker.is_some()
+            || self.project_catalog_worker.is_some() || self.project_capture_worker.is_some()
+            || self.project_document_worker.is_some() || self.project_import_worker.is_some() {
+            let delay = if retry.after > now { retry.after - now } else { std::time::Duration::from_secs(5) };
+            context.request_repaint_after(delay);
+            self.project_catalog_retry = Some(retry);
+            return;
+        }
+        if let Err(error) = self.start_project_catalog_load(retry.path.clone(), true) {
+            self.project_catalog_error = Some(error.to_string());
+            if transient_catalog_memory_error(&error) {
+                retry.after = now + std::time::Duration::from_secs(5);
+                self.project_catalog_retry = Some(retry);
+                context.request_repaint_after(std::time::Duration::from_secs(5));
+            }
+        }
     }
 
     pub(super) fn open_project_catalog(&mut self) {
@@ -1690,18 +1750,13 @@ impl MatrixApp {
             }
         };
         self.project_catalog_path = Some(path.clone());
-        if let Err(error) = self.start_project_catalog_load(path, true) {
-                self.project_catalog_ready = false;
-                self.project_catalog_error = Some(error.to_string());
-                self.transcript.append_history(&format!("Project catalog was not opened: {error}"));
-                self.status.info("Project catalog could not be opened; existing data was retained.");
-        }
+        self.start_initial_project_catalog_load(path);
     }
 
     fn reload_project_catalog(&mut self) -> Result<()> {
         if self.project_draft.is_some() { return Err(om9_core::Error::Busy); }
         let path = self.project_catalog_path.clone().ok_or(om9_core::Error::Missing("project catalog path"))?;
-        self.start_project_catalog_load(path, false)
+        self.start_project_catalog_load(path, !self.project_catalog_ready)
     }
 
     fn open_project_folder(&self) -> Result<()> {
@@ -1757,6 +1812,7 @@ impl MatrixApp {
 
     pub(super) fn service_project_catalog(&mut self, context: &egui::Context) {
         self.project_asset_leases.retain(|lease| lease.payload.strong_count() != 0);
+        self.retry_deferred_project_catalog(context);
         if let Some(worker) = self.project_catalog_load_worker.take() {
             match worker.receiver.try_recv() {
                 Err(std::sync::mpsc::TryRecvError::Empty) => {
@@ -1783,6 +1839,7 @@ impl MatrixApp {
                     });
                     match result {
                         Ok(Some((manager, fingerprint))) => {
+                            let recovered = self.project_catalog_error.is_some();
                             if worker.startup { self.project_preserve_embedded = self.document_has_embedded_projects(); }
                             self.project_manager = manager;
                             self.project_manager_generation = self.project_manager_generation.wrapping_add(1);
@@ -1794,16 +1851,26 @@ impl MatrixApp {
                             self.project_catalog_attempted = self.project_catalog_revision;
                             self.project_catalog_fingerprint = Some(fingerprint);
                             self.project_catalog_error = None;
+                            self.project_catalog_retry = None;
+                            if recovered {
+                                self.transcript.append_history("Project catalog loaded.");
+                                self.status.info("Project catalog loaded.");
+                            }
                         }
                         Ok(None) if worker.startup => {
                             self.project_catalog_ready = true;
                             self.project_catalog_revision = None;
                             self.project_catalog_attempted = None;
+                            self.project_catalog_error = None;
+                            self.project_catalog_retry = None;
                         }
                         Ok(None) => self.project_catalog_error = Some("Project catalog not found".into()),
                         Err(error) => {
                             if worker.startup { self.project_catalog_ready = false; }
                             self.project_catalog_error = Some(error.to_string());
+                            if worker.startup && !stale && !worker.cancel.is_canceled() {
+                                self.defer_project_catalog_load(&error, worker.path, worker.generation, worker.revision);
+                            }
                             self.status.warning("Project catalog was not loaded; current projects were retained.");
                         }
                     }
@@ -2318,6 +2385,12 @@ impl MatrixApp {
                     self.project_catalog_attempted = None;
                     self.persist_project_catalog();
                 }
+                if !self.project_catalog_ready {
+                    if self.project_catalog_retry.is_some() { ui.label("Waiting for memory; current projects are retained."); }
+                    let retry = ui.add_enabled(self.project_draft.is_none() && self.project_catalog_load_worker.is_none(), egui::Button::new("Retry loading catalog"));
+                    self.project_action_rects.insert("retry-loading-catalog", retry.rect);
+                    if retry.clicked() { self.project_confirmation = Some((ProjectConfirmation::ReloadCatalog, self.project_manager_generation)); }
+                }
             }
             ui.horizontal(|ui| {
                 let mut all_visible = self.project_manager.rows().iter().all(|row| row.visible);
@@ -2629,6 +2702,85 @@ fn paint_bag(ui: &egui::Ui, rect: Rect, title: &str, summary: &str, numbered: bo
 #[cfg(test)]
 mod project_filter_tests {
     use super::*;
+
+    fn memory_catalog_fixture() -> (MatrixApp, PathBuf) {
+        let folder = std::env::temp_dir().join(format!("om9-catalog-memory-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir(&folder).unwrap();
+        let path = folder.join("catalog.json");
+        crate::project_catalog::save(&path, &crate::project_manager::ProjectManager::new("saved project"), None).unwrap();
+        let mut app = MatrixApp::new(om9_core::model::Document::new("current project")).unwrap();
+        app.project_catalog_path = Some(path.clone());
+        let mut peer = app.controller.coordinator().memory_admission_peer().unwrap();
+        peer.set_physical_memory_sampler(|| Some((64 << 30, 1 << 20)));
+        app.start_initial_project_catalog_load(path.clone());
+        assert!(!app.project_catalog_ready);
+        assert!(app.project_catalog_retry.is_some());
+        assert!(app.project_catalog_load_worker.is_none());
+        (app, path)
+    }
+
+    #[test]
+    fn project_catalog_memory_refusal_recovers_without_document_or_catalog_edits() {
+        let (mut app, path) = memory_catalog_fixture();
+        let before = std::fs::read(&path).unwrap();
+        let mut peer = app.controller.coordinator().memory_admission_peer().unwrap();
+        peer.set_physical_memory_sampler(|| Some((64 << 30, 32 << 30)));
+        app.project_catalog_retry.as_mut().unwrap().after = std::time::Instant::now();
+        let ctx = egui::Context::default();
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        while !app.project_catalog_ready && std::time::Instant::now() < deadline {
+            app.service_project_catalog(&ctx);
+            std::thread::yield_now();
+        }
+        assert!(app.project_catalog_ready);
+        assert_eq!(app.project_manager.active().name, "saved project");
+        assert!(app.project_catalog_error.is_none() && app.project_catalog_retry.is_none());
+        assert!(app.controller.document().entities.is_empty());
+        assert_eq!(app.controller.coordinator().undo_len(), 0);
+        assert_eq!(std::fs::read(&path).unwrap(), before);
+        std::fs::remove_dir_all(path.parent().unwrap()).unwrap();
+    }
+
+    #[test]
+    fn project_catalog_memory_retry_retains_newer_project_edits() {
+        let (mut app, path) = memory_catalog_fixture();
+        let before = std::fs::read(&path).unwrap();
+        let id = app.project_manager.active().id;
+        app.project_manager.rename_project(id, "new local edit").unwrap();
+        app.project_catalog_retry.as_mut().unwrap().after = std::time::Instant::now();
+        app.service_project_catalog(&egui::Context::default());
+        assert!(app.project_catalog_retry.is_none());
+        assert!(!app.project_catalog_ready);
+        assert_eq!(app.project_manager.active().name, "new local edit");
+        assert_eq!(std::fs::read(&path).unwrap(), before);
+        std::fs::remove_dir_all(path.parent().unwrap()).unwrap();
+    }
+
+    #[test]
+    fn project_catalog_memory_retry_waits_for_info_draft_and_keeps_corruption_errors() {
+        let (mut app, path) = memory_catalog_fixture();
+        let mut peer = app.controller.coordinator().memory_admission_peer().unwrap();
+        peer.set_physical_memory_sampler(|| Some((64 << 30, 32 << 30)));
+        app.project_draft = Some(ProjectDraft::from_row(app.project_manager.active(), app.project_manager_generation));
+        app.project_catalog_retry.as_mut().unwrap().after = std::time::Instant::now();
+        let ctx = egui::Context::default();
+        app.service_project_catalog(&ctx);
+        assert!(app.project_catalog_retry.is_some() && app.project_catalog_load_worker.is_none());
+        app.project_draft = None;
+        std::fs::write(&path, b"not a catalog").unwrap();
+        app.project_catalog_retry.as_mut().unwrap().after = std::time::Instant::now();
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        app.service_project_catalog(&ctx);
+        while app.project_catalog_load_worker.is_some() && std::time::Instant::now() < deadline {
+            app.service_project_catalog(&ctx);
+            std::thread::yield_now();
+        }
+        assert!(!app.project_catalog_ready);
+        assert!(app.project_catalog_error.is_some() && app.project_catalog_retry.is_none());
+        assert_eq!(app.project_manager.active().name, "current project");
+        assert_eq!(std::fs::read(&path).unwrap(), b"not a catalog");
+        std::fs::remove_dir_all(path.parent().unwrap()).unwrap();
+    }
 
     #[test]
     fn close_cancels_and_drains_thumbnail_worker_with_panel_hidden() {

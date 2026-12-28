@@ -205,14 +205,16 @@ pub fn context(
             }
     } else if selection.len()==1 && let Some(object)=selection.first()
         && let Some(recipe)=document.history.owner(*object).and_then(|id|document.history.recipes.get(&id))
-        && recipe.command == om9_core::producers::OUTSIDE_RAIL_COMMAND
+        && matches!(recipe.command.as_str(), om9_core::producers::OUTSIDE_RAIL_COMMAND | om9_core::producers::RAIL_PROFILE_COMMAND)
         && recipe.state != om9_core::history::EvaluationState::Detached {
         let editable=!recipe.policy.lock && document.entities.get(object).is_some_and(|entity|
             document.permissions_for_entity(entity,false).is_ok_and(|p|p.editable));
+        let profile = recipe.command == om9_core::producers::RAIL_PROFILE_COMMAND;
+        let label = if profile { "MSR" } else { "Edit Outside" };
         context.actions.push(if editable && providers.m04_builder {
-            Action::enabled("EditHistory","Edit Outside")
+            Action::enabled("EditHistory",label)
         } else {
-            Action::disabled("EditHistory","Edit Outside","Outside rail is locked or builder is unavailable")
+            Action::disabled("EditHistory",label,"History is locked or builder is unavailable")
         });
         }
     context

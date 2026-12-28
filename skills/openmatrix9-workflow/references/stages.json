@@ -5,6 +5,102 @@
   "target": "OM9Standalone",
   "ui_contract": "Matrix9 milestone references and user-approved workspace/layers contracts",
   "stages": {
+    "command-selection": {
+      "skill": "openmatrix9-command-selection",
+      "read_now": [
+        "skills/openmatrix9-command-selection/SKILL.md",
+        "skills/openmatrix9-command-selection/references/jewelry.md"
+      ],
+      "read_if": [
+        {"when": "MCP Live", "paths": ["skills/openmatrix9-command-selection/references/runtime.md"]}
+      ],
+      "exit_criteria": "Nêu lệnh, đầu vào, kiểu kết quả và cách kiểm theo yêu cầu."
+    },
+    "ring-from-image": {
+      "skill": "openmatrix9-ring-from-image",
+      "read_now": [
+        "skills/openmatrix9-command-selection/SKILL.md",
+        "skills/openmatrix9-command-selection/references/jewelry.md",
+        "skills/openmatrix9-ring-from-image/SKILL.md"
+      ],
+      "read_if": [
+        {"when": "MCP Live", "paths": ["skills/openmatrix9-command-selection/references/runtime.md"]}
+      ],
+      "exit_criteria": "Đối chiếu ảnh, số đo và bảng đá, nêu phần ước lượng."
+    },
+    "rings": {
+      "skill": "openmatrix9-rings",
+      "read_now": [
+        "skills/openmatrix9-command-selection/SKILL.md",
+        "skills/openmatrix9-command-selection/references/jewelry.md",
+        "skills/openmatrix9-rings/SKILL.md"
+      ],
+      "read_if": [
+        {"when": "MCP Live", "paths": ["skills/openmatrix9-command-selection/references/runtime.md"]},
+        {"when": "Ảnh hoặc phiếu đá", "paths": ["skills/openmatrix9-ring-from-image/SKILL.md"]}
+      ],
+      "exit_criteria": "Kiểm ni, vai, ổ và khả năng đổi cỡ theo yêu cầu."
+    },
+    "earrings": {
+      "skill": "openmatrix9-earrings",
+      "read_now": [
+        "skills/openmatrix9-command-selection/SKILL.md",
+        "skills/openmatrix9-command-selection/references/jewelry.md",
+        "skills/openmatrix9-earrings/SKILL.md"
+      ],
+      "read_if": [
+        {"when": "MCP Live", "paths": ["skills/openmatrix9-command-selection/references/runtime.md"]}
+      ],
+      "exit_criteria": "Kiểm hướng chốt, lắp khoen và số lượng từng bên."
+    },
+    "bracelets": {
+      "skill": "openmatrix9-bracelets",
+      "read_now": [
+        "skills/openmatrix9-command-selection/SKILL.md",
+        "skills/openmatrix9-command-selection/references/jewelry.md",
+        "skills/openmatrix9-bracelets/SKILL.md"
+      ],
+      "read_if": [
+        {"when": "MCP Live", "paths": ["skills/openmatrix9-command-selection/references/runtime.md"]}
+      ],
+      "exit_criteria": "Kiểm lòng, khe mở hoặc chiều dài gồm khóa theo loại vòng."
+    },
+    "pendants": {
+      "skill": "openmatrix9-pendants",
+      "read_now": [
+        "skills/openmatrix9-command-selection/SKILL.md",
+        "skills/openmatrix9-command-selection/references/jewelry.md",
+        "skills/openmatrix9-pendants/SKILL.md"
+      ],
+      "read_if": [
+        {"when": "MCP Live", "paths": ["skills/openmatrix9-command-selection/references/runtime.md"]}
+      ],
+      "exit_criteria": "Kiểm chiều treo, lỗ xuyên và đường luồn đầu dây."
+    },
+    "chains": {
+      "skill": "openmatrix9-chains",
+      "read_now": [
+        "skills/openmatrix9-command-selection/SKILL.md",
+        "skills/openmatrix9-command-selection/references/jewelry.md",
+        "skills/openmatrix9-chains/SKILL.md"
+      ],
+      "read_if": [
+        {"when": "MCP Live", "paths": ["skills/openmatrix9-command-selection/references/runtime.md"]}
+      ],
+      "exit_criteria": "Kiểm bước lặp, chiều dài hữu dụng và hai đầu nối."
+    },
+    "accessories": {
+      "skill": "openmatrix9-accessories",
+      "read_now": [
+        "skills/openmatrix9-command-selection/SKILL.md",
+        "skills/openmatrix9-command-selection/references/jewelry.md",
+        "skills/openmatrix9-accessories/SKILL.md"
+      ],
+      "read_if": [
+        {"when": "MCP Live", "paths": ["skills/openmatrix9-command-selection/references/runtime.md"]}
+      ],
+      "exit_criteria": "Kiểm cơ cấu gắn hoặc số lượng theo món và cả bộ."
+    },
     "inventory": {
       "skill": "openmatrix9-workflow",
       "read_now": [

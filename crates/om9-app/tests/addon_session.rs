@@ -1276,6 +1276,1127 @@ fn stage_zip(tmp: &Path, catalog: &om9_addons::catalog::Catalog) -> PathBuf {
     path
 }
 
+#[test]
+fn tools_input_boolean_reverse_and_ordered_worker() {
+    use om9_core::{geometry::{Mesh, Transform}, model::Entity};
+    let tmp = std::env::temp_dir().join(format!("om9-reverse-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let mesh = Mesh { vertices: vec![[0.,0.,0.],[4.,0.,0.],[0.,4.,0.],[0.,0.,4.]],
+        faces: vec![vec![0,2,1],vec![0,1,3],vec![1,2,3],vec![2,0,3]], normals: vec![], colors: vec![], corner_uvs: vec![] };
+    let mut doc = Document::with_template_tolerance("Reverse Boolean");
+    let mut ids = Vec::new();
+    for offset in [0., 1., 1.] {
+        let mut e = Entity::new("mesh", Geometry::Mesh(mesh.clone()), None);
+        e.placement = Transform::translation([offset, 0., 0.]);
+        ids.push(e.id);
+        doc.entities.insert(e.id, e);
+    }
+    let (target, first, second) = (ids[0], ids[1].max(ids[2]), ids[1].min(ids[2]));
+    let mut app = om9_app::ui::MatrixApp::new(doc).unwrap();
+    let feats = features();
+    let names: Vec<_> = feats.iter().map(|(id, command)| FeatureName { id, command: command.as_deref() }).collect();
+    app.controller.attach_addons(host(&tmp), &names);
+    let before = app.controller.document().clone();
+    app.controller.select_objects(&[first]).unwrap();
+    let ctx = app.f6_context();
+    let actions: Vec<_> = ctx.actions.iter().filter(|a| a.id == "gvReverseInputBoolean").collect();
+    assert_eq!(actions.len(), 1);
+    assert!(actions[0].availability.enabled());
+    app.controller.dispatch(&actions[0].id, InvocationOrigin::F6).unwrap();
+    assert!(app.controller.selected().is_empty());
+    assert!(app.controller.prompt_text().contains("objects to cut"));
+    assert!(app.controller.addon_builder().is_none());
+    app.controller.cancel();
+    assert_eq!(app.controller.document(), &before);
+    for reverse in [true, false] {
+        if reverse {
+            app.controller.select_objects(&[first]).unwrap();
+            app.controller.submit("_gvReverseInputBoolean").unwrap();
+            app.controller.select_objects(&[target]).unwrap();
+        } else {
+            app.controller.select_objects(&[target]).unwrap();
+            app.controller.submit("BooleanBuilder").unwrap();
+            app.controller.accept_addon_builder().unwrap();
+            app.controller.reset_builder_defaults();
+            assert!(app.controller.selected().is_empty());
+            app.controller.select_objects(&[target]).unwrap();
+            app.controller.submit("OneByOne=Yes").unwrap();
+            app.controller.submit("KeepCutters=No").unwrap();
+            app.controller.accept_addon_builder().unwrap();
+            app.controller.select_objects(&[first, second]).unwrap();
+        }
+        app.controller.refresh_addon_session();
+        assert!(app.controller.boolean_builder_worker_preview());
+        if reverse { app.controller.submit("").unwrap(); } else { app.controller.accept_addon_builder().unwrap(); }
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
+        while app.controller.boolean_builder_worker_pending() {
+            if let Some(result) = app.controller.poll_boolean_builder_worker() { result.unwrap(); break; }
+            assert!(std::time::Instant::now() < deadline);
+            std::thread::yield_now();
+        }
+        let after = &app.controller.document().entities;
+        assert_ne!(after[&target].geometry, before.entities[&target].geometry);
+        if !reverse { assert!(!after.contains_key(&first)); }
+        assert_eq!(after[&second], before.entities[&second]);
+        assert_eq!(app.controller.coordinator().undo_len(), 1);
+        assert!(app.controller.can_undo_boolean());
+        if reverse {
+            app.controller.submit("UndoBoolean").unwrap();
+        } else {
+            app.controller.submit("BooleanBuilder").unwrap();
+            assert!(app.controller.prompt_text().contains("UndoBoolean"));
+            app.controller.submit("U").unwrap();
+        }
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
+        while app.controller.history_worker_pending() {
+            if let Some(result) = app.controller.poll_history_worker() { result.unwrap(); break; }
+            assert!(std::time::Instant::now() < deadline);
+            std::thread::yield_now();
+        }
+        assert!(!app.controller.can_undo_boolean());
+        assert_eq!(app.controller.document(), &before);
+        app.controller.submit("Point").unwrap();
+        app.controller.submit("11,12,13").unwrap();
+        assert_eq!(app.controller.coordinator().undo_len(), 1);
+        assert!(app.controller.submit("UndoBoolean").is_err());
+        assert_eq!(app.controller.document().entities.len(), before.entities.len()+1);
+        app.controller.undo().unwrap();
+        assert_eq!(app.controller.document(), &before);
+    }
+    fs::remove_dir_all(tmp).unwrap();
+}
+
+#[test]
+fn tools_input_resizer_system_change_converts_batch_atomically() {
+    use om9_addons::settings::SettingValue as V;
+    let tmp = std::env::temp_dir().join(format!("om9-resize-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let mut c = Controller::new(Document::with_template_tolerance("resize"), Limits::default()).unwrap();
+    let feats = features();
+    let names: Vec<_> = feats.iter().map(|(id, command)| FeatureName { id, command: command.as_deref() }).collect();
+    c.attach_addons(host(&tmp), &names);
+    c.submit("BuilderResize").unwrap();
+    c.submit("SizeSystem=vnm").unwrap();
+    let b = c.addon_builder().unwrap();
+    assert_eq!(b.value("rs_ring_size"), Some(&V::Float(17.32)));
+    assert_eq!(b.value("rs_sizes"), Some(&V::Str("16.51, 18.13".into())));
+    c.set_builder_value("rs_size_system", V::Str("iso".into())).unwrap();
+    c.submit("SizeSystem=us").unwrap();
+    assert_eq!(c.addon_builder().unwrap().value("rs_sizes"), Some(&V::Str("6, 8".into())));
+    c.set_builder_text("rs_sizes", "6; bad").unwrap();
+    assert!(c.set_builder_text("rs_size_system", "vnm").is_err());
+    let b = c.addon_builder().unwrap();
+    assert_eq!(b.value("rs_size_system"), Some(&V::Str("us".into())));
+    assert_eq!(b.value("rs_ring_size"), Some(&V::Float(7.)));
+    assert_eq!(b.value("rs_sizes"), Some(&V::Str("6; bad".into())));
+    assert_eq!(c.coordinator().undo_len(), 0);
+    c.cancel();
+    for cmd in ["RingRail","Diameter=18","", "BuilderResize"] { c.submit(cmd).unwrap(); }
+    c.refresh_builder_preview();
+    c.set_builder_text("rs_size_system", "vnm").unwrap();
+    c.set_builder_text("rs_ring_size", "7").unwrap();
+    c.set_builder_text("rs_sizes", "16.51,18.13").unwrap();
+    c.set_builder_text("rs_size_system", "us").unwrap();
+    let b = c.addon_builder().unwrap();
+    assert_eq!(b.value("rs_sizes"), Some(&V::Str("6, 8".into())));
+    assert_eq!(b.value("rs_ring_size"), Some(&V::Float(7.75)));
+    c.set_builder_text("rs_size_system", "vnm").unwrap();
+    assert_eq!(c.addon_builder().unwrap().value("rs_ring_size"), Some(&V::Float(18.)));
+    drop(c);
+    fs::remove_dir_all(tmp).unwrap();
+}
+
+#[test]
+fn tools_input_all_menu_entries_start_without_document_edits() {
+    let tmp = std::env::temp_dir().join(format!("om9-tools-input-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let addon = host(&tmp);
+    let feats = features();
+    let names: Vec<_> = feats.iter().map(|(id, command)| FeatureName { id, command: command.as_deref() }).collect();
+    for code in om9_app::menu_catalog::TOOLS {
+        let mut c = Controller::new(Document::with_template_tolerance("tools input"), Limits::default()).unwrap();
+        c.attach_addons(addon.clone(), &names);
+        c.submit(code).unwrap_or_else(|e| panic!("{code}: {e}"));
+        assert!(c.document().entities.is_empty(), "{code}");
+        assert_eq!(c.coordinator().undo_len(), 0, "{code}");
+        if let Some(builder) = c.addon_builder() {
+            let prompt = c.prompt_text();
+            if *code != "BuilderRingRail" {
+                for (key, label) in builder.tokens_tr(c.tr()) {
+                    let spec = builder.specs.iter().find(|s| s.key == key).unwrap();
+                    if !builder.active(spec) || builder.hidden(spec) { continue; }
+                    assert!(prompt.contains(&label), "{code}: missing {label}: {prompt}");
+                }
+            }
+        }
+        if c.is_running() || c.addon_session().is_some() || c.addon_builder().is_some()
+            || *code == "BuilderMetalWeights" {
+            c.submit("Cancel").unwrap_or_else(|e| panic!("{code}: Cancel: {e}; prompt={}", c.prompt_text()));
+        }
+        assert!(c.addon_session().is_none(), "{code}: session survived Cancel");
+        assert!(c.addon_builder().is_none(), "{code}: builder survived Cancel");
+        assert!(c.builder().is_none(), "{code}: core builder survived Cancel");
+        assert_eq!(c.coordinator().undo_len(), 0, "{code}: Cancel added Undo");
+    }
+    drop(addon);
+    fs::remove_dir_all(tmp).unwrap();
+}
+
+#[test]
+fn tools_input_windows_escape_release_after_accelerator_guards_drafts_and_focus() {
+    use eframe::egui::{self, Event, Key, Modifiers};
+    let tmp = std::env::temp_dir().join(format!("om9-esc-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let mut app = om9_app::ui::MatrixApp::new(Document::with_template_tolerance("Escape")).unwrap();
+    let feats = features();
+    let names: Vec<_> = feats.iter().map(|(id, command)| FeatureName { id, command: command.as_deref() }).collect();
+    app.controller.attach_addons(host(&tmp), &names);
+    app.controller.submit("gvProfilePlacer").unwrap();
+    for arg in ["Mode=free_place", "Position=45", "Mirror=Yes"] { app.controller.submit(arg).unwrap(); }
+    let ctx = egui::Context::default();
+    let frame = |app: &mut om9_app::ui::MatrixApp, events| {
+        let mut output = ctx.run_ui(egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1280.,900.))),
+            events, ..Default::default()
+        }, |ui| app.show(ui));
+        output.textures_delta.clear();
+    };
+    let key = |key, pressed| Event::Key { key, physical_key: Some(key), pressed, repeat: false, modifiers: Modifiers::NONE };
+    frame(&mut app, vec![]);
+    frame(&mut app, vec![key(Key::B, true), Event::Text("b".into()), key(Key::B, false)]);
+    assert!(!app.controller.prompt_text().contains("BreakMirror"));
+    app.transcript.set_draft("Tilt=3");
+    frame(&mut app, vec![key(Key::Escape, false)]);
+    assert!(app.controller.addon_session().is_some());
+    app.transcript.set_draft("");
+    frame(&mut app, vec![Event::WindowFocused(true), key(Key::Escape, false)]);
+    assert!(app.controller.addon_session().is_some());
+    app.controller.cancel();
+    app.controller.submit("gvProfilePlacer").unwrap();
+    for arg in ["Mode=free_place", "Position=45", "Mirror=Yes"] { app.controller.submit(arg).unwrap(); }
+    frame(&mut app, vec![key(Key::B, true), Event::Text("b".into()), key(Key::B, false)]);
+    frame(&mut app, vec![key(Key::Backspace, true), key(Key::Backspace, false),
+        Event::Text("b".into()), key(Key::Escape, false)]);
+    assert_eq!(app.transcript.draft(), "");
+    assert!(app.controller.addon_session().is_none());
+    app.controller.submit("gvRPSupport").unwrap();
+    for _ in 0..3 {
+        frame(&mut app, vec![key(Key::L, true), Event::Text("l".into()), key(Key::L, false)]);
+    }
+    frame(&mut app, vec![key(Key::Backspace, true), key(Key::Backspace, false)]);
+    frame(&mut app, vec![Event::Text("l".into()),Event::Text("l".into()),Event::Text("l".into()), key(Key::Escape, false)]);
+    assert_eq!(app.transcript.draft(), "");
+    assert!(app.controller.addon_session().is_none());
+    assert_eq!(app.controller.coordinator().undo_len(), 0);
+    fs::remove_dir_all(tmp).unwrap();
+}
+
+#[test]
+fn tools_input_inline_actions_match_mouse_and_keyboard() {
+    use eframe::egui::{self, Event, Modifiers, PointerButton};
+    let tmp = std::env::temp_dir().join(format!("om9-tools-gestures-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let addon = host(&tmp);
+    let feats = features();
+    let names: Vec<_> = feats
+        .iter()
+        .map(|(id, cmd)| FeatureName {
+            id,
+            command: cmd.as_deref(),
+        })
+        .collect();
+    let mut covered = Vec::new();
+    let mut pairs = 0;
+    for &code in om9_app::menu_catalog::TOOLS {
+        // Dedicated Ring Rail and Metal Weights UI, plus four selection-only starters.
+        if matches!(
+            code,
+            "BuilderRingRail"
+                | "BuilderMetalWeights"
+                | "gvSmartMSR"
+                | "gvJoinHistory"
+                | "BuilderObjectChecker"
+                | "BuilderProfileMerge"
+        ) {
+            continue;
+        }
+        // Reuse the shell, but start each gesture in a new command and
+        // egui context. Check the full prompt before sending the event.
+        let mut app = om9_app::ui::MatrixApp::new(Document::with_template_tolerance("input")).unwrap();
+        app.controller.attach_addons(addon.clone(), &names);
+        let open = |app: &mut om9_app::ui::MatrixApp, free_place| {
+            app.controller.cancel();
+            app.transcript.set_draft("");
+            app.controller.dispatch(code, InvocationOrigin::Menu).unwrap();
+            if free_place {
+                for cmd in ["Mode=free_place", "Position=45", "Mirror=Yes"] {
+                    app.controller.submit(cmd).unwrap();
+                }
+            }
+        };
+        for free_place in [false, true] {
+            if free_place && code != "BuilderProfilePlacer" {
+                continue;
+            }
+            open(&mut app, free_place);
+            let prompt = app.controller.prompt_text();
+            let options = prompt
+                .rsplit_once(" ( ")
+                .unwrap_or_else(|| panic!("{code}: {prompt}"))
+                .1;
+            let mut seen = std::collections::BTreeSet::new();
+            for label in options.split_whitespace().filter_map(|t| {
+                t.split_once('=')
+                    .map(|p| p.0)
+                    .or_else(|| (t == "BreakMirror").then_some(t))
+            }) {
+                let name = label.rsplit(']').next().unwrap();
+                let mut outcomes = Vec::new();
+                for mouse in [false, true] {
+                    open(&mut app, free_place);
+                    let ctx = egui::Context::default();
+                    let frame = |app: &mut om9_app::ui::MatrixApp, events| {
+                        let mut output = ctx.run_ui(
+                            egui::RawInput {
+                                screen_rect: Some(egui::Rect::from_min_size(
+                                    egui::Pos2::ZERO,
+                                    egui::vec2(1280., 900.),
+                                )),
+                                events,
+                                ..Default::default()
+                            },
+                            |ui| app.show(ui),
+                        );
+                        output.textures_delta.clear();
+                        output.shapes
+                    };
+                    let _ = frame(&mut app, vec![]);
+                    let painted = frame(&mut app, vec![]);
+                    let before = app.controller.prompt_text();
+                    assert_eq!(before, prompt);
+                    let pos = app
+                        .command_option_token_rect(name)
+                        .unwrap_or_else(|| panic!("{code}: {name}"))
+                        .center();
+                    if mouse {
+                        for pressed in [true, false] {
+                            let _ = frame(
+                                &mut app,
+                                vec![
+                                    Event::PointerMoved(pos),
+                                    Event::PointerButton {
+                                        pos,
+                                        button: PointerButton::Primary,
+                                        pressed,
+                                        modifiers: Modifiers::NONE,
+                                    },
+                                ],
+                            );
+                        }
+                    } else {
+                        // Read the actual underline, including explicit [key] labels.
+                        let start = prompt
+                            .rfind(&format!(" {label}="))
+                            .or_else(|| prompt.rfind(&format!(" {label} ")))
+                            .unwrap()
+                            + 1;
+                        let letter = painted
+                            .iter()
+                            .find_map(|shape| {
+                                let egui::Shape::Text(t) = &shape.shape else {
+                                    return None;
+                                };
+                                let job = &t.galley.job;
+                                if job.text != prompt {
+                                    return None;
+                                }
+                                job.sections.iter().find_map(|section| {
+                                    let r = section.byte_range.start.0..section.byte_range.end.0;
+                                    (r.start >= start
+                                        && r.end <= start + label.len()
+                                        && section.format.underline.width > 0.)
+                                        .then(|| job.text[r].to_ascii_uppercase())
+                                })
+                            })
+                            .unwrap_or_else(|| panic!("missing underline {code} {name}: {prompt}"));
+                        assert!(seen.insert(letter.clone()), "{code} {name} repeats {letter}");
+                        if free_place && name == "Mirror" {
+                            assert_eq!(letter, "C");
+                        }
+                        let _ = frame(
+                            &mut app,
+                            vec![
+                                Event::Key {
+                                    key: egui::Key::from_name(&letter).unwrap(),
+                                    physical_key: None,
+                                    pressed: true,
+                                    repeat: false,
+                                    modifiers: Modifiers::NONE,
+                                },
+                                Event::Text(letter.to_ascii_lowercase()),
+                            ],
+                        );
+                    }
+                    let after = app.controller.prompt_text();
+                    let draft = app.transcript.draft().to_owned();
+                    assert!(
+                        after != before || draft == format!("{name}="),
+                        "{code} {name} mouse={mouse}: {draft:?}"
+                    );
+                    assert_eq!(app.controller.coordinator().undo_len(), 0, "{code}");
+                    assert!(app.controller.document().entities.is_empty(), "{code}");
+                    outcomes.push((after, draft));
+                }
+                assert_eq!(outcomes[0], outcomes[1], "{code} {name}");
+                pairs += 1;
+            }
+            assert!(!seen.is_empty(), "{code}");
+            println!("{code} free_place={free_place} checked {} options", seen.len());
+        }
+        covered.push(code);
+    }
+    assert_eq!(covered.len(), 25);
+    println!("{pairs} paired mouse and keyboard checks across 25 Tools entries");
+    drop(addon);
+    fs::remove_dir_all(tmp).unwrap();
+}
+
+#[test]
+fn tools_input_end_cap_shortcuts_draft_right_click_and_undo() {
+    use eframe::egui::{self, Event, Modifiers, PointerButton, Pos2, Rect, Vec2};
+    use om9_scene::workspace::ViewId;
+    let tmp = std::env::temp_dir().join(format!("om9-tools-pointer-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let mut doc = Document::with_template_tolerance("end cap input");
+    let curve = om9_core::model::Entity::new("Profile", Geometry::Curve(Curve::Circle {
+        center: [0.; 3], x: [1.,0.,0.], y: [0.,1.,0.], radius: 2., domain: [0., std::f64::consts::TAU], angle_domain: None,
+    }), None);
+    let source = curve.id;
+    doc.entities.insert(source, curve);
+    let mut app = om9_app::ui::MatrixApp::new(doc).unwrap();
+    let feats = features();
+    let names: Vec<_> = feats.iter().map(|(id, command)| FeatureName { id, command: command.as_deref() }).collect();
+    app.controller.attach_addons(host(&tmp), &names);
+    app.controller.select_objects(&[source]).unwrap();
+    app.controller.submit("gvProfileEndCap").unwrap();
+    assert!(app.controller.addon_session().unwrap().reply.state["builder_handles"].is_array());
+    app.controller.submit("2.5").unwrap();
+    assert_eq!(app.controller.addon_builder().unwrap().value("pec_amount"), Some(&om9_addons::settings::SettingValue::Float(2.5)));
+    assert!(app.controller.submit("0").is_err());
+    app.controller.submit("F").unwrap();
+    assert_eq!(app.controller.addon_builder().unwrap().value("pec_flip"), Some(&om9_addons::settings::SettingValue::Bool(true)));
+    let ctx = egui::Context::default();
+    let mut time = 0.;
+    let mut frame = |app: &mut om9_app::ui::MatrixApp, events: Vec<Event>| {
+        time += 1./30.;
+        let mut output = ctx.run_ui(egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(1280.,900.))), time:Some(time), events, ..Default::default() }, |ui| app.show(ui));
+        output.textures_delta.clear();
+    };
+    frame(&mut app, vec![]); frame(&mut app, vec![]);
+    assert!(app.command_option_token_rect("Amount").is_some());
+    let flip = app.command_option_token_rect("Flip").expect("inline Flip").center();
+    for pressed in [true,false] {
+        frame(&mut app, vec![Event::PointerMoved(flip), Event::PointerButton { pos:flip, button:PointerButton::Primary, pressed, modifiers:Modifiers::NONE }]);
+    }
+    assert_eq!(app.controller.addon_builder().unwrap().value("pec_flip"), Some(&om9_addons::settings::SettingValue::Bool(false)));
+    frame(&mut app, vec![Event::Key { key:egui::Key::A, physical_key:None, pressed:true, repeat:false, modifiers:Modifiers::NONE }, Event::Text("a".into())]);
+    assert_eq!(app.transcript.draft(), "Amount=");
+    app.transcript.set_draft("");
+    // The manual's Shift drag is measured in mm, independently of the viewport scale.
+    let view = ViewId::ThroughFinger;
+    let rect = app.view_rects[&view];
+    let viewport = om9_scene::camera::Viewport { origin:[rect.left() as f64,rect.top() as f64], size:[rect.width() as f64,rect.height() as f64] };
+    let camera = &app.controller.workspace.views[&view].camera;
+    let project = |z| {
+        let hit = camera.project([0.,0.,z],viewport).unwrap().unwrap();
+        egui::pos2(hit.screen[0] as f32,hit.screen[1] as f32)
+    };
+    let (from,to,released,quick_from,quick_to) = (project(2.5),project(3.87),project(4.26),project(4.3),project(5.18));
+    let modifiers = Modifiers { shift:true,..Modifiers::NONE };
+    frame(&mut app, vec![Event::ModifiersChanged(modifiers), Event::PointerMoved(from), Event::PointerButton { pos:from, button:PointerButton::Primary, pressed:true, modifiers }]);
+    frame(&mut app, vec![Event::PointerMoved(to)]);
+    // A Shift release delivered later in the mouse-up frame must not undo the 0.10 mm step.
+    frame(&mut app, vec![Event::PointerMoved(released),
+        Event::PointerButton { pos:released,button:PointerButton::Primary,pressed:false,modifiers },
+        Event::ModifiersChanged(Modifiers::NONE)]);
+    assert_eq!(app.controller.addon_builder().unwrap().value("pec_amount"),Some(&om9_addons::settings::SettingValue::Float(4.3)));
+    frame(&mut app, vec![
+        Event::PointerMoved(quick_from),
+        Event::PointerButton { pos:quick_from,button:PointerButton::Primary,pressed:true,modifiers },
+        Event::PointerMoved(quick_to),
+        Event::PointerButton { pos:quick_to,button:PointerButton::Primary,pressed:false,modifiers },
+        Event::ModifiersChanged(Modifiers::NONE),
+    ]);
+    assert_eq!(app.controller.addon_builder().unwrap().value("pec_amount"),Some(&om9_addons::settings::SettingValue::Float(5.2)));
+    frame(&mut app, vec![Event::ModifiersChanged(Modifiers::NONE)]);
+    let p = app.view_rects[&ViewId::Perspective].center();
+    let right = |pos, pressed| vec![Event::PointerMoved(pos), Event::PointerButton { pos, button:PointerButton::Secondary, pressed, modifiers:Modifiers::NONE }];
+    // A pasted/full parameter name uses the same value-entry stage as its key and token.
+    app.transcript.set_draft("Amount");
+    frame(&mut app, right(p,true)); frame(&mut app, right(p,false));
+    assert_eq!(app.transcript.draft(), "Amount=");
+    assert_eq!(app.controller.coordinator().undo_len(),0);
+    app.transcript.set_draft("Amount=3");
+    frame(&mut app, right(p,true)); frame(&mut app, right(p,false));
+    assert_eq!(app.transcript.draft(), "");
+    assert_eq!(app.controller.addon_builder().unwrap().value("pec_amount"), Some(&om9_addons::settings::SettingValue::Float(3.)));
+    assert_eq!(app.controller.coordinator().undo_len(), 0);
+    // Orbit must keep both the draft and the uncommitted command.
+    app.transcript.set_draft("Amount=4");
+    frame(&mut app, right(p,true));
+    let q = p + Vec2::new(35.,10.);
+    frame(&mut app, vec![Event::PointerMoved(q)]); frame(&mut app, right(q,false));
+    assert_eq!(app.transcript.draft(), "Amount=4");
+    assert_eq!(app.controller.coordinator().undo_len(), 0);
+    app.transcript.set_draft("");
+    frame(&mut app, right(q,true)); frame(&mut app, right(q,false));
+    assert_eq!(app.controller.document().entities.len(), 2);
+    assert_eq!(app.controller.coordinator().undo_len(), 1);
+    app.controller.undo().unwrap();
+    assert_eq!(app.controller.document().entities.len(), 1);
+    assert!(app.controller.document().entities.contains_key(&source));
+    drop(app);
+    fs::remove_dir_all(tmp).unwrap();
+}
+
+#[test]
+fn tools_input_join_history_accepts_postselection_and_invalid_enter_keeps_stage() {
+    let mut doc = Document::with_template_tolerance("join after start");
+    let mut ids = vec![];
+    for (start, end) in [([0.,0.,0.], [1.,0.,0.]), ([1.,0.,0.], [2.,0.,0.])] {
+        let e = om9_core::model::Entity::new("source", Geometry::Curve(Curve::Line { start, end, domain:[0.,1.] }), None);
+        ids.push(e.id); doc.entities.insert(e.id,e);
+    }
+    let mut c = Controller::new(doc, Limits::default()).unwrap();
+    c.submit("gvJoinHistory").unwrap();
+    assert!(c.submit("").is_err());
+    assert_eq!(c.addon_session().unwrap().code, "gvJoinHistory");
+    assert_eq!(c.coordinator().undo_len(),0);
+    c.select_objects(&ids).unwrap();
+    c.refresh_addon_session();
+    c.submit("").unwrap();
+    assert!(c.addon_session().is_none());
+    assert_eq!(c.document().entities.len(),3);
+    assert_eq!(c.coordinator().undo_len(),1);
+    for id in &ids { assert!(c.document().entities.contains_key(id)); }
+    c.undo().unwrap();
+    assert_eq!(c.document().entities.len(),2);
+}
+
+#[cfg(feature = "occt-brep")]
+#[test]
+fn tools_input_four_profile_folded_rails_sweep_the_selected_branch() {
+    let tmp = std::env::temp_dir().join(format!("om9-folded-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let mut doc = Document::with_template_tolerance("Folded rails");
+    let mut rails = Vec::new();
+    for (y,z) in [(3.,0.),(-3.,0.),(3.,3.),(-3.,3.)] {
+        let rail = Curve::Nurbs(om9_core::geometry::NurbsCurve {
+            degree: 2, poles: vec![[-8., y, z-8.], [24., y, z], [-8., y, z+8.]],
+            weights: vec![1.;3], knots: vec![0.,0.,0.,1.,1.,1.],
+            domain: [0.,1.], periodic: false, reversed: y < 0., seam: None,
+        });
+        let item = om9_core::model::Entity::new("Rail", Geometry::Curve(rail), None);
+        rails.push(item.id);
+        doc.entities.insert(item.id, item);
+    }
+    let mut c = Controller::new(doc, Limits::default()).unwrap();
+    let feats = features();
+    let names: Vec<_> = feats.iter().map(|(id, command)| FeatureName { id, command: command.as_deref() }).collect();
+    c.attach_addons(host(&tmp), &names);
+    c.set_cplane_from_three_points([0.;3], [1.,0.,0.], [0.,0.,1.]).unwrap();
+    c.select_objects(&rails).unwrap();
+    c.run_addon_command("BuilderFourProfile").unwrap();
+    c.submit("Position=32").unwrap();
+    c.submit("L").unwrap();
+    c.session_point([-2.7,0.,-0.7]).unwrap();
+    c.session_point([-2.7,0.,11.]).unwrap();
+    c.submit("A").unwrap();
+    c.submit("L").unwrap();
+    c.session_point([2.7,0.,10.5]).unwrap();
+    c.session_point([2.7,0.,-0.8]).unwrap();
+    c.submit("").unwrap();
+    let placed = c.document().clone();
+    let profiles: Vec<_> = placed.entities.keys().filter(|id| !rails.contains(id)).copied().collect();
+    assert_eq!(profiles.len(), 2);
+    c.set_history_record(true).unwrap();
+    c.select_objects(&profiles).unwrap();
+    c.dispatch("OM9-SURFACE-119", InvocationOrigin::Menu).unwrap();
+    let recipe = *c.document().history.recipes.keys().next().unwrap();
+    assert_eq!(c.document().history.recipes[&recipe].inputs.len(), 6);
+    c.replay_history(recipe).unwrap();
+    let surface = c.scene().unwrap().objects.iter().find(|o| !placed.entities.contains_key(&o.root)).unwrap();
+    let om9_scene::scene::RenderBuffers::Mesh { vertices, .. } = surface.buffers.as_ref() else { panic!("Sweep mesh"); };
+    let placement = surface.display_transform().unwrap();
+    assert!(!vertices.is_empty());
+    assert!(vertices.iter().all(|v| placement.point(*v).unwrap()[2] > 4.));
+    c.undo().unwrap();
+    c.undo().unwrap();
+    assert_eq!(c.document(), &placed);
+    fs::remove_dir_all(tmp).unwrap();
+}
+
+#[test]
+fn tools_input_four_profile_move_keeps_other_sections_and_sweep_sources() {
+    let tmp = std::env::temp_dir().join(format!("om9-four-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let mut doc = Document::with_template_tolerance("Four Rail");
+    let mut rails = Vec::new();
+    for (y,z) in [(3.,0.),(-3.,0.),(3.,3.),(-3.,3.)] {
+        let e = om9_core::model::Entity::new("Rail", Geometry::Curve(Curve::Line {
+            start: [-5.,y,z], end: [5.,y,z], domain: [0.,1.],
+        }), None);
+        rails.push(e.id);
+        doc.entities.insert(e.id, e);
+    }
+    let mut c = Controller::new(doc, Limits::default()).unwrap();
+    let feats = features();
+    let names: Vec<_> = feats.iter().map(|(id, command)| FeatureName { id, command: command.as_deref() }).collect();
+    c.attach_addons(host(&tmp), &names);
+    c.select_objects(&rails).unwrap();
+    c.run_addon_command("BuilderFourProfile").unwrap();
+    for cmd in ["Position=32", "RotateZ=8", "RotateY=25", "Shape=knife", "A"] {
+        c.submit(cmd).unwrap();
+    }
+    assert!(c.submit("").is_err());
+    assert_eq!(c.coordinator().undo_len(), 0);
+    c.submit("Position=72").unwrap();
+    let moved_prompt = c.prompt_text();
+    assert!(moved_prompt.contains("RotateZ=0") && moved_prompt.contains("RotateY=0"));
+    c.submit("Shape=d").unwrap();
+    c.submit("RotateY=-35").unwrap();
+    c.submit("U").unwrap();
+    let restored = c.prompt_text();
+    for token in ["Shape=Knife", "Position=32", "RotateZ=8", "RotateY=25"] {
+        assert!(restored.contains(token), "{restored}");
+    }
+    c.cancel();
+    c.select_objects(&rails).unwrap();
+    c.run_addon_command("BuilderFourProfile").unwrap();
+    for x in [-2., 2.] {
+        c.session_point([x,-4.,0.]).unwrap();
+        c.session_point([x,4.,0.]).unwrap();
+    }
+    let preview = |c: &Controller| serde_json::to_value(&c.addon_session().unwrap().reply.preview).unwrap();
+    let before = preview(&c);
+    assert_eq!(before.as_array().unwrap().len(), 3);
+    c.submit("L").unwrap();
+    assert!(c.submit("").is_err());
+    c.session_point([3.,4.,0.]).unwrap();
+    c.submit("U").unwrap();
+    c.submit("U").unwrap();
+    assert_eq!(preview(&c), before);
+    c.submit("SetPlane").unwrap();
+    c.session_point([3.,4.,0.]).unwrap();
+    c.session_point([3.,-4.,0.]).unwrap();
+    let replaced = preview(&c);
+    assert_eq!(replaced.as_array().unwrap().len(), 3);
+    assert_eq!(replaced[0], before[0]);
+    assert_ne!(replaced[1], before[1]);
+    c.submit("U").unwrap();
+    assert_eq!(preview(&c), before);
+    c.submit("Position=75").unwrap();
+    c.submit("RotateZ=8").unwrap();
+    let moved = preview(&c);
+    assert_eq!(moved.as_array().unwrap().len(), 3);
+    assert_eq!(before[0], moved[0]);
+    assert_ne!(before[1], moved[1]);
+    c.submit("RotateZ=0").unwrap();
+    c.submit("Position=30").unwrap();
+    assert!(c.submit("").is_err());
+    assert_eq!(c.document().entities.len(), 4);
+    c.submit("Position=75").unwrap();
+    c.submit("").unwrap();
+    let placed = c.document().clone();
+    let profiles: Vec<_> = placed.entities.keys().filter(|id| !rails.contains(id)).copied().collect();
+    assert_eq!(profiles.len(), 2);
+    for id in &profiles {
+        let m = om9_core::rhino_semantics::four_rail_profile_of(&placed.entities[id], &Limits::default()).unwrap().unwrap();
+        assert_eq!(m.rails.as_slice(), rails.as_slice());
+    }
+    c.set_history_record(true).unwrap();
+    c.select_objects(&profiles).unwrap();
+    c.dispatch("OM9-SURFACE-119", InvocationOrigin::Menu).unwrap();
+    let result = c.document().entities.values().find(|e| !placed.entities.contains_key(&e.id)).unwrap();
+    assert!(matches!(result.geometry, Geometry::Brep(_) | Geometry::NativeBrep(_)));
+    let output = result.id;
+    let recipe = *c.document().history.recipes.keys().next().unwrap();
+    assert!(c.document().history.owner(output).is_some());
+    assert_eq!(c.document().history.recipes[&recipe].inputs.len(), 6);
+    let min_x = |c: &Controller| {
+        let object = c.scene().unwrap().objects.iter().find(|o| o.root == output).unwrap();
+        let om9_scene::scene::RenderBuffers::Mesh { vertices, .. } = object.buffers.as_ref() else { panic!("Sweep mesh"); };
+        let placement = object.display_transform().unwrap();
+        vertices.iter().map(|p| placement.point(*p).unwrap()[0]).reduce(f64::min).unwrap()
+    };
+    let initial = min_x(&c);
+    let mut sources = rails.clone();
+    sources.extend(profiles);
+    c.select_objects(&sources).unwrap();
+    c.numeric_move([10.,0.,0.]).unwrap();
+    c.replay_history(recipe).unwrap();
+    assert!((min_x(&c) - initial - 10.).abs() < 1e-4);
+    c.undo().unwrap();
+    c.undo().unwrap();
+    c.undo().unwrap();
+    assert_eq!(c.document(), &placed);
+    fs::remove_dir_all(tmp).unwrap();
+}
+
+#[test]
+fn tools_input_profile_f6_msr_pairs_break_and_undo() {
+    let tmp = std::env::temp_dir().join(format!("om9-msr-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let mut app = om9_app::ui::MatrixApp::new(Document::with_template_tolerance("profile MSR")).unwrap();
+    let feats = features();
+    let names: Vec<_> = feats.iter().map(|(id, command)| FeatureName { id, command: command.as_deref() }).collect();
+    app.controller.attach_addons(host(&tmp), &names);
+    for arg in ["RingRail", "Diameter=18", "", "gvProfilePlacer", "Mode=free_place",
+                "Position=45", "Tilt=12", "Roll=10", "Mirror=Yes", ""] {
+        app.controller.submit(arg).unwrap_or_else(|e|panic!("{arg}: {e}"));
+    }
+    let before = app.controller.document().clone();
+    let profiles: Vec<_> = before.entities.values().filter(|v| v.extension(om9_core::model::PLACED_PROFILE_SLOT).is_some()).map(|v|v.id).collect();
+    assert_eq!(profiles.len(), 2);
+    let id = profiles[0];
+    app.controller.select_objects(&[id]).unwrap();
+    for apply in [false, true] {
+        let menu = app.f6_context();
+        let mut rows = menu.actions.iter().filter(|a| a.label == "MSR");
+        let action = rows.next().expect("visible MSR row");
+        assert_eq!(action.id, "ProfileMSR");
+        assert!(action.availability.enabled());
+        assert!(rows.next().is_none(), "duplicate MSR action");
+        assert_eq!(app.resolve_f6_action("_gvProfile", "MSR").id, action.id);
+        assert_eq!(app.resolve_f6_action("_gvProfile", "Profile").id, "BuilderProfile");
+        app.controller.dispatch(&action.id, InvocationOrigin::F6).unwrap();
+        let prompt = app.controller.prompt_text();
+        assert!(prompt.starts_with("MSR") && !prompt.contains("Enter to create"), "{prompt}");
+        let r = &app.controller.addon_session().unwrap().reply;
+        assert_eq!(r.preview.len(), 2);
+        assert!(r.state["builder_handles"].is_array());
+        app.controller.submit("TopWidth=6").unwrap();
+        app.controller.submit("Position=60").unwrap();
+        app.controller.submit("Tilt=15").unwrap();
+        app.controller.submit("Shape=flat").unwrap();
+        assert_eq!(app.controller.document(), &before);
+        app.controller.submit(if apply { "" } else { "Cancel" }).unwrap();
+        if !apply { assert_eq!(app.controller.document(), &before); }
+    }
+    assert_ne!(app.controller.document().entities[&id].geometry, before.entities[&id].geometry);
+    assert_ne!(app.controller.document().entities[&profiles[1]].geometry, before.entities[&profiles[1]].geometry);
+    assert_eq!(app.controller.document().entities.len(), 3);
+    let linked = app.controller.document().clone();
+    app.controller.select_objects(&[profiles[1]]).unwrap();
+    app.controller.dispatch("ProfileMSR", InvocationOrigin::F6).unwrap();
+    let prompt = app.controller.prompt_text();
+    for expected in ["TopWidth=6", "Position=300", "Tilt=-15", "MirrorRotate=Yes", "BreakMirror"] {
+        assert!(prompt.contains(expected), "{prompt}");
+    }
+    app.controller.submit("Position=180").unwrap();
+    assert!(app.controller.submit("").is_err());
+    assert_eq!(app.controller.document(), &linked);
+    app.controller.submit("Position=300").unwrap();
+    app.controller.submit("BreakMirror").unwrap();
+    assert!(!app.controller.prompt_text().contains("BreakMirror"));
+    app.controller.cancel();
+    assert_eq!(app.controller.document(), &linked);
+    app.controller.select_objects(&[profiles[1]]).unwrap();
+    app.controller.dispatch("ProfileMSR", InvocationOrigin::F6).unwrap();
+    app.controller.submit("BreakMirror").unwrap();
+    app.controller.submit("TopWidth=5").unwrap();
+    app.controller.submit("").unwrap();
+    let split = app.controller.document().clone();
+    assert_eq!(split.entities[&id].geometry, linked.entities[&id].geometry);
+    assert_ne!(split.entities[&profiles[1]].geometry, linked.entities[&profiles[1]].geometry);
+    app.controller.select_objects(&[id]).unwrap();
+    app.controller.dispatch("ProfileMSR", InvocationOrigin::F6).unwrap();
+    assert_eq!(app.controller.addon_session().unwrap().reply.preview.len(), 1);
+    app.controller.submit("TopWidth=7").unwrap();
+    app.controller.submit("").unwrap();
+    assert_eq!(app.controller.document().entities[&profiles[1]], split.entities[&profiles[1]]);
+    app.controller.undo().unwrap();
+    assert_eq!(app.controller.document(), &split);
+    app.controller.undo().unwrap();
+    assert_eq!(app.controller.document(), &linked);
+    app.controller.undo().unwrap();
+    assert_eq!(app.controller.document(), &before);
+    drop(app);
+    fs::remove_dir_all(tmp).unwrap();
+}
+
+#[test]
+fn tools_input_profile_break_mirror_retains_transformed_section() {
+    let tmp = std::env::temp_dir().join(format!("om9-placer-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let mut c = Controller::new(Document::with_template_tolerance("mirror"), Limits::default()).unwrap();
+    let feats = features();
+    let names: Vec<_> = feats.iter().map(|(id, command)| FeatureName { id, command: command.as_deref() }).collect();
+    c.attach_addons(host(&tmp), &names);
+    for arg in ["RingRail", "Diameter=18", "", "gvProfilePlacer", "Mode=free_place",
+        "Position=45", "Tilt=12", "Roll=10", "Twist=4", "XOffset=1", "ZOffset=0.5", "Mirror=Yes"] {
+        c.submit(arg).unwrap_or_else(|e| panic!("{arg}: {e}"));
+    }
+    let before = c.document().clone();
+    let preview = |c: &Controller| serde_json::to_value(&c.addon_session().unwrap().reply.preview).unwrap();
+    let linked = preview(&c);
+    assert_eq!(linked.as_array().unwrap().len(), 2);
+    assert!(c.prompt_text().contains("BreakMirror"));
+    c.submit("MirrorRotate=No").unwrap();
+    assert_ne!(preview(&c)[1], linked[1]);
+    c.submit("MirrorRotate=Yes").unwrap();
+    c.submit("BreakMirror").unwrap();
+    assert!(!c.prompt_text().contains("BreakMirror"));
+    assert_eq!(preview(&c), linked);
+    c.submit("Position=72").unwrap();
+    c.submit("Shape=flat").unwrap();
+    assert_ne!(preview(&c)[0], linked[0]);
+    assert_eq!(preview(&c)[1], linked[1]);
+    assert_eq!(c.document(), &before);
+    c.submit("").unwrap();
+    assert_eq!(c.document().entities.len(), 3);
+    assert_eq!(c.coordinator().undo_len(), 2);
+    c.undo().unwrap();
+    assert_eq!(c.document(), &before);
+    drop(c);
+    fs::remove_dir_all(tmp).unwrap();
+}
+
+#[test]
+fn tools_input_object_on_curve_f6_f4_and_gem_tops() {
+    use eframe::egui::{self, Event, Key, Modifiers};
+    use om9_core::gem::{GemRecord, GemSpec, gem_record};
+    let tmp = std::env::temp_dir().join(format!("om9-ooc-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let mut doc = Document::with_template_tolerance("F6 selected object");
+    let guide = om9_core::model::Entity::new("guide", Geometry::Curve(Curve::Line {
+        start: [3.,0.,4.], end: [3.,8.,4.], domain: [0.,1.],
+    }), None);
+    let spec = GemSpec::round(2., 1.24).unwrap();
+    let table = [0., 0., spec.crown_height_mm + spec.girdle_mm * 0.5];
+    let stone = GemRecord::new(spec).entity(None).unwrap();
+    let ids = [guide.id, stone.id];
+    doc.entities.insert(guide.id, guide);
+    doc.entities.insert(stone.id, stone);
+    let mut app = om9_app::ui::MatrixApp::new(doc).unwrap();
+    app.controller.select_objects(&ids[..1]).unwrap();
+    let script = "_gvGemOnCrv _ObjectType=_Object";
+    assert!(!app.resolve_f6_action(script, "Object on Curve Sel").availability.enabled());
+    let feats = features();
+    let names: Vec<_> = feats.iter().map(|(id, command)| FeatureName { id, command: command.as_deref() }).collect();
+    app.controller.attach_addons(host(&tmp), &names);
+    assert!(!app.resolve_f6_action("_gvGemOnCrv _ObjectType=_Browser", "Object on Curve Brw").availability.enabled());
+    let context = app.f6_context();
+    let action = context.actions.iter().find(|a| a.label == "Object on Curve Sel").unwrap();
+    assert!(context.actions.windows(2).any(|pair| pair[0].id == "BuilderObjectOnCrv"
+        && pair[1].label == "Object on Curve" && !pair[1].availability.enabled()));
+    assert_eq!(action.id,"BuilderObjectOnCrv");
+    assert!(action.availability.enabled());
+    app.controller.dispatch(&action.id, InvocationOrigin::F6).unwrap();
+    app.controller.select_objects(&ids).unwrap();
+    app.controller.refresh_addon_session();
+    for arg in ["Count=2", "GemTops=Yes","Down"] { app.controller.submit(arg).unwrap(); }
+    let before = app.controller.document().clone();
+    let ctx = egui::Context::default();
+    let frame = |app: &mut om9_app::ui::MatrixApp, events| {
+        let mut output = ctx.run_ui(egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1600.,1050.))),
+            events, ..Default::default()
+        }, |ui| app.show(ui));
+        output.textures_delta.clear();
+    };
+    let f4 = |pressed| Event::Key { key:Key::F4, physical_key:None, pressed, repeat:false, modifiers:Modifiers::NONE };
+    frame(&mut app, vec![]);
+    app.transcript.set_draft("Roll=30");
+    frame(&mut app, vec![f4(true),f4(false)]);
+    assert_eq!(app.transcript.draft(), "Roll=30");
+    assert!(app.controller.prompt_text().to_lowercase().contains("direction=down"));
+    app.transcript.set_draft("");
+    frame(&mut app, vec![f4(true),f4(false)]);
+    assert!(app.controller.prompt_text().to_lowercase().contains("direction=f4"),"{}",app.controller.prompt_text());
+    assert_eq!(app.controller.document(), &before);
+    assert_eq!(app.controller.addon_session().unwrap().reply.preview_transforms.len(), 2);
+    app.controller.submit("").unwrap();
+    assert_eq!(app.controller.document().entities.len(), 4);
+    for copy in app.controller.document().entities.values().filter(|e| !ids.contains(&e.id)) {
+        assert_eq!(gem_record(copy).unwrap().gem_id.0, copy.id);
+        let p = copy.placement.point(table).unwrap();
+        assert!((p[0]-3.).abs()<1e-8 && (p[2]-4.).abs()<1e-8);
+        let length = (25.+p[1]*p[1]).sqrt();
+        assert!((copy.placement.0[2][2]-4./length).abs()<1e-8);
+    }
+    assert_eq!(app.controller.coordinator().undo_len(), 1);
+    app.controller.undo().unwrap();
+    assert_eq!(app.controller.document(), &before);
+    drop(app);
+    fs::remove_dir_all(tmp).unwrap();
+}
+
+#[test]
+fn tools_input_outside_f6_edits_history_instead_of_adding_another_rail() {
+    let tmp = std::env::temp_dir().join(format!("om9-rail-f6-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let mut app = om9_app::ui::MatrixApp::new(Document::with_template_tolerance("edit outside")).unwrap();
+    let feats = features();
+    let names: Vec<_> = feats.iter().map(|(id, command)| FeatureName { id, command: command.as_deref() }).collect();
+    app.controller.attach_addons(host(&tmp), &names);
+    for arg in ["RingRail","Diameter=18",""] { app.controller.submit(arg).unwrap(); }
+    let inner = *app.controller.document().entities.keys().next().unwrap();
+    app.controller.select_objects(&[inner]).unwrap();
+    assert!(!app.resolve_f6_action("_gvOutsideRingRail","Edit Outside").availability.enabled());
+    assert_eq!(app.resolve_f6_action("_gvProfilePlacer","Add Profiles").id, "BuilderProfilePlacer");
+    for arg in ["gvOutsideRingRail","SideThickness=2.1",""] { app.controller.submit(arg).unwrap(); }
+    let outer = *app.controller.document().entities.keys().find(|id| **id != inner).unwrap();
+    let before = app.controller.document().clone();
+    app.controller.select_objects(&[outer]).unwrap();
+    let menu = app.f6_context();
+    assert_eq!(menu.actions.iter().filter(|a| a.label=="Edit Outside").count(), 1);
+    let edit = &menu.actions[0];
+    assert_eq!(edit.label, "Edit Outside");
+    assert!(edit.availability.enabled());
+    assert_eq!(edit.id,"EditHistory");
+    app.controller.dispatch(&edit.id, InvocationOrigin::F6).unwrap();
+    assert_eq!(app.controller.builder().unwrap().field("side_mm").unwrap().numeric(),Some(2.1));
+    for arg in ["SideThickness=2.5",""] { app.controller.submit(arg).unwrap(); }
+    assert_eq!(app.controller.document().entities.len(),2);
+    assert_ne!(app.controller.document().entities[&outer].geometry,before.entities[&outer].geometry);
+    app.controller.undo().unwrap();
+    assert_eq!(app.controller.document(), &before);
+    let mut locked = before;
+    let owner = locked.history.owner(outer).unwrap();
+    locked.history.recipes.get_mut(&owner).unwrap().policy.lock = true;
+    let mut blocked = om9_app::ui::MatrixApp::new(locked).unwrap();
+    blocked.controller.select_objects(&[outer]).unwrap();
+    assert!(!blocked.resolve_f6_action("_gvOutsideRingRail","Edit Outside").availability.enabled());
+    drop(app);
+    fs::remove_dir_all(tmp).unwrap();
+}
+
+#[test]
+fn tools_input_outside_rail_drag_without_intermediate_frame() {
+    use eframe::egui::{self, Event, Modifiers, PointerButton, Pos2, Rect, Vec2};
+    use om9_scene::workspace::ViewId;
+    let tmp = std::env::temp_dir().join(format!("om9-outside-input-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let mut app = om9_app::ui::MatrixApp::new(Document::with_template_tolerance("outside input")).unwrap();
+    let feats = features();
+    let names: Vec<_> = feats.iter().map(|(id, command)| FeatureName { id, command: command.as_deref() }).collect();
+    app.controller.attach_addons(host(&tmp), &names);
+    for arg in ["RingRail", "Diameter=18", "", "gvOutsideRingRail"] {
+        app.controller.submit(arg).unwrap();
+    }
+    let before = app.controller.document().clone();
+    let ctx = egui::Context::default();
+    let mut time = 0.;
+    let mut frame = |app: &mut om9_app::ui::MatrixApp, events| {
+        time += 1. / 30.;
+        let mut output = ctx.run_ui(egui::RawInput {
+            screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(1600., 1050.))),
+            time: Some(time), events, ..Default::default()
+        }, |ui| app.show(ui));
+        output.textures_delta.clear();
+    };
+    frame(&mut app, vec![]);
+    frame(&mut app, vec![]);
+    assert!(!app.controller.prompt_text().contains("RingSize="), "bound rail owns sizing");
+    let view = ViewId::ThroughFinger;
+    let rect = app.view_rects[&view];
+    let viewport = om9_scene::camera::Viewport {
+        origin: [rect.left() as f64, rect.top() as f64],
+        size: [rect.width() as f64, rect.height() as f64],
+    };
+    for (key, start, end, expected) in [
+        ("orr_bottom", [0.,0.,-10.5], [0.,0.,-12.], 3.),
+        ("orr_side", [10.8,0.,0.], [12.4,0.,0.], 3.4),
+        ("orr_top", [0.,0.,12.], [0.,0.,13.], 4.),
+    ] {
+        let project = |point| {
+            let hit = app.controller.workspace.views[&view].camera.project(point, viewport).unwrap().unwrap();
+            egui::pos2(hit.screen[0] as f32, hit.screen[1] as f32)
+        };
+        let (from, to) = (project(start), project(end));
+        let button = |pos, pressed| Event::PointerButton {
+            pos, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE,
+        };
+        let mut down = vec![Event::PointerMoved(from), button(from, true)];
+        let mut up = vec![button(to, false)];
+        // Windows can batch the first move with either the press or the release.
+        match key {
+            "orr_bottom" => down.push(Event::PointerMoved(to)),
+            "orr_side" => {
+                down.push(Event::PointerMoved(to));
+                down.append(&mut up);
+            }
+            _ => up.insert(0, Event::PointerMoved(to)),
+        }
+        frame(&mut app, down);
+        frame(&mut app, up);
+        assert!(matches!(app.controller.addon_builder().unwrap().value(key),
+            Some(om9_addons::settings::SettingValue::Float(v)) if (v-expected).abs()<1e-4),
+            "{key} {from:?} -> {to:?}: {}", app.controller.prompt_text());
+        assert_eq!(app.controller.document(), &before);
+        assert_eq!(app.controller.coordinator().undo_len(), 1);
+    }
+    app.controller.submit("").unwrap();
+    assert_eq!(app.controller.document().entities.len(), 2);
+    assert_eq!(app.controller.coordinator().undo_len(), 2);
+    app.controller.undo().unwrap();
+    assert_eq!(app.controller.document(), &before);
+    drop(app);
+    fs::remove_dir_all(tmp).unwrap();
+}
+
+#[test]
+fn tools_input_blend_chain_shared_start_and_quad_mirror() {
+    use serde_json::json;
+    let tmp=std::env::temp_dir().join(format!("om9-blend-{}",uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let mut c=Controller::new(Document::with_template_tolerance("blend"),Limits::default()).unwrap();
+    let feats=features();
+    let names:Vec<_>=feats.iter().map(|(id,command)|FeatureName{id,command:command.as_deref()}).collect();
+    c.attach_addons(host(&tmp),&names);
+    c.submit("gvRPSupport").unwrap();
+    assert!(c.prompt_text().contains("Blend Supports"));
+    for mode in ["Position", "Tangency", "Continuity"] {
+        c.submit("L").unwrap();
+        assert!(c.prompt_text().contains(&format!("BlendContinuity={mode}")));
+        assert_eq!(c.prompt_text().contains("BlendTension="), mode != "Position");
+    }
+    c.session_point([1.,2.,3.]).unwrap();
+    assert!(c.session_point([1.,2.,3.]).is_err());
+    c.session_point([7.,2.,3.]).unwrap();
+    assert_eq!(c.addon_session().unwrap().reply.state["tip"],json!([7.,2.,3.]));
+    c.submit("C").unwrap();
+    assert_eq!(c.addon_session().unwrap().reply.state["tip"],json!([1.,2.,3.]));
+    for arg in ["ArmLength=1.5","BlendTension=1.2","BlendContinuity=tangency",
+        "StartDiameter=1.2","EndDiameter=0.55","MirrorX=Yes","MirrorY=Yes"] {
+        c.submit(arg).unwrap();
+    }
+    c.session_point([7.,8.,3.]).unwrap();
+    assert_eq!(c.addon_session().unwrap().reply.state["branch_count"],8);
+    c.submit("U").unwrap();
+    assert_eq!(c.addon_session().unwrap().reply.state["branch_count"],4);
+    assert!(c.document().entities.is_empty());
+    c.submit("").unwrap();
+    assert_eq!(c.document().entities.len(),4);
+    assert_eq!(c.coordinator().undo_len(),1);
+    c.undo().unwrap();
+    assert!(c.document().entities.is_empty());
+    fs::remove_dir_all(tmp).unwrap();
+}
+
+#[test]
+fn tools_input_tapered_support_two_point_shared_tip_and_single_undo() {
+    let tmp=std::env::temp_dir().join(format!("om9-tapered-input-{}",uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let mut c=Controller::new(Document::with_template_tolerance("tapered"),Limits::default()).unwrap();
+    let feats=features();
+    let names:Vec<_>=feats.iter().map(|(id,command)|FeatureName{id,command:command.as_deref()}).collect();
+    c.attach_addons(host(&tmp),&names);
+    c.submit("gvRPSupportLine").unwrap();
+    c.session_point([1.,1.,2.]).unwrap();
+    c.submit("AutoProject=No").unwrap();
+    c.submit("SharedStartPoint=Yes").unwrap();
+    c.submit("MirrorX=Yes").unwrap();
+    c.submit("StartDiameter=0.8").unwrap();
+    c.submit("EndDiameter=1.8").unwrap();
+    assert!(c.session_point([1.,1.,2.]).is_err());
+    c.session_point([2.,1.,0.]).unwrap();
+    c.session_point([3.,1.,0.]).unwrap();
+    c.submit("U").unwrap();
+    assert!(c.prompt_text().contains("select end point"));
+    assert_eq!(c.addon_session().unwrap().reply.state["groups"].as_array().unwrap().len(), 1);
+    c.session_point([3.,1.,0.]).unwrap();
+    assert!(c.document().entities.is_empty());
+    assert_eq!(c.coordinator().undo_len(),0);
+    c.submit("").unwrap();
+    assert_eq!(c.document().entities.len(),4);
+    assert_eq!(c.coordinator().undo_len(),1);
+    c.undo().unwrap();
+    assert!(c.document().entities.is_empty());
+    c.submit("gvRPSupportLine").unwrap();
+    c.session_point([1.,1.,2.]).unwrap();
+    c.session_point([3.,1.,0.]).unwrap();
+    c.cancel();
+    assert!(c.document().entities.is_empty());
+    assert_eq!(c.coordinator().undo_len(),0);
+    fs::remove_dir_all(tmp).unwrap();
+}
+
+#[test]
+fn tools_input_cylinder_shift_clicks_remember_dimensions_repeat_and_undo() {
+    use eframe::egui::{self, Event, Modifiers, PointerButton, Pos2, Rect, Vec2};
+    use om9_scene::workspace::ViewId;
+    let tmp=std::env::temp_dir().join(format!("om9-cylinder-input-{}",uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let mut app=om9_app::ui::MatrixApp::new(Document::with_template_tolerance("cylinder input")).unwrap();
+    let feats=features();
+    let names:Vec<_>=feats.iter().map(|(id,command)|FeatureName{id,command:command.as_deref()}).collect();
+    app.controller.attach_addons(host(&tmp),&names);
+    app.controller.submit("gvRPSupportCylinder").unwrap();
+    assert_eq!(app.controller.addon_session().unwrap().reply.state["cylinder_stage"],"base");
+    app.controller.submit("DefineDimensions=Yes").unwrap();
+    app.controller.session_point([0.,0.,0.]).unwrap();
+    app.controller.session_point([1.,0.,0.]).unwrap();
+    for stage in ["diameter", "base"] {
+        app.controller.submit("U").unwrap();
+        assert_eq!(app.controller.addon_session().unwrap().reply.state["cylinder_stage"], stage);
+        assert_eq!(app.controller.addon_session().unwrap().last_point, (stage == "diameter").then_some([0.; 3]));
+    }
+    app.controller.submit("DefineDimensions=No").unwrap();
+    let ctx=egui::Context::default();
+    let mut time=0.;
+    let mut frame=|app:&mut om9_app::ui::MatrixApp, mut events:Vec<Event>, modifiers:Modifiers| {
+        time+=1./30.;
+        events.insert(0,Event::ModifiersChanged(modifiers));
+        let mut output=ctx.run_ui(egui::RawInput{screen_rect:Some(Rect::from_min_size(Pos2::ZERO,Vec2::new(1280.,1000.))),time:Some(time),events,..Default::default()},|ui|app.show(ui));
+        output.textures_delta.clear();
+    };
+    frame(&mut app,vec![],Modifiers::NONE); frame(&mut app,vec![],Modifiers::NONE);
+    let rect=app.view_rects[&ViewId::ThroughFinger];
+    let viewport=om9_scene::camera::Viewport{origin:[rect.left() as f64,rect.top() as f64],size:[rect.width() as f64,rect.height() as f64]};
+    let camera=&app.controller.workspace.views[&ViewId::ThroughFinger].camera;
+    let project=|point| {let p=camera.project(point,viewport).unwrap().unwrap();egui::pos2(p.screen[0] as f32,p.screen[1] as f32)};
+    // Keep the gesture below the floating Builder window and parameter card.
+    let points=[project([14.,0.,-6.]),project([15.,0.,-6.]),project([14.,0.,-1.])];
+    let shift=Modifiers{shift:true,..Modifiers::NONE};
+    for (index,point) in points.into_iter().enumerate() {
+        frame(&mut app,vec![Event::PointerMoved(point)],shift);
+        frame(&mut app,vec![],shift);
+        for pressed in [true,false] {
+            frame(&mut app,vec![Event::ModifiersChanged(shift),Event::PointerMoved(point),Event::PointerButton{pos:point,button:PointerButton::Primary,pressed,modifiers:shift}],shift);
+        }
+        if index<2 {
+            assert!(app.controller.document().entities.is_empty());
+            assert_eq!(app.controller.coordinator().undo_len(),0);
+            assert_eq!(app.controller.addon_session().unwrap().reply.state["cylinder_stage"],if index==0{"diameter"}else{"height"}, "point={point:?}, rect={rect:?}, status={}, transcript={}", app.status_line(), app.transcript.text());
+        }
+    }
+    assert!(app.controller.addon_session().is_none());
+    assert_eq!(app.controller.document().entities.len(),1);
+    assert_eq!(app.controller.coordinator().undo_len(),1);
+    frame(&mut app,vec![Event::Key{key:egui::Key::Enter,physical_key:None,pressed:true,repeat:false,modifiers:Modifiers::NONE}],Modifiers::NONE);
+    assert!(app.controller.addon_session().is_some(),"Enter must repeat: last={:?}, focus={:?}, wants={}, status={}, transcript={}",app.controller.addon_repeatable(),ctx.memory(|m|m.focused()),ctx.egui_wants_keyboard_input(),app.status_line(),app.transcript.text());
+    let builder=app.controller.addon_builder().unwrap();
+    let number=|key|match builder.value(key){Some(om9_addons::settings::SettingValue::Float(value))=>*value,_=>panic!("missing {key}")};
+    assert!((number("pr_diameter")-2.).abs()<1e-4);
+    assert!((number("pr_cylinder_height")-5.).abs()<1e-4);
+    assert_eq!(builder.value("pr_define_dimensions"),Some(&om9_addons::settings::SettingValue::Bool(false)));
+    app.controller.session_point([8.,0.,2.]).unwrap();
+    assert_eq!(app.controller.document().entities.len(),2);
+    assert_eq!(app.controller.coordinator().undo_len(),2);
+    app.controller.undo().unwrap(); app.controller.undo().unwrap();
+    assert!(app.controller.document().entities.is_empty());
+    app.controller.submit("gvRPSupportCylinder").unwrap();
+    app.controller.submit("DefineDimensions=Yes").unwrap();
+    app.controller.session_point([1.,1.,0.]).unwrap();
+    app.controller.cancel();
+    assert!(app.controller.addon_session().is_none());
+    assert_eq!(app.controller.coordinator().undo_len(),0);
+    assert_eq!(app.controller.coordinator().redo_len(),2);
+    drop(app);fs::remove_dir_all(tmp).unwrap();
+}
+
 fn tools_host(tmp: &Path) -> Arc<Mutex<Host>> {
     let catalog = om9_app::addons::catalog().unwrap();
     let stage = tmp.join("stage-tools");
@@ -4091,6 +5212,7 @@ fn sweep2_through_the_native_library() {
         c.clear_selection();
         c.submit("Curve").unwrap();
         for p in pts {
+            assert!(c.addon_session().is_some(), "Expected the exported Matrix DLL to handle Curve");
             c.session_point(*p).unwrap();
         }
         c.submit("").unwrap();
@@ -4607,6 +5729,61 @@ fn check_tools_mapper(install:fn(&std::path::Path)->Arc<Mutex<Host>>) {
 }
 
 #[test]
+fn tools_input_smart_blend_two_end_clicks_preserve_direction_on_reopen() {
+    use om9_core::{model::{Entity,Extension},request::Value};
+    let tmp=std::env::temp_dir().join(format!("om9-smart-picks-{}",uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let mut doc=Document::with_template_tolerance("picked ends");
+    let ids=[0.,8.].map(|x| {
+        let mut handle=Entity::new("handle",Geometry::Curve(Curve::Line{
+            start:[x-1.,x,0.],end:[x+1.,x,0.],domain:[0.,1.]}),None);
+        handle.extensions.insert("om9.smart_target".into(),
+            Extension::new(1,serde_json::json!({"role":"handle"}).to_string()).unwrap());
+        let id=handle.id;
+        doc.entities.insert(id,handle);
+        id
+    });
+    let mut c=Controller::new(doc,Limits::default()).unwrap();
+    c.attach_addons(host(&tmp),&[]);
+    c.set_history_record(true).unwrap();
+    c.run_addon_command("gvSmartTargetAdd").unwrap();
+    c.note_session_pick(Some([-1.,0.,0.]));
+    c.select_objects(&ids[..1]).unwrap();
+    c.refresh_addon_session();
+    c.session_point([0.,2.,0.]).unwrap();
+    assert_eq!(c.document().entities.len(),3);
+    c.undo().unwrap();
+    c.select_objects(&[]).unwrap();
+    c.run_addon_command("gvSmartBlend").unwrap();
+    for (i,hit) in [[-1.,0.,0.],[9.,8.,0.]].into_iter().enumerate() {
+        assert_eq!(c.document().entities.len(),2);
+        c.note_session_pick(Some(hit));
+        c.select_objects(&ids[..=i]).unwrap();
+        c.refresh_addon_session();
+    }
+    assert!(c.addon_session().is_none());
+    assert_eq!(c.document().entities.len(),3);
+    let recipe=c.document().history.recipes.values().next().unwrap();
+    let (history,id)=(recipe.id,recipe.outputs[0]);
+    let check=|c:&Controller| {
+        let Geometry::Curve(Curve::Nurbs(n))=&c.document().entities[&id].geometry else {panic!()};
+        assert!(n.poles[1][0]<0. && n.poles[2][0]>8.,"{:?}",n.poles);
+    };
+    check(&c);
+    let path=tmp.join("ends.om9");
+    c.save_archive_for_batch(&path).unwrap();
+    let mut reopened=Controller::open_archive_for_batch(&path,Limits::default()).unwrap();
+    reopened.set_history_parameter(history,"bulge",Value::ratio(1.5).unwrap()).unwrap();
+    reopened.recompute_history(history).unwrap();
+    check(&reopened);
+    c.undo().unwrap();
+    assert_eq!(c.document().entities.len(),2);
+    drop(reopened);
+    drop(c);
+    fs::remove_dir_all(tmp).unwrap();
+}
+
+#[test]
 fn tools_smart_blend_history_uses_tagged_lines_and_survives_reopen() {
     use om9_core::{
         budget::Limits,
@@ -4647,6 +5824,11 @@ fn tools_smart_blend_history_uses_tagged_lines_and_survives_reopen() {
     assert_eq!(c.selected_ordered(),vec![ids[0],ids[2]]);
     c.run_addon_command("gvSmartMSR").unwrap();
     assert!(c.addon_session().is_none());
+    c.submit("gvSmartMSR").unwrap();
+    assert_eq!(c.addon_session().unwrap().code,"gvSmartMSR");
+    c.submit("SmartMSR").unwrap();
+    assert!(c.addon_session().is_none());
+    assert_eq!(c.coordinator().undo_len(),0);
     c.set_history_record(true).unwrap();
     c.select_objects(&ids).unwrap();
     c.run_addon_command("gvSmartBlend").unwrap();
@@ -5942,4 +7124,193 @@ fn ctrl_drag_on_picked_cage_faces_extrudes_them() {
     assert_eq!(mesh(&c), m);
     assert!(m.vertices.iter().any(|p| (p[2] - 6.0).abs() < 1e-6), "the face left along +Z by 2");
     fs::remove_dir_all(&tmp).ok();
+}
+
+#[test]
+fn curve_secondary_with_matrix_preserves_drag_and_submits_input_once() {
+    use eframe::egui::{self, Event, Modifiers, PointerButton, Pos2, Rect, Vec2};
+    use om9_app::ui::MatrixApp;
+    use om9_scene::workspace::ViewId;
+
+    let tmp = std::env::temp_dir().join(format!("om9-curve-input-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let features = features();
+    let names: Vec<_> = features
+        .iter()
+        .map(|(id, c)| FeatureName {
+            id,
+            command: c.as_deref(),
+        })
+        .collect();
+    let mut app = MatrixApp::new(Document::with_template_tolerance("Curve input")).unwrap();
+    app.controller.attach_addons(host(&tmp), &names);
+    let ctx = egui::Context::default();
+    let frame = |app: &mut MatrixApp, events| {
+        let mut output = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(1280., 900.))),
+                events,
+                ..Default::default()
+            },
+            |ui| app.show(ui),
+        );
+        output.textures_delta.clear();
+    };
+    let button = |pos, pressed| Event::PointerButton {
+        pos,
+        button: PointerButton::Secondary,
+        pressed,
+        modifiers: Modifiers::NONE,
+    };
+    frame(&mut app, vec![]);
+    frame(&mut app, vec![]);
+    app.controller.submit("Rectangle").unwrap();
+    assert!(app.controller.addon_session().is_some());
+    let p = app.view_rects[&ViewId::LookingDown].center();
+    let q = p + Vec2::new(35., 12.);
+    app.transcript.set_draft("20,20");
+    frame(&mut app, vec![Event::PointerMoved(p), button(p, true)]);
+    frame(&mut app, vec![Event::PointerMoved(q)]);
+    frame(&mut app, vec![button(q, false)]);
+    assert_eq!(app.transcript.draft(), "20,20");
+    for text in ["20,20", "10", "6"] {
+        app.transcript.set_draft(text);
+        frame(&mut app, vec![Event::PointerMoved(p), button(p, true)]);
+        frame(&mut app, vec![button(p, false)]);
+        assert_eq!(app.transcript.draft(), "");
+    }
+    assert!(app.controller.addon_session().is_none());
+    assert_eq!(app.controller.document().entities.len(), 1);
+    let entity = app.controller.document().entities.values().next().unwrap();
+    let Geometry::Curve(Curve::Nurbs(rectangle)) = &entity.geometry else {
+        panic!("{:?}", entity.geometry);
+    };
+    assert_eq!(
+        rectangle.poles,
+        [
+            [20., 20., 0.],
+            [30., 20., 0.],
+            [30., 26., 0.],
+            [20., 26., 0.],
+            [20., 20., 0.]
+        ]
+    );
+    app.controller.undo().unwrap();
+    assert!(app.controller.document().entities.is_empty());
+    for text in ["InterpCrv", "0,0", "10,0", "10,10", "0,10", "C"] {
+        app.controller.submit(text).unwrap();
+    }
+    assert!(app.controller.addon_session().is_none());
+    assert_eq!(app.controller.document().entities.len(), 1);
+    for text in ["InterpCrv", "0,0", "10,0", "10,10", "0,10"] {
+        app.controller.submit(text).unwrap();
+    }
+    frame(&mut app, vec![]);
+    frame(&mut app, vec![]);
+    let sharp = app.command_option_token_rect("Sharp").expect("inline Sharp");
+    assert!(sharp.is_positive() && app.transcript.prompt().contains("Sharp"));
+    for pressed in [true, false] {
+        frame(&mut app, vec![Event::PointerMoved(sharp.center()), Event::PointerButton {
+            pos: sharp.center(), button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE,
+        }]);
+    }
+    assert!(app.controller.addon_session().is_none());
+    assert_eq!(app.controller.document().entities.len(), 2);
+    drop(app);
+    fs::remove_dir_all(tmp).unwrap();
+}
+
+#[test]
+fn curve_all_matrix_entries_right_click_matches_enter() {
+    check_drawing_entries(om9_app::curve_menu::BINDINGS.iter().map(|b| b.icon)
+        .chain([om9_curve_tools::MEAN]), 59);
+}
+
+#[test]
+fn surface_all_matrix_entries_right_click_matches_enter() {
+    use om9_addon_abi::session::Interactive;
+    check_drawing_entries(om9_surfaces::Surfaces::SESSION_COMMANDS.iter().copied(), 40);
+}
+
+fn check_drawing_entries(codes: impl Iterator<Item = &'static str>, expected: usize) {
+    use eframe::egui::{self, Event, Modifiers, PointerButton, Pos2, Rect, Vec2};
+    use om9_app::ui::MatrixApp;
+    use om9_scene::workspace::ViewId;
+
+    let tmp = std::env::temp_dir().join(format!("om9-all-curve-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&tmp).unwrap();
+    let features = features();
+    let names: Vec<_> = features
+        .iter()
+        .map(|(id, c)| FeatureName {
+            id,
+            command: c.as_deref(),
+        })
+        .collect();
+    let runtime = host(&tmp);
+    let make = || {
+        let mut app = MatrixApp::new(Document::with_template_tolerance("All Curve")).unwrap();
+        app.controller.attach_addons(runtime.clone(), &names);
+        app
+    };
+    let mut click = make();
+    let mut enter = make();
+    let ctx = egui::Context::default();
+    let frame = |app: &mut MatrixApp, events| {
+        let mut out = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(1280., 900.))),
+                events,
+                ..Default::default()
+            },
+            |ui| app.show(ui),
+        );
+        out.textures_delta.clear();
+    };
+    frame(&mut click, vec![]);
+    frame(&mut click, vec![]);
+    let mut checked = 0;
+    for code in codes
+    {
+        for app in [&mut click, &mut enter] {
+            app.controller
+                .dispatch(code, InvocationOrigin::Menu)
+                .unwrap_or_else(|e| panic!("{code}: {e}"));
+            assert!(app.controller.addon_session().is_some(), "{code}");
+        }
+        let _ = enter.controller.submit_effect("");
+        let p = click.view_rects[&ViewId::LookingDown].center();
+        for pressed in [true, false] {
+            frame(
+                &mut click,
+                vec![
+                    Event::PointerMoved(p),
+                    Event::PointerButton {
+                        pos: p,
+                        button: PointerButton::Secondary,
+                        pressed,
+                        modifiers: Modifiers::NONE,
+                    },
+                ],
+            );
+        }
+        let state = |app: &MatrixApp| {
+            app.controller.addon_session().map(|s| {
+                (
+                    s.reply.prompt.clone(),
+                    s.reply.state.clone(),
+                    s.reply.error.clone(),
+                )
+            })
+        };
+        assert_eq!(state(&click), state(&enter), "{code}");
+        for app in [&mut click, &mut enter] {
+            app.controller.cancel_addon_session();
+            assert!(app.controller.document().entities.is_empty(), "{code}");
+        }
+        checked += 1;
+    }
+    assert_eq!(checked, expected);
+    drop((enter, click, runtime));
+    fs::remove_dir_all(tmp).unwrap();
 }

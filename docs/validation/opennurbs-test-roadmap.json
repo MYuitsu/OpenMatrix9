@@ -1,4 +1,32 @@
 {
+  "rhino_import_recovery_2026_12_27": {
+    "jewelry_import_seconds_sum_of_medians": {"paired_sweeps": 3, "baseline": 73.4864139, "release": 50.9762775},
+    "batch": "rhino6-9-import-audit-20261227",
+    "status": "retested_selected_windows_release",
+    "fixture_count": 93,
+    "completed_routes": 186,
+    "unchanged_sources": 93,
+    "source_geometry_records": 909,
+    "unavailable_records": 0,
+    "recovered": 44,
+    "editable_breps": 68,
+    "extended_checks_passed": 59,
+    "extended_checks_failed": 0,
+    "additional_reused_batch": {
+      "batch": "rhino5-local-jewelry-20261225",
+      "fixtures": 6,
+      "editable_breps": 619,
+      "matching_geometry_and_wire_digests": 6,
+      "unchanged_sources": 6
+    },
+    "reader_checks": {
+      "rewrites_60_to_90_over_6MB": 4,
+      "rejected_truncated_or_trailing_variants": 8,
+      "new_independent_models": 0
+    },
+    "evidence": "docs/validation/2026-12-27-rhino-import-recovery.md",
+    "next_action": "Validate camera assignment, section visibility, units and SubD with a desktop-authored Rhino 9 file. Run the prepared Rhino 5 exchange batch."
+  },
   "rhino_import_audit_2026_12_27": {
     "batch": "rhino6-9-import-audit-20261227",
     "status": "partial",

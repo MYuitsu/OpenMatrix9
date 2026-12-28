@@ -55,14 +55,27 @@ fn value_bytes(value: &serde_json::Value) -> Result<u64> {
 }
 
 pub(super) fn calculate(event: &Event, cancel: &Cancellation, preview: bool, prepared: Option<Vec<(String, SelectedMesh)>>) -> Result<Reply> {
-    let objects = match prepared {
+    let mut objects: Vec<(String, SelectedMesh)> = match prepared {
         Some(meshes) => meshes,
         None => serde_json::from_value(event.state.get("objects").cloned().ok_or(Error::Missing("Boolean objects"))?)
             .map_err(|_| Error::Invalid("Boolean objects"))?,
     };
     if objects.is_empty() { return Err(Error::Missing("Boolean objects")); }
+    let reverse = event.command == "BuilderBooleanBuilder" && event.flag("_om9_reverse_boolean", false);
     let first: std::collections::BTreeSet<_> = objects.iter().map(|(id, _)| id.as_str()).collect();
-    let mut cutters: Vec<_> = event.selection.iter().filter(|s| !first.contains(s.id.as_str())).collect();
+    let second = event.selection.iter().filter(|s| !first.contains(s.id.as_str()));
+    let saved;
+    let mut cutters: Vec<_> = if reverse {
+        let targets = second.map(|s| {
+            if s.kind != "mesh" || s.gem.is_some() { return Err(Error::Invalid("Boolean target mesh")); }
+            Ok((s.id.clone(), s.mesh.clone().ok_or(Error::Missing("Boolean target mesh"))?))
+        }).collect::<Result<Vec<_>>>()?;
+        if targets.is_empty() { return Err(Error::Missing("Boolean target")); }
+        saved = std::mem::replace(&mut objects, targets).into_iter().map(|(id, mesh)| Selected {
+            id, kind: "mesh".into(), mesh: Some(mesh), ..Default::default()
+        }).collect::<Vec<_>>();
+        saved.iter().collect()
+    } else { second.collect() };
     let sequential=event.command=="BuilderBooleanBuilder" && event.flag("bb_one_by_one",false);
     if !sequential { cutters.sort_by(|a,b| a.id.cmp(&b.id)); }
     if cutters.is_empty() { return Err(Error::Missing("Boolean cutters")); }
@@ -126,7 +139,11 @@ pub(super) fn calculate(event: &Event, cancel: &Cancellation, preview: bool, pre
     }
     if !event.flag("bb_keep_cutters", false) { reply.delete = cutters.iter().enumerate().filter(|(i,_)| !failed.contains(i)).map(|(_,s)| s.id.clone()).collect(); }
     if preview {
-        reply.prompt = format!("Boolean Builder: {} objects × {} cutters. Mode in the builder, Enter", reply.replace.len(), cutters.len());
+        reply.prompt = if reverse {
+            format!("Boolean Difference: {} objects × {} cutters. Enter to cut", reply.replace.len(), cutters.len())
+        } else {
+            format!("Boolean Builder: {} objects × {} cutters. Mode in the builder, Enter", reply.replace.len(), cutters.len())
+        };
         reply.preview = lines;
     }
     let message = format!("{}: {} objects, {} cutters, volume {} mm³", mesh_op.map_or("Boolean Builder", |op| op.label()), reply.replace.len() + reply.create.len(), cutters.len(), om9_addon_abi::session::fmt(volume));
@@ -158,6 +175,26 @@ fn prepare_selection(document: &om9_core::model::Document, roots: &[om9_core::id
 }
 
 impl Controller {
+    /// Only the latest published Builder Boolean can be undone here. An edit
+    /// after Undo may have the same depth, so compare transaction IDs.
+    pub fn can_undo_boolean(&self) -> bool {
+        !self.is_running() && self.file_operation().is_none() && self.layer_dialog().is_none()
+            && self.addon_session().is_none_or(|s| s.code == "BuilderBooleanBuilder")
+            && self.addon_builder().is_none_or(|b| b.code == "BuilderBooleanBuilder")
+            && self.last_builder_boolean.is_some()
+            && self.last_builder_boolean == self.coordinator.next_undo_id()
+    }
+
+    pub(crate) fn request_undo_boolean(&mut self) -> Result<()> {
+        if !self.can_undo_boolean() {
+            return Err(Error::Invalid("The most recent edit is not the last Builder Boolean"));
+        }
+        self.request_history_worker(false)?;
+        self.cancel_addon_session();
+        self.cancel_addon_builder();
+        Ok(())
+    }
+
     pub(crate) fn enable_background_boolean_builder(&mut self) { self.background_boolean_builder = true; }
     #[cfg(feature = "test-fixtures")]
     #[doc(hidden)]
@@ -256,7 +293,7 @@ impl Controller {
             reply.preview = Vec::new();
             let session = self.addon_session.as_ref().ok_or(Error::Stale("Boolean session"))?;
             let (code, label, seen) = (session.code.clone(), session.label.clone(), session.seen.clone());
-            let created = self.commit_session_result(&code, &label, &reply, &seen, false)?;
+            let created = self.commit_session_result(&code, &label, &reply, &seen, false, None)?;
             self.addon_messages.extend(reply.messages.iter().map(|message| self.tr.text(message)));
             self.addon_session = None;
             if super::mesh_boolean::MeshBoolean::from_name(&code).is_some() { self.addon_last = Some(code.clone()); }

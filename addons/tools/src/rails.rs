@@ -3,7 +3,7 @@
 use crate::profiles::profile_shape;
 use crate::{CUSTOM_RAIL_ADVANCED, curves, smooth};
 use om9_addon_abi::session::{
-    Event, Geo, Input, Reply, Selected, Vec3, Want, add, cross, dot, norm, scale, sub, unit,
+    Event, Geo, Input, Reply, Selected, Vec3, Want, add, cross, dist, dot, norm, scale, sub, unit,
 };
 use om9_addon_geom::path::Path;
 use serde::{Deserialize, Serialize};
@@ -307,9 +307,37 @@ pub fn custom_rail(e: &Event) -> Reply {
     .preview(preview)
 }
 
+#[derive(Clone, Serialize, Deserialize)]
+struct FourSection {
+    origin: Vec3,
+    normal: Vec3,
+    shape: String,
+    roll: f64,
+    tilt: f64,
+    position: f64,
+}
+
 #[derive(Default, Serialize, Deserialize)]
+#[serde(default)]
 struct FourState {
     line_start: Option<Vec3>,
+    sections: Vec<FourSection>,
+    adding: bool,
+    setting_plane: bool,
+    previous_plane: Option<FourSection>,
+    rail_ids: Vec<String>,
+    placement: Option<[f64; 2]>,
+}
+
+fn section_on_plane(rails: &[&Selected;4], origin: Vec3, normal: Vec3, shape: &str, roll: f64)
+    -> Option<(Vec<Vec3>, [Vec3;4], Vec3, Vec3)> {
+    let mut hits = [[0.;3];4];
+    for (hit, rail) in hits.iter_mut().zip(rails) {
+        *hit = plane_curve_hit(rail, origin, normal)?;
+    }
+    let (points,quad) = fit_profile_in_4hits(&hits,normal,shape,roll)?;
+    let center = scale(hits.into_iter().fold([0.;3],add),0.25);
+    Some((points,quad,center,normal))
 }
 
 fn plane_curve_hit(s: &Selected, a: Vec3, n: Vec3) -> Option<Vec3> {
@@ -474,10 +502,10 @@ fn parse_extra_positions(raw: &str) -> Vec<f64> {
 }
 
 pub fn four_profile(e: &Event) -> Reply {
-    let shape = e.text("frp_shape", "comfort").to_owned();
-    let pos_pct = e.number("frp_position", 50.0).clamp(2.0, 98.0);
-    let rotate_z = e.number("frp_rotate_z", 0.0);
-    let rotate_y = e.number("frp_rotate_y", 0.0);
+    let mut shape = e.text("frp_shape", "comfort").to_owned();
+    let mut pos_pct = e.number("frp_position", 50.0).clamp(2.0, 98.0);
+    let mut rotate_z = e.number("frp_rotate_z", 0.0);
+    let mut rotate_y = e.number("frp_rotate_y", 0.0);
     let count = (e.number("frp_count", 1.0).round() as usize).clamp(1, 5);
     let create_sweep = e.flag("frp_create_sweep", false);
     let delete_inputs = e.flag("frp_delete", false);
@@ -495,51 +523,109 @@ pub fn four_profile(e: &Event) -> Reply {
     }
 
     let mut st: FourState = serde_json::from_value(e.state.clone()).unwrap_or_default();
-
-    // Path A: 2-point explicit section line (preserving direct CMD / click-plane workflow).
-    if let Input::Point { point } = e.input {
-        if let Some(a) = st.line_start.take() {
-            let n = unit(cross(sub(point, a), e.plane.normal()));
-            if norm(n) < 1e-6 {
-                return Reply::ask("Four Rail Profile: pick two distinct points", json!({}))
-                    .want(Want::Point);
-            }
-            let mut hit_vec = Vec::with_capacity(4);
-            for s in &cs {
-                let Some(h) = plane_curve_hit(s, a, n) else {
-                    return Reply::ask(
-                        "Four Rail Profile: a curve does not cross the line's plane",
-                        json!({}),
-                    )
-                    .refuse("a curve does not cross the line's plane");
-                };
-                hit_vec.push(h);
-            }
-            let hits: [Vec3; 4] = hit_vec.try_into().unwrap();
-            let Some((pts, _)) = fit_profile_in_4hits(&hits, n, &shape, rotate_y) else {
-                return Reply::ask("Four Rail Profile: degenerate intersection", json!({}))
-                    .refuse("degenerate intersection");
-            };
-            let Some(g) = smooth(&pts, true) else {
-                return Reply::ask("Four Rail Profile: profile", json!({})).refuse("profile");
-            };
-            let mut r = Reply::finish(vec![g])
-                .say(format!("Four Rail Profile: {shape} profile through the four rails"));
-            if delete_inputs {
-                r.delete = cs.iter().map(|s| s.id.clone()).collect();
-            }
-            return r;
+    let rails = [cs[0],cs[1],cs[2],cs[3]];
+    let ids = rails.map(|s|s.id.clone()).to_vec();
+    if st.rail_ids != ids || matches!(e.input,Input::Start) {
+        st = FourState {rail_ids:ids,..Default::default()};
+    }
+    let add_profile = matches!(&e.input, Input::Option { name, .. } if name == "AddProfile");
+    let set_plane = matches!(&e.input, Input::Option { name, .. } if name == "SetPlane");
+    let undo = matches!(e.input, Input::Undo);
+    let moved = !undo && st.placement.is_some_and(|old| (old[0] - pos_pct).abs() > 1e-8);
+    let tilted = !undo && st.placement.is_some_and(|old| (old[1] - rotate_z).abs() > 1e-8);
+    let mut sync_controls = false;
+    if undo && st.line_start.take().is_none() {
+        if st.setting_plane {
+            st.setting_plane = false;
+        } else if st.adding {
+            st.adding = false;
+        } else if let (Some(previous), Some(active)) = (st.previous_plane.take(), st.sections.last_mut()) {
+            *active = previous;
+        } else {
+            st.sections.pop();
         }
-        st.line_start = Some(point);
-        return Reply::ask(
-            "Four Rail Profile: End of the profile line",
-            serde_json::to_value(&st).unwrap_or_default(),
-        )
-        .want(Want::Point);
+        if let Some(active) = st.sections.last() {
+            shape.clone_from(&active.shape);
+            pos_pct = active.position;
+            rotate_z = active.tilt;
+            rotate_y = active.roll;
+            sync_controls = true;
+        }
+    }
+    // Book 2 p.141: Move follows the local tangent, without carrying the
+    // previous rotation. Only the active section changes.
+    if moved {
+        rotate_z = 0.;
+        rotate_y = 0.;
+        sync_controls = true;
+    }
+    // A second click sets a preview plane. Only Enter may publish or delete.
+    let pending = |s: &FourState| {
+        let mut data = json!(s);
+        data["can_accept"] = json!(false);
+        let prompt = if s.line_start.is_some() {
+            "Four Rail Profile: End of the profile line"
+        } else {
+            "Four Rail Profile: Set Plane, start of the profile line"
+        };
+        let mut r = Reply::ask(prompt,data).want(Want::Point);
+        r.options.push(om9_addon_abi::session::OptionToken::action("Undo"));
+        r.rubber_from = s.line_start;
+        r
+    };
+    if let Input::Point { point } = e.input {
+        if let Some(a) = st.line_start {
+            let normal = cross(sub(point,a),e.plane.normal());
+            if norm(normal) < 1e-6 {
+                return pending(&st).refuse("pick two distinct points");
+            }
+            // A folded rail can pierce the plane twice. Both clicks define
+            // the intended branch, independent of the order of the clicks.
+            let origin = scale(add(a, point), 0.5);
+            let mut n = unit(normal);
+            let Some(hit) = plane_curve_hit(rails[0], origin, n) else {
+                return pending(&st).refuse("the plane must cross all four rails");
+            };
+            if let Some(path) = Path::new(&rails[0].points, rails[0].closed)
+                && dot(n, path.tangent(path.closest(hit))) < 0.
+            {
+                n = scale(n, -1.);
+            }
+            if section_on_plane(&rails,origin,n,&shape,rotate_y).is_none() {
+                return pending(&st).refuse("the plane must cross all four rails");
+            }
+            // The sweep and handle lookup use the first rail's station as key.
+            // Never silently repeat the old section when two planes share it.
+            let replace = st.setting_plane && !st.adding && !st.sections.is_empty();
+            if st.sections.iter().rev().skip(usize::from(replace)).any(|s| {
+                    plane_curve_hit(rails[0], s.origin, s.normal).is_some_and(|q| dist(q, hit) < 1e-6)
+                })
+            {
+                return pending(&st).refuse("choose a different position on the first rail");
+            }
+            rotate_z = 0.;
+            st.previous_plane = if replace { st.sections.pop() } else { None };
+            st.sections.push(FourSection {
+                origin, normal: n, shape: shape.clone(), roll: rotate_y,
+                tilt: rotate_z, position: pos_pct,
+            });
+            st.adding = false;
+            st.setting_plane = false;
+            sync_controls = true;
+            st.line_start = None;
+        } else if st.setting_plane || st.sections.len() < 32 {
+            st.line_start = Some(point);
+        } else {
+            return Reply::ask("Four Rail Profile: Enter to finish",json!(st)).want(Want::Point)
+                .refuse("finish this batch before adding another section");
+        }
+    }
+    if st.line_start.is_some() || st.setting_plane {
+        let r = pending(&st);
+        return if matches!(e.input,Input::Enter) { r.refuse("pick both points of the line") } else { r };
     }
 
     // Path B: Live parametric station placement + Sweep 4 surface + VCH handles.
-    let rails: [&Selected; 4] = [cs[0], cs[1], cs[2], cs[3]];
     let Some(p0) = Path::new(&rails[0].points, rails[0].closed) else {
         return Reply::ask("Four Rail Profile: invalid rail", json!({})).refuse("invalid rail");
     };
@@ -569,6 +655,42 @@ pub fn four_profile(e: &Event) -> Reply {
     };
     let paths = [pa, pb, pc, pd];
 
+    // Reposition the active (last picked) plane only. A failed drag must not
+    // destroy the other planes or allow Enter to commit a smaller set.
+    let mut active_position = pos_pct;
+    if (moved || tilted) && !st.sections.is_empty() && !matches!(e.input, Input::Point { .. }) {
+        let retry = || {
+            let mut data = json!(st);
+            data["can_accept"] = json!(false);
+            let mut r = Reply::ask("Four Rail Profile: adjust the active plane or Undo", data).want(Want::Point);
+            r.options.push(om9_addon_abi::session::OptionToken::action("Undo"));
+            r.refuse("choose a distinct plane crossing all four rails")
+        };
+        let Some((_, _, center, normal)) = station_profile_at(&rails, &paths, pos_pct / 100., rotate_z, rotate_y, &shape)
+            else { return retry(); };
+        let Some(hit) = plane_curve_hit(rails[0], center, normal) else { return retry(); };
+        if st.sections.iter().rev().skip(usize::from(!st.adding)).any(|s|
+            plane_curve_hit(rails[0], s.origin, s.normal).is_some_and(|q| dist(q, hit) < 1e-6)) {
+            return retry();
+        }
+        let section = FourSection {
+            origin: center, normal, shape: shape.clone(), roll: rotate_y,
+            tilt: rotate_z, position: pos_pct,
+        };
+        if st.adding {
+            st.previous_plane = None;
+            st.sections.push(section);
+            st.adding = false;
+        } else {
+            *st.sections.last_mut().unwrap() = section;
+        }
+    }
+    if !st.adding && let Some(active) = st.sections.last_mut() {
+        active.shape.clone_from(&shape);
+        active.roll = rotate_y;
+    }
+    st.placement = Some([pos_pct, rotate_z]);
+
     let mut fracs = vec![pos_pct / 100.0];
     if count > 1 {
         fracs.clear();
@@ -577,9 +699,57 @@ pub fn four_profile(e: &Event) -> Reply {
             fracs.push(t);
         }
     }
-    for ep in parse_extra_positions(&extra_raw) {
-        fracs.push(ep / 100.0);
+    // Freeze the visible parametric profiles before starting an overlapping
+    // copy. Keep the copy transient until its rail intersection is distinct.
+    if (add_profile || set_plane) && st.sections.is_empty() {
+        let mut sections = Vec::new();
+        for &f in &fracs {
+            let Some((_, _, origin, normal)) =
+                station_profile_at(&rails, &paths, f, rotate_z, rotate_y, &shape)
+            else {
+                return Reply::ask("Four Rail Profile: adjust position", json!(st))
+                    .want(Want::Point).refuse("cannot place a profile here");
+            };
+            sections.push(FourSection {
+                origin, normal, shape: shape.clone(), roll: rotate_y,
+                tilt: rotate_z, position: f * 100.,
+            });
+        }
+        st.sections = sections;
+        pos_pct = st.sections.last().unwrap().position;
+        active_position = pos_pct;
+        st.placement = Some([pos_pct, rotate_z]);
+        sync_controls = true;
     }
+    if set_plane {
+        st.setting_plane = true;
+        return pending(&st);
+    }
+    if add_profile && st.sections.len() < 32 {
+        st.adding = true;
+    }
+    if !st.sections.is_empty() {
+        fracs.clear();
+        for s in &st.sections {
+            let Some(hit) = plane_curve_hit(rails[0],s.origin,s.normal) else {
+                return Reply::ask("Four Rail Profile: reselect the rails",json!({})).want(Want::Objects);
+            };
+            fracs.push(paths[0].closest(hit)/paths[0].length());
+        }
+    }
+    let section = |f: f64| {
+        if let Some(index) = fracs.iter().take(st.sections.len()).position(|v| (*v-f).abs()<1e-7) {
+            let s = &st.sections[index];
+            section_on_plane(&rails, s.origin, s.normal, &s.shape, s.roll)
+        } else {
+            station_profile_at(&rails,&paths,f,rotate_z,rotate_y,&shape)
+        }
+    };
+    let mut all_fracs = fracs.clone();
+    for ep in parse_extra_positions(&extra_raw) {
+        if !all_fracs.iter().any(|v|(*v-ep/100.).abs()<1e-7) { all_fracs.push(ep/100.); }
+    }
+    let fracs = all_fracs;
 
     let mut profile_geos = Vec::new();
     let mut preview_geos = Vec::new();
@@ -587,20 +757,26 @@ pub fn four_profile(e: &Event) -> Reply {
     let mut primary_tan = [0.0, 1.0, 0.0];
     let mut primary_quad = [[0.0; 3]; 4];
 
+    let active = st.sections.len().saturating_sub(1);
+    let mut active_axis = [0.; 3];
     for (idx, f) in fracs.iter().copied().enumerate() {
         if let Some((prof_pts, quad, center, n)) =
-            station_profile_at(&rails, &paths, f, rotate_z, rotate_y, &shape)
+            section(f)
         {
-            if idx == 0 {
+            if idx == active {
                 primary_center = center;
                 primary_tan = n;
                 primary_quad = quad;
+                active_axis = paths[0].tangent(f * paths[0].length());
+                if !st.sections.is_empty() && matches!(e.input, Input::Point { .. }) {
+                    active_position = (100. * f).clamp(2.,98.);
+                }
             }
             if let Some(g) = smooth(&prof_pts, true) {
                 preview_geos.push(g.clone());
                 profile_geos.push(g);
             }
-            if idx == 0 {
+            if idx == active {
                 preview_geos.push(Geo::Polyline {
                     points: quad.to_vec(),
                     closed: true,
@@ -609,8 +785,15 @@ pub fn four_profile(e: &Event) -> Reply {
         }
     }
 
-    let fail = || Reply::ask("Four Rail Profile: check rail intersections", json!({}))
-        .want(Want::Objects).refuse("cannot construct every section on all four rails");
+    let fail = || {
+        let mut state = json!(st);
+        state["can_accept"] = json!(false);
+        let mut r = Reply::ask("Four Rail Profile: check rail intersections", state).want(Want::Point);
+        if !st.sections.is_empty() {
+            r.options.push(om9_addon_abi::session::OptionToken::action("Undo"));
+        }
+        r.refuse("cannot construct every section on all four rails")
+    };
     if profile_geos.len()!=fracs.len() { return fail(); }
     let sweep = if create_sweep {
         let mut rings = Vec::new();
@@ -619,7 +802,7 @@ pub fn four_profile(e: &Event) -> Reply {
         stations.sort_by(f64::total_cmp);
         stations.dedup_by(|a,b| (*a-*b).abs()<1e-7);
         for f in stations {
-            let Some((pts, _, _, _)) = station_profile_at(&rails,&paths,f,rotate_z,rotate_y,&shape)
+            let Some((pts, _, _, _)) = section(f)
                 else { return fail(); };
             let mut row = resample_loop(&pts,48);
             if row.len()!=48 {return fail();}
@@ -631,7 +814,7 @@ pub fn four_profile(e: &Event) -> Reply {
         Some(surface)
     } else { None };
 
-    if matches!(e.input, Input::Enter) {
+    if matches!(e.input, Input::Enter) && !st.adding {
         let mut created = profile_geos;
         let has_sweep = sweep.is_some();
         created.extend(sweep);
@@ -650,15 +833,26 @@ pub fn four_profile(e: &Event) -> Reply {
     let rail_len = paths[0].length().max(1.0);
     let corner_top = primary_quad[2];
     let corner_side = primary_quad[1];
+    if sync_controls && e.settings.contains_key("frp_position") {
+        st.placement = Some([active_position, rotate_z]);
+        if let Some(active) = st.sections.last_mut() {
+            active.position = active_position;
+        }
+    }
     let state = json!({
-        "line_start": st.line_start,
+        "frp_active": sync_controls.then_some(active_position),
+        "frp_angles": sync_controls.then_some([rotate_z,rotate_y]),
+        "frp_shape": sync_controls.then_some(&shape),
+        "line_start": st.line_start, "sections": st.sections, "rail_ids": st.rail_ids,
+        "previous_plane": st.previous_plane,
+        "placement": st.placement, "can_accept": !st.adding, "adding": st.adding,
         "frp_stations": fracs.len(),
         "builder_handles": [
             {
                 "id": "frp_move", "key": "frp_position", "label": "Position",
-                "pos": primary_center, "axis": primary_tan,
-                "value": pos_pct, "min": 2.0, "max": 98.0, "scale": 100.0 / rail_len,
-                "color": [255, 210, 70], "kind": "dot"
+                "pos": primary_center, "axis": active_axis,
+                "value": active_position, "min": 2.0, "max": 98.0, "scale": 100.0 / rail_len,
+                "color": [255, 210, 70], "kind": "cube"
             },
             {
                 "id": "frp_rot_z", "key": "frp_rotate_z", "label": "RotateZ",
@@ -670,17 +864,30 @@ pub fn four_profile(e: &Event) -> Reply {
                 "id": "frp_rot_y", "key": "frp_rotate_y", "label": "RotateY",
                 "pos": corner_side, "axis": unit(sub(corner_side, primary_center)),
                 "value": rotate_y, "min": -180.0, "max": 180.0, "scale": 25.0,
-                "color": [95, 224, 184], "kind": "disc"
+                "color": [240, 240, 245], "kind": "disc"
             }
         ]
     });
-    Reply::ask(
-        format!(
+    let mut reply = Reply::ask(
+        if st.adding {
+            "Four Rail Profile: move the new profile or pick two points to set its plane".to_owned()
+        } else { format!(
             "Four Rail Profile: {} profile(s) ({shape}). Drag handles, click 2 points to set plane, or Enter to create",
             fracs.len()
-        ),
+        ) },
         state,
     )
     .want(Want::Point)
-    .preview(preview_geos)
+    .preview(preview_geos);
+    if !st.sections.is_empty() {
+        reply.options.push(om9_addon_abi::session::OptionToken::action("Undo"));
+    }
+    if st.adding && matches!(e.input, Input::Enter) {
+        return reply.refuse("move the new profile before finishing");
+    }
+    if !st.adding && st.sections.len() < 32 {
+        reply.options.push(om9_addon_abi::session::OptionToken::action("AddProfile"));
+    }
+    reply.options.push(om9_addon_abi::session::OptionToken::action("SetPlane"));
+    reply
 }

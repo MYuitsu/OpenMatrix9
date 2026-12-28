@@ -202,9 +202,15 @@ pub fn end_tangent(g: &Geo, end: bool) -> Option<Vec3> {
 }
 
 /// Orient a pair of Smart Target handles for the same preview and History replay.
-pub fn smart_blend(p:Vec3,mut d:Vec3,q:Vec3,mut e:Vec3,bulge:f64)->Geo {
-    if dot(d,sub(q,p))<0. {d=scale(d,-1.);}
-    if dot(e,sub(q,p))<0. {e=scale(e,-1.);}
+pub fn smart_blend(p:Vec3,d:Vec3,q:Vec3,e:Vec3,bulge:f64)->Geo {
+    smart_blend_with_ends(p,d,q,e,bulge,[None,None])
+}
+
+/// Each selected end points out from its blend point towards the adjacent
+/// Bézier pole. The arrival tangent thus runs opposite the second pick.
+pub fn smart_blend_with_ends(p:Vec3,mut d:Vec3,q:Vec3,mut e:Vec3,bulge:f64,ends:[Option<bool>;2])->Geo {
+    if !ends[0].unwrap_or_else(|| dot(d,sub(q,p))>=0.) {d=scale(d,-1.);}
+    if ends[1].unwrap_or_else(|| dot(e,sub(q,p))<0.) {e=scale(e,-1.);}
     blend(p,d,q,e,[bulge,bulge],false)
 }
 

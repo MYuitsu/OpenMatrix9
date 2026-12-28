@@ -214,6 +214,7 @@
     "special_manual_flags": []
   },
   "runtime_implementation": {
+    "tools_advanced_input_2026_12_28": {"status": "partial", "scope": "Ring Rail US 7 to VNM 17.32 mm produced an 8.66 mm radius circle.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
     "ring_rail_pair_2026_12_14": {
       "status": "SCOPED_WINDOWS_VALIDATED",
       "scope": "Replace updates linked outer curve and supported four-section sweeps.",

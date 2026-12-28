@@ -10,6 +10,13 @@ use om9_core::{
 use super::Controller;
 
 impl Controller {
+    pub(super) fn begin_join_history(&mut self) -> Result<()> {
+        if self.selected_ordered().len() >= 2 {
+            self.create_join_history()
+        } else {
+            self.start_interactive_session("gvJoinHistory", "Join History", "om9".into(), false, false)
+        }
+    }
     /// Menu and command aliases use this atomic source-preserving path, even with an add-on loaded.
     pub fn create_join_history(&mut self) -> Result<()> {
         if self.is_running() {

@@ -874,15 +874,27 @@ impl MatrixApp {
         } else {
             format!("{help} — operation unavailable")
         };
-        if enabled && let Some(command) = right_click {
+        let drawing_action = crate::curve_menu::secondary(name).or_else(|| {
+            (name == om9_surfaces::PLANE).then_some(("Plane From Center", om9_surfaces::PLANE, Some("Center")))
+        });
+        if enabled && let Some((label, _, _)) = drawing_action {
+            tooltip.push_str(&format!("\nRight-click: {label}"));
+        } else if enabled && let Some(command) = right_click {
             tooltip.push_str(&format!("\nRight-click: {command}"));
         }
         let response = response.on_hover_text(tooltip);
-        if enabled
-            && let Some(command) = right_click
-            && response.secondary_clicked()
-        {
-            self.invoke(command, InvocationOrigin::Menu);
+        if enabled && response.secondary_clicked() {
+            if let Some((_, code, option)) = drawing_action {
+                let result = self.controller.start_drawing_variant(code, option);
+                if result.is_ok() {
+                    self.transcript.set_draft("");
+                    self.append_running_prompt();
+                    self.focus_cmd = true;
+                }
+                self.feedback(result);
+            } else if let Some(command) = right_click {
+                self.invoke(command, InvocationOrigin::Menu);
+            }
         }
         response
     }

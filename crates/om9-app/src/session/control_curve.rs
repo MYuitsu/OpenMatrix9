@@ -51,7 +51,9 @@ impl Controller {
             self.control_curve_pending = Some(pending);
             return Some(Ok(()));
         }
-        if !text.trim().is_empty() {
+        if matches!(option.as_str(), "close" | "c") && pending.points.len() >= 3 {
+            pending.points.push(pending.points[0]);
+        } else if !text.trim().is_empty() {
             self.control_curve_pending = Some(pending);
             return Some(Err(Error::Invalid("Curve accepts points, Undo or Enter")));
         }
@@ -84,6 +86,10 @@ impl Controller {
         let Some(mut pending) = self.control_curve_pending.take() else {
             return Err(Error::Missing("curve command"));
         };
+        if self.curve_closes_at(&pending.points, point) {
+            self.control_curve_pending = Some(pending);
+            return self.submit_control_curve_text("Close").ok_or(Error::Missing("curve command"))?;
+        }
         pending.points.push(point);
         self.control_curve_pending = Some(pending);
         Ok(())

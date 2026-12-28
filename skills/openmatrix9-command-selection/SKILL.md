@@ -7,6 +7,21 @@ description: Chọn lệnh dựng hoặc sửa trang sức trong OpenMatrix9, nh
 
 Đọc hướng dẫn dự án và openmatrix9-workflow. Với ảnh nhẫn, dùng openmatrix9-ring-from-image để chốt số đo, cỡ đá, trục và chi tiết ước lượng. Với phiên trực tiếp, theo om9-live về cửa sổ, quyền và giao thức. Coi công thức mẫu là một lựa chọn có điều kiện. Khi mẫu dùng Mesh hoặc xóa đường dựng trái yêu cầu hiện tại, thay tuyến dựng ngay từ đầu.
 
+## Chọn theo món
+
+Với một món cụ thể, mở đúng dòng và [quy trình dùng chung](references/jewelry.md). Khi đã ở skill của món, tiếp tục phần quyết định bên dưới, tránh mở lại các tệp đã đọc. Nếu chỉ hỏi một lệnh, tra thẳng [bảng chọn lệnh](references/selection.md).
+
+| Món | Điểm cần quyết định |
+|---|---|
+| [Nhẫn trơn, nhẫn cặp, solitaire, halo, eternity, signet](../openmatrix9-rings/SKILL.md) | Ni, thân, vai, ổ và đổi cỡ |
+| [Bông tai, bông tay, hoa tai, khuyên nụ, khoen, bông thả](../openmatrix9-earrings/SKILL.md) | Chốt, khóa, hai bên và số đá mỗi chiếc |
+| [Vòng tay, ximen, cuff, lắc tay, lắc chân, tennis](../openmatrix9-bracelets/SKILL.md) | Lòng, khe mở, bản lề và chiều dài |
+| [Mặt dây, mề đay, mặt chữ, charm](../openmatrix9-pendants/SKILL.md) | Lỗ chữ, hướng treo và khoen luồn dây |
+| [Dây chuyền, chuỗi hạt, kiềng cổ, dây xoắn, mắt xích](../openmatrix9-chains/SKILL.md) | Bước mắt, nhịp lặp, khóa và chiều dài hữu dụng |
+| [Trâm cài áo, khuy măng sét, trâm tóc, vương miện, bộ trang sức](../openmatrix9-accessories/SKILL.md) | Cơ cấu gắn, chuyển động và thống kê cả bộ |
+
+Chia đá tròn cùng cỡ trên cung hoặc vòng bằng [công cụ tính số viên và vị trí](references/jewelry.md#tính-sơ-bộ-cho-một-hàng-đá-tròn). Khi cần đối chiếu thao tác, tra [chỉ mục bốn manual](references/manual-map.md).
+
 ## Quyết định trước khi vẽ
 
 1. Xác định thứ người dùng sẽ sửa sau này, ví dụ cỡ lòng, bề rộng vai, số đá hay độ cong chấu. Phân biệt **chỉ Curve**, **Curve và mặt/khối**, **cần tự cập nhật**, **cho phép Mesh** và **cần bản đúc**. Không mặc định một yêu cầu bao hàm các yêu cầu còn lại.

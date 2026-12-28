@@ -1,5 +1,6 @@
 {
   "runtime_implementation": {
+    "tools_advanced_input_2026_12_28": {"status": "partial", "scope": "Metal Weights Calculate on a 240 cubic mm closed mesh.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
     "status": "SCOPED_CATALOG_ESTIMATES_TESTED",
     "evidence": "docs/validation/2026-11-17-metal-weights-source-routing.md#native-instance-and-registry-comparison-follow-up",
     "scope": "Per-density grams and DWT tested on two BRep boxes; full builder, worker and material workflows remain open."

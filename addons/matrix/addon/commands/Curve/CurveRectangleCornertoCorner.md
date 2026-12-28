@@ -6,12 +6,14 @@ Vẽ hình chữ nhật: hai góc, từ tâm, 3 điểm hoặc đứng; có th�
 - **Vị trí:** menu Curve, ô số 4
 - **Icon:** `Resources/icons/curve-minimal/CurveRectangleCornertoCorner.svg`
 - **Gọi bằng dòng lệnh:** `CurveRectangleCornertoCorner`, `Rectangle`
-- **Cách chạy:** từng bước trên dòng lệnh; Enter để tạo, Esc để huỷ
+- **Cách chạy:** làm theo lời nhắc. Khi chờ xác nhận, nhấn Enter hoặc nhấp chuột phải trong vùng vẽ để gửi cả giá trị đang gõ. Nhấn Esc để huỷ. [Chuột và phím tắt](../../curve-input.md)
 
 ## Cách dùng
 
-1. Bấm góc thứ nhất.
-2. Bấm góc đối diện, hoặc gõ chiều dài rồi chiều rộng (Enter = hình vuông).
+1. Bấm góc đầu hoặc nhập `20,20` rồi xác nhận.
+2. Bấm góc đối diện hoặc nhập chiều dài rồi chiều rộng. Xác nhận từng số bằng Enter hoặc nhấp phải. Ví dụ, nhập `10` rồi `6` để tạo hình 10 × 6.
+3. Muốn vẽ hình vuông, giữ Shift khi bấm góc đối diện hoặc nhấn Enter khi ô chiều rộng trống.
+4. Với `Rounded`, bấm điểm trên góc bo hoặc nhập bán kính sau khi đặt kích thước.
 
 ## Tuỳ chọn (lệnh phụ)
 

@@ -194,6 +194,7 @@
     "tolerance_policy": "Use document absolute tolerance of M01; do not guess at source pin; pixel threshold calibrated for DPR."
   },
   "runtime_implementation": {
+    "tools_f6_2026_12_27": {"status": "partial", "scope": "Selected-object route for Object on Curve from F6. OutsideRail History maps to the outside rail group. Browser stays separate.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
     "factory_review_2026_11_22": {
       "verification": "Report counts selected categories and groups stones by shape, material, RGB, recorded dimensions and carat. Tested object and layer metal assignment, rebinding quality, changed selection, and surface grips. F6 Materials applies to two selected entities with archive round-trip and single Undo.",
       "status": "PARTIAL_RUNTIME",

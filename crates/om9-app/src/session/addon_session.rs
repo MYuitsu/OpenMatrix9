@@ -134,11 +134,15 @@ fn weld_selected_mesh(mesh: &s::SelectedMesh, tol: f64) -> s::SelectedMesh {
 
 #[derive(Debug, Clone)]
 pub struct AddonSession {
+    pub(super) profile_edit: Option<super::profile_msr::Edit>,
+    reverse_boolean: bool,
     extract_edges: Option<std::sync::Arc<super::tspline_edges::ExtractEdges>>,
     prompt_session: uuid::Uuid,
     prompt_revision: u64,
     pub code: String,
     pub label: String,
+    pub(super) drawing_modifiers: (bool, bool),
+    pub(crate) surface_grip: Option<(usize, bool)>,
     pub typed: Option<String>,
     pub owner: String,
     /// The last reply that advanced the command (prompt, options, want, preview).
@@ -147,6 +151,7 @@ pub struct AddonSession {
     /// selection under `preview_transforms`.
     pub lines: Vec<[Point3; 2]>,
     pub hover_lines: Vec<[Point3; 2]>,
+    pub(crate) curve_hover_handles: Option<Value>,
     /// Shaded preview triangles (document units) of the last reply.
     pub tris: Vec<[Point3; 3]>,
     /// Rubber band start (document units) from the last hover or reply.
@@ -157,7 +162,7 @@ pub struct AddonSession {
     /// The subobject picks seen last (a second edge of the same object is a new selection).
     sub_seen: u64,
     /// The pointer position last sent as a hover event; the UI reports it every frame.
-    hover_at: Option<Point3>,
+    pub(super) hover_at: Option<Point3>,
     /// The command reads the triangles of selected meshes (`mesh_data = true`).
     mesh_data: bool,
     /// The command reads trimmed surfaces exactly (`brep_data = true`).
@@ -179,6 +184,19 @@ pub struct AddonSession {
 }
 
 impl AddonSession {
+    pub(super) fn reset_boolean_inputs(&mut self) {
+        self.boolean_sources.clear();
+        self.boolean_definitions.clear();
+        self.boolean_source_tolerance = None;
+        self.boolean_preview_sources.clear();
+        self.boolean_preview_definitions.clear();
+        self.boolean_preview_tolerance = None;
+        self.seen.clear();
+        self.lines.clear();
+        self.pick = None;
+        self.reply.state = Value::Null;
+    }
+
     fn uses_setting_gems(&self) -> bool {
         matches!(self.owner.as_str(), "om9_matrix" | "om9_settings" | "om9_setting_tools" | "om9_cutters" | "gem_cutter")
             && (crate::menu_catalog::SETTING.contains(&self.code.as_str())
@@ -1674,6 +1692,14 @@ impl Controller {
     /// The selection as add-ons see it (world millimetres).
     fn session_selection(&self, k: f64, session: &AddonSession) -> Result<Vec<Selected>> {
         use om9_scene::scene::RenderBuffers;
+        if let Some(edit) = &session.profile_edit {
+            self.document().resolve(&edit.target)?;
+            if let Some(peer) = &edit.partner { self.document().resolve(peer)?; }
+            return edit.rails.iter().map(|stamp| {
+                let rail = self.document().resolve(stamp)?;
+                self.selected_from_curve_entity(stamp.object, rail, k)?.ok_or(Error::Missing("profile rail"))
+            }).collect();
+        }
         let boolean_source = session.code == "BuilderBooleanBuilder";
         let object_checker = session.code == "BuilderObjectChecker";
         let (mesh_data, brep_data) = (session.mesh_data, session.brep_data);
@@ -1700,14 +1726,20 @@ impl Controller {
         // Nothing picked (and no auto-supplied Ring Rail): nothing to walk.
         let bound_inputs = session.code == "BuilderPatternBuilder"
             || self.addon_builder.as_ref().is_some_and(|b| b.award_source.is_some());
-        if self.selection.is_empty() && auto_rail.is_none() && !bound_inputs {
+        let drape_scene = session.code == om9_surfaces::DRAPE && self.selection.is_empty();
+        if self.selection.is_empty() && auto_rail.is_none() && !bound_inputs && !drape_scene {
             return Ok(out);
         }
         let mut index = std::collections::BTreeMap::new();
         if let Some(scene) = self.scene.as_ref()
-            && (!self.selection.is_empty() || bound_inputs)
+            && (!self.selection.is_empty() || bound_inputs || drape_scene)
         {
-            for object in self.selected_scene_objects(scene) {
+            let objects = if drape_scene {
+                scene.objects.iter().filter(|o| o.visible && o.selectable).collect()
+            } else {
+                self.selected_scene_objects(scene)
+            };
+            for object in objects {
                 if out.len() >= MAX_SELECTION {
                     continue;
                 }
@@ -1968,6 +2000,18 @@ impl Controller {
         {
             out.push(sel);
         }
+        if session.code == "BuilderObjectOnCrv" {
+            // Measure the actual table in world mm, including any existing placement scale.
+            for (id, slot) in &index {
+                let entity = &self.document().entities[id];
+                if let Some(record) = om9_core::gem::gem_record(entity) {
+                    let h = record.spec.crown_height_mm + record.spec.girdle_mm * 0.5;
+                    let table = mm(entity.placement.point(doc([0., 0., h], k))?, k);
+                    let center = mm(entity.placement.point([0.; 3])?, k);
+                    out[*slot].gem = Some(serde_json::json!({"table":table,"center":center}));
+                }
+            }
+        }
         if session.uses_setting_gems() {
             for (id, slot) in &index {
                 let entity = &self.document().entities[id];
@@ -2011,7 +2055,7 @@ impl Controller {
                 }
             }
         }
-        if matches!(session.code.as_str(),"BuilderMesh"|"BuilderFourProfile"|"BuilderProfilePlacer"|"gvSmartBlend"|"BuilderBooleanBuilder") {
+        if matches!(session.code.as_str(),"BuilderMesh"|"BuilderFourProfile"|"BuilderProfilePlacer"|"BuilderObjectOnCrv"|"BuilderCustomRail"|"BuilderCustomRailAdvanced"|"gvSmartBlend"|"BuilderBooleanBuilder") {
             let order:std::collections::BTreeMap<_,_>=self.selected_ordered().into_iter()
                 .enumerate().map(|(i,id)|(id.to_string(),i)).collect();
             out.sort_by_key(|s|order.get(&s.id).copied().unwrap_or(usize::MAX));
@@ -2141,6 +2185,35 @@ impl Controller {
         self.start_interactive_session(code, label, owner, mesh_data, brep_data)
     }
 
+    pub(crate) fn can_reverse_boolean(&self) -> bool {
+        !self.selection.is_empty() && self.selection.len() <= MAX_SELECTION
+            && self.selection.iter().all(|id| self.document().entities.get(id).is_some_and(|e|
+                e.extension(GEM_EXTENSION_SLOT).is_none() && matches!(e.geometry, Geometry::Mesh(_))))
+            && self.is_available("BuilderBooleanBuilder")
+    }
+
+    pub(super) fn begin_reverse_boolean(&mut self) -> Result<()> {
+        if !self.can_reverse_boolean() { return Err(Error::Invalid("Select mesh cutters first")); }
+        let count = self.selection.len();
+        self.start_addon_session("BuilderBooleanBuilder", "Boolean Difference")?;
+        // Capture and stamp the cutters through the builder's normal first-group validation.
+        let result = (|| {
+            let session = self.addon_session.as_mut().ok_or(Error::Missing("Boolean session"))?;
+            if !matches!(session.owner.as_str(), "om9_matrix" | "om9_boolean_builder") {
+                return Err(Error::Unsupported("Reverse Boolean provider"));
+            }
+            session.reverse_boolean = true;
+            self.session_step(Input::Enter)?;
+            if self.addon_session.as_ref().is_none_or(|s| s.boolean_sources.len() != count) {
+                return Err(Error::Invalid("Boolean cutter selection"));
+            }
+            self.clear_selection();
+            self.session_step(Input::Selection)
+        })();
+        if result.is_err() { self.cancel_addon_session(); }
+        result
+    }
+
     pub(super) fn start_mesh_outline(&mut self) -> Result<()> {
         self.start_interactive_session("MeshOutline", "Mesh Outline", "om9".into(), false, false)
     }
@@ -2157,9 +2230,13 @@ impl Controller {
         self.cancel();
         if code == "BuilderOutsideRingRail" {self.outside_rail_shape=None;}
         self.addon_session = Some(AddonSession {
+            profile_edit: None,
+            reverse_boolean: false,
             extract_edges: if code == super::tspline_edges::OFFSET && owner == "om9" { Some(std::sync::Arc::new(super::tspline_edges::ExtractEdges::capture(self)?)) } else { None },
             prompt_session: uuid::Uuid::new_v4(),
             prompt_revision: 0,
+            drawing_modifiers: (false, false),
+            surface_grip: None,
             code: code.to_owned(),
             label: label.to_owned(),
             typed: self.addon_typed.get(code).cloned(),
@@ -2167,6 +2244,7 @@ impl Controller {
             reply: Reply::default(),
             lines: Vec::new(),
             hover_lines: Vec::new(),
+            curve_hover_handles: None,
             tris: Vec::new(),
             rubber_from: None,
             last_point: None,
@@ -2203,6 +2281,13 @@ impl Controller {
     }
 
     pub(super) fn session_step_with_drag(&mut self, input: Input, drag: Option<[f64; 3]>) -> Result<()> {
+        if matches!(input, Input::Enter) && self.addon_session.as_ref()
+            .is_some_and(|s| s.owner == "om9" && s.code == "gvJoinHistory") {
+            let session = self.addon_session.take();
+            let result = self.create_join_history();
+            if result.is_err() { self.addon_session = session; }
+            return result;
+        }
         if self.boolean_builder_worker_pending() { return Err(Error::Busy); }
         if matches!(input, Input::Enter) && self.request_ring_rail_confirmation()? { return Ok(()); }
         if matches!(input, Input::Enter) && let Some(code)=self.addon_session.as_ref()
@@ -2294,6 +2379,23 @@ impl Controller {
         }
         // This OM9 stores [`Geo::Cage`] as its own T-Spline cage: an add-on may send cages.
         settings.insert(s::HOST_CAGES.into(), Value::Bool(true));
+        if session.code == "Builder3dPrinting" && matches!(input, Input::Point { .. } | Input::Hover { .. }) {
+            settings.insert("_tools_shift".into(), Value::Bool(session.drawing_modifiers.0));
+        }
+        if self.drawing_session_id().is_some() {
+            if crate::surface_menu::is_command(&session.code) {
+                settings.insert("_surface_interactive".into(), Value::Bool(true));
+                if let Some((index, click)) = session.surface_grip {
+                    settings.insert("_surface_grip".into(), Value::from(index));
+                    settings.insert("_surface_click".into(), Value::Bool(click));
+                }
+            }
+            settings.insert("_curve_interactive".into(), Value::Bool(true));
+            if matches!(input, Input::Point { .. } | Input::Hover { .. } | Input::Selection) {
+                settings.insert("_curve_shift".into(), Value::Bool(session.drawing_modifiers.0));
+                settings.insert("_curve_alt".into(), Value::Bool(session.drawing_modifiers.1));
+            }
+        }
         if let Some(delta) = drag {
             if session.code != "TSClayExtrude" || !delta.iter().all(|x| x.is_finite()) {
                 return Err(Error::Invalid("cage extrusion vector"));
@@ -2308,6 +2410,9 @@ impl Controller {
             && let Some(shape) = &self.ring_rail_shape {
                 settings.insert("_om9_ring_rail_shape".into(), serde_json::to_value(shape).map_err(|_| Error::Invalid("custom Ring Rail shape"))?);
             }
+        if session.code == "BuilderBooleanBuilder" && self.selection.len() > MAX_SELECTION {
+            return Err(Error::Budget("Boolean selection"));
+        }
         let current: Vec<_> = self.selection.iter().copied().collect();
         let preview_definitions = if session.code == "BuilderBooleanBuilder" || (mesh_groups && capture_boolean_sources) {
             Some(self.boolean_selection_definitions()?)
@@ -2330,9 +2435,10 @@ impl Controller {
             && matches!(session.owner.as_str(), "om9_matrix" | "om9_boolean_builder")
             && session.code == "BuilderBooleanBuilder"
             && session.reply.state.get("objects").and_then(Value::as_array).is_some_and(|objects| !objects.is_empty()) {
-                self.scene.as_ref().into_iter().flat_map(|scene| &scene.objects)
+                let visible: std::collections::BTreeSet<_> = self.scene.as_ref().into_iter().flat_map(|scene| &scene.objects)
                     .filter(|object| self.selection.contains(&object.root))
-                    .map(|object| object.root).collect::<std::collections::BTreeSet<_>>().into_iter().take(MAX_SELECTION).collect()
+                    .map(|object| object.root).collect();
+                self.selected_ordered().into_iter().filter(|id| visible.contains(id)).collect()
             } else { Vec::new() };
         let worker = session.reply.state.get("objects").and_then(Value::as_array).is_some_and(|objects|
             worker_roots.iter().any(|id| !objects.iter().any(|object| object.get(0).and_then(Value::as_str) == Some(id.to_string().as_str()))));
@@ -2356,6 +2462,17 @@ impl Controller {
             pick: session.pick.map(|p| mm(p, k)),
             settings,
         };
+        let reverse_ready = session.reverse_boolean && !session.boolean_sources.is_empty();
+        if reverse_ready {
+            event.settings.insert("_om9_reverse_boolean".into(), Value::Bool(true));
+            event.settings.insert("bb_mode".into(), Value::from("difference"));
+        }
+        let profile_edit = session.profile_edit.clone();
+        if let Some(edit) = &profile_edit {
+            event.settings.insert("pp_mode".into(), Value::String("free_place".into()));
+            event.settings.insert("pp_mirror".into(), Value::Bool(edit.partner.is_some() && edit.detached.is_none()));
+            event.settings.insert("pp_added_stations".into(), Value::String(edit.detached.clone().unwrap_or_default()));
+        }
         let outside = event.command == "BuilderOutsideRingRail" && matches!(session.owner.as_str(),"om9_matrix"|"om9_tools");
         let outside_source = if outside {self.outside_source(&event.selection)} else {None};
         if outside {
@@ -2382,7 +2499,33 @@ impl Controller {
                 return self.request_boolean_builder_worker(event, preview, Some(worker_roots), k);
             }
         let center_edges = if pick_edges && event.input==Input::Enter { Some(super::tspline_edges::ExtractEdges::capture(self)?) } else { None };
-        let reply: Reply = if pick_edges {
+        let history_pick = session.owner == "om9" && super::surface_edit::handles_history(&event.command);
+        let reply: Reply = if reverse_ready {
+            let preview = !matches!(event.input, Input::Enter);
+            if self.selection.iter().all(|id| session.boolean_sources.contains_key(id)) {
+                let prompt = "Boolean Difference: select objects to cut, Enter";
+                let reply = Reply::ask(prompt, event.state.clone()).want(Want::Objects);
+                if preview { reply } else { reply.refuse(prompt) }
+            } else {
+                let reply = super::boolean_builder_worker::calculate(&event, &Default::default(), preview, None)?;
+                if preview { return self.accept_boolean_worker_preview(reply); }
+                reply
+            }
+        } else if history_pick {
+            let need = if event.command == super::surface_edit::SWEEP2_HISTORY { 2 } else { 1 };
+            let n = self.selected_ordered().len();
+            let prompt = if n < need {
+                if n == 0 { "Select first rail" } else { "Select second rail" }
+            } else { "Select cross section curves. Press Enter when done" };
+            if matches!(event.input, Input::Enter) && n > need {
+                self.dispatch_sweep_history(&event.command)?;
+                self.invoked_feature = Some(event.command.clone());
+                self.addon_session = None;
+                return Ok(());
+            }
+            let r = Reply::ask(prompt, Value::Null).want(Want::Objects);
+            if matches!(event.input, Input::Enter) { r.refuse(prompt) } else { r }
+        } else if pick_edges {
             Reply { prompt:"Select T-Spline edges, Enter to extract".into(),want:Want::Objects,
                 options:vec![s::OptionToken::action("Offset")],done:center_edges.is_some(),..Default::default() }
         } else if let Some(extract) = &extract_edges {
@@ -2420,6 +2563,17 @@ impl Controller {
                 None => super::mesh_boolean::Operands::read(&event)?.compute(
                     self.document(), event.clone(), self.coordinator.limits(), &Default::default())?,
             }
+        } else if session.owner == "om9" && session.code == "gvJoinHistory" {
+            Reply::ask("Join History: select curves, Enter to join", serde_json::json!({})).want(Want::Objects)
+        } else if session.owner == "om9" && self.drawing_session_id().is_some() {
+            use s::Interactive;
+            if om9_curves::Curves::SESSION_COMMANDS.contains(&event.command.as_str()) {
+                om9_curves::Curves::step(&event)
+            } else if crate::surface_menu::is_command(&event.command) {
+                om9_surfaces::Surfaces::step(&event)
+            } else {
+                om9_curve_tools::CurveTools::step(&event)
+            }.map_err(Error::Io)?
         } else {
             let bytes = serde_json::to_vec(&event).map_err(|e| Error::Io(e.to_string()))?;
             let host = self
@@ -2468,6 +2622,7 @@ impl Controller {
             let rubber = reply.rubber_from.map(|p| doc(p, k));
             if let Some(session) = self.addon_session.as_mut() {
                 session.hover_lines = lines;
+                session.curve_hover_handles = reply.state.get("_handles").cloned();
                 session.rubber_from = rubber.or(session.rubber_from);
                 // A command that follows the pointer (Sketch) keeps what the move added.
                 if reply.track && reply.error.is_none() && !reply.done {
@@ -2478,6 +2633,29 @@ impl Controller {
                 }
             }
             return Ok(());
+        }
+        if event.command == "BuilderFourProfile" && reply.error.is_none()
+            && let Some(pos) = reply.state["frp_active"].as_f64()
+        {
+            use om9_addons::settings::SettingValue;
+            self.set_builder_value("frp_position", SettingValue::Float(pos))?;
+            if let [Some(tilt), Some(roll)] = [0, 1].map(|i| reply.state["frp_angles"][i].as_f64()) {
+                self.set_builder_value("frp_rotate_z", SettingValue::Float(tilt))?;
+                self.set_builder_value("frp_rotate_y", SettingValue::Float(roll))?;
+            }
+            if let Some(shape) = reply.state["frp_shape"].as_str() {
+                self.set_builder_value("frp_shape", SettingValue::Str(shape.to_owned()))?;
+            }
+        }
+        if event.command == "Builder3dPrinting" && reply.error.is_none()
+            && (reply.done || self.addon_builder.as_ref().is_some_and(|builder| builder.code == event.command))
+            && let Some(dimensions) = reply.state.get("cylinder_dimensions") {
+            for (key, field) in [("pr_diameter", "diameter"), ("pr_cylinder_height", "height")] {
+                let value = dimensions.get(field).and_then(Value::as_f64).filter(|v| v.is_finite())
+                    .ok_or(Error::Invalid("cylinder support dimensions"))?;
+                self.set_builder_value(key, om9_addons::settings::SettingValue::Float(value))?;
+            }
+            if reply.done { self.set_builder_value("pr_define_dimensions", om9_addons::settings::SettingValue::Bool(false))?; }
         }
         let tr = self.tr.clone();
         self.addon_messages
@@ -2492,7 +2670,7 @@ impl Controller {
             let replacing_ring = canonical_ring && self.ring_rail_replacing();
             let before_revision = self.document().revision;
             let setting_records = self.addon_session.as_ref().is_some_and(AddonSession::uses_setting_gems);
-            if !canonical_ring && outside_source.is_none() { self.addon_session = None; }
+            if !canonical_ring && outside_source.is_none() && profile_edit.is_none() { self.addon_session = None; }
             self.addon_last = Some(code.clone());
             let created = if extrude_point || extrude_lines { reply.state.as_u64().unwrap_or_default() as usize } else if from_lines { 1 } else if split_curves { 0 } else if let Some(extract) = center_edges {
                 extract.publish_center(self,false)?
@@ -2512,12 +2690,15 @@ impl Controller {
                 self.commit_tspline_plane(&reply)?;
                 1
             } else {
-                if code=="gvSmartBlend" && self.history_record {
-                    self.commit_smart_blend(&event)?
+                if let Some(edit) = &profile_edit {
+                    self.commit_profile_msr(edit, &event, &reply)?
+                } else if code=="gvSmartBlend" && self.history_record {
+                    self.commit_smart_blend(&event, &reply)?
                 } else if let Some(id)=outside_source {
                     self.commit_outside_rail(id,&event,&reply)?
                 } else {
-                    self.commit_session_result(&code, &label, &reply, &seen, setting_records)?
+                    self.commit_session_result(&code, &label, &reply, &seen, setting_records,
+                        matches!(code.as_str(), "BuilderProfilePlacer" | "BuilderFourProfile").then_some(&event))?
                 }
             };
             self.addon_session = None;
@@ -2530,7 +2711,7 @@ impl Controller {
                 .addon_builder
                 .take_if(|b| b.interactive && b.code == code)
             {
-                self.store_builder_values(&b);
+                if profile_edit.is_none() { self.store_builder_values(&b); }
             }
             if self.join_history_worker_pending() {
                 self.events.emit(crate::command_events::EventKind::Progress, &code, "updating History", None);
@@ -2556,8 +2737,26 @@ impl Controller {
             session.tris = tris;
             session.prompt_revision = session.prompt_revision.wrapping_add(1);
             session.rubber_from = reply.rubber_from.map(|p| doc(p, k));
+            if session.code == "Builder3dPrinting" && reply.state["blend_picks"].is_array() {
+                // ChainSupports can change the reference point even without a new click.
+                session.last_point = serde_json::from_value::<Point3>(reply.state["tip"].clone()).ok().map(|p|doc(p,k));
+                session.hover_at = None;
+            } else if matches!(event.input, Input::Undo) && matches!(session.code.as_str(), "Builder3dPrinting" | "BuilderSurfaceInset" | "BuilderFourProfile") {
+                // Shift constraints and relative input must follow the restored pick.
+                let anchor = if session.code != "Builder3dPrinting" {
+                    reply.rubber_from
+                } else {
+                    let key = if reply.state.get("cylinder_stage").is_some() { "base" } else { "tip" };
+                    serde_json::from_value::<Point3>(reply.state[key].clone()).ok()
+                };
+                session.last_point = anchor.map(|p| doc(p, k));
+                session.hover_at = None;
+            }
             session.hover_lines.clear();
-            if extrude_point || extrude_lines { session.hover_at = None; }
+            session.curve_hover_handles = None;
+            if extrude_point || extrude_lines || crate::surface_menu::is_command(&session.code) || crate::curve_menu::by_icon(&session.code).is_some() {
+                session.hover_at = None;
+            }
             session.lines = lines;
             session.reply = reply;
         }
@@ -2575,6 +2774,7 @@ impl Controller {
         });
         if result.is_ok()
             && let Some(s) = self.addon_session.as_mut()
+            && !(s.code == "Builder3dPrinting" && s.reply.state["blend_picks"].is_array())
         {
             s.last_point = Some(point);
         }
@@ -2641,6 +2841,10 @@ impl Controller {
             self.start_reduce_mesh()?;
         } else if code == "MeshOutline" {
             self.start_mesh_outline()?;
+        } else if self.addon_code(&code).is_none() && crate::curve_menu::by_icon(&code).is_some() {
+            self.start_local_curve(&code)?;
+        } else if self.addon_code(&code).is_none() && crate::surface_menu::by_icon(&code).is_some() {
+            self.start_local_surface(&code)?;
         } else if let Some(op) = super::mesh_boolean::MeshBoolean::from_name(&code) {
             self.start_mesh_boolean(op)?;
         } else {
@@ -2741,6 +2945,59 @@ impl Controller {
             return Ok(false);
         };
         let t = text.trim();
+        let expanded = self.tools_input_options().into_iter().find(|o| {
+            t.len() == 1 && o.shortcut.is_some_and(|key| t.eq_ignore_ascii_case(&key.to_string()))
+        }).map(|o| o.name);
+        let t = expanded.as_deref().unwrap_or(t);
+        if session.code == "BuilderBooleanBuilder" && t.eq_ignore_ascii_case("UndoBoolean") {
+            self.request_undo_boolean()?;
+            return Ok(true);
+        }
+        let accept = match session.code.as_str() {
+            "BuilderResize" => "Resize",
+            "BuilderCenterLine" => "Start",
+            "BuilderMesh" => "Transform",
+            "BuilderCustomRail" | "BuilderCustomRailAdvanced" => "Make Rail",
+            "BuilderMeshReducer" => "Reduce",
+            "BuilderBooleanBuilder" if session.reply.state["objects"].as_array().is_some_and(|v| !v.is_empty()) => "Do Boolean",
+            "BuilderBooleanBuilder" => "Set objects",
+            _ => "",
+        };
+        if !accept.is_empty() && t.eq_ignore_ascii_case(accept) {
+            self.session_step(Input::Enter)?;
+            return Ok(true);
+        }
+        if session.code == "BuilderProfilePlacer" && self.tr().names(t, "BreakMirror") {
+            let entry = session.reply.state["pp_detached"].as_str()
+                .ok_or(Error::Invalid("Select a distinct mirrored profile"))?;
+            if session.profile_edit.is_some() {
+                let entry = entry.to_owned();
+                self.set_builder_text("pp_mirror", "false")?;
+                let edit = self.addon_session.as_mut().and_then(|s| s.profile_edit.as_mut())
+                    .ok_or(Error::Missing("profile edit"))?;
+                edit.detached = Some(entry);
+                self.refresh_builder_preview();
+                return Ok(true);
+            }
+            let added = match self.addon_builder.as_ref().and_then(|b| b.value("pp_added_stations")) {
+                Some(om9_addons::settings::SettingValue::Str(v)) if !v.is_empty() => format!("{v};{entry}"),
+                _ => entry.to_owned(),
+            };
+            self.set_builder_text("pp_added_stations", &added)?;
+            self.set_builder_value("pp_mirror", om9_addons::settings::SettingValue::Bool(false))?;
+            self.refresh_builder_preview();
+            return Ok(true);
+        }
+        if session.code == "BuilderProfileEndCap" && s::parse_number(t).is_some() {
+            self.set_builder_text("pec_amount", t)?;
+            self.refresh_builder_preview();
+            return Ok(true);
+        }
+        if session.code == "BuilderObjectOnCrv" && ["F4", "Down", "Object"].iter().any(|v| t.eq_ignore_ascii_case(v)) {
+            self.set_builder_text("ooc_direction", t)?;
+            self.refresh_builder_preview();
+            return Ok(true);
+        }
         if session.code == "BuilderRaised" && (t.eq_ignore_ascii_case("UpdateText") || t.eq_ignore_ascii_case("UpdateRing")) {
             self.update_raised(t.eq_ignore_ascii_case("UpdateText"))?;
             return Ok(true);
@@ -2791,7 +3048,11 @@ impl Controller {
                 self.refresh_builder_preview();
                 return Ok(true);
             }
-            if let Some(spec) = b.find(name) {
+            // Live prompt options take precedence over same-named builder defaults.
+            if let Some(spec) = b.find(name)
+                && !((crate::surface_menu::is_command(&session.code) || crate::menu_catalog::TOOLS.contains(&session.code.as_str()))
+                    && session.reply.options.iter().any(|o| o.name.eq_ignore_ascii_case(name)
+                        || o.name.eq_ignore_ascii_case(&spec.option))) {
                 let key = spec.key.clone();
                 let steppable = matches!(
                     spec.kind,
@@ -2813,6 +3074,11 @@ impl Controller {
                 return Ok(true);
             }
         }
+        if session.code == om9_curve_tools::ANGLE_ISO && matches!(session.reply.want, Want::Point)
+            && matches!(t, "a" | "A" | "d" | "D") {
+            self.session_step(Input::Text { text: t.to_ascii_uppercase() })?;
+            return Ok(true);
+        }
         let (name, value) = match t.split_once('=') {
             Some((n, v)) => (n.trim(), Some(v.trim().to_owned())),
             None => (t, None),
@@ -2822,7 +3088,9 @@ impl Controller {
         let tr = &self.tr;
         let folded = om9_addons::i18n::fold(name);
         let options = &session.reply.options;
-        let exact = options.iter().find(|o| tr.names(name, &o.name));
+        let shortcut = (value.is_none() && self.drawing_session_id().is_some())
+            .then(|| super::curve_input::shortcut(session, name)).flatten();
+        let exact = options.iter().find(|o| tr.names(name, &o.name) || shortcut == Some(o.name.as_str()));
         let option = exact.or_else(|| {
             let mut hits = options.iter().filter(|o| tr.starts(name, &o.name));
             match (hits.next(), hits.next()) {
@@ -2857,6 +3125,12 @@ impl Controller {
         let is_command =
             !is_input && (Self::resolve_alias(t).is_some() || self.addon_code(t).is_some());
         if is_command {
+            // Repeating Smart MSR toggles the existing filter. Canceling first
+            // would make command-line dispatch start another session.
+            if session.code == "gvSmartMSR" && self.addon_code(t).as_deref() == Some("gvSmartMSR") {
+                self.run_addon_command("gvSmartMSR")?;
+                return Ok(true);
+            }
             self.cancel_addon_session();
             return Ok(false);
         }
@@ -2866,7 +3140,8 @@ impl Controller {
             let point = doc(p, coordinate_unit);
             let millimetres = if cage_coordinates { mm(p,k) } else { p };
             self.session_step(Input::Point { point: millimetres })?;
-            if let Some(s) = self.addon_session.as_mut() {
+            if let Some(s) = self.addon_session.as_mut()
+                && !(s.code == "Builder3dPrinting" && s.reply.state["blend_picks"].is_array()) {
                 s.last_point = Some(point);
             }
             return Ok(true);
@@ -2901,11 +3176,36 @@ impl Controller {
     pub(super) fn session_prompt(&self) -> Option<String> {
         let s = self.addon_session.as_ref()?;
         let p = s.reply.prompt.trim();
-        Some(if p.is_empty() {
-            format!("{}: ", self.tr.command(&s.code, &s.label))
+        let mut head = if s.profile_edit.as_ref().is_some_and(|edit| edit.partner.is_some()) {
+            match (s.reply.preview.len() == 2, s.profile_edit.as_ref().is_some_and(|e| e.detached.is_some()), self.tr.lang() == om9_addons::i18n::Lang::Vi) {
+                (false, _, true) => "MSR · Di chuyển cặp tiết diện ra khỏi trục đối xứng",
+                (false, _, false) => "MSR · Move the pair off the symmetry axis",
+                (true, true, true) => "MSR · Enter để tách đối xứng, Esc để hủy",
+                (true, true, false) => "MSR · Enter to break the mirror, Esc to cancel",
+                (true, false, true) => "MSR · Enter để cập nhật cặp đối xứng, Esc để hủy",
+                (true, false, false) => "MSR · Enter to update both mirrored profiles, Esc to cancel",
+            }.to_owned()
+        } else if s.profile_edit.is_some() && !s.reply.preview.is_empty() {
+            if self.tr.lang() == om9_addons::i18n::Lang::Vi {
+                "MSR · Enter để cập nhật tiết diện đã chọn, Esc để hủy".to_owned()
+            } else {
+                "MSR · Enter to update the selected profile, Esc to cancel".to_owned()
+            }
+        } else if p.is_empty() {
+            self.tr.command(&s.code, &s.label).to_string()
         } else {
-            format!("{}: ", self.tr.text(p))
-        })
+            self.tr.text(p).to_string()
+        };
+        let tokens = self.drawing_options();
+        if !tokens.is_empty() {
+            let labels: Vec<_> = tokens.iter().map(|(_, label, _)| label.as_str()).collect();
+            head.push_str(&format!(" ( {} )", labels.join(" ")));
+        }
+        let tools = self.tools_input_options();
+        if !tools.is_empty() {
+            head.push_str(&format!(" ( {} )", tools.iter().map(|o| o.label.as_str()).collect::<Vec<_>>().join(" ")));
+        }
+        Some(format!("{head}: "))
     }
 
     /// Create the geometry and apply the transform of a finished session, in one transaction.
@@ -3022,6 +3322,7 @@ impl Controller {
         reply: &Reply,
         seen: &std::collections::BTreeSet<om9_core::identity::ObjectId>,
         setting_records: bool,
+        profile: Option<&Event>,
     ) -> Result<usize> {
         if matches!(code, "BuilderRingRail" | "TopIconRingRail")
             && self.addon_session.as_ref().is_some_and(|session| matches!(session.owner.as_str(), "om9_matrix" | "om9_tools" | "om9_top11")) {
@@ -3034,6 +3335,17 @@ impl Controller {
         let mut mutations = Vec::new();
         let mut created_ids = Vec::new();
         let mut explicit_layers = std::collections::BTreeSet::new();
+        // Bind only surviving source curves. Sweep 4 can then resolve its rails from the profiles.
+        let four_rails = if code == "BuilderFourProfile" && reply.delete.is_empty() {
+            let event = profile.ok_or(Error::Missing("four rail inputs"))?;
+            let ids = event.selection.iter().filter(|s| s.kind == "curve" && s.points.len() >= 2)
+                .map(|s| uuid::Uuid::parse_str(&s.id).map(om9_core::identity::ObjectId)
+                    .map_err(|_| Error::Invalid("four rail id"))).collect::<Result<Vec<_>>>()?;
+            Some(<[_; 4]>::try_from(ids).map_err(|_| Error::Invalid("four rail inputs"))?)
+        } else { None };
+        let profile = profile.filter(|_| code == "BuilderProfilePlacer");
+        let pair = (profile.is_some() && reply.state["pp_linked_pair"] == true && reply.create.len() >= 2)
+            .then(|| [om9_core::identity::ObjectId::new(), om9_core::identity::ObjectId::new()]);
         for g in &reply.create {
             let (geometry, meta, name) = to_geometry(g, k)?;
             let layer = layer_of(g)
@@ -3046,6 +3358,31 @@ impl Controller {
                 })
                 .or(layer);
             let mut entity = Entity::new(&name, geometry, layer);
+            if let Some(rails) = four_rails && let Geometry::Curve(curve) = &entity.geometry {
+                let limits = self.coordinator.limits();
+                let points = om9_core::surface_kernel::sample_curve(curve, 32, limits)
+                    .map_err(|_| Error::Invalid("four rail section"))?;
+                let (origin, normal) = super::profile_plane(&points).ok_or(Error::Invalid("four rail plane"))?;
+                let chord = points.iter().map(|p| s::sub(*p, origin)).find(|v| s::norm(*v) > 1e-9)
+                    .ok_or(Error::Invalid("four rail chord"))?;
+                let section = om9_core::rhino_semantics::FourRailProfile {
+                    rails, origin, normal, x_axis: s::unit(chord),
+                };
+                om9_core::rhino_semantics::set_four_rail_profile(&mut entity, &section, limits)?;
+            }
+            if let Some(event) = profile
+                && let Some(station) = reply.state["pp_stations"].get(created_ids.len()).filter(|v| v.is_object())
+            {
+                let mirror = pair.filter(|_| created_ids.len() < 2).map(|ids| {
+                    entity.id = ids[created_ids.len()];
+                    super::profile_msr::Mirror {
+                        other: ids[1 - created_ids.len()],
+                        rotate: event.flag("pp_mirror_rotate", true),
+                    }
+                });
+                let record = self.profile_record(event, station, entity.id, entity.geometry_revision, mirror)?;
+                entity.extensions.insert(om9_core::model::PLACED_PROFILE_SLOT.into(), record);
+            }
             if matches!(code,"gvSmartTarget"|"gvSmartTargetAdd"|"gvSmartTargetOnCrvEnd") {
                 let role=if matches!(g,Geo::Point{..}) {"point"}else{"handle"};
                 entity.extensions.insert("om9.smart_target".into(),Extension::new(1,serde_json::json!({"role":role}).to_string())?);
@@ -3104,6 +3441,10 @@ impl Controller {
                     copy.attributes = entity.attributes.clone();
                     copy.extensions = entity.extensions.clone();
                     copy.placement = t.compose(entity.placement)?;
+                    if code == "BuilderObjectOnCrv" && let Some(mut record) = om9_core::gem::gem_record(&entity) {
+                        record.gem_id = om9_core::gem::GemId(copy.id);
+                        copy.extensions.insert(GEM_EXTENSION_SLOT.to_owned(), record.as_extension()?);
+                    }
                     created_ids.push(copy.id);
                     mutations.push(Mutation::Insert {
                         document: self.document,
@@ -3281,6 +3622,7 @@ impl Controller {
                 .prepare_with_held_usage(TransactionRequest::new(&undo_label, mutations), held)?;
             let receipt = self.commit_incremental_scene(prepared, held, increment, Some(added), false)?;
             if receipt.published {
+                if code == "BuilderBooleanBuilder" { self.last_builder_boolean = Some(receipt.transaction); }
                 self.sync_published(om9_core::changes::ChangeCause::Edit);
             }
             if !created_ids.is_empty() {
@@ -3305,6 +3647,7 @@ impl Controller {
         #[cfg(feature = "occt-brep")]
         om9_kernel::editing::profile("add-on commit: + scene and wires", started);
         if receipt.published {
+            if code == "BuilderBooleanBuilder" { self.last_builder_boolean = Some(receipt.transaction); }
             self.sync_published(om9_core::changes::ChangeCause::Edit);
         }
         #[cfg(feature = "occt-brep")]

@@ -401,6 +401,11 @@
   "readiness_state": "RUNTIME_VERIFIED_AUTOMATED_GATE",
   "acceptance_category": "THREEDM",
   "runtime_implementation": {
+    "rhino_import_recovery_2026_12_27": {
+      "status": "verified_selected_windows_release",
+      "scope": "All 44 previously unavailable geometry records represented. Original screen style of TextDot is source only.",
+      "evidence": "docs/validation/2026-12-27-rhino-import-recovery.md"
+    },
     "rhino_import_audit_2026_12_27": {
       "status": "partial_windows_release",
       "scope": "16 generated controls reported a total of 44 unavailable records.",

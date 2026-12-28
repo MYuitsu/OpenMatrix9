@@ -6,7 +6,7 @@ Quét các profile quanh ring rail thành bản nhẫn.
 - **Vị trí:** menu Surface, ô số 3
 - **Icon:** `Resources/icons/surface-minimal/SurfaceSweepProfileSweep.svg`
 - **Gọi bằng dòng lệnh:** `SurfaceSweepProfileSweep`, `ProfileSweep`
-- **Cách chạy:** từng bước trên dòng lệnh, kèm bảng BUILDERS; Enter để tạo, Esc để huỷ
+- **Cách chạy:** nhấn Enter hoặc nhấp phải trong vùng vẽ để gửi giá trị hay xác nhận bước hiện tại. Esc để huỷ. [Chuột và phím tắt](../../surface-input.md)
 
 ## Cách dùng
 

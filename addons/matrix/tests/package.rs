@@ -213,6 +213,8 @@ fn generate() -> Generated {
                 "- **Cách chạy:** {}\n",
                 match (code, interactive, builder) {
                     ("BuilderMetalWeights", _, _) => "mở bảng BUILDERS, chọn vật thể và nhấn Calculate",
+                    (_, true, _) if *menu == "Surface" => "nhấn Enter hoặc nhấp phải trong vùng vẽ để gửi giá trị hay xác nhận bước hiện tại. Esc để huỷ. [Chuột và phím tắt](../../surface-input.md)",
+                    (_, true, false) if *menu == "Curve" => "làm theo lời nhắc. Khi chờ xác nhận, nhấn Enter hoặc nhấp chuột phải trong vùng vẽ để gửi cả giá trị đang gõ. Nhấn Esc để huỷ. [Chuột và phím tắt](../../curve-input.md)",
                     _ if builtin => "lệnh có sẵn của OM9 (khối chính xác bằng lõi B-Rep); bản không có lõi dùng lệnh của add-on",
                     (_, true, true) => "từng bước trên dòng lệnh, kèm bảng BUILDERS; Enter để tạo, Esc để huỷ",
                     (_, true, false) => "từng bước trên dòng lệnh; Enter để tạo, Esc để huỷ",
@@ -228,6 +230,9 @@ fn generate() -> Generated {
                 }
             }
             let options = strs(c, "options");
+            if code == "gvJoinHistory" {
+                page.push_str("\nNếu đã chọn đủ đường trước khi gọi lệnh, lệnh nối ngay theo luồng chọn trước hiện có. Cả hai cách giữ các đường cha, tạo đường con có History và có một bước Undo.\n");
+            }
             let mine: Vec<&&Table> = settings
                 .iter()
                 .filter(|t| {
@@ -239,6 +244,9 @@ fn generate() -> Generated {
                 page.push_str("\n## Tuỳ chọn (lệnh phụ)\n\n");
                 for o in &options {
                     page.push_str(&format!("- {o}\n"));
+                }
+                if code == "BuilderProfileEndCap" {
+                    page.push_str("\nClick tham số hoặc nhấn chữ gạch dưới để chỉnh. Nhấp phải gửi nội dung đang gõ; khi CMD trống, nhấp phải xác nhận. Kéo phải để điều hướng.\n");
                 }
                 if !mine.is_empty() {
                     page.push_str("\n| Dòng lệnh | Ý nghĩa | Mặc định | Khoảng |\n|---|---|---|---|\n");
@@ -284,8 +292,15 @@ fn generate() -> Generated {
     let total: usize = index.values().map(Vec::len).sum();
     readme.push_str(&format!("\nTổng cộng: {total} lệnh.\n"));
     for (menu, rows) in &index {
+        let guide = if *menu == "Curve" {
+            "[Chuột và phím tắt trong Curve](curve-input.md)\n\n"
+        } else if *menu == "Surface" {
+            "[Chuột và phím tắt trong Surface](surface-input.md)\n\n"
+        } else {
+            ""
+        };
         readme.push_str(&format!(
-            "\n## {menu} ({} lệnh)\n\n| Mã lệnh | Lệnh | Vị trí menu |\n|---|---|---|\n{}\n",
+            "\n## {menu} ({} lệnh)\n\n{guide}| Mã lệnh | Lệnh | Vị trí menu |\n|---|---|---|\n{}\n",
             rows.len(),
             rows.join("\n")
         ));

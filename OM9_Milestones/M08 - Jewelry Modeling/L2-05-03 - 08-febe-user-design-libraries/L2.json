@@ -106,6 +106,7 @@
     ]
   },
   "runtime_implementation": {
+    "tools_advanced_input_2026_12_28": {"status": "partial", "scope": "Bermark and Stuller local catalog preview and insertion with one generated 3DM. Vendor compatibility remains partial.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
     "tools_menu_audit_2026_11_16": {
       "date": "2026-11-16",
       "status": "AUDIT_ONLY_GAPS_OPEN",

@@ -5002,6 +5002,9 @@ mod addon_builder;
 mod addon_dialog;
 pub use addon_dialog::{AddonDialog, DialogKind, DialogRow, humanize};
 mod addon_session;
+mod curve_input;
+mod tools_input;
+mod profile_msr;
 mod rhino_subd;
 mod boolean_builder_worker;
 pub(crate) mod mesh_boolean;
@@ -5655,6 +5658,7 @@ pub struct Controller {
     cage_preview_hidden: Vec<om9_core::identity::ObjectId>,
     isolated_selection: Option<show_selected::IsolatedSelection>,
     boolean_builder_worker: Option<boolean_builder_worker::BooleanBuilderJob>,
+    last_builder_boolean: Option<om9_core::identity::TransactionId>,
     boolean_builder_active: Arc<std::sync::atomic::AtomicBool>,
     background_boolean_builder: bool,
     join_history_worker_active: Arc<std::sync::atomic::AtomicBool>,
@@ -5778,6 +5782,8 @@ pub struct Controller {
     /// The last add-on command that ran to its end: right-click or an empty Enter with no
     /// command running starts it again (Rhino's repeat).
     addon_last: Option<String>,
+    pub(crate) curve_viewport: bool,
+    curve_alt: bool,
     /// Interface language of the add-on commands (Tiếng Việt / English), from the enabled
     /// add-ons' `lang` tables and their `language` setting. English without add-ons.
     tr: om9_addons::i18n::Tr,
@@ -6240,6 +6246,7 @@ impl Controller {
             cage_preview_hidden: Vec::new(),
             isolated_selection: None,
             boolean_builder_worker: None,
+            last_builder_boolean: None,
             boolean_builder_active: Arc::new(std::sync::atomic::AtomicBool::new(false)),
             background_boolean_builder: false,
             join_history_worker_active: Arc::new(std::sync::atomic::AtomicBool::new(false)),
@@ -6320,6 +6327,8 @@ impl Controller {
             addon_builder: None,
             addon_session: None,
             addon_last: None,
+            curve_viewport: false,
+            curve_alt: false,
             tr: om9_addons::i18n::Tr::english(),
         })
     }
@@ -7143,6 +7152,12 @@ impl Controller {
         if let Some(preset) = context_presets::ContextPreset::parse(feature) {
             return preset.start(self,feature,origin);
         }
+        if feature.trim_start_matches('_').eq_ignore_ascii_case("gvReverseInputBoolean") {
+            return self.begin_reverse_boolean().map(|_| DispatchOutcome::Command);
+        }
+        if feature == "ProfileMSR" {
+            return self.begin_profile_msr().map(|_| DispatchOutcome::Command);
+        }
         if let Some(result) = self.dispatch_history_feature(feature) {
             return result.map(|_| DispatchOutcome::Command);
         }
@@ -7465,7 +7480,11 @@ impl Controller {
         let plane = self.input_plane();
         // Rectangle uses Shift for a square. Projecting onto a diagonal first
         // would replace the longer side with the mean of the two lengths.
-        let ortho = if shift && self.rect_running() { false } else { self.ortho ^ shift };
+        let custom_shift = self.rect_running() || self.addon_session().is_some_and(|s| {
+            matches!(s.code.as_str(), om9_curves::RECTANGLE | om9_curve_tools::BLEND_ADJ
+                | om9_curve_tools::BLEND | om9_surfaces::PLANE | om9_surfaces::BLEND | om9_surfaces::HEIGHTFIELD)
+        });
+        let ortho = if shift && custom_shift { false } else { self.ortho ^ shift };
         if !ortho && !self.planar && !self.grid_snap {
             return Ok(point);
         }
@@ -7836,6 +7855,22 @@ impl Controller {
         self.submit_effect(text).map(|_| ())
     }
     pub fn submit_effect(&mut self, text: &str) -> Result<DispatchOutcome> {
+        if text.trim().trim_start_matches('_').eq_ignore_ascii_case("UndoBoolean")
+            && self.addon_session().is_none() && self.addon_builder().is_none() && !self.is_running() {
+            self.request_undo_boolean()?;
+            return Ok(DispatchOutcome::Command);
+        }
+        if !self.is_running() && self.file_operation().is_none() && self.layer_dialog().is_none()
+            && text.trim().trim_start_matches('_').eq_ignore_ascii_case("gvReverseInputBoolean") {
+            return self.dispatch_effect("gvReverseInputBoolean", InvocationOrigin::Cmd);
+        }
+        if text.trim().eq_ignore_ascii_case("Cancel")
+            && (self.ring_rail_is_open() || self.metal_panel_open || self.addon_session().is_some_and(|s|
+                crate::menu_catalog::TOOLS.contains(&s.code.as_str()) || s.code == om9_curves::INTERP)
+                || self.addon_builder().is_some_and(|b| crate::menu_catalog::TOOLS.contains(&b.code.as_str()))) {
+            self.cancel();
+            return Ok(DispatchOutcome::Command);
+        }
         let trimmed = text.trim_start();
         let script = trimmed.strip_prefix("noecho ").unwrap_or(trimmed);
         let text = if self.file_operation().is_some() || self.layer_dialog().is_some() {
@@ -8067,7 +8102,16 @@ impl Controller {
             if let Some(action) = om9_core::top11::Top11Action::from_catalog(&code) {
                 return self.top11_invoke(action).map(DispatchOutcome::Top11);
             }
-            return self.run_addon_command(&code).map(|_| DispatchOutcome::Command);
+            self.run_addon_command(&code)?;
+            if code == "Builder3dPrinting" && let Some((_, kind)) = [
+                ("gvRPSupportCylinder", "cylinder"), ("gvRPSupportLine", "tapered_line"),
+                ("gvRPSupport", "blend"),
+            ].into_iter().find(|(alias, _)| text.trim().eq_ignore_ascii_case(alias)) {
+                self.set_builder_value("pr_support_type", om9_addons::settings::SettingValue::Str(kind.into()))?;
+                self.set_builder_value("pr_auto_supports", om9_addons::settings::SettingValue::Bool(false))?;
+                self.refresh_builder_preview();
+            }
+            return Ok(DispatchOutcome::Command);
         }
         if let Some(command) = self::metal::parse_command(text)? {
             #[cfg(feature = "occt-brep")]
@@ -8103,7 +8147,7 @@ impl Controller {
             text.trim().to_ascii_lowercase().as_str(),
             "gvjoinhistory" | "joinhistory" | "join history" | "om9-tools-017"
         ) {
-            return self.create_join_history().map(|_| DispatchOutcome::Command);
+            return self.begin_join_history().map(|_| DispatchOutcome::Command);
         }
         if let Some(feature) = self::ring_tools::command_name(text) {
             return self
@@ -9231,7 +9275,9 @@ impl Controller {
             let Geometry::Curve(curve) = &entity.geometry else {
                 return Err(Error::Invalid("history curve input"));
             };
-            curves.push(curve.clone());
+            curves.push(if recipe.command == "Sweep4" {
+                om9_core::top11::bake_curve(curve, entity.placement)?
+            } else { curve.clone() });
         }
         enum ReplayGeometry { Curve(om9_core::geometry::Curve), Brep(om9_core::brep::Brep) }
         let rebuilt = if recipe.command == "Crv2ViewHistory" {
@@ -9788,28 +9834,22 @@ fn rail_plane_intersection(
     origin: [f64; 3],
     normal: [f64; 3],
 ) -> Option<(f64, Point3)> {
-    if rail.len() < 2 {
-        return None;
-    }
-    let distance = |point: Point3| {
+    rail_plane_hits(rail, origin, normal).next()
+}
+
+fn rail_plane_hits(
+    rail: &[Point3],
+    origin: Point3,
+    normal: Point3,
+) -> impl Iterator<Item = (f64, Point3)> + '_ {
+    let distance = move |point: Point3| {
         (point[0] - origin[0]) * normal[0]
             + (point[1] - origin[1]) * normal[1]
             + (point[2] - origin[2]) * normal[2]
     };
-    let mut segments: Vec<(usize, Point3, Point3)> = rail
-        .windows(2)
-        .enumerate()
-        .map(|(index, pair)| (index, pair[0], pair[1]))
-        .collect();
-    if rail[0][0] != rail[rail.len() - 1][0]
-        || rail[0][1] != rail[rail.len() - 1][1]
-        || rail[0][2] != rail[rail.len() - 1][2]
-    {
-        // open rail; no wrap segment
-    } else {
-        segments.pop();
-    }
-    for (index, start, end) in segments {
+    // If the final sample repeats the first, the last span is still real.
+    rail.windows(2).enumerate().filter_map(move |(index, pair)| {
+        let (start, end) = (pair[0], pair[1]);
         let d0 = distance(start);
         let d1 = distance(end);
         let span = d1 - d0;
@@ -9823,8 +9863,8 @@ fn rail_plane_intersection(
             let parameter = (index as f64 + t) / (rail.len() - 1).max(1) as f64;
             return Some((parameter, point));
         }
-    }
-    None
+        None
+    })
 }
 
 /// Numerically intersect a line through `origin`/`point` with the exact NURBS
@@ -10036,6 +10076,23 @@ fn nearest_profile_index(profile: &[Point3], point: Point3) -> Option<usize> {
     distance.is_finite().then_some(best)
 }
 
+#[test]
+fn sweep4_selects_nearby_crossings_on_reversed_and_closed_rails() {
+    let profile = [[0.,-2.,8.], [0.,2.,8.], [0.,2.,12.], [0.,-2.,12.], [0.,-2.,8.]];
+    let curve = om9_core::curve_build::polyline(&profile).unwrap();
+    let rails = profile[..4].iter().map(|&[_, y, z]| {
+        let mut rail = vec![[-6.,y,z-10.], [6.,y,z-10.], [6.,y,z], [-6.,y,z]];
+        if y < 0. { rail.reverse(); }
+        rail
+    }).collect::<Vec<_>>();
+    let (_, parameters) = rail_intersections(&curve, &profile, &rails, &Limits::default()).unwrap();
+    for (param, sixths) in parameters.into_iter().zip([1., 5., 5., 1.]) {
+        assert!((6. * param - sixths).abs() < 1e-9);
+    }
+    let closed = [[-2.,0.,8.], [-2.,0.,0.], [2.,0.,0.], [2.,0.,8.], [-2.,0.,8.]];
+    assert_eq!(rail_plane_hits(&closed, [0.; 3], [1.,0.,0.]).last(), Some((0.875, [0.,0.,8.])));
+}
+
 /// Profile/rail intersection indices and rail parameters (original rail order).
 fn rail_intersections(
     curve: &Curve,
@@ -10046,17 +10103,36 @@ fn rail_intersections(
     let (origin, normal) = profile_plane(profile)?;
     let mut profile_params = [0.0f64; 4];
     let mut rail_params = [0.0f64; 4];
-    for (index, rail) in rails.iter().enumerate().take(4) {
-        let (parameter, point) = rail_plane_intersection(rail, origin, normal)?;
-        profile_params[index] = line_curve_parameter(curve, origin, point, limits)
-            .ok()
-            .or_else(|| line_profile_parameter(profile, origin, point))
+    let mut hits = [[0.; 3]; 4];
+    let mut center = [0.; 3];
+    if rails.len() != 4 { return None; }
+    // The seam lies on an edge. Use the section's interior to distinguish
+    // multiple crossings of the same rail, regardless of rail direction.
+    let samples = &profile[..profile.len() - usize::from(profile.first() == profile.last())];
+    let reference: Point3 = std::array::from_fn(|axis| {
+        samples.iter().map(|p| p[axis]).sum::<f64>() / samples.len() as f64
+    });
+    let distance = |p: Point3| {
+        (p[0] - reference[0]).hypot(p[1] - reference[1]).hypot(p[2] - reference[2])
+    };
+    for (index, rail) in rails.iter().enumerate() {
+        let (parameter, point) = rail_plane_hits(rail, origin, normal)
+            .min_by(|a, b| distance(a.1).total_cmp(&distance(b.1)))?;
+        hits[index] = point;
+        for axis in 0..3 { center[axis] += point[axis] * 0.25; }
+        rail_params[index] = parameter;
+    }
+    // The plane origin is on the profile seam, so every line through it can
+    // return the same end point. Split the sampled loop along four outward
+    // rays from the center of the rail hits, in profile_segment's parameter space.
+    for (index, point) in hits.into_iter().enumerate() {
+        profile_params[index] = line_profile_parameter(profile, center, point)
+            .or_else(|| line_curve_parameter(curve, center, point, limits).ok())
             .unwrap_or_else(|| {
                 nearest_profile_index(profile, point)
                     .map(|index| index as f64 / (profile.len() - 1).max(1) as f64)
                     .unwrap_or(0.0)
             });
-        rail_params[index] = parameter;
     }
     Some((profile_params, rail_params))
 }

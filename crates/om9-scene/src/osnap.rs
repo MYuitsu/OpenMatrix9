@@ -2374,6 +2374,85 @@ fn nurbs_near_screen(curve: &Curve, evaluator: &om9_core::evaluation::CurveEvalu
     Ok((best.0.is_finite() && best.0 <= radius).then_some((best.2, best.1)))
 }
 
+/// A polynomial cubic span is exactly its endpoint Hermite interpolant. Split
+/// its four world-space Bézier controls instead of trimming the whole rail at
+/// every sample. One-sided tangents preserve corners at repeated knots.
+fn cubic_midpoint(n: &om9_core::geometry::NurbsCurve, evaluator: &om9_core::evaluation::CurveEvaluator<'_>,
+    transform: Transform, tolerance: f64, limits: &om9_core::budget::Limits,
+    work: &mut usize, canceled: &dyn Fn() -> bool) -> Result<(Point3, f64)> {
+    use om9_core::evaluation::{Parameter, nurbs_one_sided_derivatives};
+    type Cubic = [Point3; 4];
+    fn split([a,b,c,d]: Cubic) -> (Cubic, Cubic) {
+        let (ab,bc,cd) = (midpoint(a,b),midpoint(b,c),midpoint(c,d));
+        let (p,q) = (midpoint(ab,bc),midpoint(bc,cd));
+        let m = midpoint(p,q);
+        ([a,ab,p,m], [m,q,cd,d])
+    }
+    fn charge(work: &mut usize, cost: usize, canceled: &dyn Fn() -> bool) -> Result<()> {
+        if canceled() { return Err(Error::Canceled); }
+        *work = work.checked_add(cost).ok_or(Error::Overflow("NURBS midpoint work"))?;
+        if *work > 1_000_000 { return Err(Error::Budget("NURBS midpoint work")); }
+        Ok(())
+    }
+    // Midpoint of chord and polygon bounds has at most half their gap in error.
+    fn length(curve: Cubic, gap: f64, depth: u8, work: &mut usize, canceled: &dyn Fn() -> bool) -> Result<f64> {
+        charge(work, 32, canceled)?;
+        let [a,b,c,d] = curve;
+        let chord = distance(a,d);
+        let polygon = distance(a,b) + distance(b,c) + distance(c,d);
+        if !polygon.is_finite() { return Err(Error::Invalid("NURBS midpoint length")); }
+        if polygon - chord <= gap { return Ok((polygon + chord) * 0.5); }
+        if depth == 0 { return Err(Error::Budget("NURBS midpoint depth")); }
+        let (left,right) = split(curve);
+        Ok(length(left, gap/2., depth-1, work, canceled)? + length(right, gap/2., depth-1, work, canceled)?)
+    }
+    let spans = n.knots.windows(2).filter(|p| p[0] < p[1] && p[0] < n.domain[1] && p[1] > n.domain[0]);
+    let count = spans.clone().count();
+    type Span = (f64, f64, Cubic, f64);
+    if count as u64 * 4 > limits.max_points || (count as u64).saturating_mul(std::mem::size_of::<Span>() as u64) > limits.max_bytes {
+        return Err(Error::Budget("NURBS midpoint points"));
+    }
+    let mut parts = Vec::new();
+    parts.try_reserve_exact(count).map_err(|_| Error::Budget("NURBS midpoint points"))?;
+    let gap = tolerance * 0.25 / count as f64;
+    let mut total = 0.;
+    for pair in spans {
+        charge(work, 128 + 2 * n.poles.len(), canceled)?;
+        let (a,b) = (pair[0].max(n.domain[0]), pair[1].min(n.domain[1]));
+        let start = nurbs_one_sided_derivatives(n,a,1,false,limits)?;
+        let end = nurbs_one_sided_derivatives(n,b,1,true,limits)?;
+        let h = (b-a)/3.;
+        let controls = [transform.point(start[0])?, transform.point(add(start[0],mul(start[1],h)))?,
+            transform.point(sub(end[0],mul(end[1],h)))?, transform.point(end[0])?];
+        let len = length(controls,gap,20,work,canceled)?;
+        parts.push((a,b,controls,len));
+        total += len;
+    }
+    if !total.is_finite() || total <= 0. { return Err(Error::Invalid("NURBS midpoint length")); }
+    let mut remaining = total / 2.;
+    for (mut a,mut b,mut controls,len) in parts {
+        if remaining > len { remaining -= len; continue; }
+        let mut local_gap = gap;
+        for _ in 0..48 {
+            let (left,right) = split(controls);
+            let mid = a + (b-a)/2.;
+            local_gap *= 0.5;
+            let prefix = length(left,local_gap,20,work,canceled)?;
+            if (remaining-prefix).abs() <= tolerance * 0.25 {
+                let t = (mid-n.domain[0])/(n.domain[1]-n.domain[0]);
+                let f = if n.reversed { 1.-t } else { t };
+                let point = evaluator.evaluate(Parameter::Fraction(f),0,transform)?[0];
+                if distance(point,left[3]) > tolerance * 0.125 { break; }
+                return Ok((point,f));
+            }
+            if remaining < prefix { b = mid; controls = left; }
+            else { a = mid; controls = right; remaining -= prefix; }
+        }
+        break;
+    }
+    Err(Error::Unsupported("NURBS midpoint bounds did not converge within budget"))
+}
+
 /// Bound half world-space arc length using the endpoint chord and the positive-
 /// weight control polygon of each source subcurve. Floating-point arithmetic and
 /// subcurve construction still require independent numerical validation.
@@ -2397,7 +2476,12 @@ fn nurbs_midpoint(curve: &Curve, evaluator: &om9_core::evaluation::CurveEvaluato
             Curve::Circle { .. } => Err(Error::Unsupported("NURBS midpoint subcurve")),
         }
     }
-    let poles = match curve { Curve::Nurbs(nurbs) => nurbs.poles.len(), _ => return Err(Error::Invalid("NURBS midpoint source")) };
+    let Curve::Nurbs(nurbs) = curve else { return Err(Error::Invalid("NURBS midpoint source")); };
+    if nurbs.degree == 3 && !nurbs.periodic && nurbs.seam.is_none()
+        && nurbs.weights.iter().all(|&w| w == 1.) {
+        return cubic_midpoint(nurbs, evaluator, transform, tolerance, limits, work, canceled);
+    }
+    let poles = nurbs.poles.len();
     let cost = degree.checked_mul(degree).and_then(|n| n.checked_mul(poles.saturating_mul(2).saturating_add(50)))
         .ok_or(Error::Overflow("NURBS midpoint work"))?;
     for count in [8usize, 16, 32, 64, 128, 256, 512, 1024] {

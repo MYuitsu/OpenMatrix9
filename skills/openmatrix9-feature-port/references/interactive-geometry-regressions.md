@@ -36,6 +36,8 @@ Resolve checkout OpenMatrix9 rồi xem `docs/validation/2026-10-26-rectangle-dia
 
 - Curve `OM9-L2-03-16`: với lệnh Curve đang chạy, nhấp phải không kèm phím bổ trợ trong viewport gửi input theo cùng đường xử lý như Enter; kéo phải vẫn điều hướng. Lệnh giữ kiểm tra dữ liệu và không hoàn tất khi chưa đủ input hợp lệ. Quy tắc áp dụng cho phiên đang chờ; lệnh đã thực thi xong không có bước xác nhận giả. Người dùng duyệt 2026-10-28; đây là quy tắc OM9, không tự chứng nhận hành vi Matrix gốc. Kiểm cả Enter/nhấp phải, kéo phải, input thiếu và kết quả thực theo từng command/stage; evidence một phần không chứng minh toàn bộ command.
 
-## Nhấp phải trong lệnh Curve
+Xem [toàn bộ quy tắc chuột và phím tắt của Curve](../../openmatrix9-ui/references/curve-input.md) đã duyệt ngày 27/12/2026. Khi nhấp phải, giữ nguyên cả số, toạ độ và tuỳ chọn đang gõ. Tra riêng biến thể trên biểu tượng và thao tác kéo của từng lệnh.
 
-- Curve `OM9-L2-03-16`: với lệnh Curve đang chạy, nhấp phải không kèm phím bổ trợ trong viewport gửi input theo cùng đường xử lý như Enter; kéo phải vẫn điều hướng. Lệnh giữ kiểm tra dữ liệu và không hoàn tất khi chưa đủ input hợp lệ. Quy tắc áp dụng cho phiên đang chờ; lệnh đã thực thi xong không có bước xác nhận giả. Người dùng duyệt 2026-10-28; đây là quy tắc OM9, không tự chứng nhận hành vi Matrix gốc. Kiểm cả Enter/nhấp phải, kéo phải, input thiếu và kết quả thực theo từng command/stage; evidence một phần không chứng minh toàn bộ command.
+## Nhấp phải và kéo trong lệnh Surface
+
+Áp dụng [quy tắc chuột và phím tắt Surface](../../openmatrix9-ui/references/surface-input.md) đã duyệt ngày 27/12/2026. So sánh Enter và nhấp phải khi có bản nháp và khi dòng trống ở từng bước. Thử Plane nhập chiều dài rồi chiều rộng, Sweep History chuyển từ chọn ray và tiết diện sang tùy chọn, Variable Offset giữ mặt gốc khi thả tay nắm và Drape tạo một giao dịch khi kéo khung. Kiểm tra cả hình xem trước, kết quả, hủy và Undo.

@@ -432,6 +432,11 @@
   "readiness_state": "RUNTIME_VERIFIED_AUTOMATED_GATE",
   "acceptance_category": "THREEDM",
   "runtime_implementation": {
+    "rhino_import_recovery_2026_12_27": {
+      "status": "verified_selected_windows_release",
+      "scope": "68 editable BReps on 93 fixtures and 619 on six jewelry files. Retained Mirror and Explode passed.",
+      "evidence": "docs/validation/2026-12-27-rhino-import-recovery.md"
+    },
     "rhino_import_audit_2026_12_27": {
       "status": "partial_windows_release",
       "scope": "68 editable BReps. Retained-body Mirror and Explode setup failed.",

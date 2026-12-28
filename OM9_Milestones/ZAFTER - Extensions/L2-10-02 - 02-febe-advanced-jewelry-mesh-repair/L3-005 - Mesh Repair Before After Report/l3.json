@@ -4,6 +4,9 @@
   "milestone": "AFTER",
   "parent_l2_id": "OM9-L2-10-02",
   "title": "Mesh Repair Before After Report",
+  "runtime_implementation": {
+    "tools_advanced_input_2026_12_28": {"status": "partial", "scope": "Mesh Repair 11 to 12 faces, Object Checker before and after, Mesh Reducer with Delete.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"}
+  },
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "target_implementation_milestone": "AFTER",
   "execution_stage": "AFTER",

@@ -46,11 +46,13 @@ Tệp thực thi nằm trong `target/release/`, nhật ký trong `build/logs/` v
 
 ## Tiến độ kỹ thuật
 
+Xem [hướng dẫn chuột và phím tắt Surface](addons/matrix/addon/surface-input.md) để nhập số, xác nhận bằng Enter hoặc chuột phải và kéo tay nắm. [Bảng đối chiếu từng lệnh](docs/validation/surface-matrix8-9-input-audit.md) ghi các trang manual Matrix 8/9 và phần cần thử tay.
+
 OpenMatrix9 chạy độc lập. Rust quản lý tài liệu, lịch sử hoàn tác và giao diện. OCCT xử lý hình khối, còn openNURBS đảm nhiệm việc đọc và ghi tệp 3DM.
 
-Với [tệp Rhino 5–9](docs/validation/2026-12-25-rhino-compatibility.md), **Open** tạo dự án mới chưa lưu, còn **Import** thêm vào dự án hiện tại và cho phép hoàn tác một lần. Nếu tệp thiếu đơn vị mô hình hoặc trang, OM9 yêu cầu chọn đơn vị gốc. Báo cáo nhập tệp ghi rõ lưới thay thế, mặt phẳng cắt chưa hoạt động và đối tượng chưa dựng được. Rhino 9 mới được thử bằng tệp do SDK tạo. OM9 vẫn xuất 3DM theo định dạng Rhino 5.
+Với [tệp Rhino 5–9](docs/validation/2026-12-25-rhino-compatibility.md), **Open** tạo dự án mới chưa lưu, còn **Import** thêm vào dự án hiện tại và cho phép hoàn tác một lần. Nếu tệp thiếu đơn vị mô hình hoặc trang, OM9 yêu cầu chọn đơn vị gốc. Báo cáo nhập tệp ghi rõ lưới thay thế, mặt phẳng cắt và đối tượng chưa dựng được. Rhino 9 mới được thử bằng tệp do SDK tạo. OM9 vẫn xuất 3DM theo định dạng Rhino 5.
 
-Nếu định nghĩa block thiếu đơn vị riêng, một số chi tiết có thể bị bỏ qua dù bạn đã chọn đơn vị cho mô hình và trang. Xem [kết quả thử 93 tệp Rhino 6–9](docs/validation/2026-12-27-rhino-6-9-import-audit.md).
+Nếu block thiếu đơn vị riêng, hãy chọn đơn vị gốc của từng block hoặc áp dụng cùng một đơn vị cho cả danh sách. OM9 giữ định nghĩa chưa đặt và chuyển TextDot thành chú thích chữ. Mặt phẳng cắt dùng chung các góc nhìn mô hình của phần vừa nhập. Xem [kết quả khôi phục 44 đối tượng trên 93 tệp](docs/validation/2026-12-27-rhino-import-recovery.md).
 
 Khi đọc hình học, OM9 có thể [khôi phục mô hình Rhino 5](docs/validation/2026-12-25-rhino5-import-recovery.md) dù thiếu liên kết lịch sử hoặc có sai số làm tròn ở vị trí block. Với BRep lỗi, OM9 chỉ dùng lưới thay thế khi mọi mặt đều có lưới hợp lệ trong tệp. Lưới này không có khả năng chỉnh sửa như BRep.
 
@@ -76,6 +78,8 @@ Khi gặp lỗi ghép cạnh tại đường nối hoặc lỗi nội suy đư�
 **Kiểm thử trên máy phát triển** · Đạt 32/32 ca [kiểm thử Tools](docs/validation/2026-12-14-tools-manual.md) và 10/10 ca cho [bảng Builder](crates/om9-app/tests/builder_panel.rs). [Kiểm thử tích hợp Builder và TSClay](docs/validation/2026-12-17-pr11-integration.md) bao gồm 18 lệnh Builder, trong đó có cả hai lệnh MillWork, MillArea, Bail Creator và Gallery. Năm lệnh TSClay cần chọn thêm đầu vào. Chưa xác nhận bố cục trên màn hình và vận hành máy Revo.
 
 <a id="development-checkpoints"></a>
+
+[Đối chiếu chuột và phím menu Tools](docs/validation/tools-matrix8-9-input-audit.md) · 31 mục; đã kiểm đăng ký/hủy và một số luồng desktop, còn các mode nâng cao. [Phục hồi Projects sau lỗi RAM lúc khởi động](docs/validation/2026-12-27-project-catalog-memory-recovery.md).
 
 [Báo cáo kiểm thử](docs/validation/) · [Join History khi mở lại tệp](docs/validation/2026-12-16-join-history-restore.md) · [Nhật ký phát triển](docs/openmatrix9-progress.json)
 

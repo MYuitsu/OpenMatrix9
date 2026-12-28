@@ -67,7 +67,40 @@ pub(super) fn center_line(e: &Event) -> Reply {
 }
 
 pub(super) fn inset(e: &Event) -> Reply {
-    built(
+    let mut picks = Vec::<Vec3>::new();
+    let mut target = None;
+    if e.flag("si_reverse",false) {
+        let mut surfaces = e.selection.iter().filter(|s|s.kind!="curve" && s.gem.is_none());
+        let Some(s) = surfaces.next() else {
+            return Reply::ask("Surface Inset: select the support surface first",json!({})).want(Want::Objects);
+        };
+        if surfaces.next().is_some() || support(e).is_err() {
+            return Reply::ask("Surface Inset: select one source surface or mesh",json!({})).want(Want::Objects);
+        }
+        target = Some(&s.id);
+        if e.state["inset_target"].as_str()==Some(s.id.as_str()) {
+            picks = serde_json::from_value(e.state["inset_direction"].clone()).unwrap_or_default();
+        }
+        let mut invalid = false;
+        match e.input {
+            Input::Undo => { picks.pop(); }
+            Input::Point {point} if picks.len()<2 => {
+                if picks.first().is_some_and(|&p|dist(p,point)<1e-8) { invalid = true; }
+                else { picks.push(point); }
+            }
+            _ => {}
+        }
+        if picks.len()<2 {
+            let mut reply = Reply::ask(format!("Surface Inset: pick direction point {} of 2",picks.len()+1),
+                json!({"inset_target":target,"inset_direction":picks,"can_accept":false})).want(Want::Point);
+            reply.rubber_from = picks.first().copied();
+            if !picks.is_empty() {
+                reply.options.push(om9_addon_abi::session::OptionToken::action("Undo"));
+            }
+            return if invalid || matches!(e.input,Input::Enter) { reply.refuse("pick two distinct points") } else { reply };
+        }
+    }
+    let mut reply = built(
         e,
         "Surface Inset",
         "select a surface and a closed curve on it, Enter",
@@ -120,15 +153,21 @@ pub(super) fn inset(e: &Event) -> Reply {
                     ring[(i + ring.len() - 1) % ring.len()],
                 ));
                 let inside = scale(unit(cross(n, tangent)), direction);
-                let pitch = if e.flag("si_reverse", false) {
-                    -angle
+                // Project the user direction into each local tangent plane.
+                let pitch_axis = if let [a,b] = picks.as_slice() {
+                    let v = unit(sub(*b,*a));
+                    let projected = sub(v,scale(n,dot(n,v)));
+                    if norm(projected)<1e-8 && angle.abs()>1e-9 {
+                        return Err("direction is normal to the surface, pick another direction".into());
+                    }
+                    unit(projected)
                 } else {
-                    angle
+                    inside
                 };
                 bottom.push(add(
                     q,
                     scale(
-                        sub(scale(inside, pitch.sin()), scale(n, pitch.cos())),
+                        sub(scale(pitch_axis, angle.sin()), scale(n, angle.cos())),
                         length,
                     ),
                 ));
@@ -150,7 +189,18 @@ pub(super) fn inset(e: &Event) -> Reply {
             .ok_or("cannot fit inset wall")?;
             Ok((vec![wall], format!("inset wall {} mm", fmt(length))))
         },
-    )
+    );
+    if let Some(id)=target {
+        reply.state["inset_target"]=json!(id);
+        reply.state["inset_direction"]=json!(picks);
+        if !reply.done {
+            reply.options.push(om9_addon_abi::session::OptionToken::action("Undo"));
+        }
+        if !reply.done && curves(e).is_empty() {
+            reply.prompt="Surface Inset: select the closed boundary on the surface, Enter".into();
+        }
+    }
+    reply
 }
 
 pub(super) fn map_mesh(e: &Event) -> Reply {

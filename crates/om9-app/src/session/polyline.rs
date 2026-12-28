@@ -365,6 +365,11 @@ impl Controller {
         let Some(mut pending) = self.polyline_pending.take() else {
             return Err(Error::Missing("polyline command"));
         };
+        if pending.mode == PolylineMode::Line && self.curve_closes_at(&pending.points,point) {
+            pending.close = true;
+            self.polyline_pending = Some(pending);
+            return self.commit_polyline();
+        }
         let result = self.accept_pending_polyline_point(&mut pending, point);
         pending.refresh_prompt();
         self.polyline_pending = Some(pending);

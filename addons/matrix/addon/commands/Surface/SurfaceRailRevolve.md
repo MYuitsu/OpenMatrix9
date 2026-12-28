@@ -6,7 +6,7 @@ Xoay profile quanh trục, chân profile chạy theo đường ray (Rhino 5); m�
 - **Vị trí:** menu Surface, ô số 17
 - **Icon:** `Resources/icons/surface-minimal/SurfaceRailRevolve.svg`
 - **Gọi bằng dòng lệnh:** `SurfaceRailRevolve`, `RailRevolve`
-- **Cách chạy:** từng bước trên dòng lệnh; Enter để tạo, Esc để huỷ
+- **Cách chạy:** nhấn Enter hoặc nhấp phải trong vùng vẽ để gửi giá trị hay xác nhận bước hiện tại. Esc để huỷ. [Chuột và phím tắt](../../surface-input.md)
 
 ## Cách dùng
 

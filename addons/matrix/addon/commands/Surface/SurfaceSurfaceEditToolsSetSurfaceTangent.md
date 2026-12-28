@@ -6,7 +6,7 @@
 - **Vị trí:** menu Surface, ô số 39
 - **Icon:** `Resources/icons/surface-minimal/SurfaceSurfaceEditToolsSetSurfaceTangent.svg`
 - **Gọi bằng dòng lệnh:** `SurfaceSurfaceEditToolsSetSurfaceTangent`, `SetSrfTangent`
-- **Cách chạy:** từng bước trên dòng lệnh; Enter để tạo, Esc để huỷ
+- **Cách chạy:** nhấn Enter hoặc nhấp phải trong vùng vẽ để gửi giá trị hay xác nhận bước hiện tại. Esc để huỷ. [Chuột và phím tắt](../../surface-input.md)
 
 ## Cách dùng
 

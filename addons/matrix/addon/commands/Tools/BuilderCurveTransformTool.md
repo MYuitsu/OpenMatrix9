@@ -19,9 +19,11 @@ Uốn đường cong như dây: điểm giữ, điểm uốn, góc.
 
 | Dòng lệnh | Ý nghĩa | Mặc định | Khoảng |
 |---|---|---|---|
-| `Hold=` | Điểm giữ | 40 | 0 … 100 |
-| `Bend=` | Điểm uốn | 50 | 0 … 100 |
-| `Angle=` | Góc uốn | 30 | -360 … 360 |
-| `Scale=` | Độ giãn | 100 | 1 … 500 |
+| `Hold=` | Điểm giữ | 40 | 1 … 100 |
+| `Bend=` | Điểm uốn | 50 | 1 … 100 |
+| `Angle=` | Góc uốn | 30 | -180 … 180 |
+| `Scale=` | Độ giãn | 0 | -100 … 100 |
+| `Mirror=` | Uốn cả hai đầu | No |  |
+| `MirrorMode=` | Kiểu đối xứng | reflect | reflect, rotate |
 | `Straighten=` | Nắn thẳng | 0 | 0 … 100 |
 | `Blend=` | Độ chuyển tiếp góc | 0 | 0 … 100 |

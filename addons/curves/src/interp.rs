@@ -173,7 +173,10 @@ pub fn step(e: &Event) -> Reply {
                 st.reply(None)
             }
             _ => {
-                if st.points.len() >= 3 && dist(*point, st.points[0]) <= AUTO_CLOSE {
+                if st.points.len() >= 3
+                    && !e.flag("_curve_alt", false)
+                    && dist(*point, st.points[0]) <= AUTO_CLOSE
+                {
                     return st.finish(Closing::Smooth);
                 }
                 if st.points.last().is_none_or(|l| dist(*l, *point) > 1e-9) {

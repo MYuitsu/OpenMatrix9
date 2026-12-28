@@ -129,6 +129,7 @@ pub struct GestureSession {
     pub start: eframe::egui::Pos2,
     pub moved: bool,
     pub curve_command_run: Option<u64>,
+    pub curve_session: Option<uuid::Uuid>,
     /// Modifier decision captured at press time; a later frame without a modifier event
     /// must not turn a Shift-pan into an orbit.
     pub pan: bool,
@@ -192,6 +193,7 @@ impl NavigationController {
             start: pos,
             moved: false,
             curve_command_run: None,
+            curve_session: None,
             pan: false,
         });
     }

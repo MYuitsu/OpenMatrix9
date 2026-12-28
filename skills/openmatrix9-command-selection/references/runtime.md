@@ -4,7 +4,23 @@
 
 Đọc `om9_state` đầu tiên. Xác nhận ID tài liệu, cửa sổ, đơn vị và lệnh đang chạy. Tăng limit nếu danh sách bị cắt. Đối với tài liệu mới chỉ bắt đầu ở bản trống riêng. Tìm theo menu và ID bằng `om9_menu`, gọi `om9_dispatch` với `origin=menu`. Chọn ID đúng thứ tự, dùng `om9_point` cho tọa độ và từng `om9_command` cho tùy chọn. Đọc cả prompt, result.ok, thay đổi và trạng thái sau khi tác vụ nền kết thúc. Một Builder có thể còn prompt dù phase là Idle.
 
-**Quan sát trong một cấu hình OM9 Matrix ngày 14-12-2026.** Kiểm lại theo bản đang chạy. Các quan sát này không chứng minh mọi chế độ của một lệnh.
+## Kiểm tra theo món ngày 27-12-2026
+
+Windows Release, Matrix 0.9.26, tài liệu thử độc lập qua MCP headless. Bảng ghi kết quả mặc định trong các trường hợp cụ thể. Đọc đủ trạng thái sau Apply vì phản hồi có thể chỉ chứa 50 đối tượng đầu. Kiểm lại theo bản đang chạy.
+
+| Nhu cầu | Kết quả quan sát và cách dùng |
+|---|---|
+| N viên phủ đều cả vòng | `BuilderGemLoader` tạo một viên tròn Ø2 tại (10,0,0). Chọn đúng ID đó rồi `TransformArrayPolar`, tâm (0,0,0), 12, 360 theo lời nhắc. Kết quả 12 viên kể cả gốc, bước 30°, đủ `om9.gem`. BRep=Yes cho 12 Brep, BRep=No cho 12 Mesh. Kiểm trục trước khi đổi sang mặt phẳng khác. |
+| Một hoặc nhiều hàng | Trên Circle R10, `BuilderGemCountOnCrv` Count=12 tạo 12 Mesh trên một phần vòng, Close=Yes bị từ chối. `BuilderGemOnCrv` mặc định tạo 36 Mesh. Với ba đoạn 10 mm tại Y bằng 0, −3 và 3, `BuilderGemOnCrvMulti` tạo 10 Mesh theo hàng 4, 3, 3 tại Y bằng 0, −1,6 và 1,6. Kiểm tâm thật thay vì suy từ đường dẫn. |
+| Khoen và dây | `BuilderJump` tạo một Mesh. `Builder_Rope` trên Circle tạo ba sợi Mesh. `BuilderBailCreator` không chọn nguồn tạo một Brep. Khi cấm Mesh, thử `SolidTorus` cho vòng tròn kín, `SolidPipe` cho tim tùy ý. Torus với hai bán kính 9,5 và 1, Tube với hai bán kính 10 và 8, cao 3 đều tạo một Brep trong từng lần thử. |
+| Nhẫn | Sau lời nhắc chọn ni còn bước xác nhận Builder. `BuilderSignet` tạo Mesh. `BuilderEternity` tạo một thân Brep, 37 đá Brep và 37 dao Mesh. Nếu cấm cả Mesh trung gian, loại tuyến này. |
+| Ổ và chấu | Với một đá tròn Ø4, thử riêng cả hai chế độ BRep=Yes và No. `BuilderHead` thêm 4 chấu và 2 đai Mesh. `BuilderBezel` thêm vành và Finger Rail Mesh. `BuilderProngAdder` thêm 4 chấu Mesh. `BuilderHalo` thêm 10 đá Brep cùng đai và cụm chấu Mesh. Đá gốc Brep không đảm bảo phụ kiện Brep. |
+
+Undo khôi phục số đối tượng ban đầu trong các lượt tạo trên. Chưa kiểm đầy đủ lưu mở, liên kết History, khả năng lắp ráp hay dung sai chế tác. Khi cấm Mesh, giữ đường tâm và tiết diện, thử Pipe hoặc Sweep trên bản thử được phép và chỉ nhân khi đạt yêu cầu.
+
+## Quan sát ngày 14-12-2026
+
+Kiểm lại theo bản đang chạy. Các quan sát này không chứng minh mọi chế độ của một lệnh.
 
 | Đường đi | Đã thấy | Cách quyết định |
 |---|---|---|

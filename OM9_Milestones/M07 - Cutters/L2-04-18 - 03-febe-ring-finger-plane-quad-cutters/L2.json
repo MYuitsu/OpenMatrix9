@@ -112,6 +112,10 @@
     ]
   },
   "runtime_implementation": {
+    "tools_modifiers_2026_12_29": {"status": "partial", "scope": "OneByOne mesh Difference with two ordered cutters and the right cutter deselected by Ctrl crossing. Verified volume 64 mm3.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_undo_boolean_2026_12_29": {"status": "partial", "scope": "Undo Boolean via Tools, inline accelerator or CMD after a Builder mesh edit. Refuse unrelated undo entries.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_boolean_f6_2026_12_28": {"status": "partial", "scope": "Cutter-first mesh Difference, ordered OneByOne, reset inputs and preview promotion from the panel.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_advanced_input_2026_12_28": {"status": "partial", "scope": "Boolean Builder mesh Difference with separate object and cutter selection, KeepCutters, OneByOne and ForceBoolean with one cutter and one Undo.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
     "tools_menu_audit_2026_11_16": {
       "date": "2026-11-16",
       "status": "AUDIT_ONLY_GAPS_OPEN",

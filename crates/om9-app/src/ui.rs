@@ -10,7 +10,7 @@ use crate::{
     },
 };
 use eframe::egui::{
-    self, Color32, Key, Modifiers, Rect, Sense, Stroke, TextBuffer, TextEdit, Vec2,
+    self, Color32, Key, Modifiers, Pos2, Rect, Sense, Stroke, TextBuffer, TextEdit, Vec2,
     text::{CCursor, CCursorRange, CharIndex},
 };
 use om9_core::{Error, Result, budget::Limits, geometry::Point3, model::Document};
@@ -33,6 +33,7 @@ mod ring_rail_toolbar;
 mod session_dialog;
 mod from_lines;
 mod chrome;
+mod curve_pointer;
 mod tool_host;
 pub(crate) mod theme;
 use crate::tool_panel::ToolPanel;
@@ -428,6 +429,7 @@ pub struct MatrixApp {
     sculpt: Option<sculpt::Studio>,
     sculpt_shelf: sculpt::BrushShelf,
     live_mcp: Option<crate::mcp::live::LiveHost>,
+    live_mcp_retry_after: Option<std::time::Instant>,
     #[cfg(any(windows, target_os = "macos"))]
     clipboard_shortcut_hook: Option<om9_native_owner::clipboard::ShortcutHook>,
     #[cfg(any(windows, target_os = "macos"))]
@@ -445,6 +447,7 @@ pub struct MatrixApp {
     project_catalog_error: Option<String>,
     project_catalog_worker: Option<projects::ProjectCatalogWorker>,
     project_catalog_load_worker: Option<projects::ProjectCatalogLoadWorker>,
+    project_catalog_retry: Option<projects::ProjectCatalogRetry>,
     project_asset_leases: Vec<projects::ProjectAssetLease>,
     project_catalog_close_wait: bool,
     project_catalog_discard_revision: Option<u64>,
@@ -615,6 +618,7 @@ pub struct MatrixApp {
     edge_snap_click: Option<DeferredEdgeClick>,
     snap_state: om9_scene::osnap::SnapState,
     escape_key_down: bool,
+    tools_shortcuts: String,
     between: Option<BetweenPrompt>,
     direction_lock: Option<DirectionLock>,
     viewport_keyboard_free_previous: bool,
@@ -705,6 +709,8 @@ pub struct MatrixApp {
     sidebar_scroll: f32,
     view_menu_capture: Option<(egui::Id, crate::viewport_menu::ViewMenuCapture)>,
     viewport_menu_owns_frame: bool,
+    curve_right_release: Option<u64>,
+    curve_stroke: Option<(uuid::Uuid, ViewId, Pos2)>,
     viewport_menu_pointer_guard: bool,
     viewport_title_arrows: BTreeMap<ViewId, Rect>,
     /// Matrix dock layout owned by L2-01-01 (panels, sizes, visibility, floats).
@@ -1118,6 +1124,7 @@ impl MatrixApp {
     }
     #[allow(unused_mut)]
     pub fn from_controller(mut controller: Controller) -> Result<Self> {
+        controller.curve_viewport = true;
         controller.enable_background_join_history();
         controller.enable_background_boolean_builder();
         #[cfg(feature="occt-brep")]
@@ -1137,6 +1144,7 @@ impl MatrixApp {
         let project_name = controller.document().name.clone();
         let mut app = Self {
             live_mcp: None,
+            live_mcp_retry_after: None,
             sculpt: None,
             sculpt_shelf: Default::default(),
             object_info_cache: Default::default(),
@@ -1184,6 +1192,7 @@ impl MatrixApp {
             project_catalog_error: None,
             project_catalog_worker: None,
             project_catalog_load_worker: None,
+            project_catalog_retry: None,
             project_asset_leases: Vec::new(),
             project_catalog_close_wait: false,
             project_catalog_discard_revision: None,
@@ -1354,6 +1363,7 @@ impl MatrixApp {
                 },
             },
             escape_key_down: false,
+            tools_shortcuts: String::new(),
             between: None,
             direction_lock: None,
             viewport_keyboard_free_previous: false,
@@ -1450,6 +1460,8 @@ impl MatrixApp {
             sidebar_scroll: 0.,
             view_menu_capture: None,
             viewport_menu_owns_frame: false,
+            curve_right_release: None,
+            curve_stroke: None,
             viewport_menu_pointer_guard: false,
             viewport_title_arrows: BTreeMap::new(),
             dock,
@@ -2856,6 +2868,14 @@ impl MatrixApp {
         }
         // Resolve an exact option of the running command before a one-shot
         // snap with the same name (Center and Tangent). Keep snap aliases.
+        if self.elevator.is_none() && self.between.is_none()
+            && let Some(option) = self.controller.tools_input_options().into_iter().find(|o|
+                o.draft && (o.name.eq_ignore_ascii_case(draft.trim())
+                    || o.shortcut.is_some_and(|key| draft.trim().eq_ignore_ascii_case(&key.to_string()))))
+        {
+            self.activate_tool_input_option(&option.name, true);
+            return;
+        }
         let option = Self::one_shot_snap_kind(draft.trim()).is_some()
             && self.controller.command_options().iter()
                 .any(|o| o.id.name().eq_ignore_ascii_case(draft.trim()));
@@ -2952,7 +2972,7 @@ impl MatrixApp {
         self.transcript
             .append_history(&prompt_echo(&prompt, &draft));
 
-        if !self.controller.is_running()
+        if !self.controller.is_running() && self.controller.addon_session().is_none()
             && (draft.trim().eq_ignore_ascii_case("Undo") || draft.trim().eq_ignore_ascii_case("Redo")) {
             let ctx = self.current_ui_context.clone().expect("UI context");
             if self.request_history_ui(&ctx, draft.trim().eq_ignore_ascii_case("Redo")) {
@@ -4304,6 +4324,50 @@ impl MatrixApp {
             self.focus_cmd = true;
         }
         let unpaired_escape_release = self.unpaired_escape_release(ui);
+        // An input method restoring original spelling can replay several
+        // consumed accelerators. Backspace and the echo may span frames.
+        if !self.tools_shortcuts.is_empty() && (self.controller.addon_session().is_none()
+            || !self.transcript.draft().is_empty() || ui.input(|i| i.raw.events.iter().any(|e| match e {
+                egui::Event::Paste(_) | egui::Event::Ime(_) | egui::Event::WindowFocused(_)
+                | egui::Event::PointerButton { .. } => true,
+                egui::Event::Key { key, pressed:true, modifiers, .. } =>
+                    modifiers.command || modifiers.alt || modifiers.ctrl ||
+                    (*key != Key::Backspace && key.name().len() != 1),
+                _ => false,
+            }))) {
+            self.tools_shortcuts.clear();
+        }
+        // Some Windows input methods replace the key-down with Backspace
+        // after an accelerator. Only recover a physical release in an empty
+        // Tools prompt. Never dismiss a nested interaction or an editor.
+        let recover_tools_escape = unpaired_escape_release
+            && self.controller.addon_session().is_some_and(|s|
+                crate::menu_catalog::TOOLS.contains(&s.code.as_str()))
+            && self.transcript.draft().is_empty()
+            && ui.ctx().memory(|m| m.focused().is_none_or(|id| id == egui::Id::new("matrix-command-transcript")))
+            && !self.command_history_open && !self.f6_open && self.profile_editor.is_none()
+            && !egui::Popup::is_any_open(ui.ctx()) && !self.viewport_menu_owns_frame
+            && self.controller.file_operation().is_none() && self.controller.layer_dialog().is_none()
+            && self.undo_settings_draft.is_none() && self.section_drag().is_none()
+            && self.snap_state.settings.one_shot.is_none() && self.between.is_none()
+            && self.elevator.is_none() && self.direction_lock.is_none() && self.surface_constraint.is_none()
+            && self.ambiguous_pos.is_none() && !self.controller.boolean_builder_worker_pending()
+            && ui.input(|i| {
+                if i.pointer.any_down() { return false; }
+                let mut echo = String::new();
+                for event in &i.raw.events {
+                    match event {
+                        egui::Event::Paste(_) => return false,
+                        egui::Event::Text(text) => {
+                            if echo.len() + text.len() > self.tools_shortcuts.len() { return false; }
+                            echo.push_str(text);
+                        }
+                        _ => {}
+                    }
+                }
+                self.tools_shortcuts.ends_with(&echo.to_ascii_uppercase())
+            });
+        if unpaired_escape_release { self.tools_shortcuts.clear(); }
         self.poll_typed_surface_point(ui.ctx());
         self.ring_rail_confirmation_ui(ui.ctx());
         #[cfg(feature = "occt-brep")]
@@ -4748,10 +4812,34 @@ impl MatrixApp {
             self.camera_audit_frame(ui);
         }
         self.screen_icon_scale = responsive_icon_scale(ui.ctx().content_rect());
+        let modifiers = ui.input(|i| i.modifiers);
+        self.controller.drawing_modifiers(modifiers.shift, modifiers.alt);
+        if self.controller.rect_running() {
+            let _ = self.controller.set_rect_square(modifiers.shift);
+        }
+        if !self.viewport_menu_owns_frame && !egui::Popup::is_any_open(ui.ctx())
+            && self.controller.layer_dialog().is_none()
+            && ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F5)) {
+            let result = self.controller.view_center();
+            self.feedback(result);
+        }
+        let object_on_curve = self.controller.addon_session().is_some_and(|s| s.code == "BuilderObjectOnCrv");
         if !self.viewport_menu_owns_frame
+            && (!object_on_curve || (self.transcript.draft().is_empty() && !self.cmd_ime_composing
+                && ui.input(|i| i.focused && !i.events.iter().any(|e| matches!(e, egui::Event::Ime(_))))
+                && self.undo_settings_draft.is_none() && self.controller.file_operation().is_none()
+                && !egui::Popup::is_any_open(ui.ctx()) && self.controller.layer_dialog().is_none()
+                && (!ui.ctx().egui_wants_keyboard_input()
+                    || ui.ctx().memory(|m| m.focused()) == Some(egui::Id::new("matrix-command-transcript")))))
             && ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F4))
         {
-            if self.controller.phase() == crate::session::CmdPhase::Idle {
+            if object_on_curve {
+                let result = self.controller.submit("Direction=F4");
+                self.feedback(result);
+            } else if self.controller.session_wants_coordinate() {
+                let result = self.controller.session_point([0.; 3]);
+                self.feedback(result);
+            } else if self.controller.phase() == crate::session::CmdPhase::Idle {
                 self.world_datum_visible = !self.world_datum_visible;
             } else {
                 let result = self.controller.submit_world_origin();
@@ -4897,6 +4985,9 @@ impl MatrixApp {
                         option.shortcut.is_some_and(|shortcut| {
                             key.name().eq_ignore_ascii_case(&shortcut.to_string())
                         })
+                    })
+                    || self.controller.tools_input_options().iter().any(|option| {
+                        option.shortcut.is_some_and(|shortcut| key.name().eq_ignore_ascii_case(&shortcut.to_string()))
                     })
                 {
                     continue;
@@ -5246,7 +5337,12 @@ impl MatrixApp {
                 && self.transcript.draft().is_empty()
                 && (focus.is_none() || focus == Some(editor))
                 && !egui::Popup::is_any_open(&ctx);
-            if document_shortcut && ctx.input_mut(|input| input.consume_key(command, Key::Z)) {
+            if document_shortcut && self.controller.addon_session().is_none()
+                && ctx.input_mut(|input| input.consume_key(command, Key::Y)) {
+                self.request_history_ui(&ctx, true);
+            }
+            if document_shortcut && self.controller.addon_session().is_none()
+                && ctx.input_mut(|input| input.consume_key(command, Key::Z)) {
                 self.request_history_ui(&ctx, false);
             }
             let shift = Modifiers {
@@ -5274,8 +5370,12 @@ impl MatrixApp {
             && !self.layer_dialog_ime_composing
             && !self.file_ime_composing
             && !ime_pending
-            && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
+            && (ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) || recover_tools_escape);
         if escape {
+            if recover_tools_escape {
+                ctx.input_mut(|i| i.events.retain(|e| !matches!(e,
+                    egui::Event::Text(_) | egui::Event::Key { key: Key::Backspace, .. })));
+            }
             // A menu drag in progress is cancelled first and does not fall
             // through: the command draft and the running command stay untouched.
             if self.section_drag().is_some() {
@@ -5589,12 +5689,18 @@ impl MatrixApp {
         self.viewport_keyboard_free_previous = !ctx.egui_wants_keyboard_input()
             && !egui::Popup::is_any_open(&ctx) && !self.viewport_menu_owns_frame;
         // Enter in the viewport finishes the running point command (Matrix/Rhino).
-        let addon_point_prompt = (self.controller.session_wants_coordinate() || self.controller.addon_collects_objects())
+        let addon_point_prompt = (self.controller.drawing_session_id().is_some()
+            || self.controller.session_wants_coordinate() || self.controller.addon_collects_objects())
             && self.between.is_none()
             && self.viewport_keyboard_free_previous
             && self.controller.file_operation().is_none()
             && self.controller.layer_dialog().is_none();
-        if (self.controller.is_running() || addon_point_prompt)
+        let idle_tools_repeat = self.viewport_keyboard_free_previous && self.between.is_none()
+            && self.controller.addon_session().is_none() && self.controller.addon_builder().is_none()
+            && self.controller.builder().is_none() && !self.controller.metal_panel_open()
+            && self.controller.file_operation().is_none() && self.controller.layer_dialog().is_none()
+            && self.controller.addon_repeatable().is_some_and(|code| crate::menu_catalog::TOOLS.contains(&code));
+        if (self.controller.is_running() || addon_point_prompt || idle_tools_repeat)
             && ui.ctx().memory(|memory| memory.focused().is_none())
             && ui
                 .ctx()
@@ -5725,22 +5831,24 @@ impl MatrixApp {
                     cursor = Some(pos);
                     shift = modifiers.shift;
                     if !pressed && self.navigation.gesture.is_some_and(|g| g.button == button) {
+                        let curve = self.controller.pointer_input_session_id();
+                        let gesture = self.navigation.gesture.unwrap();
+                        if gesture.curve_session.is_some() || gesture.curve_command_run.is_some() {
+                            self.curve_right_release = Some(token);
+                        }
                         let finish_curve = !blocked
                             && button == egui::PointerButton::Secondary
-                            && !modifiers.any()
+                            && !modifiers.any() && !self.cmd_ime_composing && self.between.is_none()
+                            && !ui.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::Ime(_))))
                             && self.navigation.gesture.is_some_and(|g| {
                                 !g.moved
                                     && g.start.distance(pos) <= 4.0
-                                    && g.curve_command_run
-                                        == Some(self.controller.active_command_input_snapshot().run)
+                                    && ((g.curve_session.is_some() && g.curve_session == curve)
+                                    || (g.curve_command_run.is_some() && g.curve_command_run == self.controller.pointer_command_run()))
                                     && panes
                                         .iter()
                                         .any(|(id, rect, _)| *id == g.view && rect.contains(pos))
-                            })
-                            && self
-                                .controller
-                                .running_feature()
-                                .is_some_and(|id| id.starts_with("OM9-CURVE-"));
+                            });
                         self.navigation.end_drag();
                         if finish_curve {
                             self.submit_draft();
@@ -5773,13 +5881,11 @@ impl MatrixApp {
                         self.navigation.begin_drag(*id, button, pos, &v.camera, now);
                         if let Some(gesture) = self.navigation.gesture.as_mut() {
                             gesture.pan = shift;
-                            if self
-                                .controller
-                                .running_feature()
-                                .is_some_and(|id| id.starts_with("OM9-CURVE-"))
-                            {
-                                gesture.curve_command_run =
-                                    Some(self.controller.active_command_input_snapshot().run);
+                            if !modifiers.any() {
+                                gesture.curve_session = self.controller.pointer_input_session_id();
+                            }
+                            if !modifiers.any() {
+                                gesture.curve_command_run = self.controller.pointer_command_run();
                             }
                         }
                     }
@@ -6334,7 +6440,16 @@ impl MatrixApp {
         if id == self.controller.workspace.active && self.controller.addon_session().is_some() {
             self.builder_view_values_ui(ui, rect);
         }
-        if published_scene_current && cage_paint.is_none() && !clay_handle_drag {
+        // The selection band runs before command point delivery. Releasing a
+        // grip must not clear the source surfaces or select objects under it.
+        let drawing_drag = self.curve_stroke.is_some()
+            || (self.controller.session_wants_point()
+                && self.controller.addon_session().is_some_and(|s| {
+                    crate::surface_menu::is_command(&s.code)
+                        && (s.reply.state.get("_handles").is_some()
+                            || matches!(s.code.as_str(), om9_surfaces::DRAPE | om9_surfaces::HEIGHTFIELD))
+                }));
+        if published_scene_current && cage_paint.is_none() && !clay_handle_drag && !drawing_drag {
             self.selection_band(ui, &response, &view, viewport, rect);
         } else if self.band_view == Some(id) {
             self.band_start = None;
@@ -6513,7 +6628,11 @@ impl MatrixApp {
                 );
             }
         }
-        let pointer_pos = response.hover_pos().filter(|_| !self.viewport_menu_owns_frame);
+        let pointer_pos = response.hover_pos().or_else(|| {
+            self.curve_stroke.filter(|(_, view, _)| *view == id)
+                .and_then(|_| ui.input(|i| i.pointer.interact_pos()))
+                .filter(|p| response.interact_rect.contains(*p))
+        }).filter(|_| !self.viewport_menu_owns_frame);
         if let Some(pos) = pointer_pos {
             let previous_hover = (self.hover, self.hover_view);
             let active = self.controller.workspace.active;
@@ -7144,7 +7263,27 @@ impl MatrixApp {
             paint_world_datum(&painter, &view.camera, viewport, rect);
         }
         paint_view_marker(&painter, rect, id);
+        if let Some(s) = self.controller.addon_session()
+            && (crate::surface_menu::is_command(&s.code) || matches!(s.code.as_str(), om9_curve_tools::BLEND_ADJ | om9_curve_tools::ARC_BLEND | om9_curve_tools::SEAM |
+                om9_curve_tools::DIVIDE | om9_curves::POINT))
+            && let Some(points) = s.curve_hover_handles.as_ref()
+                .or_else(|| s.reply.state.get("_handles")).unwrap_or(&s.reply.state).as_array()
+        {
+            let k = self.controller.document().page_unit.factor();
+            for p in points {
+                if let Ok(world) = serde_json::from_value::<Point3>(p.clone())
+                    && let Ok(Some(p)) = view.camera.project(world.map(|v| v / k), viewport) {
+                    let center = Pos2::new(p.screen[0] as f32, p.screen[1] as f32);
+                    if rect.contains(center) { painter.circle_filled(center, 4., Color32::YELLOW); }
+                }
+            }
+        }
         if wire_click { return; }
+        let curve_input_allowed = (published_scene_current || self.curve_stroke.is_some())
+            && !ambiguous_popup_owns_pointer && !self.viewport_menu_owns_frame;
+        if self.curve_pointer(ui, id, &response, curve_input_allowed, press_unobstructed) {
+            return;
+        }
         if self.controller.curve_direction.is_some() {
             if published_scene_current && self.curve_direction_view(ui, &painter, &view.camera, viewport, &response) {
                 return;
@@ -7158,6 +7297,11 @@ impl MatrixApp {
             && let Some(pos) = response.hover_pos()
         {
             if cage_paint.is_some() && response.clicked() { return; }
+            // Navigation owns Curve releases. Do not repeat the command completed above.
+            if response.secondary_clicked() && (self.curve_right_release == Some(ui.ctx().cumulative_frame_nr())
+                || self.controller.drawing_session_id().is_some() || ui.input(|i| i.modifiers.any())) {
+                return;
+            }
             if response.secondary_clicked() && self.controller.addon_session().is_some() {
                 let result = self.controller.submit_effect("").map(|_| ());
                 self.feedback(result);
@@ -7166,12 +7310,19 @@ impl MatrixApp {
             // A later click supersedes any point waiting on source refinement.
             #[cfg(feature = "occt-brep")]
             if response.clicked() && self.line_surface_click.is_some() { self.cancel_line_surface(true); }
-            // Right-click with nothing running repeats the last add-on command (Rhino).
+            // Use the same repeat route as Enter for built-in Curve, Surface and add-ons.
             if response.secondary_clicked()
                 && !self.controller.is_running()
-                && self.controller.addon_repeatable().is_some()
+                && (self.controller.addon_repeatable().is_some()
+                    || self.controller.repeatable_last().is_some_and(|id| {
+                        crate::curve_menu::by_feature(id).is_some()
+                            || crate::curve_menu::by_label(id).is_some()
+                            || crate::surface_menu::by_feature(id).is_some()
+                            || crate::surface_menu::by_label(id).is_some()
+                            || crate::surface_menu::by_command_line(id).is_some()
+                    }))
             {
-                let result = self.controller.repeat_addon_command().map(|_| ());
+                let result = self.controller.submit("").map(|_| ());
                 if result.is_ok() {
                     self.append_running_prompt();
                 }
@@ -8173,7 +8324,7 @@ impl MatrixApp {
                     if let Some(list) = candidates.as_ref()
                         && list.len() > 1
                         && {
-                            let (shift, ctrl) = ctrl_or_command(ui);
+                            let (shift, ctrl) = selection_modifiers(ui);
                             !shift && !ctrl
                         }
                     {
@@ -8195,7 +8346,7 @@ impl MatrixApp {
                     // `pick_all` already returned nearest-first, revalidated roots above.
                     // Reuse it instead of intersecting the same mesh a second time.
                     let picked = candidates.as_ref().and_then(|list| list.first().copied());
-                    let (shift, ctrl) = ctrl_or_command(ui);
+                    let (shift, ctrl) = selection_modifiers(ui);
                     let collecting_edges = self.controller.collecting_cage_edges();
                     let cage_owner = picked.and_then(|id| self.controller.document().entities.get(&id)).is_some_and(om9_core::model::is_tspline_box_cage);
                     let from_lines_owner = picked.and_then(|id| self.controller.document().entities.get(&id))
@@ -8207,13 +8358,26 @@ impl MatrixApp {
                     let boundary_face = self.controller.extrude_picking_boundary() && picked
                         .and_then(|id| self.controller.document().entities.get(&id))
                         .is_some_and(|e| matches!(&e.geometry, om9_core::geometry::Geometry::NativeBrep(_)) || matches!(&e.geometry, om9_core::geometry::Geometry::Brep(b) if b.topology().faces.len() > 1));
-                    let kind = if boundary_face { om9_scene::scene::PickKind::Face } else { cage_pick.unwrap_or(self.sub_object_kind) };
+                    let curve_edge = self.controller.addon_session().is_some_and(|s| {
+                        matches!(s.code.as_str(), om9_curve_tools::DUP_EDGE | om9_curve_tools::BLEND
+                            | om9_curve_tools::BLEND_ADJ | om9_curve_tools::ARC_BLEND
+                            | om9_curve_tools::CRV2VIEW | om9_curve_tools::CRV2VIEW_HISTORY)
+                            && (s.code == om9_curve_tools::DUP_EDGE || (shift && ctrl))
+                    }) && picked.and_then(|id| self.controller.document().entities.get(&id))
+                        .is_some_and(|e| matches!(e.geometry, om9_core::geometry::Geometry::Brep(_)));
+                    let kind = if curve_edge {
+                        om9_scene::scene::PickKind::Edge
+                    } else if boundary_face {
+                        om9_scene::scene::PickKind::Face
+                    } else {
+                        cage_pick.unwrap_or(self.sub_object_kind)
+                    };
                     let cage_double_click = response.double_clicked()
                         && self.controller.addon_session().is_none()
                         && kind == om9_scene::scene::PickKind::Edge
                         && picked.and_then(|id| self.controller.document().entities.get(&id))
                             .is_some_and(om9_core::model::is_tspline_box_cage);
-                    if boundary_face || (shift && ctrl) || cage_double_click || cage_pick.is_some() {
+                    if curve_edge || boundary_face || (shift && ctrl) || cage_double_click || cage_pick.is_some() {
                         // Sub-object selection: pick the face, edge or vertex under the pointer and keep its
                         // persistent key next to the object it belongs to.
                         let hit = self.controller.scene().and_then(|scene| {
@@ -8230,7 +8394,7 @@ impl MatrixApp {
                                 .flatten()
                         });
                         if let Some(hit) = hit {
-                            if (boundary_face || cage_pick.is_some() || cage_double_click && !(shift && ctrl)) && (Some(hit.root) != picked || !hit.path.is_empty()) { return; }
+                            if (curve_edge || boundary_face || cage_pick.is_some() || cage_double_click && !(shift && ctrl)) && (Some(hit.root) != picked || !hit.path.is_empty()) { return; }
                             let root = hit.root;
                             let subset = hit.subset.clone();
                             // Inside an add-on command the picks add up (edges of several
@@ -8304,7 +8468,7 @@ impl MatrixApp {
                             let native_result:Option<Result<()>> = None;
                             let result = if let Some(result)=native_result {
                                 result.or_else(|_|self.controller.toggle_subobject_ref(reference.clone()))
-                            } else if can_record_edge {
+                            } else if can_record_edge && !curve_edge {
                                 let world_per_pixel = match view.camera.projection {
                                     om9_scene::camera::Projection::Orthographic { vertical_span_mm } => vertical_span_mm / viewport.size[1].max(1.0),
                                     om9_scene::camera::Projection::Perspective { vertical_fov_rad } =>
@@ -8345,6 +8509,8 @@ impl MatrixApp {
                     self.sub_object = None;
                     let collecting = self.controller.addon_collects_objects();
                     let result = match (picked, ctrl) {
+                        (Some(id), true) if self.controller.drawing_session_id().is_some()
+                            && !self.controller.selected().contains(&id) => Ok(()),
                         (Some(id), true) => self.controller.toggle_selection(id),
                         // Inside an add-on command a click on empty space keeps the picks.
                         (None, _) if collecting => Ok(()),
@@ -8612,7 +8778,7 @@ impl MatrixApp {
                     // selects anything the box touches.
                     let window = pointer.x >= start.x;
                     // Rhino: Shift adds to the selection, Ctrl removes from it, plain replaces it.
-                    let (shift, ctrl) = ctrl_or_command(ui);
+                    let (shift, ctrl) = selection_modifiers(ui);
                     if self.controller.top11_grip_mode().is_some() {
                         // Grips on: the band picks grips, and the gumball appears on them.
                         let grips = self.grips_in_band(view, viewport, band);
@@ -8630,10 +8796,10 @@ impl MatrixApp {
                     }
                     let picked = self.objects_in_band(&view.camera, viewport, band, window);
 
-                    let result = if shift || self.controller.addon_collects_objects() {
-                        self.controller.add_objects(&picked)
-                    } else if ctrl {
+                    let result = if ctrl && !shift {
                         self.controller.remove_objects(&picked)
+                    } else if shift || self.controller.addon_collects_objects() {
+                        self.controller.add_objects(&picked)
                     } else {
                         self.controller.select_objects(&picked)
                     };
@@ -10741,6 +10907,28 @@ impl MatrixApp {
             context.send_viewport_cmd(egui::ViewportCommand::Close);
         }
     }
+
+    fn retry_live_mcp(&mut self, context: &egui::Context) {
+        let Some(after) = self.live_mcp_retry_after.take() else { return; };
+        if self.live_mcp.is_some() { return; }
+        let now = std::time::Instant::now();
+        if after > now {
+            self.live_mcp_retry_after = Some(after);
+            context.request_repaint_after(after - now);
+            return;
+        }
+        match crate::mcp::live::LiveHost::start(context.clone()) {
+            Ok(host) => {
+                self.live_mcp = Some(host);
+                self.transcript.append_history("MCP live is ready.");
+            }
+            Err(error) if crate::mcp::live::transient_start_error(&error) => {
+                self.live_mcp_retry_after = Some(now + std::time::Duration::from_secs(5));
+                context.request_repaint_after(std::time::Duration::from_secs(5));
+            }
+            Err(error) => self.transcript.append_history(&format!("MCP live: {error}")),
+        }
+    }
 }
 impl eframe::App for MatrixApp {
     fn clear_color(&self, _visuals: &egui::Visuals) -> [f32; 4] {
@@ -10753,6 +10941,7 @@ impl eframe::App for MatrixApp {
         #[cfg(feature = "occt-brep")]
         if self.sphere_boolean_audit.as_ref().is_some_and(|audit| audit.can_discard())
             && self.controller.file_operation().is_none() { self.audit_window_close(ctx); }
+        self.retry_live_mcp(ctx);
         if self.live_mcp.as_mut().is_some_and(|host| host.service(&mut self.controller)) {
             self.feedback(Ok(()));
             ctx.request_repaint();
@@ -11397,7 +11586,13 @@ fn launch_with(mut app: MatrixApp, config: &crate::startup::AppConfig) -> Result
             app.configure_style(&cc.egui_ctx);
             match crate::mcp::live::LiveHost::start(cc.egui_ctx.clone()) {
                 Ok(host) => app.live_mcp = Some(host),
-                Err(error) => app.transcript.append_history(&format!("MCP live: {error}")),
+                Err(error) => {
+                    app.transcript.append_history(&format!("MCP live: {error}"));
+                    if crate::mcp::live::transient_start_error(&error) {
+                        app.live_mcp_retry_after = Some(std::time::Instant::now() + std::time::Duration::from_secs(5));
+                        cc.egui_ctx.request_repaint_after(std::time::Duration::from_secs(5));
+                    }
+                }
             }
             let state = cc
                 .wgpu_render_state
@@ -11538,6 +11733,23 @@ fn pick_tolerance(ui: &egui::Ui) -> f64 {
     // Camera, viewport and pointer positions are all in logical points. Egui applies DPI once.
     let _ = ui;
     6.0
+}
+
+/// A key-up after mouse-up may already have cleared the frame's modifiers.
+/// Read the modifiers attached to the actual click or end of a selection band.
+fn selection_modifiers(ui: &egui::Ui) -> (bool, bool) {
+    ui.input(|input| {
+        let mods = input.raw.events.iter().rev().find_map(|event| match event {
+            egui::Event::PointerButton {
+                button: egui::PointerButton::Primary,
+                pressed: false,
+                modifiers,
+                ..
+            } => Some(*modifiers),
+            _ => None,
+        }).unwrap_or(input.modifiers);
+        (mods.shift, mods.ctrl || mods.command)
+    })
 }
 
 /// Shift and Ctrl, where Ctrl is accepted as either the physical key or egui's logical command.

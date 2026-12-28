@@ -250,6 +250,34 @@ pub fn biarc(
     Some([first, second])
 }
 
+/// Minimize the absolute radius difference for ArcBlend's explicit zero gesture.
+/// Some endpoints admit no pair with equal radii. Search the same range as the
+/// signed difference solver and keep the symmetric solution on ties.
+pub fn balanced_biarc(p0: Vec3, t0: Vec3, p1: Vec3, t1: Vec3, alternate: bool) -> Option<[Geo; 2]> {
+    let pair = |log_ratio: f64| biarc(p0, t0, p1, t1, log_ratio.exp(), alternate);
+    let error = |x| pair(x).map_or(f64::INFINITY, |[a, b]| (radius(&a) - radius(&b)).abs());
+    let mut best = 0.;
+    let mut score = error(best);
+    for i in -60..=60 {
+        let x = i as f64 * 0.1;
+        let next = error(x);
+        if next < score {
+            (best, score) = (x, next);
+        }
+    }
+    let mut step = 0.05;
+    for _ in 0..36 {
+        for x in [best - step, best + step] {
+            let next = error(x);
+            if next < score {
+                (best, score) = (x, next);
+            }
+        }
+        step *= 0.5;
+    }
+    pair(best)
+}
+
 /// A biarc whose radii differ by `difference` (first − second), by searching the ratio.
 pub fn biarc_with_difference(
     p0: Vec3,

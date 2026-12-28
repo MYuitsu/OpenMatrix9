@@ -52,6 +52,9 @@ fn finish(
         pieces.extend(made);
         pieces.push(b.geo());
         let joined = join::join(&pieces, 1e-6).ok_or("The curves do not join")?;
+        if a.id.starts_with("edge:") || b.id.starts_with("edge:") {
+            return Ok(Reply::finish(vec![joined]).say(format!("{label}: joined")));
+        }
         let mut r = Reply::finish(Vec::new()).say(format!("{label}: joined"));
         r.replace.push(Replacement {
             id: a.id.clone(),
@@ -92,6 +95,31 @@ pub(crate) fn blend(e: &Event, adjustable: bool) -> Reply {
             .choice("Continuity2", &["Position", "Tangency", "Curvature"], "Curvature")
     };
     flow.label = label.into();
+    let mut angled = e.clone();
+    if !adjustable && e.flag("_curve_interactive", false) {
+        use om9_addon_abi::session::Input;
+        use om9_addon_geom::cmd::{load, save};
+        flow = flow.toggle("AtAngle", false);
+        let mut c: Collected = load(e);
+        if let Input::Option { name, value } = &e.input
+            && name == "AtAngle"
+        {
+            let on = value
+                .as_ref()
+                .map_or(!c.yes(&flow, name), |v| v.eq_ignore_ascii_case("Yes"));
+            c.options
+                .insert(name.clone(), if on { "Yes" } else { "No" }.into());
+            c.answers.truncate(2);
+            angled.state = save(&c);
+            angled.input = Input::Selection;
+        }
+        if c.yes(&flow, "AtAngle") {
+            flow = flow
+                .point("Point on first edge")
+                .point("Direction at start");
+        }
+    }
+    let e = &angled;
     let make = |c: &Collected| -> Result<Geo, String> {
         let ((a, ta), (b, tb)) = ends(c).ok_or("pick two curves")?;
         let (ca, cb, flips, bulge) = if adjustable {
@@ -112,8 +140,41 @@ pub(crate) fn blend(e: &Event, adjustable: bool) -> Reply {
         if bulge.iter().any(|b| *b <= 0.0) {
             return Err("Bulge must be more than 0".into());
         }
-        let ea = blend::end_of(&a, ta, !flips[0]);
-        let eb = blend::end_of(&b, tb, !flips[1]);
+        let mut ea = blend::end_of(&a, ta, !flips[0]);
+        let mut eb = blend::end_of(&b, tb, !flips[1]);
+        if !adjustable && let (Some(p), Some(q)) = (c.p(0), c.p(1)) {
+            let (t, start) = a.closest(p);
+            let tangent = a.tangent(t);
+            let side = om9_addon_abi::session::unit(om9_addon_abi::session::cross(
+                e.plane.normal(),
+                tangent,
+            ));
+            let v = sub(q, start);
+            let (u, w) = (dot(v, tangent), dot(v, side));
+            let direction = if e.flag("_curve_shift", false) {
+                if u.abs() > w.abs() {
+                    scale(tangent, u)
+                } else {
+                    scale(side, w)
+                }
+            } else {
+                add(scale(tangent, u), scale(side, w))
+            };
+            if om9_addon_abi::session::norm(direction) < 1e-9 {
+                return Err("Choose a direction".into());
+            }
+            ea.point = start;
+            ea.d[0] = om9_addon_abi::session::unit(direction);
+        }
+        for (end, key) in [(&mut ea, "_dir0"), (&mut eb, "_dir1")] {
+            if let Some(v) = c
+                .options
+                .get(key)
+                .and_then(|s| serde_json::from_str::<Vec3>(s).ok())
+            {
+                end.d[0] = v;
+            }
+        }
         if dist(ea.point, eb.point) < 1e-9 {
             return Err("The ends already meet".into());
         }
@@ -122,8 +183,16 @@ pub(crate) fn blend(e: &Event, adjustable: bool) -> Reply {
     let joining = |c: &Collected| adjustable && c.yes(&flow, "Join");
     flow.step(
         e,
-        &|c, _| Show {
-            geo: make(c).into_iter().collect(),
+        &|c, h| Show {
+            geo: if !adjustable && c.p(0).is_some() && h.is_some() {
+                let mut preview = c.clone();
+                preview
+                    .answers
+                    .push(om9_addon_geom::cmd::Answer::Point(h.unwrap()));
+                make(&preview).into_iter().collect()
+            } else {
+                make(c).into_iter().collect()
+            },
             ..Default::default()
         },
         &|c| {
@@ -152,6 +221,33 @@ pub(crate) fn arc_blend(e: &Event) -> Reply {
         let eb: End = blend::end_of(&b, tb, true);
         // Travel: leave a along its outward tangent, arrive at b against its own.
         let arrive = scale(eb.d[0], -1.0);
+        if let Some(ratio) = c.options.get("_ratio").and_then(|s| s.parse::<f64>().ok()) {
+            return blend::biarc(
+                ea.point,
+                ea.d[0],
+                eb.point,
+                arrive,
+                ratio,
+                c.yes(&flow, "AlternateSolution"),
+            )
+            .map(|a| a.to_vec())
+            .ok_or_else(|| "No arc blend for these ends".to_string());
+        }
+        if c.options
+            .get("RadiusDifference")
+            .and_then(|s| s.parse::<f64>().ok())
+            == Some(0.)
+        {
+            return blend::balanced_biarc(
+                ea.point,
+                ea.d[0],
+                eb.point,
+                arrive,
+                c.yes(&flow, "AlternateSolution"),
+            )
+            .map(|a| a.to_vec())
+            .ok_or_else(|| "No arc blend for these ends".to_string());
+        }
         let arcs = blend::biarc_with_difference(
             ea.point,
             ea.d[0],
@@ -382,4 +478,107 @@ fn insert_knot(p: usize, pts: &[Vec3], kv: &[f64], u: f64) -> (Vec<Vec3>, Vec<f6
     let mut nk = kv.to_vec();
     nk.insert(k + 1, u);
     (out, nk)
+}
+
+/// The drag starts on a pole or the biarc junction. Only release persists
+/// the new parameters. Enter commits the same geometry used by the preview.
+pub(crate) fn adjust(e: &Event) -> Reply {
+    use om9_addon_abi::session::{Input, Want, norm, unit};
+    use om9_addon_geom::cmd::{load, save};
+    let arc = e.command == super::ARC_BLEND;
+    let mut c: Collected = load(e);
+    let mut next = e.clone();
+    let mut active = e.state["_active"].as_u64().map(|i| i as usize);
+    let handles: Vec<Vec3> =
+        serde_json::from_value(e.state["_handles"].clone()).unwrap_or_default();
+    if let Some(((a, ta), (b, tb))) = ends(&c) {
+        let ends = [a.at(ta), b.at(tb)];
+        let chord = dist(ends[0], ends[1]).max(1e-9);
+        match &e.input {
+            Input::Point { point } if active.is_none() => {
+                active = (0..handles.len())
+                    .min_by(|&i, &j| dist(*point, handles[i]).total_cmp(&dist(*point, handles[j])));
+                next.input = Input::Selection;
+            }
+            Input::Point { point } | Input::Hover { point } if active.is_some() => {
+                let i = active.unwrap().min(1);
+                if arc {
+                    let d = ends.map(|p| dist(*point, p));
+                    if d[0].min(d[1]) <= 1e-6 {
+                        c.options.remove("_ratio");
+                        c.options.insert("RadiusDifference".into(), "0".into());
+                    } else {
+                        c.options.insert(
+                            "_ratio".into(),
+                            (d[0] / d[1]).clamp(0.001, 1000.).to_string(),
+                        );
+                    }
+                } else {
+                    let delta = sub(*point, ends[i]);
+                    let order = |key: &str| {
+                        Continuity::parse(
+                            c.options
+                                .get(key)
+                                .map(String::as_str)
+                                .unwrap_or("Curvature"),
+                        )
+                        .order()
+                    };
+                    let degree = order("Continuity1") + order("Continuity2") + 1;
+                    if norm(delta) > 1e-8 {
+                        let length = (norm(delta) * degree as f64 / chord)
+                            .clamp(0.001, 1000.)
+                            .to_string();
+                        c.options.insert(format!("Bulge{}", i + 1), length.clone());
+                        if e.flag("_curve_shift", false) {
+                            c.options.insert(format!("Bulge{}", 2 - i), length);
+                        }
+                        if e.flag("_curve_alt", false) {
+                            c.options.insert(
+                                format!("_dir{i}"),
+                                serde_json::json!(unit(delta)).to_string(),
+                            );
+                            c.options
+                                .insert(format!("Continuity{}", i + 1), "Tangency".into());
+                        }
+                    }
+                }
+                if matches!(e.input, Input::Point { .. }) {
+                    active = None;
+                }
+                next.state = save(&c);
+                next.input = Input::Selection;
+            }
+            Input::Text { text } if arc && c.pending.is_none() && text.parse::<f64>() == Ok(0.) => {
+                c.options.remove("_ratio");
+                c.options.insert("RadiusDifference".into(), "0".into());
+                next.state = save(&c);
+                next.input = Input::Selection;
+            }
+            Input::Option { name, .. } if name == "RadiusDifference" => {
+                c.options.remove("_ratio");
+                next.state = save(&c);
+            }
+            _ => {}
+        }
+    }
+    let mut r = if arc {
+        arc_blend(&next)
+    } else {
+        blend(&next, true)
+    };
+    if r.done || r.want != Want::Nothing {
+        return r;
+    }
+    let handles = match r.preview.as_slice() {
+        [Geo::Nurbs { points, .. }] if points.len() >= 3 => {
+            vec![points[1], points[points.len() - 2]]
+        }
+        [first, _] if arc => om9_addon_geom::eval_geo(first, 1.).into_iter().collect(),
+        _ => return r,
+    };
+    r.state["_handles"] = save(&handles);
+    r.state["_active"] = save(&active);
+    r.want = Want::Point;
+    r
 }

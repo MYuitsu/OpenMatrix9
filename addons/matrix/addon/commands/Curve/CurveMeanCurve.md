@@ -6,7 +6,7 @@ Tạo đường cong ở giữa hai đường cong (Rhino MeanCrv).
 - **Vị trí:** gõ tên lệnh trên dòng lệnh hoặc tìm bằng F6
 - **Icon:** `Resources/icons/curve-minimal/CurveMeanCurve.svg`
 - **Gọi bằng dòng lệnh:** `CurveMeanCurve`, `MeanCrv`, `MeanCurve`
-- **Cách chạy:** từng bước trên dòng lệnh; Enter để tạo, Esc để huỷ
+- **Cách chạy:** làm theo lời nhắc. Khi chờ xác nhận, nhấn Enter hoặc nhấp chuột phải trong vùng vẽ để gửi cả giá trị đang gõ. Nhấn Esc để huỷ. [Chuột và phím tắt](../../curve-input.md)
 
 ## Cách dùng
 

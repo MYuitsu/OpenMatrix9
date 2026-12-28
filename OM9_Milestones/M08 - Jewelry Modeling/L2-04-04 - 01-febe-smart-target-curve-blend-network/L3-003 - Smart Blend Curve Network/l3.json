@@ -5,6 +5,8 @@
   "parent_l2_id": "OM9-L2-04-04",
   "title": "Smart Blend Curve Network",
   "runtime_implementation": {
+    "tools_advanced_input_2026_12_28": {"status": "partial", "scope": "Two Smart Blends share one handle. A single Windows rotation updates both curves. Ctrl+Z restores both records.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_input_matrix_2026_12_28": {"status": "partial", "scope": "Smart Target Add advances on selection, Curve End uses the selecting click, Smart Blend keeps both picked handle ends for History. Multi-branch networks remain open.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
     "move_2026_12_16": {"status": "scoped_live_move_verified", "scope": "After reopen, Move of one tagged handle updates the same curve on the background worker. Undo restores both.", "evidence": "docs/validation/2026-12-16-smart-blend-move.md"},
     "tools_2026_12_14": {"status": "partial", "scope": "Smart Blend binds two tagged handles with recorded bulge and replays after reopen.", "evidence": "docs/validation/2026-12-14-tools-manual.md"}
   },

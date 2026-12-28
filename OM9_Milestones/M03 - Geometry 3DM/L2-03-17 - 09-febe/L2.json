@@ -308,6 +308,26 @@
     ]
   },
   "runtime_implementation": {
+    "tools_branches_2026_12_29": {"status": "partial", "scope": "Sweep 4 on the selected span of four folded open NURBS. Reversed section winding, four sewn faces, replay and undo.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_mirror_four_2026_12_28": {"status": "partial", "scope": "Sweep 4 resolves profile-only selection and orders sections by rail station. See audit for geometry limits.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "surface_input_matrix_2026_12_27": {
+      "stage": "build-validation",
+      "feature_ids": [
+        "OM9-L2-03-17"
+      ],
+      "status": "PARTIAL_MANUAL_UI_PENDING",
+      "surface_menu_rows": 38,
+      "history_rows": 2,
+      "package_commands": 40,
+      "passed_unique_tests_including_regressions": 177,
+      "scope": "Windows standalone GUI and Matrix, initial Enter and secondary click comparison, staged input and pointer editing",
+      "evidence": "docs/validation/surface-matrix8-9-input-audit.md",
+      "manual_pending": [
+        "trimmed edges and GPU/DPI",
+        "advanced Blend shapes",
+        "Profile Placer and History updates"
+      ]
+    },
     "date": "2026-10-26",
     "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
     "target": "standalone Rust OM9, Windows x64",

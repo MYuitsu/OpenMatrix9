@@ -5,6 +5,8 @@
   "parent_l2_id": "OM9-L2-04-02",
   "title": "Outside Ring Rail Generator",
   "runtime_implementation": {
+    "tools_f6_2026_12_27": {"status": "partial", "scope": "Edit Outside resolves the existing OutsideRail History owner and blocks a locked recipe.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_input_2026_12_27": {"status": "partial", "scope": "Desktop Top, Side and Bottom preview, Reset, Enter and Ctrl+Z. Additional shapes and lock permutations remain open.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
     "radial_alignment_2026_12_14": {
       "status": "SCOPED_WINDOWS_VALIDATED",
       "scope": "Euro Shank extrema between handles and radial sections on the linked circular sweep.",

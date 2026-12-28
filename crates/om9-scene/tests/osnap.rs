@@ -292,6 +292,60 @@ fn nurbs_source_modes_resolve_to_the_transformed_parabola() {
 }
 
 #[test]
+fn nurbs_midpoint_on_outside_ring_rail_stays_within_snap_budget() {
+    use om9_core::{geometry::Transform, outside_rail::Outside, ring_size::front_rail};
+    use om9_scene::osnap::{occurrence_source, source_curve_candidates};
+    let limits = Limits::default();
+    let inner = front_rail([0.;3],18.).unwrap();
+    let camera = Camera::orthographic([0.,-100.,0.], [0.;3], [0.,0.,1.], 40.).unwrap();
+    for shape in ["smooth","euro_shank"] {
+        let rail = Outside { shape, top:3., side:2.1, bottom:1.5, lock:true, custom:None }
+            .build(&inner,&limits).unwrap();
+        let bottom = rail.handles[2].0;
+        let (scene,_) = nurbs_scene(vec![rail.curve.clone()]);
+        let source = occurrence_source(&scene,0).unwrap();
+        let curve = Curve::Nurbs(rail.curve);
+        let cursor = camera.project(bottom,viewport()).unwrap().unwrap().screen;
+        let query = |settings,limits: &Limits, cancel: bool| source_curve_candidates(
+            std::slice::from_ref(&curve), &[], &source, Transform::identity(), &camera,
+            viewport(),cursor,settings,None,limits,CPlane::world_xy(),0.001,|| cancel);
+        for settings in [only(SnapKind::Mid), SnapSettings::default()] {
+            let hits = query(settings,&limits,false).unwrap();
+            let hit = hits.iter().find(|h|h.kind == SnapKind::Mid).unwrap();
+            assert!((0..3).all(|i|(hit.world[i]-bottom[i]).abs()<0.001),"{shape} {hit:?}");
+        }
+        assert!(query(only(SnapKind::Mid),&limits,true).is_err());
+        let mut small = limits.clone();
+        small.max_points = 100;
+        assert!(query(only(SnapKind::Mid),&small,false).is_err());
+    }
+}
+
+#[test]
+fn cubic_nurbs_midpoint_on_reversed_corner_uses_transformed_length() {
+    use om9_core::geometry::{NurbsCurve,Transform};
+    use om9_scene::osnap::{occurrence_source,source_curve_candidates};
+    // Two straight cubic spans meet at a C0 knot. In world space their
+    // lengths are 9 and 3, so the half-length point lies 6 along X.
+    let rail=NurbsCurve {
+        degree:3, poles:vec![[0.,0.,0.],[1.,0.,0.],[2.,0.,0.],[3.,0.,0.],
+            [3.,1.,0.],[3.,2.,0.],[3.,3.,0.]], weights:vec![1.;7],
+        knots:vec![2.,2.,2.,2.,3.,3.,3.,6.,6.,6.,6.],domain:[2.,6.],
+        periodic:false,reversed:true,seam:None,
+    };
+    let (scene,_) = nurbs_scene(vec![rail.clone()]);
+    let source = occurrence_source(&scene,0).unwrap();
+    let camera = Camera::orthographic([0.,0.,100.], [0.;3], [0.,1.,0.], 40.).unwrap();
+    let cursor = camera.project([6.,0.,0.],viewport()).unwrap().unwrap().screen;
+    let hits = source_curve_candidates(&[Curve::Nurbs(rail)],&[],&source,
+        Transform::scale([3.,1.,1.]).unwrap(),&camera,viewport(),cursor,only(SnapKind::Mid),
+        None,&Limits::default(),CPlane::world_xy(),0.001,||false).unwrap();
+    let hit = hits.iter().find(|h|h.kind==SnapKind::Mid).unwrap();
+    assert!((hit.world[0]-6.).abs()<0.001 && hit.world[1].abs()<0.001);
+    assert!((hit.parameter.unwrap()-5./6.).abs()<0.0001);
+}
+
+#[test]
 fn rational_nurbs_mid_and_perspective_near_match_sampled_source() {
     use om9_core::{curve_ops::point_at, geometry::{NurbsCurve, Transform}};
     use om9_scene::osnap::{occurrence_source, source_curve_candidates};

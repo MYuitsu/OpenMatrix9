@@ -6,7 +6,7 @@ Kéo dài đường cong như Matrix (_Extend Type=Natural): tới vật biên, 
 - **Vị trí:** menu Curve, ô số 27
 - **Icon:** `Resources/icons/curve-minimal/CurveExtendCurveExtendCurve.svg`
 - **Gọi bằng dòng lệnh:** `CurveExtendCurveExtendCurve`, `Extend`, `ExtendCrv`
-- **Cách chạy:** từng bước trên dòng lệnh; Enter để tạo, Esc để huỷ
+- **Cách chạy:** làm theo lời nhắc. Khi chờ xác nhận, nhấn Enter hoặc nhấp chuột phải trong vùng vẽ để gửi cả giá trị đang gõ. Nhấn Esc để huỷ. [Chuột và phím tắt](../../curve-input.md)
 
 ## Cách dùng
 

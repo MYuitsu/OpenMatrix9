@@ -288,7 +288,10 @@ fn the_command_bar_underlines_interp_options_inside_the_prompt() {
     frames(&mut app, &context, 2);
     let prompt = app.controller.prompt_with_options();
     assert!(prompt.contains("Degree="), "{prompt}");
-    assert!(prompt.contains("Cancel"), "{prompt}");
+    // InterpCrv from the Curves provider exposes StartTangent here.
+    // The standalone fallback instead has a clickable Cancel action.
+    let action = if app.controller.addon_session().is_some() { "StartTangent" } else { "Cancel" };
+    assert!(prompt.contains(action), "{prompt}");
     // The inline renderer registers the clickable span, so no chip row is needed.
     let degree = app
         .command_option_token_rect("Degree")
@@ -297,10 +300,10 @@ fn the_command_bar_underlines_interp_options_inside_the_prompt() {
         degree.width() > 1.0 && degree.height() > 1.0,
         "inline token rect is degenerate: {degree:?}"
     );
-    let cancel = app
-        .command_option_token_rect("Cancel")
-        .expect("Cancel is clickable inside the prompt");
-    assert_ne!(degree, cancel, "each option owns its own span");
+    let other = app.command_option_token_rect(action).expect("second inline action");
+    assert_ne!(degree, other, "each option owns its own span");
+    app.controller.submit("Cancel").unwrap();
+    assert!(app.controller.addon_session().is_none() && !app.controller.is_running());
 }
 
 /// Every catalogued command that starts headlessly must name all of its options in the

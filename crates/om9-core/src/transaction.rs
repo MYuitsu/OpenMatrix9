@@ -3440,6 +3440,10 @@ impl TransactionCoordinator {
     pub fn undo_len(&self) -> usize {
         self.undo.len()
     }
+    /// Identity of the next reversible edit, independent of journal trimming or redo.
+    pub fn next_undo_id(&self) -> Option<TransactionId> {
+        self.undo.last().map(|entry| entry.id)
+    }
     /// Benchmark only: opt out before the first edit; the policy cannot be changed later.
     pub fn disable_undo_for_benchmark(&mut self) -> Result<()> {
         if self.epoch != 1 || self.scope.is_some() || !self.undo.is_empty() || !self.redo.is_empty() {

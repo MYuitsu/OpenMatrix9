@@ -404,6 +404,20 @@ fn curve_menu_pending_commands_route_right_click_like_empty_enter() {
             "{}",
             binding.label
         );
+        assert_eq!(
+            click
+                .app
+                .controller
+                .addon_session()
+                .map(|s| (&s.reply.prompt, &s.reply.state)),
+            enter
+                .app
+                .controller
+                .addon_session()
+                .map(|s| (&s.reply.prompt, &s.reply.state)),
+            "{}",
+            binding.label
+        );
         let geometries = |h: &Harness| {
             let mut values: Vec<_> = h
                 .app
@@ -425,3 +439,228 @@ fn curve_menu_pending_commands_route_right_click_like_empty_enter() {
 
 #[path = "common/paired.rs"]
 mod paired;
+
+impl Harness {
+    fn button(&mut self, pos: Pos2, button: PointerButton, pressed: bool) {
+        self.frame(vec![
+            Event::PointerMoved(pos),
+            Event::PointerButton {
+                pos,
+                button,
+                pressed,
+                modifiers: Modifiers::NONE,
+            },
+        ]);
+    }
+}
+
+#[test]
+fn curve_sketch_press_move_release_creates_one_undoable_stroke() {
+    let mut h = Harness::from_document(Document::new("stroke"));
+    h.app.controller.submit("Sketch").unwrap();
+    h.frame(vec![]);
+    let p = h.app.view_rects[&ViewId::LookingDown].center();
+    h.frame(vec![Event::PointerMoved(p)]);
+    h.button(p, PointerButton::Primary, true);
+    assert!(
+        h.app
+            .controller
+            .addon_session()
+            .unwrap()
+            .last_point
+            .is_some(),
+        "press in {p:?} should place a point"
+    );
+    for i in 1..8 {
+        h.frame(vec![Event::PointerMoved(
+            p + Vec2::new(i as f32 * 8., i as f32 * 3.),
+        )]);
+    }
+    h.button(p + Vec2::new(64., 24.), PointerButton::Primary, false);
+    assert!(
+        h.app.controller.addon_session().is_none(),
+        "{}",
+        h.app.controller.prompt_text()
+    );
+    assert_eq!(h.app.controller.document().entities.len(), 1);
+    h.app.controller.undo().unwrap();
+    assert!(h.app.controller.document().entities.is_empty());
+}
+
+#[test]
+fn curve_secondary_submits_current_width_and_does_not_repeat() {
+    let mut h = Harness::from_document(Document::new("curve draft"));
+    h.app.controller.submit("Rectangle").unwrap();
+    let p = h.app.view_rects[&ViewId::LookingDown].center();
+    for text in ["20,20", "10", "6"] {
+        h.app.transcript.set_draft(text);
+        h.button(p, PointerButton::Secondary, true);
+        h.button(p, PointerButton::Secondary, false);
+        assert_eq!(h.app.transcript.draft(), "");
+    }
+    assert!(!h.app.controller.is_running());
+    assert_eq!(h.app.controller.document().entities.len(), 1);
+}
+
+#[test]
+fn surface_secondary_submits_current_width_and_does_not_repeat() {
+    let mut h = Harness::from_document(Document::new("surface draft"));
+    h.app.controller.submit("Plane").unwrap();
+    let p = h.app.view_rects[&ViewId::LookingDown].center();
+    for text in ["20,20", "10", "6"] {
+        h.app.transcript.set_draft(text);
+        h.button(p, PointerButton::Secondary, true);
+        h.button(p, PointerButton::Secondary, false);
+        assert_eq!(h.app.transcript.draft(), "");
+    }
+    assert!(!h.app.controller.is_running());
+    assert_eq!(h.app.controller.document().entities.len(), 1);
+}
+
+#[test]
+fn tools_native_ring_rail_secondary_submits_diameter_then_applies_once() {
+    let mut h = Harness::from_document(Document::new("native rail input"));
+    h.app.controller.begin_builder(om9_core::builder::BuilderKind::RingRail).unwrap();
+    h.frame(vec![]);
+    let p = h.app.view_rects[&ViewId::Perspective].center();
+    h.app.transcript.set_draft("Diameter=19");
+    h.button(p, PointerButton::Secondary, true);
+    h.button(p, PointerButton::Secondary, false);
+    assert_eq!(h.app.transcript.draft(), "");
+    assert!(h.app.controller.document().entities.is_empty());
+    h.button(p, PointerButton::Secondary, true);
+    h.button(p, PointerButton::Secondary, false);
+    assert_eq!(h.app.controller.document().entities.len(),1);
+    assert_eq!(h.app.controller.coordinator().undo_len(),1);
+    let Geometry::Curve(Curve::Circle {radius,..}) = &h.app.controller.document().entities.values().next().unwrap().geometry else {panic!("rail")};
+    assert!((*radius - 9.5).abs()<1e-8);
+}
+
+#[test]
+fn surface_sweep_history_right_click_continues_after_rail_selection() {
+    let mut document = Document::new("Sweep History");
+    let mut ids = Vec::new();
+    for end in [[10., 0., 0.], [0., 10., 0.]] {
+        let line = Entity::new(
+            "curve",
+            Geometry::Curve(Curve::Line {
+                start: [0., 0., 0.],
+                end,
+                domain: [0., 10.],
+            }),
+            None,
+        );
+        ids.push(line.id);
+        document.entities.insert(line.id, line);
+    }
+    let mut h = Harness::from_document(document);
+    h.app.controller.dispatch("OM9-SURFACE-102", InvocationOrigin::Menu).unwrap();
+    h.app.controller.select_objects(&ids).unwrap();
+    h.app.controller.refresh_addon_session();
+    let p = h.app.view_rects[&ViewId::LookingDown].center();
+    h.button(p, PointerButton::Secondary, true);
+    h.button(p, PointerButton::Secondary, false);
+    assert!(h.app.controller.prompt_text().contains("Flip"), "{}", h.app.controller.prompt_text());
+    h.app.transcript.set_draft("F");
+    h.button(p, PointerButton::Secondary, true);
+    h.button(p, PointerButton::Secondary, false);
+    assert!(h.app.controller.prompt_text().contains("Flip=Yes"), "{}", h.app.controller.prompt_text());
+    assert_eq!(h.app.transcript.draft(), "");
+    h.app.controller.cancel();
+    assert_eq!(h.app.controller.document().entities.len(), 2);
+}
+
+#[test]
+fn surface_every_native_menu_row_can_start_before_picking() {
+    let mut h = Harness::from_document(Document::new("Surface menu"));
+    let mut failures = Vec::new();
+    for binding in om9_app::surface_menu::BINDINGS {
+        if let Err(why)=h.app.controller.dispatch(binding.feature, InvocationOrigin::Menu) {
+            failures.push(format!("{}: {why}",binding.label));
+        } else if !h.app.controller.is_running() && h.app.controller.addon_session().is_none() {
+            failures.push(binding.label.to_string());
+        }
+        h.app.controller.cancel();
+        h.app.controller.cancel_addon_session();
+    }
+    assert!(failures.is_empty(),"{failures:?}");
+    assert!(h.app.controller.document().entities.is_empty());
+}
+
+#[test]
+fn surface_right_drag_preserves_draft_and_plane_shortcut() {
+    let mut h = Harness::from_document(Document::new("Surface draft"));
+    h.app.controller.submit("Plane").unwrap();
+    let p = h.app.view_rects[&ViewId::LookingDown].center();
+    h.app.transcript.set_draft("C");
+    h.button(p,PointerButton::Secondary,true);
+    let q=p+Vec2::new(40.,30.);
+    h.frame(vec![Event::PointerMoved(q)]);
+    h.button(q,PointerButton::Secondary,false);
+    assert_eq!(h.app.transcript.draft(),"C");
+    h.button(q,PointerButton::Secondary,true);
+    h.button(q,PointerButton::Secondary,false);
+    assert!(h.app.controller.prompt_text().to_lowercase().contains("center"));
+    h.app.controller.cancel();
+    assert!(h.app.controller.document().entities.is_empty());
+}
+
+#[test]
+fn surface_variable_offset_drag_changes_grip_before_commit() {
+    use om9_scene::camera::Viewport;
+    let mut h = Harness::from_document(Document::new("Variable offset"));
+    for text in ["Plane", "-5,-5", "10", "10"] {
+        h.app.controller.submit(text).unwrap();
+    }
+    let source = *h.app.controller.document().entities.keys().next().unwrap();
+    h.app.controller.select_objects(&[source]).unwrap();
+    h.app.controller.submit("VariableOffsetSrf").unwrap();
+    h.frame(vec![]);
+    let state = &h.app.controller.addon_session().unwrap().reply.state;
+    let tip: [f64; 3] = serde_json::from_value(state["_handles"][1].clone()).unwrap();
+    let before = state["handles"][0][1].clone();
+    let view = ViewId::ThroughFinger;
+    let rect = h.app.view_rects[&view];
+    let viewport = Viewport {
+        origin: [rect.left() as f64, rect.top() as f64],
+        size: [rect.width() as f64, rect.height() as f64],
+    };
+    let camera = &h.app.controller.workspace.views[&view].camera;
+    let [x, y] = camera.project(tip, viewport).unwrap().unwrap().screen;
+    let p = Pos2::new(x as f32, y as f32);
+    let q = p - Vec2::new(0., 24.);
+    h.frame(vec![Event::PointerMoved(p)]);
+    h.button(p, PointerButton::Primary, true);
+    h.frame(vec![Event::PointerMoved(q)]);
+    h.button(q, PointerButton::Primary, false);
+    let state = &h.app.controller.addon_session().unwrap().reply.state;
+    assert!(state["handles"][0][1].is_number(), "{state}");
+    assert_ne!(state["handles"][0][1], before, "{state}");
+    assert_eq!(h.app.controller.document().entities.len(), 1);
+    h.button(q, PointerButton::Secondary, true);
+    h.button(q, PointerButton::Secondary, false);
+    assert!(h.app.controller.addon_session().is_none(), "{}", h.app.controller.prompt_text());
+    h.app.controller.undo().unwrap();
+    assert_eq!(h.app.controller.document().entities.len(), 1);
+}
+
+#[test]
+fn surface_drape_drag_over_visible_scene_is_one_undo() {
+    let mut h=Harness::from_document(Document::new("Drape"));
+    for text in ["Plane","-10,-10","20","20"] {h.app.controller.submit(text).unwrap();}
+    h.app.controller.clear_selection();
+    for _ in 0..4 { h.frame(vec![]); }
+    h.app.controller.submit("Drape").unwrap();
+    h.frame(vec![]);
+    let center=h.app.view_rects[&ViewId::LookingDown].center();
+    let p=center-Vec2::new(36.,26.);
+    let q=center+Vec2::new(36.,26.);
+    h.frame(vec![Event::PointerMoved(p)]);
+    h.button(p,PointerButton::Primary,true);
+    h.frame(vec![Event::PointerMoved(center)]);
+    h.frame(vec![Event::PointerMoved(q)]);
+    h.button(q,PointerButton::Primary,false);
+    assert_eq!(h.app.controller.document().entities.len(),2,"{}",h.app.controller.prompt_text());
+    h.app.controller.undo().unwrap();
+    assert_eq!(h.app.controller.document().entities.len(),1);
+}

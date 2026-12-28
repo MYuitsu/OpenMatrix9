@@ -401,6 +401,15 @@ fn expand_mirrored_tips(tips: &[Vec3], mirror_x: bool, mirror_y: bool) -> Vec<Ve
 }
 
 pub fn printing(e: &Event) -> Reply {
+    if e.text("pr_support_type", "tapered") == "blend" {
+        return crate::blend_supports::step(e);
+    }
+    if e.text("pr_support_type", "tapered") == "tapered_line" {
+        return crate::tapered_supports::step(e);
+    }
+    if e.text("pr_support_type", "tapered") == "cylinder" && !e.flag("pr_auto_supports", true) {
+        return crate::cylinder_supports::step(e);
+    }
     let support_type = e.text("pr_support_type", "tapered").to_owned();
     let auto_supports = e.flag("pr_auto_supports", true);
     let overhang_deg = e.number("pr_overhang_angle", 45.0);

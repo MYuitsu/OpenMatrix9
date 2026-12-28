@@ -6,7 +6,7 @@ Quét mặt cắt giữa hai đường ray như Rhino 5; hai cạnh mặt nằm 
 - **Vị trí:** menu Surface, ô số 2
 - **Icon:** `Resources/icons/surface-minimal/SurfaceSweepSweep2Rails.svg`
 - **Gọi bằng dòng lệnh:** `SurfaceSweepSweep2Rails`, `Sweep2`
-- **Cách chạy:** từng bước trên dòng lệnh; Enter để tạo, Esc để huỷ
+- **Cách chạy:** nhấn Enter hoặc nhấp phải trong vùng vẽ để gửi giá trị hay xác nhận bước hiện tại. Esc để huỷ. [Chuột và phím tắt](../../surface-input.md)
 
 ## Cách dùng
 

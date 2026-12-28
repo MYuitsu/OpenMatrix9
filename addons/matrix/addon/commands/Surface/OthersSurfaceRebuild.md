@@ -6,7 +6,7 @@ Dựng lại mặt với số điểm U, V và bậc mới.
 - **Vị trí:** menu Surface, ô số 6
 - **Icon:** `Resources/icons/surface-minimal/OthersSurfaceRebuild.svg`
 - **Gọi bằng dòng lệnh:** `OthersSurfaceRebuild`, `RebuildSrf`
-- **Cách chạy:** từng bước trên dòng lệnh, kèm bảng BUILDERS; Enter để tạo, Esc để huỷ
+- **Cách chạy:** nhấn Enter hoặc nhấp phải trong vùng vẽ để gửi giá trị hay xác nhận bước hiện tại. Esc để huỷ. [Chuột và phím tắt](../../surface-input.md)
 
 ## Cách dùng
 

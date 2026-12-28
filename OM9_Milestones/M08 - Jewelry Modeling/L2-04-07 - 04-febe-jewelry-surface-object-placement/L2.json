@@ -143,6 +143,9 @@
     ]
   },
   "runtime_implementation": {
+    "tools_boolean_f6_2026_12_28": {"status": "partial", "scope": "Surface Inset direction now exposes Undo for the two-point input.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_advanced_input_2026_12_28": {"status": "partial", "scope": "Object on Curve orientation target, spacing modes and scale handles. See also surface inset and mesh mapping checks.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_f6_2026_12_27": {"status": "partial", "scope": "Object on Curve selected source, F4, Down, Flip, single gem table or girdle placement, interval, offset, spacing and roll handles. Browser, target objects and variable spacing remain open.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
     "tools_menu_audit_2026_11_16": {
       "date": "2026-11-16",
       "status": "AUDIT_ONLY_GAPS_OPEN",

@@ -10,8 +10,8 @@ Nối hai smart target bằng đường cong mượt.
 
 ## Cách dùng
 
-1. Chọn hai smart target.
-2. Enter.
+1. Bấm gần đầu tay nắm thứ nhất rồi đầu tay nắm thứ hai.
+2. Nếu chọn trước hai tay nắm, chỉnh Bulge rồi Enter.
 
 ## Tuỳ chọn (lệnh phụ)
 

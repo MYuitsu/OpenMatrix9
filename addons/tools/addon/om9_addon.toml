@@ -86,7 +86,7 @@ builder = true
 mesh_data = true
 aliases = ["RingResizer", "Resize"]
 summary = "Tạo các cỡ nhẫn khác từ nhẫn đã làm (giữ độ dày bản)."
-steps = ["Chọn thân kim loại và Ring Rail gốc, bỏ đá.", "Nhập các cỡ mới. Bật ManualSize khi muốn nhập cỡ gốc bằng tay.", "Enter."]
+steps = ["Chọn thân kim loại và Ring Rail gốc, bỏ đá. Khi thiếu rail, bật ManualSize để nhập cỡ gốc.", "Nhấp một cỡ hoặc giữ Ctrl và nhấp để thêm hay bỏ từng cỡ. VNM dùng đường kính trong theo mm. Đổi hệ sẽ quy đổi cả danh sách, làm tròn về cỡ 1/4 gần nhất khi chuyển sang US.", "Kéo tay nắm để chỉnh góc bảo vệ. Nhấn Resize hoặc Enter."]
 
 [[commands]]
 id = "BuilderSurfacePullback"
@@ -148,7 +148,7 @@ interactive = true
 builder = true
 aliases = ["SmartTargetOnCrvEnd"]
 summary = "Đặt smart target ở đầu đường cong, theo tiếp tuyến."
-steps = ["Chọn đường cong.", "Bấm gần đầu cần đặt."]
+steps = ["Bấm lên đường cong gần đầu cần đặt. Nếu đã chọn đường trước, bấm gần đầu mong muốn."]
 
 [[commands]]
 id = "gvSmartBlend"
@@ -158,7 +158,7 @@ interactive = true
 builder = true
 aliases = ["SmartBlend"]
 summary = "Nối hai smart target bằng đường cong mượt."
-steps = ["Chọn hai smart target.", "Enter."]
+steps = ["Bấm gần đầu tay nắm thứ nhất rồi đầu tay nắm thứ hai.", "Nếu chọn trước hai tay nắm, chỉnh Bulge rồi Enter."]
 
 [[commands]]
 id = "gvSmartMSR"
@@ -177,7 +177,7 @@ interactive = true
 builder = true
 aliases = ["JoinHistory"]
 summary = "Giữ đường cha và tạo đường con liên kết qua History."
-steps = ["Chọn đường cong.", "Enter."]
+steps = ["Gọi lệnh rồi chọn các đường cong cần nối.", "Enter hoặc nhấp phải để nối. Khi chưa đủ đường hợp lệ, lệnh tiếp tục chờ để chọn bổ sung. Esc hủy."]
 
 [[commands]]
 id = "BuilderImageTrace"
@@ -218,7 +218,7 @@ handler = "om9_addon_session"
 interactive = true
 builder = true
 mesh_data = true
-aliases = ["3dPrinting", "RingSupportSprue", "gvRPSupportSprue"]
+aliases = ["3dPrinting", "RingSupportSprue", "gvRPSupportSprue", "gvRPSupportCylinder", "gvRPSupportLine", "gvRPSupport"]
 summary = "Phân tích vùng treo, tự động cắm chân đỡ (BelSupport / Matrix RP) và đặt đế in 3D."
 steps = ["Chọn vật cần in.", "Chỉnh kiểu chân đỡ, góc treo, mật độ.", "Bấm lên mẫu để thêm trụ tay (tuỳ chọn), Enter."]
 
@@ -239,7 +239,7 @@ handler = "om9_addon_session"
 interactive = true
 aliases = ["ProfileMerge"]
 summary = "Gộp hai profile kín chồng nhau thành một."
-steps = ["Chọn hai profile.", "Enter."]
+steps = ["Bấm hai profile kín chồng nhau trên cùng mặt phẳng. Nếu chọn trước, nhấn Enter."]
 
 [[commands]]
 id = "BuilderProfileEndCap"
@@ -249,7 +249,7 @@ interactive = true
 builder = true
 aliases = ["ProfileEndCap"]
 summary = "Tạo nắp bo tròn ở đầu profile."
-steps = ["Chọn profile kín.", "Chỉnh độ nhô.", "Enter."]
+steps = ["Chọn profile kín.", "Nhập độ nhô trực tiếp hoặc kéo tay nắm trắng. Giữ Shift khi kéo để đổi theo bước 0,10 mm.", "Enter."]
 options = ["Flip: đảo chiều."]
 
 [[commands]]
@@ -270,8 +270,8 @@ handler = "om9_addon_session"
 interactive = true
 builder = true
 aliases = ["ObjectOnCrv"]
-summary = "Rải bản sao vật (dựng ở gốc CPlane) dọc đường cong, co dần, xoay dần."
-steps = ["Chọn đường cong và vật.", "Chỉnh số lượng / khoảng cách.", "Enter."]
+summary = "Rải bản sao của vật hoặc đá dọc đường cong, giữ vật và đường nguồn."
+steps = ["Chọn đường và vật. Với đường đã chọn, dùng F6 rồi Object on Curve Sel và chọn vật.", "CPlane dùng gốc mặt phẳng dựng. F4 và Down dùng vật dựng tại gốc thế giới, trục âm Z hướng về tâm hoặc thẳng xuống. Với Direction=Object, chọn thêm điểm, đường hoặc mặt NURBS làm đích cuối cùng. Flip đảo hướng.", "Kéo tay nắm hồng để chỉnh đoạn, đỏ để dịch theo pháp tuyến, trắng để xoay, xanh lam để chỉnh tỉ lệ đầu và cuối. Kéo tay nắm tím để chỉnh bước.", "Spacing chia đều với bước tối thiểu. Fixed giữ đúng bước. Gem Size dùng bề rộng X của một vật. TaperSpacing thay đổi bước theo tỉ lệ vật.", "Với một đá OM9 tại gốc, bật GemTops để đặt mặt bàn trên đường thay cho đai đá. Enter tạo bản sao, Esc hủy."]
 
 [[commands]]
 id = "BuilderSurfaceInset"
@@ -282,7 +282,7 @@ builder = true
 mesh_data = true
 aliases = ["SurfaceInset", "gvInset"]
 summary = "Dựng thành lõm NURBS từ đường kín trên mặt."
-steps = ["Chọn vật và đường cong kín trên mặt.", "Chỉnh góc, chiều dài thành và hướng.", "Enter."]
+steps = ["Chọn mặt, chỉnh góc và chiều dài thành.", "Nếu bật Direction, bấm hai điểm chỉ hướng nghiêng.", "Chọn đường kín trên mặt và nhấn Enter."]
 
 [[commands]]
 id = "BuilderMeshReducer"
@@ -600,6 +600,15 @@ label = "Đối xứng profile"
 default = false
 commands = ["BuilderProfilePlacer"]
 enabled_when = "pp_mode=free_place"
+
+[[settings]]
+key = "pp_mirror_rotate"
+type = "bool"
+option = "MirrorRotate"
+label = "Đảo góc và dịch X khi đối xứng"
+default = true
+commands = ["BuilderProfilePlacer"]
+enabled_when = "pp_mirror=true"
 
 [[settings]]
 key = "pp_added_stations"
@@ -1164,9 +1173,98 @@ key = "pr_support_type"
 type = "enum"
 option = "SupportType"
 label = "Kiểu chân đỡ"
-choices = ["tapered", "cylinder", "tree", "ring_sprue"]
-choice_labels = ["Côn BelSupport", "Trụ thẳng", "Nhánh cây (Tree)", "Sprue gốc (MT9)"]
+choices = ["tapered", "cylinder", "tree", "ring_sprue", "tapered_line", "blend"]
+choice_labels = ["Côn BelSupport", "Trụ thẳng", "Nhánh cây (Tree)", "Sprue gốc (MT9)", "Chân côn hai điểm", "Chân nối cong"]
 default = "tapered"
+commands = ["Builder3dPrinting"]
+
+[[settings]]
+key = "pr_chain"
+type = "bool"
+option = "ChainSupports"
+label = "Nối tiếp từ điểm cuối"
+default = true
+commands = ["Builder3dPrinting"]
+
+[[settings]]
+key = "pr_arm_length"
+type = "length"
+option = "ArmLength"
+label = "Chiều dài đoạn thẳng"
+default = 0.75
+min = 0.25
+max = 3.0
+step = 0.05
+commands = ["Builder3dPrinting"]
+
+[[settings]]
+key = "pr_blend_tension"
+type = "float"
+option = "BlendTension"
+label = "Độ căng đoạn nối"
+default = 1.0
+min = 0.1
+max = 3.0
+step = 0.1
+commands = ["Builder3dPrinting"]
+
+[[settings]]
+key = "pr_blend_continuity"
+type = "enum"
+option = "BlendContinuity"
+label = "Độ liên tục đoạn nối"
+choices = ["continuity", "position", "tangency"]
+choice_labels = ["Liên tục G1", "Vị trí G0", "Tiếp tuyến G2"]
+default = "continuity"
+commands = ["Builder3dPrinting"]
+
+[[settings]]
+key = "pr_start_diameter"
+type = "length"
+option = "StartDiameter"
+label = "Đường kính đầu chạm"
+default = 0.55
+min = 0.05
+max = 10.0
+step = 0.05
+commands = ["Builder3dPrinting"]
+
+[[settings]]
+key = "pr_end_diameter"
+type = "length"
+option = "EndDiameter"
+label = "Đường kính chân"
+default = 1.2
+min = 0.05
+max = 10.0
+step = 0.05
+commands = ["Builder3dPrinting"]
+
+[[settings]]
+key = "pr_auto_project"
+type = "bool"
+option = "AutoProject"
+label = "Chiếu điểm cuối xuống đế"
+default = true
+commands = ["Builder3dPrinting"]
+
+[[settings]]
+key = "pr_base_z"
+type = "length"
+option = "BaseZ"
+label = "Cao độ khi chưa chọn đế (mm)"
+default = 0.0
+min = -1000.0
+max = 1000.0
+step = 0.1
+commands = ["Builder3dPrinting"]
+
+[[settings]]
+key = "pr_shared_start"
+type = "bool"
+option = "SharedStartPoint"
+label = "Dùng chung điểm đầu"
+default = false
 commands = ["Builder3dPrinting"]
 
 [[settings]]
@@ -1243,6 +1341,25 @@ default = 4.0
 min = 0.5
 max = 30.0
 step = 0.25
+commands = ["Builder3dPrinting"]
+
+[[settings]]
+key = "pr_cylinder_height"
+type = "length"
+option = "Height"
+label = "Chiều cao trụ"
+default = 4.0
+min = -30.0
+max = 30.0
+step = 0.1
+commands = ["Builder3dPrinting"]
+
+[[settings]]
+key = "pr_define_dimensions"
+type = "bool"
+option = "DefineDimensions"
+label = "Đặt đường kính và chiều cao"
+default = false
 commands = ["Builder3dPrinting"]
 
 [[settings]]
@@ -1364,8 +1481,8 @@ key = "ooc_mode"
 type = "enum"
 option = "Mode"
 label = "Theo"
-choices = ["count", "spacing"]
-choice_labels = ["Số lượng", "Khoảng cách"]
+choices = ["count", "spacing", "fixed", "gem_size"]
+choice_labels = ["Số lượng", "Khoảng cách tối thiểu", "Bước cố định", "Kích thước đá"]
 default = "count"
 commands = ["BuilderObjectOnCrv"]
 
@@ -1373,6 +1490,7 @@ commands = ["BuilderObjectOnCrv"]
 key = "ooc_count"
 type = "int"
 option = "Count"
+enabled_when = "ooc_mode=count"
 label = "Số bản sao"
 default = 10
 min = 1
@@ -1383,6 +1501,7 @@ commands = ["BuilderObjectOnCrv"]
 key = "ooc_spacing"
 type = "length"
 option = "Spacing"
+enabled_when = "ooc_mode=spacing|fixed"
 label = "Khoảng cách"
 default = 2.0
 min = 0.05
@@ -1459,7 +1578,7 @@ type = "percent"
 option = "Hold"
 label = "Điểm giữ"
 default = 40.0
-min = 0.0
+min = 1.0
 max = 100.0
 step = 1.0
 commands = ["BuilderCurveTransformTool"]
@@ -1470,7 +1589,7 @@ type = "percent"
 option = "Bend"
 label = "Điểm uốn"
 default = 50.0
-min = 0.0
+min = 1.0
 max = 100.0
 step = 1.0
 commands = ["BuilderCurveTransformTool"]
@@ -1481,8 +1600,8 @@ type = "angle"
 option = "Angle"
 label = "Góc uốn"
 default = 30.0
-min = -360.0
-max = 360.0
+min = -180.0
+max = 180.0
 step = 1.0
 commands = ["BuilderCurveTransformTool"]
 
@@ -1597,10 +1716,28 @@ commands = ["BuilderSurfaceInset"]
 key = "si_reverse"
 type = "bool"
 option = "Direction"
-label = "Đảo hướng góc nghiêng"
+label = "Chọn hướng nghiêng bằng hai điểm"
 default = false
 enabled_when = "si_mode=surface"
 commands = ["BuilderSurfaceInset"]
+
+[[settings]]
+key = "ooc_direction"
+type = "enum"
+option = "Direction"
+label = "Hướng vật"
+choices = ["cplane", "f4", "down", "object"]
+choice_labels = ["CPlane", "F4", "Down", "Object"]
+default = "cplane"
+commands = ["BuilderObjectOnCrv"]
+
+[[settings]]
+key = "ooc_gem_tops"
+type = "bool"
+option = "GemTops"
+label = "Đặt mặt bàn đá trên đường"
+default = false
+commands = ["BuilderObjectOnCrv"]
 
 [[settings]]
 key = "ooc_start"
@@ -1662,6 +1799,15 @@ key = "ooc_mirror"
 type = "bool"
 option = "Mirror"
 label = "Đối xứng tỷ lệ và góc tại giữa"
+default = false
+commands = ["BuilderObjectOnCrv"]
+
+[[settings]]
+key = "ooc_taper_spacing"
+type = "bool"
+option = "TaperSpacing"
+enabled_when = "ooc_mode=spacing|fixed"
+label = "Thay đổi bước theo kích thước"
 default = false
 commands = ["BuilderObjectOnCrv"]
 
@@ -1728,14 +1874,32 @@ default = false
 commands = ["BuilderBermarkLibrary", "BuilderStullerFindingsLibrary"]
 
 [[settings]]
-key = "ct_scale"
+key = "ct_scale_delta"
 type = "percent"
 option = "Scale"
 label = "Độ giãn"
-default = 100.0
-min = 1.0
-max = 500.0
+default = 0.0
+min = -100.0
+max = 100.0
 step = 1.0
+commands = ["BuilderCurveTransformTool"]
+
+[[settings]]
+key = "ct_mirror"
+type = "bool"
+option = "Mirror"
+label = "Uốn cả hai đầu"
+default = false
+commands = ["BuilderCurveTransformTool"]
+
+[[settings]]
+key = "ct_mirror_mode"
+type = "enum"
+option = "MirrorMode"
+label = "Kiểu đối xứng"
+choices = ["reflect", "rotate"]
+default = "reflect"
+enabled_when = "ct_mirror=true"
 commands = ["BuilderCurveTransformTool"]
 
 [[settings]]

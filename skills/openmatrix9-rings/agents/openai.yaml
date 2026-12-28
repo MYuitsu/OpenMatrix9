@@ -1,0 +1,4 @@
+interface:
+  display_name: "OM9 · Nhẫn"
+  short_description: "Dựng nhẫn theo ni, tiết diện, ổ đá và kiểu vai"
+  default_prompt: "Dùng $openmatrix9-rings để dựng nhẫn đính đá theo ni yêu cầu, giữ đường dựng để đổi cỡ."

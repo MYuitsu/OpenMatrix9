@@ -62,6 +62,18 @@ impl State {
     /// (corner, u, v) of the rectangle the picks and the cursor `p` define.
     fn frame(&self, e: &Event, p: Vec3) -> Option<[Vec3; 3]> {
         let n = e.plane.normal();
+        let square = e.flag("_curve_shift", false);
+        let sides = |u: f64, v: f64| {
+            if !square {
+                return (u, v);
+            }
+            let length = if self.length.is_some() {
+                u.abs()
+            } else {
+                u.abs().max(v.abs())
+            };
+            (length.copysign(u), length.copysign(v))
+        };
         match (self.mode.as_str(), self.points.as_slice()) {
             ("corner", [a]) => {
                 let o = e.plane.local(*a);
@@ -73,6 +85,7 @@ impl State {
                         dv = l;
                     }
                 }
+                let (du, dv) = sides(du, dv);
                 Some([*a, scale(e.plane.x, du), scale(e.plane.y, dv)])
             }
             ("center", [c]) => {
@@ -85,6 +98,7 @@ impl State {
                         dv = l / 2.0;
                     }
                 }
+                let (du, dv) = sides(du, dv);
                 let (u, v) = (scale(e.plane.x, 2.0 * du), scale(e.plane.y, 2.0 * dv));
                 Some([sub(sub(*c, scale(u, 0.5)), scale(v, 0.5)), u, v])
             }
@@ -99,7 +113,12 @@ impl State {
             ("3point", [a, b]) => {
                 let u = sub(*b, *a);
                 let side = unit(cross(n, u));
-                Some([*a, u, scale(side, dot(sub(p, *a), side))])
+                let h = dot(sub(p, *a), side);
+                Some([
+                    *a,
+                    u,
+                    scale(side, if square { norm(u).copysign(h) } else { h }),
+                ])
             }
             ("vertical", [a, b]) => {
                 let u = sub(*b, *a);
@@ -112,7 +131,11 @@ impl State {
                 } else {
                     dot(sub(on_plane(e, *a, p), *a), side).abs()
                 };
-                Some([*a, u, scale(n, h)])
+                Some([
+                    *a,
+                    u,
+                    scale(n, if square { norm(u).copysign(h) } else { h }),
+                ])
             }
             _ => None,
         }
