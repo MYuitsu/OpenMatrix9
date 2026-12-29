@@ -1,4 +1,21 @@
 {
+  "tools_visibility_2026_12_29": {
+    "status": "RELEASE_WINDOWS_MENU_VERIFIED",
+    "visible": 29,
+    "registered": 31,
+    "scope": "3D Printing stays on page 1. Only Bermark Library and Stuller Findings Library are hidden in Tools.",
+    "evidence": "docs/validation/tools-matrix8-9-input-audit.md",
+    "latest_build_log": "build/logs/cargo-20261229-110010-187060-26800.log",
+    "addon_build_log": "build/logs/cargo-20261229-110158-936735-34876.log",
+    "latest_executable_sha256": "43331462429cb95f3a02235805608a1c3e5a5bc41ca631ce77a29989068663d6",
+    "addon_sha256": "c84ff7a14602080789e779cf777ebc2ee765772fa41a54a1dd17cda832aef7f7",
+    "route_log": "build/logs/cargo-20261229-105439-260952-11440.log",
+    "tests": "Two egui menu checks and 31 command routes with add-ons enabled and disabled.",
+    "windows": "Release with the locally built system add-on. Observed 20 + 9 icons, opened 3D Printing Supports by mouse and cancelled with Escape. Clean exit.",
+    "limitations": "No new support geometry or print output checked in this release smoke test.",
+    "next_document": "docs/validation/tools-matrix8-9-input-audit.md",
+    "next_action": "Verify grip dragging and linked Sweep 4 updates in the Windows application."
+  },
   "tools_branches_2026_12_29": {
     "stage": "build-validation",
     "status": "TOOLS_FOLDED_RAIL_PARTIAL",

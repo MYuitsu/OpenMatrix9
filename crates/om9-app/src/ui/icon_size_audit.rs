@@ -189,6 +189,27 @@ fn icons_resize_in_the_same_window_and_restore_without_changing_slots() {
 }
 
 #[test]
+fn tools_menu_packs_visible_icons_on_two_pages_and_keeps_top11() {
+    let ctx = egui::Context::default();
+    let mut app = MatrixApp::new(Document::new("Tools menu")).unwrap();
+    let size = Vec2::new(1600., 1000.);
+    frame(&mut app, &ctx, size, 1.);
+    app.main_category = 7;
+    let id = egui::Id::new(("main-menu-page", "Tools"));
+    for (page, count) in [(0usize, 20), (1, 9)] {
+        ctx.memory_mut(|m| m.data.insert_temp(id, page));
+        frame(&mut app, &ctx, size, 1.);
+        let slots = palette_rects(&app, SectionId::MainMenu, SectionId::Display);
+        assert_eq!(slots.len(), count);
+        assert_eq!(top11_rects(&app).len(), 11);
+        if page == 1 {
+            assert!(slots.iter().all(|r| (r.top() - slots[0].top()).abs() < 0.1));
+        }
+    }
+    assert_eq!(app.controller.coordinator().undo_len(), 0);
+}
+
+#[test]
 fn icon_size_audit_all_categories_at_common_resolutions_and_scales() {
     let categories = [
         "Curve",
@@ -304,7 +325,11 @@ fn icon_size_audit_all_categories_at_common_resolutions_and_scales() {
             let mut checked_pages = 0;
             for (index, name) in categories.iter().enumerate() {
                 app.main_category = index;
-                let total = crate::menu_catalog::category(name).unwrap().len();
+                let total = if *name == "Tools" {
+                    29
+                } else {
+                    crate::menu_catalog::category(name).unwrap().len()
+                };
                 for page in 0..total.div_ceil(20).max(1) {
                     ctx.memory_mut(|m| {
                         m.data

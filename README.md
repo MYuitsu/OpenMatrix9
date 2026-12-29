@@ -44,6 +44,8 @@ The executable goes in `target/release/`, logs in `build/logs/` and local prefer
 
 <a id="progress"></a>
 
+The Tools menu shows 29 of its 31 registered commands. **3D Printing** remains on the first page for adding supports. Bermark Library and Stuller Findings Library are temporarily hidden.
+
 ## Technical progress
 
 [Surface mouse and keyboard controls](addons/matrix/addon/surface-input.md) cover Enter, right-click, numeric input and grip dragging. The [per-command checklist](docs/validation/surface-matrix8-9-input-audit.md) lists the Matrix 8/9 references and remaining manual checks.

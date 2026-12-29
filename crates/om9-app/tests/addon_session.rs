@@ -1824,6 +1824,53 @@ fn tools_input_four_profile_folded_rails_sweep_the_selected_branch() {
     c.dispatch("OM9-SURFACE-119", InvocationOrigin::Menu).unwrap();
     let recipe = *c.document().history.recipes.keys().next().unwrap();
     assert_eq!(c.document().history.recipes[&recipe].inputs.len(), 6);
+    let mut desktop = om9_app::ui::MatrixApp::from_controller(c).unwrap();
+    let editor = &mut desktop.controller;
+    editor.select_objects(&rails[..1]).unwrap();
+    editor.submit("PointsOn").unwrap();
+    let handle = editor.top11_grip_handles().unwrap().into_iter().find(|h| h.index == 1).unwrap();
+    let baseline = editor.document().clone();
+    let start_undo = editor.coordinator().undo_len();
+    let output = baseline.history.recipes[&recipe].outputs[0];
+    let wait = |c: &mut Controller| {
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(45);
+        loop {
+            if let Some(result) = c.poll_join_history_worker() { break result; }
+            assert!(c.join_history_worker_pending() && std::time::Instant::now() < deadline);
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+    };
+    let mut dest = handle.point;
+    dest[1] += 2.;
+    editor.top11_move_grips(&[(handle, dest)]).unwrap();
+    assert!(editor.join_history_worker_pending());
+    wait(editor).unwrap();
+    assert_eq!(editor.coordinator().undo_len(), start_undo + 1);
+    for id in profiles.iter().chain([&output, &rails[0]]) {
+        assert_ne!(baseline.entities[id].geometry, editor.document().entities[id].geometry);
+    }
+    for id in &rails[1..] { assert_eq!(baseline.entities[id], editor.document().entities[id]); }
+    let updated = editor.document().clone();
+    for input in &updated.history.recipes[&recipe].inputs {
+        assert_eq!(updated.stamp(input.source.object).unwrap(), input.source);
+    }
+    editor.undo().unwrap();
+    assert_eq!(editor.document(), &baseline);
+    editor.redo().unwrap();
+    assert_eq!(editor.document(), &updated);
+    editor.undo().unwrap();
+    editor.select_objects(&rails[..1]).unwrap();
+    editor.top11_move_grip(handle, [-30., 3., 0.]).unwrap();
+    assert!(wait(editor).is_err());
+    assert_eq!(editor.document(), &baseline);
+    assert_eq!(editor.coordinator().undo_len(), start_undo);
+    editor.set_history_update(false).unwrap();
+    editor.top11_move_grip(handle, dest).unwrap();
+    assert!(!editor.join_history_worker_pending());
+    assert_eq!(editor.document().entities[&output].geometry, baseline.entities[&output].geometry);
+    editor.undo().unwrap();
+    editor.set_history_update(true).unwrap();
+    let c = editor;
     c.replay_history(recipe).unwrap();
     let surface = c.scene().unwrap().objects.iter().find(|o| !placed.entities.contains_key(&o.root)).unwrap();
     let om9_scene::scene::RenderBuffers::Mesh { vertices, .. } = surface.buffers.as_ref() else { panic!("Sweep mesh"); };

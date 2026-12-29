@@ -310,6 +310,8 @@ mod native {
                 pending: Default::default(),
             };
             registry.register(COMMAND, replay.clone())?;
+            // Both native producers publish through the same topology proof owner.
+            registry.register("Sweep4", replay.clone())?;
             Ok(replay)
         }
         pub(in crate::session) fn reserve(
@@ -350,89 +352,27 @@ mod native {
             limits: &Limits,
             cancel: &Cancellation,
         ) -> Result<(Vec<RebuiltOutput>, Vec<Brep>)> {
-            let ([axis], [out]) = (req.inputs.as_slice(), req.outputs.as_slice()) else {
-                return Err(Error::Invalid("Pipe history bindings"));
+            let [out] = req.outputs.as_slice() else {
+                return Err(Error::Invalid("native history output"));
             };
-            if axis.role != "axis"
-                || axis.object != axis.entity.id
-                || axis.object == *out
-                || !matches!(axis.entity.geometry, Geometry::Curve(_))
-            {
-                return Err(Error::Invalid("Pipe history axis"));
-            }
-            let (capped, round) = match req.parameters.get("cap") {
-                Some(Value::Choice(s)) => match s.as_str() {
-                    "Round" => (true, true),
-                    "Flat" => (true, false),
-                    "None" => (false, false),
-                    _ => return Err(Error::Invalid("Pipe cap")),
-                },
-                _ => return Err(Error::Missing("Pipe cap")),
-            };
-            let mut radii = Vec::new();
-            for key in RADII {
-                let Some(value) = req.parameters.get(key) else {
-                    break;
-                };
-                let r = value
-                    .as_length()
-                    .map_err(|_| Error::Invalid("Pipe radius unit"))?
-                    .mm();
-                if !r.is_finite() || r <= 0. {
-                    return Err(Error::Invalid("Pipe radius"));
-                }
-                radii.push(r);
-            }
-            let local = match req.parameters.get("local") {
-                Some(Value::Boolean(value)) => *value,
-                None => false,
-                _ => return Err(Error::Invalid("Pipe shape blending")),
-            };
-            let base = 1 + radii.len() + usize::from(req.parameters.contains_key("local"));
-            let extra = req.parameters.len() - base;
-            if !matches!(radii.len(), 1 | 2 | 4)
-                || extra % 2 != 0
-                || (extra / 2) as u64 > limits.max_points
-            {
-                return Err(Error::Invalid("Pipe history radii"));
-            }
-            let mut stations = Vec::new();
-            stations
-                .try_reserve_exact(extra / 2)
-                .map_err(|_| Error::Budget("Pipe stations"))?;
-            for i in 0..extra / 2 {
-                let pos = req
-                    .parameters
-                    .get(&format!("station_{i}"))
-                    .ok_or(Error::Missing("Pipe station"))?
-                    .as_ratio()
-                    .map_err(|_| Error::Invalid("Pipe station parameter"))?;
-                let r = req
-                    .parameters
-                    .get(&format!("station_radius_{i}"))
-                    .ok_or(Error::Missing("Pipe station radius"))?
-                    .as_length()
-                    .map_err(|_| Error::Invalid("Pipe station length"))?
-                    .mm();
-                if !pos.is_finite() || !r.is_finite() || r <= 0. {
-                    return Err(Error::Invalid("Pipe station"));
-                }
-                stations.push((pos, r));
-            }
-            let build = PipeBuild {
-                limits,
-                coordinator: None,
-                cancel: Some(cancel),
-            };
+            let build = PipeBuild { limits, coordinator: None, cancel: Some(cancel) };
             build.admit(Usage::default())?;
-            let shape = Profile {
-                radii: &radii,
-                capped,
-                round,
-                local,
-                stations: &stations,
-            }
-            .build(&build, &axis.entity, Usage::default())?;
+            let shape = if req.command == "Sweep4" {
+                let mut curves = Vec::with_capacity(req.inputs.len());
+                for (index, input) in req.inputs.iter().enumerate() {
+                    let expected = if index < 4 { "rail" } else { "profile" };
+                    if input.role != expected || input.object != input.entity.id || input.object == *out {
+                        return Err(Error::Invalid("Sweep 4 history input"));
+                    }
+                    let Geometry::Curve(curve) = &input.entity.geometry else {
+                        return Err(Error::Invalid("Sweep 4 history curve"));
+                    };
+                    curves.push(om9_core::top11::bake_curve(curve, input.entity.placement)?);
+                }
+                Controller::sweep4_from_curves(&curves, limits)?
+            } else {
+                pipe_from_inputs(req, &build)?
+            };
             let held = shape.storage_usage(limits)?;
             build.admit(held)?;
             let snapshot = om9_kernel::brep::capture_source_topology(
@@ -444,9 +384,7 @@ mod native {
                     let mut total = held;
                     total.add(
                         Usage {
-                            bytes: live
-                                .checked_add(pending)
-                                .ok_or(Error::Overflow("Pipe topology"))?,
+                            bytes: live.checked_add(pending).ok_or(Error::Overflow("history topology"))?,
                             ..Usage::default()
                         },
                         limits,
@@ -454,7 +392,7 @@ mod native {
                     build.admit(total)
                 },
             )
-            .map_err(|e| Error::Io(format!("Pipe topology: {e}")))?;
+            .map_err(|e| Error::Io(format!("{} topology: {e}", req.command)))?;
             let (body, proof) = snapshot.into_parts();
             let geometry = Geometry::Brep(body.to_canonical());
             geometry.validate(limits)?;
@@ -471,5 +409,86 @@ mod native {
                 vec![body],
             ))
         }
+    }
+
+    fn pipe_from_inputs(req: &RebuildRequest, build: &PipeBuild<'_>) -> Result<Brep> {
+        let limits = build.limits;
+        let ([axis], [out]) = (req.inputs.as_slice(), req.outputs.as_slice()) else {
+            return Err(Error::Invalid("Pipe history bindings"));
+        };
+        if axis.role != "axis"
+            || axis.object != axis.entity.id
+            || axis.object == *out
+            || !matches!(axis.entity.geometry, Geometry::Curve(_))
+        {
+            return Err(Error::Invalid("Pipe history axis"));
+        }
+        let (capped, round) = match req.parameters.get("cap") {
+            Some(Value::Choice(s)) => match s.as_str() {
+                "Round" => (true, true),
+                "Flat" => (true, false),
+                "None" => (false, false),
+                _ => return Err(Error::Invalid("Pipe cap")),
+            },
+            _ => return Err(Error::Missing("Pipe cap")),
+        };
+        let mut radii = Vec::new();
+        for key in RADII {
+            let Some(value) = req.parameters.get(key) else {
+                break;
+            };
+            let r = value
+                .as_length()
+                .map_err(|_| Error::Invalid("Pipe radius unit"))?
+                .mm();
+            if !r.is_finite() || r <= 0. {
+                return Err(Error::Invalid("Pipe radius"));
+            }
+            radii.push(r);
+        }
+        let local = match req.parameters.get("local") {
+            Some(Value::Boolean(value)) => *value,
+            None => false,
+            _ => return Err(Error::Invalid("Pipe shape blending")),
+        };
+        let base = 1 + radii.len() + usize::from(req.parameters.contains_key("local"));
+        let extra = req.parameters.len() - base;
+        if !matches!(radii.len(), 1 | 2 | 4)
+            || extra % 2 != 0
+            || (extra / 2) as u64 > limits.max_points
+        {
+            return Err(Error::Invalid("Pipe history radii"));
+        }
+        let mut stations = Vec::new();
+        stations
+            .try_reserve_exact(extra / 2)
+            .map_err(|_| Error::Budget("Pipe stations"))?;
+        for i in 0..extra / 2 {
+            let pos = req
+                .parameters
+                .get(&format!("station_{i}"))
+                .ok_or(Error::Missing("Pipe station"))?
+                .as_ratio()
+                .map_err(|_| Error::Invalid("Pipe station parameter"))?;
+            let r = req
+                .parameters
+                .get(&format!("station_radius_{i}"))
+                .ok_or(Error::Missing("Pipe station radius"))?
+                .as_length()
+                .map_err(|_| Error::Invalid("Pipe station length"))?
+                .mm();
+            if !pos.is_finite() || !r.is_finite() || r <= 0. {
+                return Err(Error::Invalid("Pipe station"));
+            }
+            stations.push((pos, r));
+        }
+        Profile {
+            radii: &radii,
+            capped,
+            round,
+            local,
+            stations: &stations,
+        }
+        .build(build, &axis.entity, Usage::default())
     }
 }

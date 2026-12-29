@@ -870,11 +870,15 @@ impl Controller {
     }
     #[cfg(feature = "occt-brep")]
     pub(super) fn build_sweep4(&self, curves: &[Curve]) -> Result<om9_core::brep::Brep> {
+        Self::sweep4_from_curves(curves, self.coordinator.limits())
+    }
+
+    #[cfg(feature = "occt-brep")]
+    pub(super) fn sweep4_from_curves(curves: &[Curve], limits: &Limits) -> Result<om9_core::brep::Brep> {
         use om9_core::surface_kernel;
         if curves.len() < 6 {
             return Err(Error::Invalid("four rails and two profiles"));
         }
-        let limits = self.coordinator.limits();
         let mut rails = Vec::with_capacity(4);
         for curve in &curves[..4] {
             rails.push(

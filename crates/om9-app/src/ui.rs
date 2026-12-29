@@ -6429,7 +6429,8 @@ impl MatrixApp {
                 self.cancel_gumball();
             }
             if cage_paint.is_none() && (published_scene_current || self.grip_drag.is_some()) {
-                self.top11_grip_drag_ui(ui, &response, &view, viewport);
+                self.top11_grip_drag_ui(ui, &response, &view, viewport,
+                    primary_press_origin.filter(|_| press_unobstructed));
             }
         }
         if self.builder_ui.rail_toolbar.is_none() || !self.controller.ring_rail_is_open() {

@@ -1,5 +1,11 @@
 # Chuột và phím nhập của menu Tools
 
+**Hiển thị từ 29/12/2026** · Tools có 29 biểu tượng. Trang đầu giữ 3D Printing ở hàng 2, cột 8. Trang sau có 9 biểu tượng. Bermark Library và Stuller Findings Library tạm ẩn. Các lượt kiểm tra 31 lệnh bên dưới bao gồm cả hai thư viện.
+
+Hai bài kiểm tra trong `build/logs/cargo-20261229-105410-739951-4136.log` đã xác nhận đúng hai mã bị ẩn, vị trí 3D Printing, 20 và 9 ô trên hai trang cùng 11 nút Top 11. Phép đo dùng khung hình egui 1600 × 1000 trên Windows. Chưa kiểm tra bằng chuột vật lý.
+
+**Release Windows 29/12/2026** · Bản dựng tối ưu trong `target/release` dùng hai worker BRep đã đối chiếu SHA-256. Xem nhật ký `build/logs/cargo-20261229-110010-187060-26800.log` và `build/logs/cargo-20261229-110158-936735-34876.log`. Gói `addons/om9_matrix` bên cạnh tệp thực thi được biên dịch từ mã nguồn OM9. Kiểm bảng xuất có đủ 353 mã, 31 Tools, không trùng mã. Tạo và đọc lại mẫu `ToolsRelease.om9` có cùng mã kiểm tra tài liệu. Trên Windows, tiến trình thử 22292 dùng cấu hình và catalog riêng. Bấm Tools thấy 20 biểu tượng, nhấp hàng 2 cột 8 mở 3D Printing Supports, Esc về Command, chuyển trang thấy 9 biểu tượng. Đóng cửa sổ được mã 0. Chưa tạo chân đỡ trong lượt kiểm tra này.
+
 Phạm vi: 31 mục trong `menu_catalog::TOOLS`, trên checkout L:\OpenMatrix9. Nguồn đối chiếu là các đoạn trích Matrix 8 Book 2, chương Tools, dưới `OM9_Milestones/**/reference/text`, cùng [bảng đối chiếu theo trang](2026-12-14-tools-manual.md). Matrix 9 Addendum phần Matrix Tools không thay thế toàn bộ chương Tools của Book 2. Chữ gạch dưới do OM9 phân bổ khi manual không quy định chữ tắt; không coi đó là phím gốc Matrix.
 
 ## Luồng nhập chung vừa sửa

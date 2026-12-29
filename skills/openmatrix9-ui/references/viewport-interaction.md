@@ -1,5 +1,9 @@
 # Tương tác viewport và CMD
 
+**Four Rail Profile.** Dùng Set Plane (L do OM9 gán) để đặt lại mặt cắt đang chỉnh. Sau A, Set Plane đặt bản sao. U khôi phục mặt phẳng vừa thay.
+
+**Four Rail Profile và Sweep 4.** Khi ray có nhiều giao điểm, chọn nhánh gần trung điểm hai lần nhấp. Với ray hở uốn ngược, Sweep 4 dựng mặt giữa các tiết diện trên nhánh đã chọn.
+
 **Four Rail Profile.** Khi dòng nhập trống, A thêm tiết diện và U lùi một bước. Move đặt lại góc xoay của riêng tiết diện đang chỉnh. A và U là phím tắt do OM9 gán.
 
 **Profile End Cap.** Giữ Shift khi kéo tay nắm để chỉnh theo bước 0,10 mm. Lấy trạng thái Shift tại thời điểm thả chuột.

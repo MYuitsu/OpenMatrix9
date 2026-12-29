@@ -5067,6 +5067,8 @@ mod solid_cone;
 mod solid_pyramid;
 mod solid_text_stages;
 mod surface_commands;
+#[cfg(feature = "occt-brep")]
+mod sweep4_history;
 mod surface_edit;
 mod top11;
 pub use top11::{GripPick, Top11Result};
@@ -8490,7 +8492,7 @@ impl Controller {
         recipe.parameters = parameters;
         // A new pipe already owns its exact BRep. Keep the initial result in the
         // insert mutation, covered by its native reservation and topology proof.
-        if command != pipe_history::COMMAND {
+        if !matches!(command, pipe_history::COMMAND | "Sweep4") {
             recipe.state = EvaluationState::Pending;
         }
         let mut published = Vec::new();
