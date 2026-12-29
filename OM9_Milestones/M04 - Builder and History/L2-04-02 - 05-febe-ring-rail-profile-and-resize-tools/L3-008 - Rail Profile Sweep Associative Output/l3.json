@@ -40,6 +40,10 @@
     ],
     "implementation_l4": null
   },
+  "runtime_implementation": {
+    "tools_branches_2026_12_29": {"status": "partial", "scope": "Four Rail Set Plane from panel and L, A then L places the copy, U restores the prior plane. Two reversed picks on folded NURBS.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_mirror_four_2026_12_28": {"status": "partial", "scope": "Profile Placer reciprocal mirrors, edit either section, Break Mirror. Four Rail retains earlier picks and attaches rail references for Sweep 4.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"}
+  },
   "planning_state": "SPECIFIED_L4_PLANNED_NOT_IMPLEMENTED",
   "target_implementation_milestone": "M04",
   "execution_stage": "E09",

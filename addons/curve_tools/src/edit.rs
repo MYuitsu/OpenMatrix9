@@ -283,6 +283,24 @@ fn rebuild_flow(e: &Event) -> Reply {
 }
 
 pub(crate) fn fit_curve(e: &Event) -> Reply {
+    if let Input::Text { text } = &e.input
+        && e.flag("_curve_interactive", false)
+        && load::<Collected>(e).pending.is_none()
+        && om9_addon_abi::session::parse_number(text).is_some()
+    {
+        let mut next = e.clone();
+        next.input = Input::Option {
+            name: "FittingTolerance".into(),
+            value: Some(text.clone()),
+        };
+        let reply = fit_curve(&next);
+        if reply.error.is_some() || reply.done || reply.want != Want::Nothing {
+            return reply;
+        }
+        next.state = reply.state;
+        next.input = Input::Enter;
+        return fit_curve(&next);
+    }
     let flow = Flow::new("FitCrv")
         .select_prompt("Select curves to fit")
         .confirm("Fit. Press Enter when done")
@@ -352,6 +370,8 @@ struct DivideState {
     count: Option<f64>,
     #[serde(default)]
     length: Option<f64>,
+    #[serde(default)]
+    reversed: std::collections::BTreeSet<String>,
 }
 
 fn yes() -> bool {
@@ -359,7 +379,7 @@ fn yes() -> bool {
 }
 
 /// The division parameters of a curve: by count, or by length from the start.
-fn division(c: &CurveRef, count: Option<usize>, length: Option<f64>) -> Vec<f64> {
+fn division(c: &CurveRef, count: Option<usize>, length: Option<f64>, reverse: bool) -> Vec<f64> {
     let table = lengths(c, 4096);
     let total = table.last().unwrap().1;
     let at = |s: f64| at_length(&table, s);
@@ -372,9 +392,21 @@ fn division(c: &CurveRef, count: Option<usize>, length: Option<f64>) -> Vec<f64>
         }
         (None, Some(l)) => {
             let n = (total / l + 1e-9).floor() as usize;
-            let mut out: Vec<f64> = (0..=n).map(|k| at(l * k as f64)).collect();
+            let mut out: Vec<f64> = (0..=n)
+                .map(|k| {
+                    let d = l * k as f64;
+                    at(if reverse {
+                        (total - d).max(0.)
+                    } else {
+                        d.min(total)
+                    })
+                })
+                .collect();
             if !c.closed && (total - l * n as f64) > 1e-9 {
-                out.push(1.0);
+                out.push(if reverse { 0. } else { 1. });
+            }
+            if reverse {
+                out.reverse();
             }
             out
         }
@@ -411,9 +443,16 @@ pub(crate) fn divide(e: &Event) -> Reply {
             options.push(OptionToken::toggle("Split", st.split));
             options.push(OptionToken::toggle("MarkEnds", st.mark_ends));
         }
-        Reply::ask(prompt, save(st))
-            .with_options(options)
-            .want(want)
+        let mut state = save(st);
+        if st.stage == 2 {
+            options.push(OptionToken::action("Flip"));
+            let starts: Vec<_> = CurveRef::all(e)
+                .iter()
+                .map(|c| c.at(if st.reversed.contains(&c.id) { 1. } else { 0. }))
+                .collect();
+            state["_handles"] = save(&starts);
+        }
+        Reply::ask(prompt, state).with_options(options).want(want)
     };
     let finish = |st: &DivideState, count: Option<usize>, length: Option<f64>| -> Reply {
         let cs = CurveRef::all(e);
@@ -423,7 +462,7 @@ pub(crate) fn divide(e: &Event) -> Reply {
         let mut create = Vec::new();
         let mut r = Reply::finish(Vec::new());
         for c in &cs {
-            let ts = division(c, count, length);
+            let ts = division(c, count, length, st.reversed.contains(&c.id));
             if st.split {
                 let mut cuts = ts.clone();
                 if c.closed {
@@ -458,6 +497,24 @@ pub(crate) fn divide(e: &Event) -> Reply {
         })
     };
     match &e.input {
+        Input::Point { point } if st.stage == 2 => {
+            if let Some(cv) = CurveRef::all(e).into_iter().min_by(|a, b| {
+                dist(a.closest(*point).1, *point).total_cmp(&dist(b.closest(*point).1, *point))
+            }) {
+                if !st.reversed.remove(&cv.id) {
+                    st.reversed.insert(cv.id);
+                }
+            }
+            ask(&st)
+        }
+        Input::Option { name, .. } if name == "Flip" && st.stage == 2 => {
+            for cv in CurveRef::all(e) {
+                if !st.reversed.remove(&cv.id) {
+                    st.reversed.insert(cv.id);
+                }
+            }
+            ask(&st)
+        }
         Input::Option { name, value } => {
             let flag = |cur: bool| match value.as_deref() {
                 Some(v) => v.eq_ignore_ascii_case("yes"),

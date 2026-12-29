@@ -203,8 +203,14 @@ pub fn resize(e: &Event) -> Reply {
             r
         };
     }
-    let from =
-        detected_r.unwrap_or_else(|| inner_diameter(&system, e.number("rs_ring_size", 7.0)) / 2.0);
+    let from = if let Some(radius) = detected_r {
+        radius
+    } else if let Ok(mm) = om9_core::ring_size::rail_diameter_mm(&system, e.number("rs_ring_size", 7.0)) {
+        mm / 2.
+    } else {
+        return Reply::ask("Ring Resizer: check original size", json!({}))
+            .want(Want::Objects).refuse("invalid manual ring size");
+    };
     let sizes: Vec<f64> = e
         .text("rs_sizes", "6, 8")
         .split([',', ';', ' '])
@@ -259,7 +265,8 @@ pub fn resize(e: &Event) -> Reply {
             .iter()
             .any(|s| om9_core::ring_size::rail_diameter_mm(&system, *s).is_err())
     {
-        return Reply::ask("Ring Resizer", json!({})).refuse("invalid size or missing geometry");
+        return Reply::ask("Ring Resizer", json!({"rs_detected_diameter": detected_r.map(|r| r * 2.)}))
+            .want(Want::Objects).refuse("invalid size or missing geometry");
     }
     let mut max_outer_r = (from + 3.0).max(10.0);
     for o in &objs {

@@ -6,7 +6,7 @@ Vát góc giữa hai đường cong như Rhino Chamfer; khoảng vát đo từ g
 - **Vị trí:** menu Curve, ô số 23
 - **Icon:** `Resources/icons/curve-minimal/CurveChamferCurves.svg`
 - **Gọi bằng dòng lệnh:** `CurveChamferCurves`, `Chamfer`, `ChamferCrv`
-- **Cách chạy:** từng bước trên dòng lệnh; Enter để tạo, Esc để huỷ
+- **Cách chạy:** làm theo lời nhắc. Khi chờ xác nhận, nhấn Enter hoặc nhấp chuột phải trong vùng vẽ để gửi cả giá trị đang gõ. Nhấn Esc để huỷ. [Chuột và phím tắt](../../curve-input.md)
 
 ## Cách dùng
 

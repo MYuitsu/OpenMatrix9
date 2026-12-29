@@ -6,7 +6,7 @@ Mặt chuyển tiếp giữa hai cạnh mặt như Rhino 5 BlendSrf: Position / 
 - **Vị trí:** menu Surface, ô số 7
 - **Icon:** `Resources/icons/surface-minimal/SurfaceBlendSurface.svg`
 - **Gọi bằng dòng lệnh:** `SurfaceBlendSurface`, `BlendSrf`
-- **Cách chạy:** từng bước trên dòng lệnh; Enter để tạo, Esc để huỷ
+- **Cách chạy:** nhấn Enter hoặc nhấp phải trong vùng vẽ để gửi giá trị hay xác nhận bước hiện tại. Esc để huỷ. [Chuột và phím tắt](../../surface-input.md)
 
 ## Cách dùng
 

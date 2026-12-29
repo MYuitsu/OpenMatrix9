@@ -6,12 +6,12 @@ Mặt nổi theo độ sáng ảnh (PNG, BMP, PGM).
 - **Vị trí:** menu Surface, ô số 30
 - **Icon:** `Resources/icons/surface-minimal/SurfaceHeightfieldfromImage.svg`
 - **Gọi bằng dòng lệnh:** `SurfaceHeightfieldfromImage`, `Heightfield`
-- **Cách chạy:** từng bước trên dòng lệnh, kèm bảng BUILDERS; Enter để tạo, Esc để huỷ
+- **Cách chạy:** nhấn Enter hoặc nhấp phải trong vùng vẽ để gửi giá trị hay xác nhận bước hiện tại. Esc để huỷ. [Chuột và phím tắt](../../surface-input.md)
 
 ## Cách dùng
 
-1. Chọn tệp ảnh, kích thước.
-2. Bấm góc dưới trái.
+1. Chọn tệp ảnh trong BUILDERS.
+2. Chọn góc đầu rồi chọn góc đối diện, giữ Shift để giữ tỉ lệ ảnh. Có thể nhập chiều dài.
 
 ## Tuỳ chọn (lệnh phụ)
 

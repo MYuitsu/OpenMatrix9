@@ -478,6 +478,14 @@ pub(crate) fn project(e: &Event, pull: bool) -> Reply {
 struct OnSurface {
     curve: Option<CurveRef>,
     surface: Option<SurfRef>,
+    #[serde(default)]
+    through: bool,
+    #[serde(default)]
+    stations: Vec<(f64, f64)>,
+    #[serde(default)]
+    station: Option<f64>,
+    #[serde(default)]
+    flip: bool,
 }
 
 /// Curve then surface, picked one after the other; `Some` when both are in.
@@ -555,23 +563,35 @@ fn offset_key(st: &OnSurface, extra: &[u64]) -> u64 {
 pub(crate) fn offset_on_surface(e: &Event) -> Reply {
     let mut st: OnSurface = load(e);
     let ready = curve_and_surface(e, &mut st);
+    if !ready
+        && let Input::Option { name, value } = &e.input
+        && name == "ThroughPoint"
+    {
+        st.through = value
+            .as_ref()
+            .map_or(!st.through, |v| v.eq_ignore_ascii_case("yes"));
+    }
     let flow = Flow::new("Offset Curve on Surface")
         .no_selection()
         .plain()
         .point("Side to offset")
         .num("Distance", 1.0)
-        .toggle("ThroughPoint", false);
+        .toggle("ThroughPoint", st.through)
+        .toggle("Flip", false)
+        .num("Number", 1.);
     if !ready {
         let prompt = if st.curve.is_none() {
             "Select curve on surface to offset"
         } else {
             "Select base surface"
         };
-        return Reply::ask(prompt, save(&st)).want(Want::Objects);
+        return Reply::ask(prompt, save(&st))
+            .want(Want::Objects)
+            .with_options(vec![OptionToken::toggle("ThroughPoint", st.through)]);
     }
     // The rest is a flow on its own state, nested in ours.
     let (c, s) = (st.curve.clone().unwrap(), st.surface.clone().unwrap());
-    let make = |col: &Collected, side: Vec3| -> Result<Geo, String> {
+    let one = |col: &Collected, side: Vec3, index: usize| -> Result<Geo, String> {
         let (t0, q0) = c.closest(side);
         let (_, nrm) = s.closest(q0).ok_or("The curve is not on the surface")?;
         let sign = if dot(sub(side, q0), cross(nrm, c.tangent(t0))) >= 0.0 {
@@ -587,6 +607,7 @@ pub(crate) fn offset_on_surface(e: &Event) -> Reply {
         if d <= 0.0 {
             return Err("Distance must be more than 0".into());
         }
+        let d = d * index as f64 * if col.yes(&flow, "Flip") { -1. } else { 1. };
         let key = offset_key(&st, &[(sign * d).to_bits()]);
         if let Some((_, g)) = OFFSET_ON_SURFACE.lock().ok().and_then(|m| m.iter().find(|(k, _)| *k == key).cloned()) {
             return Ok(g);
@@ -610,6 +631,24 @@ pub(crate) fn offset_on_surface(e: &Event) -> Reply {
         }
         Ok(g)
     };
+    let make = |col: &Collected, side: Vec3| -> Result<Vec<Geo>, String> {
+        let n = col.num(&flow, "Number");
+        if n.fract() != 0. || !(1.0..=1000.).contains(&n) {
+            return Err("Invalid offset count".into());
+        }
+        (1..=n as usize).map(|i| one(col, side, i)).collect()
+    };
+    let mut staged: Vec<Geo> = e
+        .state
+        .get("staged")
+        .and_then(|v| serde_json::from_value(v.clone()).ok())
+        .unwrap_or_default();
+    if !staged.is_empty() && matches!(e.input, Input::Enter) {
+        return Reply::finish(staged);
+    }
+    if matches!(e.input, Input::Undo) {
+        staged.pop();
+    }
     let mut inner = e.clone();
     inner.state = e
         .state
@@ -623,15 +662,26 @@ pub(crate) fn offset_on_surface(e: &Event) -> Reply {
     let mut r = flow.step(
         &inner,
         &|col, h| Show {
-            geo: h.and_then(|p| make(col, p).ok()).into_iter().collect(),
+            geo: h.and_then(|p| make(col, p).ok()).unwrap_or_default(),
             ..Default::default()
         },
         &|col| {
             let g = make(col, col.p(0).ok_or("Side to offset")?)?;
-            Ok(Reply::finish(vec![g]).say("Offset Curve on Surface: done"))
+            Ok(Reply::finish(g).say("Offset Curve on Surface: done"))
         },
     );
+    let collected: Collected = load(&inner);
+    if r.done && e.flag("_curve_interactive", false) && collected.yes(&flow, "ThroughPoint") {
+        staged.append(&mut r.create);
+        r = Reply::ask("Pick another offset location or press Enter", inner.state)
+            .with_options(flow.tokens(&collected));
+    }
+    if !staged.is_empty() {
+        r.preview.extend(staged.iter().cloned());
+        r.options.push(OptionToken::action("Undo"));
+    }
     let mut outer = save(&st);
+    outer["staged"] = save(&staged);
     if let Some(o) = outer.as_object_mut() {
         o.insert("flow".into(), r.state.clone());
     }
@@ -671,10 +721,111 @@ pub(crate) fn offset_normal(e: &Event) -> Reply {
         }
         f
     });
+    let interactive = e.flag("_curve_interactive", false);
+    let mut stations = st.stations.clone();
+    let ask = |st: &OnSurface| {
+        let (p, w) = if st.station.is_some() || st.stations.is_empty() {
+            ("Offset distance <1>", Want::Number)
+        } else {
+            ("Pick another offset location or press Enter", Want::Point)
+        };
+        Reply::ask(p, save(st)).want(w).with_options(vec![
+            OptionToken::action("SetBasePoint"),
+            OptionToken::toggle("Flip", st.flip),
+            OptionToken::action("Undo"),
+        ])
+    };
+    let accepting = interactive
+        && !stations.is_empty()
+        && st.station.is_none()
+        && matches!(e.input, Input::Enter);
+    let mut next = None;
+    if interactive {
+        match &e.input {
+            Input::Option { name, .. } if name == "Flip" => st.flip = !st.flip,
+            Input::Option { name, .. } if name == "SetBasePoint" => {
+                st.station = None;
+                let mut r = Reply::ask("Pick base point on curve", save(&st));
+                r.state["base"] = serde_json::json!(true);
+                return r;
+            }
+            Input::Undo => {
+                if st.station.take().is_none() {
+                    st.stations.pop();
+                }
+                return ask(&st);
+            }
+            Input::Point { point }
+                if e.state["base"] == true || (!stations.is_empty() && st.station.is_none()) =>
+            {
+                st.station = Some(c.closest(*point).0);
+                return ask(&st);
+            }
+            Input::Point { point } | Input::Hover { point }
+                if st.station.is_some() || stations.is_empty() =>
+            {
+                let p = c.at(st.station.unwrap_or(0.));
+                next = Some(dist(p, *point));
+            }
+            Input::Text { text } => {
+                let Some(d) = parse_number(text) else {
+                    return ask(&st).refuse("Enter an offset distance");
+                };
+                next = Some(d);
+            }
+            Input::Enter if !accepting => next = Some(1.),
+            _ => {}
+        }
+        if let Some(d) = next {
+            let t = st.station.unwrap_or(0.);
+            stations.retain(|(u, _)| (*u - t).abs() > 1e-8);
+            stations.push((t, d));
+            stations.sort_by(|a, b| a.0.total_cmp(&b.0));
+            if !matches!(e.input, Input::Hover { .. }) {
+                st.stations = stations.clone();
+                st.station = None;
+            }
+        }
+        if stations.is_empty() {
+            return ask(&st);
+        }
+    }
     let make = |d: f64| -> Option<Geo> {
-        let pts: Vec<Vec3> = feet.as_ref()?.iter().map(|(q, nrm)| add(*q, scale(*nrm, d))).collect();
+        let pts: Vec<Vec3> = feet
+            .as_ref()?
+            .iter()
+            .enumerate()
+            .map(|(i, (q, nrm))| {
+                let t = i as f64 / 120.;
+                let offset = if stations.is_empty() {
+                    d
+                } else {
+                    let j = stations.partition_point(|(u, _)| *u < t);
+                    if j == 0 {
+                        stations[0].1
+                    } else if j == stations.len() {
+                        stations[j - 1].1
+                    } else {
+                        let (a, x) = stations[j - 1];
+                        let (b, y) = stations[j];
+                        x + (y - x) * (t - a) / (b - a)
+                    }
+                };
+                add(*q, scale(*nrm, if st.flip { -offset } else { offset }))
+            })
+            .collect();
         fit_points(&pts, c.closed)
     };
+    if interactive {
+        let Some(g) = make(0.) else {
+            return ask(&st).refuse("The curve is not on the surface");
+        };
+        return if accepting {
+            Reply::finish(vec![g])
+        } else {
+            ask(&st).preview(vec![g])
+        };
+    }
     let d = match &e.input {
         Input::Text { text } => match parse_number(text) {
             Some(v) => v,
@@ -868,13 +1019,40 @@ fn greville(degree: usize, knots: &[f64], n: usize) -> Vec<f64> {
 }
 
 pub(crate) fn soft_edit(e: &Event) -> Reply {
-    let flow = Flow::new("SoftEditCrv")
+    let mut flow = Flow::new("SoftEditCrv")
         .curve("Select curve to edit")
         .point("Point on curve to edit")
         .point("Point to move to")
         .num("Distance", 1.0)
         .toggle("Copy", false)
         .toggle("FixEnds", false);
+    let mut measured;
+    let mut e = e;
+    if e.flag("_curve_interactive", false) {
+        flow = flow.confirm("Press Enter to accept Soft Edit");
+        let c: Collected = load(e);
+        if c.pending.as_deref() == Some("Distance")
+            && let Input::Point { point } = e.input
+            && let Some((cv, _)) = c.curve(0)
+            && let Some(p) = c.p(0)
+        {
+            let a = cv.closest(p).0;
+            let b = cv.closest(point).0;
+            let d = (0..64)
+                .map(|i| {
+                    dist(
+                        cv.at(a + (b - a) * i as f64 / 64.),
+                        cv.at(a + (b - a) * (i + 1) as f64 / 64.),
+                    )
+                })
+                .sum::<f64>();
+            measured = e.clone();
+            measured.input = Input::Text {
+                text: d.to_string(),
+            };
+            e = &measured;
+        }
+    }
     let make = |c: &Collected, to: Option<Vec3>| -> Result<(String, Geo), String> {
         let (cv, _) = c.curve(0).ok_or("Select curve to edit")?;
         let (from, to) = (

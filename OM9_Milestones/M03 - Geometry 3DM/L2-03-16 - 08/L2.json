@@ -428,6 +428,7 @@
     ]
   },
   "runtime_implementation": {
+    "tools_advanced_input_2026_12_28": {"status": "partial", "scope": "InterpCrv provider prompts include StartTangent and accept typed Cancel.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
     "completion_input_2026_10_28": "Curve sessions route an unmodified viewport right-click through the same draft submission as Enter; right-drag remains navigation. All 58 menu commands were dispatched on suitable fixtures: 42 pending and 16 immediate. Right-click and empty Enter gave equivalent initial-stage state and geometry for the 42 pending commands; Polyline and Curve also have completion geometry tests. Other stages and the interactive executable remain unverified.",
     "date": "2026-10-26",
     "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",

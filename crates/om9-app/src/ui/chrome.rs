@@ -874,15 +874,27 @@ impl MatrixApp {
         } else {
             format!("{help} — operation unavailable")
         };
-        if enabled && let Some(command) = right_click {
+        let drawing_action = crate::curve_menu::secondary(name).or_else(|| {
+            (name == om9_surfaces::PLANE).then_some(("Plane From Center", om9_surfaces::PLANE, Some("Center")))
+        });
+        if enabled && let Some((label, _, _)) = drawing_action {
+            tooltip.push_str(&format!("\nRight-click: {label}"));
+        } else if enabled && let Some(command) = right_click {
             tooltip.push_str(&format!("\nRight-click: {command}"));
         }
         let response = response.on_hover_text(tooltip);
-        if enabled
-            && let Some(command) = right_click
-            && response.secondary_clicked()
-        {
-            self.invoke(command, InvocationOrigin::Menu);
+        if enabled && response.secondary_clicked() {
+            if let Some((_, code, option)) = drawing_action {
+                let result = self.controller.start_drawing_variant(code, option);
+                if result.is_ok() {
+                    self.transcript.set_draft("");
+                    self.append_running_prompt();
+                    self.focus_cmd = true;
+                }
+                self.feedback(result);
+            } else if let Some(command) = right_click {
+                self.invoke(command, InvocationOrigin::Menu);
+            }
         }
         response
     }
@@ -1283,6 +1295,7 @@ impl MatrixApp {
                         palette.push(extra);
                     }
                 }
+                palette.retain(|code| menu_icon_visible(palette_name, code));
                 // Reference menus use ten icons per row, two rows per page and
                 // a fixed page column on the far right. The page column never
                 // follows the icon content: it is anchored right-to-left.
@@ -1317,7 +1330,9 @@ impl MatrixApp {
                 let extras: Vec<crate::session::addon_command::AddonMenuCommand> = if top.is_some() {
                     Vec::new()
                 } else {
-                    self.controller.addon_menu_commands(category).cloned().collect()
+                    self.controller.addon_menu_commands(category)
+                        .filter(|entry| menu_icon_visible(category, &entry.code))
+                        .cloned().collect()
                 };
                 let page_size = PAGE_COLUMNS * PAGE_ROWS;
                 let pages = (palette.len() + extras.len()).div_ceil(page_size).max(1);
@@ -1933,6 +1948,9 @@ impl MatrixApp {
                         ui.weak(format!("{tab} tools unavailable"));
                     }
                     for name in palette {
+                        if !menu_icon_visible(tab, name) {
+                            continue;
+                        }
                         if matches!(
                             (tab, *name),
                             ("Emboss", "Emboss Resources")
@@ -2265,6 +2283,11 @@ impl MatrixApp {
         );
     }
 }
+// Temporary display preference. Keep the full Tools catalog for CMD and add-on dispatch.
+fn menu_icon_visible(menu: &str, code: &str) -> bool {
+    menu != "Tools" || !matches!(code, "BuilderBermarkLibrary" | "BuilderStullerFindingsLibrary")
+}
+
 fn category_palette(category: &str) -> &'static [&'static str] {
     crate::menu_catalog::category(category).unwrap_or(&[])
 }
@@ -3361,6 +3384,20 @@ mod chrome_tests {
         assert_eq!(app.controller.workspace.maximized, Some(ViewId::SideView));
         assert!(app.controller.document().entities.is_empty());
         assert_eq!(app.controller.coordinator().undo_len(), 0);
+    }
+
+    #[test]
+    fn tools_menu_hides_only_vendor_libraries_and_keeps_printing_on_page_one() {
+        let tools = category_palette("Tools");
+        assert_eq!(tools.len(), 31);
+        let visible: Vec<_> = tools.iter().copied()
+            .filter(|code| menu_icon_visible("Tools", code))
+            .collect();
+        assert_eq!(visible.len(), 29);
+        assert!(!visible.contains(&"BuilderBermarkLibrary"));
+        assert!(!visible.contains(&"BuilderStullerFindingsLibrary"));
+        assert_eq!(visible[17], "Builder3dPrinting");
+        assert!(menu_icon_visible("File", "FileStullerSubmit"));
     }
 
     #[test]
@@ -6398,6 +6435,15 @@ mod chrome_tests {
 
     #[test]
     fn control_grip_pointer_drag_does_not_trigger_selection_band() {
+        control_grip_drag(false);
+    }
+
+    #[test]
+    fn control_grip_drag_with_press_and_motion_in_one_frame() {
+        control_grip_drag(true);
+    }
+
+    fn control_grip_drag(fast: bool) {
         use om9_core::geometry::{Curve, Geometry, NurbsCurve};
         use om9_core::model::Entity;
         let curve = NurbsCurve {
@@ -6452,19 +6498,18 @@ mod chrome_tests {
             .screen;
         let start = egui::pos2(from[0] as f32, from[1] as f32);
         let end = egui::pos2(to[0] as f32, to[1] as f32);
-        window_frame(&mut app, &context, size, pointer(start, true));
-        window_frame(
-            &mut app,
-            &context,
-            size,
-            vec![egui::Event::PointerMoved(end)],
-        );
-        window_frame(
-            &mut app,
-            &context,
-            size,
-            vec![egui::Event::PointerMoved(end)],
-        );
+        let mut down = pointer(start, true);
+        if fast {
+            app.controller.workspace.active = om9_scene::workspace::ViewId::ThroughFinger;
+            down.push(egui::Event::PointerMoved(end));
+        }
+        window_frame(&mut app, &context, size, down);
+        if !fast {
+            for _ in 0..2 {
+                window_frame(&mut app, &context, size, vec![egui::Event::PointerMoved(end)]);
+            }
+        }
+        assert_eq!(app.controller.coordinator().undo_len(), 0);
         window_frame(&mut app, &context, size, pointer(end, false));
         assert!(app.controller.selected().contains(&id));
         let Geometry::Curve(Curve::Nurbs(result)) =

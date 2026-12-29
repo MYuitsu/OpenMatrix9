@@ -746,13 +746,28 @@ pub fn variable_fillet_rail(g1: &Geo, g2: &Geo, handles: &[(f64, f64)], keep1: V
 
 /// The place (0..1) along the intersection of two surfaces nearest `p` (for handles).
 pub fn place_on_intersection(g1: &Geo, g2: &Geo, p: Vec3) -> Result<f64, String> {
+    Ok(intersection_path(g1, g2)?.place(p))
+}
+
+/// Locations of the value and position grips share the same arc-length parameter as picking.
+pub fn handle_origins(g1: &Geo, g2: &Geo, places: &[f64]) -> Result<Vec<Vec3>, String> {
+    let path = intersection_path(g1, g2)?;
+    Ok(places.iter().map(|&t| {
+        let j = path.s.partition_point(|v| *v < t).clamp(1, path.s.len() - 1);
+        let u = ((t-path.s[j-1]) / (path.s[j]-path.s[j-1]).max(1e-12)).clamp(0.,1.);
+        add(path.pts[j-1], scale(sub(path.pts[j], path.pts[j-1]), u))
+    }).collect())
+}
+
+fn intersection_path(g1: &Geo, g2: &Geo) -> Result<Along, String> {
     let s1 = Srf::of(g1).ok_or("not a NURBS surface")?;
     let s2 = Srf::of(g2).ok_or("not a NURBS surface")?;
     let size = dist(s1.at_st(0.0, 0.0), s1.at_st(1.0, 1.0)).max(dist(s2.at_st(0.0, 0.0), s2.at_st(1.0, 1.0)));
     let orient = [orientation(&s1), orientation(&s2)];
     let pair0 = Pair { side: [1.0, 1.0], s1, s2, r: 0.0, orient, vr: None };
     let (balls, s) = trace(&pair0, size)?;
-    Ok(Along::of(&balls, &s).place(p))
+    if s.len() < 2 { return Err("empty intersection".into()); }
+    Ok(Along::of(&balls, &s))
 }
 
 /// Rhino 5 VariableChamferSrf: distances on the two surfaces going smoothly from handle to

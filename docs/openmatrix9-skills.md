@@ -30,6 +30,13 @@ dẫn về quy tắc chung này.
 |---|---|---|
 | Bắt đầu, tiếp tục, hỏi đã làm tới đâu | `openmatrix9-workflow` | Ledger tiến độ, bằng chứng code/test, bản đồ giai đoạn |
 | Chọn lệnh dựng trang sức trong OM9 hoặc qua MCP, giữ đường dựng và khả năng chỉnh sửa | [`openmatrix9-command-selection`](../skills/openmatrix9-command-selection/SKILL.md) | [Chọn lệnh theo chi tiết](../skills/openmatrix9-command-selection/references/selection.md) và [kiểm kiểu hình học sau khi dựng](../skills/openmatrix9-command-selection/references/runtime.md) |
+| Nhẫn trơn, nhẫn cặp, solitaire, halo, eternity, signet | [`openmatrix9-rings`](../skills/openmatrix9-rings/SKILL.md) | Ni, thân, vai, ổ và đổi cỡ |
+| Bông tai, bông tay, hoa tai, khuyên nụ, khoen, bông thả | [`openmatrix9-earrings`](../skills/openmatrix9-earrings/SKILL.md) | Chốt, khóa, hai bên và số đá mỗi chiếc |
+| Vòng tay, ximen, cuff, lắc tay, lắc chân, tennis | [`openmatrix9-bracelets`](../skills/openmatrix9-bracelets/SKILL.md) | Lòng, khe mở, bản lề và chiều dài |
+| Mặt dây, mề đay, mặt chữ, charm | [`openmatrix9-pendants`](../skills/openmatrix9-pendants/SKILL.md) | Lỗ chữ, hướng treo và khoen luồn dây |
+| Dây chuyền, chuỗi hạt, kiềng cổ, dây xoắn, mắt xích | [`openmatrix9-chains`](../skills/openmatrix9-chains/SKILL.md) | Bước mắt, nhịp lặp, khóa và chiều dài hữu dụng |
+| Trâm cài áo, khuy măng sét, trâm tóc, vương miện, bộ trang sức | [`openmatrix9-accessories`](../skills/openmatrix9-accessories/SKILL.md) | Cơ cấu gắn, chuyển động và thống kê cả bộ |
+| Chia đá, chọn lệnh lặp, kiểm lắp và đối chiếu hướng dẫn | [Quy trình chung](../skills/openmatrix9-command-selection/references/jewelry.md) | [Tra bốn manual theo trang PDF](../skills/openmatrix9-command-selection/references/manual-map.md) |
 | Xử lý menu, F6, CMD, viewport hoặc Project Manager | `openmatrix9-ui` | [Tương tác UI, catalog, bản nháp Info và Job Bag](../skills/openmatrix9-ui/SKILL.md) |
 | Vẽ hoặc sửa biểu tượng lệnh | `openmatrix9-icons` | Ý nghĩa lệnh, SVG tự thiết kế và khả năng nhận diện ở kích thước menu |
 | Theme, popup, dock, bảng nổi và Builder | `openmatrix9-ui-theme` | Palette dùng chung, chữ và nút dễ đọc ở cả hai dock và dạng nổi |

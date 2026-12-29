@@ -10,5 +10,4 @@ Gộp hai profile kín chồng nhau thành một.
 
 ## Cách dùng
 
-1. Chọn hai profile.
-2. Enter.
+1. Bấm hai profile kín chồng nhau trên cùng mặt phẳng. Nếu chọn trước, nhấn Enter.

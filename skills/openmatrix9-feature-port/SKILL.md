@@ -49,6 +49,8 @@ Chọn tài liệu theo phần đang sửa. Với tài liệu dài, tìm tên l�
 | Khi làm việc với | Đọc phần liên quan |
 |---|---|
 | Gem Loader, màu layer của đá | [Bảng cỡ, tab và Depth %](references/feature-contract.md#gem-loader-size-catalog) · [màu theo nhóm đá](references/feature-contract.md#gem-layer-palette) |
+| Mọi lệnh Curve, bao gồm MeanCurve | [Chuột, phím tắt, Enter, nhấp phải và biến thể theo từng lệnh](../openmatrix9-ui/references/curve-input.md) |
+| Mọi lệnh Surface, kể cả Sweep History và các ô bổ sung của gói Matrix | [Chuột, phím tắt, xác nhận từng bước và kéo tay nắm](../openmatrix9-ui/references/surface-input.md) |
 | Nhập điểm, nhấp phải, parser, preview hoặc redraw | [Tương tác Curve và hình học có hướng](references/interactive-geometry-regressions.md) |
 | 3DM, clipboard, STL, worker 60%, Int sau import, xuất mặt trim | [Trao đổi hình học](references/rhino5-3dm-contract.md) |
 | Box, Sphere, FitPoints, AroundCurve hoặc Tangent | [Cách dựng và chọn nghiệm](references/solid-box-sphere-contract.md) · [phục hồi khi thiếu bộ nhớ](references/box-sphere-recovery.md) |

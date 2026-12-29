@@ -6,7 +6,7 @@ Offset với khoảng thay đổi trên mặt như Rhino 5 VariableOffsetSrf: ta
 - **Vị trí:** menu Surface, ô số 26
 - **Icon:** `Resources/icons/surface-minimal/SurfaceVariableOffsetSurface.svg`
 - **Gọi bằng dòng lệnh:** `SurfaceVariableOffsetSurface`, `VariableOffsetSrf`
-- **Cách chạy:** từng bước trên dòng lệnh; Enter để tạo, Esc để huỷ
+- **Cách chạy:** nhấn Enter hoặc nhấp phải trong vùng vẽ để gửi giá trị hay xác nhận bước hiện tại. Esc để huỷ. [Chuột và phím tắt](../../surface-input.md)
 
 ## Cách dùng
 

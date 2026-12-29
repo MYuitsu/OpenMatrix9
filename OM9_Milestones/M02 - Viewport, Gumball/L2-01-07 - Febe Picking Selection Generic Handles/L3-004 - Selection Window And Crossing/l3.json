@@ -218,6 +218,7 @@
     "tolerance_policy": "Use document absolute tolerance of M01; do not guess at source pin; pixel threshold calibrated for DPR."
   },
   "runtime_implementation": {
+    "tools_modifiers_2026_12_29": {"status": "partial", "scope": "Use release-event modifiers. Ctrl crossing removes picks during object collection. Shift preserves pick order.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
     "date": "2026-10-22",
     "target": "standalone Rust OM9",
     "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",

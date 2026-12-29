@@ -6,7 +6,7 @@ Gộp hai mặt chung một cạnh thành một mặt như Rhino 5 MergeSrf (Smo
 - **Vị trí:** menu Surface, ô số 27
 - **Icon:** `Resources/icons/surface-minimal/SurfaceSurfaceEditToolsMerge.svg`
 - **Gọi bằng dòng lệnh:** `SurfaceSurfaceEditToolsMerge`, `MergeSrf`
-- **Cách chạy:** từng bước trên dòng lệnh; Enter để tạo, Esc để huỷ
+- **Cách chạy:** nhấn Enter hoặc nhấp phải trong vùng vẽ để gửi giá trị hay xác nhận bước hiện tại. Esc để huỷ. [Chuột và phím tắt](../../surface-input.md)
 
 ## Cách dùng
 

@@ -448,6 +448,7 @@ impl MatrixApp {
         let title = localize_command_title(&tr, &b.code, &b.label);
         let mut changes: Vec<(String, SettingValue)> = Vec::new();
         let (mut accept, mut cancel, mut reset) = (false, false, false);
+        let mut undo_boolean = false;
         ui.label(RichText::new(&title).strong().color(PANEL_INK))
             .on_hover_text(if vi {
                 format!("Tiện ích: {}", b.addon_name)
@@ -467,15 +468,35 @@ impl MatrixApp {
         let waiting = self.controller.addon_session().is_some_and(|s| s.reply.state["awaiting_start"] == true);
         // Accept / Cancel stay at the top so they are visible however short the column is.
         ui.horizontal_wrapped(|ui| {
-            let can = b.preview.count > 0;
+            let boolean = b.code == "BuilderBooleanBuilder";
+            let first_group = boolean && self.controller.addon_session()
+                .is_some_and(|s| s.reply.state["objects"].as_array().is_none_or(Vec::is_empty));
+            let can = b.preview.count > 0 || (first_group && !self.controller.selected().is_empty())
+                || (boolean && self.controller.boolean_builder_worker_preview());
             let accept_label = match (b.code.as_str(), vi) {
+                ("BuilderResize", true) => "Đổi cỡ",
+                ("BuilderResize", false) => "Resize",
+                ("BuilderCustomRail" | "BuilderCustomRailAdvanced", true) => "Tạo rail",
+                ("BuilderCustomRail" | "BuilderCustomRailAdvanced", false) => "Make Rail",
+                ("BuilderMeshReducer", true) => "Giảm lưới",
+                ("BuilderMeshReducer", false) => "Reduce",
+                ("BuilderBooleanBuilder", true) if first_group => "Nhận vật",
+                ("BuilderBooleanBuilder", false) if first_group => "Set objects",
+                ("BuilderBooleanBuilder", true) => "Thực hiện Boolean",
+                ("BuilderBooleanBuilder", false) => "Do Boolean",
+                ("BuilderCenterLine", true) => "Bắt đầu",
+                ("BuilderCenterLine", false) => "Start",
+                ("BuilderMesh", true) => "Ánh xạ",
+                ("BuilderMesh", false) => "Transform",
                 ("BuilderJump", false) => "✔ Make Ring",
                 ("BuilderJump", true) => "✔ Tạo vòng",
                 ("ClayooCreationRing" | "ClayooCreationSignetRing", _) => "✔ OK",
                 (_, true) => "✔ Tạo",
                 _ => "✔ Apply",
             };
-            let accept_hover = if vi {
+            let accept_hover = if first_group {
+                if vi { "Chọn vật cần cắt (Enter)" } else { "Accept objects to cut (Enter)" }
+            } else if vi {
                 "Tạo đối tượng theo bản xem trước (Enter)"
             } else {
                 "Create geometry from preview (Enter)"
@@ -513,7 +534,25 @@ impl MatrixApp {
                 .button("↺")
                 .on_hover_text(if vi { "Về thông số gốc của add-on" } else { "Reset to defaults" })
                 .clicked();
+            if boolean {
+                undo_boolean = ui.add_enabled(self.controller.can_undo_boolean(),
+                    egui::Button::new(if vi { "Hoàn tác Boolean" } else { "Undo Boolean" }))
+                    .on_disabled_hover_text(if vi { "Chỉ áp dụng khi Boolean là thao tác cuối." }
+                        else { "Available when the last edit was a Builder Boolean." }).clicked();
+            }
         });
+        if matches!(b.code.as_str(), "BuilderMesh" | "BuilderSurfacePullback" | "BuilderCenterLine")
+            && self.controller.has_last_addon_created(&b.code)
+            && ui.button(if vi { "Chọn kết quả trước" } else { "Select last result" }).clicked()
+        {
+            let result = self.controller.select_last_addon_created(&b.code);
+            match result {
+                Ok(n) if n > 0 => self.controller.cancel(),
+                Err(e) => { self.status.error(&e.to_string()); }
+                _ => {}
+            }
+            return true;
+        }
         if b.code == "BuilderRaised" {
             ui.horizontal_wrapped(|ui| {
                 if ui.button(if vi { "Cập nhật chữ" } else { "Update Text" }).clicked()
@@ -647,7 +686,20 @@ impl MatrixApp {
                 .addon_session()
                 .map(|s| s.reply.state.clone())
                 .unwrap_or(serde_json::Value::Null);
-            profile_placer_panel_ui(ui, &b, &state, &mut changes, vi);
+            if b.editing_profile {
+                if state["pp_detached"].is_string() {
+                    ui.label(if vi { "MSR · Chỉnh cặp đối xứng" } else { "MSR · Edit mirrored pair" });
+                } else {
+                    ui.label(if vi { "MSR · Chỉnh tiết diện đã chọn" } else { "MSR · Edit selected profile" });
+                }
+            } else {
+                profile_placer_panel_ui(ui, &b, &state, &mut changes, vi);
+            }
+            if state["pp_detached"].is_string()
+                && ui.button(if vi { "Tách đối xứng" } else { "Break Mirror" }).clicked() {
+                let result = self.controller.submit("BreakMirror");
+                self.feedback(result);
+            }
         } else if b.code == "BuilderOutsideRingRail" {
             let state = self
                 .controller
@@ -669,7 +721,12 @@ impl MatrixApp {
                 .addon_session()
                 .map(|s| s.reply.state.clone())
                 .unwrap_or(serde_json::Value::Null);
-            four_profile_panel_ui(ui, &b, &state, &mut changes, vi);
+            let available = |name: &str| self.controller.addon_session().is_some_and(|s|
+                s.reply.options.iter().any(|o| o.name == name));
+            if let Some(action) = four_profile_panel_ui(ui, &b, &state, &mut changes, available, vi) {
+                let result = self.controller.submit(action);
+                self.feedback(result);
+            }
         } else if b.code == "BuilderSurfacePullback" {
             surface_pullback_panel_ui(ui, &b, &mut changes, vi);
         } else if b.code == "BuilderProfile" {
@@ -703,10 +760,10 @@ impl MatrixApp {
         ui.separator();
         let mut hovered_profile = None;
         let focus = self.builder_ui.focus.clone()
-            .filter(|key| b.specs.iter().any(|s| s.key == *key && b.on_page(s)))
+            .filter(|key| b.specs.iter().any(|s| s.key == *key && b.on_page(s) && !b.hidden(s)))
             .or_else(|| {
                 b.specs.iter()
-                    .find(|s| b.on_page(s) && numeric_range(s).is_some())
+                    .find(|s| b.on_page(s) && !b.hidden(s) && numeric_range(s).is_some())
                     .map(|s| s.key.clone())
             });
         egui::Grid::new(("builder-params", &b.code))
@@ -714,11 +771,14 @@ impl MatrixApp {
             .spacing([4., 2.])
             .show(ui, |ui| {
                 for spec in &b.specs {
-                    if !b.on_page(spec) {
+                    if !b.on_page(spec) || b.hidden(spec) {
                         continue;
                     }
-                    if b.code == "Builder3dPrinting" && spec.key == "pr_manual_points" {
+                    if b.code == "Builder3dPrinting" && matches!(spec.key.as_str(), "pr_manual_points" | "pr_define_dimensions") {
                         continue;
+                    }
+                    if b.code == "BuilderOutsideRingRail" && spec.key == "orr_lock" {
+                        continue; // The shape picker already contains Lock.
                     }
                     if b.code == "BuilderProfilePlacer" && spec.key == "pp_added_stations" {
                         continue;
@@ -810,6 +870,10 @@ impl MatrixApp {
             };
             self.transcript.append_history(&msg);
             self.feedback(Ok(()));
+        } else if undo_boolean {
+            let result = self.controller.request_undo_boolean();
+            self.feedback(result);
+            ui.ctx().request_repaint();
         } else if accept {
             let result = self.controller.accept_addon_builder();
             self.feedback(result);
@@ -1623,6 +1687,28 @@ fn freeform_knot_ui(
     select_last
 }
 
+fn resize_selection(raw: &str, size: f64, multiple: bool) -> String {
+    let mut values: Vec<_> = if multiple {
+        raw.split([',',';',' ']).filter(|s| !s.is_empty()).map(str::to_string).collect()
+    } else { Vec::new() };
+    if values.iter().any(|v| v.parse::<f64>() == Ok(size)) {
+        values.retain(|v| v.parse::<f64>() != Ok(size));
+    } else {
+        values.push(size.to_string());
+    }
+    values.join(", ")
+}
+
+fn resize_size_button(ui: &mut egui::Ui, sizes: &str, size: f64) -> (egui::Rect, Option<String>) {
+    let selected = sizes.split([',', ';', ' ']).any(|v| v.parse::<f64>() == Ok(size));
+    let button = ui.selectable_label(selected, size.to_string());
+    let next = button.clicked().then(|| {
+        let (_, multi) = super::selection_modifiers(ui);
+        resize_selection(sizes, size, multi)
+    });
+    (button.rect, next)
+}
+
 fn resize_panel_ui(
     ui: &mut egui::Ui,
     b: &AddonBuilder,
@@ -1637,6 +1723,30 @@ fn resize_panel_ui(
     let detected = state.get("rs_detected_diameter").and_then(|v| v.as_f64());
     let skipped_gems = state.get("rs_skipped_gems").and_then(|v| v.as_u64()).unwrap_or(0);
     ui.group(|ui| {
+        let system = match b.value("rs_size_system") {
+            Some(SettingValue::Str(v)) => v.as_str(),
+            _ => "us",
+        };
+        let sizes = match b.value("rs_sizes") {
+            Some(SettingValue::Str(v)) => v.as_str(),
+            _ => "",
+        };
+        let (range,label) = match system {
+            "iso" => ((41,80,1.),"ISO · mm"),
+            "diameter"|"vnm" => ((48,100,0.25),"Ø mm"),
+            _ => ((4,60,0.25),"US"),
+        };
+        ui.small(format!("{label} · {}",if vi { "Giữ Ctrl để chọn nhiều cỡ" } else { "Ctrl+click for multiple sizes" }));
+        egui::ScrollArea::vertical().id_salt("rs_output_sizes").max_height(78.).show(ui,|ui| {
+            ui.horizontal_wrapped(|ui| {
+                for i in range.0..=range.1 {
+                    let size = i as f64 * range.2;
+                    if let (_, Some(next)) = resize_size_button(ui, sizes, size) {
+                        changes.push(("rs_sizes".into(), SettingValue::Str(next)));
+                    }
+                }
+            });
+        });
         if let Some(d) = detected {
             ui.label(
                 RichText::new(if vi {
@@ -1676,6 +1786,40 @@ fn resize_panel_ui(
             }
         });
     });
+}
+
+#[test]
+fn resize_click_ctrl_pointer_adds_removes_and_replaces() {
+    use egui::{Event, Modifiers, PointerButton};
+    let ctx = egui::Context::default();
+    let mut sizes = "16.51, 18.13".to_owned();
+    let mut pos = egui::Pos2::ZERO;
+    let mut frame = |events: Vec<Event>| {
+        let mut output = ctx.run_ui(egui::RawInput { events, ..Default::default() }, |ui| {
+            let (rect, change) = resize_size_button(ui, &sizes, 19.25);
+            pos = rect.center();
+            if let Some(next) = change { sizes = next; }
+        });
+        output.textures_delta.clear();
+        (pos, sizes.clone())
+    };
+    let (pos, _) = frame(vec![]);
+    for (ctrl, expected) in [(true,"16.51, 18.13, 19.25"),(true,"16.51, 18.13"),(false,"19.25")] {
+        let modifiers = Modifiers { ctrl, command: ctrl, ..Modifiers::NONE };
+        let click = |pressed| Event::PointerButton { pos, button: PointerButton::Primary, pressed, modifiers };
+        frame(vec![Event::ModifiersChanged(modifiers),Event::PointerMoved(pos),click(true)]);
+        let (_, actual) = frame(vec![Event::ModifiersChanged(modifiers), click(false),
+            Event::ModifiersChanged(Modifiers::NONE)]);
+        assert_eq!(actual, expected);
+    }
+}
+
+#[test]
+fn resize_click_replaces_ctrl_click_toggles_without_losing_custom_sizes() {
+    assert_eq!(resize_selection("6, 8",7.25,false),"7.25");
+    assert_eq!(resize_selection("7.25",8.,true),"7.25, 8");
+    assert_eq!(resize_selection("17.13; 18.00",18.,true),"17.13");
+    assert_eq!(resize_selection("7,7.0",7.,true),"");
 }
 
 fn mesh_repair_panel_ui(
@@ -1759,6 +1903,56 @@ fn printing_panel_ui(
         Some(SettingValue::Str(s)) => s.as_str(),
         _ => "tapered",
     };
+    let manual_cylinder = support_type == "cylinder" && b.value("pr_auto_supports") == Some(&SettingValue::Bool(false));
+    if ui.button(if vi { "Cylinder Supports · đặt trụ" } else { "Cylinder Supports" }).clicked() {
+        changes.push(("pr_support_type".into(), SettingValue::Str("cylinder".into())));
+        changes.push(("pr_auto_supports".into(), SettingValue::Bool(false)));
+    }
+    ui.horizontal_wrapped(|ui| {
+        for (label, tip, foot) in [("Medium Tapered", 0.55, 1.2), ("Large Tapered", 0.8, 1.8)] {
+            if ui.button(label).clicked() {
+                changes.push(("pr_support_type".into(), SettingValue::Str("tapered_line".into())));
+                changes.push(("pr_start_diameter".into(), SettingValue::Float(tip)));
+                changes.push(("pr_end_diameter".into(), SettingValue::Float(foot)));
+            }
+        }
+    });
+    ui.horizontal_wrapped(|ui| {
+        for (label, chain, large) in [("Blend Supports", true, false), ("Shared Start", false, false),
+            ("Large Shared Start", false, true)] {
+            if ui.button(label).clicked() {
+                changes.push(("pr_support_type".into(), SettingValue::Str("blend".into())));
+                changes.push(("pr_chain".into(), SettingValue::Bool(chain)));
+                changes.push(("pr_start_diameter".into(), SettingValue::Float(if large { 1.2 } else { 0.55 })));
+                changes.push(("pr_end_diameter".into(), SettingValue::Float(0.55)));
+            }
+        }
+    });
+    if support_type == "blend" {
+        let mut quad = ["pr_mirror_x", "pr_mirror_y"].iter().all(|k| b.value(k) == Some(&SettingValue::Bool(true)));
+        if ui.checkbox(&mut quad, "Quad Mirror").changed() {
+            for key in ["pr_mirror_x", "pr_mirror_y"] {
+                changes.push((key.into(), SettingValue::Bool(quad)));
+            }
+        }
+        ui.label(if vi { "Chọn điểm đầu và các điểm nối. U lùi một điểm. Enter để tạo chân đỡ." }
+            else { "Pick start and endpoints. U removes the last pick. Enter creates supports." });
+        return;
+    }
+    if support_type == "tapered_line" {
+        ui.label(if vi { "Chọn đầu chạm rồi chọn chân. Tắt AutoProject để dùng chung điểm đầu. Enter để hoàn tất." }
+            else { "Pick tip then foot. Turn off AutoProject to share the tip. Enter to finish." });
+        return;
+    }
+    if manual_cylinder {
+        ui.label(if vi { "Giữ Shift khi chọn gốc để đặt đường kính và chiều cao. Không giữ Shift: dùng lại kích thước." }
+            else { "Hold Shift at the base to set diameter and height. Otherwise, reuse the dimensions." });
+        let mut define = b.value("pr_define_dimensions") == Some(&SettingValue::Bool(true));
+        if ui.checkbox(&mut define, if vi { "Đặt kích thước bằng ba click" } else { "Set dimensions with three clicks" }).changed() {
+            changes.push(("pr_define_dimensions".into(), SettingValue::Bool(define)));
+        }
+        return;
+    }
     let mut auto_repair = match b.values.get("pr_auto_repair") {
         Some(SettingValue::Bool(v)) => *v,
         _ => false,
@@ -2039,18 +2233,6 @@ fn profile_placer_panel_ui(
         Some(SettingValue::Str(s)) => s.as_str(),
         _ => "comfort",
     };
-    let pos = match b.values.get("pp_position") {
-        Some(SettingValue::Float(v)) => *v,
-        _ => 0.0,
-    };
-    let tw = match b.values.get("pp_top_width") {
-        Some(SettingValue::Float(v)) => *v,
-        _ => 4.0,
-    };
-    let th = match b.values.get("pp_top_height") {
-        Some(SettingValue::Float(v)) => *v,
-        _ => 2.0,
-    };
     let added = match b.values.get("pp_added_stations") {
         Some(SettingValue::Str(s)) => s.as_str(),
         _ => "",
@@ -2085,11 +2267,10 @@ fn profile_placer_panel_ui(
             ui.horizontal_wrapped(|ui| {
                 if ui
                     .button(if vi { "+ Ghim profile" } else { "+ Add Profile" })
-                    .clicked()
+                    .clicked() && let Some(entry) = state["pp_pin"].as_str()
                 {
-                    let entry = format!("{pos:.1},{tw:.2},{th:.2},{shape}");
                     let next = if added.trim().is_empty() {
-                        entry
+                        entry.to_owned()
                     } else {
                         format!("{added};{entry}")
                     };
@@ -2158,7 +2339,7 @@ fn outside_rail_panel_ui(
             if ui
                 .checkbox(
                     &mut lock,
-                    if vi { "Khoá 2 bên (Lock)" } else { "Lock Sides" },
+                    if vi { "Khóa vùng chỉnh" } else { "Lock" },
                 )
                 .changed()
             {
@@ -2278,7 +2459,7 @@ fn custom_rail_panel_ui(
             if ui.checkbox(&mut rotate, if vi { "Xoay 180°" } else { "Rotate 180°" }).changed() {
                 changes.push(("cr_rotate".to_owned(), SettingValue::Bool(rotate)));
             }
-            if ui.checkbox(&mut split, if vi { "Tách 2 nửa" } else { "Split Halves" }).changed() {
+            if !advanced && ui.checkbox(&mut split, if vi { "Tách 2 nửa" } else { "Split Halves" }).changed() {
                 changes.push(("cr_split_halves".to_owned(), SettingValue::Bool(split)));
             }
         });
@@ -2290,15 +2471,13 @@ fn four_profile_panel_ui(
     b: &AddonBuilder,
     state: &serde_json::Value,
     changes: &mut Vec<(String, SettingValue)>,
+    available: impl Fn(&str) -> bool,
     vi: bool,
-) {
+) -> Option<&'static str> {
+    let mut action = None;
     let shape = match b.values.get("frp_shape") {
         Some(SettingValue::Str(s)) => s.as_str(),
         _ => "comfort",
-    };
-    let pos = match b.values.get("frp_position") {
-        Some(SettingValue::Float(v)) => *v,
-        _ => 50.0,
     };
     let mut create_sweep = match b.values.get("frp_create_sweep") {
         Some(SettingValue::Bool(v)) => *v,
@@ -2317,13 +2496,13 @@ fn four_profile_panel_ui(
             {
                 changes.push(("frp_create_sweep".to_owned(), SettingValue::Bool(create_sweep)));
             }
-            if ui
-                .button(if vi { "+ Thêm mặt cắt" } else { "+ Add Profile" })
-                .clicked()
-            {
-                let item = format!("{pos:.1}");
-                let next = if extra.trim().is_empty() { item } else { format!("{extra},{item}") };
-                changes.push(("frp_extra_positions".to_owned(), SettingValue::Str(next)));
+            for (name, label) in [
+                ("AddProfile", if vi { "+ Thêm mặt cắt (A)" } else { "+ Add Profile (A)" }),
+                ("SetPlane", if vi { "Đặt mặt phẳng (L)" } else { "Set Plane (L)" }),
+            ] {
+                if ui.add_enabled(available(name), egui::Button::new(label)).clicked() {
+                    action = Some(name);
+                }
             }
             if !extra.trim().is_empty()
                 && ui
@@ -2355,6 +2534,7 @@ fn four_profile_panel_ui(
         );
     });
     profile_shape_grid_ui(ui, "frp_shape", shape, changes, vi);
+    action
 }
 
 fn surface_pullback_panel_ui(
@@ -2475,7 +2655,7 @@ impl MatrixApp {
         }
         let b = b.clone();
         let is_input = |s: &SettingSpec| s.key.ends_with("size_system") || s.key.ends_with("ring_size");
-        let dims: Vec<&SettingSpec> = b.specs.iter().filter(|s| !is_input(s) && numeric_range(s).is_some()).take(12).collect();
+        let dims: Vec<&SettingSpec> = b.specs.iter().filter(|s| !is_input(s) && b.active(s) && !b.hidden(s) && numeric_range(s).is_some()).take(12).collect();
         if dims.is_empty() {
             return;
         }

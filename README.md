@@ -44,13 +44,17 @@ The executable goes in `target/release/`, logs in `build/logs/` and local prefer
 
 <a id="progress"></a>
 
+The Tools menu shows 29 of its 31 registered commands. **3D Printing** remains on the first page for adding supports. Bermark Library and Stuller Findings Library are temporarily hidden.
+
 ## Technical progress
+
+[Surface mouse and keyboard controls](addons/matrix/addon/surface-input.md) cover Enter, right-click, numeric input and grip dragging. The [per-command checklist](docs/validation/surface-matrix8-9-input-audit.md) lists the Matrix 8/9 references and remaining manual checks.
 
 OpenMatrix9 runs as a standalone application. Rust manages the document, undo history and interface. OCCT handles solid modeling and openNURBS handles 3DM exchange.
 
-**[Rhino 5–9 files](docs/validation/2026-12-25-rhino-compatibility.md)** can be opened as a new unsaved project or imported into the current project in one undo step. If model or page units are missing, choose the source units in the dialog. Check the import report for mesh substitutions, inactive clipping planes and unavailable objects. Rhino 9 coverage uses SDK-generated files. 3DM export remains Rhino 5.
+**[Rhino 5–9 files](docs/validation/2026-12-25-rhino-compatibility.md)** can be opened as a new unsaved project or imported into the current project in one undo step. If model or page units are missing, choose the source units in the dialog. Check the import report for mesh substitutions, clipping planes and unavailable objects. Rhino 9 coverage uses SDK-generated files. 3DM export remains Rhino 5.
 
-If block definitions lack their own units, some parts can be omitted even after you select model and page units. See the [93-file Rhino 6–9 audit](docs/validation/2026-12-27-rhino-6-9-import-audit.md).
+Choose missing units for each block or apply a single choice to the listed definitions. OM9 keeps unplaced definitions and converts TextDot to editable text. Clipping planes apply to the imported geometry across model views. See the [93-file recovery checks](docs/validation/2026-12-27-rhino-import-recovery.md).
 
 Geometry import can [recover Rhino 5 models](docs/validation/2026-12-25-rhino5-import-recovery.md) with dangling history links or roundoff in block placements. An invalid BRep can be replaced by its cached meshes only if every face has a valid mesh. Such replacements lose BRep editing.
 
@@ -88,6 +92,8 @@ OM9 retries selected seam endpoint and planar trim failures using fresh copies o
 **Local checks** · 32/32 [Tools tests](docs/validation/2026-12-14-tools-manual.md) and 10/10 [Builder panel tests](crates/om9-app/tests/builder_panel.rs) passed. The [Builder and TSClay integration checks](docs/validation/2026-12-17-pr11-integration.md) cover 18 Builder commands, including both MillWork variants, MillArea, Bail Creator and Gallery. Five TSClay commands still require additional selections. Desktop layout and physical Revo tooling remain unverified.
 
 <a id="development-checkpoints"></a>
+
+The [Tools mouse and keyboard audit](docs/validation/tools-matrix8-9-input-audit.md) records menu start and cancellation for all 31 entries and at least one Windows gesture per entry across the validation runs. The 25 commands with shared inline options have 158 paired mouse and keyboard checks. Native Windows replay covers Ctrl-click batch sizing, Shift-click cutter order, Ctrl crossing removal and repeated L followed by Escape. Windows checks cover US/VNM sizing, Mirror toggling in Free Place, linked profile edits through F6, Break Mirror, Four Rail Set Plane by button or L, independent profiles on folded NURBS, Rotate Y on straight rails, Shift-drag steps for Profile End Cap, Sweep 4 from profiles, Smart Blend, tapered spacing, cutter-first F6 Boolean, sequential cutters, guarded Undo Boolean, shared and chained Blend Supports with Quad Mirror, and input undo for supports and Surface Inset. Sweep 4 produced four joined faces between two sections on the same branch of folded open rails. Closed folds, individual rail point edits, BRep Boolean and vendor catalog compatibility remain partial. See [Projects startup memory recovery](docs/validation/2026-12-27-project-catalog-memory-recovery.md).
 
 [Validation reports](docs/validation/) · [Join History after reopening a file](docs/validation/2026-12-16-join-history-restore.md) · [Smart Blend handle edits](docs/validation/2026-12-16-smart-blend-move.md) · [Development log](docs/openmatrix9-progress.json)
 

@@ -113,6 +113,10 @@
     ]
   },
   "runtime_implementation": {
+    "tools_mirror_four_2026_12_28": {"status": "partial", "scope": "F6 MSR reopens linked profiles from either side, legacy standalone records stay independent.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_boolean_f6_2026_12_28": {"status": "partial", "scope": "F6 Boolean for selected mesh cutters opens a target prompt without the builder panel.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_advanced_input_2026_12_28": {"status": "partial", "scope": "F6 MSR on a recorded profile restores the selected station and its source rails.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_f6_2026_12_27": {"status": "partial", "scope": "Selected-object route for Object on Curve from F6. OutsideRail History maps to the outside rail group. Browser stays separate.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
     "f6_tapered_2026_11_23": "Two Surface F6 entries and CMD share ExtrudeCrvTapered. Checked independent signed-height, angle, Sharp/Round/Smooth and bounded-face geometry, selected profiles, world-space preview/pick, DeleteInput and single Undo. Inclined rectangles match twelve geometry fixtures. A whole inclined circle and an angular two-arc join still differ from Rhino 5.14. Surface/Solid menu preset parity remains unverified. See docs/validation/2026-11-22-f6-matrix9.md#extrudecrvtapered-om9.",
     "extrude_to_point_f6_2026_11_23": {
       "entry": "Three original F6 curve-to-point entries and CMD share the OM9 point session.",

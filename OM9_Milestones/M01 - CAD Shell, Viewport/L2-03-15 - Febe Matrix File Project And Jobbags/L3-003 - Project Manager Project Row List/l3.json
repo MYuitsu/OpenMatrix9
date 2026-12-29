@@ -207,6 +207,11 @@
     }
   ],
   "runtime_implementation": {
+    "startup_memory_2026_12_27": {
+      "status": "SCOPED_WINDOWS_VALIDATED",
+      "scope": "Retry a transient memory refusal every five seconds while the original catalog context is current. Wait for pending edits. Three deterministic recovery tests passed and the default Windows catalog opened unchanged.",
+      "evidence": "docs/validation/2026-12-27-project-catalog-memory-recovery.md"
+    },
     "embedded_workspace_import_2026_11_17": {
       "status": "PARTIAL_INTEGRATION_TEST",
       "scope": "Existing embedded manager data is preserved on Save when a separate workspace catalog is active; Mngr can explicitly import document rows with fresh IDs, retaining legacy inline bags. Cancellation and stale document/workspace do not publish partial rows.",

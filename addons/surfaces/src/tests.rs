@@ -2153,3 +2153,144 @@ fn sweep2_keeps_its_picks_when_each_click_replaces_the_selection() {
         }
     }
 }
+
+#[test]
+fn matrix_plane_shift_and_soft_edit_direction_confirmation() {
+    let r = run(PLANE,vec![],json!({"_surface_interactive":true,"_curve_shift":true}),
+        vec![pt([0.;3]), pt([8.,3.,0.])]);
+    let s = Srf::of(&r.create[0]).unwrap();
+    assert!(dist(s.at_st(1.,1.),[8.,8.,0.]) < 1e-7);
+    let a=flat("a",0.,10.,0.,10.,0.);
+    let r=run(SOFT_EDIT,vec![a],json!({"_surface_interactive":true}),
+        vec![pt([5.,5.,0.]),pt([7.,8.,2.]),opt("DirConstraint",Some("SrfNormal")), Input::Enter]);
+    let p=Srf::of(&r.replace[0].geo).unwrap().at_st(0.5,0.5);
+    assert!(dist(p,[5.,5.,2.])<1e-7,"{p:?}");
+}
+
+#[test]
+fn matrix_loft_marker_drag_flip_and_natural() {
+    let sel=|| [0.,5.].map(|z|exact_circle(&z.to_string(),[0.,0.,z],4.,[1.,0.,0.],[0.,1.,0.])).to_vec();
+    let step=|s:&Value,i:Input,k:Option<usize>| feed(LOFT,s,i,sel(),json!({"_surface_interactive":true,"_surface_grip":k}));
+    let r=step(&Value::Null,Input::Start,None);
+    assert_eq!(r.state["_handles"].as_array().unwrap().len(),4);
+    let r=step(&r.state,pt([0.,4.,5.]),Some(2));
+    let marker:Vec3=serde_json::from_value(r.state["_handles"][2].clone()).unwrap();
+    assert!(dist(marker,[0.,4.,5.])<1e-5,"{marker:?}");
+    let done=step(&r.state,Input::Enter,None);
+    assert!(done.done && done.create.len()==1,"{:?}",done.error);
+    let arrow=step(&r.state,pt(marker),Some(3));
+    assert_ne!(r.state["_handles"][3],arrow.state["_handles"][3]);
+    let r=step(&arrow.state,opt("Natural",None),None);
+    let start:Vec3=serde_json::from_value(r.state["_handles"][2].clone()).unwrap();
+    assert!(dist(start,[4.,0.,5.])<1e-6);
+}
+
+#[test]
+fn matrix_offset_grips_and_blend_modifiers_change_the_result() {
+    let a=flat("a",0.,4.,0.,4.,0.);
+    let b=flat("b",6.,10.,0.,4.,1.);
+    let r=feed(VAR_OFFSET,&Value::Null,Input::Start,vec![a.clone()],json!({"_surface_interactive":true}));
+    assert_eq!(r.state["_handles"].as_array().unwrap().len(),8);
+    let r=feed(VAR_OFFSET,&r.state,pt([0.,0.,2.]),vec![a.clone()],json!({"_surface_interactive":true,"_surface_grip":1}));
+    assert_eq!(r.state["handles"][0][1],json!(2.0));
+    let r=feed(VAR_OFFSET,&r.state,Input::Enter,vec![a.clone()],json!({"_surface_interactive":true}));
+    assert!(r.done && r.create.len()==1);
+    let sel=||vec![a.clone(),b.clone()];
+    let r=feed(BLEND,&Value::Null,Input::Start,sel(),json!({"_surface_interactive":true}));
+    assert_eq!(r.state["_handles"].as_array().unwrap().len(),2);
+    let shifted=feed(BLEND,&r.state,pt([5.,2.,0.]),sel(),json!({"_surface_interactive":true,"_surface_grip":0,"_curve_shift":true}));
+    let opts=&shifted.state["flow"]["options"];
+    assert!(opts["Bulge1"].is_string() && opts["Bulge1"]==opts["Bulge2"]);
+    let tilted=feed(BLEND,&shifted.state,pt([5.,3.,0.]),sel(),json!({"_surface_interactive":true,"_surface_grip":0,"_curve_alt":true}));
+    assert!(tilted.state["skew"][0].as_f64().unwrap().abs()>0.1);
+    assert_ne!(json!(shifted.preview[0]),json!(tilted.preview[0]));
+    let done=feed(BLEND,&tilted.state,Input::Enter,sel(),json!({"_surface_interactive":true}));
+    assert_eq!(json!(done.create[0]),json!(tilted.preview[0]));
+}
+
+#[test]
+fn matrix_split_repeat_toggle_undo_and_tween_count() {
+    let a=flat("a",0.,10.,0.,10.,0.);
+    let set=json!({"_surface_interactive":true});
+    let r=run(SPLIT_ISO,vec![a.clone()],set.clone(),vec![
+        pt([2.,3.,0.]),pt([7.,3.,0.]),opt("Toggle",None),pt([2.,4.,0.]),
+        pt([2.,8.,0.]),Input::Undo,Input::Enter]);
+    assert_eq!((r.replace.len(),r.create.len()),(1,5));
+    let r=run(TWEEN,vec![a,flat("b",0.,10.,0.,10.,4.)],set,vec![
+        opt("NumberOfSurfaces",Some("3")),Input::Enter]);
+    assert_eq!(r.create.len(),3);
+}
+
+#[test]
+fn matrix_multi_stages_revolve_axis_and_handle_sources() {
+    let settings=json!({"_surface_interactive":true});
+    for n in 2..=4 {
+        let mut rails:Vec<_>=(0..n).map(|i| {
+            let x=i as f64;
+            exact_sel(&format!("r{i}"),Geo::Line{start:[x,0.,0.],end:[x,10.,0.]},false)
+        }).collect();
+        let r=feed(MULTI_RAIL,&Value::Null,Input::Start,vec![],settings.clone());
+        let r=feed(MULTI_RAIL,&r.state,Input::Enter,rails.clone(),settings.clone());
+        assert!(r.prompt.contains("profiles"));
+        for y in [0.,10.] {
+            rails.push(exact_sel(&format!("s{y}"),Geo::Line{start:[0.,y,0.],end:[(n-1) as f64,y,0.]},false));
+        }
+        let r=feed(MULTI_RAIL,&r.state,Input::Enter,rails,settings.clone());
+        assert_eq!(r.create.len(),n-1,"{:?}",r.error);
+    }
+    let prof=line("p",[5.,0.,0.],[5.,0.,8.]);
+    let r=run(REVOLVE,vec![prof],settings.clone(),vec![pt([0.;3]),Input::Enter,text("90")]);
+    assert!(dist(Srf::of(&r.create[0]).unwrap().at_st(1.,0.),[0.,5.,0.])<1e-6);
+    let a=flat("a",0.,4.,0.,4.,0.);
+    let r=feed(VAR_OFFSET,&Value::Null,Input::Start,vec![a.clone()],settings.clone());
+    let r=feed(VAR_OFFSET,&r.state,opt("CopyHandle",None),vec![a.clone()],settings.clone());
+    let r=feed(VAR_OFFSET,&r.state,pt([0.;3]),vec![a.clone()],settings.clone());
+    let r=feed(VAR_OFFSET,&r.state,pt([2.,2.,0.]),vec![a.clone()],settings.clone());
+    assert_eq!(r.state["handles"].as_array().unwrap().len(),5);
+    let r=feed(VAR_OFFSET,&r.state,opt("RemoveHandle",None),vec![a.clone()],settings.clone());
+    let r=feed(VAR_OFFSET,&r.state,pt([2.,2.,0.]),vec![a],settings);
+    assert_eq!(r.state["handles"].as_array().unwrap().len(),4);
+}
+
+#[test]
+fn matrix_variable_handles_drag_and_pick_radius() {
+    let mut wall=flat("wall",0.,6.,0.,8.,0.);
+    if let Some(Geo::Surface{points,..})=&mut wall.exact {
+        for p in points {p.swap(0,2);}
+    }
+    let sel=vec![flat("floor",0.,10.,0.,8.,0.),wall];
+    for code in [VAR_FILLET,VAR_BLEND,VAR_CHAMFER] {
+        let set=json!({"_surface_interactive":true,"fs_trim":false});
+        let r=feed(code,&Value::Null,Input::Start,sel.clone(),set.clone());
+        let a:Vec3=serde_json::from_value(r.state["_handles"][0].clone()).unwrap();
+        let mut drag=set.clone();
+        drag["_surface_grip"]=json!(1);
+        let r=feed(code,&r.state,pt(add(a,[1.5,0.,0.])),sel.clone(),drag.clone());
+        assert_eq!(r.state["handles"][0][1],json!(1.5));
+        drag["_surface_click"]=json!(true);
+        let r=feed(code,&r.state,pt(a),sel.clone(),drag);
+        let r=feed(code,&r.state,opt("FromCurve",None),sel.clone(),set.clone());
+        assert_eq!(r.want,Want::Objects);
+        let mut objects=sel.clone();
+        objects.push(exact_circle("arc",[0.;3],1.25,[1.,0.,0.],[0.,1.,0.]));
+        let r=feed(code,&r.state,Input::Selection,objects,set);
+        assert_eq!(r.state["handles"][0][1],json!(1.25));
+    }
+}
+
+#[test]
+fn matrix_per_surface_flip_and_heightfield_aspect() {
+    let r=run(OFFSET,vec![flat("a",0.,4.,0.,4.,0.),flat("b",6.,10.,0.,4.,0.)],
+        json!({"_surface_interactive":true}),vec![pt([2.,2.,0.]),opt("Distance",Some("2")),Input::Enter]);
+    let z=|i| Srf::of(&r.create[i]).unwrap().at_st(0.5,0.5)[2];
+    assert!((z(0)+2.).abs()<1e-8 && (z(1)-2.).abs()<1e-8);
+    let file=std::env::temp_dir().join(format!("om9-surface-{}-{}.pgm",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+    std::fs::write(&file,b"P5\n4 2\n255\nabcdefgh").unwrap();
+    let settings=json!({"_surface_interactive":true,"_curve_shift":true,"hf_file":file,"hf_density":8});
+    for end in [pt([10.,2.,0.]),text("10")] {
+        let r=run(HEIGHTFIELD,vec![],settings.clone(),vec![pt([0.;3]),end]);
+        let p=Srf::of(&r.create[0]).unwrap().at_st(1.,1.);
+        assert!((p[0]-10.).abs()<1e-7 && (p[1]-5.).abs()<1e-7);
+    }
+    std::fs::remove_file(file).unwrap();
+}

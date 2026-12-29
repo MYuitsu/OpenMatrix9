@@ -10,8 +10,7 @@
 
 ## Cách dùng
 
-1. Chọn đường cong.
-2. Bấm gần đầu cần đặt.
+1. Bấm lên đường cong gần đầu cần đặt. Nếu đã chọn đường trước, bấm gần đầu mong muốn.
 
 ## Tuỳ chọn (lệnh phụ)
 

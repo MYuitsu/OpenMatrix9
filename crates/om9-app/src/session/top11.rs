@@ -849,17 +849,16 @@ impl Controller {
         let geometry =
             top11::move_grip_geometry(self.document(), handle, world, self.coordinator.limits())?;
         let source = self.document().stamp(handle.object)?;
-        if self.source_edits_update_join_history(&[handle.object]) {
-            self.request_join_history_edit_worker(TransactionRequest::new("Grip edit", vec![Mutation::Geometry { source, geometry }]))?;
+        let Some(mutations) = self.request_grip_history(&[handle.object], vec![Mutation::Geometry { source, geometry }])? else {
             return Ok(Top11Result::Awaiting { label: "Grip edit", prompt: "updating History" });
-        }
+        };
         self.commit_top11(
             if handle.mode == GripMode::Edit {
                 Top11Action::EditPoints
             } else {
                 Top11Action::ControlPoints
             },
-            vec![Mutation::Geometry { source, geometry }],
+            mutations,
             Some(vec![handle.object]),
         )?;
         Ok(Top11Result::Completed {
@@ -928,6 +927,10 @@ impl Controller {
             });
         }
         let selection = self.selection.iter().copied().collect();
+        let ids = groups.keys().copied().collect::<Vec<_>>();
+        let Some(mutations) = self.request_grip_history(&ids, mutations)? else {
+            return Ok(Top11Result::Awaiting { label: "Grip edit", prompt: "updating History" });
+        };
         self.commit_top11(Top11Action::ControlPoints, mutations, Some(selection))?;
         Ok(Top11Result::Completed {
             label: "Control points deleted",
@@ -1077,10 +1080,9 @@ impl Controller {
         }
         let objects = ids.len();
         let selection: Vec<ObjectId> = self.selection.iter().copied().collect();
-        if self.source_edits_update_join_history(&ids) {
-            self.request_join_history_edit_worker(TransactionRequest::new("Grip edit", mutations))?;
+        let Some(mutations) = self.request_grip_history(&ids, mutations)? else {
             return Ok(Top11Result::Awaiting { label: "Grip edit", prompt: "updating History" });
-        }
+        };
         self.commit_top11(
             if first.0.mode == GripMode::Edit {
                 Top11Action::EditPoints

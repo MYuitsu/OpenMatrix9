@@ -1261,3 +1261,159 @@ fn mean_curve_is_halfway() {
     let r3 = step_rec(&e).unwrap();
     assert!(r3.done && r3.create.len() == 1, "{:?} {:?}", r3.prompt, r3.error);
 }
+
+fn interactive_event(cmd: &str, sel: Vec<Selected>) -> Event {
+    let mut e = event(cmd, Input::Start, sel);
+    e.settings.insert("_curve_interactive".into(), json!(true));
+    advance(&mut e, Input::Start);
+    e
+}
+
+fn advance(e: &mut Event, input: Input) -> Reply {
+    e.input = input;
+    let r = CurveTools::step(e).unwrap();
+    assert!(
+        r.error.is_none(),
+        "{} {:?}: {:?} {}",
+        e.command,
+        e.input,
+        r.error,
+        r.prompt
+    );
+    e.state = r.state.clone();
+    r
+}
+
+fn option(name: &str) -> Input {
+    Input::Option {
+        name: name.into(),
+        value: None,
+    }
+}
+
+#[test]
+fn curve_adjust_handles_wait_for_enter() {
+    for cmd in [BLEND_ADJ, ARC_BLEND] {
+        let a = line("a", [-10., 0., 0.], [0.; 3]);
+        let b = line("b", [5., 5., 0.], [5., 15., 0.]);
+        let mut e = interactive_event(cmd, vec![a, b]);
+        let p: Vec3 = serde_json::from_value(e.state["_handles"][0].clone()).expect(cmd);
+        advance(&mut e, pt(p));
+        e.settings.insert("_curve_shift".into(), json!(true));
+        let r = advance(&mut e, pt([2., 0., 0.]));
+        assert!(!r.done && !r.preview.is_empty());
+        if cmd == ARC_BLEND {
+            assert_eq!(advance(&mut e, num(0.)).preview.len(), 2);
+        } else {
+            let c: Collected = load(&e);
+            assert_eq!(c.options["Bulge1"], c.options["Bulge2"]);
+        }
+        assert!(advance(&mut e, Input::Enter).done);
+    }
+}
+
+#[test]
+fn curve_move_a_single_seam_and_reverse_division() {
+    let mut e = interactive_event(
+        SEAM,
+        vec![circle("a", [0.; 3], 5.), circle("b", [20., 0., 0.], 5.)],
+    );
+    advance(&mut e, pt([5., 0., 0.]));
+    advance(&mut e, pt([0., 5., 0.]));
+    let r = advance(&mut e, Input::Enter);
+    assert_eq!(r.replace.len(), 2);
+    assert!(dist(ends_of(replaced(&r, "a")).0, [0., 5., 0.]) < 1e-4);
+    assert!(dist(ends_of(replaced(&r, "b")).0, [25., 0., 0.]) < 1e-4);
+    let mut e = interactive_event(DIVIDE, vec![line("l", [0.; 3], [10., 0., 0.])]);
+    advance(&mut e, option("Length"));
+    advance(&mut e, pt([8., 0., 0.]));
+    let r = advance(&mut e, num(3.));
+    for x in [1., 4., 7.] {
+        assert!(
+            r.create
+                .iter()
+                .any(|g| matches!(g, Geo::Point{point} if (point[0]-x).abs()<1e-5))
+        );
+    }
+}
+
+#[test]
+fn curve_angle_keys_and_soft_edit_measurement() {
+    let mut e = interactive_event(ANGLE_ISO, vec![patch("s", 0.)]);
+    advance(&mut e, num(10.));
+    for (key, degrees) in [("A", 9.), ("D", 10.)] {
+        advance(&mut e, Input::Text { text: key.into() });
+        let c: Collected = load(&e);
+        assert!(matches!(c.answers[0], om9_addon_geom::cmd::Answer::Number(a) if a == degrees));
+    }
+    assert!(advance(&mut e, pt([0.; 3])).done);
+    let mut e = interactive_event(SOFT_EDIT, vec![line("l", [0.; 3], [20., 0., 0.])]);
+    advance(&mut e, pt([10., 0., 0.]));
+    advance(&mut e, option("Distance"));
+    advance(&mut e, pt([14., 0., 0.]));
+    let r = advance(&mut e, pt([10., 3., 0.]));
+    assert!(!r.done);
+    assert_eq!(advance(&mut e, Input::Enter).replace.len(), 1);
+}
+
+#[test]
+fn curve_offset_stations_and_through_points_wait_for_enter() {
+    let inputs = vec![line("l", [-5., 0., 0.], [5., 0., 0.]), patch("s", 0.)];
+    let mut e = interactive_event(OFFSET_NORMAL, inputs.clone());
+    assert!(!advance(&mut e, num(1.)).done);
+    advance(&mut e, pt([5., 0., 0.]));
+    advance(&mut e, num(3.));
+    advance(&mut e, option("Flip"));
+    let r = advance(&mut e, Input::Enter);
+    let (start, end) = ends_of(&r.create[0]);
+    assert!((start[2] + 1.).abs() < 1e-4 && (end[2] + 3.).abs() < 1e-4);
+    let mut e = interactive_event(OFFSET_ON_SRF, vec![]);
+    advance(&mut e, option("ThroughPoint"));
+    e.selection = inputs;
+    advance(&mut e, Input::Selection);
+    for y in [1., 2., 3.] {
+        let r = advance(&mut e, pt([0., y, 0.]));
+        assert!(!r.done);
+    }
+    advance(&mut e, Input::Undo);
+    assert_eq!(advance(&mut e, Input::Enter).create.len(), 2);
+}
+
+#[test]
+fn curve_direction_and_full_use_the_two_views() {
+    let top = line("t", [0.; 3], [10., 0., 0.]);
+    let front = line("f", [0.; 3], [10., 0., 5.]);
+    let mut e = interactive_event(CRV2VIEW, vec![]);
+    advance(&mut e, option("Direction"));
+    e.selection.push(top.clone());
+    advance(&mut e, Input::Selection);
+    e.selection.push(front.clone());
+    advance(&mut e, Input::Selection);
+    advance(&mut e, pt([0.; 3]));
+    let r = advance(&mut e, pt([1., 0., 0.]));
+    assert_eq!(r.create.len(), 1);
+    let mut e = interactive_event(CRV2VIEW_HISTORY, vec![top, front]);
+    assert!(!advance(&mut e, option("Full")).done);
+    assert_eq!(advance(&mut e, Input::Enter).create.len(), 1);
+}
+
+#[test]
+fn curve_edge_picks_limit_duplication_and_keep_the_parent_solid() {
+    let mut body = solid("box", cuboid([-10.; 3], [10.; 3]));
+    let first = Geo::Line { start: [-10., 0., 0.], end: [0.; 3] };
+    body.sub.push(om9_addon_abi::session::SubPick {
+        edge: Some(3), exact: Some(first.clone()), ..Default::default()
+    });
+    let mut e = interactive_event(DUP_EDGE, vec![body.clone()]);
+    assert_eq!(advance(&mut e, Input::Enter).create, vec![first]);
+    body.sub.push(om9_addon_abi::session::SubPick {
+        edge: Some(4),
+        exact: Some(Geo::Line { start: [5., 5., 0.], end: [5., 15., 0.] }),
+        ..Default::default()
+    });
+    let mut e = interactive_event(BLEND_ADJ, vec![body]);
+    advance(&mut e, option("Join"));
+    let r = advance(&mut e, Input::Enter);
+    assert!(r.done && r.replace.is_empty() && r.delete.is_empty());
+    assert_eq!(r.create.len(), 1);
+}

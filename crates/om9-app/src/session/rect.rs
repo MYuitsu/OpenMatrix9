@@ -69,6 +69,7 @@ pub struct RectPending {
     pub width: Option<f64>,
     pub height: Option<f64>,
     pub square: bool,
+    shift_square: bool,
 }
 
 /// One signed construction shared by the corner preview and the committed curve.
@@ -116,7 +117,7 @@ impl RectPending {
             width *= 2.;
             height *= 2.;
         }
-        if self.square {
+        if self.square || self.shift_square {
             width = width.max(height);
             height = width;
         }
@@ -150,6 +151,7 @@ impl RectPending {
             width: None,
             height: None,
             square: false,
+            shift_square: false,
         }
     }
 
@@ -525,7 +527,7 @@ impl Controller {
         let Some(mut pending) = self.rect_pending.take() else {
             return Err(Error::Missing("rectangle command"));
         };
-        pending.square = square;
+        pending.shift_square = square;
         self.rect_pending = Some(pending);
         Ok(())
     }

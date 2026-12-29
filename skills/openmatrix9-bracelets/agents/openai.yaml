@@ -1,0 +1,4 @@
+interface:
+  display_name: "OM9 · Vòng tay và lắc"
+  short_description: "Dựng vòng cứng, vòng hở, lắc mắt và lắc tennis"
+  default_prompt: "Dùng $openmatrix9-bracelets để dựng vòng oval theo hai kích thước lòng và giữ khe mở khi đổi tiết diện."

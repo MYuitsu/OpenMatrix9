@@ -20,8 +20,10 @@ $native = @(
 Push-Location $source
 try {
     foreach ($a in $native) {
-        & python tools/cargo_logged.py build --locked --release -p $a.crate --lib -j 2
+        & python tools/cargo_logged.py build --locked --release -p $a.crate --lib --features export -j 2
         if ($LASTEXITCODE -ne 0) { throw "$($a.dir) add-on build failed" }
+        & python tools/verify_addon_exports.py (Join-Path $release $a.dll) (Join-Path $source "addons/$($a.dir)/addon/om9_addon.toml")
+        if ($LASTEXITCODE -ne 0) { throw "$($a.dir) native command table does not match the package" }
     }
     & python tools/cargo_logged.py build --locked --release -p om9-addons --features native --bin om9-addon -j 2
     if ($LASTEXITCODE -ne 0) { throw 'om9-addon packaging tool build failed' }
@@ -46,8 +48,10 @@ foreach ($a in $native) {
             Copy-Item -Recurse (Join-Path $src $extra) (Join-Path $dst $extra)
         }
     }
-    if (Test-Path (Join-Path $src 'README.md')) {
-        Copy-Item (Join-Path $src 'README.md') (Join-Path $dst 'README.md')
+    foreach ($guide in @('README.md', 'curve-input.md', 'surface-input.md', 'tools-input.md')) {
+        if (Test-Path (Join-Path $src $guide)) {
+            Copy-Item (Join-Path $src $guide) (Join-Path $dst $guide)
+        }
     }
     $version = ([regex]::Match($text, '(?m)^version\s*=\s*"([^"]+)"')).Groups[1].Value
     if (-not $version) { throw "$($a.dir): no version in manifest" }

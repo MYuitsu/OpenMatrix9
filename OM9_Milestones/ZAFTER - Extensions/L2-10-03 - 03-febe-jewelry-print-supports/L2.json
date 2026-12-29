@@ -139,6 +139,14 @@
     ]
   },
   "runtime_implementation": {
+    "tools_blend_supports_2026_12_29": {"status": "partial", "scope": "Blend Supports via gvRPSupport and 3D Printing. Point chain, shared start, quad mirrors and three continuity variants. Mesh output only. See Tools audit.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_boolean_f6_2026_12_28": {"status": "partial", "scope": "Undo the current Cylinder dimension stage or Tapered endpoint group before publishing supports.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_input_matrix_2026_12_28": {"status": "partial", "scope": "Medium and Large two-point tapered supports, planar BaseZ, shared tip, mirrors and one grouped Undo. Arbitrary target surfaces remain open.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "manual_cylinder_2026_12_27": {
+      "status": "PARTIAL_WINDOWS_VALIDATED",
+      "scope": "Manual Cylinder Supports under Builder3dPrinting, including repeat placement.",
+      "evidence": "docs/validation/tools-matrix8-9-input-audit.md"
+    },
     "tools_menu_audit_2026_11_16": {
       "date": "2026-11-16",
       "status": "AUDIT_ONLY_GAPS_OPEN",

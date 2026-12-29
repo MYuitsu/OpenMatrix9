@@ -49,6 +49,11 @@
     ],
     "implementation_l4": null
   },
+  "runtime_implementation": {
+    "tools_branches_2026_12_29": {"status": "partial", "scope": "Four Rail Set Plane from panel and L, A then L places the copy, U restores the prior plane. Two reversed picks on folded NURBS.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_four_2026_12_29": {"status": "partial", "scope": "Four Rail Move and end cap Shift drag using viewport handles.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_input_2026_12_27": {"status": "partial", "scope": "Capture of handle press by session and viewport. Desktop thickness drags and double-click editor. Profile Placer Roll, offsets and linked position handles covered in part by tests.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"}
+  },
   "planning_state": "SPECIFIED_L4_PLANNED_NOT_IMPLEMENTED",
   "target_implementation_milestone": "M04",
   "execution_stage": "E09",

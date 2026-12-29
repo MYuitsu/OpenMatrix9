@@ -131,6 +131,16 @@
     ]
   },
   "runtime_implementation": {
+    "startup_memory_2026_12_27": {
+      "status": "SCOPED_WINDOWS_VALIDATED",
+      "scope": "Project catalog startup recovery and manual retry. OS memory pressure was simulated in the admission tests.",
+      "evidence": "docs/validation/2026-12-27-project-catalog-memory-recovery.md"
+    },
+    "rhino_import_recovery_2026_12_27": {
+      "status": "verified_selected_windows_release",
+      "scope": "Both routes represented 909 geometry records. All 59 extended checks passed.",
+      "evidence": "docs/validation/2026-12-27-rhino-import-recovery.md"
+    },
     "rhino_import_audit_2026_12_27": {
       "status": "partial_windows_release",
       "scope": "Validated both routes for archives 60–90. Three extended checks remain open.",

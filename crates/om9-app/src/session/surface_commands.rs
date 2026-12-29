@@ -5,6 +5,71 @@
 //! module keeps the command-line pipeline and calls these through `pub(super)`.
 use super::*;
 
+/// A pipe along a complete folded rail can run through the wrong branch.
+/// Interpolate between the actual section hits instead. The displacement
+/// from each rail chord bends the corresponding side of the section, while
+/// preserving the profile's own offset from the four corners.
+#[cfg(feature = "occt-brep")]
+fn sweep4_branch(
+    rails: &[Vec<Point3>; 4],
+    stations: &[[f64; 4]],
+    arcs: &[Vec<Vec<Point3>>; 4],
+    limits: &Limits,
+) -> Result<om9_core::brep::Brep> {
+    use om9_kernel::creation::DEFAULT_DEFLECTION_MM;
+    const STEPS: usize = 8;
+    const WIDTH: usize = 24;
+    if !(2..=32).contains(&stations.len()) {
+        return Err(Error::Invalid("Sweep 4 branch section count"));
+    }
+    for axis in 0..4 {
+        let span = stations.last().unwrap()[axis] - stations[0][axis];
+        if stations.windows(2).any(|w| (w[1][axis] - w[0][axis]) * span.signum() <= 1e-7) {
+            return Err(Error::Invalid("Sweep 4 inconsistent rail order"));
+        }
+    }
+    let count = STEPS * (stations.len() - 1);
+    let params: Vec<_> = (0..=count).map(|i| i as f64 / count as f64).collect();
+    let mut faces = Vec::with_capacity(4);
+    for q in 0..4 {
+        let mut rows = Vec::with_capacity(count + 1);
+        for i in 0..=count {
+            let a = (i / STEPS).min(stations.len() - 2);
+            let b = a + 1;
+            let t = (i - a * STEPS) as f64 / STEPS as f64;
+            let blend = |x: f64, y: f64| (1. - t) * x + t * y;
+            let bend = |rail: usize| -> Point3 {
+                let start = stations[a][rail];
+                let end = stations[b][rail];
+                let at = |f| profile_point_at(&rails[rail], f);
+                let (p, r, s) = (at(start), at(end), at(blend(start, end)));
+                std::array::from_fn(|d| s[d] - blend(p[d], r[d]))
+            };
+            let (left, right) = (bend(q), bend((q + 1) % 4));
+            rows.push((0..=WIDTH).map(|j| {
+                let v = j as f64 / WIDTH as f64;
+                let p = profile_point_at(&arcs[q][a], v);
+                let r = profile_point_at(&arcs[q][b], v);
+                std::array::from_fn(|d| blend(p[d], r[d]) + (1. - v) * left[d] + v * right[d])
+            }).collect());
+        }
+        let patch = om9_addon_geom::fit::surface_through_stations(&rows, [3, 3], &params)
+            .ok_or(Error::Invalid("Sweep 4 patch grid"))?;
+        let (Geometry::Surface(surface), _, _) = addon_session::to_geometry(&patch, 1.)? else {
+            return Err(Error::Invalid("Sweep 4 patch"));
+        };
+        faces.push(om9_kernel::measurement::surface_to_face(
+            &surface, om9_core::geometry::Transform::identity(), DEFAULT_DEFLECTION_MM, limits,
+        ).map_err(|_| Error::Unsupported("Sweep 4 branch face"))?);
+    }
+    let joined = om9_kernel::editing::sew_many(&faces, 1e-3, DEFAULT_DEFLECTION_MM, limits)
+        .map_err(|_| Error::Unsupported("Sweep 4 branch sewing"))?;
+    if joined.topology().faces.len() != 4 || joined.topology().edges.len() != 12 {
+        return Err(Error::Invalid("Sweep 4 unjoined branch"));
+    }
+    Ok(joined)
+}
+
 impl Controller {
     /// Start a fillet command that waits for one or two radii.
     pub(super) fn dispatch_fillet(&mut self, feature: &str) -> Result<()> {
@@ -693,7 +758,7 @@ impl Controller {
         let first_points =
             om9_core::surface_kernel::sample_curve(first_curve, 64, self.coordinator.limits())
                 .map_err(|_| Error::Unsupported("four rail profile curve"))?;
-        let (_, rail_params) = rail_intersections(
+        let (profile_params, _) = rail_intersections(
             first_curve,
             &first_points,
             &rail_points,
@@ -701,7 +766,7 @@ impl Controller {
         )
         .ok_or(Error::Invalid("four rail profile intersections"))?;
         let mut rail_order = [0usize, 1, 2, 3];
-        rail_order.sort_by(|left, right| rail_params[*left].total_cmp(&rail_params[*right]));
+        rail_order.sort_by(|left, right| profile_params[*left].total_cmp(&profile_params[*right]));
         let rails = [
             rails[rail_order[0]],
             rails[rail_order[1]],
@@ -805,11 +870,15 @@ impl Controller {
     }
     #[cfg(feature = "occt-brep")]
     pub(super) fn build_sweep4(&self, curves: &[Curve]) -> Result<om9_core::brep::Brep> {
+        Self::sweep4_from_curves(curves, self.coordinator.limits())
+    }
+
+    #[cfg(feature = "occt-brep")]
+    pub(super) fn sweep4_from_curves(curves: &[Curve], limits: &Limits) -> Result<om9_core::brep::Brep> {
         use om9_core::surface_kernel;
         if curves.len() < 6 {
             return Err(Error::Invalid("four rails and two profiles"));
         }
-        let limits = self.coordinator.limits();
         let mut rails = Vec::with_capacity(4);
         for curve in &curves[..4] {
             rails.push(
@@ -824,15 +893,20 @@ impl Controller {
                     .map_err(|_| Error::Unsupported("Sweep 4 profile"))?,
             );
         }
-        let (_, first_params) = rail_intersections(&curves[4], &profiles[0], &rails, limits)
+        // Around the section use profile parameters. Along the sweep use the rail's parameter.
+        let (first_params, _) = rail_intersections(&curves[4], &profiles[0], &rails, limits)
             .ok_or(Error::Invalid("four rail profile intersections"))?;
         let mut order = [0usize, 1, 2, 3];
         order.sort_by(|left, right| first_params[*left].total_cmp(&first_params[*right]));
-        let ordered_rails: Vec<Vec<Point3>> =
-            order.iter().map(|index| rails[*index].clone()).collect();
-        let mut entries: Vec<(f64, [f64; 4], Vec<Point3>)> = Vec::with_capacity(profiles.len());
+        let mut entries = Vec::with_capacity(profiles.len());
+        let mut folded = false;
         for (index, profile) in profiles.into_iter().enumerate() {
-            let (indices, _) = rail_intersections(&curves[4 + index], &profile, &rails, limits)
+            let (origin, normal) = profile_plane(&profile).ok_or(Error::Invalid("Sweep 4 plane"))?;
+            folded |= rails.iter().any(|rail| {
+                let mut hits = rail_plane_hits(rail, origin, normal);
+                hits.next().is_some_and(|(first, _)| hits.any(|(t, _)| t - first > 1e-7))
+            });
+            let (indices, rail_params) = rail_intersections(&curves[4 + index], &profile, &rails, limits)
                 .ok_or(Error::Invalid("four rail profile intersections"))?;
             let mut ordered = [0.0f64; 4];
             for (slot, rail) in order.iter().enumerate() {
@@ -845,21 +919,42 @@ impl Controller {
                     }
                 }
             }
-            entries.push((ordered[0], ordered, profile));
+            entries.push((order.map(|i| rail_params[i]), ordered, profile));
         }
-        entries.sort_by(|left, right| left.0.total_cmp(&right.0));
+        entries.sort_by(|left, right| left.0[0].total_cmp(&right.0[0]));
+        let stations: Vec<_> = entries.iter().map(|entry| entry.0).collect();
         let mut sections: [Vec<Vec<Point3>>; 4] = Default::default();
         for (_, indices, profile) in entries {
+            // A reversed loop visits the same corners in reverse order.
+            // Take its matching quadrant instead of the other three.
+            let wraps = (0..4).filter(|&i| indices[i] > indices[(i + 1) % 4]).count();
+            let reversed = match wraps {
+                1 => false,
+                3 => true,
+                _ => return Err(Error::Invalid("crossed four rail profile")),
+            };
             for quadrant in 0..4 {
                 let start = indices[quadrant];
                 let end = indices[(quadrant + 1) % 4];
-                sections[quadrant].push(profile_segment(&profile, start, end));
+                let arc = if reversed {
+                    let mut points = profile_segment(&profile, end, start);
+                    points.reverse();
+                    points
+                } else {
+                    profile_segment(&profile, start, end)
+                };
+                sections[quadrant].push(arc);
             }
         }
+        let mut ordered_rails = order.map(|index| std::mem::take(&mut rails[index]));
+        if folded && ordered_rails.iter().all(|r| r.first() != r.last()) {
+            return sweep4_branch(&ordered_rails, &stations, &sections, limits);
+        }
+        for (i, rail) in ordered_rails.iter_mut().enumerate() {
+            if stations[0][i] > stations.last().unwrap()[i] { rail.reverse(); }
+        }
         om9_kernel::creation::four_rail_sweep(
-            &ordered_rails
-                .try_into()
-                .map_err(|_| Error::Invalid("four rails"))?,
+            &ordered_rails,
             &sections,
             1.0e-3,
             om9_kernel::creation::DEFAULT_DEFLECTION_MM,
@@ -872,7 +967,8 @@ impl Controller {
     pub(super) fn dispatch_sweep4(&mut self, feature: &str) -> Result<()> {
         let feature = surface_edit::static_feature(feature);
         let mut ordered = self.selected_ordered();
-        if ordered.len() < 6 {
+        if ordered.len() < 6 || ordered.iter().all(|id| self.document().entities.get(id)
+            .is_some_and(|e| e.extension(om9_core::model::FOUR_RAIL_PROFILE_EXTENSION_SLOT).is_some())) {
             // Profiles created by Four Rail Profile carry their four rail ids;
             // selecting only those profiles is enough to resolve the rails.
             let mut rails: Option<[om9_core::identity::ObjectId; 4]> = None;
@@ -916,7 +1012,7 @@ impl Controller {
             let Geometry::Curve(curve) = &entity.geometry else {
                 return Err(Error::Invalid("curve selection"));
             };
-            curves.push(curve.clone());
+            curves.push(om9_core::top11::bake_curve(curve, entity.placement)?);
         }
         let brep = self.build_sweep4(&curves)?;
         let mut inputs = Vec::with_capacity(ordered.len());

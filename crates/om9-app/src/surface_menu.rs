@@ -502,6 +502,11 @@ pub fn by_label(text: &str) -> Option<&'static SurfaceMenuBinding> {
     })
 }
 
+pub(crate) fn is_command(code: &str) -> bool {
+    use om9_addon_abi::session::Interactive;
+    om9_surfaces::Surfaces::SESSION_COMMANDS.contains(&code)
+}
+
 pub fn enabled(feature: &str) -> bool {
     by_feature(feature).is_some_and(SurfaceMenuBinding::enabled)
 }

@@ -1472,3 +1472,58 @@ fn box_typed_stages_match_the_matrix_command_log() {
         "Width. Press Enter to use length ( 3Point ):"
     );
 }
+
+#[test]
+fn curve_secondary_icons_start_all_ten_matrix_variants() {
+    std::thread::Builder::new()
+        .stack_size(16 << 20)
+        .spawn(check_curve_variants)
+        .unwrap()
+        .join()
+        .unwrap();
+}
+
+fn check_curve_variants() {
+    let mut hits = 0;
+    for (index, icon) in om9_app::menu_catalog::CURVE.iter().enumerate() {
+        let Some((_, code, _)) = om9_app::curve_menu::secondary(icon) else {
+            continue;
+        };
+        let (mut app, context, _) = startup();
+        let curve = app.main_category_rect(0).unwrap().center();
+        click(&mut app, &context, curve);
+        context.memory_mut(|m| {
+            m.data
+                .insert_temp(egui::Id::new(("main-menu-page", "Curve")), index / 20)
+        });
+        frame(&mut app, &context, vec![]);
+        let p = app.rail_icon_rects[2 + index % 20].center();
+        secondary_click(&mut app, &context, p);
+        assert_eq!(
+            app.controller.addon_session().map(|s| s.code.as_str()),
+            Some(code),
+            "{icon}"
+        );
+        assert_eq!(app.controller.coordinator().undo_len(), 0);
+        hits += 1;
+    }
+    assert_eq!(hits, 10);
+}
+
+#[test]
+fn surface_plane_secondary_icon_sets_center_before_the_first_pick() {
+    let (mut app, context, _) = startup();
+    let surface = app.main_category_rect(1).unwrap().center();
+    click(&mut app, &context, surface);
+    let index = om9_app::menu_catalog::SURFACE.iter().position(|s| *s == om9_surfaces::PLANE).unwrap();
+    frame(&mut app, &context, vec![]);
+    let p = app.rail_icon_rects[2 + index].center();
+    secondary_click(&mut app, &context, p);
+    let session = app.controller.addon_session().expect("Plane From Center");
+    assert_eq!(session.code, om9_surfaces::PLANE);
+    assert!(session.reply.prompt.to_lowercase().contains("center"), "{}",session.reply.prompt);
+    for t in ["20,20","10","6"] { app.controller.submit(t).unwrap(); }
+    assert_eq!(app.controller.document().entities.len(),1);
+    app.controller.undo().unwrap();
+    assert!(app.controller.document().entities.is_empty());
+}

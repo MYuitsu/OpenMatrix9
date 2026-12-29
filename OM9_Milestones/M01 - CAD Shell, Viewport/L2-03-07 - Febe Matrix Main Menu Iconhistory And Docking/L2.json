@@ -77,6 +77,7 @@
     }
   ],
   "runtime_implementation": {
+    "tools_visibility_2026_12_29": {"status":"RELEASE_WINDOWS_MENU_VERIFIED","visible":29,"registered":31,"scope":"3D Printing stays on page 1. Only Bermark Library and Stuller Findings Library are hidden in Tools.","evidence":"docs/validation/tools-matrix8-9-input-audit.md"},
     "builtin_menu_layout": "Resources/menu/layout.json (18 ordered menus, 441 slots and 11 quick positions). See docs/validation/2026-12-02-rhino5-matrix9-copyright-audit.md.",
     "options_tree_2026_11_19": {
       "scope": "Shared Options dialog for the RhinoOptions icon, command line, and File Properties. Two category trees and detail panels with 34 display modes.",

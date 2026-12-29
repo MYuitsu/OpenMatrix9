@@ -10,9 +10,9 @@ Dựng thành lõm NURBS từ đường kín trên mặt.
 
 ## Cách dùng
 
-1. Chọn vật và đường cong kín trên mặt.
-2. Chỉnh góc, chiều dài thành và hướng.
-3. Enter.
+1. Chọn mặt, chỉnh góc và chiều dài thành.
+2. Nếu bật Direction, bấm hai điểm chỉ hướng nghiêng.
+3. Chọn đường kín trên mặt và nhấn Enter.
 
 ## Tuỳ chọn (lệnh phụ)
 
@@ -26,4 +26,4 @@ Dựng thành lõm NURBS từ đường kín trên mặt.
 | `Tolerance=` | Dung sai (mm) | 0.01 | 0.01 … 0.1 |
 | `Splits=` | Số đoạn | 64 | 8 … 512 |
 | `Surface=` | Cách dựng mặt | sweep | sweep, loft |
-| `Direction=` | Đảo hướng góc nghiêng | No |  |
+| `Direction=` | Chọn hướng nghiêng bằng hai điểm | No |  |

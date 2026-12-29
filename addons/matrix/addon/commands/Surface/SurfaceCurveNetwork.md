@@ -6,7 +6,7 @@ Mặt từ lưới đường cong hai hướng (Rhino 5 NetworkSrf): mặt đi q
 - **Vị trí:** menu Surface, ô số 10
 - **Icon:** `Resources/icons/surface-minimal/SurfaceCurveNetwork.svg`
 - **Gọi bằng dòng lệnh:** `SurfaceCurveNetwork`, `NetworkSrf`
-- **Cách chạy:** từng bước trên dòng lệnh; Enter để tạo, Esc để huỷ
+- **Cách chạy:** nhấn Enter hoặc nhấp phải trong vùng vẽ để gửi giá trị hay xác nhận bước hiện tại. Esc để huỷ. [Chuột và phím tắt](../../surface-input.md)
 
 ## Cách dùng
 

@@ -6,12 +6,12 @@ Vẽ một đoạn thẳng, kèm 9 kiểu dựng như Matrix: hai phía, vuông 
 - **Vị trí:** menu Curve, ô số 2
 - **Icon:** `Resources/icons/curve-minimal/CurveLineSingleLine.svg`
 - **Gọi bằng dòng lệnh:** `CurveLineSingleLine`, `Line`
-- **Cách chạy:** từng bước trên dòng lệnh; Enter để tạo, Esc để huỷ
+- **Cách chạy:** làm theo lời nhắc. Khi chờ xác nhận, nhấn Enter hoặc nhấp chuột phải trong vùng vẽ để gửi cả giá trị đang gõ. Nhấn Esc để huỷ. [Chuột và phím tắt](../../curve-input.md)
 
 ## Cách dùng
 
-1. Bấm điểm đầu (hoặc chọn một kiểu dựng trên dòng lệnh).
-2. Bấm điểm cuối, hoặc gõ chiều dài rồi bấm hướng.
+1. Bấm điểm đầu. Nếu muốn vẽ về hai phía, bật `BothSides` trước khi bấm để đặt trung điểm.
+2. Bấm điểm cuối hoặc nhập chiều dài rồi bấm chọn hướng.
 
 ## Tuỳ chọn (lệnh phụ)
 

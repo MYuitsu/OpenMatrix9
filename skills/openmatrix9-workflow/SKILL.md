@@ -24,6 +24,14 @@ rtk proxy python skills/openmatrix9-workflow/scripts/reference_index.py --projec
 | Tuyến | Kết quả cần bàn giao | Skill |
 |---|---|---|
 | `inventory` | Đối chiếu tiến độ với bằng chứng | [workflow](SKILL.md) |
+| `command-selection` | Dựng trang sức, chọn lệnh qua MCP | [chọn lệnh](../openmatrix9-command-selection/SKILL.md) |
+| `ring-from-image` | Nhẫn theo ảnh hoặc phiếu đá | [nhẫn từ ảnh](../openmatrix9-ring-from-image/SKILL.md) |
+| `rings` | Nhẫn trơn, nhẫn cặp, solitaire, halo, eternity, signet | [Ni, thân, vai, ổ và đổi cỡ](../openmatrix9-rings/SKILL.md) |
+| `earrings` | Bông tai, bông tay, hoa tai, khuyên nụ, khoen, bông thả | [Chốt, khóa, hai bên và số đá mỗi chiếc](../openmatrix9-earrings/SKILL.md) |
+| `bracelets` | Vòng tay, ximen, cuff, lắc tay, lắc chân, tennis | [Lòng, khe mở, bản lề và chiều dài](../openmatrix9-bracelets/SKILL.md) |
+| `pendants` | Mặt dây, mề đay, mặt chữ, charm | [Lỗ chữ, hướng treo và khoen luồn dây](../openmatrix9-pendants/SKILL.md) |
+| `chains` | Dây chuyền, chuỗi hạt, kiềng cổ, dây xoắn, mắt xích | [Bước mắt, nhịp lặp, khóa và chiều dài hữu dụng](../openmatrix9-chains/SKILL.md) |
+| `accessories` | Trâm cài áo, khuy măng sét, trâm tóc, vương miện, bộ trang sức | [Cơ cấu gắn, chuyển động và thống kê cả bộ](../openmatrix9-accessories/SKILL.md) |
 | `standalone-foundation` / `feature-port` | Xác định owner hoặc triển khai hình học và vòng đời lệnh | [feature-port](../openmatrix9-feature-port/SKILL.md) |
 | `ui-menu` / `ui-viewports` | Xử lý menu, CMD, bàn phím và viewport | [ui](../openmatrix9-ui/SKILL.md) |
 | `project-manager` | Xử lý Project Manager, bản nháp Info, catalog và Job Bag | [Project Manager](../openmatrix9-ui/references/project-manager.md) |

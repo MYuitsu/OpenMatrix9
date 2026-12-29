@@ -4,6 +4,16 @@
   "milestone": "AFTER",
   "parent_l2_id": "OM9-L2-10-03",
   "title": "Cylinder And Tapered Support Generators",
+  "runtime_implementation": {
+    "tools_boolean_f6_2026_12_28": {"status": "partial", "scope": "Undo the current Cylinder dimension stage or Tapered endpoint group before publishing supports.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_input_matrix_2026_12_28": {"status": "partial", "scope": "Medium and Large two-point tapered supports, planar BaseZ, shared tip, mirrors and one grouped Undo. Arbitrary target surfaces remain open.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "manual_cylinder_2026_12_27": {
+      "status": "PARTIAL_WINDOWS_VALIDATED",
+      "scope": "Manual closed mesh cylinders. Shift stages in egui, three clicks, Enter repeat, one-click placement and Undo on desktop. Mirrored mesh placement checked in provider tests.",
+      "limitations": "Tapered supports and physical Shift plus mouse remain open.",
+      "evidence": "docs/validation/tools-matrix8-9-input-audit.md"
+    }
+  },
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "target_implementation_milestone": "AFTER",
   "execution_stage": "AFTER",

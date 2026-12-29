@@ -43,6 +43,14 @@ Khi kiểm tra lệnh qua UI, đọc cả mục “Kiểm tra từng lệnh” t
 
 Khi triển khai command hoặc binding/hành vi gọi command, đọc [hợp đồng icon/default/options](../openmatrix9-feature-port/references/command-integration-contract.md). Icon/menu/CMD cho cùng biến thể phải tới cùng owner; thao tác mặc định và các tham số gạch chân accelerator phải hoạt động thật theo mẫu Polyline. Không nghiệm thu command chỉ từ icon hiển thị hoặc handler mở được.
 
+## Chuột và phím tắt Curve
+
+Khi sửa hoặc kiểm tra bất kỳ lệnh Curve nào, đọc [quy tắc của 58 ô Curve và MeanCurve](references/curve-input.md). Enter và nhấp phải trong vùng vẽ gửi cùng dữ liệu đang gõ, đúng một lần theo bước hiện hành. Kéo phải để điều hướng. Nhấp phải trên biểu tượng mở biến thể riêng. Kiểm tra cả khi bật và tắt Matrix.
+
+## Chuột và phím tắt Surface
+
+Khi thêm, sửa hoặc kiểm tra lệnh Surface, đọc [quy tắc của 40 ô Surface và hai lệnh Sweep History](references/surface-input.md). Enter và nhấp phải trong vùng vẽ gửi cùng bản nháp đúng một lần theo bước hiện tại. Kéo phải để điều hướng. Nhấp phải biểu tượng Plane để đặt tâm. Khi kéo tay nắm, giữ mặt nguồn và ngăn khung chọn lấy mất thao tác. Kiểm tra cả khi bật và tắt Matrix.
+
 ## Option hiển thị theo stage (người dùng duyệt 2026-11-02)
 
 Option chỉ hiện **inline trong prompt**; mode/measure/giá trị hiện tại là chữ prompt (`Center of sphere`, `Diameter`), option chỉ là các lựa chọn thay thế còn lại của stage đó. Option của bước sau bị ẩn tới khi thao tác xảy ra (`Length` sau góc Rectangle, `Cube` sau góc chéo, `FromLastPoint`/`UseLast*` sau bản copy đầu); option mà parser từ chối ở stage hiện tại thì không quảng bá. Theo hướng Matrix đã chốt 2026-11-02: Line không có option `Length` (gõ số trần ở prompt cuối là length; `Length=` chỉ còn alias gõ tay), Rectangle không có option `Square` (giữ **Shift** khi pick góc để vuông; chữ `Square` chỉ còn alias). Mode construction giữ chữ trơn, flag/giá trị giữ `Name=Value` như chuẩn Polyline; Cancel là Esc trừ prompt mà contract đã có. Ẩn token không có nghĩa là bỏ đường gõ tay.

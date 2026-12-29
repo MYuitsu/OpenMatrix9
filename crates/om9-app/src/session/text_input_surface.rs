@@ -20,6 +20,15 @@ impl Controller {
         if !text.is_empty() {
             for token in text.to_ascii_lowercase().split([',', ' ']) {
                 match token.trim() {
+                    "c" => {
+                        closed = !closed;
+                        closed_requested = true;
+                        option_only = true;
+                    }
+                    "f" => {
+                        flip = !flip;
+                        option_only = true;
+                    }
                     "closed" | "yes" => {
                         closed = true;
                         closed_requested = true;
@@ -43,7 +52,7 @@ impl Controller {
                         flip = false;
                         option_only = true;
                     }
-                    "slash" => slash = true,
+                    "s" | "slash" => slash = true,
                     "open" | "no" | "simple" => {}
                     "" => {}
                     _ => return Err(Error::Invalid("sweep option")),

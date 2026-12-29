@@ -213,14 +213,25 @@ impl MatrixApp {
         response: &egui::Response,
         view: &om9_scene::workspace::ViewState,
         viewport: Viewport,
+        viewport_press: Option<egui::Pos2>,
     ) {
         if self.controller.top11_grip_mode().is_none() || self.gumball_session.is_some() {
             return;
         }
-        if self.grip_drag.is_none() && response.drag_started_by(egui::PointerButton::Primary) {
-            let Some(press) = ui.input(|input| input.pointer.press_origin()) else {
-                return;
-            };
+        // Windows can deliver press + motion before egui starts a drag,
+        // followed by just a release. Capture only a visible grip pressed
+        // in this pane. An ordinary click still goes to selection.
+        let fast_press = viewport_press.filter(|press| {
+            !self.viewport_menu_owns_frame && !egui::Popup::is_any_open(ui.ctx())
+                && !self.controller.is_running()
+                && ui.input(|i| i.focused && !i.key_pressed(Key::Escape)
+                    && i.pointer.latest_pos().is_some_and(|p| p.distance(*press) > 8.))
+        });
+        let press = fast_press.or_else(|| {
+            response.drag_started_by(egui::PointerButton::Primary)
+                .then(|| ui.input(|i| i.pointer.press_origin())).flatten()
+        });
+        if self.grip_drag.is_none() && let Some(press) = press {
             let Some(handle) = self.grip_at(view, viewport, [press.x as f64, press.y as f64])
             else {
                 return;
@@ -288,8 +299,8 @@ impl MatrixApp {
         }
         // The release frame counts too: the grip goes where the pointer (or its snap) is let
         // go, not where the previous frame left it (a snap is found a frame behind the pointer).
-        let released = response.drag_stopped_by(egui::PointerButton::Primary);
-        if (response.is_pointer_button_down_on() || released)
+        let released = ui.input(|i| i.pointer.button_released(egui::PointerButton::Primary));
+        if (ui.input(|i| i.pointer.primary_down()) || released)
             && let Some(pointer) = response.interact_pointer_pos().or_else(|| ui.input(|input| input.pointer.latest_pos()))
         {
             let world = view

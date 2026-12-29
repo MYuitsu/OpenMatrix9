@@ -194,6 +194,7 @@ pub const GEM_PAVE_FRAME_SLOT: &str = "om9.gem.pave_frame";
 /// Sources and builder parameters for a committed Pavé prong.
 pub const GEM_PAVE_PRONG_SLOT: &str = "om9.gem.pave_prong";
 pub const RAIL_EXTENSION_SLOT: &str = "om9.rail";
+pub const PLACED_PROFILE_SLOT: &str = "om9.placed_profile";
 /// A setting part (prong, bead, metal piece) and the row/parameters it was built from.
 pub const SETTINGS_PRONG_SLOT: &str = "om9.settings.prong";
 /// Settings add-on recipes keyed by command, kept alongside the gem's typed source record.
@@ -252,6 +253,7 @@ pub fn extension_slot_known(slot: &str) -> bool {
             | GEM_PAVE_PRONG_SLOT
             | crate::annotation::SLOT
             | RAIL_EXTENSION_SLOT
+            | PLACED_PROFILE_SLOT
             | HEAD_EXTENSION_SLOT
             | CUTTER_EXTENSION_SLOT
             | CUTTER_CUT_EXTENSION_SLOT

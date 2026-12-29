@@ -6,7 +6,7 @@ Vẽ đường xoắn ốc như Rhino Spiral: trục, bán kính đầu và cu�
 - **Vị trí:** menu Curve, ô số 29
 - **Icon:** `Resources/icons/curve-minimal/CurveSpiral.svg`
 - **Gọi bằng dòng lệnh:** `CurveSpiral`, `Spiral`
-- **Cách chạy:** từng bước trên dòng lệnh; Enter để tạo, Esc để huỷ
+- **Cách chạy:** làm theo lời nhắc. Khi chờ xác nhận, nhấn Enter hoặc nhấp chuột phải trong vùng vẽ để gửi cả giá trị đang gõ. Nhấn Esc để huỷ. [Chuột và phím tắt](../../curve-input.md)
 
 ## Cách dùng
 

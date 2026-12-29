@@ -6,7 +6,7 @@ Mặt song song cách đều như Rhino 5 OffsetSrf: mặt phẳng, cầu, trụ
 - **Vị trí:** menu Surface, ô số 25
 - **Icon:** `Resources/icons/surface-minimal/SurfaceOffsetSurface.svg`
 - **Gọi bằng dòng lệnh:** `SurfaceOffsetSurface`, `OffsetSrf`
-- **Cách chạy:** từng bước trên dòng lệnh; Enter để tạo, Esc để huỷ
+- **Cách chạy:** nhấn Enter hoặc nhấp phải trong vùng vẽ để gửi giá trị hay xác nhận bước hiện tại. Esc để huỷ. [Chuột và phím tắt](../../surface-input.md)
 
 ## Cách dùng
 

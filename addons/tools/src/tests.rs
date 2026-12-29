@@ -164,13 +164,193 @@ fn four_rail_profile_passes_through_four_curves() {
         FOUR_PROFILE,
         sel,
         json!({}),
-        vec![pt([0.0, -5.0, 0.0]), pt([0.0, 5.0, 0.0])],
+        vec![pt([0.0, -5.0, 0.0]), pt([0.0, 5.0, 0.0]), Input::Enter],
     );
     let p = nurbs::samples(&r.create[0], 100);
     assert!(
         p.iter().all(|q| q[0].abs() < 1e-9),
         "the profile lies in the line's plane (x = 0)"
     );
+}
+
+#[test]
+fn four_rail_add_move_rotate_and_undo_on_curved_reversed_sources() {
+    let rails = [("a", 3., 0.), ("b", -3., 0.), ("c", 3., 3.), ("d", -3., 3.)]
+        .into_iter().map(|(id, y, z)| {
+            let mut points = (0..=40).map(|i| {
+                let x = i as f64 * 0.5 - 10.;
+                [x, y, z + 2. - 0.02*x*x]
+            }).collect::<Vec<_>>();
+            if y < 0. { points.reverse(); }
+            curve(id, points, false)
+        }).collect();
+    let mut e = event(FOUR_PROFILE, Input::Start, rails,
+        json!({"frp_position": 32., "frp_rotate_z": 8., "frp_rotate_y": 25., "frp_shape": "knife"}));
+    let step = |e: &mut Event, input| {
+        e.input = input;
+        let r = Tools::step(e).unwrap();
+        e.state = r.state.clone();
+        r
+    };
+    let add = || Input::Option { name: "AddProfile".into(), value: None };
+    let start = step(&mut e, Input::Start);
+    let original = nurbs::samples(&start.preview[0], 64);
+    assert!(start.options.iter().any(|o| o.name == "AddProfile"));
+    assert_eq!(step(&mut e, add()).state["can_accept"], false);
+    let blocked = step(&mut e, Input::Enter);
+    assert!(blocked.error.is_some() && !blocked.done && blocked.create.is_empty());
+    assert_eq!(step(&mut e, Input::Undo).state["frp_stations"], 1);
+    step(&mut e, add());
+    e.settings.insert("frp_position".into(), json!(72.));
+    let moved = step(&mut e, Input::Selection);
+    assert_eq!(moved.state["frp_stations"], 2);
+    assert_eq!(moved.state["frp_angles"], json!([0.,0.]));
+    e.settings.insert("frp_rotate_z".into(), json!(0.));
+    e.settings.insert("frp_rotate_y".into(), json!(-35.));
+    e.settings.insert("frp_shape".into(), json!("d"));
+    let rotated = step(&mut e, Input::Selection);
+    for r in [&moved, &rotated] {
+        let first = nurbs::samples(&r.preview[0], 64);
+        assert_eq!(original.len(), first.len());
+        assert!(original.iter().zip(first).all(|(p,q)| dist(*p,q) < 1e-7));
+    }
+    assert_ne!(nurbs::samples(&rotated.preview[1],64), nurbs::samples(&moved.preview[1],64));
+    let mut commit = e.clone();
+    let done = step(&mut commit, Input::Enter);
+    assert!(done.done && done.create.len() == 2 && done.delete.is_empty());
+    let restored = step(&mut e, Input::Undo);
+    assert_eq!(restored.state["frp_active"], 32.);
+    assert_eq!(restored.state["frp_angles"], json!([8.,25.]));
+    assert_eq!(restored.state["frp_shape"], "knife");
+}
+
+#[test]
+fn four_rail_set_plane_uses_both_picks_and_undo_restores_the_active_section() {
+    let rails = [("a", 2., 0.), ("b", -2., 0.), ("c", 2., 3.), ("d", -2., 3.)]
+        .into_iter().map(|(id, y, z)| {
+            let mut p = vec![[-8.,y,z-6.], [8.,y,z-6.], [8.,y,z+2.], [-8.,y,z+2.]];
+            if y < 0. { p.reverse(); }
+            curve(id, p, false)
+        }).collect();
+    let mut e = event(FOUR_PROFILE, Input::Start, rails, json!({"frp_position": 25., "frp_rotate_y": 18.}));
+    e.plane.y = [0., 0., 1.];
+    let step = |e: &mut Event, input| {
+        e.input = input;
+        let r = Tools::step(e).unwrap();
+        e.state = r.state.clone();
+        if e.state["frp_active"].is_number() {
+            e.settings.insert("frp_position".into(), e.state["frp_active"].clone());
+        }
+        r
+    };
+    let action = |s: &str| Input::Option { name: s.into(), value: None };
+    step(&mut e, Input::Start);
+    step(&mut e, pt([-3.,0.,-2.]));
+    let first = step(&mut e, pt([-3.,0.,9.]));
+    let upper = nurbs::samples(&first.preview[0], 40);
+    assert!(upper.iter().all(|p| p[2] > 1.9));
+    assert_eq!(step(&mut e, action("SetPlane")).state["can_accept"], false);
+    assert!(step(&mut e, Input::Enter).error.is_some());
+    step(&mut e, pt([-3.,0.,9.]));
+    let reversed = step(&mut e, pt([-3.,0.,-2.]));
+    assert_eq!(reversed.state["frp_stations"], 1);
+    assert_eq!(nurbs::samples(&reversed.preview[0], 40), upper);
+    step(&mut e, action("SetPlane"));
+    step(&mut e, pt([-3.,0.,-9.]));
+    let lower = step(&mut e, pt([-3.,0.,0.]));
+    assert!(nurbs::samples(&lower.preview[0], 40).iter().all(|p| p[2] < -2.9));
+    assert_eq!(nurbs::samples(&step(&mut e, Input::Undo).preview[0], 40), upper);
+    step(&mut e, action("AddProfile"));
+    step(&mut e, action("SetPlane"));
+    step(&mut e, pt([3.,0.,9.]));
+    assert_eq!(step(&mut e, pt([3.,0.,-2.])).state["frp_stations"], 2);
+    let result = step(&mut e, Input::Enter);
+    assert_eq!(result.create.len(), 2);
+    assert_eq!(nurbs::samples(&result.create[0], 40), upper);
+}
+
+#[test]
+fn four_rail_manual_sections_wait_for_enter_and_keep_first_pick_on_retry() {
+    let rails=[("a",2.,0.),("b",-2.,0.),("c",2.,3.),("d",-2.,3.)].into_iter()
+        .map(|(id,y,z)|curve(id,vec![[-10.,y,z],[10.,y,z]],false)).collect();
+    let mut e=event(FOUR_PROFILE,Input::Start,rails,json!({"frp_delete":true}));
+    for input in [pt([-3.,-5.,0.]),pt([-3.,-5.,0.]),pt([-3.,5.,0.]),Input::Selection,
+        pt([4.,-5.,0.]),pt([4.,5.,0.])] {
+        e.input=input;
+        let r=Tools::step(&e).unwrap();
+        assert!(!r.done && r.create.is_empty() && r.delete.is_empty());
+        e.state=r.state;
+    }
+    assert_eq!(e.state["frp_stations"],2);
+    e.input = pt([4.,-5.,0.]);
+    e.state = Tools::step(&e).unwrap().state;
+    e.input = pt([4.,5.,0.]);
+    let duplicate = Tools::step(&e).unwrap();
+    assert!(duplicate.error.is_some() && duplicate.create.is_empty());
+    e.state = duplicate.state;
+    e.input = Input::Undo;
+    e.state = Tools::step(&e).unwrap().state;
+    assert_eq!(e.state["frp_stations"], 2);
+    e.input=Input::Enter;
+    let r=Tools::step(&e).unwrap();
+    assert!(r.done && r.delete.len()==4 && r.create.len()==2);
+    for (g,x) in r.create.iter().zip([-3.,4.]) {
+        assert!(nurbs::samples(g,16).iter().all(|p|(p[0]-x).abs()<1e-8));
+    }
+}
+
+#[test]
+fn curve_transform_signed_scale_only_changes_the_bending_interval() {
+    let line = curve("line", vec![[0.;3],[10.,0.,0.]], false);
+    for (percent, end) in [(-100.,5.),(-50.,7.5),(0.,10.),(100.,15.)] {
+        let r = run(CURVE_TRANSFORM, vec![line.clone()],
+            json!({"ct_hold":20,"ct_bend":70,"ct_angle":0,"ct_scale_delta":percent}), vec![Input::Enter]);
+        let points = nurbs::samples(&r.replace[0].geo, 32);
+        assert!(dist(*points.last().unwrap(),[end,0.,0.]) < 1e-7);
+    }
+}
+
+#[test]
+fn curve_transform_mirror_reflects_or_rotates_the_opposite_half() {
+    for mode in ["reflect","rotate"] {
+        let c=curve("line",vec![[-10.,0.,0.],[10.,0.,0.]],false);
+        let r=run(CURVE_TRANSFORM,vec![c],json!({"ct_mirror":true,"ct_mirror_mode":mode}),vec![Input::Enter]);
+        let pts=nurbs::samples(&r.replace[0].geo,64);
+        let (a,b)=(pts[0],*pts.last().unwrap());
+        assert!(b[1]>1. && (a[0]+b[0]).abs()<1e-8);
+        assert!((a[1]-if mode=="reflect"{b[1]}else{-b[1]}).abs()<1e-8);
+    }
+}
+
+#[test]
+fn inset_direction_requires_two_picks_then_boundary() {
+    let target=solid("block",cuboid([-3.,-3.,-1.],[3.,3.,0.]));
+    let mut e=event(SURFACE_INSET,Input::Start,vec![target],json!({"si_reverse":true,"si_angle":30.,"si_depth":1.}));
+    for input in [Input::Start,pt([0.;3]),pt([0.;3]),pt([1.,0.,0.])] {
+        e.input=input;
+        let r=Tools::step(&e).unwrap();
+        assert!(!r.done && r.create.is_empty());
+        e.state=r.state;
+    }
+    for (input, count) in [(Input::Undo,1), (Input::Undo,0), (pt([0.;3]),1), (pt([1.,0.,0.]),2)] {
+        e.input = input;
+        let r = Tools::step(&e).unwrap();
+        assert_eq!(r.state["inset_direction"].as_array().unwrap().len(), count);
+        assert_eq!(r.options.iter().any(|o| o.name == "Undo"), count > 0);
+        e.state = r.state;
+    }
+    e.selection.push(curve("loop",vec![[-1.,-1.,0.],[1.,-1.,0.],[1.,1.,0.],[-1.,1.,0.]],true));
+    e.input=Input::Selection;
+    let preview=Tools::step(&e).unwrap();
+    assert_eq!(preview.preview.len(),1);
+    e.state=preview.state;
+    e.input=Input::Enter;
+    let r=Tools::step(&e).unwrap();
+    let s=nurbs::Srf::of(&r.create[0]).unwrap();
+    for t in [0.,0.25,0.5,0.75] {
+        let delta=sub(s.at_st(t,1.),s.at_st(t,0.));
+        assert!((delta[0]-0.5).abs()<1e-7 && delta[2]< -0.86);
+    }
 }
 
 #[test]
@@ -238,6 +418,21 @@ fn smart_targets_blend() {
     let p = nurbs::samples(&r.create[0], 100);
     assert!(dist(p[0], [0.0; 3]) < 1e-9 && dist(*p.last().unwrap(), [10.0, 10.0, 0.0]) < 1e-9);
     assert!(dot(unit(sub(p[1], p[0])), [1.0, 0.0, 0.0]) > 0.99);
+}
+
+#[test]
+fn smart_target_end_uses_the_selecting_click_and_rejects_closed_curves() {
+    let mut e = event(SMART_TARGET_END, Input::Selection,
+        vec![curve("source", vec![[0.,0.,0.], [10.,0.,0.]], false)], json!({}));
+    e.pick = Some([9.9,0.,0.]);
+    let reply = Tools::step(&e).unwrap();
+    assert!(reply.done);
+    assert!(matches!(reply.create[0], Geo::Point { point } if point == [10.,0.,0.]));
+    e.selection[0].closed = true;
+    let reply = Tools::step(&e).unwrap();
+    assert!(!reply.done);
+    assert!(reply.create.is_empty());
+    assert!(reply.error.is_some());
 }
 
 #[test]
@@ -665,7 +860,7 @@ fn profile_placer_expanded_library_vch_and_free_place_mode() {
     let handles = start.state["builder_handles"].as_array().unwrap();
     assert_eq!(handles.len(), 6);
 
-    // Free place mode: position on rail + mirror + stamped stations + 6 VCH handles.
+    // Free placement exposes both positions, three rotations and local offsets.
     let free = Tools::step(&event(
         PROFILE_PLACER,
         Input::Start,
@@ -680,7 +875,10 @@ fn profile_placer_expanded_library_vch_and_free_place_mode() {
     ))
     .unwrap();
     assert_eq!(free.preview.len(), 3, "active + mirror + 1 added station");
-    assert_eq!(free.state["builder_handles"].as_array().unwrap().len(), 6);
+    let handles = free.state["builder_handles"].as_array().unwrap();
+    for id in ["pp_mirror_pos", "pp_roll", "pp_off_x", "pp_off_y", "pp_off_z"] {
+        assert!(handles.iter().any(|handle| handle["id"] == id), "{id}");
+    }
     let done = run(
         PROFILE_PLACER,
         vec![rail_sel(9.0)],
@@ -1061,6 +1259,95 @@ fn manual_resize_and_projection_must_be_explicit() {
 }
 
 #[test]
+fn object_on_curve_f4_down_flip_and_gem_anchors_match_preview() {
+    let guide = curve("path", vec![[3., 0., 4.], [3., 8., 4.]], false);
+    let mut gem = solid("gem", cuboid([0.; 3], [1.; 3]));
+    gem.gem = Some(json!({"center":[0.,0.,0.],"table":[0.,0.,0.4]}));
+    for (direction, flip, tops, expected) in [
+        ("f4", false, true, [0.6,0.,0.8]), ("f4", true, false, [-0.6,0.,-0.8]),
+        ("down", false, false, [0.,0.,1.]), ("down", true, true, [0.,0.,-1.]),
+    ] {
+        let mut e = event(OBJECT_ON_CURVE, Input::Start, vec![guide.clone(), gem.clone()],
+            json!({"ooc_direction":direction,"ooc_flip":flip,"ooc_gem_tops":tops,"ooc_count":2,
+                "ooc_start_scale":150.,"ooc_roll":32.}));
+        e.plane.origin = [20.,30.,40.];
+        let preview = Tools::step(&e).unwrap();
+        assert_eq!(preview.preview_transforms.len(), 2);
+        let matrix = &preview.preview_transforms[0];
+        let anchor = [0.,0.,if tops {0.4} else {0.}];
+        assert!(dist(apply(matrix,anchor),[3.,0.,4.]) < 1e-8);
+        assert!(dist([matrix[2],matrix[6],matrix[10]],scale(expected,1.5)) < 1e-8);
+        e.input = Input::Enter;
+        let copies = Tools::step(&e).unwrap().transform.unwrap().per_object;
+        assert!(copies.iter().zip(&preview.preview_transforms).all(|(a,b)| a.matrix == *b));
+    }
+}
+
+#[test]
+fn object_on_curve_spacing_modes_and_taper_handles() {
+    let guide = curve("path", vec![[0.;3], [10.,0.,0.]], false);
+    let source = solid("source", cuboid([0.;3], [2.;3]));
+    let mut e = event(OBJECT_ON_CURVE, Input::Start, vec![guide, source],
+        json!({"ooc_mode":"fixed","ooc_spacing":3.}));
+    let positions = |e: &Event| Tools::step(e).unwrap().preview_transforms.iter()
+        .map(|m| apply(m,[0.;3])[0]).collect::<Vec<_>>();
+    assert_eq!(positions(&e), [0.,3.,6.,9.]);
+    e.settings.insert("ooc_mode".into(), json!("spacing"));
+    let xs = positions(&e);
+    assert_eq!(xs.len(), 4);
+    assert!((xs[3] - 10.).abs() < 1e-8);
+    e.settings.insert("ooc_mode".into(), json!("gem_size"));
+    assert_eq!(positions(&e), [0.,2.,4.,6.,8.,10.]);
+    e.settings = serde_json::from_value(json!({"ooc_mode":"spacing","ooc_spacing":2.,
+        "ooc_end_scale":200.,"ooc_taper_spacing":true})).unwrap();
+    let xs = positions(&e);
+    assert!(xs.len() == 4 && xs[3]-xs[2] > xs[1]-xs[0] && xs[1] >= 2.);
+    let r = Tools::step(&e).unwrap();
+    for key in ["ooc_start_scale","ooc_end_scale"] {
+        assert!(r.state["builder_handles"].as_array().unwrap().iter().any(|v| v["key"] == key));
+    }
+    let closed = object_layout::Layout {len:10., wrap:true, first:1., last:1., mirror:false, limit:100};
+    assert_eq!(closed.stations("fixed",1,3.,false,&[]).unwrap(), [0.,3.,6.]);
+}
+
+#[test]
+fn object_on_curve_target_is_never_copied_or_used_at_zero_distance() {
+    let guide = curve("path", vec![[0.;3],[10.,0.,0.]], false);
+    let target = curve("target", vec![[0.,-4.,0.],[10.,-4.,0.]], false);
+    let source = solid("source", cuboid([0.;3], [1.;3]));
+    let mut e = event(OBJECT_ON_CURVE, Input::Enter, vec![guide.clone(), source, target],
+        json!({"ooc_direction":"object","ooc_count":3}));
+    let copies = Tools::step(&e).unwrap().transform.unwrap().per_object;
+    assert_eq!(copies.len(),3);
+    assert!(copies.iter().all(|x| x.id == "source" && (x.matrix[6]-1.).abs() < 1e-8));
+    e.selection[2] = Selected { kind:"point".into(), bbox:[[0.,0.,-3.];2], ..Default::default() };
+    assert_eq!(Tools::step(&e).unwrap().transform.unwrap().per_object[0].matrix[10], 1.);
+    e.selection[2] = guide;
+    let invalid = Tools::step(&e).unwrap();
+    assert!(invalid.error.is_some() && invalid.transform.is_none());
+}
+
+#[test]
+fn object_on_curve_handles_fixed_spacing_limits_and_invalid_f4() {
+    let guide = curve("path", vec![[0.; 3], [10., 0., 0.]], false);
+    let item = solid("item", cuboid([0.;3], [1.;3]));
+    let mut e = event(OBJECT_ON_CURVE, Input::Start, vec![guide,item],
+        json!({"ooc_mode":"spacing","ooc_spacing":2.}));
+    let r = Tools::step(&e).unwrap();
+    assert_eq!(r.preview_transforms.len(),6);
+    for key in ["ooc_start","ooc_end","ooc_z","ooc_roll","ooc_spacing"] {
+        assert!(r.state["builder_handles"].as_array().unwrap().iter().any(|h| h["key"] == key));
+    }
+    e.input = Input::Enter;
+    for settings in [json!({"ooc_direction":"f4"}), json!({"ooc_gem_tops":true}),
+        json!({"ooc_mode":"spacing","ooc_spacing":0.001})] {
+        e.settings = serde_json::from_value(settings).unwrap();
+        let r = Tools::step(&e).unwrap();
+        assert!(r.error.is_some() && r.transform.is_none() && !r.done);
+    }
+}
+
+#[test]
 fn object_on_curve_copies_only_objects_in_the_requested_interval() {
     let guide = curve("guide", vec![[0.; 3], [10., 0., 0.]], false);
     let item = solid("bead", cuboid([0.; 3], [1.; 3]));
@@ -1096,4 +1383,149 @@ fn catalog_default_does_not_insert_procedural_meshes() {
         let r = Tools::step(&event(command, pt([0.; 3]), vec![], json!({}))).unwrap();
         assert!(!r.done && r.create.is_empty());
     }
+}
+
+#[test]
+fn blend_support_modes_recompute_after_picks_and_close_all_meshes() {
+    let mut e=event(PRINTING,pt([1.,2.,3.]),vec![],json!({"pr_support_type":"blend"}));
+    e.state=Tools::step(&e).unwrap().state;
+    for input in [pt([1.,2.,3.]),Input::Enter] {
+        e.input=input;
+        let r=Tools::step(&e).unwrap();
+        assert!(r.error.is_some() && !r.done && r.create.is_empty());
+        assert_eq!(r.state,e.state);
+    }
+    e.input=Input::Hover{point:[7.,2.,3.]};
+    let preview=Tools::step(&e).unwrap();
+    assert_eq!(preview.state,e.state);
+    assert!(preview.preview.len()>1);
+    for input in [pt([7.,2.,3.]),pt([7.,8.,3.]),Input::Undo,pt([7.,8.,3.])] {
+        e.input=input;
+        let r=Tools::step(&e).unwrap();
+        assert!(r.error.is_none() && !r.done && r.create.is_empty());
+        if matches!(e.input,Input::Undo){assert_eq!(r.state["tip"],json!([7.,2.,3.]));}
+        e.state=r.state;
+    }
+    e.input=Input::Enter;
+    let result=Tools::step(&e).unwrap();
+    assert_eq!(result.create.len(),2);
+    assert_eq!(mesh_of(&result.create[1]).vertices[0],[7.,2.,3.]);
+    for key in ["pr_mirror_x","pr_mirror_y"]{e.settings.insert(key.into(),json!(true));}
+    e.settings.insert("pr_chain".into(),json!(false));
+    e.settings.insert("pr_start_diameter".into(),json!(1.2));
+    for mode in ["position","continuity","tangency"] {
+        e.settings.insert("pr_blend_continuity".into(),json!(mode));
+        let result=Tools::step(&e).unwrap();
+        assert!(result.done && result.error.is_none());
+        assert_eq!(result.create.len(),8);
+        for g in &result.create {
+            let m=mesh_of(g);
+            assert!(m.is_closed() && m.volume()>0.);
+            assert!((m.vertices[0][0].abs()-1.).abs()<1e-8);
+            assert!((om9_addon_abi::session::dist(m.vertices[0],m.vertices[1])-0.6).abs()<1e-8);
+        }
+    }
+    e.settings.insert("pr_arm_length".into(),json!(3.1));
+    assert!(Tools::step(&e).unwrap().error.is_some());
+}
+
+#[test]
+fn tapered_support_projects_feet_and_keeps_diameters_on_closed_mesh() {
+    let base = solid("Support base", cuboid([-4.,-4.,-3.],[4.,4.,-2.]));
+    let settings=json!({"pr_support_type":"tapered_line","pr_shared_start":true,
+        "pr_start_diameter":0.8,"pr_end_diameter":1.8,"pr_base_z":-1.0});
+    let reply=run(PRINTING,vec![base],settings.clone(),
+        vec![pt([0.,0.,3.]),pt([0.,0.,7.]),pt([2.,1.,3.]),pt([2.,1.,9.]),Input::Enter]);
+    assert_eq!(reply.create.len(),2);
+    let mesh=mesh_of(&reply.create[0]);
+    assert!(mesh.is_closed() && mesh.volume()>0.);
+    assert_eq!(mesh.bbox(),[[-0.9,-0.9,-2.],[0.9,0.9,3.]]);
+    let tip_radius = mesh.vertices.iter().filter(|p| (p[2]-3.).abs()<1e-9)
+        .map(|p|p[0].hypot(p[1])).fold(0.,f64::max);
+    assert!((tip_radius-0.4).abs()<1e-9);
+    let reply=run(PRINTING,vec![],settings,vec![pt([0.,0.,3.]),pt([0.,0.,7.]),Input::Enter]);
+    assert_eq!(mesh_of(&reply.create[0]).bbox()[0][2],-1.);
+}
+
+#[test]
+fn tapered_support_shared_tip_quad_mirror_hover_undo_and_invalid_click() {
+    let tip=[1.,2.,3.];
+    let mut e=event(PRINTING,pt(tip),vec![],json!({"pr_support_type":"tapered_line",
+        "pr_shared_start":true,"pr_auto_project":false,"pr_mirror_x":true,"pr_mirror_y":true}));
+    e.state=Tools::step(&e).unwrap().state;
+    for input in [Input::Enter,pt(tip)] {
+        e.input=input;
+        let r=Tools::step(&e).unwrap();
+        assert!(r.error.is_some() && !r.done && r.create.is_empty());
+        assert_eq!(r.state,e.state);
+    }
+    e.input=Input::Hover{point:[3.,4.,0.]};
+    let r=Tools::step(&e).unwrap();
+    assert_eq!(r.state,e.state);
+    assert_eq!(r.preview.len(),13);
+    for input in [pt([3.,4.,0.]),pt([0.,0.,0.]),Input::Undo,pt([0.,4.,0.])] {
+        e.input=input;
+        let r=Tools::step(&e).unwrap();
+        assert!(r.error.is_none() && !r.done && r.create.is_empty());
+        e.state=r.state;
+        e.settings.insert("pr_end_diameter".into(),json!(1.8));
+    }
+    let groups=e.state["groups"].as_array().unwrap();
+    assert_eq!(groups.len(),2);
+    assert_eq!(groups[0][0]["diameters"][1],1.2);
+    assert_eq!(groups[1][0]["diameters"][1],1.8);
+    for item in groups.iter().flat_map(|g|g.as_array().unwrap()) { assert_eq!(item["start"],json!(tip)); }
+    e.input=Input::Enter;
+    let r=Tools::step(&e).unwrap();
+    assert!(r.done && r.error.is_none());
+    assert_eq!(r.create.len(),6);
+    assert!(r.create.iter().all(|g|mesh_of(g).is_closed()));
+}
+
+#[test]
+fn cylinder_support_shift_stages_hover_and_quad_mirror() {
+    let mut e = event(PRINTING, Input::Start, vec![], json!({
+        "pr_support_type":"cylinder", "pr_auto_supports":false,
+        "_tools_shift":true, "pr_mirror_x":true, "pr_mirror_y":true,
+    }));
+    let mut reply = Tools::step(&e).unwrap();
+    for (input, phase) in [(pt([3.,4.,1.]), "diameter"), (pt([4.,4.,1.]), "height")] {
+        e.state = reply.state; e.input = input;
+        reply = Tools::step(&e).unwrap();
+        assert_eq!(reply.state["cylinder_stage"], phase);
+        assert!(!reply.done && reply.create.is_empty() && !reply.preview.is_empty());
+    }
+    e.state = reply.state.clone();
+    e.input = Input::Hover { point:[3.,4.,6.] };
+    e.plane.y = [0.,0.,1.];
+    let hover = Tools::step(&e).unwrap();
+    assert!(!hover.done && hover.create.is_empty());
+    assert_eq!(hover.state, reply.state);
+    e.input = pt([3.,4.,6.]);
+    let finished = Tools::step(&e).unwrap();
+    assert!(finished.done && finished.error.is_none());
+    assert_eq!(finished.create.len(),4);
+    assert_eq!(finished.state["cylinder_dimensions"],json!({"diameter":2.,"height":5.}));
+    for g in &finished.create {
+        let m = mesh_of(g);
+        assert!(m.is_closed() && m.volume()>0.);
+        let bounds=m.bbox();
+        assert!((bounds[1][2]-bounds[0][2]-5.).abs()<1e-9);
+        assert!((bounds[1][0]-bounds[0][0]-2.).abs()<1e-9);
+    }
+}
+
+#[test]
+fn cylinder_support_reuses_signed_dimensions_and_rejects_invalid_stage() {
+    let settings=json!({"pr_support_type":"cylinder","pr_auto_supports":false,"pr_diameter":2.,"pr_cylinder_height":-3.});
+    let reply=Tools::step(&event(PRINTING,pt([2.,3.,5.]),vec![],settings.clone())).unwrap();
+    assert!(reply.done && reply.create.len()==1);
+    assert_eq!(mesh_of(&reply.create[0]).bbox(),[[1.,2.,2.],[3.,4.,5.]]);
+    let mut e=event(PRINTING,pt([0.;3]),vec![],settings);
+    e.settings.insert("_tools_shift".into(),json!(true));
+    let started=Tools::step(&e).unwrap();
+    e.state=started.state; e.input=pt([0.;3]);
+    let invalid=Tools::step(&e).unwrap();
+    assert!(invalid.error.is_some() && invalid.create.is_empty());
+    assert_eq!(invalid.state["cylinder_stage"],"diameter");
 }

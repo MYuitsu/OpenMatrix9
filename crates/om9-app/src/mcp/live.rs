@@ -22,6 +22,11 @@ use std::{
 
 const MAX_LINE: u64 = 1024 * 1024;
 const IO_TIMEOUT: Duration = Duration::from_secs(5);
+
+pub(crate) fn transient_start_error(error: &io::Error) -> bool {
+    matches!(error.to_string().as_str(),
+        "budget exceeded: available physical RAM" | "budget exceeded: available system commit" | "budget exceeded: external memory headroom")
+}
 struct Request {
     value: Value,
     reply: mpsc::Sender<Value>,

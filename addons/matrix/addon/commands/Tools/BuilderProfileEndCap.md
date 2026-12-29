@@ -11,12 +11,14 @@ Tạo nắp bo tròn ở đầu profile.
 ## Cách dùng
 
 1. Chọn profile kín.
-2. Chỉnh độ nhô.
+2. Nhập độ nhô trực tiếp hoặc kéo tay nắm trắng. Giữ Shift khi kéo để đổi theo bước 0,10 mm.
 3. Enter.
 
 ## Tuỳ chọn (lệnh phụ)
 
 - Flip: đảo chiều.
+
+Click tham số hoặc nhấn chữ gạch dưới để chỉnh. Nhấp phải gửi nội dung đang gõ; khi CMD trống, nhấp phải xác nhận. Kéo phải để điều hướng.
 
 | Dòng lệnh | Ý nghĩa | Mặc định | Khoảng |
 |---|---|---|---|

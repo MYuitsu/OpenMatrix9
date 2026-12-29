@@ -404,6 +404,11 @@
   "readiness_state": "RUNTIME_VERIFIED_MANUAL_UI_PENDING",
   "acceptance_category": "THREEDM",
   "runtime_implementation": {
+    "rhino_import_recovery_2026_12_27": {
+      "status": "verified_selected_windows_release",
+      "scope": "Block unit dialog keyed by definition ID with explicit bulk choice. Manual desktop check pending.",
+      "evidence": "docs/validation/2026-12-27-rhino-import-recovery.md"
+    },
     "rhino_import_audit_2026_12_27": {
       "status": "partial_windows_release",
       "scope": "Missing block unit selection is unresolved. Desktop interaction pending.",

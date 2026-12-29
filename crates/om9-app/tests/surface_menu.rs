@@ -1711,6 +1711,15 @@ fn sweep2_history_builds_a_two_rail_brep_and_records_history() {
 
 #[test]
 fn sweep4_sews_four_rail_patches_into_a_polysurface() {
+    sweep4_rectangles(false);
+}
+
+#[test]
+fn sweep4_replays_with_opposite_profile_winding() {
+    sweep4_rectangles(true);
+}
+
+fn sweep4_rectangles(reverse: bool) {
     fn polyline(name: &str, points: Vec<[f64; 3]>) -> Entity {
         Entity::new(
             name,
@@ -1736,7 +1745,9 @@ fn sweep4_sews_four_rail_patches_into_a_polysurface() {
         polyline("rail 3", vec![[0.0, -2.0, 2.0], [10.0, -2.0, 2.0]]),
     ];
     let first = polyline("first", rectangle(0.0));
-    let second = polyline("second", rectangle(10.0));
+    let mut end = rectangle(10.0);
+    if reverse { end.reverse(); }
+    let second = polyline("second", end);
     let ids = [
         rails[0].id,
         rails[1].id,

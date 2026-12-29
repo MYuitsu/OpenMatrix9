@@ -25,6 +25,18 @@ impl Controller {
         if let Some(result) = self.dispatch_shared_gem_cluster(feature) {
             return result;
         }
+        // History shares icons with ordinary sweeps. Keep the native associative owner.
+        if self.curve_viewport && surface_edit::handles_history(feature) {
+            Self::availability(feature)?;
+            if self.is_running() { return Err(Error::Busy); }
+            self.cancel_addon_builder();
+            self.cancel_addon_session();
+            let need = if feature == surface_edit::SWEEP2_HISTORY { 2 } else { 1 };
+            if self.selection.len() <= need {
+                return self.start_interactive_session(feature, surface_edit::label(feature), "om9".into(), false, false);
+            }
+            return self.dispatch_sweep_history(feature);
+        }
         // An enabled add-on that provides the command (by its code, or by the catalog code of
         // the icon bound to this built-in feature) runs instead of the built-in.
         if let Some(code) = self.addon_code(feature).or_else(|| {
@@ -44,6 +56,31 @@ impl Controller {
         // One command at a time: a built-in command closes an open add-on builder or session.
         self.cancel_addon_builder();
         self.cancel_addon_session();
+        // Use the same interactive implementations for tools whose original built-in
+        // path only accepts a preselection or lacks the viewport editing stage.
+        if self.curve_viewport && let Some(binding) = crate::surface_menu::by_feature(feature) {
+            use om9_surfaces as s;
+            if self.selection.is_empty() || matches!(binding.icon,
+                s::PLANE | s::DRAPE | s::OFFSET | s::SPLIT_ISO | s::LOFT | s::VAR_FILLET
+                | s::VAR_CHAMFER | s::VAR_OFFSET | s::VAR_BLEND | s::SOFT_EDIT | s::SEAM
+                | s::BLEND | s::TWEEN | s::SWEEP1 | s::SWEEP2 | s::FILLET | s::CHAMFER
+                | s::MATCH | s::CUTTING_PLANE | s::EXTEND | s::SET_TANGENT
+            ) {
+                return self.start_local_surface(binding.icon);
+            }
+        }
+        if let Some(binding) = crate::curve_menu::by_feature(feature) {
+            use om9_curve_tools as t;
+            if matches!(binding.icon, t::SKETCH | t::SKETCH_SRF | t::SKETCH_MESH |
+                t::ANGLE_ISO | t::BLEND_ADJ | t::ARC_BLEND | t::SEAM | t::DIVIDE |
+                t::BLEND | t::REFIT | t::OFFSET_ON_SRF | t::POLY_ON_SRF | t::INTERP_ON_SRF |
+                t::SOFT_EDIT | t::OFFSET_NORMAL | t::CRV2VIEW_HISTORY | t::CRV2VIEW |
+                om9_curves::INTERP)
+                && self.curve_viewport
+            {
+                return self.start_local_curve(binding.icon);
+            }
+        }
         if super::metal::handles_command(feature) {
             return self.dispatch_metal_tool(feature);
         }
@@ -81,7 +118,7 @@ impl Controller {
             return self.dispatch_ring_cutter(feature);
         }
         if matches!(feature, "OM9-TOOLS-017" | "gvJoinHistory" | "JoinHistory") {
-            return self.create_join_history();
+            return self.begin_join_history();
         }
         if super::ring_tools::handles_command(feature) {
             return self.dispatch_ring_tool(feature);

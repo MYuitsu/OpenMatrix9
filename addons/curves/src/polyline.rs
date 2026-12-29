@@ -308,7 +308,11 @@ pub fn step(e: &Event) -> Reply {
                     "The point repeats the last one"
                 });
             };
-            if st.points.len() >= 3 && dist(end, st.points[0]) <= AUTO_CLOSE && seg == Seg::Line {
+            if st.points.len() >= 3
+                && !e.flag("_curve_alt", false)
+                && dist(end, st.points[0]) <= AUTO_CLOSE
+                && seg == Seg::Line
+            {
                 return st.finish(true);
             }
             st.points.push(end);

@@ -217,6 +217,13 @@
       "scope": "Icon mapping, default invocation and owner parameters with underlined accelerators must be integrated and verified for a complete command.",
       "production_implementation_promoted": false,
       "manual_gate_promoted": false
+    },
+    "tools_input_2026_12_27": {
+      "status": "PARTIAL_MANUAL_UI_PENDING",
+      "scope": "Tools inline accelerators and value drafts, guarded secondary-click navigation, End Cap typed amount/white VCH/Shift 0.10 mm, Curve End selecting hit, and native Join History postselection",
+      "evidence": "docs/validation/tools-matrix8-9-input-audit.md",
+      "limitations": "Desktop/DPI and advanced per-command modes remain pending. Broad addon_session run: 40 passed, 43 failed with physical-RAM admission errors, 10 ignored; not a green suite.",
+      "human_approval": null
     }
   },
   "sdk_integration_plan": {

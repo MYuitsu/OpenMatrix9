@@ -9,6 +9,8 @@ use std::collections::BTreeSet;
 use om9_core::{geometry::{Geometry, Point3}, identity::ObjectId, top11, transaction::Mutation};
 
 enum WorkerRequest {
+    #[cfg(feature = "occt-brep")]
+    SweepGrips(TransactionRequest),
     Ready(TransactionRequest),
     Dependent(TransactionRequest),
     RingRail(TransactionRequest),
@@ -74,6 +76,24 @@ struct TrimResume {
 impl Drop for JoinHistoryJob { fn drop(&mut self) { self.cancel.cancel(); } }
 
 impl Controller {
+    pub(super) fn request_grip_history(&mut self, ids: &[ObjectId], mutations: Vec<Mutation>)
+        -> Result<Option<Vec<Mutation>>>
+    {
+        #[cfg(feature = "occt-brep")]
+        if self.background_join_history && self.history_update
+            && super::sweep4_history::affected(self.document(), ids)
+        {
+            let request = TransactionRequest::new("Grip edit", mutations);
+            self.request_join_history_worker(WorkerRequest::SweepGrips(request), Vec::new(), None, None)?;
+            return Ok(None);
+        }
+        if self.source_edits_update_join_history(ids) {
+            self.request_join_history_edit_worker(TransactionRequest::new("Grip edit", mutations))?;
+            return Ok(None);
+        }
+        Ok(Some(mutations))
+    }
+
     pub(crate) fn enable_background_join_history(&mut self) { self.background_join_history = true; }
 
     pub(super) fn source_edits_update_join_history(&self, ids: &[om9_core::identity::ObjectId]) -> bool {
@@ -167,7 +187,11 @@ impl Controller {
         guards: Vec<ExternalMemoryReservation>, guard_storage: Option<ExternalMemoryReservation>,
         request_owner: Option<ExternalMemoryReservation>) -> Result<()> {
         let ring_rail = matches!(&request, WorkerRequest::RingRail(_));
-        let dependent = matches!(&request, WorkerRequest::RingRail(_) | WorkerRequest::Dependent(_))
+        #[cfg(feature = "occt-brep")]
+        let sweep_grips = matches!(&request, WorkerRequest::SweepGrips(_));
+        #[cfg(not(feature = "occt-brep"))]
+        let sweep_grips = false;
+        let dependent = sweep_grips || matches!(&request, WorkerRequest::RingRail(_) | WorkerRequest::Dependent(_))
             || (matches!(&request, WorkerRequest::Mirror { .. }) && self.history_update
                 && self.document().history.recipes.values().any(|recipe|
                     matches!(recipe.command.as_str(), om9_core::gem_placement::GEM_CONTROL_HISTORY_COMMAND | om9_core::gem_pave::PAVE_PRONG_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_HISTORY_COMMAND | om9_core::producers::GEM_FLOW_SETTING_HISTORY_COMMAND | om9_core::producers::GEM_CONTROL_SETTING_HISTORY_COMMAND | om9_core::producers::RAIL_PROFILE_COMMAND | super::smart_blend::COMMAND | super::pipe_history::COMMAND | super::mirror_history::COMMAND) && recipe.policy.update
@@ -188,6 +212,8 @@ impl Controller {
             MemoryClass::CpuCache, bytes, held.bytes, physical, Usage::default())?;
         let limits = *self.coordinator.limits();
         let input_bytes = match &request { WorkerRequest::Ready(request) | WorkerRequest::Dependent(request) | WorkerRequest::RingRail(request) => request.worker_input_bytes(&limits)?,
+            #[cfg(feature = "occt-brep")]
+            WorkerRequest::SweepGrips(request) => request.worker_input_bytes(&limits)?,
             WorkerRequest::Mirror { allowance, .. } => *allowance };
         let request_owner = match request_owner { Some(owner) => owner, None => self.coordinator.reserve_external_memory_with_held(MemoryClass::CpuCache,
             input_bytes, physical, held)? };
@@ -210,6 +236,12 @@ impl Controller {
                 let coordinator = peer.coordinator();
                 if worker_cancel.is_canceled() { return Err(Error::Canceled); }
                 let request = match request {
+                    #[cfg(feature = "occt-brep")]
+                    WorkerRequest::SweepGrips(mut request) => {
+                        super::sweep4_history::refit(coordinator, document, &mut request,
+                            &mut owners._request, &worker_cancel)?;
+                        request
+                    }
                     WorkerRequest::Ready(request) | WorkerRequest::Dependent(request) | WorkerRequest::RingRail(request) => request,
                     WorkerRequest::Mirror { mut ids, brep_deflections, origin, normal, .. } => {
                         let doc = coordinator.world().documents.get(&document).ok_or(Error::Missing("history edit document"))?;

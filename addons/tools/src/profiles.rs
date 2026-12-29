@@ -345,7 +345,9 @@ fn second_rail_height(second: Option<&Selected>, origin: Vec3, up: Vec3, fallbac
     }
 }
 
-fn parse_added_stations(raw: &str) -> Vec<(f64, f64, f64, String)> {
+// Old pinned profiles have four fields. New pins also retain local transforms
+// and orientation, so detaching a mirror does not move its section.
+fn parse_added_stations(raw: &str) -> Vec<(f64, f64, f64, String, [f64; 6], Option<&str>)> {
     raw.split(';')
         .filter_map(|item| {
             let parts: Vec<&str> = item.split(',').map(str::trim).collect();
@@ -355,7 +357,14 @@ fn parse_added_stations(raw: &str) -> Vec<(f64, f64, f64, String)> {
             let pos = parts[0].parse::<f64>().ok()?;
             let w = parts[1].parse::<f64>().ok()?;
             let h = parts[2].parse::<f64>().ok()?;
-            Some((pos, w, h, parts[3].to_owned()))
+            let mut transform = [0.; 6];
+            if parts.len() > 4 {
+                if parts.len() != 11 { return None; }
+                for (v, field) in transform.iter_mut().zip(&parts[4..10]) {
+                    *v = field.parse::<f64>().ok().filter(|n| n.is_finite())?;
+                }
+            }
+            Some((pos, w, h, parts[3].to_owned(), transform, parts.get(10).copied()))
         })
         .collect()
 }
@@ -385,6 +394,15 @@ pub fn profile_placer(e: &Event) -> Reply {
     let off_z = e.number("pp_offset_z", 0.0);
     let orient = e.text("pp_orient", "y_axis").to_owned();
     let mirror = e.flag("pp_mirror", false);
+    let sign = if e.flag("pp_mirror_rotate", true) { -1. } else { 1. };
+    let mut detached = None;
+    let mut stations = Vec::new();
+    let station = |pos: f64, w: f64, h: f64, shape: &str, tr: [f64; 6], orientation: &str| {
+        json!({"pp_position":pos.rem_euclid(360.),"pp_top_width":w,"pp_top_height":h,
+            "pp_shape":shape,"pp_tilt":tr[0],"pp_twist":tr[1],"pp_roll":tr[2],
+            "pp_offset_x":tr[3],"pp_offset_y":tr[4],"pp_offset_z":tr[5],"pp_orient":orientation,
+            "pp_size_system":e.text("pp_size_system","us"),"pp_ring_size":e.number("pp_ring_size",7.)})
+    };
     let added_raw = e.text("pp_added_stations", "").to_owned();
 
     let cs = crate::curves(e);
@@ -399,6 +417,7 @@ pub fn profile_placer(e: &Event) -> Reply {
     if mode == "free_place" {
         let extra = parse_added_stations(&added_raw);
         let active_rad = pos_deg.to_radians();
+        stations.push(station(pos_deg,tw,th,&kind,[tilt,twist,roll,off_x,off_y,off_z],&orient));
         let (orig, across, up, tangent) = station_frame(primary_rail, r, active_rad, &orient);
         let eff_h = second_rail_height(secondary_rail, orig, up, th);
         out.push(place_profile_on_frame(
@@ -414,8 +433,10 @@ pub fn profile_placer(e: &Event) -> Reply {
             roll,
             [off_x, off_y, off_z],
         ));
-        if mirror && pos_deg.abs() > 0.5 && (pos_deg - 180.0).abs() > 0.5 {
-            let m_rad = (-pos_deg).to_radians();
+        if mirror && pos_deg.to_radians().sin().abs() > 1e-9 {
+            let m_pos = (-pos_deg).rem_euclid(360.);
+            let m_rad = m_pos.to_radians();
+            stations.push(station(m_pos,tw,th,&kind,[sign*tilt,sign*twist,sign*roll,sign*off_x,off_y,off_z],&orient));
             let (m_orig, m_ac, m_up, m_tan) = station_frame(primary_rail, r, m_rad, &orient);
             let m_h = second_rail_height(secondary_rail, m_orig, m_up, th);
             out.push(place_profile_on_frame(
@@ -426,15 +447,18 @@ pub fn profile_placer(e: &Event) -> Reply {
                 m_ac,
                 m_up,
                 m_tan,
-                -tilt,
-                -twist,
-                -roll,
-                [-off_x, off_y, off_z],
+                sign * tilt,
+                sign * twist,
+                sign * roll,
+                [sign * off_x, off_y, off_z],
             ));
+            detached = Some(format!("{m_pos},{tw},{th},{kind},{},{},{},{},{off_y},{off_z},{orient}",
+                sign * tilt, sign * twist, sign * roll, sign * off_x));
         }
-        for (epos, ew, eh, eshape) in &extra {
+        for (epos, ew, eh, eshape, tr, saved_orient) in &extra {
+            stations.push(station(*epos,*ew,*eh,eshape,*tr,saved_orient.unwrap_or(&orient)));
             let er = epos.to_radians();
-            let (eo, ea, eu, et) = station_frame(primary_rail, r, er, &orient);
+            let (eo, ea, eu, et) = station_frame(primary_rail, r, er, saved_orient.unwrap_or(&orient));
             let final_h = second_rail_height(secondary_rail, eo, eu, *eh);
             out.push(place_profile_on_frame(
                 eshape,
@@ -444,13 +468,11 @@ pub fn profile_placer(e: &Event) -> Reply {
                 ea,
                 eu,
                 et,
-                0.0,
-                0.0,
-                0.0,
-                [0.0; 3],
+                tr[0], tr[1], tr[2], [tr[3], tr[4], tr[5]],
             ));
         }
         let deg_scale = 180.0 / (PI * r.max(5.0));
+        let base = add(orig, add(scale(tangent, off_z), add(scale(across, off_x), scale(up, off_y))));
         handles = vec![
             json!({
                 "id": "pp_pos",
@@ -469,7 +491,7 @@ pub fn profile_placer(e: &Event) -> Reply {
                 "id": "pp_width",
                 "key": "pp_top_width",
                 "label": "TopWidth",
-                "pos": add(orig, add(scale(across, tw * 0.5), scale(up, eff_h * 0.5))),
+                "pos": add(base, add(scale(across, tw * 0.5), scale(up, eff_h * 0.5))),
                 "axis": across,
                 "value": tw,
                 "min": 0.5,
@@ -482,7 +504,7 @@ pub fn profile_placer(e: &Event) -> Reply {
                 "id": "pp_height",
                 "key": "pp_top_height",
                 "label": "TopHeight",
-                "pos": add(orig, scale(up, eff_h)),
+                "pos": add(base, scale(up, eff_h)),
                 "axis": up,
                 "value": th,
                 "min": 0.2,
@@ -495,7 +517,7 @@ pub fn profile_placer(e: &Event) -> Reply {
                 "id": "pp_tilt",
                 "key": "pp_tilt",
                 "label": "Tilt",
-                "pos": add(orig, add(scale(up, eff_h + 0.7), scale(tangent, 0.3))),
+                "pos": add(base, add(scale(up, eff_h + 0.7), scale(tangent, 0.3))),
                 "axis": tangent,
                 "value": tilt,
                 "min": -85.0,
@@ -508,29 +530,58 @@ pub fn profile_placer(e: &Event) -> Reply {
                 "id": "pp_twist",
                 "key": "pp_twist",
                 "label": "Twist",
-                "pos": add(orig, add(scale(across, -tw * 0.65), scale(up, eff_h * 0.5))),
+                "pos": add(base, add(scale(across, -tw * 0.65), scale(up, eff_h * 0.5))),
                 "axis": across,
                 "value": twist,
                 "min": -85.0,
                 "max": 85.0,
                 "scale": 18.0,
-                "color": [95, 224, 184],
+                "color": [240, 240, 245],
                 "kind": "disc"
+            }),
+            json!({
+                "id":"pp_roll", "key":"pp_roll", "label":"Roll",
+                "pos":add(base, scale(up, -1.5)), "axis":across,
+                "value":roll, "min":-85., "max":85., "scale":18.,
+                "color":[240,240,245], "kind":"disc"
+            }),
+            json!({
+                "id":"pp_off_x", "key":"pp_offset_x", "label":"XOffset",
+                "pos":add(base, scale(across, -tw * 0.5 - 1.)), "axis":across,
+                "value":off_x, "min":-10., "max":10., "scale":1.,
+                "color":[255,220,110], "kind":"arrow"
+            }),
+            json!({
+                "id":"pp_off_z", "key":"pp_offset_z", "label":"ZOffset",
+                "pos":add(base, scale(tangent, 2.)), "axis":tangent,
+                "value":off_z, "min":-10., "max":10., "scale":1.,
+                "color":[255,220,110], "kind":"arrow"
             }),
             json!({
                 "id": "pp_off_y",
                 "key": "pp_offset_y",
                 "label": "YOffset",
-                "pos": add(orig, scale(up, off_y)),
+                "pos": add(base, scale(across, tw * 0.5 + 1.)),
                 "axis": up,
                 "value": off_y,
                 "min": -10.0,
                 "max": 10.0,
                 "scale": 1.0,
                 "color": [255, 220, 110],
-                "kind": "dot"
+                "kind": "arrow"
             }),
         ];
+        if secondary_rail.is_some() {
+            handles.retain(|h| h["key"] != "pp_top_height");
+        }
+        if detached.is_some() {
+            let (other, _, _, axis) = station_frame(primary_rail, r, (-pos_deg).to_radians(), &orient);
+            handles.push(json!({
+                "id":"pp_mirror_pos", "key":"pp_position", "label":"Position",
+                "pos":other, "axis":axis, "value":pos_deg, "min":0., "max":360.,
+                "scale":-deg_scale, "color":[235,75,75], "kind":"dot"
+            }));
+        }
         summary = format!(
             "{} profile(s) ({kind}) on {} mm rail",
             out.len(),
@@ -551,6 +602,7 @@ pub fn profile_placer(e: &Event) -> Reply {
         }
         // Use one placed frame for both sections and their drag handles.
         for &(ang, w, h, _, _) in &st {
+            stations.push(station(ang.to_degrees(),w,h,&kind,[tilt,twist,roll,off_x,off_y,off_z],&orient));
             let (orig, across, up, tangent) = station_frame(primary_rail, r, ang, &orient);
             let height = second_rail_height(secondary_rail, orig, up, h);
             out.push(place_profile_on_frame(
@@ -584,7 +636,9 @@ pub fn profile_placer(e: &Event) -> Reply {
     }
 
     if matches!(e.input, Input::Enter) {
-        return Reply::finish(out).say(format!("Profile Placer: {summary}"));
+        let mut reply = Reply::finish(out).say(format!("Profile Placer: {summary}"));
+        reply.state = json!({"pp_stations":stations, "pp_linked_pair":detached.is_some()});
+        return reply;
     }
 
     let mut preview = out;
@@ -595,6 +649,9 @@ pub fn profile_placer(e: &Event) -> Reply {
         "pp_detected_rails": cs.len(),
         "pp_has_second_rail": secondary_rail.is_some(),
         "pp_rail_diameter": 2.0 * r,
+        "ring_diameter": primary_rail.is_some().then_some(2.0 * r),
+        "pp_detached": detached,
+        "pp_pin": format!("{pos_deg},{tw},{th},{kind},{tilt},{twist},{roll},{off_x},{off_y},{off_z},{orient}"),
         "builder_handles": handles,
     });
     Reply::ask(
@@ -666,6 +723,7 @@ pub fn outside_rail(e: &Event) -> Reply {
         format!("Outside Ring Rail: {summary}. Drag handles or adjust in builder, Enter to create"),
         json!({
             "orr_rail_diameter": 2.0 * r,
+            "ring_diameter": has_rail.then_some(2.0 * r),
             "builder_handles": handles,
         }),
     )

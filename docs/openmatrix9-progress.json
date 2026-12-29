@@ -1,4 +1,228 @@
 {
+  "tools_visibility_2026_12_29": {
+    "status": "RELEASE_WINDOWS_MENU_VERIFIED",
+    "visible": 29,
+    "registered": 31,
+    "scope": "3D Printing stays on page 1. Only Bermark Library and Stuller Findings Library are hidden in Tools.",
+    "evidence": "docs/validation/tools-matrix8-9-input-audit.md",
+    "latest_build_log": "build/logs/cargo-20261229-110010-187060-26800.log",
+    "addon_build_log": "build/logs/cargo-20261229-110158-936735-34876.log",
+    "latest_executable_sha256": "43331462429cb95f3a02235805608a1c3e5a5bc41ca631ce77a29989068663d6",
+    "addon_sha256": "c84ff7a14602080789e779cf777ebc2ee765772fa41a54a1dd17cda832aef7f7",
+    "route_log": "build/logs/cargo-20261229-105439-260952-11440.log",
+    "tests": "Two egui menu checks and 31 command routes with add-ons enabled and disabled.",
+    "windows": "Release with the locally built system add-on. Observed 20 + 9 icons, opened 3D Printing Supports by mouse and cancelled with Escape. Clean exit.",
+    "limitations": "No new support geometry or print output checked in this release smoke test.",
+    "next_document": "docs/validation/tools-matrix8-9-input-audit.md",
+    "next_action": "Verify grip dragging and linked Sweep 4 updates in the Windows application."
+  },
+  "tools_branches_2026_12_29": {
+    "stage": "build-validation",
+    "status": "TOOLS_FOLDED_RAIL_PARTIAL",
+    "menu_entries": 31,
+    "evidence": "docs/validation/tools-matrix8-9-input-audit.md",
+    "scope": "Set Plane on active section or pending copy, reversed picks, multiple intersections and Sweep 4.",
+    "tests": "See Windows audit for branch checks, input pairs, regression evidence and limits.",
+    "limitations": "Open folded rails tested with two sections. More folds, closed loops, automatic control point edits and vendor libraries remain open.",
+    "next_document": "docs/validation/tools-matrix8-9-input-audit.md",
+    "next_action": "Check linked profiles after changing individual rail control points with History enabled.",
+    "latest_build_log": "build/logs/cargo-20261229-031050-798376-11436.log",
+    "latest_executable_sha256": "bbf7767c3be8a50ee011b0d895de1d9821c81ac711efe44ebc461e494bbb3509",
+    "addon_sha256": "5671c8149f4c6dad3f937a302b3f40e1ed581e3951dbe831e50b261e12a311ef"
+  },
+  "tools_four_2026_12_29": {
+    "stage": "build-validation",
+    "status": "TOOLS_FOUR_RAIL_PARTIAL",
+    "menu_entries": 31,
+    "evidence": "docs/validation/tools-matrix8-9-input-audit.md",
+    "scope": "Four Rail Add Profile and Move on four curved NURBS, individual shape, undo and Profile End Cap Shift drag.",
+    "tests": "See Windows audit for source comparison, substeps, logs and test limitations.",
+    "limitations": "Rotate Y dragged on straight rails, typed on curved rails. Physical Shift combined with mouse and multi-intersection sweeps remain open.",
+    "next_document": "docs/validation/tools-matrix8-9-input-audit.md",
+    "next_action": "Check Sweep 4 across multiple curved intersections and section twists.",
+    "latest_build_log": "build/logs/cargo-20261229-022200-501560-53192.log",
+    "latest_executable_sha256": "89f55a97fb2d8f43f2430cd7379cde2b234e9f602ad9e5b5331ed4f5c0f58f0d",
+    "addon_sha256": "47d24742f3470003d21b4ade2f7b529af422d4c15b7f04277320f972e5524afa"
+  },
+  "tools_modifiers_2026_12_29": {
+    "stage": "build-validation",
+    "status": "TOOLS_MODIFIERS_PARTIAL",
+    "menu_entries": 31,
+    "evidence": "docs/validation/tools-matrix8-9-input-audit.md",
+    "scope": "Tools shortcuts, Ctrl/Shift, batch sizing, Boolean cutter selection and Blend Supports L L L Esc.",
+    "tests": "See audit for native egui replay, paired inline actions and Windows menu cancellation.",
+    "limitations": "Ctrl and Shift combined with pointer input replayed at egui level. Physical input combinations, BRep and complex rails remain open.",
+    "next_document": "docs/validation/2026-12-14-tools-manual.md",
+    "next_action": "Verify curved rail and individual profile handle edits against Book 2 pages 135-142.",
+    "latest_build_log": "build/logs/cargo-20261229-015021-499845-64524.log",
+    "latest_executable_sha256": "6abdced868fd2f086074588d082d3cd457fe94ff7af7c29171113f33bd780a69",
+    "addon_sha256": "292ba38d0f99e3d56007b238ae132991fe8bac4b61c6d045ef056f8e2c42bfd6"
+  },
+  "tools_undo_boolean_2026_12_29": {
+    "stage": "build-validation",
+    "status": "TOOLS_UNDO_BOOLEAN_PARTIAL",
+    "menu_entries": 31,
+    "evidence": "docs/validation/tools-matrix8-9-input-audit.md",
+    "scope": "Boolean Builder undo guard and repeated Windows Blend Supports L / Esc input.",
+    "tests": "See audit for real window, input events and geometry evidence.",
+    "limitations": "Prior window closure not reproduced. Mesh Builder tested, BRep, dependent History and all modifier gestures remain open.",
+    "next_document": "docs/validation/tools-matrix8-9-input-audit.md",
+    "next_action": "Verify advanced Boolean BRep workflow and individual curved rail edits.",
+    "latest_build_log": "build/logs/cargo-20261229-005920-916990-4040.log",
+    "latest_executable_sha256": "1efc4cdd496c8e9cd768d35d6d49da6ca5e74faf21f0f2e6522e0a3e5086b2b7",
+    "addon_sha256": "292ba38d0f99e3d56007b238ae132991fe8bac4b61c6d045ef056f8e2c42bfd6"
+  },
+  "tools_blend_supports_2026_12_29": {
+    "stage": "build-validation",
+    "status": "TOOLS_BLEND_SUPPORTS_PARTIAL",
+    "menu_entries": 31,
+    "evidence": "docs/validation/tools-matrix8-9-input-audit.md",
+    "scope": "3D Printing, Blend Supports via panel and command line.",
+    "tests": "See audit for Windows mouse and keyboard checks, integration and geometry tests.",
+    "limitations": "Mesh approximations. Arbitrary surface contact, clearance and print suitability unverified.",
+    "next_document": "docs/validation/tools-matrix8-9-input-audit.md",
+    "next_action": "Check BRep Boolean and individual curved rail edits, and verify contact projection on curved models.",
+    "latest_build_log": "build/logs/cargo-20261229-004323-859424-62452.log",
+    "latest_executable_sha256": "e30573000227a9df06b8e3a182ad6cb832b6b25a6379f510b40fc366c1e8ae0a",
+    "addon_sha256": "5f6c628c781a12bd0251b3c553635c425a67778167c86b1d43ad7098b023d612"
+  },
+  "tools_mirror_four_2026_12_28": {
+    "stage": "build-validation",
+    "status": "TOOLS_MIRROR_FOUR_RAIL_PARTIAL",
+    "menu_entries": 31,
+    "evidence": "docs/validation/tools-matrix8-9-input-audit.md",
+    "scope": "F6 Profile MSR and Break Mirror after placement, Four Rail Move and Rotate Z, Sweep 4 profile selection.",
+    "tests": "See audit for Windows gestures, Rust integration and source metadata checks.",
+    "limitations": "No inferred links for legacy files. Curved rail cases and advanced Tools workflows remain partial.",
+    "next_document": "docs/validation/tools-matrix8-9-input-audit.md",
+    "next_action": "Verify replay after individual curved rail edits, Blend Supports and Boolean BRep.",
+    "latest_build_log": "build/logs/cargo-20261228-212839-131170-2328.log",
+    "latest_executable_sha256": "4fc5d5e3d7fa1bf1797bf12cef2f43ba2343623197cf2f556db93209602d7427",
+    "addon_sha256": "3c7cf7384dd8e690da5d77229cbc1fe468e51ed21f8c2d6313fa5f8d385fd4da"
+  },
+  "tools_boolean_f6_2026_12_28": {
+    "stage": "build-validation",
+    "status": "TOOLS_BOOLEAN_F6_PRINT_INSET_PARTIAL",
+    "menu_entries": 31,
+    "evidence": "docs/validation/tools-matrix8-9-input-audit.md",
+    "scope": "Boolean mesh Difference from F6 and panel, pick order, reset, interactive U for printing and surface inset.",
+    "tests": "See audit for individual Windows and Rust results.",
+    "limitations": "Advanced gestures and exact BRep workflows remain partial.",
+    "next_document": "docs/validation/tools-matrix8-9-input-audit.md",
+    "next_action": "Check linked profile edits, Sweep 4 History and BRep Boolean workflows.",
+    "latest_build_log": "build/logs/cargo-20261228-204735-236364-13216.log",
+    "latest_executable_sha256": "275d782e9ef7bcea101ba579db228d3aa2b866b597e19264e175ef24b70dabb4",
+    "addon_sha256": "0d81d2cd03ba7c89cd12f286008398cfe8d9899b18205a8ad9550e4896cc94df"
+  },
+  "tools_advanced_input_2026_12_28": {
+    "stage": "build-validation",
+    "status": "TOOLS_31_WINDOWS_GESTURES_ADVANCED_PARTIAL",
+    "menu_entries": 31,
+    "evidence": "docs/validation/tools-matrix8-9-input-audit.md",
+    "scope": "19 additional Windows workflows. US and VNM sizes, profile MSR, Four Rail Profile, Object on Curve and signed Curve Transform scale.",
+    "tests": "31 live start/cancel checks and 25 paired egui mouse/key checks. See audit for actual pointer, key and automated checks.",
+    "limitations": "One or more gestures per command. Vendor data compatibility, arbitrary projection, old profile editing and advanced modes remain partial.",
+    "next_document": "docs/validation/tools-matrix8-9-input-audit.md",
+    "next_action": "Check linked profiles, larger Smart Blend networks, projection, multi-cutter Boolean and vendor catalogs.",
+    "latest_build_log": "build/logs/cargo-20261228-200550-547695-58228.log",
+    "latest_executable_sha256": "dd659caa48e5bfb7de2ae3f4c26a3aab5ff54a073322d572bd89e54f5d89cb87",
+    "addon_sha256": "4a39caa95bfc5d5cc98ec33c4eb901eb672c27d4f0e271c6a91fd601b1e9e0ab"
+  },
+  "tools_input_matrix_2026_12_28": {
+    "stage": "build-validation",
+    "status": "TOOLS_31_LIVE_START_CANCEL_PASSED_DESKTOP_PARTIAL",
+    "menu_entries": 31,
+    "evidence": "docs/validation/tools-matrix8-9-input-audit.md",
+    "scope": "Outside Rail Mid, Printing tapered supports, Join History, Smart Target Add, Curve End, Smart Blend and Smart MSR independent rotation.",
+    "tests": "All 31 menu entries opened and cancelled through live dispatch. 35 snap checks, 39 Tools provider checks and 11 host checks passed. See audit for Windows gestures and prior coverage.",
+    "limitations": "Partial desktop workflows. Tapered mesh projection uses a horizontal plane. Multi-branch networks and advanced modes remain open.",
+    "next_document": "docs/validation/tools-matrix8-9-input-audit.md",
+    "next_action": "Check Profile Placer MSR, Object on Curve target and variable spacing, and multi-branch Smart Blend networks.",
+    "latest_build_log": "build/logs/cargo-20261228-110816-765568-38612.log",
+    "latest_executable_sha256": "c8ab8a1ca248aeb8dbbab36083004f96ad91800367cbe82d03c9736e01e41bb3",
+    "addon_sha256": "d572ec99c6764caf628881065ac2d1adec484b3721121a2c198c4ba2456da7a9"
+  },
+  "project_catalog_memory_2026_12_27": {
+    "status": "TRANSIENT_RECOVERY_TESTED_DEFAULT_CATALOG_OPENED",
+    "tests": "Three deterministic memory admission tests. Desktop default catalog and MCP live available with unchanged catalog hash. No deliberate system-wide OOM.",
+    "evidence": "docs/validation/2026-12-27-project-catalog-memory-recovery.md"
+  },
+  "tools_input_matrix_2026_12_27": {
+    "stage": "build-validation",
+    "status": "TOOLS_31_LIVE_START_CANCEL_PASSED_DESKTOP_PARTIAL",
+    "menu_entries": 31,
+    "scope": "Shared command input, End Cap, Smart Target, Join History, Cylinder Supports, Outside Ring Rail History, Profile Placer Free Place and Object on Curve.",
+    "evidence": "docs/validation/tools-matrix8-9-input-audit.md",
+    "tests": "353 registered commands. All 31 Tools opened and cancelled via live menu dispatch. Eight input tests passed, followed by targeted F6 checks. Desktop checks include Ring Rail, Smart Target, End Cap, Cylinder Supports, Outside Ring Rail, Profile Placer and Object on Curve.",
+    "limitations": "Advanced modes and per-command desktop parity remain open. Shift plus mouse has egui evidence for End Cap and Cylinder. The cylinder is a closed mesh.",
+    "next_document": "docs/validation/tools-matrix8-9-input-audit.md",
+    "next_action": "Check Profile Placer MSR and sweep point editing, tapered supports, Object on Curve target and variable spacing modes.",
+    "build": "Rust host and own exported add-on in the validation profile, default Projects catalog and normal memory guards.",
+    "latest_build_log": "build/logs/cargo-20261227-220737-173796-17516.log",
+    "latest_executable_sha256": "ef0514dde775d329bfe72075385ffbd62b183d6db628e6b7fd38d24dc31ad43f",
+    "addon_sha256": "6a596dae0c82b4c71968e02e6ff5eb9af8384d318a63be2ae15ec50ad0cc2a16"
+  },
+  "surface_input_matrix_2026_12_27": {
+    "stage": "build-validation",
+    "feature_ids": [
+      "OM9-L2-03-17"
+    ],
+    "status": "PARTIAL_MANUAL_UI_PENDING",
+    "surface_menu_rows": 38,
+    "history_rows": 2,
+    "package_commands": 40,
+    "passed_unique_tests_including_regressions": 177,
+    "scope": "Windows standalone GUI and Matrix, initial Enter and secondary click comparison, staged input and pointer editing",
+    "evidence": "docs/validation/surface-matrix8-9-input-audit.md",
+    "manual_pending": [
+      "trimmed edges and GPU/DPI",
+      "advanced Blend shapes",
+      "Profile Placer and History updates"
+    ]
+  },
+  "rhino_import_recovery_2026_12_27": {
+    "jewelry_import_seconds_sum_of_medians": {
+      "paired_sweeps": 3,
+      "baseline": 73.4864139,
+      "release": 50.9762775
+    },
+    "stage": "build-validation",
+    "feature_ids": [
+      "OM9-L2-03-15",
+      "OM9-L2-01-13"
+    ],
+    "procedure_va": null,
+    "status": "verified_selected_windows_release",
+    "result": "Recovered 44 records on both Open and Import. The 93-file audit retained 909/909 geometry records. All 619 editable BReps, geometry, wire and mesh digests matched in six additional jewelry files. SDK-generated coverage only for archive 90.",
+    "uncertainty": "Camera mapping and desktop appearance remain unverified. The 30 SubD checks compare refined vertices, not analytic limits.",
+    "evidence": "docs/validation/2026-12-27-rhino-import-recovery.md",
+    "next_document": "OM9-L2-01-13 / L3-012 and L3-010",
+    "next_action": "Validate camera assignment, section visibility, units and SubD with a desktop-authored Rhino 9 file. Run the prepared Rhino 5 exchange batch."
+  },
+  "jewelry_skills_2026_12_27": {
+    "stage": "command-selection",
+    "feature_ids": [],
+    "procedure_va": null,
+    "status": "documentation_validated",
+    "scope": "Six product skills, shared command selection, offline circular layout helper and workflow routes. No product code changed.",
+    "outputs": [
+      "skills/openmatrix9-rings",
+      "skills/openmatrix9-earrings",
+      "skills/openmatrix9-bracelets",
+      "skills/openmatrix9-pendants",
+      "skills/openmatrix9-chains",
+      "skills/openmatrix9-accessories",
+      "skills/openmatrix9-command-selection",
+      "skills/openmatrix9-workflow/references/stages.json",
+      "docs/openmatrix9-skills.md",
+      "tools/tests/test_jewelry_round_layout.py"
+    ],
+    "evidence": "docs/validation/2026-12-27-jewelry-skills.md",
+    "tests": "966 PDF pages indexed. Six spacing and ten routing tests passed. Source and installed skills matched. Eight jewelry routes and 62 menu IDs resolved. Release headless probes covered placement, output type and Undo counts.",
+    "uncertainties": "Page-level text and topical review with selected visual checks. Product-specific fitting and mechanical guidance is inferred. No manufacturing, full model, save/reopen or desktop acceptance.",
+    "next_document": "skills/openmatrix9-pendants/SKILL.md",
+    "next_action": "Check bail clear opening and a matching chain end against a dimensioned assembly fixture."
+  },
   "mcp_search_2026_12_27": {
     "command_selection_skill_2026_12_27": {
       "status": "documentation_validated",
@@ -6,11 +230,18 @@
       "evidence": "skills/openmatrix9-command-selection/SKILL.md, step 2. Source and installed copies passed quick_validate.py, matched byte for byte and had both local reference files."
     },
     "stage": "build-validation",
-    "feature_ids": ["OM9-L2-01-02", "OM9-L3-01-02-001"],
+    "feature_ids": [
+      "OM9-L2-01-02",
+      "OM9-L3-01-02-001"
+    ],
     "procedure_va": null,
     "status": "validated",
     "scope": "Standalone Windows Release and Matrix 0.9.26, local MCP command discovery only. The existing Python adapter indexes menu metadata. Rust owns dispatch and geometry.",
-    "outputs": ["tools/om9_live_menu.py", "tools/om9_live_help.json", "tools/test_om9_live_menu.py"],
+    "outputs": [
+      "tools/om9_live_menu.py",
+      "tools/om9_live_help.json",
+      "tools/test_om9_live_menu.py"
+    ],
     "evidence": "docs/validation/2026-12-27-mcp-command-search.md",
     "tests": "14 Python tests passed, 378 exact IDs, 140 task phrases, 366 accepted routes and 12 expected preconditions. Eight tools advertised via installed stdio entry point. Median catalog lookup 3.3624 to 0.4171 ms. Rust mcp_stdio with test-fixtures and pinned Debug workers passed 13 with one existing desktop inspection ignored. Public source audit passed.",
     "uncertainties": "Requires matching enabled profile for execution. Search cannot certify selection, output type, History or command time. No live model edited.",
@@ -218,36 +449,68 @@
   },
   "local_rhino5_import_2026_12_25": {
     "stage": "build-validation",
-    "feature_ids": ["OM9-L2-03-15", "OM9-L2-01-13"],
+    "feature_ids": [
+      "OM9-L2-03-15",
+      "OM9-L2-01-13"
+    ],
     "procedure_va": null,
     "status": "partial_real_file_import_five_refusals",
     "result": "Six local archive-50 samples, 1125 model geometry records. SDK opened 6/6, Windows debug Controller Import passed 1/6. The success had 74 editable BReps, 29 placements, 102 roots, one shared definition and working Undo/Redo. Five refusals preserved document and history.",
-    "evidence": ["docs/validation/2026-12-25-rhino5-local-import.md"],
-    "uncertainties": ["Mesh and byte ceilings", "Unresolved history references", "Near-affine transforms", "Invalid BRep edges", "Desktop and release behavior"],
+    "evidence": [
+      "docs/validation/2026-12-25-rhino5-local-import.md"
+    ],
+    "uncertainties": [
+      "Mesh and byte ceilings",
+      "Unresolved history references",
+      "Near-affine transforms",
+      "Invalid BRep edges",
+      "Desktop and release behavior"
+    ],
     "next_document": "OM9_Milestones/M03 - Geometry 3DM/L2-01-13 - 14-febe-import-rhino-3dm/L3-007 - 3dm Mesh And Instance Blocks/l3.json",
     "next_action": "Reproduce small instance matrix roundoff with synthetic geometry and measure placement error. Isolate history references and large meshes separately."
   },
   "rhino_open_import_2026_12_25": {
     "stage": "build-validation",
-    "feature_ids": ["OM9-L2-03-15", "OM9-L2-01-13"],
+    "feature_ids": [
+      "OM9-L2-03-15",
+      "OM9-L2-01-13"
+    ],
     "procedure_va": null,
     "status": "partial_compatibility_verified_windows",
     "result": "Native projection and Import with Undo passed 45/45 SDK files, 320 source objects and 320 roots. The 26 v6-v8 files also passed Open. Four v5 files required explicit units. Two scaled v5 BReps use cached meshes. Fifteen SubDs use editable cages. Three clipping planes preserve editable surfaces and settings with clipping inactive.",
     "scope": "Archives 50 through 90. One generated v9 populated-table regression checks source records after .om9 reopen. Export remains at 50.",
-    "evidence": ["docs/validation/2026-12-25-rhino-compatibility.md", "crates/om9-app/tests/rhino_versions.rs", "docs/validation/opennurbs-test-roadmap.json"],
-    "uncertainties": ["Independent Rhino 9 documents and external blocks", "Native SubD evaluation, active clipping, cut hatching and live layouts", "Desktop picker interaction, release build and non-Windows runtime"],
+    "evidence": [
+      "docs/validation/2026-12-25-rhino-compatibility.md",
+      "crates/om9-app/tests/rhino_versions.rs",
+      "docs/validation/opennurbs-test-roadmap.json"
+    ],
+    "uncertainties": [
+      "Independent Rhino 9 documents and external blocks",
+      "Native SubD evaluation, active clipping, cut hatching and live layouts",
+      "Desktop picker interaction, release build and non-Windows runtime"
+    ],
     "next_document": "OM9_Milestones/M03 - Geometry 3DM/L2-01-13 - 14-febe-import-rhino-3dm/L3-012 - 3dm Golden Roundtrip Fixtures/l3.json",
     "next_action": "Compare independently authored Rhino 9 files with nested blocks, selective clipping and populated tables. Check transforms, units, appearance and retained identities after .om9 reopen."
   },
   "rhino_open_import_2026_12_24": {
     "stage": "build-validation",
-    "feature_ids": ["OM9-L2-03-15", "OM9-L2-01-13"],
+    "feature_ids": [
+      "OM9-L2-03-15",
+      "OM9-L2-01-13"
+    ],
     "procedure_va": null,
     "status": "partial_compatibility_verified_windows",
     "result": "Open, Import and Undo passed 26/26 v6-v8 SDK examples. Of 122 source objects, 119 produced roots, including 15 mesh substitutes. Three clipping planes remain unavailable. Five generated archive versions passed save/reopen, import and history checks.",
     "scope": "Open and Import for 3DM 50 through 90, archive 50 export unchanged. Partial block instances share admitted members.",
-    "evidence": ["docs/validation/2026-12-24-rhino-5-9.md", "crates/om9-app/tests/rhino_versions.rs"],
-    "uncertainties": ["Independent Rhino 9 application files", "Clipping planes and native SubD editing", "Interactive desktop picker and non-Windows builds"],
+    "evidence": [
+      "docs/validation/2026-12-24-rhino-5-9.md",
+      "crates/om9-app/tests/rhino_versions.rs"
+    ],
+    "uncertainties": [
+      "Independent Rhino 9 application files",
+      "Clipping planes and native SubD editing",
+      "Interactive desktop picker and non-Windows builds"
+    ],
     "next_document": "OM9_Milestones/M03 - Geometry 3DM/L2-01-13 - 14-febe-import-rhino-3dm/L3-012 - 3dm Golden Roundtrip Fixtures/l3.json",
     "next_action": "Compare independent Rhino 9 files with populated new tables and nested blocks against OM9 object counts, transforms and diagnostics."
   },
@@ -302,7 +565,9 @@
   "smart_blend_move_2026_12_16": {
     "stage": "feature-port-and-validation",
     "status": "scoped_live_move_verified",
-    "feature_ids": ["OM9-L3-04-04-003"],
+    "feature_ids": [
+      "OM9-L3-04-04-003"
+    ],
     "scope": "Smart Blend accepts the background Move rebuild with caller limits and cancellation checks. Verified changed endpoint and Undo after archive restore.",
     "evidence": "docs/validation/2026-12-16-smart-blend-move.md",
     "limits": "MCP Live Move on one handle, no claim of solid Pipe propagation or physical pointer drag coverage.",
@@ -312,7 +577,9 @@
   "join_history_restore_2026_12_16": {
     "stage": "feature-port-and-validation",
     "status": "scoped_controller_restore_validated",
-    "feature_ids": ["OM9-L3-03-13-005"],
+    "feature_ids": [
+      "OM9-L3-03-13-005"
+    ],
     "evidence": "docs/validation/2026-12-16-join-history-restore.md",
     "scope": "Register JoinHistory v1 on archive restore, publish matching geometry revisions on an unchanged replay and verify the next parent grip edit. 63 focused cases passed.",
     "limits": "Does not certify recovery of files re-saved as Unresolved or physical desktop picking.",
@@ -352,9 +619,15 @@
   },
   "ring_radial_alignment_2026_12_14": {
     "stage": "feature-port",
-    "feature_ids": ["OM9-L3-04-02-002", "OM9-L3-03-17-004"],
+    "feature_ids": [
+      "OM9-L3-04-02-002",
+      "OM9-L3-03-17-004"
+    ],
     "status": "scoped_windows_validated",
-    "outputs": ["docs/validation/2026-12-14-ring-rail-pair.md", "crates/om9-app/tests/outside_ring_rail.rs"],
+    "outputs": [
+      "docs/validation/2026-12-14-ring-rail-pair.md",
+      "crates/om9-app/tests/outside_ring_rail.rs"
+    ],
     "evidence": "The previous four-station test missed Euro Shank side and bottom overshoot between the handles. Updated lobe and radial alignment on the four-section circular ring sweep. Saved shank has sampled skew under 0.0001 degrees. All 21 focused Rust cases passed. Compared all 137 object IDs in the saved assembly. Only the outer rail and two surfaces changed. User approved the check for extrema between handles and radial alignment on reopen. Source and installed openmatrix9-command-selection passed quick_validate with matching hashes.",
     "uncertainties": "Only circular bores with corresponding radial stations use this mapping. Sampling does not certify manufacturing tolerances.",
     "next_document": "docs/validation/2026-12-14-ring-rail-pair.md",
@@ -382,10 +655,16 @@
   },
   "matrix_rail_pair_review_2026_12_14": {
     "stage": "feature-port",
-    "feature_ids": ["OM9-L3-04-02-001", "OM9-L3-04-02-002"],
+    "feature_ids": [
+      "OM9-L3-04-02-001",
+      "OM9-L3-04-02-002"
+    ],
     "procedure_va": null,
     "status": "in_progress",
-    "outputs": ["docs/validation/2026-12-14-ring-rail-pair.md", "docs/validation/command-source-viewport-checklist.md"],
+    "outputs": [
+      "docs/validation/2026-12-14-ring-rail-pair.md",
+      "docs/validation/command-source-viewport-checklist.md"
+    ],
     "evidence": "Release headless Matrix menu and saved geometry. Outside Rail lost the selected center offset and did not follow Replace. Oval at SideThickness 2.03 measured 1.7864 mm. Smooth Lock isolated the sampled lower stations.",
     "tests": "Isolated menu fixtures with temporary saves, comparison of source geometry and History, NURBS radial evaluation. No product code changed.",
     "uncertainties": "F6 Edit Outside, custom profiles, preview, Undo and desktop interaction remain unverified on this route.",
@@ -397,7 +676,12 @@
     "feature_ids": [],
     "procedure_va": null,
     "status": "documentation_validated",
-    "outputs": ["skills/openmatrix9-command-selection/SKILL.md", "skills/openmatrix9-command-selection/references/selection.md", "skills/openmatrix9-command-selection/references/runtime.md", "skills/openmatrix9-command-selection/scripts/check_geometry.py"],
+    "outputs": [
+      "skills/openmatrix9-command-selection/SKILL.md",
+      "skills/openmatrix9-command-selection/references/selection.md",
+      "skills/openmatrix9-command-selection/references/runtime.md",
+      "skills/openmatrix9-command-selection/scripts/check_geometry.py"
+    ],
     "evidence": "Offline page text and topic review of 246 + 342 + 94 + 284 pages, with targeted visual checks. SHA256 in reference table order: 8595cc94deaf53144210686439de29b90aa776472eaee0271d34d767cab6e246, 2eaede4e55f918dce71f3f303bf4febb2c6fe33486f62c86ddd06b9fed90877e, d632bc7ec879e4d24d38c3fa9cd097d24e7e07e501cc92e30507731cf6a300c2, f42df0ecced753d98afcf93c5442597fe842df75efb03b321170e11790fa84ce.",
     "tests": "quick_validate passed. Nine Python CLI cases included rejecting 75 live Mesh objects and accepting 46 Creation curves, one Surface and 30 Breps including 19 marked gems. Missing source ID, wrong layer, incomplete snapshot, instance, wrong gem type and curve-only cases exercised.",
     "uncertainties": "A state inventory cannot verify associative edits, physical fit or closure. Candidate commands from manuals are not OM9 certification.",
@@ -505,11 +789,22 @@
   },
   "viewport_grid_ghosted_2026_12_13": {
     "stage": "ui-viewports",
-    "feature_ids": ["OM9-L3-01-06-005", "OM9-L3-01-06-006", "OM9-L3-03-01-005"],
+    "feature_ids": [
+      "OM9-L3-01-06-005",
+      "OM9-L3-01-06-006",
+      "OM9-L3-03-01-005"
+    ],
     "procedure_va": null,
     "target": "standalone_om9",
     "status": "implemented",
-    "outputs": ["crates/om9-scene/src/workspace.rs", "crates/om9-app/src/ui.rs", "crates/om9-app/src/ui/sidebar_palettes.rs", "crates/om9-app/src/gpu_viewport.rs", "crates/om9-render/src/scene.rs", "crates/om9-app/tests/viewport_title_menu.rs"],
+    "outputs": [
+      "crates/om9-scene/src/workspace.rs",
+      "crates/om9-app/src/ui.rs",
+      "crates/om9-app/src/ui/sidebar_palettes.rs",
+      "crates/om9-app/src/gpu_viewport.rs",
+      "crates/om9-render/src/scene.rs",
+      "crates/om9-app/tests/viewport_title_menu.rs"
+    ],
     "evidence": "docs/validation/2026-12-13-grid-ghosted.md",
     "tests": "Default debug build passed. 27 app integration tests and 5 renderer tests passed with egui input and offscreen GPU readback. F7 changed 21534 sampled pixels in the target view and zero in Looking Down. Ghosted revealed the rear edge.",
     "uncertainties": "Desktop input pending. Per-face opacity and mixed grid state are OM9 choices. Library unit tests blocked by BRep fixture compilation.",
@@ -610,7 +905,11 @@
     "feature_ids": [],
     "procedure_va": null,
     "status": "documentation_validated",
-    "outputs": ["README.md", "README.en.md", "README.vi.md"],
+    "outputs": [
+      "README.md",
+      "README.en.md",
+      "README.vi.md"
+    ],
     "scope": "Standalone overview, platform launch instructions, source build, technical progress through 2026-12-09, contributors and donation details.",
     "evidence": [
       ".github/workflows/release.yml",
@@ -867,7 +1166,12 @@
     "status": "viewport_regressions_verified_desktop_comparison_open",
     "scope": "12 Settings commands. Mouse regression coverage includes component picking, dimensional drags, surface exclusion, active-prong editing, guide placement and F6.",
     "evidence": "docs/validation/2026-12-02-settings-mouse-audit.md",
-    "tests": ["crates/om9-app/tests/settings_pointer/handles.rs", "crates/om9-app/tests/settings_commands.rs", "crates/om9-app/tests/addon_session.rs", "addons/setting_tools/src/tests.rs"],
+    "tests": [
+      "crates/om9-app/tests/settings_pointer/handles.rs",
+      "crates/om9-app/tests/settings_commands.rs",
+      "crates/om9-app/tests/addon_session.rs",
+      "addons/setting_tools/src/tests.rs"
+    ],
     "boundary_probe": "Clicking 1 mm beyond the planar NURBS clears the preview and adds no prong. A translated trimmed NURBS with an inner loop rejects hits in the hole for both surface tools, including Enter after a miss.",
     "approved_skill_rule": "2026-12-02: Trimmed-face picking and Enter after a missed click for Prong on Surface and Bead on Surface. See skills/openmatrix9-feature-port/references/settings-prong-metal-contract.md.",
     "next_document": "docs/validation/2026-12-02-settings-mouse-audit.md",
@@ -877,7 +1181,12 @@
     "stage": "inventory",
     "status": "documentation_validated",
     "scope": "Preserve the 11 skill owners. Route feature-specific evidence, viewport interactions, Project Manager and Windows operations to focused references.",
-    "evidence": ["skills/openmatrix9-feature-port/SKILL.md", "skills/openmatrix9-workflow/references/stages.json", "skills/openmatrix9-ui/references/project-manager.md", "tools/tests/test_skill_reference_index.py"],
+    "evidence": [
+      "skills/openmatrix9-feature-port/SKILL.md",
+      "skills/openmatrix9-workflow/references/stages.json",
+      "skills/openmatrix9-ui/references/project-manager.md",
+      "tools/tests/test_skill_reference_index.py"
+    ],
     "observed": "Feature entry shrank from 47724 to 6239 bytes. Checked 85 relocated notes at their destinations. Independent read-only tasks found the Oval depth axis and M05 owner, FitPoints retry boundary, pending import during an Info draft, and the separate Layers styling, behavior and artwork owners. The Project Manager discoverability issue led to a dedicated route and updated selection metadata.",
     "tests": "12 Python tests passed. Source and installed route audits covered 14 stages and 3651 milestone records. All 11 skill entrypoints and 120 local Markdown links passed in each copy. The 24 synchronized files matched byte-for-byte. Installed CLI checks resolved Gem Loader, AFTER Clayoo, M02 Snap and Project Manager. The installed icon audit checked 58 Curve entries. Public-source audit reported no errors.",
     "uncertainties": "The four forward-test scenarios exercise representative requests. They do not measure automatic selection accuracy across all phrasings.",
@@ -885,7 +1194,10 @@
     "next_action": "When another command family gains verified behavior, add its evidence to the relevant reference and keep the entrypoint focused on choosing it."
   },
   "gem_catalog_wires_2026_12_02": {
-    "feature_ids": ["OM9-L3-04-09-003", "OM9-L2-01-06"],
+    "feature_ids": [
+      "OM9-L3-04-09-003",
+      "OM9-L2-01-06"
+    ],
     "status": "partial",
     "evidence": "docs/validation/2026-12-02-gem-catalog-wires.md",
     "scope": "59 procedural cut/shape combinations, one preset each, mesh and editable OCCT solid. Perimeter-only faceted tables, clipped wire guides, sampled dome and pearl shading. Topology inventory of 57 installed reference assets.",
@@ -896,7 +1208,12 @@
     "stage": "inventory",
     "status": "validated",
     "scope": "Shared working principle and task routing for the 11 OpenMatrix9 skills.",
-    "evidence": ["docs/openmatrix9-skills.md", "skills/openmatrix9-workflow/references/nguyen-tac-lam-viec.md", "skills/openmatrix9-workflow/references/stages.json", "tools/tests/test_skill_reference_index.py"],
+    "evidence": [
+      "docs/openmatrix9-skills.md",
+      "skills/openmatrix9-workflow/references/nguyen-tac-lam-viec.md",
+      "skills/openmatrix9-workflow/references/stages.json",
+      "tools/tests/test_skill_reference_index.py"
+    ],
     "tests": "11 Python tests passed. Source and installed routers audited 13 stages and 3651 milestone records with no missing route documents. All 22 source/installed entrypoints passed quick_validate and resolved the shared principle. SHA-256 matched for the 13 synchronized files. Public source audit returned zero errors.",
     "uncertainties": "Explicit route coverage is verified. Automatic skill selection for arbitrary chat prompts was not measured.",
     "next_document": "skills/openmatrix9-feature-port/SKILL.md",
@@ -917,7 +1234,9 @@
     "next_action": "Resolve rights to tracked manual material and embedded catalogs against the intended release and rights-holder permissions."
   },
   "clayoo_bezel_section_2026_12_02": {
-    "feature_ids": ["OM9-L3-09-09-003"],
+    "feature_ids": [
+      "OM9-L3-09-09-003"
+    ],
     "status": "partial",
     "evidence": "docs/validation/2026-12-02-clayoo-bezel.md",
     "scope": "Seat Length, Seat Angle and Dome Height traced to the Clayoo 2.0 view model and kernel control points. OM9 provides builder fields, CMD, a shared seat disc and a dome arrow.",
@@ -929,7 +1248,10 @@
     "stage": "ui-menu",
     "oval_table_validation": {
       "views": "build/settings-recording-20261202/oval-fixed/Oval-Wireframe-Shaded.png",
-      "tests": ["oval_table_draws_its_perimeter_without_fan_spokes", "oval_diamond_has_one_planar_table_in_the_editable_solid"],
+      "tests": [
+        "oval_table_draws_its_perimeter_without_fan_spokes",
+        "oval_diamond_has_one_planar_table_in_the_editable_solid"
+      ],
       "result": "Gem Loader creates one planar CAD table. Native perimeter and solid volume verified at 4, 16 and 128 stations. The local Matrix oval has an eight-edge table. OM9's default procedural oval uses 16."
     },
     "recording": {
@@ -939,7 +1261,11 @@
       "sha256": "f37e4e64e2ae2b6af244f860787203d509a35ab3d8db17cefb373be3ac83de8c",
       "scope": "GPU-rendered OM9 widget and viewport replay of all 12 Settings icons. Each example commits a document change. Clayoo Bezel includes both viewport handles and three numeric entries. The revised clip shows the oval table perimeter in shaded plan and side views. Stone and bezel XY bounding-box centers coincide after commit. Fixture preselection uses the controller. Original Matrix 9 surface parity remains open."
     },
-    "feature_ids": ["OM9-L2-04-14", "OM9-L2-04-15", "OM9-L3-09-09-003"],
+    "feature_ids": [
+      "OM9-L2-04-14",
+      "OM9-L2-04-15",
+      "OM9-L3-09-09-003"
+    ],
     "status": "partial",
     "scope": "Menu16 matches the installed Matrix 9 configuration in all 12 positions. Eleven commands resolve without the package, twelve with it enabled. The Windows DLL fixture creates and undoes Clayoo Bezel through both the icon and CMD on a translated and rotated native oval gem, preserving its typed record.",
     "evidence": "docs/validation/2026-12-02-settings-menu.md",
@@ -949,7 +1275,9 @@
   },
   "matrix_prong_style_inspection_2026_11_29": {
     "stage": "native-mapping",
-    "feature_ids": ["OM9-L3-04-13-005"],
+    "feature_ids": [
+      "OM9-L3-04-13-005"
+    ],
     "status": "partial",
     "scope": "Inspect Prong parameters, display a one-gem layout and local NURBS surface, preview/apply four sampled prongs to a verified round procedural mesh or B-rep gem, Match the linked feature and save/load its user-created .om9s recipe.",
     "evidence": "ref/matrix/analysis/matrix90/2026-11-29-prong-style-native.md",
@@ -960,7 +1288,9 @@
   },
   "matrix_bezel_outer_face_preview_2026_11_29": {
     "stage": "feature-port",
-    "feature_ids": ["OM9-L3-04-13-005"],
+    "feature_ids": [
+      "OM9-L3-04-13-005"
+    ],
     "status": "partial",
     "scope": "Reconstruct a cached outer-face thumbnail and stage a sampled non-Boolean mode-zero Bezel for round gems from local .mss or converted .om9s; persist its recipe for Match and user-created .om9s Save/Load.",
     "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
@@ -971,7 +1301,9 @@
   },
   "matrix_bezel_radial_surface_2026_11_29": {
     "stage": "feature-port",
-    "feature_ids": ["OM9-L3-04-13-005"],
+    "feature_ids": [
+      "OM9-L3-04-13-005"
+    ],
     "status": "partial",
     "scope": "Implemented the recovered radial tensor-product NURBS operation for already transformed Bezel section and outline curves.",
     "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
@@ -982,7 +1314,9 @@
   },
   "gem_reporter_mesh_volume_2026_11_29": {
     "stage": "feature-port",
-    "feature_ids": ["OM9-L3-04-13-008"],
+    "feature_ids": [
+      "OM9-L3-04-13-008"
+    ],
     "status": "partial",
     "scope": "Reporter uses actual closed mesh volume for mesh occurrences and labels procedural fallback and record-derived dimensions.",
     "evidence": "docs/validation/2026-11-28-gem-command-batch.md#gem-reporter-mesh-volume-follow-up",
@@ -993,7 +1327,9 @@
   },
   "matrix_bezel_mode_zero_controls_2026_11_29": {
     "stage": "feature-port",
-    "feature_ids": ["OM9-L3-04-13-005"],
+    "feature_ids": [
+      "OM9-L3-04-13-005"
+    ],
     "status": "partial",
     "scope": "The Matrix style reader computes seven recovered Bezel mode-zero intermediate pairs from an explicit or archived profile start reference.",
     "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
@@ -1004,7 +1340,9 @@
   },
   "gem_reporter_depth_2026_11_29": {
     "stage": "feature-port",
-    "feature_ids": ["OM9-L3-04-13-008"],
+    "feature_ids": [
+      "OM9-L3-04-13-008"
+    ],
     "status": "partial",
     "scope": "Gem Reporter separates stones with equal girdles and different total depths and reports all three dimensions.",
     "evidence": "docs/validation/2026-11-28-gem-command-batch.md#gem-reporter-depth-grouping",
@@ -1015,7 +1353,10 @@
   },
   "pave_seam_roundoff_2026_11_29": {
     "stage": "feature-port",
-    "feature_ids": ["OM9-L3-04-12-001", "OM9-L3-04-12-002"],
+    "feature_ids": [
+      "OM9-L3-04-12-001",
+      "OM9-L3-04-12-002"
+    ],
     "status": "partial",
     "scope": "Canonicalize generated lattice stations near a closed seam only when a source-surface witness confirms the points agree within 1e-9 mm.",
     "evidence": "docs/validation/2026-11-27-pave-selection.md#pavé-relaxation-direction",
@@ -1026,7 +1367,10 @@
   },
   "pave_closed_seam_margin_2026_11_29": {
     "stage": "feature-port",
-    "feature_ids": ["OM9-L3-04-12-001", "OM9-L3-04-12-002"],
+    "feature_ids": [
+      "OM9-L3-04-12-001",
+      "OM9-L3-04-12-002"
+    ],
     "status": "partial",
     "scope": "Geometrically closed axes no longer impose source-domain margin or edge taper at their seam; exact coincident generated seam stations are merged and valid seam centres on full rectangular trims survive preview and Refresh.",
     "evidence": "docs/validation/2026-11-27-pave-selection.md#pavé-relaxation-direction",
@@ -1037,7 +1381,10 @@
   },
   "pave_relax_closed_seam_2026_11_29": {
     "stage": "feature-port",
-    "feature_ids": ["OM9-L3-04-12-001", "OM9-L3-04-12-002"],
+    "feature_ids": [
+      "OM9-L3-04-12-001",
+      "OM9-L3-04-12-002"
+    ],
     "status": "partial",
     "scope": "Relaxation compares the short UV displacement on geometrically closed axes and wraps moved candidates to the source domain.",
     "evidence": "docs/validation/2026-11-27-pave-selection.md#pavé-relaxation-direction",
@@ -1048,7 +1395,10 @@
   },
   "pave_relax_direction_2026_11_29": {
     "stage": "feature-port",
-    "feature_ids": ["OM9-L3-04-12-001", "OM9-L3-04-12-002"],
+    "feature_ids": [
+      "OM9-L3-04-12-001",
+      "OM9-L3-04-12-002"
+    ],
     "status": "partial",
     "scope": "Correct the direction of UV relaxation, keep explicit seed UVs fixed and reapply user-selected edge clipping after moving free stations.",
     "evidence": "docs/validation/2026-11-27-pave-selection.md#pavé-relaxation-direction",
@@ -1059,7 +1409,11 @@
   },
   "pave_flow_closed_surface_seam_2026_11_29": {
     "stage": "feature-port",
-    "feature_ids": ["OM9-L3-04-12-001", "OM9-L3-04-12-002", "OM9-L3-04-10-009"],
+    "feature_ids": [
+      "OM9-L3-04-12-001",
+      "OM9-L3-04-12-002",
+      "OM9-L3-04-10-009"
+    ],
     "status": "partial",
     "scope": "The closest-surface solver refines both coincident seam sides; sampled Pavé and Flow footprints unwrap closed axes for full rectangular outer trims and check shifted holes.",
     "evidence": "docs/validation/2026-11-27-pave-selection.md#sampled-curved-trim-footprints",
@@ -1070,7 +1424,9 @@
   },
   "matrix_bezel_dome_native_2026_11_29": {
     "stage": "native-mapping",
-    "feature_ids": ["OM9-L3-04-13-005"],
+    "feature_ids": [
+      "OM9-L3-04-13-005"
+    ],
     "status": "partial",
     "scope": "A bounded trace maps the BezelDomeHeight field and identifies a native midpoint-plus-Z intermediate and point/vector construction helpers.",
     "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
@@ -1081,7 +1437,11 @@
   },
   "pave_curved_sampled_trim_2026_11_29": {
     "stage": "feature-port",
-    "feature_ids": ["OM9-L3-04-12-001", "OM9-L3-04-12-002", "OM9-L3-04-10-009"],
+    "feature_ids": [
+      "OM9-L3-04-12-001",
+      "OM9-L3-04-12-002",
+      "OM9-L3-04-10-009"
+    ],
     "status": "partial",
     "scope": "Non-periodic curved NURBS use local sampled girdle projection for Pavé and rigid Gem Flow trim checks.",
     "evidence": "docs/validation/2026-11-27-pave-selection.md#sampled-curved-trim-footprints",
@@ -1092,7 +1452,9 @@
   },
   "gem_curve_circle_chord_clearance_2026_11_29": {
     "stage": "feature-port",
-    "feature_ids": ["OM9-L3-04-10-001"],
+    "feature_ids": [
+      "OM9-L3-04-10-001"
+    ],
     "status": "partial",
     "scope": "Full horizontal circular paths with equal unprofiled round gems use chord-based nominal girdle clearance for the three fit modes; station quotas use the resulting count.",
     "evidence": "docs/validation/2026-11-22-gem-placement.md",
@@ -1103,7 +1465,10 @@
   },
   "pave_shifted_uv_domain_2026_11_29": {
     "stage": "feature-port",
-    "feature_ids": ["OM9-L3-04-12-001", "OM9-L3-04-12-002"],
+    "feature_ids": [
+      "OM9-L3-04-12-001",
+      "OM9-L3-04-12-002"
+    ],
     "status": "partial",
     "scope": "Auto/Manual Pavé start at the selected surface UV midpoint and use numerically scaled planar trim segment checks.",
     "evidence": "docs/validation/2026-11-27-pave-selection.md",
@@ -1114,7 +1479,9 @@
   },
   "gem_curve_center_step_seam_2026_11_29": {
     "stage": "feature-port",
-    "feature_ids": ["OM9-L3-04-10-001"],
+    "feature_ids": [
+      "OM9-L3-04-10-001"
+    ],
     "status": "partial",
     "scope": "Closed-curve center-step placement retains a distinct partial-range endpoint and checks seam overlap using arc-distance footprints.",
     "evidence": "docs/validation/2026-11-22-gem-placement.md",
@@ -1125,7 +1492,9 @@
   },
   "gem_follow_z_focus_2026_11_29": {
     "stage": "ui-viewports",
-    "feature_ids": ["OM9-L3-04-10-008"],
+    "feature_ids": [
+      "OM9-L3-04-10-008"
+    ],
     "status": "partial",
     "scope": "Gem Follow cycles its four North directions through repeated viewport Z presses without returning focus to CMD.",
     "evidence": "docs/validation/2026-11-28-gem-follow.md",
@@ -1136,7 +1505,9 @@
   },
   "gem_surface_shortcut_focus_2026_11_29": {
     "stage": "ui-viewports",
-    "feature_ids": ["OM9-L3-04-10-007"],
+    "feature_ids": [
+      "OM9-L3-04-10-007"
+    ],
     "status": "partial",
     "scope": "Gem viewport clicks and Surface shortcuts retain viewport focus after feedback, and shortcuts consume their matching text events.",
     "evidence": "docs/validation/2026-11-22-gem-placement.md",
@@ -1147,7 +1518,9 @@
   },
   "matrix_bezel_native_consumer_2026_11_29": {
     "stage": "native-mapping",
-    "feature_ids": ["OM9-L3-04-13-005"],
+    "feature_ids": [
+      "OM9-L3-04-13-005"
+    ],
     "status": "partial",
     "scope": "RTTI and bounded x64 disassembly identify the native Bezel style field consumer and reconstruct seven intermediate mode-zero control pairs.",
     "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
@@ -1158,7 +1531,9 @@
   },
   "gem_saved_setting_symbols_2026_11_29": {
     "stage": "ui-menu",
-    "feature_ids": ["OM9-L3-04-13-005"],
+    "feature_ids": [
+      "OM9-L3-04-13-005"
+    ],
     "status": "partial",
     "scope": "Saved setting style thumbnails carry type symbols, with actual geometry preview after selection.",
     "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
@@ -1169,7 +1544,9 @@
   },
   "gem_save_store_refresh_2026_11_29": {
     "stage": "feature-port",
-    "feature_ids": ["OM9-L3-04-13-004"],
+    "feature_ids": [
+      "OM9-L3-04-13-004"
+    ],
     "status": "partial",
     "scope": "Save Style refuses a destination store changed since preview and allows a refreshed preview to replace it knowingly.",
     "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
@@ -1180,7 +1557,9 @@
   },
   "gem_load_legacy_picker_2026_11_29": {
     "stage": "ui-menu",
-    "feature_ids": ["OM9-L3-04-13-005"],
+    "feature_ids": [
+      "OM9-L3-04-13-005"
+    ],
     "status": "partial",
     "scope": "Load Style picker filters include legacy OM9 JSON stores and the controller validates the selected store before accepting it.",
     "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
@@ -1191,7 +1570,9 @@
   },
   "gem_load_legacy_file_first_2026_11_29": {
     "stage": "feature-port",
-    "feature_ids": ["OM9-L3-04-13-005"],
+    "feature_ids": [
+      "OM9-L3-04-13-005"
+    ],
     "status": "partial",
     "scope": "Load Style populates an explicitly selected legacy OM9 JSON store when the target gem is picked after the file.",
     "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
@@ -1202,7 +1583,9 @@
   },
   "gem_load_style_short_panel_2026_11_29": {
     "stage": "ui-menu",
-    "feature_ids": ["OM9-L3-04-13-005"],
+    "feature_ids": [
+      "OM9-L3-04-13-005"
+    ],
     "status": "partial",
     "scope": "Load Style places Browse, Apply and Cancel ahead of the presets and disables Apply without a preview.",
     "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
@@ -1213,7 +1596,9 @@
   },
   "gem_load_style_missing_default_2026_11_29": {
     "stage": "feature-port",
-    "feature_ids": ["OM9-L3-04-13-005"],
+    "feature_ids": [
+      "OM9-L3-04-13-005"
+    ],
     "status": "partial",
     "scope": "Load Style accepts a picked gem when the implicit default style store is absent, while an explicitly selected missing path remains an error.",
     "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
@@ -1224,7 +1609,9 @@
   },
   "gem_style_draft_session_2026_11_29": {
     "stage": "ui-menu",
-    "feature_ids": ["OM9-L3-04-13-004"],
+    "feature_ids": [
+      "OM9-L3-04-13-004"
+    ],
     "status": "partial",
     "scope": "Pending style name and path drafts are scoped to the current edit session and stay associated with it across docking.",
     "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
@@ -1235,7 +1622,9 @@
   },
   "gem_style_save_picker_2026_11_29": {
     "stage": "ui-menu",
-    "feature_ids": ["OM9-L3-04-13-004"],
+    "feature_ids": [
+      "OM9-L3-04-13-004"
+    ],
     "status": "partial",
     "scope": "Save Style offers the native .om9s destination picker and preserves its PathBuf until Apply.",
     "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
@@ -1246,7 +1635,9 @@
   },
   "gem_style_save_source_stamp_2026_11_29": {
     "stage": "feature-port",
-    "feature_ids": ["OM9-L3-04-13-004"],
+    "feature_ids": [
+      "OM9-L3-04-13-004"
+    ],
     "status": "partial",
     "scope": "Save Style captures the selected gem source stamp during preview and refuses Apply if that source or a selected setting changes.",
     "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
@@ -1257,7 +1648,10 @@
   },
   "gem_curve_prong_and_flow_brep_roundtrip_2026_11_29": {
     "stage": "build-validation",
-    "feature_ids": ["OM9-L3-04-10-001", "OM9-L3-04-10-009"],
+    "feature_ids": [
+      "OM9-L3-04-10-001",
+      "OM9-L3-04-10-009"
+    ],
     "status": "partial",
     "scope": "Validated an Object-on-Curve nested B-rep and prong row through archive reopen and F6-command re-edit/Undo, and a rigid Flow copy of a Loader B-rep between lines through archive reopen.",
     "evidence": "docs/validation/2026-11-28-gem-command-batch.md",
@@ -1268,7 +1662,9 @@
   },
   "gem_splop_cylinder_seam_roundtrip_2026_11_29": {
     "stage": "build-validation",
-    "feature_ids": ["OM9-L3-04-10-010"],
+    "feature_ids": [
+      "OM9-L3-04-10-010"
+    ],
     "status": "partial",
     "scope": "Checked a non-rigid Splop onto one generated cylinder side at its seam through commit, archive reopen and link refresh preview.",
     "evidence": "docs/validation/2026-11-28-gem-command-batch.md",
@@ -1279,7 +1675,10 @@
   },
   "gem_panel_dock_reveal_2026_11_29": {
     "stage": "ui-menu",
-    "feature_ids": ["OM9-L3-01-01-003", "OM9-L3-04-10-006"],
+    "feature_ids": [
+      "OM9-L3-01-01-003",
+      "OM9-L3-04-10-006"
+    ],
     "status": "partial",
     "scope": "A tool panel moved into the left dock requests reveal across four layout frames so a menu move does not leave the panel below the sidebar viewport.",
     "evidence": "docs/validation/2026-11-28-gem-command-batch.md",
@@ -1290,7 +1689,10 @@
   },
   "gem_style_store_bounded_2026_11_29": {
     "stage": "feature-port",
-    "feature_ids": ["OM9-L3-04-13-004", "OM9-L3-04-13-005"],
+    "feature_ids": [
+      "OM9-L3-04-13-004",
+      "OM9-L3-04-13-005"
+    ],
     "status": "partial",
     "scope": "Bound OM9 style-store file reads in Save and Load to the configured byte limit and reuse bounded .om9s input.",
     "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
@@ -1301,7 +1703,10 @@
   },
   "matrix_bezel_style_menu_native_2026_11_29": {
     "stage": "native-mapping",
-    "feature_ids": ["OM9-L3-03-12-003", "OM9-L3-04-13-005"],
+    "feature_ids": [
+      "OM9-L3-03-12-003",
+      "OM9-L3-04-13-005"
+    ],
     "status": "partial",
     "scope": "Mapped the Bezel Styles menu event by VA to its Ghidra definition and identified a guarded late-bound _Style dispatch. Separately the managed Styles browser calls native ReadStyleSheetFromFile on soft selection and RevertStyleSheet on cancel; their connection to that form and any geometry mapping remain unproved.",
     "evidence": "docs/validation/2026-11-27-matrix-style-archive.md",
@@ -1368,7 +1773,11 @@
   },
   "cross_platform_release_2026_11_23": {
     "stage": "build-validation",
-    "feature_ids": ["OM9-M00-L2-07", "OM9-M00-L3-07-02", "OM9-M00-L3-07-03"],
+    "feature_ids": [
+      "OM9-M00-L2-07",
+      "OM9-M00-L3-07-02",
+      "OM9-M00-L3-07-03"
+    ],
     "status": "validated",
     "scope": "One tagged GitHub Actions workflow builds and smoke-tests Windows x64, macOS 15 Apple Silicon and Ubuntu 24.04 x86_64 all-in-one packages, then publishes one prerelease.",
     "evidence": "docs/validation/2026-11-23-cross-platform-release.md",
@@ -1379,7 +1788,10 @@
   },
   "macos_geometry_clipboard_2026_11_23": {
     "stage": "build-validation",
-    "feature_ids": ["OM9-L3-01-02-004", "OM9-L2-01-13"],
+    "feature_ids": [
+      "OM9-L3-01-02-004",
+      "OM9-L2-01-13"
+    ],
     "status": "validated",
     "scope": "macOS AppKit geometry pasteboard and Command shortcuts for Copy, Copy as 3DM and Paste. The existing model and transaction handlers own selection and Undo.",
     "evidence": "docs/validation/2026-11-23-macos-geometry-clipboard.md",
@@ -1417,10 +1829,21 @@
   },
   "dust_marquire_2026_11_23": {
     "stage": "feature-port",
-    "feature_ids": ["OM9-GEM-001", "OM9-L3-04-09-001", "OM9-L3-04-09-002", "OM9-L3-04-09-003", "OM9-L3-04-09-008"],
+    "feature_ids": [
+      "OM9-GEM-001",
+      "OM9-L3-04-09-001",
+      "OM9-L3-04-09-002",
+      "OM9-L3-04-09-003",
+      "OM9-L3-04-09-008"
+    ],
     "status": "validated",
     "scope": "Dust Marquire in Gem Loader Diamond Cut, with one measured OM9 preset, a closed mesh and a six-sided table. Two pavilion tiers, facet references and table edge filtering.",
-    "outputs": ["crates/om9-core/src/gem/dust_marquire.rs", "crates/om9-app/src/session/gem.rs", "crates/om9-app/src/ui/gem.rs", "docs/features/OM9-L3-04-09-003.md"],
+    "outputs": [
+      "crates/om9-core/src/gem/dust_marquire.rs",
+      "crates/om9-app/src/session/gem.rs",
+      "crates/om9-app/src/ui/gem.rs",
+      "docs/features/OM9-L3-04-09-003.md"
+    ],
     "tests": "Windows debug build with pinned BRep workers. gem_assets 26, gem_brep 4 and one Dust Marquire case each in gem_panel and ui_events passed. Public source audit passed.",
     "evidence": "docs/features/OM9-L3-04-09-003.md#kiểm-chứng-2026-11-23",
     "desktop_demo": "build/standalone-validation/ui-artifacts/2026-11-23-dust-marquire/OM9-Dust-Marquire.mp4",
@@ -1446,7 +1869,11 @@
       "wireframe": "skills/openmatrix9-workspace-contract/references/grid-and-viewports.md#round-diamond-wireframe",
       "verification": "Both rule references match their installed copies. Cross-links resolve and both skills passed quick_validate in the checkout and installation."
     },
-    "feature_ids": ["OM9-L3-01-06-004", "OM9-L3-04-09-003", "OM9-L3-04-09-008"],
+    "feature_ids": [
+      "OM9-L3-01-06-004",
+      "OM9-L3-04-09-003",
+      "OM9-L3-04-09-008"
+    ],
     "status": "ROUND_TOP_WINDOWS_AND_PALETTE_ARCHIVE_VERIFIED",
     "evidence": "docs/validation/2026-11-22-round-wire-palette.md",
     "scope": "Round Brilliant trimmed facet isocurves and 64-station girdle, with group-based Gem and User layers. Round Top coverage is 93.0% with 91.7% precision at three reference pixels.",
@@ -1465,7 +1892,10 @@
   },
   "gem_loader_skill_contract_2026_11_22": {
     "stage": "feature-port",
-    "feature_ids": ["OM9-GEM-001", "OM9-L3-04-09-003"],
+    "feature_ids": [
+      "OM9-GEM-001",
+      "OM9-L3-04-09-003"
+    ],
     "status": "documentation_validated",
     "scope": "User-approved Gem Loader contract for Matrix9 Cut–Shape catalogs, per-tab counts, shared boundary presets and the Depth % reference axis. The repository and installed feature-port rules match, and the UI theme skill links to them.",
     "evidence": "docs/validation/matrix9-gem-loader-size-evidence.md",
@@ -1564,7 +1994,9 @@
   },
   "matrix_language_options_2026_11_19": {
     "stage": "ui-menu",
-    "feature_ids": ["OM9-L3-06-03-003"],
+    "feature_ids": [
+      "OM9-L3-06-03-003"
+    ],
     "status": "WINDOWS_ADDON_LANGUAGE_SETTINGS_VALIDATED",
     "scope": "Options General exposes the existing OM9 Matrix add-on locale. Choosing English or Vietnamese saves the same user preference as Tools Add-ons and refreshes command labels and messages. A failed save retains the previous setting.",
     "tests": "Two add-on session tests and all 37 add-on host unit tests passed on Windows.",
@@ -1776,7 +2208,11 @@
     },
     "p07_viewport_enter_worktree_recheck_2026_11_19": {
       "status": "WINDOWS_AUTOMATED_REVALIDATED_MATRIX9_AND_HUMAN_UI_PENDING",
-      "feature_ids": ["OM9-L2-02-02", "OM9-L2-02-03", "OM9-L2-03-04"],
+      "feature_ids": [
+        "OM9-L2-02-02",
+        "OM9-L2-02-03",
+        "OM9-L2-03-04"
+      ],
       "tests": "283 passed, including 73 source/scene, 193 viewport and CMD, 15 loaded SDK, one packaged Polyline and one worker-backed BRep reopen. The standard binary target and public source audit also passed.",
       "scope": "Current Windows Polyline accepts Apparent Int at the same pixel with World start (-8,6,8) before Project or (-8,6,0) with Project enabled. One viewport Enter finishes each trial and Undo restores the two source objects.",
       "evidence": "docs/validation/2026-11-17-snaps-p07.md#p07-recheck-after-the-viewport-enter-fix",
@@ -1857,7 +2293,11 @@
     },
     "p07_current_worktree_acceptance_recheck_2026_11_19": {
       "status": "WINDOWS_AUTOMATED_REVALIDATED_MATRIX9_AND_HUMAN_UI_PENDING",
-      "feature_ids": ["OM9-L2-02-02", "OM9-L2-02-03", "OM9-L2-03-04"],
+      "feature_ids": [
+        "OM9-L2-02-02",
+        "OM9-L2-02-03",
+        "OM9-L2-03-04"
+      ],
       "tests": "279 passed offline with default OCCT and the current application code. This includes 72 core/scene, 190 app integration, 15 loaded SDK, one packaged Polyline, and one worker-backed BRep reopen case. The optional fixture generator was skipped. The root om9 target passed cargo check and the public source audit found zero errors.",
       "evidence": "docs/validation/2026-11-17-snaps-p07.md#p07-current-worktree-acceptance-audit",
       "uncertainties": "Matrix9 live apparent option and accepted World coordinates, human M02-UI, and the standalone Grid Snap negative half-step tie outside the approved combined mode."

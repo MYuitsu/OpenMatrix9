@@ -4,7 +4,9 @@
   "milestone": "M08",
   "parent_l2_id": "OM9-L2-05-03",
   "title": "User Library Insert Model",
-  "runtime_implementation": {"tools_2026_12_14": {"status": "partial", "scope": "Tested Bermark add and Undo. The 59 installed Stuller files have no importable roots with this importer.", "evidence": "docs/validation/2026-12-14-tools-manual.md"}},
+  "runtime_implementation": {
+    "tools_advanced_input_2026_12_28": {"status": "partial", "scope": "Bermark and Stuller local catalog preview and insertion with one generated 3DM. Vendor compatibility remains partial.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_2026_12_14": {"status": "partial", "scope": "Tested Bermark add and Undo. The 59 installed Stuller files have no importable roots with this importer.", "evidence": "docs/validation/2026-12-14-tools-manual.md"}},
   "planning_state": "SPECIFIED_L4_PLANNED_NOT_IMPLEMENTED",
   "target_implementation_milestone": "M08",
   "execution_stage": "E13",

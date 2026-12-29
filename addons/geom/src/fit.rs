@@ -116,6 +116,20 @@ fn solve_dense(params: &[f64], p: usize, knots: &[f64], rhs: &[Vec<Vec3>]) -> Ve
 /// A NURBS surface through a grid of points: `rows[i][j]` (i along u, j along v), degree up
 /// to `degree` in each direction. All rows must have the same length.
 pub fn surface_through(rows: &[Vec<Vec3>], degree: [usize; 2]) -> Option<Geo> {
+    surface_through_impl(rows, degree, None)
+}
+
+/// Adjacent patches must interpolate their common side at identical stations.
+pub fn surface_through_stations(rows: &[Vec<Vec3>], degree: [usize; 2], u: &[f64]) -> Option<Geo> {
+    if u.len() != rows.len() || u.first() != Some(&0.) || u.last() != Some(&1.)
+        || !u.windows(2).all(|w| w[0] < w[1])
+    {
+        return None;
+    }
+    surface_through_impl(rows, degree, Some(u))
+}
+
+fn surface_through_impl(rows: &[Vec<Vec3>], degree: [usize; 2], stations: Option<&[f64]>) -> Option<Geo> {
     let nu = rows.len();
     let nv = rows.first()?.len();
     if nu < 2 || nv < 2 || rows.iter().any(|r| r.len() != nv) {
@@ -130,15 +144,18 @@ pub fn surface_through(rows: &[Vec<Vec3>], degree: [usize; 2]) -> Option<Geo> {
             *a += b / nu as f64;
         }
     }
-    let cols: Vec<Vec<Vec3>> = (0..nv)
-        .map(|j| rows.iter().map(|r| r[j]).collect())
-        .collect();
-    let mut su = vec![0.0; nu];
-    for c in &cols {
-        for (a, b) in su.iter_mut().zip(chord_params(c)) {
-            *a += b / nv as f64;
+    let su = if let Some(u) = stations {
+        u.to_vec()
+    } else {
+        let mut params = vec![0.0; nu];
+        for j in 0..nv {
+            let col: Vec<Vec3> = rows.iter().map(|r| r[j]).collect();
+            for (a, b) in params.iter_mut().zip(chord_params(&col)) {
+                *a += b / nv as f64;
+            }
         }
-    }
+        params
+    };
     let kv = averaged_knots(&tv, pv);
     let ku = averaged_knots(&su, pu);
     // Along v for every row, then along u for every column of the result.

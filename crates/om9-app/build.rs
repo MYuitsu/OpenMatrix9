@@ -17,6 +17,8 @@ fn main() {
     // Reserve 8 MiB; pages are committed on demand by Windows.
     if std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
         println!("cargo:rustc-link-arg-bin=om9=/STACK:8388608");
+        // Native UI replays run the same command handlers on their main thread.
+        println!("cargo:rustc-link-arg-examples=/STACK:8388608");
     }
     let Some(rc) = resource_compiler() else {
         println!("cargo:warning=rc.exe not found; om9.exe keeps the default Windows icon");

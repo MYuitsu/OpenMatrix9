@@ -106,6 +106,7 @@
     ]
   },
   "runtime_implementation": {
+    "tools_advanced_input_2026_12_28": {"status": "partial", "scope": "Metal Weights Calculate on a 240 cubic mm closed mesh.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
     "metal_background_worker_2026_11_17": {
       "status": "SCOPED_BACKGROUND_TESTS_NATIVE_LIMITS_OPEN",
       "evidence": "docs/validation/2026-11-17-metal-weights-source-routing.md#background-builder-measurement",

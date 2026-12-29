@@ -11,6 +11,43 @@ const COMMAND_INPUT_BG: Color32 = Color32::from_rgb(0, 81, 38);
 const COMMAND_GOLD: Color32 = Color32::from_rgb(253, 216, 128);
 const COMMAND_SELECTION: Color32 = Color32::from_rgb(24, 108, 65);
 
+// Each wrapped row has its own hit area. A single bounding box would also
+// capture neighbouring options on the first and last rows.
+fn option_spans(
+    galley: &egui::Galley,
+    range: std::ops::Range<usize>,
+) -> impl Iterator<Item = Rect> + '_ {
+    let mut offset = 0;
+    galley.rows.iter().filter_map(move |row| {
+        let start = range.start.saturating_sub(offset);
+        let end = range.end.saturating_sub(offset).min(row.glyphs.len());
+        offset += row.char_count_including_newline().0;
+        (start < end).then(|| {
+            let mut rect = row.rect();
+            rect.min.x += row.x_offset(CharIndex(start));
+            rect.max.x = row.pos.x + row.x_offset(CharIndex(end));
+            rect
+        })
+    })
+}
+
+#[test]
+fn wrapped_option_spans_keep_both_rows_and_exclude_neighbours() {
+    let ctx = egui::Context::default();
+    let mut output = ctx.run_ui(Default::default(), |ui| {
+        let font = egui::FontId::monospace(12.);
+        let text = "Ø Sizes=16.51, 18.13 Next";
+        let width = ui.fonts_mut(|f| f.layout_no_wrap("Ø Sizes=16.51, ".into(), font.clone(), Color32::WHITE)).size().x;
+        let galley = ui.fonts_mut(|f| f.layout(text.into(), font, Color32::WHITE, width + 1.));
+        let parts: Vec<_> = option_spans(&galley, 2..20).collect();
+        assert_eq!(parts.len(), 2);
+        assert!(parts[0].left() > 0. && parts[0].bottom() <= parts[1].top() + 0.5);
+        assert_eq!(parts[1].left(), 0.);
+        assert!(parts[1].right() < galley.rows[1].rect().right());
+    });
+    output.textures_delta.clear();
+}
+
 fn apply_command_theme(ui: &mut egui::Ui) {
     let visuals = ui.visuals_mut();
     visuals.override_text_color = Some(COMMAND_GOLD);
@@ -37,6 +74,15 @@ fn apply_command_theme(ui: &mut egui::Ui) {
 }
 
 impl MatrixApp {
+    pub(super) fn activate_tool_input_option(&mut self, name: &str, draft: bool) {
+        if draft {
+            self.transcript.set_draft(&format!("{name}="));
+        } else {
+            let result = self.controller.submit(name);
+            self.feedback(result);
+        }
+        self.focus_cmd = true;
+    }
     pub(super) fn command_history_shortcut(&mut self, ctx: &egui::Context) {
         if !self.viewport_menu_owns_frame {
             let shortcut = ctx.input_mut(|input| {
@@ -302,6 +348,27 @@ impl MatrixApp {
                     break;
                 }
             }
+            for option in self.controller.tools_input_options() {
+                if let Some(key) = option.shortcut.filter(|&key| consume_command_shortcut(&ctx, key)) {
+                    if self.tools_shortcuts.len() >= 16 { self.tools_shortcuts.remove(0); }
+                    self.tools_shortcuts.push(key);
+                    self.activate_tool_input_option(&option.name, option.draft);
+                    break;
+                }
+            }
+        }
+        if !popup_open && !composing && !enter && self.transcript.draft().is_empty()
+            && (focused || ctx.memory(|m| m.focused().is_none()))
+            && self.controller.addon_session().is_some_and(|s| s.code == om9_curve_tools::ANGLE_ISO
+                && s.reply.want == om9_addon_abi::session::Want::Point)
+        {
+            for letter in ['A', 'D'] {
+                if consume_command_shortcut(&ctx, letter) {
+                    let result = self.controller.submit(&letter.to_string());
+                    self.feedback(result);
+                    break;
+                }
+            }
         }
         if enter {
             // Enter takes the highlighted suggestion only for a name that is not a command as
@@ -464,8 +531,35 @@ impl MatrixApp {
         let history_chars = self.transcript.history().chars().count();
         let live: String = self.transcript.text().chars().skip(history_chars).collect();
         let live_prompt = &live[..live.len() - self.transcript.draft().len()];
-        let options = if self.between.is_some() || (self.surface_constraint.is_some() && self.has_nested_point_prompt()) || self.elevator.is_some() { Vec::new() } else { self.controller.command_options() };
-        let mut search_from = 0;
+        struct PromptOption {
+            label: String,
+            name: String,
+            shortcut: Option<char>,
+            native: Option<crate::command_options::CommandOptionId>,
+        }
+        let options: Vec<PromptOption> = if self.between.is_some()
+            || (self.surface_constraint.is_some() && self.has_nested_point_prompt())
+            || self.elevator.is_some()
+        {
+            Vec::new()
+        } else if !self.controller.tools_input_options().is_empty() {
+            self.controller.tools_input_options().into_iter().map(|o| PromptOption {
+                name: o.name, label: o.label, shortcut: o.shortcut, native: None,
+            }).collect()
+        } else if self.controller.drawing_session_id().is_some() {
+            self.controller.drawing_options().into_iter().map(|(name, label, shortcut)| {
+                PromptOption { label, name, shortcut, native: None }
+            }).collect()
+        } else {
+            self.controller.command_options().into_iter().map(|o| PromptOption {
+                name: o.id.name().to_owned(), label: o.label, shortcut: o.shortcut, native: Some(o.id),
+            }).collect()
+        };
+        // A token may also occur in the instruction (e.g. Distance).
+        let signature = if self.controller.drawing_session_id().is_some() || !self.controller.tools_input_options().is_empty() {
+            live_prompt.rfind(" ( ").map_or(0, |i| i + 3)
+        } else { 0 };
+        let mut search_from = signature;
         let inline_options = !options.is_empty()
             && options.iter().all(|option| {
                 if let Some(at) = live_prompt[search_from..].find(option.label.as_str()) {
@@ -479,8 +573,9 @@ impl MatrixApp {
         let mut offset = 0;
         for option in options.iter().filter(|_| inline_options) {
             let label = &option.label;
-            if let Some(relative) = live_prompt[offset..].find(label.as_str()) {
-                let byte = offset + relative;
+            let from = offset.max(signature);
+            if let Some(relative) = live_prompt[from..].find(label.as_str()) {
+                let byte = from + relative;
                 live_job.append(
                     &live[offset..byte],
                     0.0,
@@ -509,7 +604,11 @@ impl MatrixApp {
                         },
                     );
                 }
-                let next = underline + live[underline..].chars().next().map_or(0, char::len_utf8);
+                let next = if option.shortcut.is_none() && option.native.is_none() {
+                    underline
+                } else {
+                    underline + live[underline..].chars().next().map_or(0, char::len_utf8)
+                };
                 live_job.append(
                     &live[underline..next],
                     0.0,
@@ -589,37 +688,40 @@ impl MatrixApp {
         // Clickable underlined polyline option shortcuts drawn over the prompt.
         self.cmd_token_rects.clear();
         if inline_options && !popup_open && !composing && self.transcript.draft().is_empty() {
-            let mut option_offset = 0;
+            let mut option_offset = signature;
             for option in &options {
                 let label = &option.label;
                 if let Some(relative) = live_prompt[option_offset..].find(label.as_str()) {
                     let byte = option_offset + relative;
                     option_offset = byte + label.len();
                     let chars = live[..byte].chars().count();
-                    let start = live_galley.pos_from_cursor(CCursor::new(chars));
-                    let end =
-                        live_galley.pos_from_cursor(CCursor::new(chars + label.chars().count()));
-                    // A label can straddle a wrap point; its click span then ends at
-                    // the right edge of the row it starts on.
-                    let (right, bottom) = if (end.top() - start.top()).abs() < 0.5 {
-                        (end.right(), end.bottom())
-                    } else {
-                        (live_galley.rect.right(), start.bottom())
-                    };
-                    let hit = Rect::from_min_max(
-                        origin + Vec2::new(start.left(), start.top()),
-                        origin + Vec2::new(right, bottom),
-                    )
-                    .intersect(rect);
-                    self.cmd_token_rects
-                        .insert(option.id.name().to_owned(), hit);
-                    let response = ui.interact(
-                        hit,
-                        id.with(("command-shortcut", option.id)),
-                        Sense::click(),
-                    );
-                    if response.clicked() {
-                        self.submit_command_option(option.id);
+                    let mut clicked = false;
+                    let range = chars..chars + label.chars().count();
+                    let token = id.with(("command-shortcut", option.native, &option.name, self.controller.drawing_session_id()));
+                    for (part, span) in option_spans(&live_galley, range).enumerate() {
+                        let hit = span.translate(origin.to_vec2()).intersect(rect);
+                        if !hit.is_positive() { continue; }
+                        self.cmd_token_rects.entry(option.name.clone()).or_insert(hit);
+                        clicked |= ui.interact(hit, token.with(part), Sense::click()).clicked();
+                    }
+                    if clicked {
+                        if let Some(id) = option.native {
+                            self.submit_command_option(id);
+                        } else if let Some(tool) = self.controller.tools_input_options().into_iter().find(|o| o.name == option.name) {
+                            self.activate_tool_input_option(&tool.name, tool.draft);
+                        } else if let Some(s) = self.controller.addon_session()
+                            && let Some(token) = s.reply.options.iter().find(|o| o.name == option.name)
+                        {
+                            if matches!(token.kind, om9_addon_abi::session::OptionKind::Number)
+                                && !(s.code == om9_curve_tools::SOFT_EDIT && token.name == "Distance")
+                            {
+                                self.transcript.set_draft(&format!("{}=", token.name));
+                            } else {
+                                let result = self.controller.submit(&option.name);
+                                self.feedback(result);
+                            }
+                            self.focus_cmd = true;
+                        }
                     }
                 }
             }
@@ -756,6 +858,8 @@ impl MatrixApp {
         // An interactive add-on command shows its sub-options: `Close=No  Length  Undo …`.
         // A click on a flag/choice/action sends it at once; a number puts `Length=` in the line.
         if !popup_open
+            && self.controller.drawing_session_id().is_none()
+            && self.controller.tools_input_options().is_empty()
             && !self.controller.ring_rail_is_open()
             && self.controller.phase() == crate::session::CmdPhase::Idle
             && let Some(session) = self.controller.addon_session()

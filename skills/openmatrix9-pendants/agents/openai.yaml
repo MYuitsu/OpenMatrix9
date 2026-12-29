@@ -1,0 +1,4 @@
+interface:
+  display_name: "OM9 · Mặt dây và charm"
+  short_description: "Dựng mặt dây, mề đay, chữ và khoen treo vừa dây"
+  default_prompt: "Dùng $openmatrix9-pendants để dựng mặt dây chữ có khoen ẩn và kiểm lối luồn đầu dây."

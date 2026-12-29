@@ -6,13 +6,12 @@ Kéo một điểm trên mặt như Rhino 5 SoftEditSrf: các điểm điều kh
 - **Vị trí:** menu Surface, ô số 36
 - **Icon:** `Resources/icons/surface-minimal/SurfaceSurfaceEditToolsSoftEdit.svg`
 - **Gọi bằng dòng lệnh:** `SurfaceSurfaceEditToolsSoftEdit`, `SoftEditSrf`
-- **Cách chạy:** từng bước trên dòng lệnh; Enter để tạo, Esc để huỷ
+- **Cách chạy:** nhấn Enter hoặc nhấp phải trong vùng vẽ để gửi giá trị hay xác nhận bước hiện tại. Esc để huỷ. [Chuột và phím tắt](../../surface-input.md)
 
 ## Cách dùng
 
-1. Chọn mặt.
-2. Bấm điểm gốc trên mặt.
-3. Bấm điểm đích (mặt đi theo chuột).
+1. Chọn mặt rồi chọn điểm gốc và điểm đích.
+2. Chỉnh DirConstraint, UDistance, VDistance, FixEdges hoặc Copy. Nhấn Enter để áp dụng.
 
 ## Tuỳ chọn (lệnh phụ)
 

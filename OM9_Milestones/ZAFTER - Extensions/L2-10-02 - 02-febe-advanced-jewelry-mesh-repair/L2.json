@@ -128,6 +128,7 @@
     ]
   },
   "runtime_implementation": {
+    "tools_advanced_input_2026_12_28": {"status": "partial", "scope": "Mesh Repair 11 to 12 faces, Object Checker before and after, Mesh Reducer with Delete.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
     "mesh_csg_2026_10_23": {
       "date": "2026-10-23",
       "status": "VALIDATED_BOUNDED_KERNEL_SLICE_UI_PENDING",

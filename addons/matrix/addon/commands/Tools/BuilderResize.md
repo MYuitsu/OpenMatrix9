@@ -10,9 +10,9 @@ Tạo các cỡ nhẫn khác từ nhẫn đã làm (giữ độ dày bản).
 
 ## Cách dùng
 
-1. Chọn thân kim loại và Ring Rail gốc, bỏ đá.
-2. Nhập các cỡ mới. Bật ManualSize khi muốn nhập cỡ gốc bằng tay.
-3. Enter.
+1. Chọn thân kim loại và Ring Rail gốc, bỏ đá. Khi thiếu rail, bật ManualSize để nhập cỡ gốc.
+2. Nhấp một cỡ hoặc giữ Ctrl và nhấp để thêm hay bỏ từng cỡ. VNM dùng đường kính trong theo mm. Đổi hệ sẽ quy đổi cả danh sách, làm tròn về cỡ 1/4 gần nhất khi chuyển sang US.
+3. Kéo tay nắm để chỉnh góc bảo vệ. Nhấn Resize hoặc Enter.
 
 ## Tuỳ chọn (lệnh phụ)
 

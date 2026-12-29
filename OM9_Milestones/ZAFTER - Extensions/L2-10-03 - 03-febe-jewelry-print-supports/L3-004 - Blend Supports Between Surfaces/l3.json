@@ -4,6 +4,9 @@
   "milestone": "AFTER",
   "parent_l2_id": "OM9-L2-10-03",
   "title": "Blend Supports Between Surfaces",
+  "runtime_implementation": {
+    "tools_blend_supports_2026_12_29": {"status": "partial", "scope": "Blend Supports via gvRPSupport and 3D Printing. Point chain, shared start, quad mirrors and three continuity variants. Mesh output only. See Tools audit.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"}
+  },
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "target_implementation_milestone": "AFTER",
   "execution_stage": "AFTER",

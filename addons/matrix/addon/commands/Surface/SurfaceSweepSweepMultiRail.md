@@ -6,12 +6,12 @@ Quét qua ba ray trở lên: tiết diện đi qua mọi ray.
 - **Vị trí:** menu Surface, ô số 19
 - **Icon:** `Resources/icons/surface-minimal/SurfaceSweepSweepMultiRail.svg`
 - **Gọi bằng dòng lệnh:** `SurfaceSweepSweepMultiRail`, `SweepMultiRail`
-- **Cách chạy:** từng bước trên dòng lệnh, kèm bảng BUILDERS; Enter để tạo, Esc để huỷ
+- **Cách chạy:** nhấn Enter hoặc nhấp phải trong vùng vẽ để gửi giá trị hay xác nhận bước hiện tại. Esc để huỷ. [Chuột và phím tắt](../../surface-input.md)
 
 ## Cách dùng
 
-1. Chọn các ray theo thứ tự quanh tiết diện.
-2. Enter.
+1. Khởi động lệnh rồi chọn từ hai đến bốn ray theo thứ tự và nhấn Enter.
+2. Chọn ít nhất hai tiết diện, nhấn Enter để quét. Nếu đã chọn sẵn từ ba đường trước khi mở lệnh, OM9 dùng các đường đó làm ray.
 
 ## Tuỳ chọn (lệnh phụ)
 

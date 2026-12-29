@@ -218,6 +218,7 @@
     "tolerance_policy": "Use document absolute tolerance of M01; do not guess at source pin; pixel threshold calibrated for DPR."
   },
   "runtime_implementation": {
+    "tools_modifiers_2026_12_29": {"status": "partial", "scope": "Use release-event modifiers. Ctrl crossing removes picks during object collection. Shift preserves pick order.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
     "live_root_selection_memory_2026_11_05": {
       "status": "PARTIAL_CHECKS_PASSED",
       "scope": "R1a root selection: pre-admitted live CPU owner for tree/order and staged plugin selection; detach capture observes growth/removal/drop via shared account without capture-time double charge",

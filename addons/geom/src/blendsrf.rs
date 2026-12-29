@@ -74,6 +74,15 @@ fn crossing(s: &Srf, e: Edge, t: f64) -> (Vec3, Vec3, Vec3) {
     (p, d[0], d[1])
 }
 
+/// Position, unit outward derivative, unit edge tangent.
+pub fn grip_frame(s: &Srf, e: Edge, t: f64) -> (Vec3, Vec3, Vec3) {
+    use om9_addon_abi::session::unit;
+    let (p, d, _) = crossing(s,e,t);
+    let before = crossing(s,e,(t-1e-5).max(0.)).0;
+    let after = crossing(s,e,(t+1e-5).min(1.)).0;
+    (p, unit(d), unit(sub(after,before)))
+}
+
 /// The first `k + 1` Bézier points from an end `p` (degree `n`) whose derivatives along the
 /// section are `d[j]` (j = 1..k); the rest (up to index `upto`) along the chord to `q`.
 fn end_points(n: usize, p: Vec3, q: Vec3, d: &[Vec3; 4], k: usize, upto: usize) -> Vec<Vec3> {
@@ -140,6 +149,14 @@ pub fn blend(
     bulge2: f64,
     tol: f64,
 ) -> Result<Swept, String> {
+    blend_angles(g1, e1, c1, bulge1, g2, e2, c2, bulge2, tol, [0.; 2])
+}
+
+/// Skew the crossing directions along the edge while keeping them in its tangent plane.
+pub fn blend_angles(
+    g1: &Geo, e1: Edge, c1: Continuity, bulge1: f64,
+    g2: &Geo, e2: Edge, c2: Continuity, bulge2: f64, tol: f64, skew: [f64; 2],
+) -> Result<Swept, String> {
     let s1 = Srf::of(g1).ok_or("not a NURBS surface")?;
     let s2 = Srf::of(g2).ok_or("not a NURBS surface")?;
     // Run the second edge the way the first runs (shorter cross connections).
@@ -153,8 +170,14 @@ pub fn blend(
     let placed = |u: f64| -> Vec<H> {
         let t1 = arc1.t_of(u);
         let t2 = arc2.t_of(if flip { 1.0 - u } else { u });
-        let (p, dp) = crossing_n(&s1, e1, t1);
-        let (q, dq) = crossing_n(&s2, e2, t2);
+        let (p, mut dp) = crossing_n(&s1, e1, t1);
+        let (q, mut dq) = crossing_n(&s2, e2, t2);
+        for (s, edge, t, d, k) in [(&s1,e1,t1,&mut dp,skew[0]), (&s2,e2,t2,&mut dq,skew[1])] {
+            if k != 0. {
+                let (_, _, tangent) = grip_frame(s, edge, t);
+                d[0] = add(d[0], scale(tangent, k * om9_addon_abi::session::norm(d[0])));
+            }
+        }
         let gap = dist(p, q).max(1e-9);
         // Speed: the crossing curve sped up to λ = bulge·gap/|d1| (its length scale the gap);
         // the k-th derivative along the section is λᵏ d_k, from each end inwards.

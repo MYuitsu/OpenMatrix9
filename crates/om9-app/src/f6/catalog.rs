@@ -228,7 +228,7 @@ impl<'a> Pick<'a> {
         } else {
             match recipe.map(|r| r.command.as_str()) {
                 Some("RingRail") => ("RingRail", "Round"),
-                Some("OutsideRingRail") => ("OutsideRingRail", ""),
+                Some(om9_core::producers::OUTSIDE_RAIL_COMMAND | "OutsideRingRail") => ("OutsideRingRail", ""),
                 Some("Signet" | om9_core::ring_builder::SIGNET_RING_COMMAND) => ("Signet", ""),
                 _ => ("", ""),
             }

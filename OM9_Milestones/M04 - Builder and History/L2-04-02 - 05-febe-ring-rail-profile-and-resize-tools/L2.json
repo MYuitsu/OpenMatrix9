@@ -133,6 +133,13 @@
     ]
   },
   "runtime_implementation": {
+    "tools_branches_2026_12_29": {"status": "partial", "scope": "Four Rail Set Plane from panel and L, A then L places the copy, U restores the prior plane. Two reversed picks on folded NURBS.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_four_2026_12_29": {"status": "partial", "scope": "Curved Four Rail sections and Profile End Cap handle input.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_modifiers_2026_12_29": {"status": "partial", "scope": "Profile Placer Mirror shortcut and Ring Resizer Ctrl toggle followed by VNM to US conversion and Undo.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_mirror_four_2026_12_28": {"status": "partial", "scope": "Profile Placer reciprocal mirrors, edit either section, Break Mirror. Four Rail retains earlier picks and attaches rail references for Sweep 4.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_advanced_input_2026_12_28": {"status": "partial", "scope": "Profile MSR, both Custom Rail commands, two-click Four Rail sections, Profile Merge second pick and Resizer US / VNM batch conversion. See per-command Windows evidence.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_f6_2026_12_27": {"status": "partial", "scope": "Edit Outside resolves the existing OutsideRail History owner and blocks a locked recipe.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_input_2026_12_27": {"status": "partial", "scope": "Outside rail thickness handles and Free Place mirror detachment on an 18 mm source rail.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
     "ring_rail_pair_2026_12_14": {
       "status": "SCOPED_WINDOWS_VALIDATED",
       "scope": "Linked Ring Rail and Outside Rail replace, F6 and custom radial profiles.",

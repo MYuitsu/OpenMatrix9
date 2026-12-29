@@ -42,5 +42,6 @@
 | `YOffset=` | Dịch Y / Cao (mm) | 0 | -10 … 10 |
 | `Orientation=` | Hướng mặt cắt | y_axis | y_axis, origin, flat |
 | `Mirror=` | Đối xứng profile | No |  |
+| `MirrorRotate=` | Đảo góc và dịch X khi đối xứng | Yes |  |
 | `AddedStations=` | Các điểm đã đặt |  |  |
 | `ZOffset=` | Dịch theo tiếp tuyến (mm) | 0 | -10 … 10 |

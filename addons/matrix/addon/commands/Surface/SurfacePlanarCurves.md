@@ -6,7 +6,7 @@ Tạo mặt phẳng từ đường cong kín phẳng (đường trong là lỗ).
 - **Vị trí:** menu Surface, ô số 4
 - **Icon:** `Resources/icons/surface-minimal/SurfacePlanarCurves.svg`
 - **Gọi bằng dòng lệnh:** `SurfacePlanarCurves`, `PlanarSrf`
-- **Cách chạy:** từng bước trên dòng lệnh; Enter để tạo, Esc để huỷ
+- **Cách chạy:** nhấn Enter hoặc nhấp phải trong vùng vẽ để gửi giá trị hay xác nhận bước hiện tại. Esc để huỷ. [Chuột và phím tắt](../../surface-input.md)
 
 ## Cách dùng
 

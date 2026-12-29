@@ -131,6 +131,34 @@ impl Interactive for CurveTools {
         if STEADY_PREVIEW.contains(&e.command.as_str()) {
             return om9_addon_geom::memo::steady_hover(e, dispatch);
         }
+        if matches!(e.command.as_str(), BLEND | BLEND_ADJ | ARC_BLEND | CRV2VIEW | CRV2VIEW_HISTORY)
+            && e.selection.iter().any(|s| s.sub.iter().any(|p| p.edge.is_some()))
+        {
+            // An edge is a read-only curve input. Never designate its parent solid
+            // as a replacement/deletion target when the user chooses Join.
+            let mut picked = e.clone();
+            picked.selection.clear();
+            for source in &e.selection {
+                if source.kind == "curve" {
+                    picked.selection.push(source.clone());
+                }
+                for sub in &source.sub {
+                    let (Some(index), Some(g)) = (sub.edge, sub.exact.as_ref()) else { continue };
+                    let mut points = nurbs::samples(g, 128);
+                    if points.len() < 2 { continue; }
+                    let closed = dist(points[0], *points.last().unwrap()) < 1e-9;
+                    if closed { points.pop(); }
+                    picked.selection.push(Selected {
+                        id: format!("edge:{}:{index}", source.id),
+                        kind: "curve".into(),
+                        points, closed,
+                        exact: Some(g.clone()),
+                        ..Default::default()
+                    });
+                }
+            }
+            return dispatch(&picked);
+        }
         dispatch(e)
     }
 }
@@ -242,10 +270,37 @@ fn resample(points: &[Vec3], closed: bool, n: usize) -> Vec<Vec3> {
 // ---- curves from views, projections ---------------------------------------------------------
 
 fn from_two_views(e: &Event) -> Reply {
-    let flow = Flow::new("Crv2View")
+    let history = e.command == CRV2VIEW_HISTORY;
+    let mut flow = Flow::new("Crv2View")
         .curve("Select first curve")
         .curve("Select second curve");
-    flow.step(e, &|_, _| Show::default(), &|c| {
+    let mut adjusted = e.clone();
+    if history {
+        flow = flow
+            .choice("Full", &["True", "False"], "True")
+            .confirm("Select Full and press Enter");
+    } else if e.flag("_curve_interactive", false) {
+        flow = flow.toggle("Direction", false);
+        let mut c: Collected = load(e);
+        if let Input::Option { name, value } = &e.input
+            && name == "Direction"
+        {
+            let mode = value
+                .clone()
+                .unwrap_or_else(|| if c.yes(&flow, name) { "No" } else { "Yes" }.into());
+            c.options.insert(name.clone(), mode);
+            c.answers
+                .retain(|a| !matches!(a, om9_addon_geom::cmd::Answer::Point(_)));
+            adjusted.state = save(&c);
+            adjusted.input = Input::Selection;
+        }
+        if c.yes(&flow, "Direction") {
+            flow = flow
+                .point("Direction base point")
+                .point("Direction end point");
+        }
+    }
+    let make = |c: &Collected| -> Result<Reply, String> {
         let (a, _) = c.curve(0).ok_or("Select first curve")?;
         let (b, _) = c.curve(1).ok_or("Select second curve")?;
         let samples = |cv: &om9_addon_geom::pick::CurveRef, n: usize| -> Vec<Vec3> {
@@ -258,26 +313,64 @@ fn from_two_views(e: &Event) -> Reply {
             z.iter().cloned().fold(f64::MIN, f64::max) - z.iter().cloned().fold(f64::MAX, f64::min)
         };
         let (top, front) = if spread(a) <= spread(b) { (a, b) } else { (b, a) };
-        let fr: Vec<Vec3> = samples(front, 400).iter().map(|&p| e.plane.local(p)).collect();
-        let height_at = |x: f64| -> Option<f64> {
-            fr.windows(2).find_map(|w| {
-                let (a, b) = (w[0], w[1]);
-                ((a[0] - x) * (b[0] - x) <= 0.0 && (b[0] - a[0]).abs() > 1e-12)
-                    .then(|| a[2] + (b[2] - a[2]) * (x - a[0]) / (b[0] - a[0]))
-            })
-        };
-        let pts: Vec<Vec3> = samples(top, 200)
-            .iter()
-            .filter_map(|&p| {
-                let l = e.plane.local(p);
-                height_at(l[0]).map(|z| e.plane.at(l[0], l[1], z))
-            })
+        let mut plane=e.plane.clone();
+        if let (Some(p),Some(q))=(c.p(0),c.p(1)) {
+            let dir=cross(plane.normal(),sub(q,p));
+            if norm(dir)<1e-9 {return Err("Direction needs two different points".into());}
+            plane.x=unit(cross(dir,plane.normal()));
+            plane.y=unit(dir);
+        }
+        let mut fr: Vec<_> = samples(front, 400)
+            .into_iter()
+            .map(|p| plane.local(p))
             .collect();
-        if pts.len() < 2 {
+        if front.closed {
+            fr.push(fr[0]);
+        }
+        let mut upper = Vec::new();
+        let mut lower = Vec::new();
+        for p in samples(top, 200) {
+            let [x, y, _] = plane.local(p);
+            let mut zs = fr.windows(2).filter_map(|w| {
+                let (a, b) = (w[0], w[1]);
+                ((a[0] - x) * (b[0] - x) <= 0. && (b[0] - a[0]).abs() > 1e-12)
+                    .then(|| a[2] + (b[2] - a[2]) * (x - a[0]) / (b[0] - a[0]))
+            });
+            let Some(first) = zs.next() else { continue };
+            let (lo, hi) = if history {
+                zs.fold((first, first), |(lo, hi), z| (lo.min(z), hi.max(z)))
+            } else {
+                (first, first)
+            };
+            upper.push(plane.at(x, y, hi));
+            lower.push(plane.at(x, y, lo));
+        }
+        if upper.len() < 2 {
             return Err("The two curves must overlap along the CPlane x axis".into());
         }
-        finish_curves("Crv2View", smooth(&pts, top.closed && pts.len() > 3).into_iter().collect())
-    })
+        let mut geo: Vec<_> = smooth(&upper, top.closed && upper.len() > 3)
+            .into_iter()
+            .collect();
+        if history
+            && c.opt(&flow, "Full") == "True"
+            && upper.iter().zip(&lower).any(|(&a, &b)| dist(a, b) > 1e-8)
+        {
+            geo.extend(smooth(&lower, top.closed && lower.len() > 3));
+        }
+        finish_curves("Crv2View", geo)
+    };
+    flow.step(
+        &adjusted,
+        &|c, _| Show {
+            geo: if history {
+                make(c).map(|r| r.create).unwrap_or_default()
+            } else {
+                vec![]
+            },
+            ..Default::default()
+        },
+        &make,
+    )
 }
 
 // ---- intersections ---------------------------------------------------------------------------
@@ -521,6 +614,18 @@ pub fn offset_points(
 // ---- isocurves -------------------------------------------------------------------------------
 
 fn isocurve(e: &Event) -> Reply {
+    if let Input::Text { text } = &e.input
+        && matches!(text.as_str(), "A" | "D")
+    {
+        let mut answers: Collected = load(e);
+        if let Some(om9_addon_geom::cmd::Answer::Number(angle)) = answers.answers.first_mut() {
+            *angle = (*angle + if text == "A" { -1. } else { 1. }).rem_euclid(360.);
+            let mut next = e.clone();
+            next.input = Input::Selection;
+            next.state = save(&answers);
+            return isocurve(&next);
+        }
+    }
     let angle_mode = e.command == ANGLE_ISO;
     let label = if angle_mode {
         "Extract Angle Isocurve"
@@ -533,7 +638,11 @@ fn isocurve(e: &Event) -> Reply {
     } else {
         flow = flow.choice("Direction", &["U", "V", "Both"], "U");
     }
-    let flow = flow.point("Point on the surface for the isocurve");
+    let angle = load::<Collected>(e).n(0).unwrap_or(0.);
+    let flow = flow.point(&format!(
+        "Point on the surface for the isocurve (A/D, {}°)",
+        fmt(angle)
+    ));
     let make = |c: &Collected, p: Vec3| -> Vec<Geo> {
         let mut out = Vec::new();
         if !angle_mode {
@@ -839,6 +948,12 @@ fn mark(e: &Event) -> Reply {
 }
 
 fn seam(e: &Event) -> Reply {
+    if e.flag("_curve_interactive", false)
+        && !e.selection.is_empty()
+        && (matches!(e.input, Input::Start | Input::Enter) || e.state.get("_handles").is_some())
+    {
+        return adjust_seams(e);
+    }
     let flow = Flow::new("Adjust Closed Curve Seam")
         .select_prompt("Select closed curves for seam adjustment")
         .point("New seam point");
@@ -999,6 +1114,16 @@ fn from_objects(e: &Event) -> Reply {
         prompt,
         || {
             let mut out = Vec::new();
+            if cmd == DUP_EDGE {
+                let mut edges = e.selection.iter().flat_map(|s| &s.sub)
+                    .filter(|pick| pick.edge.is_some()).peekable();
+                if edges.peek().is_some() {
+                    for edge in edges {
+                        out.push(edge.exact.clone().ok_or("Selected edge has no curve")?);
+                    }
+                    return finish_curves(label, out);
+                }
+            }
             for (_, s) in surfaces(e) {
                 match cmd {
                     WIREFRAME => {
@@ -1233,6 +1358,7 @@ fn dispatch(e: &Event) -> Result<Reply, String> {
         REBUILD => edit::rebuild(e),
         REFIT => edit::fit_curve(e),
         BLEND => blend::blend(e, false),
+        BLEND_ADJ | ARC_BLEND if e.flag("_curve_interactive", false) => blend::adjust(e),
         BLEND_ADJ => blend::blend(e, true),
         ARC_BLEND => blend::arc_blend(e),
         CRV2VIEW | CRV2VIEW_HISTORY => from_two_views(e),
@@ -1266,4 +1392,104 @@ fn dispatch(e: &Event) -> Result<Reply, String> {
         SOFT_EDIT => objects::soft_edit(e),
         other => return Err(format!("unknown command {other}")),
     })
+}
+
+/// Keep the exact seam operation for each source, but stage all replacements
+/// together until the user accepts the individual markers.
+fn adjust_seams(e: &Event) -> Reply {
+    use om9_addon_abi::session::OptionToken;
+    let sources: Vec<_> = curves(e).into_iter().filter(|s| s.closed).collect();
+    let refs: Vec<_> = sources.iter().filter_map(|s| CurveRef::of(s)).collect();
+    if refs.is_empty() || refs.len() != sources.len() {
+        let ask = Reply::ask("Select closed curves", serde_json::Value::Null).want(Want::Objects);
+        return if matches!(e.input, Input::Start) {
+            ask
+        } else {
+            ask.refuse("Select closed curves")
+        };
+    }
+    let mut state = e.state.clone();
+    let ids: Vec<_> = refs.iter().map(|c| &c.id).collect();
+    let editing = state.get("_handles").is_some();
+    if !editing {
+        state = json!({"_handles":refs.iter().map(|c|c.at(0.)).collect::<Vec<_>>(),
+            "ids":ids,"flip":vec![false;refs.len()],"active":0,"moving":false});
+    }
+    if state["ids"] != json!(ids) {
+        return Reply::ask("Select closed curves", serde_json::Value::Null)
+            .want(Want::Objects)
+            .refuse("Curve selection changed");
+    }
+    let mut at = state["active"].as_u64().unwrap_or(0) as usize;
+    let mut handles: Vec<Vec3> =
+        serde_json::from_value(state["_handles"].clone()).unwrap_or_default();
+    if handles.len() != refs.len() || at >= refs.len() {
+        return Reply::ask("Select closed curves", serde_json::Value::Null).want(Want::Objects);
+    }
+    match &e.input {
+        Input::Option { name, .. } if name == "Natural" => {
+            state["_handles"] = json!(refs.iter().map(|c| c.at(0.)).collect::<Vec<_>>());
+            state["flip"] = json!(vec![false; refs.len()]);
+            state["moving"] = json!(false);
+        }
+        Input::Option { name, .. } if name == "Automatic" => {
+            let axis = refs[at].tangent(refs[at].closest(handles[at]).0);
+            for (i, cv) in refs.iter().enumerate() {
+                let (t, p) = cv.closest(handles[at]);
+                state["_handles"][i] = json!(p);
+                state["flip"][i] = json!(dot(axis, cv.tangent(t)) < 0.);
+            }
+        }
+        Input::Option { name, .. } if name == "Flip" => {
+            state["flip"][at] = json!(state["flip"][at] != true)
+        }
+        Input::Point { point } if state["moving"] != true => {
+            at = (0..refs.len())
+                .min_by(|&i, &j| dist(handles[i], *point).total_cmp(&dist(handles[j], *point)))
+                .unwrap();
+            state["active"] = json!(at);
+            state["moving"] = json!(true);
+        }
+        Input::Point { point } | Input::Hover { point } if state["moving"] == true => {
+            handles[at] = refs[at].closest(*point).1;
+            state["_handles"] = save(&handles);
+            if matches!(e.input, Input::Point { .. }) {
+                state["moving"] = json!(false);
+            }
+        }
+        _ => {}
+    }
+    handles = serde_json::from_value(state["_handles"].clone()).unwrap_or(handles);
+    let mut result = Vec::new();
+    for (i, source) in sources.iter().enumerate() {
+        let mut inner = e.clone();
+        inner.settings.remove("_curve_interactive");
+        inner.selection = vec![(**source).clone()];
+        inner.state = save(&Collected {
+            selected: true,
+            ..Default::default()
+        });
+        inner.input = Input::Point { point: handles[i] };
+        if let Some(mut item) = seam(&inner).replace.pop() {
+            if state["flip"][i] == true
+                && let Some(g) = om9_addon_geom::join::reverse(&item.geo)
+            {
+                item.geo = g;
+            }
+            result.push((item.id, item.geo));
+        }
+    }
+    if editing && matches!(e.input, Input::Enter) && result.len() == refs.len() {
+        return replace("Adjust Closed Curve Seam", result)
+            .unwrap_or_else(|why| Reply::ask("Move seam", state).refuse(why));
+    }
+    let preview = result.into_iter().map(|(_, g)| g).collect();
+    Reply::ask("Move seam markers. Press Enter when done", state)
+        .want(Want::Point)
+        .with_options(vec![
+            OptionToken::action("Flip"),
+            OptionToken::action("Natural"),
+            OptionToken::action("Automatic"),
+        ])
+        .preview(preview)
 }

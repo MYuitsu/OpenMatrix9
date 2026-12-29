@@ -30,7 +30,7 @@ handler = "om9_addon_session"
 interactive = true
 aliases = ["FitCrv", "Refit"]
 summary = "Làm lại đường cong với ít điểm điều khiển nhất mà vẫn nằm trong dung sai (Rhino FitCrv)."
-steps = ["Select curves to fit, Enter.", "Chỉnh DeleteInput, Degree, FittingTolerance; Enter."]
+steps = ["Chọn đường cần làm khớp lại rồi xác nhận.", "Gõ dung sai hoặc chọn `FittingTolerance` và nhập giá trị. Xác nhận theo lời nhắc."]
 options = ["DeleteInput=Yes.", "Degree=3.", "FittingTolerance=0.001."]
 
 [[commands]]
@@ -38,29 +38,32 @@ id = "CurveBlendCurvesBlendCurves"
 label = "Quick Curve Blend"
 handler = "om9_addon_session"
 interactive = true
+brep_data = true
 aliases = ["Blend", "QuickBlend"]
 summary = "Nối nhanh hai đầu đường cong bằng đường chuyển tiếp (Rhino Blend): bấm gần đầu cần nối của mỗi đường."
-steps = ["Select first curve near end: bấm đường thứ nhất gần đầu cần nối.", "Select second curve near end: bấm đường thứ hai; đường nối tạo ngay."]
-options = ["Continuity1, Continuity2=Position/Tangency/Curvature cho từng đầu (mặc định Curvature), như Blend của Rhino 5."]
+steps = ["Nếu cần đặt hướng, bật `AtAngle` trước khi chọn đủ hai đường.", "Bấm gần hai đầu đường cần nối. Với `AtAngle`, bấm điểm trên đường đầu và một điểm chỉ hướng. Giữ Shift để chọn hướng tiếp tuyến hoặc vuông góc."]
+options = ["Continuity1, Continuity2=Position/Tangency/Curvature cho từng đầu (mặc định Curvature), như Blend của Rhino 5.", "AtAngle đặt hướng tại điểm trên đường đầu. Dùng Ctrl+Shift và nhấp cạnh BRep để chọn cạnh."]
 
 [[commands]]
 id = "CurveBlendCurvesBlendCrv"
 label = "Adjustable Curve Blend"
 handler = "om9_addon_session"
 interactive = true
+brep_data = true
 aliases = ["BlendCrv", "AdjustableBlend"]
 summary = "Nối chuyển tiếp chỉnh được (Rhino BlendCrv): chọn hai đầu, chỉnh độ liên tục và độ phình rồi Enter."
-steps = ["Select first curve to blend - select near end.", "Select second curve to blend - select near end.", "Chỉnh Continuity1/2, Flip1/2, Bulge1/2, Join; xem trước; Enter."]
-options = ["Continuity1/Continuity2=Position/Tangency/Curvature/G3/G4 (mặc định Curvature).", "Flip1/Flip2: đảo hướng ở đầu đó.", "Bulge1/Bulge2: độ phình (thay cho kéo điểm điều khiển).", "Join: nối đường nối với hai đường cong."]
+steps = ["Chọn gần hai đầu đường cần nối.", "Kéo tay nắm, giữ Shift để chỉnh hai phía cùng lúc hoặc Alt để đổi hướng tiếp tuyến. Nhấn Enter hoặc nhấp phải để tạo đường nối."]
+options = ["Continuity1/Continuity2=Position/Tangency/Curvature/G3/G4 (mặc định Curvature).", "Flip1/Flip2: đảo hướng ở đầu đó.", "Bulge1/Bulge2: độ phình, cũng có thể kéo tay nắm.", "Join: nối đường nối với hai đường cong.", "Ctrl+Shift và nhấp để chọn cạnh BRep. Khi nối có cạnh, Join tạo đường mới và giữ nguyên khối."]
 
 [[commands]]
 id = "CurveBlendCurvesArcBlend"
 label = "Arc Blend"
 handler = "om9_addon_session"
 interactive = true
+brep_data = true
 aliases = ["ArcBlend"]
 summary = "Nối hai đầu đường cong bằng hai cung tròn tiếp xúc (Rhino ArcBlend)."
-steps = ["Select first curve near end.", "Select second curve near end.", "Chỉnh tuỳ chọn, Enter."]
+steps = ["Bấm gần đầu cần nối trên đường thứ nhất rồi trên đường thứ hai.", "Kéo điểm nối hai cung hoặc nhập `0` để giảm chênh lệch bán kính. Có thể chỉnh `RadiusDifference`, `AlternateSolution` hoặc `Join` trước khi xác nhận."]
 options = ["AlternateSolution: lấy lời giải dài hơn.", "RadiusDifference: chênh lệch bán kính hai cung (dạng chữ S).", "Join: nối với hai đường cong."]
 
 [[commands]]
@@ -68,18 +71,22 @@ id = "CurveCurveFrom2Views"
 label = "Curve from 2 Views"
 handler = "om9_addon_session"
 interactive = true
+brep_data = true
 aliases = ["Crv2View"]
 summary = "Dựng đường cong 3D từ hai đường ở hai góc nhìn (Rhino Crv2View)."
-steps = ["Select first curve.", "Select second curve."]
+steps = ["Bật `Direction` trước khi chọn đủ hai đường nếu muốn tự đặt hướng.", "Chọn hai đường hình chiếu. Khi bật `Direction`, bấm hai điểm khác nhau để xác định hướng."]
+options = ["Direction dùng hai điểm để đặt hướng."]
 
 [[commands]]
 id = "BuilderCrv2ViewHistory"
 label = "Curve from 2 Views Builder"
 handler = "om9_addon_session"
 interactive = true
+brep_data = true
 aliases = ["Crv2ViewBuilder", "gvCrv2ViewHistory"]
 summary = "Như Crv2View (bản Builder của Matrix)."
-steps = ["Select first curve.", "Select second curve."]
+steps = ["Chọn lần lượt hai đường hình chiếu.", "Chọn `Full=True` để lấy cả hai nhánh nếu có hoặc `Full=False` để lấy một nhánh. Xác nhận để tạo đường."]
+options = ["Full=True lấy cả hai nhánh nếu có."]
 
 [[commands]]
 id = "CurveCurveFromObjectsPullback"
@@ -141,8 +148,8 @@ interactive = true
 mesh_data = true
 aliases = ["OffsetCrvOnSrf"]
 summary = "Offset đường cong đi trên mặt (Rhino OffsetCrvOnSrf)."
-steps = ["Select curve on surface to offset.", "Select base surface.", "Side to offset: bấm phía cần offset."]
-options = ["Distance=1.", "ThroughPoint: offset qua điểm bấm."]
+steps = ["Chọn đường trên mặt rồi chọn mặt đỡ.", "Bấm phía cần offset. Với `ThroughPoint`, bấm các vị trí muốn đi qua rồi xác nhận. Dùng `Flip` để đảo phía."]
+options = ["Distance=1.", "ThroughPoint: offset qua điểm bấm.", "Number=1 đặt số đường mỗi lần bấm.", "Flip đảo phía lấy đường."]
 
 [[commands]]
 id = "CurveOffsetOffsetCrvNormalToSurface"
@@ -152,7 +159,8 @@ interactive = true
 mesh_data = true
 aliases = ["OffsetNormal", "OffsetNormalToSrf"]
 summary = "Dời đường cong trên mặt theo pháp tuyến của mặt (Rhino OffsetNormal)."
-steps = ["Select curve on surface.", "Select surface.", "Offset distance <1>: gõ khoảng hoặc bấm."]
+steps = ["Chọn đường trên mặt rồi chọn mặt đỡ.", "Nhập khoảng cách hoặc bấm để đo. Dùng `SetBasePoint` để đặt điểm gốc và `Flip` để đảo phía.", "Bấm vị trí tiếp theo và nhập khoảng cách mới nếu muốn thay đổi dọc theo đường. Nhấn Enter hoặc nhấp phải để tạo."]
+options = ["SetBasePoint đặt điểm gốc để đo.", "Flip đảo hướng offset.", "Undo bỏ bước cuối."]
 
 [[commands]]
 id = "CurveCurveFromObjectsExtractIsocurve"
@@ -173,7 +181,7 @@ interactive = true
 mesh_data = true
 aliases = ["AngleIsocurve"]
 summary = "Lấy đường cắt mặt theo góc so với trục x của CPlane qua điểm bấm."
-steps = ["Chọn mặt, Enter.", "Gõ góc.", "Bấm điểm."]
+steps = ["Chọn mặt rồi xác nhận.", "Nhập góc theo độ. Khi chờ vị trí, nhấn A để giảm góc hoặc D để tăng góc, mỗi lần 1°.", "Bấm vị trí cần trích đường."]
 
 [[commands]]
 id = "CurveFilletCurves"
@@ -269,7 +277,8 @@ handler = "om9_addon_session"
 interactive = true
 aliases = ["CrvSeam"]
 summary = "Dời điểm nối (seam) của đường cong kín (Rhino CrvSeam)."
-steps = ["Select closed curves for seam adjustment, Enter.", "New seam point."]
+steps = ["Chọn các đường kín rồi nhấn Enter.", "Kéo từng dấu nối đến vị trí mới. Dùng `Flip` để đảo chiều đường đang chỉnh, `Natural` để trở về ban đầu hoặc `Automatic` để căn các dấu nối. Xác nhận để áp dụng."]
+options = ["Flip đảo hướng đường đang chỉnh.", "Natural đưa dấu nối về vị trí ban đầu.", "Automatic căn dấu nối của nhóm theo đường đang chỉnh."]
 
 [[commands]]
 id = "CurveFreeFormContinueInterpCurve"
@@ -296,8 +305,8 @@ handler = "om9_addon_session"
 interactive = true
 aliases = ["Divide"]
 summary = "Chia đường cong thành các đoạn bằng nhau theo số đoạn hoặc theo chiều dài (Rhino Divide): đặt điểm hoặc tách đường."
-steps = ["Select curves to divide, Enter.", "Number of segments <10>: gõ số đoạn, hoặc bấm Length rồi gõ chiều dài mỗi đoạn."]
-options = ["Length: chia theo chiều dài (từ đầu đường cong).", "Split=No: tách đường cong thành các đoạn thay vì đặt điểm.", "MarkEnds=Yes: đặt điểm ở hai đầu."]
+steps = ["Chọn đường cần chia rồi nhấn Enter.", "Nhập số đoạn hoặc chọn `Length`. Trong chế độ này, bấm trên từng đường để đổi đầu đo hoặc chọn `Flip` rồi nhập chiều dài mỗi đoạn."]
+options = ["Length: chia theo chiều dài (từ đầu đường cong).", "Split=No: tách đường cong thành các đoạn thay vì đặt điểm.", "MarkEnds=Yes: đặt điểm ở hai đầu.", "Flip đảo đầu đo khi chia theo chiều dài."]
 
 [[commands]]
 id = "CurveCurveEditToolsCurveBoolean"
@@ -336,10 +345,11 @@ id = "CurveCurveFromObjectsDuplicateEdge"
 label = "Duplicate Edge"
 handler = "om9_addon_session"
 interactive = true
+brep_data = true
 mesh_data = true
 aliases = ["DupEdge"]
 summary = "Sao chép cạnh của mặt/khối/lưới thành đường cong (Rhino DupEdge)."
-steps = ["Select edges to duplicate, Enter."]
+steps = ["Bấm các cạnh cần sao chép trên khối BRep. Nhấn Enter hoặc nhấp phải để tạo các đường đã chọn. Với lưới, lệnh trích các cạnh đặc trưng của toàn lưới."]
 
 [[commands]]
 id = "CurveCurveFromObjectsDuplicateBorder"
@@ -367,8 +377,8 @@ handler = "om9_addon_session"
 interactive = true
 mesh_data = true
 aliases = ["Sketch"]
-summary = "Phác thảo đường cong bằng các điểm bấm (Rhino Sketch); OnSurface/OnMesh để vẽ lên mặt hoặc lưới."
-steps = ["Start of sketch: bấm điểm đầu.", "Di chuột để vẽ, bấm lần nữa để kết thúc."]
+summary = "Phác thảo đường cong theo chuyển động chuột. Dùng OnSurface hoặc OnMesh để vẽ lên mặt hoặc lưới."
+steps = ["Nhấn giữ chuột trái, rê chuột để vẽ, thả để kết thúc.", "Cũng có thể nhấp trái một lần, di chuột, rồi nhấp lần nữa hoặc xác nhận để kết thúc."]
 options = ["Closed=No: khép kín nét vẽ.", "Planar=No: giữ nét vẽ phẳng.", "OnSurface=No.", "OnMesh=No."]
 
 [[commands]]
@@ -379,7 +389,7 @@ interactive = true
 mesh_data = true
 aliases = ["SketchOnSrf"]
 summary = "Phác thảo trên mặt (Matrix: _Sketch _OnSurface=Yes)."
-steps = ["Select surface to sketch on.", "Start of sketch, Next point of sketch, Enter."]
+steps = ["Chọn mặt cần vẽ.", "Giữ chuột trái, rê trên mặt và thả để kết thúc nét."]
 
 [[commands]]
 id = "CurveFreeFormSketchonPolygonMesh"
@@ -389,7 +399,7 @@ interactive = true
 mesh_data = true
 aliases = ["SketchOnMesh"]
 summary = "Phác thảo trên lưới (Matrix: _Sketch _OnMesh=Yes)."
-steps = ["Select mesh to sketch on.", "Start of sketch, Next point of sketch, Enter."]
+steps = ["Chọn lưới cần vẽ.", "Giữ chuột trái, rê trên lưới và thả để kết thúc nét."]
 
 [[commands]]
 id = "BuilderPolylineOnSurface"
@@ -468,5 +478,5 @@ handler = "om9_addon_session"
 interactive = true
 aliases = ["SoftEditCrv"]
 summary = "Sửa mềm đường cong: kéo một điểm, các điểm điều khiển lân cận đi theo với độ suy giảm (Rhino SoftEditCrv)."
-steps = ["Select curve to edit.", "Point on curve to edit.", "Point to move to."]
+steps = ["Chọn đường và bấm điểm cần sửa.", "Chọn `Distance` rồi gõ khoảng tác động hoặc bấm điểm thứ hai trên đường để đo.", "Bấm vị trí đích, xem trước rồi xác nhận."]
 options = ["Distance=1: khoảng ảnh hưởng dọc đường cong.", "Copy=No: tạo bản sao.", "FixEnds=No: giữ hai đầu."]

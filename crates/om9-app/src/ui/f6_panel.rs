@@ -259,7 +259,37 @@ impl MatrixApp {
 
     fn resolve_context_command(&self, script: &str, label: &str) -> Action {
         let token = script.trim_start_matches('_');
+        if token.eq_ignore_ascii_case("gvReverseInputBoolean") {
+            return if self.controller.can_reverse_boolean() {
+                Action::enabled("gvReverseInputBoolean", label)
+            } else {
+                Action::disabled("gvReverseInputBoolean", label, "Select mesh cutters first")
+            };
+        }
+        // The planar-curve catalog labels _gvProfile as MSR. Resolve the
+        // existing row before merging contextual actions so it cannot start
+        // a new Profile or shadow the section editor in the scroll list.
+        if token.eq_ignore_ascii_case("ProfileMSR")
+            || (token.eq_ignore_ascii_case("gvProfile") && label.eq_ignore_ascii_case("MSR"))
+        {
+            if self.controller.can_edit_placed_profile() {
+                return Action::enabled("ProfileMSR", label);
+            }
+            return crate::f6::context(self.controller.document(), self.controller.selected(), self.f6_providers)
+                .actions.into_iter().find(|a| a.id == "EditHistory" && a.label == "MSR")
+                .unwrap_or_else(|| Action::disabled("ProfileMSR", label, "Select an editable placed profile"));
+        }
         let parts = token.split_whitespace().collect::<Vec<_>>();
+        if parts.len() == 2 && parts[0].eq_ignore_ascii_case("gvGemOnCrv")
+            && parts[1].eq_ignore_ascii_case("_ObjectType=_Object")
+        {
+            return self.resolve_context_command("BuilderObjectOnCrv", label);
+        }
+        if token.eq_ignore_ascii_case("gvOutsideRingRail") && label.eq_ignore_ascii_case("Edit Outside") {
+            return crate::f6::context(self.controller.document(), self.controller.selected(), self.f6_providers)
+                .actions.into_iter().find(|a| a.id == "EditHistory" && a.label == "Edit Outside")
+                .unwrap_or_else(|| Action::disabled("EditHistory", label, "Select an outside rail with History"));
+        }
         if parts.len() == 2 && parts[0].eq_ignore_ascii_case("gvPaveDialog")
             && parts[1].trim_start_matches('_').eq_ignore_ascii_case("surface") {
             return Action::enabled(script, label);
@@ -410,10 +440,11 @@ impl MatrixApp {
         }
         if !replaced && self.f6_mode == Mode::General {
             // Keep the project-specific entry points already used by existing OM9 drawings.
-            let extra = crate::f6::context(doc, selected, self.f6_providers);
+            let extra = self.general_f6_context();
             for a in extra.actions {
                 if a.availability.enabled() && !context.actions.iter().any(|b| b.id == a.id) {
-                    context.actions.push(a);
+                    let index = Self::general_insert_index(&a, context.actions.iter().map(|b| b.id.as_str()));
+                    context.actions.insert(index, a);
                 }
             }
         }
@@ -449,6 +480,32 @@ impl MatrixApp {
         )
     }
 
+    // Place the selected-object action next to Browser in both views.
+    fn general_insert_index<'a>(action: &Action, commands: impl Iterator<Item = &'a str>) -> usize {
+        if action.id == "gvReverseInputBoolean" { return 0; }
+        commands.take_while(|command| action.id != "BuilderObjectOnCrv"
+            || !command.eq_ignore_ascii_case("_gvGemOnCrv _ObjectType=_Browser")).count()
+    }
+
+    // Keep the Browser macro distinct. The selected-object route is also
+    // available on named rails, whose catalog group lacks the Gem actions.
+    fn general_f6_context(&self) -> Context {
+        let selected = self.controller.selected();
+        let mut context = crate::f6::context(self.controller.document(), selected, self.f6_providers);
+        if self.controller.can_reverse_boolean() {
+            context.actions.insert(0, Action::enabled("gvReverseInputBoolean", "Boolean"));
+        }
+        if self.controller.can_edit_placed_profile() {
+            context.actions.insert(0, Action::enabled("ProfileMSR", "MSR"));
+        }
+        if selected.len() == 1 && context.kind == crate::f6::ContextKind::Curve {
+            let mut action = self.resolve_f6_action("_gvGemOnCrv _ObjectType=_Object", "Object on Curve Sel");
+            action.category = Category::Tools;
+            context.actions.push(action);
+        }
+        context
+    }
+
     fn run_f6(&mut self, action: &Action) {
         if action.cancel_first && self.controller.is_running() {
             self.controller.cancel();
@@ -482,18 +539,11 @@ impl MatrixApp {
                     .filter(|(_, script, _)| !script.is_empty())
                     .map(|(label, script, _)| self.resolve_f6_action(script, label).id)
                     .collect();
-                let extra = crate::f6::context(
-                    self.controller.document(),
-                    self.controller.selected(),
-                    self.f6_providers,
-                );
-                rows.extend(
-                    extra
-                        .actions
-                        .into_iter()
-                        .filter(|a| a.availability.enabled() && !existing.contains(&a.id))
-                        .map(|a| (a.label, a.id, a.category)),
-                );
+                let extra = self.general_f6_context();
+                for a in extra.actions.into_iter().filter(|a| a.availability.enabled() && !existing.contains(&a.id)) {
+                    let index = Self::general_insert_index(&a, rows.iter().map(|(_, script, _)| script.as_str()));
+                    rows.insert(index, (a.label, a.id, a.category));
+                }
             }
             if mode == Mode::User {
                 rows.extend(

@@ -317,7 +317,7 @@ impl Controller {
         if is_join_history(code) {
             self.cancel_addon_builder();
             self.cancel_addon_session();
-            return self.create_join_history();
+            return self.begin_join_history();
         }
         if self.is_running() {
             return Err(Error::Busy);

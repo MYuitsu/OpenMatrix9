@@ -657,3 +657,32 @@ pub fn enabled(feature: &str) -> bool {
 pub fn disabled_reason(feature: &str) -> Option<&'static str> {
     by_feature(feature).and_then(|binding| (!binding.enabled()).then_some(binding.disabled_reason))
 }
+
+/// Label, interactive command and initial option for a secondary icon click.
+/// Bind by icon, since the menu positions and feature numbers differ.
+pub fn secondary(icon: &str) -> Option<(&'static str, &'static str, Option<&'static str>)> {
+    use om9_curve_tools as tools;
+    use om9_curves as draw;
+    let (label, code, mode) = match icon {
+        draw::LINE => ("Line Both Sides", draw::LINE, Some("BothSides")),
+        draw::INTERP => ("Continue Interp Curve", tools::CONTINUE_INTERP, None),
+        draw::RECTANGLE => (
+            "Rectangle Rounded Corners",
+            draw::RECTANGLE,
+            Some("Rounded"),
+        ),
+        draw::CIRCLE => ("Circle 2Points", draw::CIRCLE, Some("2Point")),
+        draw::ELLIPSE => ("Ellipse Diameter", draw::ELLIPSE, Some("Diameter")),
+        draw::ARC => ("Arc Extension", draw::ARC, Some("Extension")),
+        tools::OFFSET => ("Offset Through Point", tools::OFFSET, Some("ThroughPoint")),
+        tools::OFFSET_ON_SRF => (
+            "Offset on Surface Through Point",
+            tools::OFFSET_ON_SRF,
+            Some("ThroughPoint"),
+        ),
+        draw::POINT => ("Multiple Points", draw::POINT, Some("Multiple")),
+        draw::CONTROL => ("Continue Curve", tools::CONTINUE_CURVE, None),
+        _ => return None,
+    };
+    Some((label, code, mode))
+}

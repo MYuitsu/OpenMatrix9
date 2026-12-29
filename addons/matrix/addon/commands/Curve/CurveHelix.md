@@ -6,7 +6,7 @@ Vẽ đường xoắn lò xo như Rhino Helix: trục và bán kính; Vertical, 
 - **Vị trí:** menu Curve, ô số 30
 - **Icon:** `Resources/icons/curve-minimal/CurveHelix.svg`
 - **Gọi bằng dòng lệnh:** `CurveHelix`, `Helix`
-- **Cách chạy:** từng bước trên dòng lệnh; Enter để tạo, Esc để huỷ
+- **Cách chạy:** làm theo lời nhắc. Khi chờ xác nhận, nhấn Enter hoặc nhấp chuột phải trong vùng vẽ để gửi cả giá trị đang gõ. Nhấn Esc để huỷ. [Chuột và phím tắt](../../curve-input.md)
 
 ## Cách dùng
 

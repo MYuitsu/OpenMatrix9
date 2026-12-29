@@ -95,6 +95,11 @@
     }
   ],
   "runtime_implementation": {
+    "tools_undo_boolean_2026_12_29": {"status": "partial", "scope": "Compare the actual undo journal transaction ID before requesting asynchronous Undo Boolean.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_blend_supports_2026_12_29": {"status": "partial", "scope": "Blend Supports uses the active chain or shared anchor for relative input and step Undo.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_mirror_four_2026_12_28": {"status": "partial", "scope": "Recover an unpaired physical Escape release at an empty Tools prompt while preserving draft and focus guards.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_boolean_f6_2026_12_28": {"status": "partial", "scope": "Live Undo action and U shortcut for pending support and direction points.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_advanced_input_2026_12_28": {"status": "partial", "scope": "Wrapped option hit areas and mouse/keyboard parity for 25 Tools starter options.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
     "mcp_search_2026_12_27": {
       "status": "partial",
       "scope": "OM9-L3-01-02-001, Matrix 0.9.26 local MCP discovery. Ranked Vietnamese and English queries with 378 summaries. Dispatch IDs and aliases unchanged.",
